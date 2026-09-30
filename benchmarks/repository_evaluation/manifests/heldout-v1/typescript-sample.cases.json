@@ -1,0 +1,48 @@
+{
+  "schema": "hashmarks.repository-evaluation-cases.v1",
+  "suite": "heldout-v1-public-typescript-sample",
+  "cases": [
+    {
+      "id": "typescript-sample:measurements",
+      "operation": "task_action_map",
+      "task": "Change scaleWidth behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "typescript-sample:rulers",
+      "operation": "task_action_map",
+      "task": "Change countMarks behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "typescript-sample:frames",
+      "operation": "task_action_map",
+      "task": "Change frameArea behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "typescript-sample:crates",
+      "operation": "task_action_map",
+      "task": "Change packTrays behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "typescript-sample:labels",
+      "operation": "task_action_map",
+      "task": "Change countStickers behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "typescript-sample:shared",
+      "operation": "task_action_map",
+      "task": "Change routeOffset behavior",
+      "limit": 20,
+      "per_role": 3
+    }
+  ]
+}

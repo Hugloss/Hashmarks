@@ -1,0 +1,68 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "heldout-v1-public-python-sample",
+  "cases": {
+    "python-sample:measurements": {
+      "expected_edit_path": "src/measurements.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/measurements.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "scale_length"
+    },
+    "python-sample:rulers": {
+      "expected_edit_path": "src/rulers.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/rulers.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "count_ticks"
+    },
+    "python-sample:frames": {
+      "expected_edit_path": "src/frames.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/frames.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "frame_border"
+    },
+    "python-sample:crates": {
+      "expected_edit_path": "src/crates.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/crates.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "stack_height"
+    },
+    "python-sample:labels": {
+      "expected_edit_path": "src/labels.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/labels.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "number_labels"
+    },
+    "python-sample:shared": {
+      "expected_edit_path": "",
+      "must_be_ambiguous": true,
+      "source_declaration_paths": [
+        "src/east.py",
+        "src/west.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "region_offset",
+      "expected_consumer_action": "external"
+    }
+  }
+}

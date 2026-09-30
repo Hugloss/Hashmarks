@@ -1,0 +1,48 @@
+{
+  "schema": "hashmarks.repository-evaluation-cases.v1",
+  "suite": "heldout-v1-public-python-sample",
+  "cases": [
+    {
+      "id": "python-sample:measurements",
+      "operation": "task_action_map",
+      "task": "Change scale_length behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "python-sample:rulers",
+      "operation": "task_action_map",
+      "task": "Change count_ticks behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "python-sample:frames",
+      "operation": "task_action_map",
+      "task": "Change frame_border behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "python-sample:crates",
+      "operation": "task_action_map",
+      "task": "Change stack_height behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "python-sample:labels",
+      "operation": "task_action_map",
+      "task": "Change number_labels behavior",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "python-sample:shared",
+      "operation": "task_action_map",
+      "task": "Change region_offset behavior",
+      "limit": 20,
+      "per_role": 3
+    }
+  ]
+}

@@ -49,3 +49,25 @@ compares independent cold indexes with an edit/revert ABA history and records
 whether identical repository content can produce a different visible fallback
 retrieval subset. A `STABLE_CONTRACT_REQUIRED` decision is correctness evidence,
 not permission to treat an ordering rewrite as a transparent optimization.
+
+## Pinned Python and TypeScript held-out corpus
+
+`benchmarks/repository_evaluation/manifests/heldout-v1/suite.json` pins two public
+repositories and two small, independently authored fixtures. The regenerated
+suite has 12 Python and 12 TypeScript cases. Its results cannot be compared
+directly with the previous suite. Task inputs and grader labels remain separate.
+
+Extract each pinned commit with `git archive` into a separate directory.
+Use the checked-in sample directories directly.
+
+```bash
+fixtures=benchmarks/repository_evaluation/manifests/heldout-v1/samples
+uv run --frozen python -m scripts.repository_evaluation.run_heldout   --source hashmarks=/path/to/extracted/hashmarks   --source python-sample="$fixtures/python-sample"   --source typescript-sample="$fixtures/typescript-sample"   --source uv-fleet-updater=/path/to/extracted/uv-fleet-updater   --output-dir /path/to/receipts
+```
+
+Run this qualification weekly and before release when the exact source
+archives are available. The runner rejects source drift and incomplete case
+membership, preserves individual receipts and repository reports, and writes
+`summary.json`. A failing qualification case returns a nonzero status.
+Hashmarks' fast, permanent drift checks are in
+`tests/test_repository_quality_drift.py` and run in normal `make test`.

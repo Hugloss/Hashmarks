@@ -1,0 +1,40 @@
+{
+  "schema": "hashmarks.repository-evaluation-heldout.v1",
+  "suite": "heldout-v1-public",
+  "source_kind": "pinned-archives-and-synthetic-fixtures",
+  "label_basis": "direct source declarations and importing tests, separate from CodeMap outputs",
+  "repositories": {
+    "hashmarks": {
+      "language": "python",
+      "url": "https://github.com/Hugloss/Hashmarks.git",
+      "commit": "65c93e55bcd88ddc32f0507802d3b100a198c395",
+      "tree": "80e7020533a9bd25ab2faa6416b862b8939bc10a",
+      "content_identity": "sha256:645b106ee020f5ef97594fd60e222969aa170cf63e389c2086c30e5a99838127:619",
+      "cases_file": "hashmarks.cases.json",
+      "grader_file": "hashmarks.grader.json"
+    },
+    "uv-fleet-updater": {
+      "language": "typescript",
+      "url": "https://github.com/Hugloss/uv-fleet-updater.git",
+      "commit": "fbfad7ad14d96d2cb51a6da931b0fb1a60f66e9d",
+      "tree": "3ded8be71da0ac93700dcf3a3af76eb172e75ff8",
+      "content_identity": "sha256:bb9ded57f61328bd506d9d34225a6aadcf3699f503a6e5421273fa9147defdee:529",
+      "cases_file": "uv-fleet-updater.cases.json",
+      "grader_file": "uv-fleet-updater.grader.json"
+    },
+    "python-sample": {
+      "language": "python",
+      "fixture_directory": "samples/python-sample",
+      "content_identity": "sha256:0a0144d0bc2dfcb865939b592bfa4f6c333d3cf469cbc7c7b7a76d92ee6cdad7:7",
+      "cases_file": "python-sample.cases.json",
+      "grader_file": "python-sample.grader.json"
+    },
+    "typescript-sample": {
+      "language": "typescript",
+      "fixture_directory": "samples/typescript-sample",
+      "content_identity": "sha256:8d329604e3e080d71cd600dff0f279d9ef6fbcede5621c1700e339514325647e:7",
+      "cases_file": "typescript-sample.cases.json",
+      "grader_file": "typescript-sample.grader.json"
+    }
+  }
+}

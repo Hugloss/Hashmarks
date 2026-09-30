@@ -1,0 +1,68 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "heldout-v1-public-typescript-sample",
+  "cases": {
+    "typescript-sample:measurements": {
+      "expected_edit_path": "src/measurements.ts",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/measurements.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "scaleWidth"
+    },
+    "typescript-sample:rulers": {
+      "expected_edit_path": "src/rulers.ts",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/rulers.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "countMarks"
+    },
+    "typescript-sample:frames": {
+      "expected_edit_path": "src/frames.ts",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/frames.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "frameArea"
+    },
+    "typescript-sample:crates": {
+      "expected_edit_path": "src/crates.ts",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/crates.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "packTrays"
+    },
+    "typescript-sample:labels": {
+      "expected_edit_path": "src/labels.ts",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "src/labels.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "countStickers"
+    },
+    "typescript-sample:shared": {
+      "expected_edit_path": "",
+      "must_be_ambiguous": true,
+      "source_declaration_paths": [
+        "src/east.ts",
+        "src/west.ts"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "authored fixture declaration",
+      "source_symbol": "routeOffset",
+      "expected_consumer_action": "external"
+    }
+  }
+}
