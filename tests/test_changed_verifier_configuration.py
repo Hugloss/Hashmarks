@@ -100,6 +100,71 @@ def test_test_shaped_helper_flag_is_not_native_collection_absence(
     assert role["collection_authority"] == "external"
 
 
+@pytest.mark.parametrize(
+    ("source", "collected"),
+    [
+        ("def test_amount(): assert amount()\ntest_amount.__test__ = False\n", False),
+        (
+            "class TestAmounts:\n    def test_amount(self): assert amount()\n"
+            "TestAmounts.test_amount.__test__ = False\n",
+            False,
+        ),
+        (
+            "class TestAmounts:\n    __test__ = False\n"
+            "    def test_amount(self): assert amount()\n",
+            False,
+        ),
+        (
+            "class TestAmounts:\n    def test_amount(self): assert amount()\n"
+            "TestAmounts.__test__ = False\n",
+            False,
+        ),
+        (
+            "def helper(meta):\n    __test__ = False\n    return __test__, meta.__test__\n"
+            "def test_amount(): assert amount()\n",
+            True,
+        ),
+        (
+            "def helper():\n    class Local:\n        __test__ = False\n"
+            "    return Local\n"
+            "def test_amount(): assert amount()\n"
+            "__test__: bool\ntest_amount.__test__: bool\n",
+            True,
+        ),
+    ],
+)
+def test_changed_verifier_flags_respect_write_scope(
+    tmp_path: Path, source: str, collected: bool
+) -> None:
+    root = tmp_path / "repo"
+    tests = root / "tests"
+    tests.mkdir(parents=True)
+    target = "tests/test_amounts.py"
+    (root / "owner.py").write_text("def amount(): return 1\n")
+    (root / target).write_text("from owner import amount\n" + source)
+    with CodeMap(root, state_dir=tmp_path / "state") as native:
+        native.index.sync()
+        role = _role(native, target)
+        owner = native.verification.changed_set(("owner.py",), limit=2)
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", target],
+        cwd=root,
+        env={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == (0 if collected else 5), result.stdout + result.stderr
+    assert role["kind"] == ("verifier" if collected else "unknown")
+    assert role["reason"] == (
+        "python-test-declaration" if collected else "pytest-test-flag-not-interpreted"
+    )
+    targets = cast(list[dict[str, object]], owner["targets"])
+    assert [row["path"] for row in targets] == ([target] if collected else [])
+    assert role["native_collection"] == "not-observed"
+
+
 @pytest.mark.parametrize("explicit", [False, True])
 def test_ini_defaults_do_not_supply_unauthored_pytest_options(
     tmp_path: Path, explicit: bool

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.36.5 — 2026-12-02
+
+- Diagnostic correlation preserves repeated Python declarations when a file path is supplied. A line inside one declaration or an exact source locator such as `worker.py::Worker.run@L4` can identify its occurrence. Conflicting path, module or line claims remain visible.
+- Changed-test evidence recognizes `__test__` writes on test functions and methods and leaves their collection status to pytest. A helper-local variable named `__test__` no longer hides a test from changed-code verification.
+
 ## 0.36.4 — 2026-12-02
 
 - Python caller, field and import lookups now distinguish same-named declarations across lexical scopes. Changed-code and test-selection evidence also follows relative imports and preserves uncertainty when a target cannot be resolved.

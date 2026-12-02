@@ -193,22 +193,10 @@ class WorkspaceMapQueryMixin:
     ) -> list[dict]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
-        if limit < 1:
-            raise ValueError("limit must be >= 1")
-        limit = min(int(limit), 1024)
         self._count_read("symbol_candidates_at_path")
-        with self._lock:
-            rows = self._db.execute(
-                """SELECT s.*, f.evidence_visibility
-                FROM symbol s JOIN file_map f ON f.path=s.path
-                WHERE s.path=? AND (s.qualname=? OR s.name=?)
-                  AND f.evidence_visibility!='deny'
-                ORDER BY CASE WHEN s.qualname=? THEN 0 ELSE 1 END,
-                         s.start_line,s.qualname
-                LIMIT ?""",
-                (path, query, query, query, limit),
-            ).fetchall()
-        return [dict(row) for row in rows]
+        return self._visible_symbol_occurrences(
+            query, path=path, limit=limit, include_short_name=True
+        )
 
     def visible_symbol_candidates(
         self, query: str, *, limit: int = 33, path: str | None = None
@@ -216,12 +204,21 @@ class WorkspaceMapQueryMixin:
         """Look up visible occurrences, including a repeated Python lexical name."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
+        self._count_read("visible_symbol_candidates")
+        return self._visible_symbol_occurrences(
+            query, path=path, limit=limit, include_short_name=path is None
+        )
+
+    def _visible_symbol_occurrences(
+        self, query: str, *, path: str | None, limit: int, include_short_name: bool
+    ) -> list[dict]:
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
         if limit < 1:
             raise ValueError("limit must be >= 1")
-        self._count_read("visible_symbol_candidates")
         parent, _, name = query.rpartition(".")
         scope = "" if path is None else "AND s.path=:path"
-        short_name = "OR s.name=:query" if path is None else ""
+        short_name = "OR s.name=:query" if include_short_name else ""
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT s.*, f.evidence_visibility FROM symbol s
