@@ -202,8 +202,10 @@ configuration resolution remain outside this source observation.
 their exact source-member ledger, including authored Python name patterns,
 `testpaths`, `norecursedirs` and `addopts`. It does not choose a configuration
 winner, apply patterns or interpret arguments. Explicit Python name-pattern
-declarations and source `__test__` flags leave the role unknown rather than
-manufacturing a default-test or ordinary-source verdict. Other options remain
+declarations and source `__test__` flags leave the role unknown. The producer
+recognizes writes to the module or its classes, and writes to a `.__test__`
+attribute whose receiver may be collected. Reads, annotation-only targets and
+function-local variables do not set a selection flag. Other options remain
 raw source evidence; even `addopts` may change native selection.
 
 Consumers that require actual changed-test membership obtain a source-bound

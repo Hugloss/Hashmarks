@@ -17,8 +17,10 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.paths import normalize_relative_path
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .python_binding_scope import PythonScopes
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .repository_observation import evidence_identity
+from .source_binding_contract import BindingObservationBound
 from .verification_context import MAX_CONTEXT_ANCESTORS
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_plan import _UnqualifiedNominationMember
@@ -66,18 +68,58 @@ def _python_test_declarations(tree: ast.Module) -> bool:
     return False
 
 
+def _pytest_flag_write(tree: ast.Module, targets: set[ast.AST]) -> bool:
+    """Keep writes that could set a flag on a module, class or collected object."""
+    if not targets:
+        return False
+    if any(isinstance(target, ast.Attribute) for target in targets):
+        # The receiver may alias a collected object. Leave native selection open.
+        return True
+    try:
+        syntax = PythonScopes(tree)
+    except BindingObservationBound:
+        return True
+    return (
+        "__test__" in syntax.root.bindings
+        or "__test__" in syntax.root.external_writes
+        or any(
+            scope.kind == "class"
+            and scope.parent is syntax.root
+            and "__test__" in scope.bindings
+            for scope in syntax.scopes
+        )
+    )
+
+
 def _pytest_dynamic_features(tree: ast.Module) -> list[str]:
     features: set[str] = set()
+    flag_targets: set[ast.AST] = set()
+    annotation_only: set[ast.AST] = set()
     for node in ast.walk(tree):
-        if isinstance(node, ast.Name) and node.id == "pytest_plugins":
-            features.add("pytest-plugin-consumers-not-observed")
-        if isinstance(node, ast.Name) and node.id == "__test__":
-            features.add("pytest-test-flag-not-interpreted")
-        if isinstance(node, ast.Attribute) and node.attr == "getfixturevalue":
-            features.add("dynamic-fixture-consumers-not-observed")
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            if node.name == "pytest_generate_tests":
+        match node:
+            case ast.Name(id="pytest_plugins"):
+                features.add("pytest-plugin-consumers-not-observed")
+            case (
+                ast.Name(id="__test__", ctx=ast.Store() | ast.Del())
+                | ast.Attribute(attr="__test__", ctx=ast.Store() | ast.Del())
+                | ast.alias(asname="__test__")
+                | ast.alias(name="__test__", asname=None)
+            ):
+                flag_targets.add(node)
+            case ast.AnnAssign(
+                target=ast.Name(id="__test__") | ast.Attribute(attr="__test__"),
+                value=None,
+            ):
+                annotation_only.add(node.target)
+            case ast.Attribute(attr="getfixturevalue"):
+                features.add("dynamic-fixture-consumers-not-observed")
+            case (
+                ast.FunctionDef(name="pytest_generate_tests")
+                | ast.AsyncFunctionDef(name="pytest_generate_tests")
+            ):
                 features.add("dynamic-test-generation-not-observed")
+    if _pytest_flag_write(tree, flag_targets - annotation_only):
+        features.add("pytest-test-flag-not-interpreted")
     return sorted(features)
 
 

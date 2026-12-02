@@ -215,6 +215,15 @@ def _bounded_symbol(value: object) -> str | None:
     return text
 
 
+def _exact_symbol_locator(symbol: str | None) -> tuple[str, str] | None:
+    if symbol is None or "::" not in symbol:
+        return None
+    path, qualname = symbol.split("::", 1)
+    if not qualname:
+        raise ValueError("exact symbol locator requires a qualname")
+    return normalize_relative_path(path, allow_root=False), qualname
+
+
 def _bounded_module(value: object) -> str | None:
     if value is None:
         return None
@@ -243,7 +252,10 @@ def _normalize_evidence_locator_claim(
     claimed_module = _bounded_module(module)
     if claimed_path is None and claimed_symbol is None and claimed_module is None:
         raise ValueError("each anchor requires path, symbol, and/or module")
-    if claimed_line is not None and claimed_path is None and claimed_module is None:
+    symbol_locator = _exact_symbol_locator(claimed_symbol)
+    if claimed_line is not None and not (
+        claimed_path or claimed_module or symbol_locator
+    ):
         raise ValueError("line requires path or module")
     return {
         **({"path": claimed_path} if claimed_path is not None else {}),
@@ -511,15 +523,23 @@ class RepositoryCorrelation(
         *,
         mappings: Sequence[Mapping[str, str]],
     ) -> _Resolution:
+        symbol_locator = _exact_symbol_locator(claims.symbol)
         if claims.path is None:
-            return self._resolve_pathless_anchor(claims)
-        repository_path, path_origin = self._map_external_path(claims.path, mappings)
-        if repository_path is None:
-            return _Resolution(
-                "unresolved",
-                path_origin,
-                path_origin,
+            if symbol_locator is None:
+                return self._resolve_pathless_anchor(claims)
+            repository_path, path_origin = symbol_locator[0], "repository-relative"
+        else:
+            repository_path, path_origin = self._map_external_path(
+                claims.path, mappings
             )
+            if repository_path is None:
+                return _Resolution("unresolved", path_origin, path_origin)
+            if symbol_locator is not None and symbol_locator[0] != repository_path:
+                return _Resolution(
+                    "claim-conflict",
+                    "symbol-path-does-not-match-resolved-path",
+                    path_origin,
+                )
         member, _raw = self.source.member(repository_path)
         if member.get("state") != "known-present":
             return _Resolution(
@@ -529,7 +549,10 @@ class RepositoryCorrelation(
                 repository_path,
             )
         return self._resolve_present_path_anchor(
-            claims, repository_path, path_origin=path_origin
+            claims,
+            repository_path,
+            path_origin=path_origin,
+            exact_qualname=symbol_locator[1] if symbol_locator is not None else None,
         )
 
     def _resolve_present_path_anchor(
@@ -538,6 +561,7 @@ class RepositoryCorrelation(
         repository_path: str,
         *,
         path_origin: str,
+        exact_qualname: str | None,
     ) -> _Resolution:
         if claims.module is not None:
             module_conflict = self._module_path_conflict(
@@ -545,6 +569,19 @@ class RepositoryCorrelation(
             )
             if module_conflict is not None:
                 return module_conflict
+        if exact_qualname is not None:
+            self.source.ensure_current(repository_path)
+            row = self.store.symbol_at(repository_path, exact_qualname)
+            if row is None or row["evidence_visibility"] == "deny":
+                return _Resolution(
+                    "unresolved",
+                    "symbol-not-found-at-resolved-path",
+                    path_origin,
+                    repository_path,
+                )
+            return self._resolve_symbol_rows(
+                repository_path, (row,), line=claims.line, path_origin=path_origin
+            )
         if claims.symbol is not None:
             return self._resolve_symbol_at_path(
                 repository_path,
@@ -687,6 +724,7 @@ class RepositoryCorrelation(
         line: int | None,
         path_origin: str,
     ) -> _Resolution:
+        self.source.ensure_current(path)
         rows = self.store.symbol_candidates_at_path(
             path,
             symbol,

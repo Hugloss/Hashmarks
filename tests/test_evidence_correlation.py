@@ -318,6 +318,120 @@ def test_symbol_only_evidence_preserves_repository_ambiguity(
     ]
 
 
+@pytest.mark.parametrize(
+    ("claims", "state", "candidates"),
+    [
+        (
+            {"path": "widget.py", "symbol": "Worker.run"},
+            "resolved-ambiguous",
+            ["Worker.run", "Worker.run@L4"],
+        ),
+        (
+            {"module": "widget", "symbol": "Worker.run", "line": 5},
+            "resolved-unique",
+            ["Worker.run@L4"],
+        ),
+        (
+            {"path": "widget.py", "symbol": "run"},
+            "resolved-ambiguous",
+            ["Worker.run", "Worker.run@L4"],
+        ),
+        ({"symbol": "widget.py::Worker.run"}, "resolved-unique", ["Worker.run"]),
+        (
+            {"symbol": "widget.py::Worker.run@L4", "line": 5},
+            "resolved-unique",
+            ["Worker.run@L4"],
+        ),
+        (
+            {"symbol": "widget.py::Worker.run@L4", "path": "/capture/widget.py"},
+            "resolved-unique",
+            ["Worker.run@L4"],
+        ),
+        (
+            {"symbol": "widget.py::Worker.run@L4", "line": 3},
+            "claim-conflict",
+            ["Worker.run@L4"],
+        ),
+        (
+            {"symbol": "widget.py::Worker.run@L4", "path": "other.py"},
+            "claim-conflict",
+            [],
+        ),
+        (
+            {"symbol": "widget.py::Worker.run@L4", "module": "other"},
+            "claim-conflict",
+            [],
+        ),
+        ({"symbol": "widget.py::run"}, "unresolved", []),
+        ({"symbol": "hidden.py::Worker.run"}, "unresolved", []),
+    ],
+)
+def test_python_correlation_distinguishes_lexical_names_and_exact_occurrences(
+    tmp_path: Path, claims: dict[str, object], state: str, candidates: list[str]
+) -> None:
+    source = (
+        "class Worker:\n    def run(self):\n        return 1\n"
+        "    def run(self, value):\n        return value\n"
+    )
+    for path in ("widget.py", "other.py", "hidden.py"):
+        (tmp_path / path).write_text(source, encoding="utf-8")
+    (tmp_path / ".hashmarks-context.toml").write_text(
+        '[[rule]]\npattern="hidden.py"\nindex=false\nvisibility="deny"\n',
+        encoding="utf-8",
+    )
+    request = _bundle({"anchor_id": "frame", **claims})
+    mappings = [{"external_prefix": "/capture", "repository_prefix": ""}]
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        packet = codemap.correlation.observe(
+            request, path_mappings=mappings, include_relationships=False
+        )
+        replay = codemap.correlation.observe(
+            request,
+            path_mappings=mappings,
+            include_relationships=False,
+            previous_correlation=packet,
+        )
+    (bundle,) = assert_records(packet["bundles"])
+    (anchor,) = assert_records(bundle["anchors"])
+    assert anchor["claims"] == {**claims, "metadata": {}}
+    resolution = assert_object(anchor["resolution"])
+    assert resolution["state"] == state
+    assert [
+        row["qualname"] for row in assert_records(resolution["candidates"])
+    ] == candidates
+    if state == "resolved-unique":
+        assert resolution["repository_path"] == "widget.py"
+        assert assert_object(resolution["symbol"])["qualname"] == candidates[0]
+    assert replay["correlation_identity"] == packet["correlation_identity"]
+
+
+def test_scoped_symbol_correlation_refreshes_declarations_after_an_edit(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "widget.py"
+    original = "class Worker:\n    def run(self): return 1\n"
+    path.write_text(original, encoding="utf-8")
+    request = _bundle(
+        {"anchor_id": "frame", "path": "widget.py", "symbol": "Worker.run"}
+    )
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        before = codemap.correlation.observe(request, include_relationships=False)
+        path.write_text(original + "    def run(self): return 2\n", encoding="utf-8")
+        after = codemap.correlation.observe(
+            request, include_relationships=False, previous_correlation=before
+        )
+    (bundle,) = assert_records(after["bundles"])
+    (anchor,) = assert_records(bundle["anchors"])
+    resolution = assert_object(anchor["resolution"])
+    assert resolution["state"] == "resolved-ambiguous"
+    assert [row["qualname"] for row in assert_records(resolution["candidates"])] == [
+        "Worker.run",
+        "Worker.run@L3",
+    ]
+
+
 def test_conflicting_symbol_and_line_stays_a_claim_conflict(
     tmp_path: Path,
 ) -> None:
@@ -450,18 +564,22 @@ def test_anchor_reordering_within_bundle_does_not_change_correlation_identity(
     )["metadata"] == {"ordinal": 1}
 
 
+@pytest.mark.parametrize("query", ["duplicate", "Worker.duplicate"])
 def test_symbol_candidate_bound_preserves_ambiguity(
     tmp_path: Path,
+    query: str,
 ) -> None:
     source = tmp_path / "many.py"
-    source.write_text(
+    definitions = (
         "\n\n".join(
             f"class C{index}:\n    def duplicate(self):\n        return {index}"
             for index in range(40)
         )
-        + "\n",
-        encoding="utf-8",
+        if query == "duplicate"
+        else "class Worker:\n"
+        + "\n".join(f"    def duplicate(self): return {index}" for index in range(40))
     )
+    source.write_text(definitions + "\n", encoding="utf-8")
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
         packet = codemap.correlation.observe(
@@ -469,7 +587,7 @@ def test_symbol_candidate_bound_preserves_ambiguity(
                 {
                     "anchor_id": "dense",
                     "path": "many.py",
-                    "symbol": "duplicate",
+                    "symbol": query,
                 }
             ),
             include_relationships=False,
