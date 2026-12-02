@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.4 — 2026-12-02
+
+- Python caller, field and import lookups now distinguish same-named declarations across lexical scopes. Changed-code and test-selection evidence also follows relative imports and preserves uncertainty when a target cannot be resolved.
+- Python source reads and outlines preserve occurrence-specific locators and source ranges for repeated declarations and overloads. Signature previews, caller evidence and task packets use bounded context and avoid repeating task text.
+- Removing or replacing a directory now invalidates cached identities for its descendants. Rechecking an unchanged evidence identity preserves its observed freshness state.
+
 ## 0.36.3 — 2026-11-12
 
 - Reuse each changed member's qualified source role when observing shared verification support, reducing repeated source and configuration reads. Preserve exact evidence, uncertainty and the final source/configuration ledger recheck; changes during observation still require reconciliation before publication.
