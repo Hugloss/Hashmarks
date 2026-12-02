@@ -567,7 +567,12 @@ class RepositoryCorrelation(
         path_origin: str,
         exact_qualname: str | None,
     ) -> _Resolution:
-        self.source.ensure_current(repository_path)
+        if (
+            claims.symbol is not None
+            or claims.line is not None
+            or claims.module is not None
+        ):
+            self.source.ensure_current(repository_path)
         if claims.module is not None:
             module_conflict = self._module_path_conflict(
                 repository_path, claims.module, path_origin=path_origin

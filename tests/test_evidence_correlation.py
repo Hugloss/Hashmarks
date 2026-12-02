@@ -541,6 +541,39 @@ def test_retained_correlation_reconciles_its_indexed_contributor(
         assert assert_object(anchor["source_equivalence"])["state"] == "unknown"
 
 
+def test_member_only_correlation_preserves_an_enclosing_read_generation(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "widget.py"
+    path.write_text("def left(): return 1\n")
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        member, _ = native.source.member("widget.py")
+        request = _bundle(
+            {
+                "anchor_id": "frame",
+                "path": "widget.py",
+                "member_revision": member["member_revision"],
+            }
+        )
+        path.write_text("def different(): return 2\n")
+        with native.reads.session():
+            stale = native.correlation.observe(request, include_relationships=False)
+        anchor = _anchors(stale)["frame"]
+        (row,) = assert_records(_binding(stale, anchor)["evidence"])
+        assert row["member_state"] == "unknown"
+        assert row["reason"] == "member-revision-mismatch"
+        assert anchor["source_equivalence"] == {"state": "unknown", "basis": []}
+        native.index.sync(["widget.py"])
+        fresh = native.correlation.observe(
+            request, include_relationships=False, previous_correlation=stale
+        )
+    assert (
+        assert_object(_anchors(fresh)["frame"]["source_equivalence"])["state"]
+        == "mismatch"
+    )
+
+
 def test_unqualified_binding_digest_cannot_prove_or_disprove_equivalence(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

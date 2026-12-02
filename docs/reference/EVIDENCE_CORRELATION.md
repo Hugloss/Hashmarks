@@ -136,6 +136,8 @@ A path can resolve even when no containing symbol exists. Symbol-only evidence m
 
 Path and module locators refresh their selected member before using its
 declarations. Bare names recheck candidate members from the indexed generation.
+An anchor naming only a member compares its observed digest with the indexed
+revision within the selected generation. Drift leaves equivalence unknown.
 Call `index.sync()` to discover new candidates across the repository after
 edits. Candidate completeness describes the indexed lookup.
 
