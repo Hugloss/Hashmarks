@@ -8,6 +8,24 @@ from typing import cast
 
 class CorrelationValues:
     @staticmethod
+    def _unqualified_line(
+        anchor: Mapping[str, object], binding: Mapping[str, object]
+    ) -> tuple[str, str] | None:
+        """A member match alone cannot establish that the claimed line exists."""
+        resolution = cast(Mapping[str, object], anchor["resolution"])
+        claims = cast(Mapping[str, object], anchor["claims"])
+        if resolution.get("state") != "resolved-unique" or claims.get("line") is None:
+            return None
+        rows = binding.get("evidence")
+        if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], Mapping):
+            locator = rows[0].get("locator_state")
+            if locator == "known-present":
+                return None
+            if locator == "outside-member":
+                return "claim-conflict", "declared-span-outside-member"
+        return "unresolved", "claimed-line-not-observed"
+
+    @staticmethod
     def _equivalence(
         anchor: Mapping[str, object],
         binding: Mapping[str, object],
@@ -30,19 +48,19 @@ class CorrelationValues:
     ) -> dict[str, object]:
         basis: list[dict[str, object]] = []
         unchecked = False
-        for claim_key, observed_key, kind in (
-            ("member_revision", "member_revision", "member-revision"),
-            ("span_identity", "span_identity", "span-identity"),
+        for key, state_key, kind in (
+            ("member_revision", "member_state", "member-revision"),
+            ("span_identity", "content_state", "span-identity"),
         ):
-            if claims.get(claim_key) is None:
+            if claims.get(key) is None:
                 continue
-            if observed.get(observed_key) is None:
+            if observed.get(state_key) != "known-present" or observed.get(key) is None:
                 unchecked = True
                 continue
             basis.append(
                 {
                     "kind": kind,
-                    "matched": str(claims[claim_key]) == str(observed[observed_key]),
+                    "matched": str(claims[key]) == str(observed[key]),
                 }
             )
         if any(not row["matched"] for row in basis):

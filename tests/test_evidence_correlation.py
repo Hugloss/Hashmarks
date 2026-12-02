@@ -20,6 +20,11 @@ from hashmarks.codemap.repository_source import RepositorySource
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from hashmarks.codemap.repository_evidence_bindings import (
+        EvidenceSpan,
+        RepositoryBindings,
+    )
+
 
 def _bundle(
     *anchors: Mapping[str, object], completeness: str = "complete"
@@ -43,6 +48,11 @@ def _binding(
     binding_id = assert_object(anchor)["repository_evidence_binding_id"]
     rows = assert_records(assert_object(packet["repository_evidence"])["bindings"])
     return next(row for row in rows if row["binding_id"] == binding_id)
+
+
+def _anchors(packet: dict[str, object]) -> dict[str, dict[str, object]]:
+    (bundle,) = assert_records(packet["bundles"])
+    return {str(a["anchor_id"]): a for a in assert_records(bundle["anchors"])}
 
 
 def _resign_correlation(codemap: CodeMap, packet: dict[str, object]) -> None:
@@ -430,6 +440,161 @@ def test_scoped_symbol_correlation_refreshes_declarations_after_an_edit(
         "Worker.run",
         "Worker.run@L3",
     ]
+
+
+@pytest.mark.parametrize(
+    "line", [1.9, float("inf"), float("-inf"), float("nan"), 2**64]
+)
+def test_invalid_line_cannot_become_a_different_location(line: float | int) -> None:
+    with pytest.raises(ValueError, match="line"):
+        validate_evidence_locator_claim(path="widget.py", line=line)
+
+
+def test_exact_symbol_keeps_leading_space_in_member_name(tmp_path: Path) -> None:
+    (tmp_path / " widget.py").write_text("def run(): return 1\n")
+    (tmp_path / "widget.py").write_text("def run(): return 2\n")
+    query = " widget.py::run"
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        request = _bundle({"anchor_id": "frame", "symbol": query, "line": "1"})
+        first = native.correlation.observe(request, include_relationships=False)
+        replay = native.correlation.observe(
+            request, include_relationships=False, previous_correlation=first
+        )
+        source = native.source.read(query)
+    anchor = _anchors(replay)["frame"]
+    assert anchor["claims"] == {"symbol": query, "line": 1, "metadata": {}}
+    assert (
+        assert_object(anchor["resolution"])["repository_path"]
+        == source["path"]
+        == " widget.py"
+    )
+
+
+def test_line_correspondence_requires_a_present_physical_line(tmp_path: Path) -> None:
+    (tmp_path / "widget.py").write_text("def run(): return 1\n\n# last line\n")
+    request = _bundle(
+        {"anchor_id": "blank", "path": "widget.py", "line": 2.0},
+        {"anchor_id": "comment", "path": "widget.py", "line": 3},
+        {"anchor_id": "past", "module": "widget", "line": 4},
+    )
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        packet = native.correlation.observe(request, include_relationships=False)
+        replay = native.correlation.observe(
+            request, include_relationships=False, previous_correlation=packet
+        )
+        anchors = _anchors(replay)
+        for key in ("blank", "comment"):
+            assert (
+                assert_object(anchors[key]["resolution"])["state"] == "resolved-unique"
+            )
+        resolution = assert_object(anchors["past"]["resolution"])
+        assert resolution["state"] == "claim-conflict"
+        assert resolution["reason"] == "declared-span-outside-member"
+        # A re-signed previous projection cannot restore the invalid positive.
+        original = assert_object(_anchors(packet)["past"]["resolution"])
+        original.update(
+            state="resolved-unique", reason="path-line-no-containing-symbol"
+        )
+        _resign_correlation(native, packet)
+        with pytest.raises(ValueError, match="line resolution contradicts"):
+            native.correlation.observe(request, previous_correlation=packet)
+
+
+@pytest.mark.parametrize(
+    "claim",
+    [
+        {"path": "widget.py", "line": 1},
+        {"module": "widget", "line": 1},
+        {"symbol": "left"},
+    ],
+)
+def test_retained_correlation_reconciles_its_indexed_contributor(
+    tmp_path: Path, claim: dict[str, object]
+) -> None:
+    path = tmp_path / "widget.py"
+    path.write_text("def left(): return 1\n")
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        old, _ = native.source.member("widget.py")
+        request = _bundle(
+            {"anchor_id": "frame", "member_revision": old["member_revision"], **claim}
+        )
+        before = native.correlation.observe(request, include_relationships=False)
+        path.write_text("def different(): return 2\n")
+        after = native.correlation.observe(
+            request, include_relationships=False, previous_correlation=before
+        )
+        native.index.sync()
+        control = native.correlation.observe(request, include_relationships=False)
+    anchor = _anchors(after)["frame"]
+    assert anchor["resolution"] == _anchors(control)["frame"]["resolution"]
+    if "line" in claim:
+        assert (
+            assert_object(assert_object(anchor["resolution"])["symbol"])["name"]
+            == "different"
+        )
+        assert assert_object(anchor["source_equivalence"])["state"] == "mismatch"
+    else:
+        assert assert_object(anchor["resolution"])["state"] == "unresolved"
+        assert assert_object(anchor["source_equivalence"])["state"] == "unknown"
+
+
+def test_unqualified_binding_digest_cannot_prove_or_disprove_equivalence(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = tmp_path / "widget.py"
+    path.write_text("def run(): return 1\n")
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        member, _ = native.source.member("widget.py")
+        observe_span = native.bindings._observe_span
+
+        def change_before_binding(
+            owner: RepositoryBindings, span: EvidenceSpan
+        ) -> dict[str, object]:
+            path.write_text("def changed(): return 2\n")
+            return observe_span(span)
+
+        monkeypatch.setattr(
+            type(native.bindings), "_observe_span", change_before_binding
+        )
+        packet = native.correlation.observe(
+            _bundle(
+                *(
+                    {
+                        "anchor_id": key,
+                        "path": "widget.py",
+                        "line": 1,
+                        "member_revision": digest,
+                    }
+                    for key, digest in [
+                        ("matching", member["member_revision"]),
+                        ("other", "0" * 64),
+                    ]
+                )
+            ),
+            include_relationships=False,
+        )
+        for anchor in _anchors(packet).values():
+            (row,) = assert_records(_binding(packet, anchor)["evidence"])
+            assert (row["member_state"], row["reason"]) == (
+                "unknown",
+                "member-revision-mismatch",
+            )
+            assert row["member_revision"] == member["member_revision"]
+            assert anchor["source_equivalence"] == {"state": "unknown", "basis": []}
+            assert assert_object(anchor["resolution"])["state"] == "unresolved"
+        # Recomputed packet identity does not qualify the retained index digest.
+        _anchors(packet)["matching"]["source_equivalence"] = {
+            "state": "proven",
+            "basis": [{"kind": "member-revision", "matched": True}],
+        }
+        _resign_correlation(native, packet)
+        with pytest.raises(ValueError, match="source equivalence mismatch"):
+            native.correlation.observe([], previous_correlation=packet)
 
 
 def test_conflicting_symbol_and_line_stays_a_claim_conflict(

@@ -207,7 +207,9 @@ def _bounded_identifier(value: object, *, label: str) -> str:
 def _bounded_symbol(value: object) -> str | None:
     if value is None:
         return None
-    text = str(value).strip()
+    text = str(value)
+    if "::" not in text:
+        text = text.strip()
     if not text:
         return None
     if len(text) > _MAX_SYMBOL_CHARS:
@@ -283,7 +285,7 @@ def validate_evidence_locator_claim(
 def _positive_line(value: object) -> int | None:
     if value is None:
         return None
-    if isinstance(value, bool):
+    if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
         raise ValueError("line must be a positive integer")
     try:
         if not isinstance(value, (str, int, float, bytes, bytearray)):
@@ -293,6 +295,8 @@ def _positive_line(value: object) -> int | None:
         raise ValueError("line must be a positive integer") from exc
     if line < 1:
         raise ValueError("line must be a positive integer")
+    if line.bit_length() > 63:
+        raise ValueError("line exceeds the signed 64-bit repository locator range")
     return line
 
 
@@ -563,6 +567,7 @@ class RepositoryCorrelation(
         path_origin: str,
         exact_qualname: str | None,
     ) -> _Resolution:
+        self.source.ensure_current(repository_path)
         if claims.module is not None:
             module_conflict = self._module_path_conflict(
                 repository_path, claims.module, path_origin=path_origin
@@ -570,7 +575,6 @@ class RepositoryCorrelation(
             if module_conflict is not None:
                 return module_conflict
         if exact_qualname is not None:
-            self.source.ensure_current(repository_path)
             row = self.store.symbol_at(repository_path, exact_qualname)
             if row is None or row["evidence_visibility"] == "deny":
                 return _Resolution(
@@ -610,6 +614,7 @@ class RepositoryCorrelation(
         if module_resolution.state != "resolved-unique":
             return module_resolution
         assert module_resolution.repository_path is not None
+        self.source.ensure_current(module_resolution.repository_path)
         if claims.symbol is not None:
             return self._resolve_symbol_at_path(
                 module_resolution.repository_path,
@@ -690,6 +695,8 @@ class RepositoryCorrelation(
             symbol,
             limit=_MAX_SYMBOL_CANDIDATES + 1,
         )
+        for path in dict.fromkeys(str(row["path"]) for row in rows):
+            self.source.ensure_current(path)
         candidates = tuple(rows[:_MAX_SYMBOL_CANDIDATES])
         truncated = len(rows) > _MAX_SYMBOL_CANDIDATES
         if len(rows) == 1:
@@ -724,7 +731,6 @@ class RepositoryCorrelation(
         line: int | None,
         path_origin: str,
     ) -> _Resolution:
-        self.source.ensure_current(path)
         rows = self.store.symbol_candidates_at_path(
             path,
             symbol,
@@ -1206,6 +1212,11 @@ class RepositoryCorrelation(
         binding = binding_rows.get(binding_id)
         if binding is None:
             return
+        if qualification := RepositoryCorrelation._unqualified_line(anchor, binding):
+            resolution = cast(dict[str, object], anchor["resolution"])
+            resolution["state"], resolution["reason"] = qualification
+            resolution.pop("symbol", None)
+            resolution["candidates"] = []
         anchor["source_equivalence"] = RepositoryCorrelation._equivalence(
             anchor, binding
         )

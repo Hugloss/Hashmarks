@@ -58,6 +58,17 @@ def test_changed_set_qualifies_each_python_use_in_its_own_scope(
     [
         (
             "from owner import calculate_tax\n"
+            "def testAmount(): assert calculate_tax() == 2\n",
+            "testAmount",
+        ),
+        (
+            "from owner import calculate_tax\nimport pytest\n"
+            "@pytest.fixture\ndef test_amount(): return calculate_tax()\n"
+            "def test_other(): assert True\n",
+            None,
+        ),
+        (
+            "from owner import calculate_tax\n"
             "def test_calculate_tax(): assert True\n"
             "def test_charges(): assert calculate_tax() == 2\n",
             "test_charges",

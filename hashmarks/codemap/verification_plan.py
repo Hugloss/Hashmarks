@@ -16,9 +16,12 @@ from .decision_session import ReadScopeOwner, decision_scoped, reconcile_decisio
 from .ecmascript_syntax import module_declarations
 from .go_module_declaration import declared_go_module
 from .providers import SourceSyntaxError, SourceSyntaxProvider, source_grammar
+from .python_bindings import PythonBindings
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .repository_observation import evidence_identity
+from .source_binding_contract import BindingObservationBound
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
+from .verification_reference_syntax import is_pytest_fixture
 
 if TYPE_CHECKING:
     from .evidence_verification import RepositoryVerification
@@ -58,12 +61,12 @@ class VerificationPlanMixin:
     def _verification_test_symbol(
         symbol: str | None, qualname: str | None
     ) -> str | None:
-        if isinstance(symbol, str) and symbol.startswith("test_"):
+        if isinstance(symbol, str) and symbol.startswith("test"):
             return symbol
         if not isinstance(qualname, str):
             return None
         root_symbol = qualname.split(".", 1)[0]
-        return root_symbol if root_symbol.startswith("test_") else None
+        return root_symbol if root_symbol.startswith("test") else None
 
     def _python_verification_plan(
         self,
@@ -377,17 +380,28 @@ class VerificationPlanMixin:
             tree = parse_python_ast(source)
         except (SyntaxError, ValueError, UnicodeError) as exc:
             raise _UnqualifiedNominationMember("python-test-syntax") from exc
-        matches = sum(
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and node.name == name
+        matches = [
+            node
             for node in tree.body
-        )
-        if matches != 1:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and node.name == name
+        ]
+        if len(matches) != 1:
             raise _UnqualifiedNominationMember("python-test-node-unqualified")
+        node = matches[0]
+        if node.decorator_list:
+            try:
+                fixture = is_pytest_fixture(node, PythonBindings(tree, source))
+            except BindingObservationBound as exc:
+                raise _UnqualifiedNominationMember(
+                    "python-test-node-unqualified"
+                ) from exc
+            if fixture:
+                raise _UnqualifiedNominationMember("python-test-node-unqualified")
 
-    @classmethod
+    @staticmethod
     def _qualified_python_test_symbol(
-        cls, symbol: str | None, qualname: str | None
+        symbol: str | None, qualname: str | None
     ) -> str | None:
         """Refuse to flatten nested or contradictory requested source identities.
 
@@ -401,13 +415,13 @@ class VerificationPlanMixin:
         for selector in (symbol, qualname):
             if selector is not None and (
                 not isinstance(selector, str)
-                or not selector.startswith("test_")
+                or not selector.startswith("test")
                 or not selector.isidentifier()
             ):
                 raise _UnqualifiedNominationMember("python-test-selector-unqualified")
         if symbol is not None and qualname is not None and symbol != qualname:
             raise _UnqualifiedNominationMember("python-test-selection-conflict")
-        return cls._verification_test_symbol(symbol, qualname)
+        return symbol or qualname
 
     def _python_surface_nomination(
         self,
