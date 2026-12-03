@@ -24,6 +24,7 @@ from .source_binding_contract import BindingObservationBound
 from .verification_context import MAX_CONTEXT_ANCESTORS
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_plan import _UnqualifiedNominationMember
+from .verification_reference_syntax import python_test_declarations
 
 if TYPE_CHECKING:
     from .evidence_verification import (
@@ -52,20 +53,6 @@ _PYTEST_SELECTION_OPTIONS = _PYTEST_NAME_OPTIONS | {
 }
 _PYTEST_TOML_CONFIG = {"pytest.toml", ".pytest.toml"}
 _PathDetails = tuple[str, str, list[str]]
-
-
-def _python_test_declarations(tree: ast.Module) -> bool:
-    functions = (ast.FunctionDef, ast.AsyncFunctionDef)
-    for statement in tree.body:
-        if isinstance(statement, functions) and statement.name.startswith("test_"):
-            return True
-        if isinstance(statement, ast.ClassDef) and statement.name.startswith("Test"):
-            if any(
-                isinstance(child, functions) and child.name.startswith("test_")
-                for child in statement.body
-            ):
-                return True
-    return False
 
 
 def _pytest_flag_write(tree: ast.Module, targets: set[ast.AST]) -> bool:
@@ -133,8 +120,14 @@ def _python_path_details(raw: bytes, *, conftest: bool) -> _PathDetails:
         return "verification-support", "pytest-conftest", unsupported
     if "pytest-test-flag-not-interpreted" in unsupported:
         return "unknown", "pytest-test-flag-not-interpreted", unsupported
-    if _python_test_declarations(tree):
-        return "verifier", "python-test-declaration", unsupported
+    try:
+        if (
+            next(python_test_declarations(tree, raw, include_methods=True), None)
+            is not None
+        ):
+            return "verifier", "python-test-declaration", unsupported
+    except BindingObservationBound:
+        return "unknown", "python-test-declarations-unqualified", unsupported
     return "verification-support", "test-domain-support-source", unsupported
 
 
@@ -158,18 +151,6 @@ def _ini_options(name: str, raw: bytes) -> Mapping[str, object] | None:
     if parser.has_section(section):
         return dict(parser.items(section))
     return {} if name in {"pytest.ini", ".pytest.ini"} else None
-
-
-def _ini_config_details(name: str, raw: bytes) -> _PathDetails:
-    try:
-        options = _ini_options(name, raw)
-    except _UnqualifiedNominationMember:
-        return "unknown", "pytest-configuration-syntax-unqualified", []
-    return (
-        ("verification-support", "pytest-configuration", [])
-        if options is not None
-        else ("source", "repository-source", [])
-    )
 
 
 def _test_filename(path: PurePosixPath) -> bool:
@@ -269,18 +250,23 @@ class VerificationSupportMixin:
 
     """Extend the verification owner with syntax and scope observations only."""
 
-    def _pytest_selection_options(self, filename: str, raw: bytes) -> dict[str, object]:
-        """Translate only authored options; native matching is not performed."""
+    def _pytest_config_options(
+        self, filename: str, raw: bytes
+    ) -> Mapping[str, object] | None:
+        """Observe an authored configuration without choosing a native winner."""
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
         if filename == "pyproject.toml":
-            options = self._pytest_manifest_options(raw)
-        elif filename in _PYTEST_TOML_CONFIG:
-            options = tomllib.loads(raw.decode("utf-8")).get("pytest")
-            if options is not None and not isinstance(options, Mapping):
+            return self._pytest_manifest_options(raw)
+        if filename in _PYTEST_TOML_CONFIG:
+            options = tomllib.loads(raw.decode("utf-8")).get("pytest", {})
+            if not isinstance(options, Mapping):
                 raise _UnqualifiedNominationMember("pytest-configuration-options")
-        else:
-            options = _ini_options(filename, raw)
+            return options
+        return _ini_options(filename, raw)
+
+    def _pytest_selection_options(self, filename: str, raw: bytes) -> dict[str, object]:
+        options = self._pytest_config_options(filename, raw)
         return (
             {
                 key: options[key]
@@ -363,14 +349,22 @@ class VerificationSupportMixin:
         path = PurePosixPath(rel)
         if path.name == "conftest.py":
             return _python_path_details(raw, conftest=True)
-        if path.name in _INI_CONFIG:
-            return _ini_config_details(path.name, raw)
-        if path.name == "pyproject.toml":
+        if (
+            path.name == "pyproject.toml"
+            or path.name in _PYTEST_TOML_CONFIG
+            or path.name in _INI_CONFIG
+        ):
             try:
-                if self._pytest_manifest_declaration(raw):
+                if self._pytest_config_options(path.name, raw) is not None:
                     return "verification-support", "pytest-configuration", []
-            except _UnqualifiedNominationMember:
+            except (
+                _UnqualifiedNominationMember,
+                UnicodeError,
+                tomllib.TOMLDecodeError,
+            ):
                 return "unknown", "pytest-configuration-syntax-unqualified", []
+            if path.name in _INI_CONFIG:
+                return "source", "repository-source", []
         return self._test_domain_details(path, raw)
 
     def _test_domain_details(self, path: PurePosixPath, raw: bytes) -> _PathDetails:

@@ -189,7 +189,9 @@ class RepositoryBindings(
     def _observe_reference(self, ref: EvidenceReference) -> dict[str, object]:
         if isinstance(ref, EvidenceSpan):
             return self._observe_span(ref)
-        member, _raw = self.source.member(ref.path)
+        # Verify the indexed digest without rebinding this observation to a
+        # newer generation or requesting disclosure of the member's contents.
+        member, _raw = self.source.member(ref.path, verify_indexed_revision=True)
         return {
             "scope": "member",
             **member,

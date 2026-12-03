@@ -936,8 +936,6 @@ class RepositoryVerification(
         scored: list[tuple[int, str]] = []
         for symbol in test_symbols:
             name = str(symbol.get("name") or "")
-            if not name.startswith("test_"):
-                continue
             terms = set(_query_terms(name)) | set(
                 _query_terms(str(symbol.get("qualname") or ""))
             )
@@ -983,7 +981,15 @@ class RepositoryVerification(
             # A class method has no flat file::function selector. A lexical
             # candidate may still disclose a name; only witnessed uses narrow a
             # selected reference to a particular declaration.
-            symbols = [row for row in symbols if row.get("qualname") == row.get("name")]
+            index = self._verification_reference_index_for_path(state, path)
+            if index is None:
+                return None
+            symbols = [
+                row
+                for row in symbols
+                if row.get("qualname") == row.get("name")
+                and row.get("name") in index.flat_tests
+            ]
             reads = state.file_read_references.get(path, ())
             if (
                 state.refs_by_path.get(path)
@@ -994,14 +1000,12 @@ class RepositoryVerification(
                     state.direct_uses.get(path) or state.indirect_tests.get(path, ())
                 )
                 if reads:
-                    index = self._verification_reference_index_for_path(state, path)
-                    if index is not None:
-                        tests.update(
-                            index.flat_tests.intersection(
-                                str(read.get("test_symbol")) for read in reads
-                            )
-                        )
+                    tests.update(str(read.get("test_symbol")) for read in reads)
                 symbols = [row for row in symbols if row.get("name") in tests]
+        else:
+            symbols = [
+                row for row in symbols if str(row.get("name") or "").startswith("test_")
+            ]
         return self._verification_relevance_test_symbol(symbols, state.task_terms)
 
     def _verification_candidate_row(

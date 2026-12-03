@@ -225,6 +225,10 @@ class CorrelationPacketValidation(CorrelationValues):
         if not _json_equal(anchor.get("repository_evidence"), expected_reference):
             raise ValueError(f"{label} correlation anchor evidence mismatch")
         self._validate_anchor_references(anchor, binding, label=label)
+        if self._unqualified_line(anchor, binding) is not None:
+            raise ValueError(
+                f"{label} correlation line resolution contradicts its binding"
+            )
         if not _json_equal(
             anchor.get("source_equivalence"),
             self._equivalence(anchor, binding),

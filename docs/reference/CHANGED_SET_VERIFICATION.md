@@ -176,13 +176,17 @@ digest describes the loaded compiler entry file only, not its dependency closure
 
 A changed verifier has an explicit `changed-verifier` relationship to itself.
 Python verifier roles require source declarations in a canonical test domain;
-test helpers, factories and data remain support. Native polyglot test-file
+the default function and method prefix is `test`. A decorator qualified by its
+source import as `pytest.fixture` marks a fixture declaration. Test helpers,
+fixtures, factories and data remain support. Native polyglot test-file
 classification uses the existing syntax provider and repository test domains.
 Missing capability, malformed source and denied evidence remain unknown.
 
 Qualified `conftest.py` and pytest configuration may expose
 `pytest-conftest-scope` / `pytest-configuration-scope` applicability relationships
-to indexed Python verifiers beneath their directory. These are **related
+to indexed Python verifiers beneath their directory. Standalone `pytest.toml`
+and `.pytest.toml` declarations and `[tool.pytest]` in `pyproject.toml` share
+the same configuration owner used to read a verifier’s selection options. These are **related
 structural applicability**, not proof that every test consumes a particular
 fixture. Fixture overrides, plugins, dynamic fixture lookup, generated tests,
 runner collection and runtime configuration selection are not inferred. The

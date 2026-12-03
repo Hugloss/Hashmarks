@@ -340,6 +340,7 @@ class RepositorySource(
         *,
         include_bytes: bool,
         max_bytes: int | None = None,
+        verify_indexed_revision: bool = False,
     ) -> _RepositoryMemberRead | dict[str, object]:
         try:
             if include_bytes:
@@ -350,12 +351,12 @@ class RepositorySource(
                         source.path, max_bytes=max_bytes
                     )
                 )
-            elif source.row is None:
+            elif source.row is None or verify_indexed_revision:
                 digest = self.file_store.digest(
                     source.path,
                     workspace=self.workspace,
                     relative_path=source.rel,
-                    force=True,
+                    force=source.row is None,
                 )
                 raw = None
             else:
@@ -405,6 +406,7 @@ class RepositorySource(
         *,
         include_bytes: bool = False,
         max_bytes: int | None = None,
+        verify_indexed_revision: bool = False,
     ) -> tuple[dict[str, object], bytes | None]:
         """Observe one repository member through canonical policy/revision authority."""
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
@@ -441,7 +443,10 @@ class RepositorySource(
             )
 
         read = self._read_repository_member_source(
-            source, include_bytes=include_bytes, max_bytes=max_bytes
+            source,
+            include_bytes=include_bytes,
+            max_bytes=max_bytes,
+            verify_indexed_revision=verify_indexed_revision,
         )
         if isinstance(read, dict):
             return read, None

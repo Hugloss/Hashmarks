@@ -23,6 +23,30 @@ def _source(body: str) -> str:
 
 
 @pytest.mark.parametrize(
+    ("decorator", "expected"), [("", True), ("@provider()\n", False)]
+)
+def test_literal_file_reads_respect_nonunderscore_test_names_and_fixture_bindings(
+    tmp_path: Path, decorator: str, expected: bool
+) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / _TARGET).write_text("hello")
+    (tmp_path / "tests").mkdir()
+    (tmp_path / _READER).write_text(
+        _PREFIX
+        + "from pytest import fixture as provider\n"
+        + decorator
+        + "def testGuide():\n    "
+        + _READ
+        + "\n"
+        + "def test_control(): pass\n"
+    )
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        changed = native.verification.changed_set((_TARGET,))
+    assert bool(changed["targets"]) is expected
+
+
+@pytest.mark.parametrize(
     "body",
     [
         pytest.param("document = 'docs/guide.md'\nassert document", id="lexical-only"),

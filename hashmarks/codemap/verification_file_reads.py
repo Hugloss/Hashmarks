@@ -24,6 +24,7 @@ from .python_binding_scope import (
     unfiltered_literal_comprehension,
     visit_discarded_value,
 )
+from .source_binding_contract import BindingObservationBound
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_reference_syntax import (
     assertion_message_unreachable,
@@ -32,6 +33,7 @@ from .verification_reference_syntax import (
     literal_truth,
     possible_boolean_operands,
     possible_comprehension_inputs,
+    python_test_declarations,
     visit_suite_fields,
 )
 
@@ -228,6 +230,7 @@ def _has_loop_exit(node: ast.AST, *, nested_loop: bool = False) -> bool:
 @dataclass(frozen=True)
 class _ReadSyntaxScope:
     tests_only: bool
+    test_functions: frozenset[ast.FunctionDef | ast.AsyncFunctionDef]
     copy_imports: tuple[frozenset[str], frozenset[str]]
     copy_inputs_only: bool
 
@@ -251,6 +254,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.collections: dict[str, tuple[tuple[str, ...], ...]] = {}
         self.iterated_targets: set[str] = set()
         self.tests_only = scope.tests_only
+        self.test_functions = scope.test_functions
         self.copy_modules, self.copy_functions = scope.copy_imports
         self.copy_inputs_only = scope.copy_inputs_only
         self.copy_scope = True
@@ -265,7 +269,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.in_function = True
         self.terminated = False
         self.test = (
-            node.name if not self.tests_only or node.name.startswith("test_") else None
+            node.name if not self.tests_only or node in self.test_functions else None
         )
         outer_collections = self.collections.copy()
         outer_targets = self.iterated_targets
@@ -531,8 +535,17 @@ def literal_repository_file_reads(
     target: str,
     *,
     tests_only: bool = True,
+    raw: bytes | None = None,
     include_directory_copies: bool = False,
 ) -> list[dict[str, object]]:
+    try:
+        test_functions = (
+            frozenset(python_test_declarations(tree, raw, include_methods=False))
+            if tests_only
+            else frozenset()
+        )
+    except BindingObservationBound:
+        return []
     counts, collection_uses, iteration_uses = _name_uses(tree)
     names = _path_imports(tree, counts)
     roots = _root_bindings(
@@ -550,6 +563,7 @@ def literal_repository_file_reads(
         ),
         scope=_ReadSyntaxScope(
             tests_only=tests_only,
+            test_functions=test_functions,
             copy_imports=_copy_imports(tree, counts)
             if include_directory_copies
             else (frozenset(), frozenset()),
@@ -592,6 +606,7 @@ class VerificationFileReadsMixin:
             snapshot.tree,
             path,
             target,
+            raw=snapshot.source.encode("utf-8"),
             include_directory_copies=copy_import_qualified,
         )
         self.source.ensure_current(path)
