@@ -27,6 +27,110 @@ def _role(native: CodeMap, path: str) -> dict[str, object]:
 
 
 @pytest.mark.parametrize(
+    ("config", "content"),
+    [
+        ("pytest.ini", "[pytest]\naddopts=-ra\n"),
+        ("pytest.toml", '[pytest]\naddopts=["-ra"]\n'),
+        (".pytest.toml", '[pytest]\naddopts=["-ra"]\n'),
+        ("pyproject.toml", '[tool.pytest]\naddopts=["-ra"]\n'),
+        ("pyproject.toml", '[tool.pytest.ini_options]\naddopts="-ra"\n'),
+    ],
+)
+def test_changed_pytest_config_retains_the_same_applicability_as_the_test(
+    tmp_path: Path, config: str, content: str
+) -> None:
+    target = "tests/test_amounts.py"
+    (tmp_path / "tests").mkdir()
+    (tmp_path / target).write_text("def test_amount(): assert True\n")
+    (tmp_path / config).write_text(content)
+    with CodeMap(tmp_path) as native:
+        native.index.sync()
+        selection = _mapping(_role(native, target)["native_selection"])
+        changed = native.verification.changed_set((config,))
+    (declaration,) = cast(list[dict[str, object]], selection["declarations"])
+    assert declaration["path"] == config and "addopts" in _mapping(
+        declaration["options"]
+    )
+    (change,) = cast(list[dict[str, object]], changed["changes"])
+    assert _mapping(change["classification"])["kind"] == "verification-support"
+    (link,) = cast(list[dict[str, object]], change["relationships"])
+    assert (link["target"], link["relation_kind"]) == (
+        target,
+        "pytest-configuration-scope",
+    )
+
+
+@pytest.mark.parametrize(
+    ("source", "selector", "collected"),
+    [
+        ("def testAmount(): assert amount()", "testAmount", True),
+        (
+            "class TestAmounts:\n    def testAmount(self): assert amount()",
+            "TestAmounts::testAmount",
+            True,
+        ),
+        (
+            "import pytest as p\n@p.fixture\ndef test_amount(): return amount()",
+            "test_amount",
+            False,
+        ),
+        (
+            "from pytest import fixture as provider\n@provider()\ndef test_amount(): return amount()",
+            "test_amount",
+            False,
+        ),
+        (
+            "def fixture(fn): return fn\n@fixture\ndef test_amount(): assert amount()",
+            "test_amount",
+            True,
+        ),
+        (
+            "import pytest\nclass TestAmounts:\n    @pytest.fixture\n    def test_amount(self): return amount()",
+            "TestAmounts::test_amount",
+            False,
+        ),
+    ],
+)
+def test_authored_pytest_prefix_and_fixture_roles(
+    tmp_path: Path, source: str, selector: str, collected: bool
+) -> None:
+    root = tmp_path / "repo"
+    (root / "tests").mkdir(parents=True)
+    path = "tests/test_amounts.py"
+    (root / "owner.py").write_text("def amount(): return 42\n")
+    (root / path).write_text("from owner import amount\n" + source + "\n")
+    with CodeMap(root, state_dir=tmp_path / "state") as native:
+        native.index.sync()
+        role = _role(native, path)
+        assert role["kind"] == ("verifier" if collected else "verification-support")
+        assert role["native_collection"] == "not-observed"
+        targets = cast(
+            list[dict[str, object]],
+            native.verification.changed_set(("owner.py",))["targets"],
+        )
+        assert [row["path"] for row in targets] == ([path] if collected else [])
+        if "::" not in selector:
+            nomination = native.verification.nomination(path, symbol=selector)
+            assert nomination["available"] is collected
+            if collected:
+                assert (
+                    _mapping(nomination["verification_target"])["test_symbol"]
+                    == selector
+                )
+    result = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", path],
+        cwd=root,
+        env={**os.environ, "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1"},
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert result.returncode == (0 if collected else 5), result.stdout + result.stderr
+    assert (f"{path}::{selector}" in result.stdout.splitlines()) is collected
+
+
+@pytest.mark.parametrize(
     ("filename", "configuration"),
     [
         ("pyproject.toml", '[tool.pytest.ini_options]\npython_functions=["check_*"]\n'),

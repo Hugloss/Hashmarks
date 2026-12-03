@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.36.6 — 2026-12-02
+
+- Diagnostic correlation preserves exact filenames with leading spaces, rejects fractional line numbers and distinguishes a line beyond EOF from a real blank or comment line.
+- Correlation refreshes the indexed files behind a symbol or line match after edits. Revision and span comparisons require qualified current evidence before they can report a match or mismatch.
+- Python verification recognizes default pytest names such as `testAmount` and distinguishes tests from functions decorated with an imported `pytest.fixture`. Changes to `pytest.toml`, `.pytest.toml` and a native `[tool.pytest]` table now carry the applicable test-file relationships.
+
 ## 0.36.5 — 2026-12-02
 
 - Diagnostic correlation preserves repeated Python declarations when a file path is supplied. A line inside one declaration or an exact source locator such as `worker.py::Worker.run@L4` can identify its occurrence. Conflicting path, module or line claims remain visible.

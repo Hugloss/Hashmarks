@@ -109,6 +109,10 @@ within the claimed path or module. A line can distinguish those occurrences.
 An exact symbol ID such as `worker.py::Worker.run@L12` addresses the indexed
 occurrence directly and supplies its repository-relative path for a line claim.
 Any separately supplied path, module and line must agree with that occurrence.
+Exact IDs preserve spaces in member names. Lines accept positive integral values
+within the signed 64-bit locator range. A physical line past the end of the
+member is a claim conflict. A blank line or comment inside the member can
+resolve at member scope.
 
 Bundle and anchor container order is presentation-only. Canonical correlation packets sort bundles by `bundle_id` and anchors within each bundle by `anchor_id`; reordering the same evidence set must not change `correlation_identity`. Any producer ordering that is itself evidence must be represented explicitly in bounded metadata or provenance rather than inferred from list position.
 
@@ -129,6 +133,13 @@ Hashmarks resolves evidence conservatively. Relevant outcomes include:
 - `claim-conflict`.
 
 A path can resolve even when no containing symbol exists. Symbol-only evidence may resolve to multiple candidates. Exact module evidence may resolve only to admitted repository members; an external dependency module therefore remains unresolved unless the repository itself owns that module. Conflicting path/module or line/symbol claims remain conflicts rather than allowing one hint to silently override the other.
+
+Path and module locators refresh their selected member before using its
+declarations. Bare names recheck candidate members from the indexed generation.
+An anchor naming only a member compares its observed digest with the indexed
+revision within the selected generation. Drift leaves equivalence unknown.
+Call `index.sync()` to discover new candidates across the repository after
+edits. Candidate completeness describes the indexed lookup.
 
 Module candidate bounds are presentation/economics bounds, not absence or uniqueness authority. Correlation probes one candidate beyond the returned module-candidate limit before repository-member qualification. If that raw probe fills the bound, post-filtering cannot prove either that no admitted module exists or that the one admitted candidate is unique: the resolution remains bounded (`unresolved` or `resolved-ambiguous`) with `candidate_completeness=bounded`. `module-not-found` and `resolved-unique` are admissible only after the raw module lookup is proven exhausted below that probe bound.
 
@@ -160,6 +171,10 @@ Correlation and source equivalence are separate axes.
 - **`unknown`** — no qualified identity could be checked, or at least one supplied identity could not be checked and none differed. The basis lists only checks that were possible.
 
 A current repository observation therefore never implies that an older runtime failure was produced by the same bytes.
+
+A retained digest from an unknown or unavailable member cannot establish
+revision equivalence. Span equivalence requires observed span content. Replay
+checks these qualifications against the binding in the supplied packet.
 
 ## Completeness
 

@@ -21,6 +21,48 @@ from .python_exports import python_reference_line
 MAX_KEYWORD_IDENTIFIER_CHARS = 128
 
 
+def is_pytest_fixture(
+    node: ast.FunctionDef | ast.AsyncFunctionDef, bindings: PythonBindings
+) -> bool:
+    """Recognize a fixture only through its authored import binding at the decorator."""
+    return any(
+        bindings.references_import_member(
+            decorator.func if isinstance(decorator, ast.Call) else decorator,
+            "pytest",
+            "fixture",
+        )
+        for decorator in node.decorator_list
+    )
+
+
+def python_test_declarations(
+    tree: ast.Module, raw: bytes | None, *, include_methods: bool
+) -> Iterator[ast.FunctionDef | ast.AsyncFunctionDef]:
+    """Yield source-declared pytest candidates within the requested structural scope."""
+    bindings = None
+    for statement in tree.body:
+        suite = (
+            statement.body
+            if include_methods
+            and isinstance(statement, ast.ClassDef)
+            and statement.name.startswith("Test")
+            else (statement,)
+        )
+        for node in suite:
+            if not isinstance(
+                node, (ast.FunctionDef, ast.AsyncFunctionDef)
+            ) or not node.name.startswith("test"):
+                continue
+            if node.decorator_list:
+                if raw is None:
+                    continue
+                if bindings is None:
+                    bindings = PythonBindings(tree, raw)
+                if is_pytest_fixture(node, bindings):
+                    continue
+            yield node
+
+
 def _unnegated_test(test: ast.expr) -> tuple[ast.expr, bool]:
     negated = False
     while isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not):
@@ -182,9 +224,10 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         self.flat_tests = {
             name
             for name, binding in bindings.syntax.root.bindings.items()
-            if name.startswith("test_")
+            if name.startswith("test")
             and binding.kind == "declaration"
             and isinstance(binding.node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            and not is_pytest_fixture(binding.node, bindings)
         }
 
         self.eager_test_scopes = {
