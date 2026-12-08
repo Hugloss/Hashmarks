@@ -5,7 +5,7 @@ import json
 import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.operation_contract import validate_operation_response
 from hashmarks.paths import normalize_relative_path
@@ -87,7 +87,7 @@ class _Resolution:
     symbol: Mapping[str, object] | None = None
     candidates: tuple[Mapping[str, object], ...] = ()
     module_candidates: tuple[str, ...] = ()
-    candidates_truncated: bool = False
+    candidate_completeness: Literal["complete", "bounded", "unknown"] = "complete"
 
 
 @dataclass(frozen=True, slots=True)
@@ -582,11 +582,8 @@ class RepositoryCorrelation(
         if exact_qualname is not None:
             row = self.store.symbol_at(repository_path, exact_qualname)
             if row is None or row["evidence_visibility"] == "deny":
-                return _Resolution(
-                    "unresolved",
-                    "symbol-not-found-at-resolved-path",
-                    path_origin,
-                    repository_path,
+                return self._missing_symbol_at_path(
+                    repository_path, path_origin=path_origin, exact=True
                 )
             return self._resolve_symbol_rows(
                 repository_path, (row,), line=claims.line, path_origin=path_origin
@@ -650,7 +647,7 @@ class RepositoryCorrelation(
                 "module-match-bound-exhausted",
                 "module",
                 module_candidates=candidates,
-                candidates_truncated=True,
+                candidate_completeness="bounded",
             )
         if len(admitted) == 1:
             return _Resolution(
@@ -720,7 +717,7 @@ class RepositoryCorrelation(
                 "symbol-matches-multiple-repository-symbols",
                 "not-supplied",
                 candidates=candidates,
-                candidates_truncated=truncated,
+                candidate_completeness="bounded" if truncated else "complete",
             )
         return _Resolution(
             "unresolved",
@@ -750,20 +747,36 @@ class RepositoryCorrelation(
                 path_origin,
                 path,
                 candidates=candidates,
-                candidates_truncated=True,
+                candidate_completeness="bounded",
             )
         if not rows:
-            return _Resolution(
-                "claim-conflict",
-                "symbol-not-found-at-resolved-path",
-                path_origin,
-                path,
+            return self._missing_symbol_at_path(
+                path, path_origin=path_origin, exact=False
             )
         return self._resolve_symbol_rows(
             path,
             rows,
             line=line,
             path_origin=path_origin,
+        )
+
+    def _missing_symbol_at_path(
+        self, path: str, *, path_origin: str, exact: bool
+    ) -> _Resolution:
+        row = self.reads.file_row(path)
+        if row and row["language"] == "python" and row["parse_error"] is not None:
+            return _Resolution(
+                "unresolved",
+                "symbol-coverage-unavailable",
+                path_origin,
+                path,
+                candidate_completeness="unknown",
+            )
+        return _Resolution(
+            "unresolved" if exact else "claim-conflict",
+            "symbol-not-found-at-resolved-path",
+            path_origin,
+            path,
         )
 
     @staticmethod
@@ -844,7 +857,7 @@ class RepositoryCorrelation(
                 path_origin,
                 path,
                 candidates=candidates,
-                candidates_truncated=True,
+                candidate_completeness="bounded",
             )
         if not rows:
             return _Resolution(
@@ -912,9 +925,7 @@ class RepositoryCorrelation(
                 for row in resolution.candidates
             ],
             "module_candidates": list(resolution.module_candidates),
-            "candidate_completeness": (
-                "bounded" if resolution.candidates_truncated else "complete"
-            ),
+            "candidate_completeness": resolution.candidate_completeness,
         }
 
     @staticmethod

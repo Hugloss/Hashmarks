@@ -23,6 +23,129 @@ def _source(body: str) -> str:
 
 
 @pytest.mark.parametrize(
+    ("declarations", "receiver"),
+    [
+        ("", "P(__file__).with_name('thresholds.txt')"),
+        ("", "P(__file__).resolve().with_name('thresholds.txt')"),
+        ("", "P(__file__).parent / 'thresholds.txt'"),
+        ("", "P(__file__).resolve().parent.parent / 'checks/thresholds.txt'"),
+        ("HERE = P(__file__).parent", "HERE / 'thresholds.txt'"),
+        ("INPUT = P(__file__).with_name('thresholds.txt')", "INPUT"),
+        ("HERE = P(__file__).parent\nINPUT: P = HERE / 'thresholds.txt'", "INPUT"),
+    ],
+)
+@pytest.mark.parametrize("tests_only", [False, True])
+def test_module_relative_literal_read_reuses_exact_reader_location(
+    declarations: str, receiver: str, tests_only: bool
+) -> None:
+    reader = "pkg/checks/test_settings.py"
+    tree = ast.parse(
+        "from pathlib import Path as P\n"
+        + declarations
+        + "\n"
+        + f"def test_settings(): return ({receiver}).read_bytes()\n"
+    )
+    target = "pkg/checks/thresholds.txt"
+    (read,) = literal_repository_file_reads(tree, reader, target, tests_only=tests_only)
+    assert read["basis"] == "unshadowed-pathlib-literal-read"
+    assert read["source_path"] == target
+    assert read["test_symbol" if tests_only else "reader_symbol"] == "test_settings"
+    assert (
+        literal_repository_file_reads(
+            tree, reader, "other/thresholds.txt", tests_only=tests_only
+        )
+        == []
+    )
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "P = object()\nINPUT = P(__file__).with_name('thresholds.txt')\nINPUT.read_text()",
+        "__file__ = 'another.py'\nP(__file__).with_name('thresholds.txt').read_text()",
+        "from other import *\nP(__file__).with_name('thresholds.txt').read_text()",
+        "P(__file__).with_name(filename).read_text()",
+        "P(__file__).with_name('./thresholds.txt').read_text()",
+        "P(__file__).with_name('thresholds.txt/').read_text()",
+        "P(__file__).with_name('../checks/thresholds.txt').read_text()",
+        r"P(__file__).with_name('thresholds.txt\x00').read_text()",
+        "P(__file__).with_name('thresholds.txt', extra=True).read_text()",
+        "P('another.py').with_name('thresholds.txt').read_text()",
+        "P(__file__).resolve(strict=True).with_name('thresholds.txt').read_text()",
+        "(P(__file__).parent.parent.parent / 'checks/thresholds.txt').read_text()",
+        "(P(__file__).parent / filename / 'thresholds.txt').read_text()",
+        "INPUT.read_text()\nINPUT = P(__file__).with_name('thresholds.txt')",
+        "INPUT = P(__file__).with_name('thresholds.txt')\nINPUT = other\nINPUT.read_text()",
+        "if cond:\n    INPUT = P(__file__).with_name('thresholds.txt')\nINPUT.read_text()",
+        "def f():\n    INPUT = P(__file__).with_name('thresholds.txt')\nINPUT.read_text()",
+    ],
+)
+def test_module_relative_reads_require_an_admitted_path_and_prior_bindings(
+    source: str,
+) -> None:
+    imports = "from pathlib import Path as P\n"
+    reader = "checks/reader.py"
+    target = "checks/thresholds.txt"
+    control = ast.parse(imports + "P(__file__).with_name('thresholds.txt').read_text()")
+    assert (
+        len(literal_repository_file_reads(control, reader, target, tests_only=False))
+        == 1
+    )
+    assert (
+        literal_repository_file_reads(
+            ast.parse(imports + source), reader, target, tests_only=False
+        )
+        == []
+    )
+
+
+def test_module_alias_is_bound_before_a_module_relative_read() -> None:
+    read = "files.Path(__file__).with_name('thresholds.txt').read_text()"
+    imported = "import pathlib as files"
+    reader = "checks/reader.py"
+    target = "checks/thresholds.txt"
+    before = ast.parse(read + "\n" + imported)
+    after = ast.parse(imported + "\n" + read)
+    assert literal_repository_file_reads(before, reader, target, tests_only=False) == []
+    assert (
+        len(literal_repository_file_reads(after, reader, target, tests_only=False)) == 1
+    )
+
+
+@pytest.mark.parametrize("tests_only", [True, False])
+def test_deferred_function_can_read_an_initialized_module_root(
+    tests_only: bool,
+) -> None:
+    source = (
+        "early = (ROOT / 'docs/guide.md').read_bytes()\n"
+        "def test_later():\n"
+        "    return P(ROOT / 'docs/guide.md').read_bytes()\n"
+        "from pathlib import Path as P\n"
+        "ROOT = P(__file__).resolve().parents[1]\n"
+    )
+    (read,) = literal_repository_file_reads(
+        ast.parse(source), _READER, _TARGET, tests_only=tests_only
+    )
+    assert (read["line"], read["test_symbol" if tests_only else "reader_symbol"]) == (
+        3,
+        "test_later",
+    )
+
+
+def test_late_module_resource_constant_does_not_bind_an_earlier_expression() -> None:
+    source = (
+        "from pathlib import Path\n"
+        "def test_early(): return RULES.read_text()\n"
+        "RULES = Path(__file__).with_name('rules.txt')\n"
+        "def test_later(): return RULES.read_text()\n"
+    )
+    (read,) = literal_repository_file_reads(
+        ast.parse(source), _READER, "tests/rules.txt"
+    )
+    assert read["test_symbol"] == "test_later"
+
+
+@pytest.mark.parametrize(
     ("decorator", "expected"), [("", True), ("@provider()\n", False)]
 )
 def test_literal_file_reads_respect_nonunderscore_test_names_and_fixture_bindings(
