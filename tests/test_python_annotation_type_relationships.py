@@ -94,6 +94,54 @@ def _type_edges(codemap: CodeMap, query: str) -> set[tuple[object, object]]:
     }
 
 
+def test_dotted_type_relationships_point_to_the_referenced_member(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "schema.py").write_text("class Entry: pass\n")
+    (tmp_path / "model.py").write_text(
+        "from __future__ import annotations\n"
+        "import schema\n"
+        "class Config(\n"
+        "    schema\n"
+        "    .Entry[int]\n"
+        "):\n"
+        "    value: (\n"
+        "        schema\n"
+        "        .Entry\n"
+        "    )\n"
+        "    def decode(self, value: (schema\n"
+        "                             .Entry)) -> (\n"
+        "        schema\n"
+        "        .Entry\n"
+        "    ):\n"
+        "        return (schema\n"
+        "                .Entry)()\n"
+        'def quoted() -> """(\n'
+        "    schema.Entry\n"
+        ')""": ...\n'
+        "def same_line(value: schema.Entry): ...\n"
+    )
+    expected = {
+        ("Config", "inherits", 5),
+        ("Config", "attribute-type", 9),
+        ("Config.decode", "parameter-type", 12),
+        ("Config.decode", "return-type", 14),
+        ("Config.decode", "call", 17),
+        ("quoted", "return-type", 18),
+        ("same_line", "parameter-type", 21),
+    }
+    with CodeMap(tmp_path) as cm:
+        refs = assert_records(cm.relationships.refs("schema.Entry")["references"])
+        assert {(r["source"], r["kind"], r["line"]) for r in refs} == expected
+        for owner in ("Config", "Config.decode", "quoted", "same_line"):
+            deps = assert_records(cm.relationships.deps(owner)["edges"])
+            assert {
+                (r["source"], r["kind"], r["line"])
+                for r in deps
+                if r["source"] == owner and r["target"] == "schema.Entry"
+            } == {row for row in expected if row[0] == owner}
+
+
 def test_conditional_annotation_references_only_possible_result_arms(
     tmp_path: Path,
 ) -> None:

@@ -439,8 +439,10 @@ one `inherits` edge to `Envelope`. The type argument remains visible in the
 class signature. Computed bases and annotation factories cannot establish a
 named result from their operands. A named annotation factory still appears
 as an authored annotation reference. Parameter, return and attribute type edges
-locate the first written reference to each type in that annotation. A decoded
-forward reference uses the source line of its containing string.
+locate the first written reference to each type in that annotation. For a
+multiline dotted name in a type or base, the line points to the final name
+component. A decoded forward reference uses the opening line of its containing
+string.
 
 For Python import edges, `deps` keeps the authored target and its resolved
 module paths. A uniquely qualified from-import has
