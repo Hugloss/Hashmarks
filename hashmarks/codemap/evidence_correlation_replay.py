@@ -6,9 +6,15 @@ from collections.abc import Mapping, Sequence
 from typing import cast
 
 from hashmarks.operation_contract import operation_schema
+from hashmarks.paths import normalize_relative_path
 
 from .evidence_correlation_model import CorrelationValues
-from .repository_evidence_binding_validation import validate_bindings_packet
+from .model import symbol_occurrence_parts
+from .providers import source_grammar
+from .repository_evidence_binding_validation import (
+    python_symbol_line_interval,
+    validate_bindings_packet,
+)
 from .repository_observation import packet_digest
 
 _MAX_TOTAL_ANCHORS = 256
@@ -268,6 +274,144 @@ class CorrelationPacketValidation(CorrelationValues):
         ]
         if not _json_equal(actual, expected):
             raise ValueError(f"{label} correlation anchor binding references mismatch")
+        CorrelationPacketValidation._validate_selected_python_symbol(
+            claims, resolution, label
+        )
+        path = resolution.get("repository_path")
+        if (
+            claims.get("line") is not None
+            and isinstance(path, str)
+            and source_grammar(path) == "python"
+        ):
+            CorrelationPacketValidation._validate_python_line_resolution(
+                claims, resolution, evidence[0], label
+            )
+
+    @staticmethod
+    def _validate_selected_python_symbol(
+        claims: Mapping[str, object], resolution: Mapping[str, object], label: str
+    ) -> None:
+        claim = claims.get("symbol")
+        symbol = resolution.get("symbol")
+        if not isinstance(claim, str) or not isinstance(symbol, Mapping):
+            return
+        path, separator, qualname = claim.partition("::")
+        if separator:
+            if source_grammar(path) == "python" and (
+                normalize_relative_path(path, allow_root=False) != symbol.get("path")
+                or qualname != symbol.get("qualname")
+            ):
+                raise ValueError(
+                    f"{label} correlation symbol differs from its exact ID"
+                )
+            return
+        if source_grammar(str(symbol.get("path", ""))) != "python":
+            return
+        name, selected = symbol.get("name"), symbol.get("qualname")
+        if claim in (name, selected):
+            return
+
+        # A qualifier can identify an enclosing occurrence, while the
+        # declaration itself carries a separate occurrence suffix.
+        def lexical_parts(value: str) -> list[str]:
+            return [symbol_occurrence_parts(part)[0] for part in value.split(".")]
+
+        if (
+            not isinstance(selected, str)
+            or claim.rsplit(".", 1)[-1] != name
+            or lexical_parts(claim) != lexical_parts(selected)
+        ):
+            raise ValueError(
+                f"{label} correlation selected Python symbol differs from its claim"
+            )
+
+    @staticmethod
+    def _validate_python_line_resolution(
+        claims: Mapping[str, object],
+        resolution: Mapping[str, object],
+        row: Mapping[str, object],
+        label: str,
+    ) -> None:
+        interval = python_symbol_line_interval(row)
+        state = resolution.get("state")
+        reason = resolution.get("reason")
+        if reason in (
+            "claimed-line-not-observed",
+            "physical-line-spans-python-syntax-lines",
+        ):
+            expected_reason = None
+            if interval is None:
+                expected_reason = "claimed-line-not-observed"
+            elif interval[0] != interval[1]:
+                expected_reason = "physical-line-spans-python-syntax-lines"
+            if (
+                reason != expected_reason
+                or state != "unresolved"
+                or resolution.get("candidate_completeness") != "unknown"
+                or resolution.get("symbol") is not None
+                or resolution.get("candidates") != []
+            ):
+                raise ValueError(f"{label} correlation Python line mapping mismatch")
+            return
+        line_conflict = reason == "symbol-does-not-contain-claimed-line"
+        if state not in ("resolved-unique", "resolved-ambiguous") and not line_conflict:
+            return
+        if interval is None or interval[0] != interval[1]:
+            raise ValueError(
+                f"{label} correlation line resolution contradicts its binding: "
+                "missing or ambiguous Python line mapping"
+            )
+        CorrelationPacketValidation._validate_mapped_symbols(
+            claims, resolution, interval[0], label
+        )
+
+    @staticmethod
+    def _validate_mapped_symbols(
+        claims: Mapping[str, object],
+        resolution: Mapping[str, object],
+        line: int,
+        label: str,
+    ) -> None:
+        symbol = resolution.get("symbol")
+        candidates = resolution.get("candidates")
+        if not isinstance(candidates, list):
+            raise ValueError(
+                f"{label} correlation Python symbol candidates are invalid"
+            )
+        if resolution.get("state") == "resolved-unique":
+            if symbol is None and claims.get("symbol") is None and candidates == []:
+                return  # A valid physical line can have no containing declaration.
+            if not isinstance(symbol, Mapping) or not _json_equal(candidates, [symbol]):
+                raise ValueError(f"{label} correlation selected Python symbol mismatch")
+        # A saturated symbol-name probe is deliberately checked before filtering
+        # by line. Its retained candidates need not all contain the mapped line.
+        if (
+            resolution.get("state") == "resolved-ambiguous"
+            and resolution.get("reason") == "symbol-match-bound-exhausted"
+        ):
+            return
+        conflict = resolution.get("state") == "claim-conflict"
+        if not candidates or any(
+            CorrelationPacketValidation._symbol_contains(
+                candidate, resolution.get("repository_path"), line, label
+            )
+            == conflict
+            for candidate in candidates
+        ):
+            raise ValueError(
+                f"{label} correlation symbol contradicts the mapped Python line"
+            )
+
+    @staticmethod
+    def _symbol_contains(
+        candidate: object, path: object, line: int, label: str
+    ) -> bool:
+        ref = CorrelationPacketValidation._symbol_reference_definition(
+            candidate, label=label
+        )
+        if ref["path"] != path:
+            raise ValueError(f"{label} correlation symbol belongs to another member")
+        return cast(int, ref["start_line"]) <= line <= cast(int, ref["end_line"])
 
     @staticmethod
     def _anchor_reference_definitions(
@@ -331,9 +475,16 @@ class CorrelationPacketValidation(CorrelationValues):
         end = row.get("end_line")
         if not isinstance(path, str) or not path:
             raise ValueError(f"{label} correlation symbol reference is invalid")
-        if type(start) is not int or type(end) is not int:
+        if type(start) is not int or type(end) is not int or not 1 <= start <= end:
             raise ValueError(f"{label} correlation symbol reference is invalid")
-        return {"scope": "lines", "path": path, "start_line": start, "end_line": end}
+        return {
+            "scope": "python-symbol-lines"
+            if source_grammar(path) == "python"
+            else "lines",
+            "path": path,
+            "start_line": start,
+            "end_line": end,
+        }
 
     @staticmethod
     def _validate_correlation_relationships(

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 from collections.abc import Mapping
 from copy import deepcopy
 from typing import TYPE_CHECKING
@@ -71,6 +72,191 @@ def test_repository_evidence_bindings_are_generic_deterministic_repository_facts
         )
         == 64
     )
+
+
+def _span_digest(data: bytes) -> str:
+    return (
+        "sha256:"
+        + hashlib.sha256(b"hashmarks.repository-evidence-span.v1\0" + data).hexdigest()
+    )
+
+
+def test_python_symbol_and_physical_lines_retain_distinct_exact_bytes(
+    tmp_path: Path,
+) -> None:
+    member = tmp_path / "sample.py"
+    member.write_bytes(b"# header\rA = 1\r\nB = 2\nC = 3\rD = 4\r")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        packet = cm.bindings.observe(
+            [
+                {
+                    "binding_id": "rows",
+                    "evidence": [
+                        {
+                            "scope": scope,
+                            "path": "sample.py",
+                            "start_line": n,
+                            "end_line": n,
+                        }
+                        for scope in ("lines", "python-symbol-lines")
+                        for n in range(1, 7)
+                    ],
+                }
+            ],
+            include_relationships=False,
+        )
+    observed = {
+        (row["scope"], row["start_line"]): row
+        for row in assert_records(_first_binding(packet)["evidence"])
+    }
+    for line, (data, witness) in enumerate(
+        [
+            (b"# header\rA = 1\r\n", [1, 2]),
+            (b"B = 2\n", [3, 3]),
+            (b"C = 3\rD = 4\r", [4, 5]),
+        ],
+        1,
+    ):
+        row = observed[("lines", line)]
+        assert row["span_identity"] == _span_digest(data)
+        assert row["python_symbol_lines"] == witness
+    assert observed[("lines", 4)]["locator_state"] == "outside-member"
+    for line, data in enumerate(
+        [b"# header\r", b"A = 1\r\n", b"B = 2\n", b"C = 3\r", b"D = 4\r"], 1
+    ):
+        row = observed[("python-symbol-lines", line)]
+        assert row["span_identity"] == _span_digest(data)
+        assert (
+            row["byte_length"] == len(data) and row["line_basis"] == "python-universal"
+        )
+    assert observed[("python-symbol-lines", 6)]["locator_state"] == "outside-member"
+
+
+def test_python_line_binding_qualifies_index_fallback_and_rejects_nonpython(
+    tmp_path: Path,
+) -> None:
+    raw = b"# header\rdef f(): ...\nif (\n"
+    (tmp_path / "bad.py").write_bytes(raw)
+    (tmp_path / "notes.txt").write_bytes(raw)
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        assert cm.source.outline("bad.py")["parse_error"]
+        packet = cm.bindings.observe(
+            [
+                {
+                    "binding_id": "rows",
+                    "evidence": [
+                        {"scope": scope, "path": name, "start_line": 1, "end_line": 1}
+                        for name in ("bad.py", "notes.txt")
+                        for scope in ("lines", "python-symbol-lines")
+                    ],
+                }
+            ],
+            include_relationships=False,
+        )
+    rows = {
+        (row["scope"], row["path"]): row
+        for row in assert_records(_first_binding(packet)["evidence"])
+    }
+    assert rows[("lines", "bad.py")]["python_symbol_lines"] == [1, 1]
+    assert rows[("python-symbol-lines", "bad.py")]["line_basis"] == "physical-lf"
+    assert rows[("python-symbol-lines", "bad.py")]["span_identity"] == _span_digest(
+        b"# header\rdef f(): ...\n"
+    )
+    assert "python_symbol_lines" not in rows[("lines", "notes.txt")]
+    unsupported = rows[("python-symbol-lines", "notes.txt")]
+    assert unsupported["state"] == "unknown" and "span_identity" not in unsupported
+
+
+@pytest.mark.parametrize("scope", ["lines", "python-symbol-lines"])
+@pytest.mark.parametrize("bad", [True, 1.5, float("nan"), float("inf")])
+def test_line_binding_refuses_nonintegral_coordinates(
+    tmp_path: Path, scope: str, bad: object
+) -> None:
+    with CodeMap(tmp_path) as cm, pytest.raises(ValueError, match="integer"):
+        cm.bindings.observe(
+            [
+                {
+                    "binding_id": "sample",
+                    "evidence": [
+                        {
+                            "scope": scope,
+                            "path": "sample.py",
+                            "start_line": bad,
+                            "end_line": 3,
+                        }
+                    ],
+                }
+            ]
+        )
+
+
+def test_changed_python_range_is_distinct_from_unchanged_physical_range(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "sample.py"
+    source.write_bytes(b"# header\rVALUE = 1\nNEXT = 2\n")
+    binding = [
+        {
+            "binding_id": "ranges",
+            "evidence": [
+                {
+                    "scope": scope,
+                    "path": "sample.py",
+                    "start_line": "2",
+                    "end_line": 2.0,
+                }
+                for scope in ("lines", "python-symbol-lines")
+            ],
+        }
+    ]
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        before = cm.bindings.observe(binding, include_relationships=False)
+        source.write_bytes(source.read_bytes().replace(b"= 1", b"= 3"))
+        cm.index.sync(["sample.py"])
+        after = cm.bindings.observe(binding, include_relationships=False)
+        delta = cm.bindings.delta(before, after)
+        coverage = cm.bindings.coverage(
+            after,
+            changed_paths=["sample.py"],
+            change_set_complete=True,
+            binding_delta=delta,
+            binding_delta_before=before,
+        )
+    detail = _changed_binding(delta)
+    changes = assert_records(assert_object(detail["direct_evidence"])["changes"])
+    assert [(row["scope"], row["evidence"]) for row in changes] == [
+        ("python-symbol-lines", ["sample.py", 2, 2])
+    ]
+    (impact,) = assert_records(coverage["binding_impacts"])
+    assert "bound-range-content-changed" in assert_array(impact["reasons"])
+
+
+def test_physical_content_preserved_while_python_line_locator_moves(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "source.py"
+    source.write_bytes(b"# header\nTARGET = 1\n")
+    request = [
+        {
+            "binding_id": "sample",
+            "evidence": [{"path": "source.py", "start_line": 2, "end_line": 2}],
+        }
+    ]
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        before = cm.bindings.observe(request, include_relationships=False)
+        source.write_bytes(b"# header\r# more\nTARGET = 1\n")
+        cm.index.sync(["source.py"])
+        after = cm.bindings.observe(request, include_relationships=False)
+        detail = _changed_binding(cm.bindings.delta(before, after))
+    assert assert_object(detail["direct_evidence"])["state"] == "preserved"
+    (locator,) = assert_records(assert_object(detail["locator_evidence"])["changes"])
+    assert locator["coordinates"] == {
+        "python_symbol_lines": {"before": [2, 2], "after": [3, 3]}
+    }
 
 
 def test_span_identity_survives_unrelated_member_edit_while_member_revision_changes(

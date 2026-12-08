@@ -5,6 +5,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping, Sequence
 from typing import cast
 
+from .providers import source_grammar
+
 
 class CorrelationValues:
     @staticmethod
@@ -39,12 +41,29 @@ class CorrelationValues:
         rows = [row for row in evidence if isinstance(row, Mapping)]
         if len(rows) != 1:
             return {"state": "unknown", "basis": []}
-        return CorrelationValues._equivalence_for_row(claims, rows[0])
+        row = rows[0]
+        resolution = cast(Mapping[str, object], anchor["resolution"])
+        # A digest for an explicitly claimed physical line can attest to that
+        # line, but cannot attest to a named symbol the line did not resolve.
+        compare_span = not (
+            claims.get("symbol") is not None
+            and claims.get("line") is not None
+            and source_grammar(str(row.get("path", ""))) == "python"
+            and (
+                resolution.get("state") != "resolved-unique"
+                or not resolution.get("symbol")
+            )
+        )
+        return CorrelationValues._equivalence_for_row(
+            claims, row, compare_span=compare_span
+        )
 
     @staticmethod
     def _equivalence_for_row(
         claims: Mapping[str, object],
         observed: Mapping[str, object],
+        *,
+        compare_span: bool,
     ) -> dict[str, object]:
         basis: list[dict[str, object]] = []
         unchecked = False
@@ -54,7 +73,11 @@ class CorrelationValues:
         ):
             if claims.get(key) is None:
                 continue
-            if observed.get(state_key) != "known-present" or observed.get(key) is None:
+            if (
+                observed.get(state_key) != "known-present"
+                or observed.get(key) is None
+                or (key == "span_identity" and not compare_span)
+            ):
                 unchecked = True
                 continue
             basis.append(

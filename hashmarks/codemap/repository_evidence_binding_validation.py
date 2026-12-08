@@ -2,11 +2,118 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping
 
 from hashmarks.operation_contract import operation_schema
 
+from .providers import source_grammar
 from .repository_observation import packet_digest
+
+
+def _source_member_qualified(row: Mapping[str, object]) -> bool:
+    path, revision = row.get("path"), row.get("member_revision")
+    return (
+        isinstance(path, str)
+        and source_grammar(path) == "python"
+        and row.get("member_state") == "known-present"
+        and row.get("evidence_visibility") == "source"
+        and isinstance(revision, str)
+        and re.fullmatch("[0-9a-f]{64}", revision) is not None
+    )
+
+
+def _present_span(row: Mapping[str, object]) -> bool:
+    identity = row.get("span_identity")
+    return (
+        _source_member_qualified(row)
+        and all(
+            row.get(key) == "known-present"
+            for key in ("state", "locator_state", "content_state")
+        )
+        and isinstance(identity, str)
+        and re.fullmatch("sha256:[0-9a-f]{64}", identity) is not None
+        and type(row.get("byte_length")) is int
+    )
+
+
+def _line_interval(start: object, end: object) -> tuple[int, int] | None:
+    if type(start) is int and type(end) is int and 1 <= start <= end < 1 << 63:
+        return start, end
+    return None
+
+
+def python_symbol_line_interval(row: Mapping[str, object]) -> tuple[int, int] | None:
+    """Qualify the indexed syntax rows covered by a physical LF binding."""
+    interval = row.get("python_symbol_lines")
+    if (
+        row.get("scope") != "lines"
+        or not _present_span(row)
+        or not isinstance(interval, list)
+        or len(interval) != 2
+    ):
+        return None
+    physical = _line_interval(row.get("start_line"), row.get("end_line"))
+    syntax = _line_interval(*interval)
+    if physical is None or syntax is None:
+        return None
+    start, end = physical
+    first, last = syntax
+    byte_length = row.get("byte_length")
+    if (
+        type(byte_length) is not int
+        or first < start
+        or not end - start <= last - first < byte_length
+    ):
+        return None
+    return syntax
+
+
+def _validate_python_span_content(
+    row: Mapping[str, object], interval: tuple[int, int]
+) -> None:
+    locator = row.get("locator_state")
+    if locator == "known-present":
+        length = row.get("byte_length")
+        if (
+            not _present_span(row)
+            or type(length) is not int
+            or length <= interval[1] - interval[0]
+        ):
+            raise ValueError("unqualified Python symbol-line content")
+    elif (
+        "span_identity" in row
+        or "byte_length" in row
+        or row.get("content_state") == "known-present"
+        or row.get("state") == "known-present"
+    ):
+        raise ValueError("unqualified Python symbol-line content")
+    if locator == "outside-member" and (
+        row.get("state") != "known-absent" or row.get("content_state") != "known-absent"
+    ):
+        raise ValueError("unqualified Python symbol-line absence")
+
+
+def _validate_python_coordinates(row: Mapping[str, object]) -> None:
+    if "python_symbol_lines" in row and python_symbol_line_interval(row) is None:
+        raise ValueError("invalid Python symbol-line witness")
+    if row.get("scope") != "python-symbol-lines":
+        if "line_basis" in row:
+            raise ValueError("unexpected Python symbol-line basis")
+        return
+    interval = _line_interval(row.get("start_line"), row.get("end_line"))
+    if interval is None:
+        raise ValueError("invalid Python symbol-line coordinates")
+    _validate_python_span_content(row, interval)
+    locator = row.get("locator_state")
+    if locator in ("known-present", "outside-member"):
+        if not _source_member_qualified(row) or row.get("line_basis") not in (
+            "python-universal",
+            "physical-lf",
+        ):
+            raise ValueError("invalid Python symbol-line basis")
+    elif "line_basis" in row:
+        raise ValueError("unexpected Python symbol-line basis")
 
 
 def _retained_binding_definition_identity(
@@ -17,6 +124,9 @@ def _retained_binding_definition_identity(
     relationships = row.get("relationships")
     if not isinstance(evidence, list) or not isinstance(dependencies, list):
         raise ValueError("retained binding definition inputs malformed")
+    for item in evidence:
+        if isinstance(item, Mapping):
+            _validate_python_coordinates(item)
     relationship_state = (
         relationships.get("state") if isinstance(relationships, Mapping) else None
     )

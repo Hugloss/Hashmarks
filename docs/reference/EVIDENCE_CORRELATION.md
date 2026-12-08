@@ -114,6 +114,14 @@ within the signed 64-bit locator range. A physical line past the end of the
 member is a claim conflict. A blank line or comment inside the member can
 resolve at member scope.
 
+A supplied `line` counts physical LF-delimited lines. For an indexed Python
+member the binding records the inclusive interval of symbol line numbers
+covered by that physical line in `python_symbol_lines`. For example, a bare
+carriage return can put two native Python syntax lines in one physical line.
+In that case the line binding keeps its exact bytes and symbol selection stays
+unresolved. A singleton interval supplies the line for the indexed symbol
+lookup. The original line claim remains in the packet.
+
 Bundle and anchor container order is presentation-only. Canonical correlation packets sort bundles by `bundle_id` and anchors within each bundle by `anchor_id`; reordering the same evidence set must not change `correlation_identity`. Any producer ordering that is itself evidence must be represented explicitly in bounded metadata or provenance rather than inferred from list position.
 
 Two qualified identity claims are currently recognized:
@@ -181,6 +189,15 @@ A retained digest from an unknown or unavailable member cannot establish
 revision equivalence. Span equivalence requires observed span content. Replay
 checks these qualifications against the binding in the supplied packet.
 
+When a Python symbol supplies the span, the binding scope is
+`python-symbol-lines`. Its `line_basis` records the coordinate convention of
+the indexed declaration: `python-universal` for native Python syntax or
+`physical-lf` for the range fallback. The span digest covers the original
+bytes of the selected whole lines, including their original terminators.
+For an explicit physical line and a claimed Python symbol, span comparison
+requires a unique matching declaration. A member-revision claim has its own
+qualification.
+
 ## Completeness
 
 Each bundle declares `complete | incomplete | unknown`, an explicit caller-owned `scope` object, and `truncation = complete | truncated | unknown`. Hashmarks preserves those declarations and never infers that a supplied sample contains every runtime or derived observation.
@@ -213,6 +230,12 @@ after = codemap.correlation.observe(
 The result includes a **`hashmarks.evidence-correlation-delta.v2`** packet. Repository change classification is delegated to the existing repository-evidence-binding delta authority.
 
 A supplied previous packet is treated as untrusted serialized evidence. Hashmarks validates its schema and recomputes the packet's `correlation_identity` over the authoritative packet content before it may participate in a delta. Missing, malformed, or content-mismatched identities fail closed; changing nested repository evidence while retaining the old identity is rejected. A derived `delta_from_previous` field is excluded from the base packet identity because it describes comparison history rather than the correlation observation itself.
+
+Older v2 packets may lack the coordinate evidence for a Python line or symbol
+comparison. Replay rejects an untyped symbol-derived Python span or a line
+resolution that needs a missing physical-to-symbol interval. Reobserve the
+original source revision to obtain a qualified comparison input. Whole-member
+bindings and non-Python spans retain their existing replay rules.
 
 This supports dependency/toolchain upgrade investigations without adding causal reasoning to Hashmarks. For example:
 
