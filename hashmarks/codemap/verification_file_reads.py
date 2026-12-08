@@ -2,7 +2,7 @@
 
 Literal text only locates candidate sources. A qualified AST must prove an
 unshadowed pathlib read or default shutil directory copy rooted at that source
-file's repository ancestor. This observes an input relationship, never test
+file's repository location. This observes an input relationship, never test
 sufficiency or execution.
 """
 
@@ -45,6 +45,9 @@ if TYPE_CHECKING:
 
 
 def _binding_name(node: ast.AST) -> str | None:
+    if isinstance(node, getattr(ast, "type_param", ())):
+        name = getattr(node, "name", None)
+        return name if isinstance(name, str) else None
     match node:
         case (
             ast.Name(id=name, ctx=ast.Store() | ast.Del())
@@ -88,16 +91,21 @@ def _name_uses(
     return counts, loads, iterations
 
 
-def _path_imports(tree: ast.Module, counts: Counter[str]) -> frozenset[str]:
-    return frozenset(
-        alias.asname or alias.name
-        for statement in tree.body
-        if isinstance(statement, ast.ImportFrom)
+def _path_imports(statement: ast.stmt, counts: Counter[str]) -> Iterator[str]:
+    if isinstance(statement, ast.Import):
+        for alias in statement.names:
+            name = alias.asname or alias.name
+            if alias.name == "pathlib" and counts[name] == 1:
+                yield f"{name}.Path"
+    elif (
+        isinstance(statement, ast.ImportFrom)
         and statement.module == "pathlib"
         and not statement.level
-        for alias in statement.names
-        if alias.name == "Path" and counts[alias.asname or alias.name] == 1
-    )
+    ):
+        for alias in statement.names:
+            name = alias.asname or alias.name
+            if alias.name == "Path" and counts[name] == 1:
+                yield name
 
 
 def _copy_imports(
@@ -125,83 +133,104 @@ def _copy_imports(
     return frozenset(modules), frozenset(functions)
 
 
-def _is_call(node: ast.expr, names: frozenset[str]) -> bool:
+def _is_call(node: ast.expr, names: set[str]) -> bool:
+    if not isinstance(node, ast.Call) or len(node.args) != 1 or node.keywords:
+        return False
+    match node.func:
+        case ast.Name(id=name):
+            return name in names
+        case ast.Attribute(value=ast.Name(id=module), attr="Path"):
+            return f"{module}.Path" in names
+    return False
+
+
+def _module_file(node: ast.expr, names: set[str]) -> bool:
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+        if node.func.attr == "resolve" and not node.args and not node.keywords:
+            node = node.func.value
     return (
-        isinstance(node, ast.Call)
-        and isinstance(node.func, ast.Name)
-        and node.func.id in names
-        and len(node.args) == 1
-        and not node.keywords
+        _is_call(node, names)
+        and isinstance(node, ast.Call)
+        and isinstance(node.args[0], ast.Name)
+        and node.args[0].id == "__file__"
     )
 
 
-def _repository_ancestor(node: ast.expr, names: frozenset[str], depth: int) -> bool:
-    if not (
+def _repository_ancestor(node: ast.expr, names: set[str], depth: int) -> bool:
+    return (
         isinstance(node, ast.Subscript)
         and isinstance(node.slice, ast.Constant)
         and type(node.slice.value) is int
         and node.slice.value == depth
         and isinstance(node.value, ast.Attribute)
         and node.value.attr == "parents"
-    ):
-        return False
-    resolved = node.value.value
-    return (
-        isinstance(resolved, ast.Call)
-        and not resolved.args
-        and not resolved.keywords
-        and isinstance(resolved.func, ast.Attribute)
-        and resolved.func.attr == "resolve"
-        and _is_call(resolved.func.value, names)
-        and isinstance(resolved.func.value, ast.Call)
-        and isinstance(resolved.func.value.args[0], ast.Name)
-        and resolved.func.value.args[0].id == "__file__"
+        and isinstance(node.value.value, ast.Call)
+        and isinstance(node.value.value.func, ast.Attribute)
+        and node.value.value.func.attr == "resolve"
+        and _module_file(node.value.value, names)
     )
 
 
-def _root_bindings(
-    tree: ast.Module, names: frozenset[str], counts: Counter[str], depth: int
-) -> frozenset[str]:
-    if counts["__file__"] or any(
-        isinstance(node, ast.ImportFrom)
-        and any(alias.name == "*" for alias in node.names)
-        for node in ast.walk(tree)
-    ):
-        return frozenset()
-    return frozenset(
-        statement.targets[0].id
-        for statement in tree.body
-        if isinstance(statement, ast.Assign)
-        and len(statement.targets) == 1
-        and isinstance(statement.targets[0], ast.Name)
-        and counts[statement.targets[0].id] == 1
-        and _repository_ancestor(statement.value, names, depth)
-    )
+def _literal_parts(value: ast.expr) -> tuple[str, ...] | None:
+    if not isinstance(value, ast.Constant) or not isinstance(value.value, str):
+        return None
+    if "\\" in value.value:
+        return None
+    try:
+        normalized = normalize_relative_path(value.value, allow_root=False)
+    except ValueError:
+        return None
+    return PurePosixPath(normalized).parts
+
+
+def _module_relative_path(
+    node: ast.expr, names: set[str], member: tuple[str, ...]
+) -> tuple[str, ...] | None:
+    match node:
+        case ast.Call(
+            func=ast.Attribute(value=receiver, attr="with_name"),
+            args=[ast.Constant(value=str() as filename) as name],
+            keywords=[],
+        ):
+            if _module_file(receiver, names) and _literal_parts(name) == (filename,):
+                return (*member[:-1], filename)
+            return None
+    depth = 0
+    while isinstance(node, ast.Attribute) and node.attr == "parent":
+        depth += 1
+        node = node.value
+    if 0 < depth <= len(member) and _module_file(node, names):
+        return member[:-depth]
+    return None
 
 
 def _literal_path(
-    node: ast.expr, roots: frozenset[str], names: frozenset[str]
+    node: ast.expr,
+    bindings: dict[str, tuple[str, ...]],
+    names: set[str],
+    member: tuple[str, ...] | None = None,
 ) -> tuple[str, ...] | None:
-    if isinstance(node, ast.Name) and node.id in roots:
-        return ()
+    if isinstance(node, ast.Name):
+        return bindings.get(node.id)
     if _is_call(node, names) and isinstance(node, ast.Call):
-        return _literal_path(node.args[0], roots, names)
-    if not (
-        isinstance(node, ast.BinOp)
-        and isinstance(node.op, ast.Div)
-        and isinstance(node.right, ast.Constant)
-        and isinstance(node.right.value, str)
-    ):
-        return None
-    parent = _literal_path(node.left, roots, names)
-    literal = node.right.value
-    if parent is None or "\\" in literal:
-        return None
-    try:
-        normalized = normalize_relative_path(literal, allow_root=False)
-    except ValueError:
-        return None
-    return (*parent, *PurePosixPath(normalized).parts)
+        return _literal_path(node.args[0], bindings, names, member)
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+        parent = _literal_path(node.left, bindings, names, member)
+        parts = _literal_parts(node.right)
+        return (*parent, *parts) if parent is not None and parts is not None else None
+    return _module_relative_path(node, names, member) if member is not None else None
+
+
+def _module_path_assignment(
+    statement: ast.stmt, counts: Counter[str]
+) -> tuple[str, ast.expr] | None:
+    match statement:
+        case (
+            ast.Assign(targets=[ast.Name(id=name)], value=value)
+            | ast.AnnAssign(target=ast.Name(id=name), value=ast.expr() as value)
+        ) if counts[name] == 1:
+            return name, value
+    return None
 
 
 def _has_loop_exit(node: ast.AST, *, nested_loop: bool = False) -> bool:
@@ -238,16 +267,19 @@ class _ReadSyntaxScope:
 class _LiteralReadVisitor(ast.NodeVisitor):
     def __init__(
         self,
-        roots: frozenset[str],
-        names: frozenset[str],
+        reader_path: str,
         target: str,
         *,
         counts: Counter[str],
         iteration_only_names: frozenset[str],
         scope: _ReadSyntaxScope,
     ) -> None:
-        self.roots = roots
-        self.names = names
+        self.member = PurePosixPath(reader_path).parts
+        self.names: set[str] = set()
+        self.paths: dict[str, tuple[str, ...]] = {}
+        self.copy_roots: dict[str, tuple[str, ...]] = {}
+        self.deferred_roots: dict[str, tuple[str, ...]] = {}
+        self.deferred_names: set[str] = set()
         self.target = target
         self.counts = counts
         self.iteration_only_names = iteration_only_names
@@ -257,11 +289,47 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.test_functions = scope.test_functions
         self.copy_modules, self.copy_functions = scope.copy_imports
         self.copy_inputs_only = scope.copy_inputs_only
+        self.declared_paths: list[dict[str, object]] | None = None
         self.copy_scope = True
         self.test: str | None = None
         self.in_function = False
         self.terminated = False
         self.reads: list[dict[str, object]] = []
+
+    def visit_Module(self, node: ast.Module) -> None:
+        # Function bodies can use repository roots established by module initialization.
+        # All other path expressions retain the bindings visible at their source position.
+        for statement in node.body:
+            self.deferred_names.update(_path_imports(statement, self.counts))
+            binding = _module_path_assignment(statement, self.counts)
+            if binding and _repository_ancestor(
+                binding[1], self.deferred_names, len(self.member) - 1
+            ):
+                self.deferred_roots[binding[0]] = ()
+            if empty_loop_else_exits(statement):
+                break
+        for statement in node.body:
+            self.names.update(_path_imports(statement, self.counts))
+            self.visit(statement)
+            if binding := _module_path_assignment(statement, self.counts):
+                self._bind_path(*binding)
+            if empty_loop_else_exits(statement):
+                break
+
+    def _bind_path(self, name: str, value: ast.expr) -> None:
+        if name in self.deferred_roots:
+            self.paths[name] = ()
+            self.copy_roots[name] = ()
+        elif (
+            parts := _literal_path(value, self.paths, self.names, self.member)
+        ) is not None:
+            self.paths[name] = parts
+
+    def _read_path(self, node: ast.expr) -> tuple[str, ...] | None:
+        parts = _literal_path(node, self.paths, self.names, self.member)
+        if parts is None and self.in_function and self.deferred_roots:
+            return _literal_path(node, self.deferred_roots, self.deferred_names)
+        return parts
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         if self.in_function:
@@ -280,7 +348,53 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.collections = outer_collections
         self.iterated_targets = outer_targets
 
+    def _observe_path_value(self, value: ast.expr | None) -> None:
+        # Abstract path values are separate from proven read sites. A caller
+        # can receive a repository-relative path without opening that member.
+        if self.declared_paths is None or value is None or self.terminated:
+            return
+        if (
+            len(self.declared_paths)
+            > VERIFICATION_RELEVANCE_DEFAULTS.literal_file_read_sites
+        ):
+            return
+        parts = self._read_path(value)
+        if parts is not None and PurePosixPath(*parts).as_posix() == self.target:
+            self.declared_paths.append(
+                {
+                    "source_path": self.target,
+                    "line": value.lineno,
+                    "end_line": value.end_lineno or value.lineno,
+                    "start_byte_column": value.col_offset,
+                    "end_byte_column": value.end_col_offset,
+                }
+            )
+
+    def _observe_assigned_paths(self, value: ast.expr | None) -> None:
+        if isinstance(value, (ast.List, ast.Tuple)):
+            if (
+                self.declared_paths is not None
+                and len(value.elts)
+                <= VERIFICATION_RELEVANCE_DEFAULTS.literal_file_read_sites
+            ):
+                for element in value.elts:
+                    self._observe_path_value(element)
+        else:
+            self._observe_path_value(value)
+
+    def visit_AugAssign(self, node: ast.AugAssign) -> None:
+        if isinstance(node.op, ast.Add) and isinstance(
+            node.value, (ast.Tuple, ast.List)
+        ):
+            self._observe_assigned_paths(node.value)
+        self.generic_visit(node)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        self._observe_assigned_paths(node.value)
+        self.generic_visit(node)
+
     def visit_Assign(self, node: ast.Assign) -> None:
+        self._observe_assigned_paths(node.value)
         if len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
             name = node.targets[0].id
             paths = self._finite_paths(node.value)
@@ -301,7 +415,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
             <= VERIFICATION_RELEVANCE_DEFAULTS.literal_file_read_sites
         ):
             return None
-        paths = tuple(_literal_path(item, self.roots, self.names) for item in node.elts)
+        paths = tuple(self._read_path(item) for item in node.elts)
         return (
             tuple(path for path in paths if path is not None)
             if all(path is not None for path in paths)
@@ -399,6 +513,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         )
 
     def visit_Return(self, node: ast.Return) -> None:
+        self._observe_path_value(node.value)
         self.generic_visit(node)
         self.terminated = True
 
@@ -452,6 +567,12 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         return
 
     def visit_Call(self, node: ast.Call) -> None:
+        names = self.deferred_names if self.in_function else self.names
+        if self.declared_paths is not None and not _is_call(node, names):
+            for arg in node.args:
+                self._observe_path_value(arg)
+            for keyword in node.keywords:
+                self._observe_path_value(keyword.value)
         reader_scope = (
             self.test is not None or not self.tests_only and not self.in_function
         )
@@ -464,6 +585,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
             and not self.terminated
             and len(self.reads)
             < VERIFICATION_RELEVANCE_DEFAULTS.literal_file_read_sites
+            + int(self.declared_paths is not None)
             and observed_input
         ):
             self.reads.append(
@@ -507,7 +629,9 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         )
         if not self.copy_scope or not qualified or len(node.args) != 2 or node.keywords:
             return None
-        parts = _literal_path(node.args[0], self.roots, self.names)
+        roots = self.deferred_roots if self.in_function else self.copy_roots
+        names = self.deferred_names if self.in_function else self.names
+        parts = _literal_path(node.args[0], roots, names)
         if not parts:
             return None
         source = PurePosixPath(*parts)
@@ -520,16 +644,17 @@ class _LiteralReadVisitor(ast.NodeVisitor):
             "read_bytes",
         }:
             return False
-        parts = _literal_path(node.func.value, self.roots, self.names)
+        parts = self._read_path(node.func.value)
         if parts is not None:
             return PurePosixPath(*parts).as_posix() == self.target
         receiver = node.func.value
-        while _is_call(receiver, self.names) and isinstance(receiver, ast.Call):
+        names = self.deferred_names if self.in_function else self.names
+        while _is_call(receiver, names) and isinstance(receiver, ast.Call):
             receiver = receiver.args[0]
         return isinstance(receiver, ast.Name) and receiver.id in self.iterated_targets
 
 
-def literal_repository_file_reads(
+def _literal_reference_visitor(
     tree: ast.Module,
     reader_path: str,
     target: str,
@@ -537,7 +662,7 @@ def literal_repository_file_reads(
     tests_only: bool = True,
     raw: bytes | None = None,
     include_directory_copies: bool = False,
-) -> list[dict[str, object]]:
+) -> _LiteralReadVisitor | None:
     try:
         test_functions = (
             frozenset(python_test_declarations(tree, raw, include_methods=False))
@@ -545,15 +670,16 @@ def literal_repository_file_reads(
             else frozenset()
         )
     except BindingObservationBound:
-        return []
+        return None
     counts, collection_uses, iteration_uses = _name_uses(tree)
-    names = _path_imports(tree, counts)
-    roots = _root_bindings(
-        tree, names, counts, len(PurePosixPath(reader_path).parts) - 1
-    )
-    visitor = _LiteralReadVisitor(
-        roots,
-        names,
+    if counts["__file__"] or any(
+        isinstance(node, ast.ImportFrom)
+        and any(alias.name == "*" for alias in node.names)
+        for node in ast.walk(tree)
+    ):
+        return None
+    return _LiteralReadVisitor(
+        reader_path,
         target,
         counts=counts,
         iteration_only_names=frozenset(
@@ -571,8 +697,41 @@ def literal_repository_file_reads(
             and PurePosixPath(target).suffix in {".py", ".pyi"},
         ),
     )
+
+
+def literal_repository_file_reads(
+    tree: ast.Module,
+    reader_path: str,
+    target: str,
+    *,
+    tests_only: bool = True,
+    raw: bytes | None = None,
+    include_directory_copies: bool = False,
+) -> list[dict[str, object]]:
+    visitor = _literal_reference_visitor(
+        tree,
+        reader_path,
+        target,
+        tests_only=tests_only,
+        raw=raw,
+        include_directory_copies=include_directory_copies,
+    )
+    if visitor is None:
+        return []
     visitor.visit(tree)
     return visitor.reads
+
+
+def literal_asset_file_references(
+    tree: ast.Module, reader_path: str, target: str
+) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
+    """Observe confirmed file reads and authored path values in the same source visit."""
+    visitor = _literal_reference_visitor(tree, reader_path, target, tests_only=False)
+    if visitor is None:
+        return [], []
+    visitor.declared_paths = []
+    visitor.visit(tree)
+    return visitor.reads, visitor.declared_paths
 
 
 class VerificationFileReadsMixin:

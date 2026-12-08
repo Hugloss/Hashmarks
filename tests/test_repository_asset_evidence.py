@@ -7,7 +7,12 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
-from contract_assertions import assert_array, assert_object, assert_records
+from contract_assertions import (
+    assert_array,
+    assert_integer,
+    assert_object,
+    assert_records,
+)
 
 from hashmarks import CodeMap
 from hashmarks.digest import Digest
@@ -33,6 +38,118 @@ def _repository(tmp_path: Path, files: Mapping[str, str | bytes]) -> Iterator[Co
 def _change(repository: CodeMap, path: str) -> dict[str, object]:
     packet = repository.verification.changed_set([path])
     return assert_records(packet["changes"])[0]
+
+
+def test_module_relative_resource_keeps_exact_reader_and_revisions(
+    tmp_path: Path,
+) -> None:
+    reader = (
+        "from pathlib import Path\n"
+        "RESOURCE = Path(__file__).with_name('encoding.bin')\n"
+        "def load():\n    return RESOURCE.read_bytes()\n"
+    )
+    target = "pkg/encoding.bin"
+    verifier = "pkg/tests/test_resource.py"
+    files = {
+        target: b"\x00\x01",
+        "pkg/reader.py": reader,
+        "other/encoding.bin": b"\x00\x02",
+        "other/reader.py": reader,
+        verifier: (
+            "from pathlib import Path\n"
+            "def test_resource():\n"
+            "    assert (Path(__file__).parent.parent / 'encoding.bin').read_bytes()\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        packet = repository.verification.changed_set([target])
+        (change,) = assert_records(packet["changes"])
+        asset = assert_object(change["asset"])
+        qualified = {
+            row["path"]: row
+            for row in assert_records(asset["consumers"])
+            if row["relation_kind"] == "python-literal-file-read"
+        }
+        assert set(qualified) == {"pkg/reader.py", verifier}
+        assert qualified["pkg/reader.py"]["reader_symbol"] == "load"
+        assert qualified["pkg/reader.py"]["line"] == 4
+        assert [row["path"] for row in assert_records(packet["targets"])] == [verifier]
+        for path in (target, "pkg/reader.py", verifier):
+            member, _ = repository.source.member(path)
+            assert any(
+                row["path"] == path
+                and row["member_revision"] == member["member_revision"]
+                for row in assert_records(asset["supporting_source_members"])
+            )
+        scope = assert_object(asset["consumer_scope"])
+        assert scope["negative_evidence_admissible"] is False
+        assert scope["completeness"] == "unknown"
+
+        updated = repository.source.workspace / "pkg/reader.py"
+        updated.write_text(reader.replace("encoding.bin", "other.bin"))
+        repository.index.sync(["pkg/reader.py"])
+        refreshed = assert_object(_change(repository, target)["asset"])
+        assert {
+            row["path"]
+            for row in assert_records(refreshed["consumers"])
+            if row["relation_kind"] == "python-literal-file-read"
+        } == {verifier}
+
+
+@pytest.mark.parametrize("filename", ["reader.py", "reader.PY"])
+def test_repository_pathlib_shadow_never_proves_asset_read(
+    tmp_path: Path, filename: str
+) -> None:
+    files = {
+        "pathlib.py": "class Path: pass\n",
+        "asset.bin": b"\x00",
+        filename: (
+            "from pathlib import Path\nROOT = Path(__file__).resolve().parents[0]\n"
+            "def load(): return (ROOT / 'asset.bin').read_bytes()\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        asset = assert_object(_change(repository, "asset.bin")["asset"])
+    (consumer,) = assert_records(asset["consumers"])
+    assert (consumer["path"], consumer["qualification"]) == (filename, "literal-only")
+
+
+def test_module_relative_argument_identifies_asset_without_claiming_a_read(
+    tmp_path: Path,
+) -> None:
+    expression = "Path(__file__).with_name('encoding.bin')"
+    module = f"from pathlib import Path\ndef select(fn):\n    return fn({expression})\n"
+    files = {
+        "pkg/encoding.bin": b"\x00",
+        "side/encoding.bin": b"\x01",
+        "pkg/adapter.py": module,
+        "side/adapter.py": module,
+        "pkg/tests/test_location.py": (
+            "from pathlib import Path\ndef test_location():\n"
+            "    assert str(Path(__file__).parent.parent / 'encoding.bin')\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        packet = repository.verification.changed_set(["pkg/encoding.bin"])
+    asset = assert_object(assert_records(packet["changes"])[0]["asset"])
+    consumers = assert_records(asset["consumers"])
+    references = {
+        row["path"]: row
+        for row in consumers
+        if row["relation_kind"] == "python-module-relative-path"
+    }
+    assert set(references) == {"pkg/adapter.py", "pkg/tests/test_location.py"}
+    row = references["pkg/adapter.py"]
+    assert row["qualification"] == "syntax-qualified" and row["line"] == 3
+    line = module.splitlines()[2].encode()
+    start = assert_integer(row["start_byte_column"])
+    end = assert_integer(row["end_byte_column"])
+    assert line[start:end] == expression.encode()
+    assert all(row["relation_kind"] != "python-literal-file-read" for row in consumers)
+    assert packet["targets"] == []
+    assert (
+        assert_object(asset["consumer_scope"])["negative_evidence_admissible"] is False
+    )
 
 
 def test_documentation_asset_keeps_runtime_and_test_consumers(tmp_path: Path) -> None:

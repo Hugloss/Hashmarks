@@ -241,10 +241,36 @@ unsupported reference forms and projection bounds.
 
 Candidate discovery intersects indexed lexical tokens from the asset basename.
 Within those candidates, the supported positive syntax is a local relative
-inline Markdown image/link or an unshadowed, repository-root-qualified literal
-`pathlib` read. Unsupported reference syntax and ordinary mentions can remain
+inline Markdown image/link or an unshadowed literal `pathlib` read anchored to
+the repository root or the reading Python module. For example,
+`Path(__file__).with_name("table.bin").read_bytes()` identifies the sibling of
+that module. A literal child of `Path(__file__).parent` and an earlier,
+uniquely bound module-level path constant can identify the same reader/input
+relationship. The packet carries the reader, source location and member
+revisions. Resource contents, runtime use and application meaning remain with
+the consumer. Unsupported reference syntax and ordinary mentions can remain
 `literal-only`; computed paths, dynamic loaders and files outside the maintained
 index are not an exhaustively observed consumer set.
+
+**Observer ownership: OBSERVER.** Within the existing bounded asset search,
+`python-module-relative-path` records where Python source constructs the exact
+asset path in an assignment, return value or call argument. Its line and UTF-8
+byte columns locate the expression in the observed source revision.
+`python-literal-file-read` records the stronger evidence of an explicit
+`read_text()` or `read_bytes()` call. Only a qualified test read can supply
+the corresponding file-read verification link. The application owns the
+meaning of the resource and any observations of its use during execution.
+
+For a question about one asset, pass its native observation to the compact
+presenter.
+
+```python
+from hashmarks.evidence_presentation import present_repository_evidence
+
+change = repository.verification.changed_set(["pkg/encoding.bin"])["changes"][0]
+if asset := change.get("asset"):
+    view = present_repository_evidence(asset, format="compact")
+```
 
 The existing Python read observer also recognizes finite tuple/list collections
 of those literal paths, either inline or through an earlier unique binding.
