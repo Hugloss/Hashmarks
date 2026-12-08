@@ -23,6 +23,25 @@ def _records(packet: Mapping[str, object], key: str) -> list[Mapping[str, object
     return value
 
 
+def project_asset(
+    p: _Projection,
+    packet: Mapping[str, object],
+    ref: tuple[object, ...],
+    ctx: Mapping[str, object],
+) -> None:
+    """Render the supplied asset and its qualified consumer records."""
+    p.field(packet, "content", "source", ref, ctx, shape="record")
+    p.field(packet, "consumer_scope", "qualification", ref, ctx, shape="record")
+    p.field(packet, "consumers", "relationship", ref, ctx, kind="asset_consumer")
+    p.add(
+        "qualification",
+        "execution_effect",
+        packet["execution_effect"],
+        (*ref, "execution_effect"),
+        ctx,
+    )
+
+
 def project_changed_set(
     p: _Projection,
     packet: Mapping[str, object],
@@ -70,6 +89,7 @@ def project_changed_set(
         )
         p.nested(change, "source", change_ref, change_context)
         p.nested(change, "explanation", change_ref, change_context)
+        p.nested(change, "asset", change_ref, change_context)
         p.account(change, change_ref, change_context)
     p.record_context((*ref, "changes"), ctx)
     for index, target in enumerate(_records(packet, "targets")):

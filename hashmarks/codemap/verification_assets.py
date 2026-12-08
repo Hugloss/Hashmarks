@@ -16,6 +16,8 @@ from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 if TYPE_CHECKING:
     from .evidence_verification import RepositoryVerification
 
+REPOSITORY_ASSET_SCHEMA = "hashmarks.repository-asset.v1"
+
 _ASSET_SUFFIXES = frozenset(
     {
         ".png",
@@ -143,7 +145,7 @@ class VerificationAssetsMixin:
             return [], member, len(raw), "reader-text-unavailable"
         imported, ambiguous = (
             self.imports._resolve_import_owner_evidence(reader, "pathlib.Path")
-            if reader.endswith(".py")
+            if PurePosixPath(reader).suffix.lower() == ".py"
             else ((), False)
         )
         references, syntax = asset_references(
@@ -199,7 +201,7 @@ class VerificationAssetsMixin:
                 )
             )
         packet: dict[str, object] = {
-            "schema": "hashmarks.repository-asset.v1",
+            "schema": REPOSITORY_ASSET_SCHEMA,
             "content": dict(content),
             "path_domains": [domain.value for domain in classify_repository_path(path)],
             "consumers": state.consumers,
@@ -208,7 +210,5 @@ class VerificationAssetsMixin:
             "authority": "repository-evidence-only",
             "execution_effect": "none",
         }
-        packet["evidence_identity"] = evidence_identity(
-            "hashmarks.repository-asset.v1", packet
-        )
+        packet["evidence_identity"] = evidence_identity(REPOSITORY_ASSET_SCHEMA, packet)
         return packet

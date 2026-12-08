@@ -16,7 +16,7 @@ from urllib.parse import unquote, urlsplit
 from hashmarks.python_ast_cache import parse_python_ast
 
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
-from .verification_file_reads import literal_repository_file_reads
+from .verification_file_reads import literal_asset_file_references
 
 _INLINE_LINK = re.compile(
     r"(?<![\\!])(?P<image>!)?\[[^\]\\\n]*\]\("
@@ -214,17 +214,28 @@ def asset_references(
             rows = []
             syntax = "python-syntax-unavailable"
         else:
+            reads, declared_paths = literal_asset_file_references(tree, reader, target)
             rows = [
                 {
                     **read,
                     "relation_kind": "python-literal-file-read",
                     "qualification": "syntax-qualified",
                 }
-                for read in literal_repository_file_reads(
-                    tree, reader, target, tests_only=False
-                )
+                for read in reads
             ]
-            syntax = "unshadowed-pathlib-literal-read"
+            rows.extend(
+                {
+                    **path,
+                    "relation_kind": "python-module-relative-path",
+                    "qualification": "syntax-qualified",
+                }
+                for path in declared_paths
+            )
+            syntax = (
+                "unshadowed-pathlib-paths-and-reads"
+                if declared_paths
+                else "unshadowed-pathlib-literal-read"
+            )
     else:
         rows = []
         syntax = "literal-only"

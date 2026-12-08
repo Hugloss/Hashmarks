@@ -13,6 +13,15 @@ stabilization. Existing backend qualification reports retain their recorded
 size-policy result. This development measurement changes no source authority,
 projection semantics, caller context defaults or runtime execution ownership.
 
+For changed-set asset evidence, `present_repository_evidence(change["asset"],
+format="compact")` presents the supplied asset on its own. The changed-set
+presentation delegates to the same projector. Each displayed consumer points
+to its native record and retains its relation kind, source location, member
+revision and qualification. The separate consumer scope carries the producer's
+discovery bounds and omission reasons. Display counts describe rows already
+present in the packet. The asset identity remains attached, the full supporting
+member ledger stays in the native packet, and execution remains external.
+
 Project-impact provenance retains distinct explicit links between the projects
 selected by the existing bounded reverse traversal. Parallel link kinds and
 both declared sides of a diamond remain distinct. Provenance does not add

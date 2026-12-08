@@ -28,6 +28,7 @@ from hashmarks.evidence_presentation_task import (
 )
 from hashmarks.evidence_presentation_text import evidence_projection_text
 from hashmarks.evidence_presentation_verification import (
+    project_asset,
     project_changed_set,
     project_nomination,
 )
@@ -1281,6 +1282,7 @@ def _projectors() -> dict[str, Any]:
     from hashmarks.codemap.repository_evidence_binding_delta import (
         REPOSITORY_BINDING_DELTA_SCHEMA,
     )
+    from hashmarks.codemap.verification_assets import REPOSITORY_ASSET_SCHEMA
     from hashmarks.codemap.verification_explanation import (
         VERIFICATION_EXPLANATION_SCHEMA,
     )
@@ -1331,6 +1333,7 @@ def _projectors() -> dict[str, Any]:
         operation_schema("dependency_consumers"): project_dependency_consumers,
         operation_schema("correlate_evidence"): _correlation,
         operation_schema("changed_set_verification"): project_changed_set,
+        REPOSITORY_ASSET_SCHEMA: project_asset,
         operation_schema("verification_nomination"): project_nomination,
         operation_schema("repository_declarations", "observation"): _declarations,
         operation_schema("repository_declarations", "explain"): _declarations,
@@ -1341,7 +1344,17 @@ def _projectors() -> dict[str, Any]:
 
 
 def _require_fields(packet: Mapping[str, object], schema: str) -> None:
+    from hashmarks.codemap.verification_assets import REPOSITORY_ASSET_SCHEMA
+
     required = {
+        REPOSITORY_ASSET_SCHEMA: (
+            "content",
+            "consumers",
+            "consumer_scope",
+            "authority",
+            "execution_effect",
+            "evidence_identity",
+        ),
         operation_schema("find"): ("results",),
         operation_schema("repository_context"): ("areas",),
         operation_schema("task_evidence"): ("retrieval", "ownership", "verification"),

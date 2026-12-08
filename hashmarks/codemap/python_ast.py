@@ -265,7 +265,12 @@ class _AnnotationTargets:
         reference = node.func if isinstance(node, ast.Call) else node
         target = _target_name(reference)
         if target is not None:
-            return {target: reference.lineno}
+            line = (
+                anchor.lineno
+                if anchor is not None
+                else python_reference_line(reference)
+            )
+            return {target: line}
         targets: dict[str, int] = {}
         for child in self._type_children(node, anchor):
             for name, line in self.targets(child, anchor).items():
@@ -341,7 +346,11 @@ class _Collector(PythonReferenceVisitor):
                 if target is not None:
                     self.edges.append(
                         EdgeRecord(
-                            qualname, "inherits", target, head.lineno, "annotation"
+                            qualname,
+                            "inherits",
+                            target,
+                            python_reference_line(head),
+                            "annotation",
                         )
                     )
         else:

@@ -690,6 +690,52 @@ def test_missing_repository_member_does_not_become_resolved_by_mapping(
     )
 
 
+@pytest.mark.parametrize(
+    "locator",
+    [
+        {"path": "worker.py", "symbol": "build"},
+        {"module": "worker", "symbol": "build"},
+        {"symbol": "worker.py::build"},
+    ],
+)
+def test_missing_python_symbol_requires_qualified_member_syntax(
+    tmp_path: Path, locator: dict[str, str]
+) -> None:
+    path = tmp_path / "worker.py"
+    path.write_text("def build(): return 1\n\ndef damaged(:\n", encoding="utf-8")
+    request = _bundle({"anchor_id": "frame", "line": 1, **locator})
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        broken = codemap.correlation.observe(request, include_relationships=False)
+        anchor = _anchors(broken)["frame"]
+        resolution = assert_object(anchor["resolution"])
+        assert resolution["state"] == "unresolved"
+        assert resolution["reason"] == "symbol-coverage-unavailable"
+        assert resolution["candidate_completeness"] == "unknown"
+        assert resolution["repository_path"] == "worker.py"
+        (row,) = assert_records(_binding(broken, anchor)["evidence"])
+        assert row["locator_state"] == "known-present"
+
+        path.write_text("def build(): return 1\n", encoding="utf-8")
+        restored = codemap.correlation.observe(
+            request, include_relationships=False, previous_correlation=broken
+        )
+        resolved = assert_object(_anchors(restored)["frame"]["resolution"])
+        assert resolved["state"] == "resolved-unique"
+        assert assert_object(resolved["symbol"])["qualname"] == "build"
+
+        path.write_text("def other(): return 1\n", encoding="utf-8")
+        missing = codemap.correlation.observe(request, include_relationships=False)
+        absent = assert_object(_anchors(missing)["frame"]["resolution"])
+        assert absent["state"] == (
+            "unresolved"
+            if locator["symbol"] == "worker.py::build"
+            else "claim-conflict"
+        )
+        assert absent["reason"] == "symbol-not-found-at-resolved-path"
+        assert absent["candidate_completeness"] == "complete"
+
+
 def test_bundle_reordering_does_not_change_correlation_identity(
     tmp_path: Path,
 ) -> None:
@@ -1424,7 +1470,6 @@ def test_module_lookup_bound_cannot_authorize_absence_after_filtering(
     assert resolution.state == "unresolved"
     assert resolution.reason == "module-match-bound-exhausted"
     assert resolution.repository_path is None
-    assert resolution.candidates_truncated is True
     assert projected["candidate_completeness"] == "bounded"
 
 
@@ -1464,7 +1509,6 @@ def test_module_lookup_bound_cannot_authorize_uniqueness_after_filtering(
     assert resolution.reason == "module-match-bound-exhausted"
     assert resolution.repository_path is None
     assert resolution.module_candidates == ("current-a.py",)
-    assert resolution.candidates_truncated is True
     assert projected["candidate_completeness"] == "bounded"
 
 
@@ -1500,7 +1544,6 @@ def test_exhausted_module_lookup_can_still_authorize_absence(
 
     assert resolution.state == "unresolved"
     assert resolution.reason == "module-not-found"
-    assert resolution.candidates_truncated is False
     assert projected["candidate_completeness"] == "complete"
 
 

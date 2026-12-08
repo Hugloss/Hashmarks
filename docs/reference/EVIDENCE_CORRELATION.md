@@ -134,6 +134,11 @@ Hashmarks resolves evidence conservatively. Relevant outcomes include:
 
 A path can resolve even when no containing symbol exists. Symbol-only evidence may resolve to multiple candidates. Exact module evidence may resolve only to admitted repository members; an external dependency module therefore remains unresolved unless the repository itself owns that module. Conflicting path/module or line/symbol claims remain conflicts rather than allowing one hint to silently override the other.
 
+When the indexed Python member has a parse error and a symbol lookup within
+that member finds no candidate, the resolution is `unresolved` with reason
+`symbol-coverage-unavailable` and `candidate_completeness=unknown`. The
+member and any supplied physical line keep their own repository evidence.
+
 Path and module locators refresh their selected member before using its
 declarations. Bare names recheck candidate members from the indexed generation.
 An anchor naming only a member compares its observed digest with the indexed
