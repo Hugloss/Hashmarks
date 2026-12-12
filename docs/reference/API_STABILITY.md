@@ -399,6 +399,15 @@ truncation, candidate count, selection reason and identity ambiguity from verifi
 Missing optional qualifiers remain unknown. The legacy `safe` field describes
 role coverage only.
 
+`cm.changes.task_delta_observation(...)` takes the same inputs as
+`cm.changes.task_delta(...)` and returns the pair `(delta, current)`.
+The second value is the exact current v5 packet from the delta's observation
+scope. It can supply `previous_evidence` for a later edit. The original
+`task_delta` result remains the native v2 delta. The display helper
+`hashmarks.evidence_inspection.post_change_view(delta)` projects its bounded
+locators without retaining state. Only the MCP adapter holds the optional
+same-server comparison reference.
+
 For natural-language tasks, `retrieval.results` may end with at most two `retrieval_supplement: "bounded-natural-language"` rows. These use the same search-hit fields as canonical rows, but their `score_basis` is `natural-identifier-phrase-relevance`; their scores are not comparable with canonical relevance scores. The requested result limit remains a hard cap. When supplements displace canonical rows, `retrieval.canonical_omitted_results` reports the exact number displaced and `retrieval.ordering` is `canonical-then-bounded-natural-language`. Supplements carry no ownership or verification authority.
 
 `CodeMap.tasks.verification_ownership_graph()` and `hashmarks map verification-ownership` expose existing edit-authority links and bounded verifier candidates through `hashmarks.verification-ownership.v2`. `verification_qualification` retains the underlying relevance observation's authority, completeness, truncation, candidate count and bounds when supplied. Summary `unowned` and `ambiguous` values may be `null` when their observation scope is unknown or incomplete. Empty returned candidates alone cannot establish absence; a hidden, observed second candidate cannot disappear from ambiguity merely because the displayed candidate limit is smaller. These summaries describe repository observations, not verification sufficiency or execution permission.

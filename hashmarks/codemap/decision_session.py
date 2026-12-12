@@ -69,11 +69,12 @@ class _DecisionProducerStats:
 
 
 class DecisionRefreshRequired(RuntimeError):
-    """Signal that one path must refresh before a read-only decision restarts."""
+    """Signal exact members to refresh before a read-only decision restarts."""
 
-    def __init__(self, path: str) -> None:
+    def __init__(self, path: str, *related: str) -> None:
         super().__init__(f"CodeMap path refresh required before decision: {path}")
         self.path = path
+        self.paths = (path, *related)
 
 
 class RepeatedSourceChangeError(RuntimeError):
@@ -106,7 +107,7 @@ def reconcile_decision(
                 try:
                     return method(self, *args, **kwargs)
                 except DecisionRefreshRequired as exc:
-                    owner._reconcile_member(exc.path, refreshed)
+                    owner._reconcile_members(exc.paths, refreshed)
 
     return wrapped
 
@@ -419,17 +420,20 @@ class DecisionScope:
                 if self._depth == 0:
                     self._finish_decision_session()
 
-    def _reconcile_member(
+    def _reconcile_members(
         self,
-        path: str,
+        paths: tuple[str, ...],
         refreshed: set[str],
         *,
         expected_generation: int | None = None,
     ) -> int:
-        if path in refreshed:
-            raise RepeatedSourceChangeError(path)
-        refreshed.add(path)
-        return self._index.reconcile_path(path, expected_generation=expected_generation)
+        for path in paths:
+            if path in refreshed:
+                raise RepeatedSourceChangeError(path)
+        refreshed.update(paths)
+        return self._index.reconcile_path(
+            *paths, expected_generation=expected_generation
+        )
 
     @contextmanager
     def _observation_diagnostics(
@@ -524,8 +528,10 @@ class DecisionScope:
                         raise
                     started_ns = time.perf_counter_ns() if observation else 0
                     try:
-                        expected_generation = self._reconcile_member(
-                            exc.path, refreshed, expected_generation=expected_generation
+                        expected_generation = self._reconcile_members(
+                            exc.paths,
+                            refreshed,
+                            expected_generation=expected_generation,
                         )
                         if observation is not None:
                             observation["reconciliations"] = (

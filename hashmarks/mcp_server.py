@@ -229,6 +229,57 @@ def _call_surface(
     )
 
 
+def _register_post_change_tool(
+    server: MCPServer,
+    surface: HashmarksMcpSurface,
+    annotations: ToolAnnotations,
+    tool_error: type[Exception],
+) -> None:
+    """Keep the caller's delta and optional reference together for a single request."""
+    post_change_contract = tool_contract("post_change")
+
+    def post_change(  # noqa: PLR0913 - preserve comparison arguments and text selectors
+        task: str,
+        changed_paths: list[str],
+        previous_evidence: dict[str, Any],
+        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        presentation: _Presentation = "none",
+        view: Literal["normal", "changes"] = "normal",
+    ) -> CallToolResult:
+        from .evidence_inspection import post_change_view
+
+        identity: str | None = None
+
+        def compare() -> Mapping[str, object]:
+            nonlocal identity
+            if view == "normal":
+                return surface.post_change(
+                    task, changed_paths, previous_evidence, token_budget=token_budget
+                )
+            delta, identity = surface.post_change_observation(
+                task,
+                changed_paths,
+                previous_evidence,
+                token_budget=token_budget,
+            )
+            return delta
+
+        result = _call_surface(
+            post_change_contract,
+            tool_error,
+            compare,
+            presentation=presentation,
+            view=view,
+        )
+        if view == "normal":
+            return _compact_json_tool_result(result)
+        display = post_change_view(result)
+        display["source_evidence_identity"] = identity
+        return _compact_json_tool_result(result, display=display)
+
+    _register_json_mirror_tool(server, post_change_contract, annotations, post_change)
+
+
 def _register_repository_declarations_tool(
     server: MCPServer,
     surface: HashmarksMcpSurface,
@@ -694,30 +745,7 @@ def build_server(
 
     _register_repository_declarations_tool(server, surface, annotations, ToolError)
 
-    post_change_contract = tool_contract("post_change")
-
-    @server.tool(
-        name=post_change_contract.name,
-        description=post_change_contract.description,
-        annotations=annotations,
-    )
-    def post_change(
-        task: str,
-        changed_paths: list[str],
-        previous_evidence: dict[str, Any],
-        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
-        presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
-            post_change_contract,
-            ToolError,
-            surface.post_change,
-            task,
-            changed_paths,
-            previous_evidence,
-            token_budget=token_budget,
-            presentation=presentation,
-        )
+    _register_post_change_tool(server, surface, annotations, ToolError)
 
     _register_agent_evidence_tools(
         server,

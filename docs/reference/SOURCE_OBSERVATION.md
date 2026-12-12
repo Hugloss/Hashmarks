@@ -15,6 +15,22 @@ conditional default/argument relationships in Python or ECMAScript, use
 [`source.bindings()`](SOURCE_BINDINGS.md). It preserves unknown runtime targets
 and incomplete semantic coverage over the same canonical member authority.
 
+## Reading Python symbols
+
+`cm.source.read("check")` checks the distinct indexed members behind up to
+20 visible choices and one overflow row. Changed members in that window are
+reconciled together before the lookup repeats. This allows another occurrence
+to enter the window after a deletion, and keeps `matches_truncated` tied to
+the current result. The check covers indexed candidates only. It does not
+discover new definitions in unrelated files. `cm.source.symbol("check")`
+remains an indexed lookup with its own generation and freshness fields.
+
+An exact `path::qualname` selects its indexed occurrence even when the natural
+name repeats. A parent locator such as `worker.py::Worker@L12.check` can
+identify the class while leaving several methods possible. In that case the
+result reports `ambiguous` with the matching symbol IDs and no selected body.
+Each returned `symbol_id` can be read directly.
+
 ## Exact source occurrence and physical source shape (H1 + H3)
 
 Python API:

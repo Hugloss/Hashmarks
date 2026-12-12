@@ -30,11 +30,11 @@ from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_reference_syntax import (
     assertion_message_unreachable,
     empty_literal_loop,
-    empty_loop_else_exits,
     literal_truth,
     possible_boolean_operands,
     possible_comprehension_inputs,
     python_test_declarations,
+    statement_exits_suite,
     visit_suite_fields,
 )
 
@@ -337,14 +337,14 @@ class _LiteralReadVisitor(ast.NodeVisitor):
                 binding[1], self.deferred_names, len(self.member) - 1
             ):
                 self.deferred_roots[binding[0]] = ()
-            if empty_loop_else_exits(statement):
+            if statement_exits_suite(statement):
                 break
         for statement in node.body:
             self.names.update(_path_imports(statement, self.counts))
             self.visit(statement)
             if binding := _module_path_assignment(statement, self.counts):
                 self._bind_path(*binding)
-            if empty_loop_else_exits(statement):
+            if statement_exits_suite(statement):
                 break
 
     def _bind_path(self, name: str, value: ast.expr) -> None:
@@ -372,7 +372,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         outer_collections = self.collections.copy()
         outer_targets = self.iterated_targets
         self.iterated_targets = set()
-        self._visit_suite(node.body, stop_if_terminated=True)
+        self._visit_suite(node.body)
         self.test = None
         self.in_function = False
         self.terminated = False
@@ -528,20 +528,23 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         visit_suite_fields(node, self.visit, self._visit_suite)
 
     def _visit_suite(
-        self, statements: list[ast.stmt], *, stop_if_terminated: bool = False
+        self, statements: list[ast.stmt], *, propagate_exit: bool = False
     ) -> None:
+        # A handler or finally suite remains observable after a sibling exits.
+        previous = self.terminated
         for child in statements:
             self.visit(child)
-            if (stop_if_terminated and self.terminated) or empty_loop_else_exits(child):
+            if self.terminated or statement_exits_suite(child):
                 break
+        if not propagate_exit:
+            self.terminated = previous
 
     def visit_If(self, node: ast.If) -> None:
         # Dynamic guards, including typing-only aliases, remain unqualified.
-        if not isinstance(node.test, ast.Constant):
+        truth = literal_truth(node.test)
+        if truth is None:
             return
-        self._visit_suite(
-            node.body if bool(node.test.value) else node.orelse, stop_if_terminated=True
-        )
+        self._visit_suite(node.body if truth else node.orelse, propagate_exit=True)
 
     def visit_Return(self, node: ast.Return) -> None:
         self._observe_path_value(node.value)
@@ -565,20 +568,13 @@ class _LiteralReadVisitor(ast.NodeVisitor):
             with self._copy_guard():
                 self.visit(node.msg)
 
-    def _visit_empty_loop_else(self, node: ast.For | ast.While) -> None:
-        # A direct exit closes its statement list; handlers and finally suites
-        # have independent qualifications at their existing owner.
-        previous = self.terminated
-        self._visit_suite(node.orelse, stop_if_terminated=True)
-        self.terminated = previous
-
     def visit_While(self, node: ast.While) -> None:
         if empty_literal_loop(node):
-            self._visit_empty_loop_else(node)
+            self._visit_suite(node.orelse)
 
     def visit_For(self, node: ast.For) -> None:
         if empty_literal_loop(node):
-            self._visit_empty_loop_else(node)
+            self._visit_suite(node.orelse)
             return
         paths = self._finite_paths(node.iter)
         if (

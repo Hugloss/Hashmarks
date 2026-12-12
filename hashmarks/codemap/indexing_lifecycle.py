@@ -1423,46 +1423,57 @@ class RepositoryIndex(IndexWatchMixin):
         )
 
     def reconcile_path(
-        self, relpath: str, *, expected_generation: int | None = None
+        self, relpath: str, *related: str, expected_generation: int | None = None
     ) -> int:
-        rel = normalize_relative_path(relpath, allow_root=False)
-        if Path(rel).name == "pyproject.toml":
+        """Publish related member changes together without discovering subtrees."""
+        members = tuple(
+            dict.fromkeys(
+                normalize_relative_path(path, allow_root=False)
+                for path in (relpath, *related)
+            )
+        )
+        if any(Path(rel).name == "pyproject.toml" for rel in members):
             # Packaging changes affect module identities beyond the manifest row.
             # Keep their projection in the existing atomic synchronization owner.
-            return self.sync((rel,), expected_generation=expected_generation).generation
+            return self.sync(
+                members, expected_generation=expected_generation
+            ).generation
         with self.store.publication_transaction():
             generation = self._require_expected_generation(expected_generation)
-            if not self.needs_reconcile(rel):
+            changed = False
+            for rel in members:
+                if self._reconcile_member(rel):
+                    changed = True
+            if not changed:
                 return generation
-            row = self.store.file_row(rel)
-            path = self.workspace / rel
-            if self._path_unavailable(rel, path):
-                if row is None:
-                    return generation
-                self.store.delete_paths((rel,))
-            else:
-                language = _language_for_path(path)
-                if language is None:
-                    return generation
-                decision = self.files.decide(rel)
-                digest = self.file_store.digest(
-                    path,
-                    workspace=self.workspace,
-                    relative_path=rel,
-                )
-                artifact, _ = self._parse_or_reuse(rel, path, language, digest.hash)
-                self.store.set_file(
-                    rel,
-                    artifact,
-                    module_name=_module_name(rel, self._python_import_roots),
-                    visibility=decision.evidence_visibility,
-                    index_surface=self._index_surface_for_path(rel),
-                )
             self.store.bump_generation()
             self.store.set_meta(
                 "workspace_fingerprint", self._workspace_fingerprint_from_store()
             )
             return self.store.generation()
+
+    def _reconcile_member(self, rel: str) -> bool:
+        if not self.needs_reconcile(rel):
+            return False
+        path = self.workspace / rel
+        if self._path_unavailable(rel, path):
+            return bool(self.store.delete_paths((rel,)))
+        language = _language_for_path(path)
+        if language is None:
+            return False
+        decision = self.files.decide(rel)
+        digest = self.file_store.digest(
+            path, workspace=self.workspace, relative_path=rel
+        )
+        artifact, _ = self._parse_or_reuse(rel, path, language, digest.hash)
+        self.store.set_file(
+            rel,
+            artifact,
+            module_name=_module_name(rel, self._python_import_roots),
+            visibility=decision.evidence_visibility,
+            index_surface=self._index_surface_for_path(rel),
+        )
+        return True
 
     def ensure_ready(
         self, *, _allow_incomplete: bool = False
