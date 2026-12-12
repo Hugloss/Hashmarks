@@ -16,6 +16,93 @@ def _write(path: Path, content: str) -> None:
     path.write_text(content, encoding="utf-8")
 
 
+def _duplicate_imports(root: Path, *, both_tests: bool = True) -> None:
+    for module in ("formatting", "formatting_alt"):
+        _write(
+            root / f"src/{module}.py",
+            "def normalize_value(value: str) -> str:\n    return value.strip()\n",
+        )
+        if both_tests or module == "formatting":
+            _write(
+                root / f"tests/test_{module}.py",
+                f"from src.{module} import normalize_value\n\n"
+                "def test_normalize_value():\n    assert normalize_value(' a ') == 'a'\n",
+            )
+
+
+def test_one_returned_test_import_cannot_settle_duplicate_definitions(
+    tmp_path: Path,
+) -> None:
+    _duplicate_imports(tmp_path)
+    task = "Inspect normalize_value behavior and its tests"
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        narrow = codemap.tasks.evidence(task, limit=1, per_role=1)
+        brief = codemap.tasks.decision_brief(task, limit=1, per_role=1)
+        wide = codemap.tasks.evidence(task)
+
+    assert narrow["retrieval"]["bounds"]["canonical_truncation"] == "truncated"
+    assert len(narrow["retrieval"]["results"]) == 1
+    assert narrow["ownership"]["ambiguity"]["task_local_structural_owners"] == [
+        "src/formatting.py"
+    ]
+    assert wide["ownership"]["ambiguity"]["task_local_structural_owners"] == [
+        "src/formatting.py",
+        "src/formatting_alt.py",
+    ]
+    for packet in (narrow, wide):
+        ownership = packet["ownership"]
+        assert ownership["status"] == "ambiguous"
+        assert ownership["owner"] is None
+        assert ownership["source_evidence"] is None
+        assert ownership["next_read"] is None
+    assert narrow["ownership"]["candidate"] is not None
+    assert narrow["ownership"]["basis"] is None
+    assert narrow["ownership"]["proof_scope_complete"] is False
+    assert narrow["verification"]["relevance"]["selection_reason"] == "no-edit-owner"
+    assert (
+        narrow["ownership"]["authority_proof_identity"]
+        == wide["ownership"]["authority_proof_identity"]
+    )
+    assert brief["edit"] is None
+    assert assert_object(brief["discrimination"])["needed"] is True
+
+
+def test_independent_explicit_identity_survives_a_bounded_import_observation(
+    tmp_path: Path,
+) -> None:
+    _duplicate_imports(tmp_path)
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        for task, basis in (
+            ("Inspect src.formatting_alt.normalize_value behavior", "qualified-symbol"),
+            ("Inspect normalize_value in src/formatting_alt.py", "literal-path"),
+        ):
+            packet = codemap.tasks.evidence(task, limit=1, per_role=1)
+            assert packet["retrieval"]["bounds"]["canonical_truncation"] == "truncated"
+            ownership = packet["ownership"]
+            assert ownership["status"] == "resolved"
+            assert ownership["basis"] == basis
+            assert ownership["owner"] is not None
+            assert ownership["owner"]["path"] == "src/formatting_alt.py"
+
+
+def test_complete_task_scope_can_discriminate_duplicates_by_exact_import(
+    tmp_path: Path,
+) -> None:
+    _duplicate_imports(tmp_path, both_tests=False)
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        packet = codemap.tasks.evidence(
+            "Inspect normalize_value behavior and its tests"
+        )
+
+    assert packet["retrieval"]["bounds"]["canonical_completeness"] == "complete"
+    assert packet["ownership"]["basis"] == "exact-import-owner"
+    owner = packet["ownership"]["owner"]
+    assert owner is not None and owner["path"] == "src/formatting.py"
+
+
 def _fixture(root: Path) -> tuple[str, tuple[SearchHit, ...]]:
     _write(root / "src/__init__.py", "")
     _write(root / "src/owner_a.py", "def owner_a():\n    return 1\n")

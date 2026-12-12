@@ -131,6 +131,13 @@ The product-admission constitution in [`PRODUCT_BOUNDARY.md`](PRODUCT_BOUNDARY.m
 
 **G29. Post-change evidence delta is incremental invalidation, not autonomous recovery.** The external consumer owns the change and reports changed repository paths plus the exact prior task-evidence packet. Hashmarks may reconcile those paths and return reusable versus invalidated repository evidence. Hashmarks must not judge the patch, execute verification, choose recovery strategy, or perform a follow-up edit.
 
+The task candidate, owner and verification surface use the same path and
+symbol fields as the decision receipt, including qualified occurrence keys and
+the selected test symbol. A different symbol in the same file or a change
+from a symbol to a file-only observation invalidates the affected role.
+Reusing a role after a body edit or line shift does not preserve old source
+bytes or locations. Source revisions are compared separately.
+
 **G30. Changed-code impact remains bounded repository evidence, not a follow-up plan.** Hashmarks may expose affected implementation/contract/test relationships with provenance; it must not choose the next edit, decide runtime verification policy, or orchestrate follow-up work.
 
 **G31. Reconstructed ownership/impact relations may corroborate but never replace admitted authority without proof.** Disagreement remains ambiguous rather than being resolved by convenience or ordering.

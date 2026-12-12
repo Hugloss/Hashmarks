@@ -561,11 +561,7 @@ class OwnershipCandidateResolutionMixin:
         owner_start, resolved_by_path, structural_starts = (
             self._task_action_observe_structural_starts(request, candidate)
         )
-        if not owner_start:
-            return self._task_action_owner_state(
-                candidate, structural_starts=structural_starts
-            )
-        resolved = resolved_by_path.get(owner_start)
+        resolved = resolved_by_path.get(owner_start) if owner_start else None
         if (
             resolved is None
             or str(resolved.get("path") or "") in request.context.failed
@@ -574,6 +570,7 @@ class OwnershipCandidateResolutionMixin:
                 candidate, structural_starts=structural_starts
             )
         owner_path = str(resolved["path"])
+        discriminated_exact_path = None
         if len(candidate.exact_identifier_paths) > 1:
             discriminated_exact_path = (
                 self._task_action_structural_exact_identifier_owner(
@@ -585,8 +582,6 @@ class OwnershipCandidateResolutionMixin:
                 return self._task_action_owner_state(
                     candidate, structural_starts=structural_starts
                 )
-            candidate.exact_identifier_paths = (discriminated_exact_path,)
-            candidate.basis = "exact-import-owner"
         exact_owner_rows = [
             row
             for row in candidate.exact_identifier_edits
@@ -599,6 +594,16 @@ class OwnershipCandidateResolutionMixin:
                 owner_path, resolved, request.context.rows, request.limit
             )
         )
+        if discriminated_exact_path is not None:
+            # A qualified import proves the edge from this start. A bounded
+            # retrieval can still omit another start naming a different exact
+            # definition. Retain the candidate and individual graph evidence,
+            # but keep all competing paths for ownership and verifier selection.
+            if not request.context.observation.retrieval.complete:
+                structural_starts["observation_complete"] = False
+                return self._task_action_owner_state(candidate, structural_starts)
+            candidate.exact_identifier_paths = (discriminated_exact_path,)
+            candidate.basis = "exact-import-owner"
         candidate.structural_owner = self._task_action_structural_owner_evidence(
             resolved, owner_path
         )
