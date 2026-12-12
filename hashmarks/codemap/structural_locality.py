@@ -31,7 +31,6 @@ from .python_call_bindings import (
 )
 from .python_exports import (
     PythonExportBinding,
-    python_class_export_binding,
     python_class_node,
     python_expression_call_binds,
     python_function_body_binds,
@@ -401,7 +400,7 @@ class RepositoryStructure(ReadScopeOwner):
         bases: list[tuple[str, str]] = []
         incomplete = False
         for base in selected:
-            if not isinstance(base, ast.Name):
+            if not isinstance(base, (ast.Name, ast.Attribute)):
                 incomplete = True
                 continue
             owner = self._python_class_header_base(
@@ -416,25 +415,17 @@ class RepositoryStructure(ReadScopeOwner):
     def _python_class_header_base(
         self,
         path: str,
-        base: ast.Name,
+        base: ast.Name | ast.Attribute,
         enclosing: str,
         parent: ast.ClassDef | None,
         member: str,
     ) -> tuple[str, str] | None:
-        # A nested class header reads its enclosing class namespace before the
-        # module. In either namespace, a later binding cannot prove this base.
-        local_name = base.id
-        observed = None
-        if parent is not None:
-            observed = python_class_export_binding(
-                parent, base.id, before_line=base.lineno
-            )
-            local_name = f"{enclosing}.{base.id}"
-        if observed is None or observed.kind == "unknown":
-            observed = self.imports._python_export_observation(
-                path, base.id, before_line=base.lineno
-            )
-            local_name = base.id
+        snapshot = self._python_snapshot(path)
+        if snapshot is None:
+            return None
+        observed, local_name = self.imports.python_base_binding(
+            path, base, enclosing, parent, snapshot
+        )
         if (
             isinstance(observed.declaration, ast.ClassDef)
             and observed.unwrapped_declaration
@@ -443,7 +434,12 @@ class RepositoryStructure(ReadScopeOwner):
         if observed.kind != "reexport" or len(observed.targets) != 1:
             return None
         if python_import_member_changed(
-            self._python_snapshot(path), observed.targets[0], member
+            snapshot,
+            observed.targets[0],
+            member,
+            relative_package=lambda level: (
+                self.imports._python_relative_module_candidate(path, "." * level)
+            ),
         ):
             return None
         symbols, unresolved = self.imports._resolve_import_symbol_evidence(
@@ -523,16 +519,16 @@ class RepositoryStructure(ReadScopeOwner):
     ) -> bool:
         key = (path, class_name)
         if key in seen:
-            return False
-        write, selected = python_initializer_effect(
+            return True
+        effect = python_initializer_effect(
             self._python_snapshot(path), class_name, member
         )
-        if write or not selected:
-            return write
-        bases, _ = self._python_class_bases(
-            path, class_name, "__init__", selected=selected
+        if effect.may_shadow or not effect.bases:
+            return effect.may_shadow
+        bases, incomplete = self._python_class_bases(
+            path, class_name, "__init__", selected=effect.bases
         )
-        return any(
+        return (effect.delegated and incomplete) or any(
             self._python_initializer_may_shadow(
                 base_path, base_name, member, seen | {key}
             )
@@ -573,12 +569,9 @@ class RepositoryStructure(ReadScopeOwner):
             class_qualname=call_target.class_qualname,
             method=call_target.method,
         )
-        inspect_initializer = receiver == "self" and bool(
-            class_node.bases or bindings.initializer_member_writes
-        )
         if (
             owner is not None
-            and inspect_initializer
+            and receiver == "self"
             and self._python_initializer_may_shadow(
                 source_path, call_target.class_qualname, call_target.method
             )

@@ -11,6 +11,8 @@ from collections.abc import Iterator, Mapping
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
+from .evidence_presentation_text import encode_record
+
 if TYPE_CHECKING:
     from .evidence_presentation import _Projection
 
@@ -298,8 +300,12 @@ def compact_initial_groups(groups: list[dict[str, Any]]) -> None:
                 finding.pop("source_context", None)
 
 
-def _factor_source_records(
-    container: dict[str, Any], key: str, qualifier_key: str
+def factor_record_qualifiers(
+    container: dict[str, Any],
+    key: str,
+    qualifier_key: str,
+    *,
+    fields: frozenset[str] | None = None,
 ) -> None:
     """Factor only present, JSON-identical fields and keep every record in order."""
     rows = container.get(key)
@@ -312,14 +318,13 @@ def _factor_source_records(
         return
 
     def encoded(value: object) -> bytes:
-        return json.dumps(
-            value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-        ).encode("utf-8")
+        return encode_record(value, sort_keys=True).encode("utf-8")
 
     common = {
         field: value
         for field, value in rows[0].items()
-        if all(field in row and encoded(row[field]) == encoded(value) for row in rows)
+        if (fields is None or field in fields)
+        and all(field in row and encoded(row[field]) == encoded(value) for row in rows)
     }
     if not common:
         return
@@ -340,10 +345,10 @@ def _share_source_qualifiers(details: dict[str, Any]) -> None:
     if isinstance(anchors, list):
         for anchor in anchors:
             if isinstance(anchor, dict):
-                _factor_source_records(
+                factor_record_qualifiers(
                     anchor, "context_excerpt", "context_excerpt_qualifiers"
                 )
-        _factor_source_records(details, "line_anchors", "line_anchor_qualifiers")
+        factor_record_qualifiers(details, "line_anchors", "line_anchor_qualifiers")
 
 
 def compact_initial_source_qualifiers(groups: list[dict[str, Any]]) -> None:
@@ -766,23 +771,11 @@ def _initial_source_context_text(rows: list[dict[str, Any]]) -> list[str]:
 def _initial_inline_text(value: object) -> str:
     """Keep source-controlled labels inside one physical evidence record."""
     rendered = str(value)
-    return (
-        rendered if rendered.isprintable() else json.dumps(rendered, ensure_ascii=True)
-    )
+    return rendered if rendered.isprintable() else encode_record(rendered)
 
 
 def _initial_json_record(value: Mapping[str, object], *, sort_keys: bool = True) -> str:
-    """Retain printable Unicode, escaping separators JSON otherwise leaves raw."""
-    encoded = json.dumps(
-        value, sort_keys=sort_keys, ensure_ascii=False, separators=(",", ":")
-    )
-    return (
-        encoded
-        if encoded.isprintable()
-        else json.dumps(
-            value, sort_keys=sort_keys, ensure_ascii=True, separators=(",", ":")
-        )
-    )
+    return encode_record(value, sort_keys=sort_keys)
 
 
 def _initial_ambiguity_text(ambiguity: Mapping[str, Any]) -> list[str]:
@@ -933,7 +926,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
     ambiguity = ownership["ambiguity"]
     if not isinstance(ambiguity, Mapping):
         raise ValueError("malformed initial ownership ambiguity")
-    freshness = json.dumps(packet["freshness"], sort_keys=True, ensure_ascii=False)
+    freshness = encode_record(packet["freshness"], sort_keys=True, compact=False)
     # Put the exact, explicitly qualified owner observation first, before
     # candidate and verification details. This only reorders existing facts;
     # the producer still owns the resolution, freshness and ambiguity.

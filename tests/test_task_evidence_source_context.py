@@ -336,8 +336,7 @@ def test_initial_text_round_trips_localized_python_evidence(
         line for line in text.splitlines() if line.startswith("Source observation @ ")
     )
     assert (r"\u2028" in line) == bool(separator)
-    if not separator:
-        assert comment in line
+    assert "校验流式设置" in line and "完成" in line
     observed = assert_object(json.loads(line.partition(": ")[2]))
     _expand_source_qualifiers(observed)
     assert observed["line_anchors"] == _source(packet)["line_anchors"]

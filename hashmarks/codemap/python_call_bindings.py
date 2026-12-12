@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING, cast
 from .model import symbol_occurrence_parts
 from .python_bindings import PythonBindings
 from .python_exports import (
+    PythonExportBinding,
     python_class_member_binding,
     python_class_node,
     python_reference_line,
@@ -37,6 +38,8 @@ class PythonLocalCallBindings:
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
     initializer_member_writes: frozenset[tuple[ast.FunctionDef, str | None]] | None
     initializer_bases: Mapping[ast.FunctionDef, frozenset[ast.expr]]
+    base_origins: Mapping[ast.expr, PythonExportBinding]
+    object_bases: frozenset[ast.expr]
 
     @cached_property
     def relative_write_levels(self) -> frozenset[int]:
@@ -73,19 +76,23 @@ class PythonLocalCallBindings:
         )
 
 
-def _passes_instance(
-    bindings: PythonBindings, method: ast.FunctionDef, argument: ast.expr
-) -> bool:
-    positional = method.args.posonlyargs or method.args.args
-    value = bindings.resolve(argument, bindings.syntax.owners[argument])
-    ref = value.symbolic
-    return bool(
-        positional
-        and ref is not None
-        and ref.root.node is positional[0]
-        and not ref.properties
-        and not value.conditions
-    )
+def _initializer_instance(
+    call: ast.Call, declaration: ast.AST | None
+) -> ast.expr | None:
+    if call.args:
+        return call.args[0]
+    if not isinstance(declaration, ast.ClassDef):
+        return None
+    _, initializer = python_class_member_binding(declaration, "__init__")
+    if (
+        not isinstance(initializer, ast.FunctionDef)
+        or initializer.decorator_list
+        or initializer.args.posonlyargs
+        or not initializer.args.args
+    ):
+        return None
+    name = initializer.args.args[0].arg
+    return next((arg.value for arg in call.keywords if arg.arg == name), None)
 
 
 def _initializer_targets(
@@ -97,19 +104,12 @@ def _initializer_targets(
 ) -> list[ast.expr]:
     scope = bindings.syntax.owners[call]
     if isinstance(target, ast.Call):
-        if target.keywords or bindings.builtin_path(target.func) != ("super",):
-            return []
-        if not target.args or (
-            len(target.args) == 2
-            and bindings.resolve(target.args[0], scope).declaration is owner
-            and _passes_instance(bindings, method, target.args[1])
-        ):
-            return owner.bases
-        return []
-    if not call.args or not _passes_instance(bindings, method, call.args[0]):
-        return []
+        return owner.bases if bindings.current_super(method, target) else []
     # A direct base call does not delegate to all sibling initializers.
     receiver = bindings.resolve(target, scope)
+    instance = _initializer_instance(call, receiver.declaration)
+    if instance is None or not bindings.passes_instance(method, instance):
+        return []
     return [
         base
         for base in owner.bases
@@ -146,6 +146,32 @@ def _initializer_bases(
     return MappingProxyType({key: frozenset(value) for key, value in delegated.items()})
 
 
+def _base_origins(
+    bindings: PythonBindings,
+) -> tuple[Mapping[ast.expr, PythonExportBinding], frozenset[ast.expr]]:
+    """Keep lexical origins for dotted and assigned bases, scoped to this tree."""
+    origins = {}
+    object_bases = set()
+    for node in bindings.syntax.nodes:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for base in node.bases:
+            if bindings.builtin_path(base) == ("object",):
+                object_bases.add(base)
+                continue
+            value = bindings.resolve(base, bindings.syntax.owners[base])
+            if target := value.imported_base():
+                origins[base] = PythonExportBinding("reexport", (target,))
+            elif (
+                isinstance(value.declaration, ast.ClassDef)
+                and bindings.syntax.owners[value.declaration] is bindings.syntax.root
+            ):
+                origins[base] = PythonExportBinding(
+                    "local", declaration=value.declaration
+                )
+    return MappingProxyType(origins), frozenset(object_bases)
+
+
 @lru_cache(maxsize=32)
 def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     """Retain compact qualified call-site evidence for this exact source snapshot."""
@@ -161,6 +187,8 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
             None,
             None,
             MappingProxyType({}),
+            MappingProxyType({}),
+            frozenset(),
         )
     descriptors: dict[ast.expr, str] = {}
     nested_calls: dict[tuple[ast.AST, int, str], int] = {}
@@ -203,6 +231,7 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
         bindings.imported_member_writes(),
         frozenset(bindings.initializer_member_writes),
         _initializer_bases(bindings),
+        *_base_origins(bindings),
     )
 
 
@@ -262,28 +291,61 @@ def python_direct_method(
     return declaration, False
 
 
+@dataclass(frozen=True)
+class PythonInitializerEffect:
+    may_shadow: bool
+    bases: tuple[ast.expr, ...] = ()
+    delegated: bool = False
+
+
+def _imported_initializer_changed(
+    snapshot: PythonAstSnapshot, bases: tuple[ast.expr, ...]
+) -> bool:
+    """Distinguish a source-visible write from an unavailable external base."""
+    bindings = python_local_call_bindings(snapshot)
+    if not bindings.imported_member_writes:
+        return False
+    return any(
+        python_import_member_changed(snapshot, target, "__init__")
+        for base in bases
+        if (origin := bindings.base_origins.get(base)) is not None
+        for target in origin.targets
+    )
+
+
 def python_initializer_effect(
     snapshot: PythonAstSnapshot | None, class_name: str, member: str
-) -> tuple[bool, tuple[ast.expr, ...]]:
-    """Return an observed instance write and the base expressions that may contribute."""
+) -> PythonInitializerEffect:
+    """Keep authored delegation separate from implicit base lookup."""
     if snapshot is None:
-        return True, ()
+        return PythonInitializerEffect(True)
     owner = python_class_node(snapshot.tree, class_name, require_unwrapped=True)
     if owner is None:
-        return True, ()
-    kind, initializer = python_class_member_binding(owner, "__init__")
-    if initializer is None:
-        return False, tuple(owner.bases) if kind == "unknown" else ()
+        return PythonInitializerEffect(True)
     bindings = python_local_call_bindings(snapshot)
+    if bindings.class_member_may_be_changed(owner, "__init__"):
+        return PythonInitializerEffect(True)
+    kind, initializer = python_class_member_binding(owner, "__init__")
+    # A qualified builtin object contributes no instance member writes.
+    bases = tuple(base for base in owner.bases if base not in bindings.object_bases)
+    if initializer is None:
+        # An absent local binding permits inheritance. An assigned or
+        # conditional initializer cannot prove the instance member unchanged.
+        return PythonInitializerEffect(
+            kind != "unknown" or _imported_initializer_changed(snapshot, bases), bases
+        )
     writes = bindings.initializer_member_writes
-    if writes is None:
-        return True, ()
-    if not isinstance(initializer, ast.FunctionDef):
-        return False, ()
+    if (
+        writes is None
+        or not isinstance(initializer, ast.FunctionDef)
+        or initializer.decorator_list
+    ):
+        return PythonInitializerEffect(True)
     selected = bindings.initializer_bases.get(initializer, frozenset())
-    return (
+    return PythonInitializerEffect(
         (initializer, member) in writes or (initializer, None) in writes,
-        tuple(base for base in owner.bases if base in selected),
+        tuple(base for base in bases if base in selected),
+        delegated=True,
     )
 
 

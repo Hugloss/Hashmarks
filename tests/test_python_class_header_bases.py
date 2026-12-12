@@ -1,5 +1,6 @@
 from pathlib import Path
 
+import pytest
 from contract_assertions import assert_records
 
 from hashmarks.codemap import CodeMap
@@ -71,3 +72,37 @@ def test_diamond_through_renamed_import_reaches_one_declared_base(
             row["resolved_symbol_id"] for row in assert_records(packet["edges"])
         ] == [owner]
         assert _callers(codemap, owner) == {"Worker.run"}
+
+
+@pytest.mark.parametrize(
+    ("prefix", "base", "exact"),
+    [
+        ("import pkg.model", "pkg.model.Service", True),
+        ("import pkg.model as api\nAlias = api.Service", "Alias", True),
+        ("import pkg", "pkg.model.Service", False),
+        ("import pkg.model as api\napi = other", "api.Service", False),
+        ("import pkg.model as api\napi.Service = other", "api.Service", False),
+        ("import pkg.model as api\nif condition: Alias = api.Service", "Alias", False),
+        ("import pkg.model as api\nAlias = api.Service\nAlias = other", "Alias", False),
+        (
+            "import pkg.model as api\nAlias = api.Service\nAlias.save = other",
+            "Alias",
+            False,
+        ),
+    ],
+)
+def test_dotted_header_requires_an_explicit_module_and_an_unmodified_binding(
+    tmp_path: Path, prefix: str, base: str, exact: bool
+) -> None:
+    (tmp_path / "pkg").mkdir()
+    (tmp_path / "pkg/__init__.py").write_text("")
+    (tmp_path / "pkg/model.py").write_text("class Service:\n    def save(self): pass\n")
+    (tmp_path / "worker.py").write_text(
+        f"{prefix}\nclass Worker({base}):\n    def run(self): self.save()\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        target = "pkg/model.py::Service.save"
+        packet = cm.structure.locality("worker.py::Worker.run", max_depth=1)
+        edge = assert_records(packet["edges"])[0]
+        assert edge["resolved_symbol_id"] == (target if exact else None)
+        assert _callers(cm, target) == ({"Worker.run"} if exact else set())

@@ -123,6 +123,10 @@ enclosing class namespace before the module, and a later redefinition leaves
 the earlier base uncertain. A renamed import retains its underlying class
 declaration. Two inheritance paths reaching that declaration contribute one
 owner to the caller evidence.
+An explicit module import can qualify a dotted base such as `model.Worker`.
+The observed import must establish the receiver module. A bare package import
+cannot establish that a submodule was loaded. Unambiguous assignment aliases
+to imported classes or module-level class declarations retain that origin.
 
 The source binding of a method decorator qualifies its receiver. A single
 unshadowed `classmethod` or an explicit alias can qualify `cls`, and an
@@ -135,8 +139,11 @@ A `self.member()` or `cls.member()` call also requires a qualified member
 reference on the method's receiver parameter at that call site. An observed
 assignment through that receiver or its alias can invalidate the member
 binding. This includes qualified aliases of the builtin `setattr` and
-`delattr` and calls to `object.__setattr__` or `object.__delattr__`. An
-unrelated method with the same spelling does not establish a write. The
+`delattr` and calls to `object.__setattr__` or `object.__delattr__`. In plain
+and async methods, a bound `__setattr__` or `__delattr__` on the instance,
+its alias or a qualified `super()` receiver can also invalidate the named
+member. This describes a possible mutation, without choosing a runtime setter.
+An unrelated receiver with the same spelling does not establish a write. The
 call remains visible in `unresolved_calls`; an exact caller
 is reported only when the class declaration and the receiver evidence agree.
 A source-visible write or deletion on the named class also makes that member
@@ -147,10 +154,19 @@ For an instance call, a write to the member on the first parameter of a
 qualified, undecorated `__init__` can shadow the class method on the instance.
 This includes inherited initializer candidates. Competing initializers retain
 the observed write without choosing a runtime method order. A directly
-qualified `super().__init__()` or `super(CurrentClass, self).__init__()`
-also keeps base initializer writes in scope. A direct `Base.__init__(self)`
+qualified `super().__init__()`, `super(CurrentClass, self).__init__()` or
+`super(__class__, self).__init__()` also keeps base initializer writes in
+scope. An explicit local binding can shadow the implicit class cell.
+An unresolved explicit delegation, conditional initializer, assigned
+initializer or mutation of the class's `__init__` leaves instance calls
+uncertain. An external base alone does not establish a write to an
+independently declared subclass method.
+The unshadowed builtin `object` contributes no instance writes.
+A direct `Base.__init__(self)`
 must match a declared base and the initializer's instance parameter. It
-contributes writes only from that base's initializer chain. Calls through the
+contributes writes only from that base's initializer chain. A keyword can
+identify the instance when the local base declares that first parameter as
+keyword-capable. Calls through the
 class name or a qualified `cls` retain their separate class-member evidence.
 
 For the target member, ordinary methods and qualified static or class methods
