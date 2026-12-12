@@ -11,6 +11,8 @@ from collections.abc import Iterator, Mapping
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
+from .evidence_presentation_text import encode_record
+
 if TYPE_CHECKING:
     from .evidence_presentation import _Projection
 
@@ -766,23 +768,11 @@ def _initial_source_context_text(rows: list[dict[str, Any]]) -> list[str]:
 def _initial_inline_text(value: object) -> str:
     """Keep source-controlled labels inside one physical evidence record."""
     rendered = str(value)
-    return (
-        rendered if rendered.isprintable() else json.dumps(rendered, ensure_ascii=True)
-    )
+    return rendered if rendered.isprintable() else encode_record(rendered)
 
 
 def _initial_json_record(value: Mapping[str, object], *, sort_keys: bool = True) -> str:
-    """Retain printable Unicode, escaping separators JSON otherwise leaves raw."""
-    encoded = json.dumps(
-        value, sort_keys=sort_keys, ensure_ascii=False, separators=(",", ":")
-    )
-    return (
-        encoded
-        if encoded.isprintable()
-        else json.dumps(
-            value, sort_keys=sort_keys, ensure_ascii=True, separators=(",", ":")
-        )
-    )
+    return encode_record(value, sort_keys=sort_keys)
 
 
 def _initial_ambiguity_text(ambiguity: Mapping[str, Any]) -> list[str]:
@@ -933,7 +923,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
     ambiguity = ownership["ambiguity"]
     if not isinstance(ambiguity, Mapping):
         raise ValueError("malformed initial ownership ambiguity")
-    freshness = json.dumps(packet["freshness"], sort_keys=True, ensure_ascii=False)
+    freshness = encode_record(packet["freshness"], sort_keys=True, compact=False)
     # Put the exact, explicitly qualified owner observation first, before
     # candidate and verification details. This only reorders existing facts;
     # the producer still owns the resolution, freshness and ambiguity.
