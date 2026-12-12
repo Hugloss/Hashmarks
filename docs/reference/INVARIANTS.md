@@ -138,6 +138,12 @@ from a symbol to a file-only observation invalidates the affected role.
 Reusing a role after a body edit or line shift does not preserve old source
 bytes or locations. Source revisions are compared separately.
 
+For ambiguous ownership, a change to the observed structural owner paths,
+competing candidate identities or ambiguity reason invalidates
+`ownership-ambiguity`. The current ownership observation replaces the
+previous one even when the provisional candidate remains the same. Equal
+bounded lists cannot establish repository-wide uniqueness.
+
 A reused `verification-surface` refers only to the same test locator. A
 `verification-plan` comparison includes the entire advisory plan, including
 its evidence and confidence. High confidence in the legacy Python plan

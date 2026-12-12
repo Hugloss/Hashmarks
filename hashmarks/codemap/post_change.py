@@ -49,6 +49,24 @@ class PostChangeOptions:
 POST_CHANGE_DEFAULT_OPTIONS = PostChangeOptions()
 
 
+def _ambiguous_ownership(packet: Mapping[str, object]) -> tuple[object, ...] | None:
+    """Keep observed competing paths and occurrences separate from the first candidate."""
+    ownership = packet.get("ownership")
+    if not isinstance(ownership, Mapping) or ownership.get("status") != "ambiguous":
+        return None
+    ambiguity = ownership.get("ambiguity")
+    if not isinstance(ambiguity, Mapping):
+        return None
+    candidates = ambiguity.get("candidates")
+    return (
+        ambiguity.get("reason"),
+        ambiguity.get("task_local_structural_owners"),
+        [task_role_anchor(row) for row in candidates]
+        if isinstance(candidates, list)
+        else None,
+    )
+
+
 def _verification_qualification_digest(
     verification: Mapping[str, object],
 ) -> str | None:
@@ -160,7 +178,11 @@ class PostChangeMixin(ChangeImpactMixin):
     ) -> tuple[list[str], list[str], bool, bool]:
         invalidated = ["previous-evidence-generation"] if generation_changed else []
         reused: list[str] = []
-        ownership_changed = False
+        ownership_changed = _ambiguous_ownership(
+            previous_evidence
+        ) != _ambiguous_ownership(current)
+        if ownership_changed:
+            invalidated.append("ownership-ambiguity")
         verification_changed = False
         for key, label, domain, reusable in (
             ("candidate", "task-candidate", "ownership", True),
