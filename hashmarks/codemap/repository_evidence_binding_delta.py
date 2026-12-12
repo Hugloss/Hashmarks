@@ -192,17 +192,24 @@ class RepositoryEvidenceBindingDeltaMixin:
                         "after": current_direct,
                     }
                 )
-            if scope != "lines":
+            if scope == "member":
                 continue
             previous_locator = str(previous.get("locator_state") or "unknown")
             current_locator = str(current.get("locator_state") or "unknown")
-            if previous_locator != current_locator:
+            coordinates = {
+                field: {"before": previous.get(field), "after": current.get(field)}
+                for field in ("line_basis", "python_symbol_lines")
+                if previous.get(field) != current.get(field)
+            }
+            if previous_locator != current_locator or coordinates:
                 locator_changes.append(
                     {
+                        **({"scope": scope} if scope != "lines" else {}),
                         "evidence": cls._evidence_locator(key),
                         "state": "changed",
                         "before": previous_locator,
                         "after": current_locator,
+                        **({"coordinates": coordinates} if coordinates else {}),
                     }
                 )
         return direct_changes, locator_changes
