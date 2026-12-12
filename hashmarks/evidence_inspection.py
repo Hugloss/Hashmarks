@@ -6,8 +6,15 @@ from collections.abc import Mapping
 from copy import deepcopy
 from typing import Any
 
-from .codemap.task_evidence_contract import read_initial_projection, read_task_evidence
-from .codemap.task_evidence_initial import decode_initial_packet
+from .codemap.task_evidence_contract import (
+    read_initial_projection,
+    read_post_change_delta,
+    read_task_evidence,
+)
+from .codemap.task_evidence_initial import (
+    decode_initial_collection,
+    decode_initial_packet,
+)
 from .codemap.verification_ownership import verification_qualification
 from .evidence_presentation_task import (
     _task_owner_display_qualified,
@@ -47,23 +54,12 @@ def _sample(rows: list[Any]) -> dict[str, object]:
     return {"shown": rows[:_DISPLAY_ROWS], "omitted": max(0, len(rows) - _DISPLAY_ROWS)}
 
 
-def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
-    """Project a v5 packet or its encoded initial disclosure. Never select an owner."""
-    data: Mapping[str, Any]
-    if packet.get("schema") == operation_schema("task_evidence", "initial"):
-        data = read_initial_projection(decode_initial_packet(packet))
-        identity = data["source_evidence_identity"]
-    else:
-        data = read_task_evidence(packet)
-        identity = data["evidence_packet_identity"]
-    ownership = data["ownership"]
+def _ownership_view(
+    ownership: Mapping[str, Any], freshness: Mapping[str, Any]
+) -> dict[str, object]:
     owner = _locator(ownership["owner"])
     ambiguity = ownership["ambiguity"]
-    relevance = data["verification"]["relevance"]
-    bounds = data["retrieval"]["bounds"]
     result: dict[str, object] = {
-        "source_evidence_identity": identity,
-        "freshness": data["freshness"],
         "ownership": {
             "owner": owner,
             "status": ownership["status"],
@@ -71,22 +67,16 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
             "proof_scope": ownership["proof_scope"],
             "proof_scope_complete": ownership["proof_scope_complete"],
             "display_qualified": _task_owner_display_qualified(
-                ownership, owner and owner["path"], data["freshness"]
+                ownership, owner and owner["path"], freshness
             ),
             "ambiguous": ambiguity["ambiguous"],
             "reason": ambiguity["reason"],
+            **(
+                {"reason_scope": "action-ambiguity"}
+                if owner is None and not ambiguity["ambiguous"]
+                else {}
+            ),
         },
-        "verification_relevance": {
-            "selected": _locator(relevance["selected"]),
-            **verification_qualification(relevance, compact=True),
-            "candidate_rows_omitted": len(relevance["candidates"]),
-        },
-        "retrieval": {
-            "completeness": bounds["canonical_completeness"],
-            "truncation": bounds["canonical_truncation"],
-        },
-        "coverage": "locators-only",
-        "negative_evidence_admissible": False,
     }
     if ambiguity["task_local_structural_owners"]:
         result["structural_owners"] = _sample(ambiguity["task_local_structural_owners"])
@@ -96,6 +86,141 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
                 result[key] = _sample([_locator(item) for item in rows])
     if ownership["next_read"]:
         result["next_read"] = _locator(ownership["next_read"])
+    return result
+
+
+def _relevance_view(
+    relevance: Mapping[str, Any], *, include_reference_flags: bool = False
+) -> dict[str, object]:
+    selected = relevance["selected"]
+    locator = _locator(selected)
+    if include_reference_flags and locator is not None:
+        for key in ("direct_reference", "indirect_reference"):
+            if key in selected:
+                locator[key] = selected[key]
+    return {
+        "selected": locator,
+        **verification_qualification(relevance, compact=True),
+        "candidate_rows_omitted": len(relevance["candidates"]),
+    }
+
+
+def _unresolved_locators(data: Mapping[str, Any]) -> dict[str, object]:
+    """Keep lexical alternatives separate from ownership and match the exact occurrence."""
+    ownership = data["ownership"]
+    candidate = _locator(ownership["candidate"])
+    if ownership["owner"] is not None or not candidate:
+        return {}
+    extra: dict[str, object] = {}
+    if not ownership["ambiguity"]["candidates"]:
+        extra["candidates"] = _sample([candidate])
+    for row in data["retrieval"]["results"]:
+        scope = row.get("same_name_declarations")
+        if not scope or _locator(row) != candidate:
+            continue
+        declarations = scope.get("declarations", [])
+        if "declarations_encoding" in scope:
+            declarations = decode_initial_collection(
+                declarations, scope["declarations_encoding"]
+            )
+        extra["same_name_declarations"] = {
+            "authority": scope.get("authority"),
+            "ownership_authority": scope.get("ownership_authority"),
+            "runtime_members": scope.get("runtime_members"),
+            "producer_omitted": scope.get("omitted"),
+            **_sample([_locator(item) for item in declarations]),
+        }
+        break
+    return extra
+
+
+def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
+    """Project a v5 packet or its encoded initial disclosure. Never select an owner."""
+    data: Mapping[str, Any]
+    if packet.get("schema") == operation_schema("task_evidence", "initial"):
+        data = read_initial_projection(decode_initial_packet(packet))
+        identity = data["source_evidence_identity"]
+    else:
+        data = read_task_evidence(packet)
+        identity = data["evidence_packet_identity"]
+    bounds = data["retrieval"]["bounds"]
+    return deepcopy(
+        {
+            "source_evidence_identity": identity,
+            "freshness": data["freshness"],
+            **_ownership_view(data["ownership"], data["freshness"]),
+            **_unresolved_locators(data),
+            "verification_relevance": _relevance_view(
+                data["verification"]["relevance"]
+            ),
+            "retrieval": {
+                "completeness": bounds["canonical_completeness"],
+                "truncation": bounds["canonical_truncation"],
+            },
+            "coverage": "locators-only",
+            "negative_evidence_admissible": False,
+        }
+    )
+
+
+def _replacement_view(
+    replacement: Mapping[str, Any], freshness: str
+) -> dict[str, object]:
+    """Keep the replacement roles distinct from supporting candidates and plan evidence."""
+    shown: dict[str, object] = {}
+    if "ownership" in replacement:
+        ownership = replacement["ownership"]
+        shown.update(_ownership_view(ownership, {"state": freshness}))
+        candidate = _locator(ownership["candidate"])
+        if candidate != _locator(ownership["owner"]):
+            shown["candidate"] = candidate
+    if "verification" in replacement:
+        verification = replacement["verification"]
+        plan = verification["plan"]
+        shown["verification"] = {
+            "selected": _locator(verification["selected"]),
+            "authority": verification["authority"],
+            "relevance": _relevance_view(
+                verification["relevance"], include_reference_flags=True
+            ),
+            "plan": {
+                key: plan[key]
+                for key in (
+                    "available",
+                    "reason",
+                    "runner",
+                    "confidence",
+                    "evidence",
+                    "scope",
+                    "verification_target",
+                    "execution_authority",
+                )
+                if key in plan
+            },
+        }
+    if "provenance" in replacement:
+        shown["provenance"] = replacement["provenance"]
+    return shown
+
+
+def post_change_view(packet: Mapping[str, Any]) -> dict[str, object]:
+    """Display bounded path and replacement locators, preserving all invalidations."""
+    delta = read_post_change_delta(packet)
+    result: dict[str, object] = {
+        key: value
+        for key, value in delta.items()
+        if key not in {"schema", "replacement", "path_changes"}
+    }
+    paths = delta["path_changes"]
+    result["path_changes"] = paths[:_DISPLAY_ROWS]
+    if len(paths) > _DISPLAY_ROWS:
+        result["path_changes_omitted"] = len(paths) - _DISPLAY_ROWS
+    if "replacement" in delta:
+        result["replacement"] = _replacement_view(
+            delta["replacement"], delta["freshness"]
+        )
+    result["coverage"] = "changed-role-locators-only"
+    result["negative_evidence_admissible"] = False
     return deepcopy(result)
 
 

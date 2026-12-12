@@ -271,8 +271,9 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "post_change",
         (
-            "Compare changed paths with a pre-edit task_evidence v5 packet. On the same server "
-            "previous_evidence also accepts a retained initial envelope or {source_evidence_identity}."
+            "Compare changed paths with pre-edit v5 evidence. On this server previous_evidence "
+            "also accepts a retained initial packet or {source_evidence_identity}. "
+            "view=changes returns locators and a new reference if retained."
         ),
         "post_change",
     ),

@@ -12,9 +12,52 @@ from hashmarks.codemap.task_evidence_initial import (
     decode_initial_packet,
 )
 from hashmarks.digest import FILE_DOMAIN, hash_file
+from hashmarks.evidence_inspection import task_first_look
 from hashmarks.evidence_presentation import FORMATS, presentation_response
 
 _TASK = "Inspect RecordCompiler.aggregate_records in backend.py"
+
+
+@pytest.mark.parametrize("count", [2, 8])
+def test_unresolved_first_look_names_the_same_file_choices_without_selecting_one(
+    tmp_path: Path, count: int
+) -> None:
+    (tmp_path / "formatting.py").write_text(
+        "".join(
+            f"class Format{i}:\n    def normalize_value(self, text): return text.strip()\n"
+            for i in range(count)
+        )
+    )
+    task = "Inspect normalize_value behavior"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        full = cm.tasks.evidence(task)
+        initial = cm.tasks.evidence(task, result_mode="initial")
+        focused = task_first_look(full)
+        assert focused == task_first_look(initial)
+        ownership = assert_object(focused["ownership"])
+        assert ownership["owner"] is None
+        assert ownership["display_qualified"] is False
+        candidates = assert_records(assert_object(focused["candidates"])["shown"])
+        assert candidates[0]["symbol"] == "Format0.normalize_value"
+        declarations = assert_object(focused["same_name_declarations"])
+        assert declarations["authority"] == "indexed-lexical-declarations-only"
+        assert declarations["ownership_authority"] is False
+        assert declarations["producer_omitted"] == max(0, count - 5)
+        assert declarations["omitted"] == (1 if count == 8 else 0)
+        alternatives = assert_records(declarations["shown"])
+        assert len(alternatives) == min(count - 1, 3)
+        for index, row in enumerate(alternatives, 1):
+            assert row["symbol"] == f"Format{index}.normalize_value"
+            exact = cm.source.read(f"{row['path']}::{row['symbol']}")
+            assert exact["lines"] == row["lines"]
+        explicit = cm.tasks.evidence("Inspect Format1.normalize_value in formatting.py")
+        selected = task_first_look(explicit)
+        assert "same_name_declarations" not in selected
+        assert (
+            assert_object(assert_object(selected["ownership"])["owner"])["symbol"]
+            == "Format1.normalize_value"
+        )
 
 
 def _repository(root: Path) -> Path:

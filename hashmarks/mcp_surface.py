@@ -405,19 +405,29 @@ class HashmarksMcpSurface:
                 supplied_observations=supplied_observations,
             )
             initial = initial_response(full) if result_mode == "initial" else None
-            encoded = _baseline_bytes(full)
-            if len(encoded) <= _MAX_PREVIOUS_EVIDENCE_BYTES:
-                identity = full["evidence_packet_identity"]
-                previous = self._baselines.pop(identity, (b"", None))
-                wire = _baseline_bytes(initial) if initial is not None else previous[1]
-                if wire and len(wire) > _MAX_PREVIOUS_EVIDENCE_BYTES:
-                    wire = None
-                self._baselines[identity] = (encoded, wire)
-                if len(self._baselines) > _MAX_TASK_BASELINES:
-                    del self._baselines[next(iter(self._baselines))]
+            self._retain_baseline(full, initial)
             return initial if initial is not None else full
 
         return self._read(observe)
+
+    def _retain_baseline(
+        self,
+        full: TaskEvidencePacket,
+        initial: InitialTaskEvidenceEnvelope | None = None,
+    ) -> str | None:
+        """Retain immutable comparison bytes under the surface's existing read gate."""
+        encoded = _baseline_bytes(full)
+        if len(encoded) > _MAX_PREVIOUS_EVIDENCE_BYTES:
+            return None
+        identity = full["evidence_packet_identity"]
+        previous = self._baselines.pop(identity, (b"", None))
+        wire = _baseline_bytes(initial) if initial is not None else previous[1]
+        if wire and len(wire) > _MAX_PREVIOUS_EVIDENCE_BYTES:
+            wire = None
+        self._baselines[identity] = (encoded, wire)
+        if len(self._baselines) > _MAX_TASK_BASELINES:
+            del self._baselines[next(iter(self._baselines))]
+        return identity
 
     def _comparison_packet(self, value: PreviousTaskEvidence) -> PreviousTaskEvidence:
         """Resolve only a previously emitted reference. Core validates v5 continuity."""
@@ -1009,6 +1019,25 @@ class HashmarksMcpSurface:
         *,
         token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
     ) -> TaskPostChangeDelta:
+        delta, _ = self.post_change_observation(
+            task,
+            changed_paths,
+            previous_evidence,
+            token_budget=token_budget,
+            retain_current=False,
+        )
+        return delta
+
+    def post_change_observation(
+        self,
+        task: str,
+        changed_paths: list[str],
+        previous_evidence: Mapping[str, object],
+        *,
+        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        retain_current: bool = True,
+    ) -> tuple[TaskPostChangeDelta, str | None]:
+        """Return a same-session reference only when this observation was retained."""
         task = _bounded_text(task, name="task", maximum=_MAX_TASK_CHARS)
         paths = _changed_paths(changed_paths)
         previous = _previous_evidence(previous_evidence)
@@ -1016,10 +1045,20 @@ class HashmarksMcpSurface:
             token_budget, name="token_budget", minimum=1, maximum=_MAX_TOKEN_BUDGET
         )
 
-        def project() -> TaskPostChangeDelta:
+        def project() -> tuple[TaskPostChangeDelta, str | None]:
             baseline = self._comparison_packet(previous)
             limit, per_role = _comparison_bounds(baseline)
             try:
+                if retain_current:
+                    delta, current = self._map.changes.task_delta_observation(
+                        task,
+                        paths,
+                        previous_evidence=baseline,
+                        limit=limit,
+                        per_role=per_role,
+                        token_budget=token_budget,
+                    )
+                    return delta, self._retain_baseline(current)
                 return self._map.changes.task_delta(
                     task,
                     paths,
@@ -1027,7 +1066,7 @@ class HashmarksMcpSurface:
                     limit=limit,
                     per_role=per_role,
                     token_budget=token_budget,
-                )
+                ), None
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
 
