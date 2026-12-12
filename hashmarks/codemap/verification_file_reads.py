@@ -24,6 +24,7 @@ from .python_binding_scope import (
     unfiltered_literal_comprehension,
     visit_discarded_value,
 )
+from .python_bindings import PythonBindings
 from .source_binding_contract import BindingObservationBound
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_reference_syntax import (
@@ -77,12 +78,18 @@ def _name_uses(
     counts: Counter[str] = Counter()
     loads: Counter[str] = Counter()
     iterations: Counter[str] = Counter()
+    annotation_only: set[ast.AST] = set()
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Import, ast.ImportFrom)):
+        if isinstance(node, ast.AnnAssign) and node.value is None:
+            # A bare name can still shadow a local. An attribute annotation
+            # evaluates its receiver without writing the property.
+            if isinstance(node.target, (ast.Attribute, ast.Subscript)):
+                annotation_only.add(node.target)
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
             counts.update(
                 alias.asname or alias.name.split(".", 1)[0] for alias in node.names
             )
-        elif (name := _binding_name(node)) is not None:
+        elif node not in annotation_only and (name := _binding_name(node)) is not None:
             counts[name] += 1
         if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
             loads[node.id] += 1
@@ -106,6 +113,30 @@ def _path_imports(statement: ast.stmt, counts: Counter[str]) -> Iterator[str]:
             name = alias.asname or alias.name
             if alias.name == "Path" and counts[name] == 1:
                 yield name
+
+
+def _unqualified_path_imports(tree: ast.Module, source: str | bytes | None) -> bool:
+    possible_write = False
+    for node in ast.walk(tree):
+        if isinstance(node, ast.ImportFrom) and any(
+            alias.name == "*" for alias in node.names
+        ):
+            return True
+        match node:
+            case ast.Attribute(attr="Path", ctx=ast.Store() | ast.Del()):
+                possible_write = True
+            case ast.Call(
+                func=ast.Name(id="setattr" | "delattr"), args=[_, key, *_]
+            ) if not isinstance(key, ast.Constant) or key.value == "Path":
+                possible_write = True
+    if not possible_write:
+        return False
+    if source is None:
+        return True
+    raw = source.encode("utf-8") if isinstance(source, str) else source
+    return (
+        PythonBindings(tree, raw).import_member_write("pathlib", ("Path",)) is not None
+    )
 
 
 def _copy_imports(
@@ -332,10 +363,9 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         return parts
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        if self.in_function:
+        if self.in_function or self.terminated:
             return
         self.in_function = True
-        self.terminated = False
         self.test = (
             node.name if not self.tests_only or node in self.test_functions else None
         )
@@ -345,6 +375,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self._visit_suite(node.body, stop_if_terminated=True)
         self.test = None
         self.in_function = False
+        self.terminated = False
         self.collections = outer_collections
         self.iterated_targets = outer_targets
 
@@ -660,23 +691,25 @@ def _literal_reference_visitor(
     target: str,
     *,
     tests_only: bool = True,
-    raw: bytes | None = None,
+    source: str | bytes | None = None,
     include_directory_copies: bool = False,
 ) -> _LiteralReadVisitor | None:
+    counts, collection_uses, iteration_uses = _name_uses(tree)
     try:
+        if counts["__file__"] or _unqualified_path_imports(tree, source):
+            return None
         test_functions = (
-            frozenset(python_test_declarations(tree, raw, include_methods=False))
+            frozenset(
+                python_test_declarations(
+                    tree,
+                    source.encode("utf-8") if isinstance(source, str) else source,
+                    include_methods=False,
+                )
+            )
             if tests_only
             else frozenset()
         )
     except BindingObservationBound:
-        return None
-    counts, collection_uses, iteration_uses = _name_uses(tree)
-    if counts["__file__"] or any(
-        isinstance(node, ast.ImportFrom)
-        and any(alias.name == "*" for alias in node.names)
-        for node in ast.walk(tree)
-    ):
         return None
     return _LiteralReadVisitor(
         reader_path,
@@ -713,7 +746,7 @@ def literal_repository_file_reads(
         reader_path,
         target,
         tests_only=tests_only,
-        raw=raw,
+        source=raw,
         include_directory_copies=include_directory_copies,
     )
     if visitor is None:
@@ -723,10 +756,12 @@ def literal_repository_file_reads(
 
 
 def literal_asset_file_references(
-    tree: ast.Module, reader_path: str, target: str
+    tree: ast.Module, reader_path: str, target: str, *, source: str | None = None
 ) -> tuple[list[dict[str, object]], list[dict[str, object]]]:
     """Observe confirmed file reads and authored path values in the same source visit."""
-    visitor = _literal_reference_visitor(tree, reader_path, target, tests_only=False)
+    visitor = _literal_reference_visitor(
+        tree, reader_path, target, tests_only=False, source=source
+    )
     if visitor is None:
         return [], []
     visitor.declared_paths = []

@@ -429,7 +429,11 @@ def test_oversized_and_non_utf8_literal_expressions_remain_unknown() -> None:
 
 @pytest.mark.parametrize(
     ("statement", "context"),
-    [("environment.environ = other", "store"), ("del environment.environ", "delete")],
+    [
+        ("environment.environ = other", "store"),
+        ("environment.environ: object = other", "store"),
+        ("del environment.environ", "delete"),
+    ],
 )
 def test_property_writes_preserve_receiver_evidence_without_bypassing_mutation(
     statement: str, context: str
@@ -453,6 +457,13 @@ def test_property_writes_preserve_receiver_evidence_without_bypassing_mutation(
     call = _call(rows, "environment.environ.get")
     assert call["target"] is None
     assert call["qualification"] == "unknown"
+
+
+def test_annotation_only_attribute_preserves_the_imported_member() -> None:
+    source = "import os as environment\nenvironment.environ: object\nenvironment.environ.get('key')\n"
+    rows = _observe(source)
+    assert all(row["kind"] != "property-write" for row in rows)
+    assert _call(rows, "environment.environ.get")["qualification"] == "qualified"
 
 
 def test_parameter_property_write_keeps_only_symbolic_receiver_identity() -> None:
