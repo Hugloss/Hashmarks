@@ -9,7 +9,10 @@ from typing import Any
 from .codemap.task_evidence_contract import read_initial_projection, read_task_evidence
 from .codemap.task_evidence_initial import decode_initial_packet
 from .codemap.verification_ownership import verification_qualification
-from .evidence_presentation_task import _task_owner_display_qualified
+from .evidence_presentation_task import (
+    _task_owner_display_qualified,
+    factor_record_qualifiers,
+)
 from .operation_contract import operation_schema, validate_operation_response
 
 _DISPLAY_ROWS = 3
@@ -137,6 +140,7 @@ def _call_rows(rows: list[Any]) -> dict[str, object]:
                         "path",
                         "source",
                         "target",
+                        "resolution",
                     )
                     if key in row
                 },
@@ -147,7 +151,44 @@ def _call_rows(rows: list[Any]) -> dict[str, object]:
             }
         )
     result["shown"] = shown
+    factor_record_qualifiers(
+        result,
+        "shown",
+        "shared",
+        fields=frozenset(
+            {"candidate_search", "candidate_ids_omitted", "path", "confidence"}
+        ),
+    )
     return result
+
+
+def _direct_calls(
+    calls: list[dict[str, Any]],
+    unresolved: list[dict[str, Any]],
+    external: list[dict[str, Any]],
+) -> dict[str, object]:
+    """Include a witness for each native outcome, retaining source order and multiplicity."""
+    first_resolved = next(
+        (row for row in calls if row["resolved_symbol_id"] is not None), None
+    )
+    witnesses = [first_resolved, *unresolved[:1], *external[:1]]
+    indices = {calls.index(row) for row in witnesses if row is not None}
+    for index in range(min(len(calls), _DISPLAY_ROWS)):
+        if len(indices) >= _DISPLAY_ROWS:
+            break
+        indices.add(index)
+    shown = []
+    for index in sorted(indices):
+        row = calls[index].copy()
+        if row["resolved_symbol_id"] is None:
+            # Candidate counts cannot distinguish an unresolved import from an
+            # external or unindexed reference. Only the producer lists can.
+            if row in unresolved:
+                row["resolution"] = "unresolved"
+            elif row in external:
+                row["resolution"] = "external-or-unindexed"
+        shown.append(row)
+    return {**_call_rows(shown), "omitted": len(calls) - len(shown)}
 
 
 def call_view(packet: Mapping[str, Any]) -> dict[str, object]:
@@ -160,6 +201,7 @@ def call_view(packet: Mapping[str, Any]) -> dict[str, object]:
         row for row in packet["unresolved_calls"] if row["source_symbol_id"] == target
     ]
     limits = [row for row in unresolved if "reason" in row]
+    unresolved_calls = [row for row in unresolved if "reason" not in row]
     external = [
         row
         for row in packet["external_or_unindexed_calls"]
@@ -184,9 +226,9 @@ def call_view(packet: Mapping[str, Any]) -> dict[str, object]:
             "unresolved_caller_candidates": _call_rows(
                 node["unresolved_caller_candidates"]
             ),
-            "calls": _call_rows(calls),
+            "calls": _direct_calls(calls, unresolved_calls, external),
             "call_limits": limits,
-            "unresolved_calls": len(unresolved) - len(limits),
+            "unresolved_calls": len(unresolved_calls),
             "external_or_unindexed_calls": len(external),
             "coverage": "direct-calls-only",
             "negative_evidence_admissible": False,

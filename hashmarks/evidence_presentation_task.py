@@ -300,8 +300,12 @@ def compact_initial_groups(groups: list[dict[str, Any]]) -> None:
                 finding.pop("source_context", None)
 
 
-def _factor_source_records(
-    container: dict[str, Any], key: str, qualifier_key: str
+def factor_record_qualifiers(
+    container: dict[str, Any],
+    key: str,
+    qualifier_key: str,
+    *,
+    fields: frozenset[str] | None = None,
 ) -> None:
     """Factor only present, JSON-identical fields and keep every record in order."""
     rows = container.get(key)
@@ -314,14 +318,13 @@ def _factor_source_records(
         return
 
     def encoded(value: object) -> bytes:
-        return json.dumps(
-            value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
-        ).encode("utf-8")
+        return encode_record(value, sort_keys=True).encode("utf-8")
 
     common = {
         field: value
         for field, value in rows[0].items()
-        if all(field in row and encoded(row[field]) == encoded(value) for row in rows)
+        if (fields is None or field in fields)
+        and all(field in row and encoded(row[field]) == encoded(value) for row in rows)
     }
     if not common:
         return
@@ -342,10 +345,10 @@ def _share_source_qualifiers(details: dict[str, Any]) -> None:
     if isinstance(anchors, list):
         for anchor in anchors:
             if isinstance(anchor, dict):
-                _factor_source_records(
+                factor_record_qualifiers(
                     anchor, "context_excerpt", "context_excerpt_qualifiers"
                 )
-        _factor_source_records(details, "line_anchors", "line_anchor_qualifiers")
+        factor_record_qualifiers(details, "line_anchors", "line_anchor_qualifiers")
 
 
 def compact_initial_source_qualifiers(groups: list[dict[str, Any]]) -> None:
