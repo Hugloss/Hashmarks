@@ -66,6 +66,7 @@ def test_qualified_anchor_round_trips_and_keeps_verification_coverage(
             key: relevance.get(key)
             for key in (
                 "candidate_count",
+                "selection_reason",
                 "completeness",
                 "truncation",
                 "qualified_identity_ambiguous",
@@ -89,6 +90,10 @@ def test_first_look_does_not_promote_ambiguous_or_incomplete_evidence(
     own = assert_object(view["ownership"])
     assert own["owner"] is None and own["display_qualified"] is False
     assert own["ambiguous"] is True
+    assert (
+        assert_object(view["verification_relevance"])["selection_reason"]
+        == "no-edit-owner"
+    )
     assert assert_object(view["structural_owners"])["shown"] == [
         _PATH,
         "src/formatting_alt.py",

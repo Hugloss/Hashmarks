@@ -9,6 +9,7 @@ from hashmarks.codemap.task_action_types import (
     _TaskActionMapContext,
     _TaskActionOwnerResolutionRequest,
 )
+from hashmarks.codemap.task_retrieval import _TaskRetrievalResult
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -26,7 +27,13 @@ def _owner_request(codemap: CodeMap, task: str) -> _TaskActionOwnerResolutionReq
     return _TaskActionOwnerResolutionRequest(
         task=task,
         context=cast(
-            "_TaskActionMapContext", SimpleNamespace(hits=[], rows=[], failed=set())
+            "_TaskActionMapContext",
+            SimpleNamespace(
+                hits=[],
+                rows=[],
+                failed=set(),
+                observation=SimpleNamespace(retrieval=_TaskRetrievalResult((), ())),
+            ),
         ),
         surface=cast(
             "_TaskActionInitialSurfaceState",

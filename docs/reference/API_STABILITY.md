@@ -395,7 +395,7 @@ default packet on the same server. This leaves the core v5 input contract
 unchanged. The Python decision brief prefers the full qualified occurrence in
 `symbol` and preserves a distinct verification selector when present.
 Its compact `verification_qualification` echoes available completeness,
-truncation, candidate count and identity ambiguity from verification relevance.
+truncation, candidate count, selection reason and identity ambiguity from verification relevance.
 Missing optional qualifiers remain unknown. The legacy `safe` field describes
 role coverage only.
 

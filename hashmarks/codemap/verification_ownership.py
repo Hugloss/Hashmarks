@@ -28,6 +28,7 @@ def verification_qualification(
         "qualified_identity_ambiguous",
         "verifier_identity_ambiguous",
         "candidate_count",
+        "selection_reason",
     )
     if not compact:
         keys += (
@@ -35,7 +36,6 @@ def verification_qualification(
             "negative_evidence_admissible",
             "bounds",
             "search_bound_reasons",
-            "selection_reason",
         )
     return {key: deepcopy(relevance[key]) for key in keys if key in relevance}
 
