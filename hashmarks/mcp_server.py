@@ -109,16 +109,25 @@ def _sdk() -> tuple[type[MCPServer], type[ToolAnnotations], type[ToolError]]:
     return MCPServer, ToolAnnotations, ToolError
 
 
-def _compact_json_tool_result(result: dict[str, object]) -> CallToolResult:
-    """Mirror the validated native JSON without pretty-print amplification."""
+def _compact_json_tool_result(
+    result: dict[str, object], *, display: dict[str, object] | None = None
+) -> CallToolResult:
+    """Keep the validated native object when a host requests narrower text."""
     from mcp.types import CallToolResult, TextContent
+
+    from .evidence_presentation_task import _initial_json_record
 
     return CallToolResult(
         content=[
             TextContent(
                 type="text",
-                text=json.dumps(
-                    result, separators=(",", ":"), ensure_ascii=False, allow_nan=False
+                text=_initial_json_record(display, sort_keys=False)
+                if display is not None
+                else json.dumps(
+                    result,
+                    separators=(",", ":"),
+                    ensure_ascii=False,
+                    allow_nan=False,
                 ),
             )
         ],
@@ -127,8 +136,17 @@ def _compact_json_tool_result(result: dict[str, object]) -> CallToolResult:
 
 
 def _task_evidence_tool_result(
-    result: dict[str, Any], mode: str, presentation: str
+    result: dict[str, Any], mode: str, presentation: str, view: str
 ) -> CallToolResult:
+    if view != "normal":
+        from .evidence_inspection import task_first_look, task_source_view
+
+        display = (
+            task_first_look(result)
+            if view == "first_look"
+            else task_source_view(result)
+        )
+        return _compact_json_tool_result(result, display=display)
     if mode != "initial":
         return _compact_json_tool_result(result)
     from mcp.types import CallToolResult, TextContent
@@ -174,11 +192,16 @@ def _call_surface(
     *args: object,
     response_mode: str | None = None,
     presentation: str = "none",
+    view: str = "normal",
     **kwargs: object,
 ) -> dict[str, object]:
     """Translate consumer errors and enforce the canonical response contract."""
 
     try:
+        if view != "normal" and presentation != "none":
+            raise McpSurfaceError("a focused view requires presentation=none")
+        if view in {"source", "calls"} and response_mode != "default":
+            raise McpSurfaceError(f"view={view} requires result_mode=default")
         if presentation not in FORMATS:
             raise McpSurfaceError(f"presentation must be one of: {', '.join(FORMATS)}")
         validate_presentation(presentation)
@@ -226,6 +249,11 @@ def _register_repository_declarations_tool(
         presentation: _Presentation = "none",
         source_selection: dict[str, Any] | None = None,
     ) -> dict[str, object]:
+        selectors: dict[str, Any] = (
+            {"source_selection": source_selection}
+            if source_selection is not None
+            else {}
+        )
         return _call_surface(
             contract,
             tool_error,
@@ -235,11 +263,7 @@ def _register_repository_declarations_tool(
             result_mode=result_mode,
             response_mode=result_mode,
             presentation=presentation,
-            **(
-                {"source_selection": source_selection}
-                if source_selection is not None
-                else {}
-            ),
+            **selectors,
         )
 
 
@@ -383,19 +407,17 @@ def _register_agent_evidence_tools(
 
     locality_contract = tool_contract("structural_locality")
 
-    @server.tool(
-        name=locality_contract.name,
-        description=locality_contract.description,
-        annotations=annotations,
-    )
-    def structural_locality(
+    def structural_locality(  # noqa: PLR0913 - preserve producer selectors and optional display
         target: str,
         max_depth: int = 2,
         presentation: _Presentation = "none",
         result_mode: Literal["default", "relationships"] = "default",
         supplied_observations: list[dict[str, Any]] | None = None,
-    ) -> dict[str, object]:
-        return _call_surface(
+        view: Literal["normal", "calls"] = "normal",
+    ) -> CallToolResult:
+        from .evidence_inspection import call_view
+
+        result = _call_surface(
             locality_contract,
             tool_error,
             surface.structural_locality,
@@ -405,7 +427,15 @@ def _register_agent_evidence_tools(
             supplied_observations=supplied_observations,
             response_mode=result_mode,
             presentation=presentation,
+            view=view,
         )
+        return _compact_json_tool_result(
+            result, display=call_view(result) if view == "calls" else None
+        )
+
+    _register_json_mirror_tool(
+        server, locality_contract, annotations, structural_locality
+    )
 
 
 def _register_evidence_comparison_tool(
@@ -560,6 +590,7 @@ def build_server(
         presentation: _Presentation = "none",
         supplied_observations: list[dict[str, Any]] | None = None,
         result_mode: _TaskEvidenceResultMode = task_evidence_contract.default_response_mode,
+        view: Literal["normal", "first_look", "source"] = "normal",
     ) -> CallToolResult:
         result = _call_surface(
             task_evidence_contract,
@@ -573,8 +604,9 @@ def build_server(
             result_mode=result_mode,
             response_mode=result_mode,
             presentation=presentation,
+            view=view,
         )
-        return _task_evidence_tool_result(result, result_mode, presentation)
+        return _task_evidence_tool_result(result, result_mode, presentation, view)
 
     _register_json_mirror_tool(
         server, task_evidence_contract, annotations, task_evidence

@@ -50,7 +50,9 @@ MCP_SERVER_INSTRUCTIONS = (
     "what should be inspected next, or what tests are relevant when the exact "
     "implementation path is not already known, call task_evidence before exploratory "
     "grep, glob, or read. Its MCP default includes readable initial evidence in text "
-    "and the bounded lossless initial packet in structuredContent; request "
+    "and the bounded lossless initial packet in structuredContent. view=first_look "
+    "shortens text to qualified locators. Use view=source with result_mode=default "
+    "for admitted source and structural_locality view=calls for direct calls. Request "
     "result_mode=default only when the complete v5 packet is needed. task_evidence can "
     "separate supporting retrieval from ownership "
     "authority, resolve a unique owner when admissible, preserve ambiguity when it cannot, "
@@ -226,8 +228,8 @@ MCP_TOOL_CONTRACTS = (
         "task_evidence",
         (
             "Use first when behavior is described but its implementation path is unknown: "
-            "locate owning file/function or ambiguity, source/next-read, relevant tests, "
-            "freshness. Default initial; result_mode=default returns full v5."
+            "locate owning file/function or ambiguity and relevant tests. Default initial. "
+            "view=first_look for locators, result_mode=default for full v5."
         ),
         "task_evidence",
         "initial",
@@ -269,8 +271,8 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "post_change",
         (
-            "Refresh caller-reported changed paths against a previous task_evidence packet "
-            "and return only invalidated/reused/replacement evidence."
+            "Compare changed paths with a pre-edit task_evidence v5 packet. On the same server "
+            "previous_evidence also accepts a retained initial envelope or {source_evidence_identity}."
         ),
         "post_change",
     ),
@@ -314,8 +316,8 @@ MCP_TOOL_CONTRACTS = (
         "structural_locality",
         (
             "Observe static calls, exact callers, unresolved targets, verifier paths "
-            "and direct SCIP or supplied LSP relationship claims for one exact symbol; preserve "
-            "provenance, coverage and uncertainty."
+            "and direct SCIP or supplied LSP relationship claims for one exact symbol. "
+            "view=calls limits text to direct calls."
         ),
         "structural_locality",
     ),
