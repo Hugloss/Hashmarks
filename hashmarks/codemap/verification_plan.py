@@ -21,7 +21,7 @@ from .repository_domains import RepositoryDomain, classify_repository_path
 from .repository_observation import evidence_identity
 from .source_binding_contract import BindingObservationBound
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
-from .verification_reference_syntax import is_pytest_fixture
+from .verification_reference_syntax import python_flat_tests
 
 if TYPE_CHECKING:
     from .evidence_verification import RepositoryVerification
@@ -45,16 +45,11 @@ class VerificationPlanMixin:
     """
 
     def _pytest_declared(self) -> bool:
-        if TYPE_CHECKING:
-            self = cast("RepositoryVerification", self)
-        pyproject = self.workspace / "pyproject.toml"
-        if not pyproject.is_file():
-            return False
+        """Only qualified root configuration can strengthen the advisory plan."""
         try:
-            return "[tool.pytest." in pyproject.read_text(
-                encoding="utf-8", errors="replace"
-            )
-        except OSError:
+            raw = self._nomination_source_member("pyproject.toml", [], reconcile=False)
+            return raw is not None and self._pytest_manifest_declaration(raw)
+        except _UnqualifiedNominationMember:
             return False
 
     @staticmethod
@@ -380,24 +375,12 @@ class VerificationPlanMixin:
             tree = parse_python_ast(source)
         except (SyntaxError, ValueError, UnicodeError) as exc:
             raise _UnqualifiedNominationMember("python-test-syntax") from exc
-        matches = [
-            node
-            for node in tree.body
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and node.name == name
-        ]
-        if len(matches) != 1:
+        try:
+            qualified = python_flat_tests(PythonBindings(tree, source))
+        except BindingObservationBound as exc:
+            raise _UnqualifiedNominationMember("python-test-node-unqualified") from exc
+        if name not in qualified:
             raise _UnqualifiedNominationMember("python-test-node-unqualified")
-        node = matches[0]
-        if node.decorator_list:
-            try:
-                fixture = is_pytest_fixture(node, PythonBindings(tree, source))
-            except BindingObservationBound as exc:
-                raise _UnqualifiedNominationMember(
-                    "python-test-node-unqualified"
-                ) from exc
-            if fixture:
-                raise _UnqualifiedNominationMember("python-test-node-unqualified")
 
     @staticmethod
     def _qualified_python_test_symbol(

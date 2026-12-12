@@ -138,6 +138,24 @@ from a symbol to a file-only observation invalidates the affected role.
 Reusing a role after a body edit or line shift does not preserve old source
 bytes or locations. Source revisions are compared separately.
 
+For ambiguous ownership, a change to the observed structural owner paths,
+competing candidate identities or ambiguity reason invalidates
+`ownership-ambiguity`. The current ownership observation replaces the
+previous one even when the provisional candidate remains the same. Equal
+bounded lists cannot establish repository-wide uniqueness.
+
+A reused `verification-surface` refers only to the same test locator. A
+`verification-plan` comparison includes the entire advisory plan, including
+its evidence and confidence. High confidence in the legacy Python plan
+requires a qualified pytest declaration in the root project manifest.
+Comments, strings and malformed TOML leave only test-domain evidence for
+that advisory plan. The independent nomination still requires qualified
+source inputs and preserves unavailability. A change to the
+bounded verification qualification or the selected reference's strength,
+directness or indirectness invalidates `verification-qualification` and
+returns the current verification observation. A matching summary never
+establishes reuse of undisclosed evidence.
+
 **G30. Changed-code impact remains bounded repository evidence, not a follow-up plan.** Hashmarks may expose affected implementation/contract/test relationships with provenance; it must not choose the next edit, decide runtime verification policy, or orchestrate follow-up work.
 
 **G31. Reconstructed ownership/impact relations may corroborate but never replace admitted authority without proof.** Disagreement remains ambiguous rather than being resolved by convenience or ordering.

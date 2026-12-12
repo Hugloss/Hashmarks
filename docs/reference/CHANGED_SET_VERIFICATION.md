@@ -91,8 +91,13 @@ iterations. Their `else` suites retain qualified import uses and literal reads.
 A true scalar literal `while` condition excludes its `else` from verifier
 references. Other loop conditions can change between checks. A direct `return`
 or `raise` in a guaranteed `else` also rules out later statements in the surrounding
-suite. An exit inside a conditional arm does not establish that its enclosing
-suite exits. The call index retains the
+suite. A conditional closes its surrounding suite when the arm selected by
+literal truth exits, or when all possible arms exit. A source-qualified typing
+guard can also close the runtime arm for import references. A single exiting
+arm of an unknown condition leaves later uses possible. A `try` suite that cannot
+fall through skips its `else`. Its handlers and `finally` still have independent
+source evidence. Later statements are excluded when `finally` exits or every
+normal and handled route exits. The call index retains the
 authored static call sites separately from this verification qualification.
 An assertion's failure message contributes no verifier reference or file-read
 evidence when its condition is a truthy scalar literal (including direct
@@ -137,9 +142,15 @@ plain local class can also identify the enclosing test, including method
 defaults and decorators. An explicit class base or metaclass can introduce a
 different class namespace. Method bodies, generator bodies and callback bodies
 retain file scope.
-When several
-such tests exist, the existing task-term comparison can distinguish them. A
+When several such tests exist, the existing task-term comparison can
+distinguish them. A
 tie, class method, or use confined to a helper retains the file target.
+Flat node nominations and task locators require an unambiguous module binding
+to the test declaration. Reassignment, deletion, a competing import or a
+collection flag on the module or the selected function (including a bound
+alias) prevents that narrowing. A flag on an independent declaration or a
+sibling function's local binding of the same name leaves the selected test
+intact. File-level source evidence remains separate from native collection.
 Changed-set membership continues to identify whole files.
 
 Python module data bindings and named type aliases participate in that same

@@ -1171,7 +1171,7 @@ class RepositorySource(
     def _source_visible_matches(
         self,
         query: str,
-    ) -> list[dict[str, object]]:
+    ) -> tuple[list[dict[str, object]], str | None]:
         raw_path, separator, qualname = query.partition("::")
         path = None
         if separator:
@@ -1182,7 +1182,15 @@ class RepositorySource(
         )
         if not visible:
             raise KeyError(f"symbol not found: {query}")
-        return visible
+        if not separator and len(visible) > 1:
+            # Ambiguous reads return before the body check. Reconcile each
+            # distinct contributor, including the overflow probe, through the
+            # decision scope so a change restarts the entire bounded lookup.
+            contributors = dict.fromkeys(str(row["path"]) for row in visible)
+            stale = [item for item in contributors if self.index.needs_reconcile(item)]
+            if stale:
+                raise DecisionRefreshRequired(*stale)
+        return visible, qualname if separator else None
 
     @staticmethod
     def _source_choices(
@@ -1233,7 +1241,7 @@ class RepositorySource(
         self.reads.ready()
         if token_budget < 16:
             raise ValueError("token budget must be at least 16")
-        visible = self._source_visible_matches(query)
+        visible, requested = self._source_visible_matches(query)
         signature_bytes = 4 * token_budget
         result: dict[str, object] = {
             "schema": operation_schema("source"),
@@ -1245,7 +1253,9 @@ class RepositorySource(
             result.update(
                 matches=matches, matches_truncated=len(visible) > len(matches)
             )
-            if "::" not in query:
+            # The index orders exact occurrence keys first. A parent-qualified
+            # spelling can match several children without addressing any one.
+            if requested != visible[0]["qualname"]:
                 return {**result, "ambiguous": True}
         path, qualname, current, body = self._source_current_content(query, visible[0])
         tokens = estimate_tokens(body)

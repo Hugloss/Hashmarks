@@ -378,6 +378,7 @@ identities before combining facts from different requests.
 | `task_evidence` | `{"view":"first_look"}` | Owner locator and proof scope, ambiguity, freshness, verifier relevance and retrieval bounds |
 | `task_evidence` | `{"result_mode":"default","view":"source","token_budget":512}` | The admitted source or its smaller representation, source budget, and any pending range |
 | `structural_locality` | `{"target":"src/worker.py::Worker.run","max_depth":1,"view":"calls"}` | Direct indexed calls, exact and unresolved caller observations, and limits |
+| `post_change` | `{"view":"changes"}` | Invalidations, reused roles, bounded path changes, replacement locators and a same-server comparison reference when available |
 
 Supply the task string to each task request. The Python equivalents in
 `hashmarks.evidence_inspection` are `task_first_look(packet)`,
@@ -392,6 +393,14 @@ The selected relevance locator is separate from the candidate rows omitted
 from the first look. `display_qualified` requires current freshness and the
 producer's completed ownership proof. An unresolved call keeps a null target.
 These displays confer neither repository absence nor test sufficiency.
+
+An unresolved first look can show the producer's provisional candidate and
+other declarations with the same name in that file. These locators are lexical
+evidence only. The `reason_scope` field identifies the action-role ambiguity
+reason when role selection and ownership proof differ. Read `ownership.status`
+and `ownership.owner` for ownership. A resolved action role can still have a
+null owner. For `same_name_declarations`, `producer_omitted` counts alternatives
+outside the native list and `omitted` counts additional rows hidden by this view.
 
 For `view="calls"`, the three displayed outgoing calls include the first
 observed example of each available outcome (resolved, unresolved, external or
@@ -432,6 +441,20 @@ refresh. The original retrieval limit and per-role bound are preserved.
 Evicted, altered and foreign references fail closed. For an independent
 session, retain the original v5 packet before editing. A new read after
 editing cannot replace the original observation.
+
+For multiple edits, pass `view="changes"` to `post_change`. The text reports
+all role invalidations and reuse labels, the first three path changes in
+producer order, and any additional path count in `path_changes_omitted`.
+Replacement locators include owner proof scope and verification qualifiers.
+The host retains the complete native v2 delta in `structuredContent`, including
+source bodies, full plan details and every path change.
+
+The focused text also returns `source_evidence_identity` for the exact v5
+packet generated during that comparison. For the next reported edit, pass
+only that field in `previous_evidence` with the same task. This avoids
+another task request between edits. A null value means the packet did not fit
+the retention limit. Each retained packet remains subject to eviction and
+the same continuity checks. The normal view does not retain an extra baseline.
 
 **OBSERVER** — The existing task and locality producers own these repository
 facts. MCP projects their qualified observations and holds bounded immutable

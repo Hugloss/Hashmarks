@@ -19,6 +19,7 @@ from .decision_session import ReadScope
 from .evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .repository_observation import packet_digest
 from .task_receipts import task_role_anchor
+from .verification_ownership import verification_qualification
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,6 +47,42 @@ class PostChangeOptions:
 
 
 POST_CHANGE_DEFAULT_OPTIONS = PostChangeOptions()
+
+
+def _ambiguous_ownership(packet: Mapping[str, object]) -> tuple[object, ...] | None:
+    """Keep observed competing paths and occurrences separate from the first candidate."""
+    ownership = packet.get("ownership")
+    if not isinstance(ownership, Mapping) or ownership.get("status") != "ambiguous":
+        return None
+    ambiguity = ownership.get("ambiguity")
+    if not isinstance(ambiguity, Mapping):
+        return None
+    candidates = ambiguity.get("candidates")
+    return (
+        ambiguity.get("reason"),
+        ambiguity.get("task_local_structural_owners"),
+        [task_role_anchor(row) for row in candidates]
+        if isinstance(candidates, list)
+        else None,
+    )
+
+
+def _verification_qualification_digest(
+    verification: Mapping[str, object],
+) -> str | None:
+    """Compare the bounded selection proof separately from node and source identity."""
+    relevance = verification.get("relevance")
+    if not isinstance(relevance, Mapping):
+        return None
+    qualification = verification_qualification(relevance)
+    selected = relevance.get("selected")
+    if isinstance(selected, Mapping):
+        qualification["selected"] = {
+            key: selected[key]
+            for key in ("reference_strength", "direct_reference", "indirect_reference")
+            if key in selected
+        }
+    return packet_digest(operation_schema("verification_relevance"), qualification)
 
 
 class PostChangeMixin(ChangeImpactMixin):
@@ -123,38 +160,54 @@ class PostChangeMixin(ChangeImpactMixin):
             value = str(ownership.get("basis") or "") or None
         elif key == "verification_surface":
             value = task_role_anchor(verification.get("selected"))
-        elif key == "verification_argv":
-            plan = verification.get("plan")
-            plan = plan if isinstance(plan, Mapping) else {}
-            argv = plan.get("argv")
-            value = (
-                tuple(str(item) for item in argv) if isinstance(argv, list) else None
+        elif key == "verification_plan":
+            # Use the same complete advisory plan identity as the decision receipt.
+            value = packet_digest(
+                "hashmarks.verification-plan.v1", verification.get("plan")
             )
+        elif key == "verification_qualification":
+            value = _verification_qualification_digest(verification)
         return value
 
     def _post_change_authority_diff(
         self,
         previous_evidence: Mapping[str, object],
-        current: Mapping[str, object],
+        current: TaskEvidencePacket,
         *,
         generation_changed: bool,
     ) -> tuple[list[str], list[str], bool, bool]:
         invalidated = ["previous-evidence-generation"] if generation_changed else []
         reused: list[str] = []
-        ownership_changed = False
+        ownership_changed = _ambiguous_ownership(
+            previous_evidence
+        ) != _ambiguous_ownership(current)
+        if ownership_changed:
+            invalidated.append("ownership-ambiguity")
         verification_changed = False
-        for key, label, domain in (
-            ("candidate", "task-candidate", "ownership"),
-            ("candidate_basis", "candidate-basis", "ownership"),
-            ("owner", "owner", "ownership"),
-            ("owner_basis", "owner-basis", "ownership"),
-            ("verification_surface", "verification-surface", "verification"),
-            ("verification_argv", "verification-plan", "verification"),
+        for key, label, domain, reusable in (
+            ("candidate", "task-candidate", "ownership", True),
+            ("candidate_basis", "candidate-basis", "ownership", True),
+            ("owner", "owner", "ownership", True),
+            ("owner_basis", "owner-basis", "ownership", True),
+            ("verification_surface", "verification-surface", "verification", True),
+            (
+                "verification_plan",
+                "verification-plan",
+                "verification",
+                current["verification"]["plan"]["available"],
+            ),
+            # The compact comparison cannot certify reuse of omitted evidence.
+            (
+                "verification_qualification",
+                "verification-qualification",
+                "verification",
+                False,
+            ),
         ):
             previous_value = self._post_change_previous_value(previous_evidence, key)
             current_value = self._post_change_previous_value(current, key)
             if previous_value == current_value:
-                if current_value not in (None, "", (), []):
+                if reusable and current_value not in (None, "", (), []):
                     reused.append(label)
                 continue
             invalidated.append(label)
@@ -345,9 +398,9 @@ class PostChangeMixin(ChangeImpactMixin):
         replacement: TaskPostChangeReplacement = {}
 
         if ownership_changed:
-            replacement["ownership"] = current["ownership"].copy()
+            replacement["ownership"] = deepcopy(current["ownership"])
         if verification_changed:
-            replacement["verification"] = current["verification"].copy()
+            replacement["verification"] = deepcopy(current["verification"])
 
         previous_why = (
             str(previous_provenance.get("why"))
@@ -378,6 +431,7 @@ class PostChangeMixin(ChangeImpactMixin):
             )
         return invalidated, reused, replacement
 
+    @operation_response("post_change")
     def task_delta(
         self,
         task: str,
@@ -389,6 +443,27 @@ class PostChangeMixin(ChangeImpactMixin):
         token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
     ) -> TaskPostChangeDelta:
         """Refresh changed paths and report role-separated evidence invalidation."""
+        delta, _ = self.task_delta_observation(
+            task,
+            changed_paths,
+            previous_evidence=previous_evidence,
+            limit=limit,
+            per_role=per_role,
+            token_budget=token_budget,
+        )
+        return delta
+
+    def task_delta_observation(
+        self,
+        task: str,
+        changed_paths: Sequence[str | Path],
+        *,
+        previous_evidence: PreviousTaskEvidence,
+        limit: int = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        per_role: int = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+    ) -> tuple[TaskPostChangeDelta, TaskEvidencePacket]:
+        """Return the delta and the exact packet observed in its after-generation."""
         if TYPE_CHECKING:
             self = cast("RepositoryChanges", self)
         if token_budget < 1:
@@ -421,7 +496,7 @@ class PostChangeMixin(ChangeImpactMixin):
             )
         sync_result = self.index.sync(normalized)
 
-        def observe(scope: ReadScope) -> TaskPostChangeDelta:
+        def observe(scope: ReadScope) -> tuple[TaskPostChangeDelta, TaskEvidencePacket]:
             current, provenance, ownership_status = self._post_change_current_evidence(
                 task,
                 limit=limit,
@@ -471,7 +546,7 @@ class PostChangeMixin(ChangeImpactMixin):
             if replacement:
                 result["replacement"] = replacement
             validate_operation_response("post_change", result)
-            return result
+            return result, current
 
         return self.reads.observe(observe, expected_generation=sync_result.generation)
 

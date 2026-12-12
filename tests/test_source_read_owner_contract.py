@@ -7,6 +7,7 @@ import pytest
 from contract_assertions import assert_records, assert_text
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.decision_session import RepeatedSourceChangeError
 from hashmarks.codemap.providers import TreeSitterRangeProvider
 from hashmarks.codemap.python_ast import estimate_tokens
 
@@ -104,6 +105,150 @@ def test_retained_python_qualname_cannot_read_a_replacement_method(
             "symbol": "Old.load",
             "reason": "exact-source-range-unavailable",
         }
+
+
+@pytest.mark.parametrize("change", ["rename", "delete", "symlink"])
+def test_unqualified_source_refreshes_competing_declarations_on_reopen(
+    tmp_path: Path, change: str
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "current.py").write_text("def check(): return 1\n")
+    other = root / "other.py"
+    other.write_text("def check(): return 2\n" * 22)
+    state = tmp_path / "state"
+    with CodeMap(root, state_dir=state) as cm:
+        cm.index.sync()
+        original = cm.source.read("check")
+        assert original["ambiguous"] is True and original["matches_truncated"] is True
+    if change == "rename":
+        other.write_text("def renamed(): return 2\n")
+    else:
+        other.unlink()
+        if change == "symlink":
+            outside = tmp_path / "outside.py"
+            outside.write_text("def check(): return 'outside'\n")
+            other.symlink_to(outside)
+    with CodeMap(root, state_dir=state) as cm:
+        refreshed = cm.source.read("check")
+    assert refreshed["symbol_id"] == "current.py::check"
+    assert refreshed["content"] == "def check(): return 1"
+    assert "matches" not in refreshed
+
+
+def test_source_requeries_the_bounded_window_after_a_stale_member_disappears(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "a.py").write_text("def check(): return 1\n")
+    stale = tmp_path / "b.py"
+    stale.write_text("def check(): return 2\n" * 22)
+    hidden = tmp_path / "c.py"
+    hidden.write_text("def check(): return 3\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        stale.unlink()
+        hidden.write_text("class Worker:\n    def check(self, flag): return flag\n")
+        result = cm.source.read("check")
+        assert result["ambiguous"] is True
+        assert result["matches_truncated"] is False
+        assert "content" not in result
+        choices = assert_records(result["matches"])
+        assert [row["symbol_id"] for row in choices] == [
+            "a.py::check",
+            "c.py::Worker.check",
+        ]
+        assert choices[-1]["lines"] == [2, 2]
+        assert choices[-1]["signature"] == "def check(self, flag)"
+        with pytest.raises(KeyError, match="symbol not found"):
+            cm.source.read("c.py::check")
+
+
+def test_same_file_source_drops_a_renamed_occurrence_before_selecting_the_body(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "worker.py"
+    path.write_text(
+        "class A:\n    def check(self): return 1\n"
+        "class B:\n    def check(self): return 2\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        path.write_text("class C:\n    def check(self): return 3\n")
+        result = cm.source.read("check")
+        assert result["symbol_id"] == "worker.py::C.check"
+        assert result["content"] == "    def check(self): return 3"
+        path.write_text("class C:\n    def changed(self): return 4\n")
+        with pytest.raises(KeyError, match="symbol not found"):
+            cm.source.read("check")
+
+
+def test_source_refreshes_the_overflow_probe_before_reporting_truncation(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "overloads.pyi").write_text("def check(): ...\n" * 20)
+    last = tmp_path / "z.py"
+    last.write_text("def check(): return True\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        assert cm.source.read("check")["matches_truncated"] is True
+        last.unlink()
+        result = cm.source.read("check")
+        assert result["ambiguous"] is True
+        assert len(assert_records(result["matches"])) == 20
+        assert result["matches_truncated"] is False
+
+
+def test_stale_source_choices_refresh_one_bounded_exact_member_window(
+    tmp_path: Path,
+) -> None:
+    paths = [tmp_path / f"worker_{number:02}.py" for number in range(24)]
+    for path in paths:
+        path.write_text("def check(): return 1\n")
+    with CodeMap(tmp_path) as cm:
+        before = cm.index.sync()
+        for path in paths:
+            path.write_text("def check(value): return value\n")
+        # A directory at an indexed filename retires that member. It cannot
+        # add the directory's children to this exact-source observation.
+        paths[0].unlink()
+        paths[0].mkdir()
+        (paths[0] / "extra.py").write_text("def check(): return 'new'\n")
+        paths[21].write_text("def check(): return 1\n")
+        result = cm.source.read("check")
+        assert result["matches_truncated"] is True
+        choices = assert_records(result["matches"])
+        assert [row["path"] for row in choices] == [path.name for path in paths[1:21]]
+        assert {row["signature"] for row in choices} == {"def check(value)"}
+        assert cm.store.generation() == before.generation + 1
+        assert cm.store.file_row("worker_00.py/extra.py") is None
+        assert not cm.index.is_current("worker_23.py")
+
+
+def test_ambiguous_source_rejects_repeated_drift_in_an_already_refreshed_member(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    paths = [tmp_path / "left.py", tmp_path / "right.py"]
+    for path in paths:
+        path.write_text("def check(): pass\n")
+    with CodeMap(tmp_path) as cm:
+        original = cm.index.sync()
+        for path in paths:
+            path.write_text("def check(value): pass\n")
+        lookup = cm.store.visible_symbol_candidates
+
+        def move_after_publication(
+            query: str, *, path: str | None, limit: int
+        ) -> list[dict]:
+            rows = lookup(query, path=path, limit=limit)
+            if cm.store.generation() != original.generation:
+                paths[1].write_text("def check(value, other): pass\n")
+            return rows
+
+        monkeypatch.setattr(
+            cm.store, "visible_symbol_candidates", move_after_publication
+        )
+        with pytest.raises(RepeatedSourceChangeError, match="right.py"):
+            cm.source.read("check")
 
 
 def test_direct_symbol_slice_rejects_a_publication_between_lookup_and_read(
