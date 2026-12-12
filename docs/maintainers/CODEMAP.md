@@ -314,12 +314,13 @@ Do **not** update it for every private helper rename. The goal is stable navigat
 When structural ownership is eligible, `CodeMap.tasks.action_map()` freezes the canonical retrieved rows before role display limits, then observes each distinct task-anchored source or test start and the existing selected start once. The action map exposes filterable `structural_starts` entries with start path, matched anchor terms, graph completeness and bounds, observed owner, and status; the decision packet carries a compact count/status summary. Competing observed owners or incomplete/stale start observations preserve ambiguity. A complete graph with no selected owner stays visible as `no-selected-owner` and does not assert a competing owner. The scope is the returned canonical hits plus the selected start: `retrieval_completeness` remains `unknown`, and `limit_reached` only describes the caller's retrieval bound. Neither the list nor a single observed owner proves repository-wide uniqueness.
 
 When exact definitions compete across files, a qualified import from a single
-returned start proves that edge only. Incomplete canonical retrieval can hide
-another relevant start. In that case the observer retains the imported candidate
-and each graph's own completeness, but marks the combined start observation
-incomplete for discrimination. It cannot confer ownership, nominate a unique
-discrimination read or rerank tests using that candidate. Independently qualified
-symbols and explicit paths retain their existing authority.
+returned start proves that edge only. If the caller's result limit alone hid
+canonical hits, the observer checks the already observed starts before that
+limit for competing import evidence. The structural scope records that wider
+observation while the returned retrieval rows remain capped. A single qualified
+import can still distinguish a definition when this scope is complete.
+An upstream search bound or a stale graph leaves discrimination incomplete.
+Independently qualified symbols and explicit paths retain their existing authority.
 
 ### Decision-session task-action reuse
 

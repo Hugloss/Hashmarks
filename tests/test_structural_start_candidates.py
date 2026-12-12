@@ -43,15 +43,12 @@ def test_one_returned_test_import_cannot_settle_duplicate_definitions(
 
     assert narrow["retrieval"]["bounds"]["canonical_truncation"] == "truncated"
     assert len(narrow["retrieval"]["results"]) == 1
-    assert narrow["ownership"]["ambiguity"]["task_local_structural_owners"] == [
-        "src/formatting.py"
-    ]
-    assert wide["ownership"]["ambiguity"]["task_local_structural_owners"] == [
-        "src/formatting.py",
-        "src/formatting_alt.py",
-    ]
     for packet in (narrow, wide):
         ownership = packet["ownership"]
+        assert ownership["ambiguity"]["task_local_structural_owners"] == [
+            "src/formatting.py",
+            "src/formatting_alt.py",
+        ]
         assert ownership["status"] == "ambiguous"
         assert ownership["owner"] is None
         assert ownership["source_evidence"] is None
@@ -66,6 +63,28 @@ def test_one_returned_test_import_cannot_settle_duplicate_definitions(
     )
     assert brief["edit"] is None
     assert assert_object(brief["discrimination"])["needed"] is True
+
+
+def test_upstream_bound_cannot_be_repaired_by_an_import_from_one_hit(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    _duplicate_imports(tmp_path)
+    task = "Inspect normalize_value behavior and its tests"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        observed = cm.search.observe_task(task, limit=1)
+        assert observed.hits[0].path == "tests/test_formatting.py"
+        monkeypatch.setattr(
+            cm.search,
+            "observe_task",
+            lambda _task, *, limit: _TaskRetrievalResult.project(
+                observed.hits + observed.omitted_hits, limit, {"task-view-result-limit"}
+            ),
+        )
+        packet = cm.tasks.evidence(task, limit=1)
+    assert packet["ownership"]["owner"] is None
+    assert packet["ownership"]["next_read"] is None
+    assert packet["ownership"]["proof_scope_complete"] is False
 
 
 def test_independent_explicit_identity_survives_a_bounded_import_observation(

@@ -461,6 +461,29 @@ class OwnershipCandidateResolutionMixin:
         )
         return entry, None
 
+    def _omitted_structural_starts(
+        self, request: _TaskActionOwnerResolutionRequest
+    ) -> list[tuple[dict[str, object], list[str]]]:
+        """Check already admitted starts before a display limit can settle a tie."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryOwnership", self)
+        context = request.context
+        rows = [
+            self._task_action_row(
+                hit, rank, context.failed, context.cues, context.strong_config_cues
+            )
+            for rank, hit in enumerate(
+                context.observation.retrieval.omitted_hits, request.limit + 1
+            )
+            if hit.evidence_visibility is not EvidenceVisibility.DENY
+        ]
+        self.reads.preload_symbols([str(row["path"]) for row in rows])
+        return self._task_action_structural_start_rows(
+            request.task,
+            rows,
+            self._task_action_discrimination_state(request.task, rows),
+        )
+
     def _task_action_observe_structural_starts(
         self,
         request: _TaskActionOwnerResolutionRequest,
@@ -477,9 +500,15 @@ class OwnershipCandidateResolutionMixin:
         nominated = self._task_action_structural_start_rows(
             request.task, canonical_rows, request.discrimination
         )
+        extra = (
+            self._omitted_structural_starts(request)
+            if len(candidate.exact_identifier_paths) > 1
+            and request.context.observation.retrieval.omitted_hits
+            else []
+        )
         resolved_by_path: dict[str, StructuralOwnerCandidate | None] = {}
         entries: dict[str, StructuralStartObservation] = {}
-        for row, terms in nominated:
+        for row, terms in (*nominated, *extra):
             path = str(row.get("path") or "")
             if path and path not in entries:
                 entries[path], resolved_by_path[path] = (
@@ -531,7 +560,9 @@ class OwnershipCandidateResolutionMixin:
             owner_start,
             resolved_by_path,
             {
-                "scope": "returned-canonical-hits-plus-selected-start",
+                "scope": "canonical-hits-before-result-limit-plus-selected-start"
+                if extra
+                else "returned-canonical-hits-plus-selected-start",
                 "status": "observed",
                 "retrieval_completeness": "unknown",
                 "limit_reached": len(request.context.hits) >= request.limit,
@@ -599,8 +630,14 @@ class OwnershipCandidateResolutionMixin:
             # retrieval can still omit another start naming a different exact
             # definition. Retain the candidate and individual graph evidence,
             # but keep all competing paths for ownership and verifier selection.
-            if not request.context.observation.retrieval.complete:
-                structural_starts["observation_complete"] = False
+            retrieval = request.context.observation.retrieval
+            structural_starts["observation_complete"] = (
+                structural_starts["observation_complete"]
+                and retrieval.complete_before_result_limit
+            )
+            if not structural_starts["observation_complete"] or (
+                structural_starts["observed_owners"] != [discriminated_exact_path]
+            ):
                 return self._task_action_owner_state(candidate, structural_starts)
             candidate.exact_identifier_paths = (discriminated_exact_path,)
             candidate.basis = "exact-import-owner"
