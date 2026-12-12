@@ -15,6 +15,7 @@ from .repository_evidence_binding_validation import (
     python_symbol_line_interval,
     validate_bindings_packet,
 )
+from .repository_evidence_bindings import RepositoryBindings
 from .repository_observation import packet_digest
 
 _MAX_TOTAL_ANCHORS = 256
@@ -437,11 +438,17 @@ class CorrelationPacketValidation(CorrelationValues):
                 )
             ]
         if isinstance(candidates, list) and candidates:
-            return [
+            references = [
                 CorrelationPacketValidation._symbol_reference_definition(
                     row, label=label
                 )
                 for row in candidates
+            ]
+            # Candidate ranking and binding order can differ across scopes
+            # or when an exact qualname precedes a short-name match.
+            return [
+                RepositoryBindings._reference_definition(ref)
+                for ref in RepositoryBindings._binding_references(references)
             ]
         if isinstance(modules, list) and modules:
             if any(not isinstance(module, str) for module in modules):

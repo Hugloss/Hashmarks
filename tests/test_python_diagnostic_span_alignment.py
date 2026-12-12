@@ -48,6 +48,34 @@ def _evidence(packet: dict[str, object]) -> list[dict[str, object]]:
 
 
 @pytest.mark.parametrize(
+    ("first", "other", "other_source"),
+    [
+        ("def load(): pass\n", "z.ts", "export function load() { return 7; }\n"),
+        ("class Container:\n    def load(self): pass\n", "z.py", "def load(): pass\n"),
+    ],
+)
+def test_ambiguous_names_replay_in_binding_order_without_reranking_candidates(
+    tmp_path: Path, first: str, other: str, other_source: str
+) -> None:
+    (tmp_path / "a.py").write_text(first)
+    (tmp_path / other).write_text(other_source)
+    request = _request(symbol="load")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        observed = cm.correlation.observe(request, include_relationships=False)
+        resolution = assert_object(_anchor(observed)["resolution"])
+        assert resolution["state"] == "resolved-ambiguous"
+        candidates = [row["path"] for row in assert_records(resolution["candidates"])]
+        assert set(candidates) == {"a.py", other}
+        assert [row["path"] for row in _evidence(observed)] == candidates[::-1]
+        replay = cm.correlation.observe(
+            request, include_relationships=False, previous_correlation=observed
+        )
+    assert _anchor(replay)["resolution"] == resolution
+    assert replay["correlation_identity"] == observed["correlation_identity"]
+
+
+@pytest.mark.parametrize(
     ("prefix", "end", "tail"),
     [
         pytest.param(b"# header\n", b"\n", b"", id="lf"),
