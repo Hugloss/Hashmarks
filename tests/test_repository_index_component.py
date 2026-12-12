@@ -118,6 +118,34 @@ def test_admission_and_index_support_remain_separate(index: RepositoryIndex) -> 
     assert index.store.file_row("contract.proto") is None
 
 
+def test_competing_or_failed_member_batch_cannot_publish_half_a_refresh(
+    index: RepositoryIndex,
+) -> None:
+    left = index.workspace / "left.py"
+    right = index.workspace / "right.py"
+    left.write_text("def original(): pass\n")
+    right.write_text("def removed(): pass\n")
+    first = index.sync()
+    left.write_text("def replacement(): pass\n")
+    right.unlink()
+    index.store._db.execute(
+        "CREATE TRIGGER reject_right BEFORE DELETE ON symbol WHEN OLD.path='right.py' "
+        "BEGIN SELECT RAISE(ABORT, 'deliberate batch failure'); END"
+    )
+    index.store._db.commit()
+    with pytest.raises(RuntimeError, match="changed before expected decision session"):
+        index.reconcile_path(
+            "left.py", "right.py", expected_generation=first.generation - 1
+        )
+    with pytest.raises(sqlite3.IntegrityError, match="deliberate batch failure"):
+        index.reconcile_path(
+            "left.py", "right.py", expected_generation=first.generation
+        )
+    assert index.store.generation() == first.generation
+    assert index.store.symbol("original") and index.store.symbol("removed")
+    assert not index.store.symbol("replacement")
+
+
 def test_failed_clear_preserves_published_rows_and_generation(
     index: RepositoryIndex,
 ) -> None:

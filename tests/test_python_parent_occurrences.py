@@ -59,6 +59,29 @@ def test_repeated_classes_keep_declared_members_with_their_actual_parent(
         ]
 
 
+def test_repeated_parent_does_not_select_an_arbitrary_child_body(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "worker.py").write_text(
+        "class A:\n    def save(self): return 1\n"
+        "class A:\n    def save(self): return 2\n    def save(self): return 3\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        result = cm.source.read("worker.py::A@L3.save")
+        assert result["ambiguous"] is True
+        assert "content" not in result and "symbol_id" not in result
+        assert result["matches_truncated"] is False
+        choices = assert_records(result["matches"])
+        assert [row["symbol_id"] for row in choices] == [
+            "worker.py::A.save@L4",
+            "worker.py::A.save@L5",
+        ]
+        for choice in choices:
+            selected = cm.source.read(str(choice["symbol_id"]))
+            assert selected["lines"] == choice["lines"]
+        assert cm.source.read("worker.py::A.save")["lines"] == [2, 2]
+
+
 def test_nested_call_and_enclosing_scope_agree_on_the_repeated_function(
     tmp_path: Path,
 ) -> None:
