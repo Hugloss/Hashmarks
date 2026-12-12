@@ -271,6 +271,7 @@ def test_binding_interpreters_consume_supplied_syntax_without_source_io() -> Non
     }
     paths = [
         *CODEMAP.glob("python_binding*.py"),
+        CODEMAP / "python_call_bindings.py",
         *CODEMAP.glob("ecmascript_binding*.py"),
     ]
     violations = []

@@ -8,9 +8,15 @@ from hashmarks.codemap import CodeMap, python_binding_scope
 
 @pytest.mark.parametrize(
     ("statement", "qualified"),
-    [("t.Annotated: type", True), ("t.Annotated: type = replacement", False)],
+    [
+        ("t.Annotated: type", True),
+        ("t.Annotated: type = replacement", False),
+        ("from builtins import setattr as put\nput(t, 'Annotated', other)", False),
+        ("import builtins as b\nb.delattr(t, 'Annotated')", False),
+        ("from custom import setattr as put\nput(t, 'Annotated', other)", True),
+    ],
 )
-def test_typing_form_attribute_annotation_requires_a_value_to_rebind(
+def test_typing_form_attribute_requires_a_qualified_write_to_rebind(
     tmp_path: Path, statement: str, qualified: bool
 ) -> None:
     (tmp_path / "api.py").write_text(

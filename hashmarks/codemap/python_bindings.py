@@ -8,13 +8,9 @@ separate conditional observations; neither can resolve a parameter use.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
-from functools import cached_property, lru_cache
-from types import MappingProxyType
-from typing import TYPE_CHECKING, cast
+from typing import cast
 
-from .model import symbol_occurrence_parts
 from .python_binding_scope import (
     FunctionNode,
     PythonBinding,
@@ -23,12 +19,7 @@ from .python_binding_scope import (
     function_defaults,
     function_parameters,
 )
-from .python_exports import (
-    python_class_member_binding,
-    python_class_node,
-    python_reference_line,
-    python_source_functions,
-)
+from .python_exports import python_reference_line
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_DETAILS,
@@ -39,11 +30,33 @@ from .source_binding_contract import (
     BindingObservationBound,
 )
 
-if TYPE_CHECKING:
-    from hashmarks.python_ast_cache import PythonAstSnapshot
-
 _ImportKey = tuple[str, str | None, int, tuple[str, ...]]
 _SymbolicKey = tuple[ast.AST, tuple[str, ...]]
+_ATTRIBUTE_WRITERS = {
+    ("setattr",),
+    ("delattr",),
+    ("object", "__setattr__"),
+    ("object", "__delattr__"),
+}
+_WRITER_NAMES = frozenset(path[-1] for path in _ATTRIBUTE_WRITERS)
+_CONTAINER_WRITERS = {
+    "update",
+    "clear",
+    "pop",
+    "popitem",
+    "setdefault",
+    "__setitem__",
+    "__delitem__",
+    "__ior__",
+}
+
+
+@dataclass(frozen=True)
+class _PropertyWrite:
+    node: ast.AST
+    target: ast.expr
+    name: str | None = None
+    container: bool = False
 
 
 @dataclass(frozen=True)
@@ -76,6 +89,15 @@ class _Value:
         if self.qualification != "qualified" or key is None or key[2]:
             return None
         return key[0], key[3]
+
+    def same_class_origin(self, other: _Value) -> bool:
+        """A shared declaration or imported spelling, without guessing by name."""
+        if self.qualification != "qualified" or other.qualification != "qualified":
+            return False
+        if isinstance(self.declaration, ast.ClassDef):
+            return self.declaration is other.declaration
+        key = _import_key(self.target)
+        return key is not None and key == _import_key(other.target)
 
 
 def _import_target(binding: PythonBinding) -> dict[str, object]:
@@ -460,55 +482,45 @@ class PythonBindings:
         value = self.resolve(node, scope)
         return value.qualified_absolute_import == (module, (member,))
 
-    @cached_property
-    def _custom_builtins(self) -> bool:
+    def _has_custom_builtins(self) -> bool:
         return self.syntax.lookup("__builtins__", self.syntax.root) is not None or any(
             isinstance(root, ast.Name) and root.id == "__builtins__"
             for root, _ in self._symbolic_mutations
         )
 
-    def builtin_method_descriptor(self, node: ast.expr) -> str | None:
-        """Observe one authored descriptor spelling in its defining scope."""
-        return self._builtin_name(node, {"classmethod", "staticmethod", "property"})
-
-    def _builtin_name(self, node: ast.expr, names: set[str]) -> str | None:
+    def builtin_path(self, node: ast.expr) -> tuple[str, ...] | None:
+        """Observe a source-local builtin lookup, including qualified aliases."""
         if self._custom_builtins or not isinstance(node, (ast.Name, ast.Attribute)):
             return None
         value = self.resolve(node, self.syntax.owners[node])
         origin = value.qualified_absolute_import
-        if origin and origin[0] == "builtins" and len(origin[1]) == 1:
-            name = origin[1][0]
-            return name if name in names else None
+        if origin and origin[0] == "builtins":
+            return origin[1]
         ref = value.symbolic
         if (
             ref is None
             or ref.root.kind != "unresolved-name"
-            or ref.properties
             or ref.reasons
             or value.conditions
         ):
             return None
-        name = ref.root.name
         # Normal Python builtin lookup is eligible only when the source leaves
         # the lexical name unbound and contains no competing builtin write.
-        mutation = self.import_member_write("builtins", (name,))
-        return name if name in names and mutation is None else None
+        path = (ref.root.name, *ref.properties)
+        return path if self.import_member_write("builtins", path) is None else None
 
-    def _delegating_initializer(self, node: ast.AST) -> ast.FunctionDef | None:
-        match node:
-            case ast.Call(
-                func=ast.Attribute(
-                    attr="__init__", value=ast.Call(func=callee, args=[], keywords=[])
-                )
-            ):
-                owner = self.syntax.owners[node].node
-                if (
-                    isinstance(owner, ast.FunctionDef)
-                    and owner.name == "__init__"
-                    and not owner.decorator_list
-                ):
-                    return owner if self._builtin_name(callee, {"super"}) else None
-        return None
+    def imported_member_writes(self) -> frozenset[tuple[int, tuple[str, ...]]]:
+        return frozenset(
+            (level, (*module.split("."), *properties) if module else properties)
+            for module, _, level, properties in self._property_mutations
+        )
+
+    def _attribute_writer(self, call: ast.Call) -> bool:
+        # A dotted use retains its final member name. Bare calls may use
+        # arbitrary local aliases, so their spelling alone cannot exclude them.
+        if isinstance(call.func, ast.Attribute) and call.func.attr not in _WRITER_NAMES:
+            return False
+        return self.builtin_path(call.func) in _ATTRIBUTE_WRITERS
 
     def qualified_receiver_call(
         self, call: ast.Call
@@ -581,34 +593,78 @@ class PythonBindings:
         return self._unknown("unsupported-expression")
 
     def _observe_property_writes(self) -> None:
-        mutations: dict[_ImportKey, ast.AST] = {}
-        symbolic: dict[_SymbolicKey, ast.AST] = {}
-        class_members: set[tuple[ast.ClassDef, str | None]] = set()
-        instance_members: set[tuple[ast.FunctionDef, str | None]] = set()
+        # Collect competing writes before qualifying calls to builtin writers.
+        # Neither the source order nor a same-spelled local binding proves an alias.
+        self.class_member_writes: set[tuple[ast.ClassDef, str | None]] = set()
+        self.initializer_member_writes: set[tuple[ast.FunctionDef, str | None]] = set()
+        candidates: list[ast.Call] = []
+        direct: list[_PropertyWrite] = []
         for node in self.syntax.nodes:
             if node in self.syntax.annotation_only_targets:
                 continue
-            write = self._property_write(node)
-            if write is not None:
-                base, name = write
+            if isinstance(node, ast.Attribute) and isinstance(
+                node.ctx, (ast.Store, ast.Del)
+            ):
+                direct.append(_PropertyWrite(node, node.value, node.attr))
+            elif isinstance(node, ast.Subscript) and isinstance(
+                node.ctx, (ast.Store, ast.Del)
+            ):
+                direct.append(_PropertyWrite(node, node.value, container=True))
+            elif isinstance(node, ast.Call):
+                if (
+                    isinstance(node.func, ast.Attribute)
+                    and node.func.attr in _CONTAINER_WRITERS
+                ):
+                    direct.append(_PropertyWrite(node, node.func.value, container=True))
+                elif len(node.args) >= 2:
+                    candidates.append(node)
+        self._record_property_writes(direct)
+        self._custom_builtins = self._has_custom_builtins()
+        self._record_property_writes(
+            [
+                _PropertyWrite(
+                    call,
+                    call.args[0],
+                    self.resolve(call.args[1], self.syntax.owners[call]).literal,
+                )
+                for call in candidates
+                if self._attribute_writer(call)
+            ]
+        )
+        self._custom_builtins = self._has_custom_builtins()
+
+    def _record_property_writes(self, writes: list[_PropertyWrite]) -> None:
+        mutations: dict[_ImportKey, ast.AST] = {}
+        symbolic: dict[_SymbolicKey, ast.AST] = {}
+        for write in writes:
+            node, target, name = write.node, write.target, write.name
+            scope = self.syntax.owners[node]
+            base = self.resolve(target, scope)
+            if not write.container:
                 key = _import_key(base.target)
                 if key is not None:
                     mutations[key if name is None else (*key[:3], (*key[3], name))] = (
                         node
                     )
                 elif isinstance(base.declaration, ast.ClassDef):
-                    class_members.add((base.declaration, name))
-            source_key = self._symbolic_property_write(node)
-            if source_key is not None:
-                symbolic[source_key] = node
-                if (
-                    write_site := self._initializer_member_write(node, source_key)
-                ) is not None:
-                    instance_members.add(write_site)
-        self._property_mutations = mutations
-        self._symbolic_mutations = symbolic
-        self.class_member_writes = frozenset(class_members)
-        self.initializer_member_writes = frozenset(instance_members)
+                    self.class_member_writes.add((base.declaration, name))
+            source_key = self._symbolic_mutation_base(target, scope)
+            if source_key is None:
+                continue
+            if (
+                name is not None
+                and name != "__dict__"
+                and base.symbolic is not None
+                and "__dict__" not in base.symbolic.properties
+            ):
+                source_key = (source_key[0], (*source_key[1], name))
+            symbolic[source_key] = node
+            if (
+                write_site := self._initializer_member_write(node, source_key)
+            ) is not None:
+                self.initializer_member_writes.add(write_site)
+        self._property_mutations.update(mutations)
+        self._symbolic_mutations.update(symbolic)
 
     def _initializer_member_write(
         self, node: ast.AST, key: _SymbolicKey
@@ -663,73 +719,6 @@ class PythonBindings:
         ):
             return self._symbolic_mutation_base(node.args[0], scope, depth + 1)
         return None
-
-    def _symbolic_property_write(self, node: ast.AST) -> _SymbolicKey | None:
-        scope = self.syntax.owners[node]
-        if isinstance(node, (ast.Attribute, ast.Subscript)) and isinstance(
-            node.ctx, (ast.Store, ast.Del)
-        ):
-            key = self._symbolic_mutation_base(node.value, scope)
-            reference = self.resolve(node.value, scope).symbolic
-            if (
-                key is None
-                or not isinstance(node, ast.Attribute)
-                or node.attr == "__dict__"
-                or reference is None
-                or "__dict__" in reference.properties
-            ):
-                return key
-            return key[0], (*key[1], node.attr)
-        if not isinstance(node, ast.Call):
-            return None
-        if (
-            isinstance(node.func, ast.Name)
-            and node.func.id in {"setattr", "delattr"}
-            and self.syntax.lookup(node.func.id, scope) is None
-            and len(node.args) >= 2
-        ):
-            key = self._symbolic_mutation_base(node.args[0], scope)
-            name = self.resolve(node.args[1], scope).literal
-            reference = self.resolve(node.args[0], scope).symbolic
-            return (
-                key
-                if key is None
-                or name is None
-                or name == "__dict__"
-                or reference is None
-                or "__dict__" in reference.properties
-                else (key[0], (*key[1], name))
-            )
-        if isinstance(node.func, ast.Attribute) and node.func.attr in {
-            "update",
-            "clear",
-            "pop",
-            "popitem",
-            "setdefault",
-            "__setitem__",
-            "__delitem__",
-            "__ior__",
-        }:
-            return self._symbolic_mutation_base(node.func.value, scope)
-        return None
-
-    def _property_write(self, node: ast.AST) -> tuple[_Value, str | None] | None:
-        if isinstance(node, ast.Attribute) and isinstance(
-            node.ctx, (ast.Store, ast.Del)
-        ):
-            return self.resolve(node.value, self.syntax.owners[node]), node.attr
-        if not (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Name)
-            and node.func.id in {"setattr", "delattr"}
-            and self.syntax.lookup(node.func.id, self.syntax.owners[node]) is None
-            and len(node.args) >= 2
-        ):
-            return None
-        scope = self.syntax.owners[node]
-        return self.resolve(node.args[0], scope), self.resolve(
-            node.args[1], scope
-        ).literal
 
     def row(
         self, kind: str, node: ast.AST, value: _Value, name: str | None = None
@@ -1317,279 +1306,6 @@ def _supplied_arguments(
         for parameter in parameters
         if parameter.arg in provided
     ], None
-
-
-@dataclass(frozen=True)
-class PythonLocalCallBindings:
-    method_descriptors: Mapping[ast.expr, str]
-    nested_calls: Mapping[tuple[ast.AST, int, str], int]
-    function_module_imports: Mapping[tuple[ast.AST, str], ast.alias]
-    receiver_calls: frozenset[tuple[ast.AST, int, str]]
-    class_member_writes: frozenset[tuple[ast.ClassDef, str | None]] | None
-    imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
-    initializer_member_writes: frozenset[tuple[ast.FunctionDef, str | None]] | None
-    delegating_initializers: frozenset[ast.FunctionDef]
-
-    @cached_property
-    def relative_write_levels(self) -> frozenset[int]:
-        return frozenset(
-            level for level, _ in self.imported_member_writes or () if level
-        )
-
-    def import_write_matches(self, level: int, path: tuple[str, ...]) -> bool:
-        writes = self.imported_member_writes
-        return writes is None or any(
-            (level, path[:depth]) in writes for depth in range(1, len(path) + 1)
-        )
-
-    def class_member_may_be_changed(self, owner: ast.ClassDef, member: str) -> bool:
-        writes = self.class_member_writes
-        return writes is None or (owner, member) in writes or (owner, None) in writes
-
-    def method_descriptor(
-        self, declaration: ast.FunctionDef | ast.AsyncFunctionDef
-    ) -> str | None:
-        if len(declaration.decorator_list) != 1:
-            return None
-        return self.method_descriptors.get(declaration.decorator_list[0])
-
-    def method_receiver(
-        self, method: ast.FunctionDef | ast.AsyncFunctionDef, member: str, line: int
-    ) -> str | None:
-        if (method, line, member) not in self.receiver_calls:
-            return None
-        if not method.decorator_list:
-            return "self"
-        return {"classmethod": "cls", "staticmethod": "static", "property": "self"}.get(
-            self.method_descriptor(method) or ""
-        )
-
-
-@lru_cache(maxsize=32)
-def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
-    """Retain compact qualified call-site evidence for this exact source snapshot."""
-    try:
-        bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
-    except BindingObservationBound:
-        return PythonLocalCallBindings(
-            MappingProxyType({}),
-            MappingProxyType({}),
-            MappingProxyType({}),
-            frozenset(),
-            None,
-            None,
-            None,
-            frozenset(),
-        )
-    descriptors: dict[ast.expr, str] = {}
-    nested_calls: dict[tuple[ast.AST, int, str], int] = {}
-    receiver_calls: set[tuple[ast.AST, int, str]] = set()
-    for node in bindings.syntax.nodes:
-        if (
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and len(node.decorator_list) == 1
-        ):
-            decorator = node.decorator_list[0]
-            descriptor = bindings.builtin_method_descriptor(decorator)
-            if descriptor is not None:
-                descriptors[decorator] = descriptor
-        elif (
-            isinstance(node, ast.Call)
-            and (receiver := bindings.qualified_receiver_call(node)) is not None
-        ):
-            receiver_calls.add(receiver)
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            declaration = bindings.direct_nested_declaration(node.func)
-            if declaration is not None:
-                scope = bindings.syntax.owners[node]
-                nested_calls[
-                    scope.node, python_reference_line(node.func), node.func.id
-                ] = declaration.lineno
-    return PythonLocalCallBindings(
-        MappingProxyType(descriptors),
-        MappingProxyType(nested_calls),
-        MappingProxyType(
-            {
-                (scope.node, binding.name): cast(ast.alias, binding.node)
-                for scope in bindings.syntax.function_scopes.values()
-                for binding in scope.bindings.values()
-                if isinstance(binding.imported, ast.Import)
-                and bindings.syntax.lookup(binding.name, scope) is binding
-            }
-        ),
-        frozenset(receiver_calls),
-        bindings.class_member_writes,
-        frozenset(
-            (level, (*module.split("."), *properties) if module else properties)
-            for module, _, level, properties in bindings._property_mutations
-        ),
-        bindings.initializer_member_writes,
-        frozenset(
-            owner
-            for node in bindings.syntax.nodes
-            if (owner := bindings._delegating_initializer(node)) is not None
-        ),
-    )
-
-
-def python_import_member_changed(
-    snapshot: PythonAstSnapshot | None,
-    import_target: str,
-    member: str,
-    *,
-    relative_package: Callable[[int], str] | None = None,
-) -> bool:
-    """Match a write to the imported member or a prefix, across import spellings."""
-    if snapshot is None:
-        return True
-    bindings = python_local_call_bindings(snapshot)
-    target = import_target.lstrip(".")
-    level = len(import_target) - len(target)
-    path = (*target.split("."), *member.split("."))
-    if bindings.import_write_matches(level, path):
-        return True
-    if relative_package is None or level:
-        return False
-    for depth in bindings.relative_write_levels:
-        package = relative_package(depth)
-        if not package:
-            return True
-        prefix = tuple(package.split("."))
-        if path[: len(prefix)] == prefix and bindings.import_write_matches(
-            depth, path[len(prefix) :]
-        ):
-            return True
-    return False
-
-
-def python_direct_method(
-    snapshot: PythonAstSnapshot | None, class_name: str, member: str
-) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | None, bool]:
-    """Qualify a declared member or report uncertainty before inheriting it."""
-    owner = (
-        python_class_node(snapshot.tree, class_name, require_unwrapped=True)
-        if snapshot
-        else None
-    )
-    if snapshot is None or owner is None:
-        return None, True
-    bindings = python_local_call_bindings(snapshot)
-    if bindings.class_member_may_be_changed(owner, member):
-        return None, True
-    kind, declaration = python_class_member_binding(owner, member)
-    if declaration is None:
-        return None, kind != "unknown"
-    if declaration.decorator_list and (
-        isinstance(declaration, ast.ClassDef)
-        or bindings.method_descriptor(declaration)
-        not in {"staticmethod", "classmethod"}
-    ):
-        return None, True
-    return declaration, False
-
-
-def python_initializer_effect(
-    snapshot: PythonAstSnapshot | None, class_name: str, member: str
-) -> tuple[bool, bool]:
-    """Return an observed instance write and whether inherited initializers can contribute."""
-    if snapshot is None:
-        return True, False
-    owner = python_class_node(snapshot.tree, class_name, require_unwrapped=True)
-    if owner is None:
-        return True, False
-    kind, initializer = python_class_member_binding(owner, "__init__")
-    if initializer is None:
-        return False, kind == "unknown" and bool(owner.bases)
-    bindings = python_local_call_bindings(snapshot)
-    writes = bindings.initializer_member_writes
-    if writes is None:
-        return True, False
-    if not isinstance(initializer, ast.FunctionDef):
-        return False, False
-    return (
-        (initializer, member) in writes or (initializer, None) in writes,
-        initializer in bindings.delegating_initializers,
-    )
-
-
-@dataclass(frozen=True)
-class PythonMethodCall:
-    receiver: str
-    method: str
-    class_qualname: str
-    source_method: str
-
-    @classmethod
-    def from_source(cls, source_qualname: str, target: str) -> PythonMethodCall | None:
-        parts = target.split(".")
-        if (
-            len(parts) != 2
-            or parts[0] not in {"self", "cls"}
-            or "." not in source_qualname
-        ):
-            return None
-        class_qualname, source_method = source_qualname.rsplit(".", 1)
-        return cls(
-            receiver=parts[0],
-            method=parts[1],
-            class_qualname=class_qualname,
-            source_method=source_method,
-        )
-
-    def receiver_method(
-        self, class_node: ast.ClassDef
-    ) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
-        name, line = symbol_occurrence_parts(self.source_method)
-        methods = [
-            node
-            for node in class_node.body
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and node.name == name
-            and (line is None or str(node.lineno) == line)
-        ]
-        if len(methods) != 1:
-            return None
-        method = methods[0]
-        if python_class_member_binding(class_node, name)[1] is not method:
-            return None
-        positional = method.args.posonlyargs or method.args.args
-        return method if positional and positional[0].arg == self.receiver else None
-
-
-def python_nested_call_site(
-    snapshot: PythonAstSnapshot, source: str, name: str, line: int
-) -> tuple[str, int] | None:
-    """Prove a direct bare call to a declaration in its own named function body."""
-    parent, _ = symbol_occurrence_parts(source)
-    definitions = snapshot.function_definitions_by_qualname
-    if f"{parent}.{name}" not in definitions:
-        return None
-    callers = python_source_functions(definitions, source)
-    if len(callers) != 1:
-        return None
-    start = python_local_call_bindings(snapshot).nested_calls.get(
-        (callers[0], line, name)
-    )
-    return (source, start) if start is not None else None
-
-
-def python_function_module_import(
-    snapshot: PythonAstSnapshot, source: str, name: str, line: int
-) -> ast.alias | None:
-    """Observe a uniquely bound explicit module import in this function before the call."""
-    callers = python_source_functions(snapshot.function_definitions_by_qualname, source)
-    if len(callers) != 1 or not any(
-        isinstance(node, ast.Import) for node in callers[0].body
-    ):
-        return None
-    alias = python_local_call_bindings(snapshot).function_module_imports.get(
-        (callers[0], name)
-    )
-    return (
-        alias
-        if alias is not None and (alias.end_lineno or alias.lineno) < line
-        else None
-    )
 
 
 def python_bindings(

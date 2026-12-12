@@ -29,10 +29,20 @@ if TYPE_CHECKING:
         InitialTaskEvidenceEnvelope,
         InitialTaskEvidenceProjection,
         StringTableInitialEnvelope,
+        TaskEvidencePacket,
     )
 
 _MAX_COMPRESSED_INITIAL_DECODED_BYTES = 1_048_576
 _MAX_INITIAL_LZMA_MEMORY_BYTES = 16_777_216
+
+
+def initial_response(packet: TaskEvidencePacket) -> InitialTaskEvidenceEnvelope:
+    """Bind and encode the current initial projection of one complete packet."""
+    initial = initial_task_evidence(packet)
+    initial["evidence_packet_identity"] = initial_packet_identity(initial)
+    envelope = encode_initial_packet(initial)
+    validate_operation_response("task_evidence", envelope, mode="initial")
+    return envelope
 
 
 def initial_packet_identity(packet: Mapping[str, object]) -> str:

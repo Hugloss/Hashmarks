@@ -104,6 +104,21 @@ provenance are preserved in `source_context`, outside displayed-row caps.
 Completeness, freshness, coverage, truncation, ambiguity, and negative-evidence
 admissibility retain their native meanings and remain independent.
 
+Compact and text projections can share large context values within a single
+observation. A finding or a nested context entry with
+`source_context_ref="/source_context/0/details"` inherits that root dictionary.
+Overlay the finding's `source_context` or the nested entry's `details` on top,
+including explicit nulls and false values. The pointer refers to the projection.
+Native `source_refs` still refer to the producer packet. There are no chains,
+external lookups or cross-packet references. The initial task codec and
+structured presentations retain their existing layouts.
+
+Use `validate_evidence_presentation(packet, projection)` on the received view.
+For consumers that need independent rows,
+`hashmarks.evidence_presentation.expand_presentation_contexts(projection)`
+returns a detached copy with inline contexts. Expansion restores the existing
+bounded selection only. It cannot restore omitted rows or qualify a claim.
+
 `structured` displays at most 48 findings per family; `compact` and `text`
 display at most five. Arrays retain producer order; keyed mappings use sorted
 keys so JSON transport cannot change the selection. Each group reports

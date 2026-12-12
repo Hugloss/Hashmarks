@@ -11,6 +11,10 @@ from collections.abc import Mapping
 from copy import deepcopy
 from typing import Any, Literal, TypedDict, Unpack, cast, get_args
 
+from hashmarks.evidence_presentation_context import display_context
+from hashmarks.evidence_presentation_context import (
+    expand_presentation_contexts as expand_presentation_contexts,
+)
 from hashmarks.evidence_presentation_dependencies import (
     project_dependency,
     project_dependency_consumers,
@@ -198,8 +202,10 @@ class _FieldOptions(TypedDict, total=False):
 
 
 class _Projection:
-    def __init__(self, row_limit: int) -> None:
+    def __init__(self, row_limit: int, *, share_context: bool = False) -> None:
         self.row_limit = row_limit
+        self.share_context = share_context
+        self.root: Mapping[str, object] | None = None
         self.counts: dict[str, int] = dict.fromkeys(FAMILIES, 0)
         self.grouped: dict[str, list[dict[str, object]]] = {key: [] for key in FAMILIES}
         self.unprojected: list[dict[str, object]] = []
@@ -211,7 +217,9 @@ class _Projection:
     ) -> None:
         """Account for a section whose qualification is projected separately."""
         pointer = _pointer(ref)
-        self.contexts.append({"source_ref": pointer, "details": context})
+        self.contexts.append(
+            {"source_ref": pointer, **display_context(context, self.root)}
+        )
         self.used.add(pointer)
 
     def add(
@@ -233,17 +241,18 @@ class _Projection:
             )
         if len(self.grouped[family]) >= self.row_limit:
             return {}
-        row_context = deepcopy(dict(context))
+        displayed = display_context(context, self.root, field="source_context")
         row: dict[str, object] = {
             "kind": kind,
             "assertion": assertion,
             "basis": "native-producer-record",
             "details": deepcopy(value),
             "source_refs": [_pointer(ref)],
-            "source_context": row_context,
+            **displayed,
         }
         if isinstance(value, Mapping):
             if qualification:
+                row_context = cast("dict[str, object]", row["source_context"])
                 row_context["record_qualification"] = deepcopy(qualification)
             for key in (
                 "path",
@@ -364,9 +373,11 @@ class _Projection:
             {
                 "source_ref": _pointer(ref),
                 "source_schema": schema,
-                "details": deepcopy(context),
+                **display_context(context, self.root),
             }
         )
+        if self.share_context and not ref:
+            self.root = context
         if projector is None:
             self.unprojected.append(
                 {
@@ -581,7 +592,7 @@ def _profile(
         p.nested(evidence, "snapshot", evidence_ref, ctx)
     else:
         context = {**ctx, **_context(evidence)}
-        p.contexts.append({"source_ref": _pointer(evidence_ref), "details": context})
+        p.record_context(evidence_ref, context)
         _snapshot(p, evidence, evidence_ref, context)
         p.account(evidence, evidence_ref, context)
 
@@ -828,9 +839,7 @@ def _direct_relationships(
                 if key not in ("claims", "source_bindings")
             },
         }
-        p.contexts.append(
-            {"source_ref": _pointer(observation_ref), "details": observation_context}
-        )
+        p.record_context(observation_ref, observation_context)
         for field, family, kind in (
             ("claims", "relationship", "direct_semantic_relationship"),
             ("source_bindings", "source", "relationship_source_binding"),
@@ -930,9 +939,7 @@ def _correlation(
                 {key: value for key, value in bundle.items() if key != "anchors"}
             ),
         }
-        p.contexts.append(
-            {"source_ref": _pointer(bundle_ref), "details": bundle_context}
-        )
+        p.record_context(bundle_ref, bundle_context)
         p.field(
             bundle,
             "anchors",
@@ -1472,7 +1479,9 @@ def present_repository_evidence(
         if initial or explicit_source_lines or format == "structured"
         else 5
     )
-    projection = _Projection(limit)
+    projection = _Projection(
+        limit, share_context=format != "structured" and not initial
+    )
     supported = projection.project(packet)
     groups = [
         {

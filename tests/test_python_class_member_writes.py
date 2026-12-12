@@ -11,6 +11,11 @@ from hashmarks import CodeMap
     [
         ("Service.work = replacement", True),
         ("alias = Service\nsetattr(alias, 'work', replacement)", True),
+        (
+            "from builtins import setattr as put\nput(Service, 'work', replacement)",
+            True,
+        ),
+        ("import builtins as b\nb.delattr(Service, 'work')", True),
         ("del Service.work", True),
         ("setattr(Service, field, replacement)", False),
     ],

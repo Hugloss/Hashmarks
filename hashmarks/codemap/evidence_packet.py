@@ -35,6 +35,7 @@ from .task_evidence_retrieval import TaskEvidenceRetrievalMixin
 from .task_evidence_scoped_method import TaskEvidenceScopedMethodMixin
 from .task_evidence_source_context import TaskEvidenceSourceContextMixin
 from .task_evidence_types import SourceReadPending
+from .verification_ownership import verification_qualification
 
 if TYPE_CHECKING:
     from .repository_tasks import RepositoryTasks
@@ -120,9 +121,14 @@ class TaskEvidencePacketMixin(
         if not isinstance(value, dict) or not value.get("path"):
             return None
         row: dict[str, object] = {"path": str(value["path"])}
-        symbol = value.get("name") or value.get("qualname")
+        symbol = value.get("qualname") or value.get("name")
         if symbol:
             row["symbol"] = str(symbol)
+        if (
+            value.get("verification_test_symbol")
+            and value["verification_test_symbol"] != symbol
+        ):
+            row["verification_test_symbol"] = value["verification_test_symbol"]
         return row
 
     @operation_response("task_decision_brief")
@@ -202,6 +208,11 @@ class TaskEvidencePacketMixin(
             ),
             "full_packet_available": True,
         }
+        relevance = packet.get("verification_relevance")
+        if isinstance(relevance, Mapping):
+            result["verification_qualification"] = verification_qualification(
+                relevance, compact=True
+            )
         if owner_path:
             result["owner_path"] = [
                 {
@@ -1127,23 +1138,6 @@ class TaskEvidencePacketMixin(
             + packet_digest(operation_schema("task_evidence"), draft),
         }
 
-    @staticmethod
-    def _task_evidence_initial_response(
-        packet: TaskEvidencePacket,
-    ) -> InitialTaskEvidenceEnvelope:
-        """Bind and encode the current initial projection of one complete packet."""
-        from .task_evidence_initial import (
-            encode_initial_packet,
-            initial_packet_identity,
-            initial_task_evidence,
-        )
-
-        initial = initial_task_evidence(packet)
-        initial["evidence_packet_identity"] = initial_packet_identity(initial)
-        envelope = encode_initial_packet(initial)
-        validate_operation_response("task_evidence", envelope, mode="initial")
-        return envelope
-
     @overload
     def evidence(
         self,
@@ -1273,7 +1267,9 @@ class TaskEvidencePacketMixin(
         packet = self._task_evidence_finalize_packet(result)
         validate_operation_response("task_evidence", packet)
         if result_mode == "initial":
-            return self._task_evidence_initial_response(packet)
+            from .task_evidence_initial import initial_response
+
+            return initial_response(packet)
         return packet
 
     def _task_evidence_attach_lifecycle(

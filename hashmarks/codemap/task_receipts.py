@@ -21,6 +21,17 @@ if TYPE_CHECKING:
     from .task_evidence_types import TaskVerificationPlan
 
 
+def task_role_anchor(value: object) -> dict[str, str] | None:
+    """Keep the selected occurrence identity independent of source spans and rank."""
+    if not isinstance(value, Mapping) or not value.get("path"):
+        return None
+    row = {"path": str(value["path"])}
+    for key in ("name", "qualname", "verification_test_symbol"):
+        if value.get(key) is not None:
+            row[key] = str(value[key])
+    return row
+
+
 class TaskReceiptsMixin:
     def _decision_evidence_receipt(
         self,
@@ -38,15 +49,6 @@ class TaskReceiptsMixin:
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
         generation, identity_generation, stale = self.reads.generation_status()
-
-        def anchor(value: object) -> dict[str, object] | None:
-            if not isinstance(value, Mapping) or not value.get("path"):
-                return None
-            row: dict[str, object] = {"path": str(value["path"])}
-            for key in ("name", "qualname", "verification_test_symbol"):
-                if value.get(key) is not None:
-                    row[key] = str(value[key])
-            return row
 
         ownership = action.get("ownership_resolution")
         ownership = ownership if isinstance(ownership, Mapping) else {}
@@ -70,9 +72,9 @@ class TaskReceiptsMixin:
             "identity_generation": identity_generation,
             "stale": stale,
             "task_identity": packet_digest("hashmarks.task.v1", {"task": task}),
-            "edit": anchor(action.get("edit")),
-            "verify": anchor(action.get("verify")),
-            "contract": anchor(action.get("contract")),
+            "edit": task_role_anchor(action.get("edit")),
+            "verify": task_role_anchor(action.get("verify")),
+            "contract": task_role_anchor(action.get("contract")),
             "ownership": {
                 "selected": str(ownership.get("selected") or ""),
                 "via": str(ownership.get("via") or ""),
