@@ -227,9 +227,9 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "task_evidence",
         (
-            "Use first when behavior is described but its implementation path is unknown: "
-            "locate owning file/function or ambiguity and relevant tests. Default initial. "
-            "view=first_look for locators, result_mode=default for full v5."
+            "Use first when behavior is described but implementation path is unknown. "
+            "Find owning file/function, source/next-read, relevant tests and freshness. "
+            "Default initial. view=first_look. result_mode=default for full v5."
         ),
         "task_evidence",
         "initial",
