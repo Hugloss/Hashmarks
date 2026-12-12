@@ -39,6 +39,7 @@ _ATTRIBUTE_WRITERS = {
     ("object", "__delattr__"),
 }
 _WRITER_NAMES = frozenset(path[-1] for path in _ATTRIBUTE_WRITERS)
+_BOUND_WRITERS = {"__setattr__": 2, "__delattr__": 1}
 _CONTAINER_WRITERS = {
     "update",
     "clear",
@@ -98,6 +99,25 @@ class _Value:
             return self.declaration is other.declaration
         key = _import_key(self.target)
         return key is not None and key == _import_key(other.target)
+
+    def imported_base(self) -> str | None:
+        """Name one imported declaration without inferring submodule loads."""
+        key = _import_key(self.target)
+        if self.qualification != "qualified" or key is None or not key[3]:
+            return None
+        module, _, level, parts = key
+        if self.target and self.target.get("name") is not None:
+            if len(parts) != 1:
+                return None
+            return "." * level + (module + "." if module else "") + parts[0]
+        # A dotted reference must name the module that the import loaded.
+        receiver = ".".join((module, *parts[:-1]))
+        if any(
+            isinstance(node, ast.alias) and node.name == receiver
+            for node in self.support
+        ):
+            return f"{receiver}.{parts[-1]}"
+        return None
 
 
 def _import_target(binding: PythonBinding) -> dict[str, object]:
@@ -522,6 +542,70 @@ class PythonBindings:
             return False
         return self.builtin_path(call.func) in _ATTRIBUTE_WRITERS
 
+    def passes_instance(
+        self, method: ast.FunctionDef | ast.AsyncFunctionDef, argument: ast.expr
+    ) -> bool:
+        """Match a method's first positional parameter, including a direct alias."""
+        positional = method.args.posonlyargs or method.args.args
+        value = self.resolve(argument, self.syntax.owners[argument])
+        ref = value.symbolic
+        return bool(
+            positional
+            and ref is not None
+            and ref.root.node is positional[0]
+            and not ref.properties
+            and not value.conditions
+        )
+
+    def current_super(
+        self, method: ast.FunctionDef | ast.AsyncFunctionDef, target: ast.Call
+    ) -> bool:
+        """Qualify super() or super(the declaring class, the instance)."""
+        if target.keywords or self.builtin_path(target.func) != ("super",):
+            return False
+        if not target.args:
+            return True
+        if len(target.args) != 2 or not self.passes_instance(method, target.args[1]):
+            return False
+        cls = target.args[0]
+        scope = self.syntax.owners[target]
+        if isinstance(cls, ast.Name) and cls.id == "__class__":
+            # The compiler supplies this cell for a method unless the method
+            # explicitly redirects or rebinds the name.
+            return (
+                cls.id not in scope.bindings
+                and cls.id not in scope.globals | scope.nonlocals
+            )
+        return self.resolve(cls, scope).declaration is self.syntax.owners[method].node
+
+    def _bound_writer_key(self, call: ast.Call) -> _SymbolicKey | None:
+        """Observe possible receiver changes, without choosing a runtime setter."""
+        func = call.func
+        if not isinstance(func, ast.Attribute) or _BOUND_WRITERS.get(func.attr) != len(
+            call.args
+        ):
+            return None
+        scope = self.syntax.owners[call]
+        method = scope.node
+        if (
+            not isinstance(method, (ast.FunctionDef, ast.AsyncFunctionDef))
+            or method.decorator_list
+        ):
+            return None
+        positional = method.args.posonlyargs or method.args.args
+        if not positional or not isinstance(
+            self.syntax.owners[method].node, ast.ClassDef
+        ):
+            return None
+        target = func.value
+        if isinstance(target, ast.Call):
+            if not self.current_super(method, target):
+                return None
+        elif not self.passes_instance(method, target):
+            return None
+        name = self.resolve(call.args[0], scope).literal
+        return positional[0], () if name in (None, "__dict__") else (name,)
+
     def qualified_receiver_call(
         self, call: ast.Call
     ) -> tuple[ast.AST, int, str] | None:
@@ -616,7 +700,7 @@ class PythonBindings:
                     and node.func.attr in _CONTAINER_WRITERS
                 ):
                     direct.append(_PropertyWrite(node, node.func.value, container=True))
-                elif len(node.args) >= 2:
+                elif node.args:
                     candidates.append(node)
         self._record_property_writes(direct)
         self._custom_builtins = self._has_custom_builtins()
@@ -628,10 +712,18 @@ class PythonBindings:
                     self.resolve(call.args[1], self.syntax.owners[call]).literal,
                 )
                 for call in candidates
-                if self._attribute_writer(call)
+                if len(call.args) >= 2 and self._attribute_writer(call)
             ]
         )
         self._custom_builtins = self._has_custom_builtins()
+        self._record_bound_writer_calls(candidates)
+
+    def _record_bound_writer_calls(self, candidates: list[ast.Call]) -> None:
+        for call in candidates:
+            if key := self._bound_writer_key(call):
+                self._symbolic_mutations[key] = call
+                if site := self._initializer_member_write(call, key):
+                    self.initializer_member_writes.add(site)
 
     def _record_property_writes(self, writes: list[_PropertyWrite]) -> None:
         mutations: dict[_ImportKey, ast.AST] = {}
