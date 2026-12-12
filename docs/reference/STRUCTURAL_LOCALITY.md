@@ -134,7 +134,10 @@ whose final name happens to be `classmethod`.
 A `self.member()` or `cls.member()` call also requires a qualified member
 reference on the method's receiver parameter at that call site. An observed
 assignment through that receiver or its alias can invalidate the member
-binding. The call remains visible in `unresolved_calls`; an exact caller
+binding. This includes qualified aliases of the builtin `setattr` and
+`delattr` and calls to `object.__setattr__` or `object.__delattr__`. An
+unrelated method with the same spelling does not establish a write. The
+call remains visible in `unresolved_calls`; an exact caller
 is reported only when the class declaration and the receiver evidence agree.
 A source-visible write or deletion on the named class also makes that member
 uncertain, including lookup through an inherited base. The same rule applies
@@ -144,8 +147,10 @@ For an instance call, a write to the member on the first parameter of a
 qualified, undecorated `__init__` can shadow the class method on the instance.
 This includes inherited initializer candidates. Competing initializers retain
 the observed write without choosing a runtime method order. A directly
-qualified `super().__init__()` also keeps base initializer writes in scope.
-Calls through the
+qualified `super().__init__()` or `super(CurrentClass, self).__init__()`
+also keeps base initializer writes in scope. A direct `Base.__init__(self)`
+must match a declared base and the initializer's instance parameter. It
+contributes writes only from that base's initializer chain. Calls through the
 class name or a qualified `cls` retain their separate class-member evidence.
 
 For the target member, ordinary methods and qualified static or class methods

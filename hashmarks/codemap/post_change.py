@@ -18,6 +18,7 @@ from .change_impact import ChangeImpactMixin, _reported_change_paths
 from .decision_session import ReadScope
 from .evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .repository_observation import packet_digest
+from .task_receipts import task_role_anchor
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -110,22 +111,18 @@ class PostChangeMixin(ChangeImpactMixin):
         verification = packet.get("verification")
         verification = verification if isinstance(verification, Mapping) else {}
         value = packet.get(key)
-        if key == "candidate_path":
+        if key in {"candidate", "owner"}:
+            value = task_role_anchor(ownership.get(key))
+        elif key == "candidate_path":
             candidate = ownership.get("candidate")
             candidate = candidate if isinstance(candidate, Mapping) else {}
             value = str(candidate.get("path") or "") or None
         elif key == "candidate_basis":
             value = str(ownership.get("candidate_basis") or "") or None
-        elif key == "owner_path":
-            owner = ownership.get("owner")
-            owner = owner if isinstance(owner, Mapping) else {}
-            value = str(owner.get("path") or "") or None
         elif key == "owner_basis":
             value = str(ownership.get("basis") or "") or None
-        elif key == "verification_path":
-            selected = verification.get("selected")
-            selected = selected if isinstance(selected, Mapping) else {}
-            value = str(selected.get("path") or "") or None
+        elif key == "verification_surface":
+            value = task_role_anchor(verification.get("selected"))
         elif key == "verification_argv":
             plan = verification.get("plan")
             plan = plan if isinstance(plan, Mapping) else {}
@@ -147,11 +144,11 @@ class PostChangeMixin(ChangeImpactMixin):
         ownership_changed = False
         verification_changed = False
         for key, label, domain in (
-            ("candidate_path", "task-candidate", "ownership"),
+            ("candidate", "task-candidate", "ownership"),
             ("candidate_basis", "candidate-basis", "ownership"),
-            ("owner_path", "owner", "ownership"),
+            ("owner", "owner", "ownership"),
             ("owner_basis", "owner-basis", "ownership"),
-            ("verification_path", "verification-surface", "verification"),
+            ("verification_surface", "verification-surface", "verification"),
             ("verification_argv", "verification-plan", "verification"),
         ):
             previous_value = self._post_change_previous_value(previous_evidence, key)

@@ -110,12 +110,21 @@ def _semantic_summary(result: Mapping[str, Any]) -> list[str]:
     return lines
 
 
+def _finding_context(
+    result: Mapping[str, Any], row: Mapping[str, Any]
+) -> dict[str, Any]:
+    context = dict(row["source_context"])
+    if "source_context_ref" in row:
+        return {**result["source_context"][0]["details"], **context}
+    return context
+
+
 def _dependency_lines(result: Mapping[str, Any]) -> list[str]:
     lines: list[str] = []
     for group in result["groups"]:
         for row in group["findings"]:
             if row["kind"] == "change_axes":
-                context = row["source_context"]
+                context = _finding_context(result, row)
                 lines.extend(
                     [
                         "Dependency comparison: "
@@ -137,7 +146,7 @@ def _endpoint_comparison_lines(result: Mapping[str, Any]) -> list[str]:
         for row in group["findings"]:
             if row["kind"] != "semantic_relationships_comparable":
                 continue
-            context = row["source_context"]
+            context = _finding_context(result, row)
             return [
                 f"Subject: {_encode(context['semantic_subject'])}",
                 "Endpoint comparison: comparable"

@@ -24,6 +24,7 @@ from .codemap.repository_declaration_provider import MAX_DISCOVERY_PACKET_BYTES
 from .codemap.repository_declaration_selection import source_declaration_providers
 from .codemap.repository_intelligence_query import RepositoryIntelligenceQueryOptions
 from .codemap.source_range_receipt import validate_source_range
+from .codemap.task_evidence_initial import initial_response
 from .codemap.task_evidence_types import (
     InitialTaskEvidenceEnvelope,
     PreviousTaskEvidence,
@@ -36,11 +37,15 @@ from .mcp_contract import (
     MCP_ERROR_RECOVERY_AUTHORITY,
     MCP_ERROR_SCHEMA,
 )
-from .operation_contract import operation_default_mode, operation_modes
+from .operation_contract import (
+    operation_default_mode,
+    operation_modes,
+    operation_schema,
+)
 from .repository_retry import retry_transient_repository_race
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
 _MAX_QUERY_CHARS = 8_192
 _MAX_TASK_CHARS = 16_384
@@ -48,6 +53,7 @@ _MAX_CHANGED_PATHS = 256
 _MAX_LIMIT = 50
 _MAX_TOKEN_BUDGET = 8_192
 _MAX_PREVIOUS_EVIDENCE_BYTES = 262_144
+_MAX_TASK_BASELINES = 4
 _MAX_DEPENDENCY_CODEMAP_BYTES = 1_048_576
 _MAX_DEPENDENCY_QUERIES = 32
 
@@ -115,7 +121,7 @@ def _bounded_text(
     return text
 
 
-def _bounded_int(value: int, *, name: str, minimum: int, maximum: int) -> int:
+def _bounded_int(value: object, *, name: str, minimum: int, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise McpSurfaceError(f"{name} must be an integer")
     if value < minimum or value > maximum:
@@ -159,13 +165,21 @@ def _source_context_request(
     return 0, sorted(requested), 1
 
 
-def _previous_evidence(value: PreviousTaskEvidence) -> PreviousTaskEvidence:
+def _baseline_bytes(value: object) -> bytes:
+    return json.dumps(
+        value,
+        separators=(",", ":"),
+        ensure_ascii=False,
+        sort_keys=True,
+        allow_nan=False,
+    ).encode("utf-8")
+
+
+def _previous_evidence(value: Mapping[str, object]) -> dict[str, object]:
     if not isinstance(value, dict):
         raise McpSurfaceError("previous_evidence must be an object")
     try:
-        encoded = json.dumps(value, separators=(",", ":"), ensure_ascii=False).encode(
-            "utf-8"
-        )
+        encoded = _baseline_bytes(value)
     except (TypeError, ValueError) as exc:
         raise McpSurfaceError(
             "previous_evidence must contain JSON-compatible values"
@@ -174,7 +188,21 @@ def _previous_evidence(value: PreviousTaskEvidence) -> PreviousTaskEvidence:
         raise McpSurfaceError(
             f"previous_evidence exceeds {_MAX_PREVIOUS_EVIDENCE_BYTES} encoded bytes"
         )
-    return value
+    return dict(value)
+
+
+def _comparison_bounds(packet: PreviousTaskEvidence) -> tuple[int, int]:
+    retrieval = packet.get("retrieval")
+    bounds = retrieval.get("bounds") if isinstance(retrieval, dict) else None
+    if not isinstance(bounds, dict):
+        return (
+            TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+            TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        )
+    return (
+        _bounded_int(bounds.get("limit"), name="limit", minimum=1, maximum=_MAX_LIMIT),
+        _bounded_int(bounds.get("per_role"), name="per_role", minimum=1, maximum=8),
+    )
 
 
 def _bounded_json(value: _T, *, name: str, maximum: int, expected_type: type) -> _T:
@@ -277,9 +305,13 @@ class HashmarksMcpSurface:
     def __init__(self, workspace: str = ".", *, state_dir: str | None = None) -> None:
         self._map = CodeMap(workspace, state_dir=state_dir)
         self._gate = RLock()
+        # Disposable comparison inputs only. Never serve a current read from here.
+        self._baselines: dict[str, tuple[bytes, bytes | None]] = {}
 
     def close(self) -> None:
-        self._map.close()
+        with self._gate:
+            self._baselines.clear()
+            self._map.close()
 
     def _read(self, operation: Callable[[], _T]) -> _T:
         with self._gate:
@@ -363,16 +395,44 @@ class HashmarksMcpSurface:
         token_budget = _bounded_int(
             token_budget, name="token_budget", minimum=1, maximum=_MAX_TOKEN_BUDGET
         )
-        return self._read(
-            lambda: self._map.tasks.evidence(
+
+        def observe() -> TaskEvidencePacket | InitialTaskEvidenceEnvelope:
+            full = self._map.tasks.evidence(
                 task,
                 limit=limit,
                 per_role=per_role,
                 token_budget=token_budget,
                 supplied_observations=supplied_observations,
-                result_mode=result_mode,
             )
-        )
+            initial = initial_response(full) if result_mode == "initial" else None
+            encoded = _baseline_bytes(full)
+            if len(encoded) <= _MAX_PREVIOUS_EVIDENCE_BYTES:
+                identity = full["evidence_packet_identity"]
+                previous = self._baselines.pop(identity, (b"", None))
+                wire = _baseline_bytes(initial) if initial is not None else previous[1]
+                if wire and len(wire) > _MAX_PREVIOUS_EVIDENCE_BYTES:
+                    wire = None
+                self._baselines[identity] = (encoded, wire)
+                if len(self._baselines) > _MAX_TASK_BASELINES:
+                    del self._baselines[next(iter(self._baselines))]
+            return initial if initial is not None else full
+
+        return self._read(observe)
+
+    def _comparison_packet(self, value: PreviousTaskEvidence) -> PreviousTaskEvidence:
+        """Resolve only a previously emitted reference. Core validates v5 continuity."""
+        initial = value.get("schema") == operation_schema("task_evidence", "initial")
+        if not initial and set(value) != {"source_evidence_identity"}:
+            return value
+        key = value.get("source_evidence_identity")
+        retained = self._baselines.get(key) if isinstance(key, str) else None
+        if retained is None or (initial and _baseline_bytes(value) != retained[1]):
+            raise McpSurfaceError(
+                "previous task baseline unavailable or mismatched on this server. "
+                "Supply the original pre-change result_mode=default v5 packet.",
+                reason="stale-or-foreign-evidence",
+            )
+        return json.loads(retained[0])
 
     def change_impact(
         self,
@@ -945,25 +1005,27 @@ class HashmarksMcpSurface:
         self,
         task: str,
         changed_paths: list[str],
-        previous_evidence: PreviousTaskEvidence,
+        previous_evidence: Mapping[str, object],
         *,
         token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
     ) -> TaskPostChangeDelta:
         task = _bounded_text(task, name="task", maximum=_MAX_TASK_CHARS)
         paths = _changed_paths(changed_paths)
-        previous_evidence = _previous_evidence(previous_evidence)
+        previous = _previous_evidence(previous_evidence)
         token_budget = _bounded_int(
             token_budget, name="token_budget", minimum=1, maximum=_MAX_TOKEN_BUDGET
         )
 
         def project() -> TaskPostChangeDelta:
+            baseline = self._comparison_packet(previous)
+            limit, per_role = _comparison_bounds(baseline)
             try:
                 return self._map.changes.task_delta(
                     task,
                     paths,
-                    previous_evidence=previous_evidence,
-                    limit=TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
-                    per_role=TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+                    previous_evidence=baseline,
+                    limit=limit,
+                    per_role=per_role,
                     token_budget=token_budget,
                 )
             except ValueError as exc:
