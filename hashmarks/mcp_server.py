@@ -252,12 +252,15 @@ def _register_post_change_tool(
 
         def compare() -> Mapping[str, object]:
             nonlocal identity
+            if view == "normal":
+                return surface.post_change(
+                    task, changed_paths, previous_evidence, token_budget=token_budget
+                )
             delta, identity = surface.post_change_observation(
                 task,
                 changed_paths,
                 previous_evidence,
                 token_budget=token_budget,
-                retain_current=view == "changes",
             )
             return delta
 
