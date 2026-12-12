@@ -17,6 +17,7 @@ from .python_binding_scope import (
 )
 from .python_bindings import PythonBindings
 from .python_exports import python_reference_line
+from .source_binding_contract import MAX_BINDING_EXPRESSION_DEPTH
 
 MAX_KEYWORD_IDENTIFIER_CHARS = 128
 
@@ -33,6 +34,40 @@ def is_pytest_fixture(
         )
         for decorator in node.decorator_list
     )
+
+
+def _flagged_declarations(bindings: PythonBindings) -> set[ast.AST]:
+    """Keep an individual flag write local to its declaration or bound alias."""
+    syntax = bindings.syntax
+    targets: set[ast.AST] = set()
+    for node in syntax.nodes:
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr == "__test__"
+            and isinstance(node.ctx, (ast.Store, ast.Del))
+            and node not in syntax.annotation_only_targets
+        ):
+            receiver = bindings.resolve(node.value, syntax.owners[node])
+            targets.update(receiver.support)
+    return targets
+
+
+def python_flat_tests(bindings: PythonBindings) -> set[str]:
+    """Only an unambiguous module declaration can witness a file::function node."""
+    syntax = bindings.syntax
+    if "__test__" in syntax.root.bindings or "__test__" in syntax.root.external_writes:
+        return set()
+    flagged = _flagged_declarations(bindings)
+    return {
+        name
+        for name, binding in syntax.root.bindings.items()
+        if name.startswith("test")
+        and binding.kind == "declaration"
+        and isinstance(binding.node, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and binding.node not in flagged
+        and syntax.lookup(name, syntax.root) is binding
+        and not is_pytest_fixture(binding.node, bindings)
+    }
 
 
 def python_test_declarations(
@@ -71,11 +106,20 @@ def _unnegated_test(test: ast.expr) -> tuple[ast.expr, bool]:
     return test, negated
 
 
-def literal_truth(test: ast.expr) -> bool | None:
-    """Identify an ordinary Python literal's truth, including explicit not."""
+def literal_truth(test: ast.expr, *, depth: int = 0) -> bool | None:
+    """Identify truth established by scalar literals and a decisive literal prefix."""
     operand, negated = _unnegated_test(test)
     if isinstance(operand, ast.Constant):
         return bool(operand.value) != negated
+    if isinstance(operand, ast.BoolOp) and depth < MAX_BINDING_EXPRESSION_DEPTH:
+        decisive = isinstance(operand.op, ast.Or)
+        for item in operand.values:
+            truth = literal_truth(item, depth=depth + 1)
+            if truth is None:
+                return None
+            if truth == decisive:
+                return truth != negated
+        return decisive == negated
     return None
 
 
@@ -122,15 +166,25 @@ def possible_comprehension_inputs(
         yield node.elt
 
 
-def empty_loop_else_exits(statement: ast.stmt) -> bool:
-    """Only the sole reachable suite of an explicitly empty loop can prove this exit."""
-    return (
-        isinstance(statement, (ast.For, ast.While))
-        and empty_literal_loop(statement)
-        and any(
-            isinstance(child, (ast.Return, ast.Raise)) for child in statement.orelse
+def _suite_exits(statements: list[ast.stmt]) -> bool:
+    return any(statement_exits_suite(statement) for statement in statements)
+
+
+def statement_exits_suite(statement: ast.stmt) -> bool:
+    """Prove lack of fallthrough only when every possible arm exits this suite."""
+    if isinstance(statement, ast.If):
+        truth = literal_truth(statement.test)
+        return (truth is False or _suite_exits(statement.body)) and (
+            truth is True or _suite_exits(statement.orelse)
         )
-    )
+    if isinstance(statement, (ast.Try, ast.TryStar)):
+        return _suite_exits(statement.finalbody) or (
+            (_suite_exits(statement.body) or _suite_exits(statement.orelse))
+            and all(_suite_exits(handler.body) for handler in statement.handlers)
+        )
+    if isinstance(statement, (ast.For, ast.While)):
+        return empty_literal_loop(statement) and _suite_exits(statement.orelse)
+    return isinstance(statement, (ast.Return, ast.Raise, ast.Break, ast.Continue))
 
 
 def visit_suite_fields(
@@ -141,6 +195,12 @@ def visit_suite_fields(
     """Traverse sibling statement lists independently, including exception and final suites."""
     for field, value in ast.iter_fields(node):
         if isinstance(value, list):
+            if (
+                field == "orelse"
+                and isinstance(node, (ast.Try, ast.TryStar))
+                and _suite_exits(node.body)
+            ):
+                continue
             if field in {"body", "orelse", "finalbody"}:
                 visit_suite(value)
             else:
@@ -221,14 +281,7 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         self.uncertain_imports: set[str] = set()
         self.loads: list[ast.Name | ast.Attribute] = []
         self.keyword_arguments: dict[str, tuple[int, int]] = {}
-        self.flat_tests = {
-            name
-            for name, binding in bindings.syntax.root.bindings.items()
-            if name.startswith("test")
-            and binding.kind == "declaration"
-            and isinstance(binding.node, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and not is_pytest_fixture(binding.node, bindings)
-        }
+        self.flat_tests = python_flat_tests(bindings)
 
         self.eager_test_scopes = {
             scope
@@ -246,9 +299,7 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         previous = self.guard
         for statement in statements:
             self.visit(statement)
-            if isinstance(
-                statement, (ast.Return, ast.Raise, ast.Break, ast.Continue)
-            ) or empty_loop_else_exits(statement):
+            if statement_exits_suite(statement):
                 self.guard = self.guard or "statically-dead"
         self.guard = previous
 
@@ -357,6 +408,12 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         self.guard = previous or otherwise
         self._visit_suite(node.orelse)
         self.guard = previous
+        # A qualified type-only arm cannot resume ordinary execution after
+        # the runtime arm exits. A shadowed or unqualified flag cannot prove this.
+        if (body == "type-checking-only" and _suite_exits(node.orelse)) or (
+            otherwise == "type-checking-only" and _suite_exits(node.body)
+        ):
+            self.guard = previous or "type-checking-only"
 
     visit_If = _visit_guarded_suites
     visit_While = _visit_guarded_suites
