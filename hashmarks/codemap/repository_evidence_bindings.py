@@ -4,8 +4,9 @@ import hashlib
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from hashmarks.file_store import UnstableFileError
 from hashmarks.freshness import freshness_state
@@ -20,6 +21,7 @@ from .repository_observation import (
     packet_digest,
     repository_observer_packet,
 )
+from .repository_source import indexed_python_line_basis
 
 if TYPE_CHECKING:
     from .decision_session import DecisionScope
@@ -36,6 +38,8 @@ _MAX_RELATIONSHIPS_PER_PATH = 1000
 def _binding_coordinate(value: object) -> int:
     if not isinstance(value, (int, str, float, bytes, bytearray)):
         raise TypeError("repository evidence coordinates must be numeric")
+    if isinstance(value, bool) or (isinstance(value, float) and not value.is_integer()):
+        raise ValueError("repository evidence coordinates must be integral")
     return int(value)
 
 
@@ -55,6 +59,7 @@ class EvidenceSpan:
     path: str
     start_line: int
     end_line: int
+    scope: Literal["lines", "python-symbol-lines"] = "lines"
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,7 +102,9 @@ class RepositoryBindings(
         return self.source.reads
 
     @staticmethod
-    def _binding_span(raw: Mapping[str, object]) -> EvidenceSpan:
+    def _binding_span(
+        raw: Mapping[str, object], scope: Literal["lines", "python-symbol-lines"]
+    ) -> EvidenceSpan:
         path = normalize_relative_path(str(raw.get("path") or ""), allow_root=False)
         try:
             start = _binding_coordinate(raw["start_line"])
@@ -108,12 +115,16 @@ class RepositoryBindings(
             ) from exc
         if start < 1 or end < start:
             raise ValueError("evidence span requires 1 <= start_line <= end_line")
-        return EvidenceSpan(path, start, end)
+        if scope == "python-symbol-lines" and end > (1 << 63) - 1:
+            raise ValueError(
+                "Python symbol lines require positive signed 64-bit integers"
+            )
+        return EvidenceSpan(path, start, end, scope)
 
     @staticmethod
     def _reference_sort_key(ref: EvidenceReference) -> tuple[str, str, int, int]:
         if isinstance(ref, EvidenceSpan):
-            return ("lines", ref.path, ref.start_line, ref.end_line)
+            return (ref.scope, ref.path, ref.start_line, ref.end_line)
         return ("member", ref.path, 0, 0)
 
     @classmethod
@@ -125,14 +136,41 @@ class RepositoryBindings(
             return EvidenceMember(
                 normalize_relative_path(str(raw.get("path") or ""), allow_root=False)
             )
-        if scope != "lines":
-            raise ValueError("evidence scope must be 'lines' or 'member'")
-        return cls._binding_span(raw)
+        if scope == "lines" or scope == "python-symbol-lines":
+            return cls._binding_span(raw, scope)
+        raise ValueError(
+            "evidence scope must be 'lines', 'python-symbol-lines' or 'member'"
+        )
+
+    def _select_span(
+        self,
+        span: EvidenceSpan,
+        raw: bytes,
+        basis: str | None,
+    ) -> tuple[bytes | None, list[int] | None]:
+        """Select exact original bytes and map physical ranges into indexed rows."""
+        native = basis == "python-universal"
+        if native and span.scope == "python-symbol-lines":
+            # bytes.splitlines uses only CR, LF and CRLF, and keeps their original bytes.
+            lines = raw.splitlines(keepends=True)
+        else:
+            lines = self.source._physical_lines(raw)
+        if span.end_line > len(lines):
+            return None, None
+        selected = b"".join(lines[span.start_line - 1 : span.end_line])
+        if basis is None or span.scope == "python-symbol-lines":
+            return selected, None
+        if native and b"\r" in raw and raw.count(b"\r") != raw.count(b"\r\n"):
+            start_byte = sum(map(len, islice(lines, span.start_line - 1)))
+            extra = raw.count(b"\r", 0, start_byte) - raw.count(b"\r\n", 0, start_byte)
+            first = span.start_line + extra
+            return selected, [first, first + len(selected.splitlines()) - 1]
+        return selected, [span.start_line, span.end_line]
 
     def _observe_span(self, span: EvidenceSpan) -> dict[str, object]:
         member, raw = self.source.member(span.path, include_bytes=True)
         base: dict[str, object] = {
-            "scope": "lines",
+            "scope": span.scope,
             "path": span.path,
             "start_line": span.start_line,
             "end_line": span.end_line,
@@ -163,8 +201,25 @@ class RepositoryBindings(
                 "reason": "member-not-utf8-text",
             }
 
-        lines = self.source._physical_lines(raw)
-        if span.end_line > len(lines):
+        row = self.reads.file_row(span.path)
+        basis = (
+            indexed_python_line_basis(row)
+            if row is not None
+            and row.get("file_digest") == member.get("member_revision")
+            else None
+        )
+        if span.scope == "python-symbol-lines":
+            if basis is None:
+                return {
+                    **base,
+                    "state": "unknown",
+                    "locator_state": "unknown",
+                    "content_state": "unknown",
+                    "reason": "indexed-python-symbol-coordinates-unavailable",
+                }
+            base["line_basis"] = basis
+        selected, indexed_lines = self._select_span(span, raw, basis)
+        if selected is None:
             return {
                 **base,
                 "state": "known-absent",
@@ -173,7 +228,6 @@ class RepositoryBindings(
                 "reason": "declared-span-outside-member",
             }
 
-        selected = b"".join(lines[span.start_line - 1 : span.end_line])
         digest = hashlib.sha256(
             b"hashmarks.repository-evidence-span.v1\0" + selected
         ).hexdigest()
@@ -184,6 +238,11 @@ class RepositoryBindings(
             "content_state": "known-present",
             "span_identity": "sha256:" + digest,
             "byte_length": len(selected),
+            **(
+                {"python_symbol_lines": indexed_lines}
+                if indexed_lines is not None
+                else {}
+            ),
         }
 
     def _observe_reference(self, ref: EvidenceReference) -> dict[str, object]:
@@ -234,7 +293,7 @@ class RepositoryBindings(
     def _reference_definition(ref: EvidenceReference) -> dict[str, object]:
         if isinstance(ref, EvidenceSpan):
             return {
-                "scope": "lines",
+                "scope": ref.scope,
                 "path": ref.path,
                 "start_line": ref.start_line,
                 "end_line": ref.end_line,

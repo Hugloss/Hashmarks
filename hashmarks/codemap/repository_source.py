@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from itertools import groupby, islice
 from operator import itemgetter
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, Unpack, cast
+from typing import TYPE_CHECKING, Literal, TypedDict, Unpack, cast
 
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileReadBoundError, UnstableFileError
@@ -80,6 +80,15 @@ def _enclosing_symbol(
         r.symbol for r in containing if r.start == inner_start and r.end == inner_end
     }
     return next(iter(names)) if len(names) == 1 else None
+
+
+def indexed_python_line_basis(
+    row: Mapping[str, object] | None,
+) -> Literal["python-universal", "physical-lf"] | None:
+    """Return the coordinate convention of indexed Python symbol rows."""
+    if row is None or row.get("language") != "python":
+        return None
+    return "python-universal" if row["parse_error"] is None else "physical-lf"
 
 
 def _literal_source_lines(
@@ -1411,12 +1420,13 @@ class RepositorySource(
             raise OSError(
                 f"source observation unavailable for {path}: {observation['state']}"
             )
-        if qualname is not None and row["language"] == "python":
+        python_basis = indexed_python_line_basis(row)
+        if qualname is not None and python_basis is not None:
             # CPython counts bare CR as a newline. The advisory range provider
             # counts LF rows, so keep embedded CR bytes in that coordinate space.
             lines = (
                 python_source_byte_lines(raw)
-                if row["parse_error"] is None
+                if python_basis == "python-universal"
                 else raw.replace(b"\r\n", b"\n").split(b"\n")
             )
             return python_symbol_bytes(lines, start, end, columns).decode(

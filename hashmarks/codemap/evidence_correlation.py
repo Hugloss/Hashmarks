@@ -24,6 +24,8 @@ from .evidence_correlation_replay import (
     validate_correlation_packet,
     validate_previous_correlation_size,
 )
+from .providers import source_grammar
+from .repository_evidence_binding_validation import python_symbol_line_interval
 from .repository_observation import packet_digest
 
 if TYPE_CHECKING:
@@ -556,7 +558,6 @@ class RepositoryCorrelation(
             claims,
             repository_path,
             path_origin=path_origin,
-            exact_qualname=symbol_locator[1] if symbol_locator is not None else None,
         )
 
     def _resolve_present_path_anchor(
@@ -565,7 +566,6 @@ class RepositoryCorrelation(
         repository_path: str,
         *,
         path_origin: str,
-        exact_qualname: str | None,
     ) -> _Resolution:
         if (
             claims.symbol is not None
@@ -579,34 +579,41 @@ class RepositoryCorrelation(
             )
             if module_conflict is not None:
                 return module_conflict
-        if exact_qualname is not None:
-            row = self.store.symbol_at(repository_path, exact_qualname)
+        return self._resolve_position(repository_path, claims, path_origin)
+
+    def _resolve_position(
+        self, path: str, claims: _AnchorClaims, path_origin: str
+    ) -> _Resolution:
+        if claims.line is not None and source_grammar(path) == "python":
+            # Bind the physical line first. Its observed revision determines which
+            # indexed syntax lines it covers, even when the file contains bare CR.
+            return _Resolution(
+                "unresolved", "awaiting-python-line-binding", path_origin, path
+            )
+        return self._resolve_indexed_position(
+            path, claims.symbol, claims.line, path_origin
+        )
+
+    def _resolve_indexed_position(
+        self, path: str, symbol: str | None, line: int | None, path_origin: str
+    ) -> _Resolution:
+        exact = _exact_symbol_locator(symbol)
+        if exact is not None:
+            row = self.store.symbol_at(path, exact[1])
             if row is None or row["evidence_visibility"] == "deny":
                 return self._missing_symbol_at_path(
-                    repository_path, path_origin=path_origin, exact=True
+                    path, path_origin=path_origin, exact=True
                 )
             return self._resolve_symbol_rows(
-                repository_path, (row,), line=claims.line, path_origin=path_origin
+                path, (row,), line=line, path_origin=path_origin
             )
-        if claims.symbol is not None:
+        if symbol is not None:
             return self._resolve_symbol_at_path(
-                repository_path,
-                claims.symbol,
-                line=claims.line,
-                path_origin=path_origin,
+                path, symbol, line=line, path_origin=path_origin
             )
-        if claims.line is not None:
-            return self._resolve_line_at_path(
-                repository_path,
-                claims.line,
-                path_origin=path_origin,
-            )
-        return _Resolution(
-            "resolved-unique",
-            "path-member",
-            path_origin,
-            repository_path,
-        )
+        if line is not None:
+            return self._resolve_line_at_path(path, line, path_origin=path_origin)
+        return _Resolution("resolved-unique", "path-member", path_origin, path)
 
     def _resolve_pathless_anchor(self, claims: _AnchorClaims) -> _Resolution:
         if claims.module is None:
@@ -617,18 +624,9 @@ class RepositoryCorrelation(
             return module_resolution
         assert module_resolution.repository_path is not None
         self.source.ensure_current(module_resolution.repository_path)
-        if claims.symbol is not None:
-            return self._resolve_symbol_at_path(
-                module_resolution.repository_path,
-                claims.symbol,
-                line=claims.line,
-                path_origin="module",
-            )
-        if claims.line is not None:
-            return self._resolve_line_at_path(
-                module_resolution.repository_path,
-                claims.line,
-                path_origin="module",
+        if claims.symbol is not None or claims.line is not None:
+            return self._resolve_position(
+                module_resolution.repository_path, claims, "module"
             )
         return module_resolution
 
@@ -960,8 +958,14 @@ class RepositoryCorrelation(
 
     @staticmethod
     def _symbol_reference(row: Mapping[str, object]) -> dict[str, object]:
+        path = str(row["path"])
         return {
-            "path": str(row["path"]),
+            **(
+                {"scope": "python-symbol-lines"}
+                if source_grammar(path) == "python"
+                else {}
+            ),
+            "path": path,
             "start_line": int(cast(int, row["start_line"])),
             "end_line": int(cast(int, row["end_line"])),
         }
@@ -1203,31 +1207,67 @@ class RepositoryCorrelation(
                 f"evidence request exceeds {_MAX_TOTAL_ANCHORS} total anchors"
             )
 
-    @staticmethod
+    def _bound_python_line(
+        self, path: str, symbol: str | None, origin: str, binding: Mapping[str, object]
+    ) -> _Resolution:
+        rows = cast(list[dict[str, object]], binding["evidence"])
+        (row,) = rows
+        if row.get("locator_state") == "outside-member":
+            return _Resolution(
+                "claim-conflict", "declared-span-outside-member", origin, path
+            )
+        interval = python_symbol_line_interval(row)
+        if interval is None:
+            return _Resolution(
+                "unresolved",
+                "claimed-line-not-observed",
+                origin,
+                path,
+                candidate_completeness="unknown",
+            )
+        first, last = interval
+        if first != last:
+            return _Resolution(
+                "unresolved",
+                "physical-line-spans-python-syntax-lines",
+                origin,
+                path,
+                candidate_completeness="unknown",
+            )
+        return self._resolve_indexed_position(path, symbol, first, origin)
+
     def _attach_repository_evidence(
+        self,
         bundles: Sequence[dict[str, object]],
         repository_evidence: Mapping[str, object],
     ) -> None:
-        binding_rows = RepositoryCorrelation._correlation_binding_rows(
-            repository_evidence
-        )
+        binding_rows = self._correlation_binding_rows(repository_evidence)
+        # Shared anchors reuse the lookup for the same bound bytes, original
+        # name and path origin. Claims and evidence remain separate per anchor.
+        positions: dict[tuple[str, str | None, str], _Resolution] = {}
         for bundle in bundles:
-            anchors = bundle.get("anchors", [])
-            if not isinstance(anchors, list):
-                continue
-            for anchor in anchors:
-                if isinstance(anchor, dict):
-                    RepositoryCorrelation._attach_anchor_evidence(anchor, binding_rows)
+            for anchor in cast(list[dict[str, object]], bundle["anchors"]):
+                binding_id = str(anchor["repository_evidence_binding_id"])
+                binding = binding_rows[binding_id]
+                resolution = cast(dict[str, object], anchor["resolution"])
+                if resolution["reason"] == "awaiting-python-line-binding":
+                    claims = cast(dict[str, object], anchor["claims"])
+                    symbol = cast(str | None, claims.get("symbol"))
+                    origin = str(resolution["path_origin"])
+                    key = (binding_id, symbol, origin)
+                    if key not in positions:
+                        positions[key] = self._bound_python_line(
+                            str(resolution["repository_path"]), symbol, origin, binding
+                        )
+                    anchor["resolution"] = self._resolution_packet(positions[key])
+                self._attach_anchor_evidence(anchor, binding)
 
     @staticmethod
     def _attach_anchor_evidence(
         anchor: dict[str, object],
-        binding_rows: Mapping[str, Mapping[str, object]],
+        binding: Mapping[str, object],
     ) -> None:
         binding_id = str(anchor["repository_evidence_binding_id"])
-        binding = binding_rows.get(binding_id)
-        if binding is None:
-            return
         if qualification := RepositoryCorrelation._unqualified_line(anchor, binding):
             resolution = cast(dict[str, object], anchor["resolution"])
             resolution["state"], resolution["reason"] = qualification
