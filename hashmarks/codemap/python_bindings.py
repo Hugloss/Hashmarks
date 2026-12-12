@@ -8,7 +8,7 @@ separate conditional observations; neither can resolve a parameter use.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Iterator, Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from functools import cached_property, lru_cache
 from types import MappingProxyType
@@ -152,10 +152,6 @@ def _import_key(target: dict[str, object] | None) -> _ImportKey | None:
             *cast(list[str], target["properties"]),
         ),
     )
-
-
-def _import_prefixes(key: _ImportKey) -> Iterator[_ImportKey]:
-    return ((*key[:3], key[3][:depth]) for depth in range(len(key[3]) + 1))
 
 
 class PythonBindings:
@@ -320,7 +316,8 @@ class PythonBindings:
         key = _import_key(value.target)
         if key is None:
             return value
-        mutation = self._imported_property_mutation(key)
+        module, _, level, properties = key
+        mutation = self.import_member_write(module, properties, level=level)
         if mutation is not None:
             return self._supported(
                 self._unknown("property-binding-may-be-mutated"),
@@ -329,9 +326,14 @@ class PythonBindings:
             )
         return value
 
-    def _imported_property_mutation(self, key: _ImportKey) -> ast.AST | None:
-        for prefix in _import_prefixes(key):
-            mutation = self._property_mutations.get(prefix)
+    def import_member_write(
+        self, module: str, properties: tuple[str, ...], *, level: int = 0
+    ) -> ast.AST | None:
+        """Return a source write to an imported property path or one of its prefixes."""
+        for depth in range(len(properties) + 1):
+            mutation = self._property_mutations.get(
+                (module, None, level, properties[:depth])
+            )
             if mutation is not None:
                 return mutation
         return None
@@ -489,7 +491,7 @@ class PythonBindings:
         name = ref.root.name
         # Normal Python builtin lookup is eligible only when the source leaves
         # the lexical name unbound and contains no competing builtin write.
-        mutation = self._imported_property_mutation(("builtins", None, 0, (name,)))
+        mutation = self.import_member_write("builtins", (name,))
         return name if name in names and mutation is None else None
 
     def _delegating_initializer(self, node: ast.AST) -> ast.FunctionDef | None:
@@ -584,6 +586,8 @@ class PythonBindings:
         class_members: set[tuple[ast.ClassDef, str | None]] = set()
         instance_members: set[tuple[ast.FunctionDef, str | None]] = set()
         for node in self.syntax.nodes:
+            if node in self.syntax.annotation_only_targets:
+                continue
             write = self._property_write(node)
             if write is not None:
                 base, name = write
@@ -843,7 +847,10 @@ class PythonBindings:
 
     def _reference_row(self, node: ast.Name | ast.Attribute) -> None:
         if not isinstance(node.ctx, ast.Load):
-            if isinstance(node, ast.Attribute):
+            if (
+                isinstance(node, ast.Attribute)
+                and node not in self.syntax.annotation_only_targets
+            ):
                 self._property_write_row(node)
             return
         value = self.resolve(node, self.syntax.owners[node])

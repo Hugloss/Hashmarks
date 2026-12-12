@@ -152,6 +152,93 @@ def test_module_relative_argument_identifies_asset_without_claiming_a_read(
     )
 
 
+@pytest.mark.parametrize("body", ["return 7", "raise ValueError()", "pass"])
+def test_function_exit_does_not_hide_module_resource_bindings(
+    tmp_path: Path, body: str
+) -> None:
+    files = {
+        "asset.bin": b"\x00",
+        "reader.py": (
+            "from pathlib import Path\n"
+            f"def helper():\n    {body}\n"
+            "RESOURCE = Path(__file__).with_name('asset.bin')\n"
+            "VALUE = RESOURCE.read_bytes()\n"
+            "raise RuntimeError()\n"
+            "def unreachable(): return RESOURCE.read_bytes()\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        asset = assert_object(_change(repository, "asset.bin")["asset"])
+    assert {
+        (row["relation_kind"], row["line"])
+        for row in assert_records(asset["consumers"])
+        if row["qualification"] == "syntax-qualified"
+    } == {("python-module-relative-path", 4), ("python-literal-file-read", 5)}
+
+
+@pytest.mark.parametrize(
+    ("write", "qualified"),
+    [
+        ("library.Path = Replacement", False),
+        ("other = library\nother.Path = Replacement", False),
+        ("del library.Path", False),
+        ("setattr(library, 'Path', Replacement)", False),
+        ("library.unrelated = Replacement", True),
+        ("Replacement.Path = Replacement", True),
+        ("library.Path: type\nReplacement.Path = Replacement", True),
+    ],
+)
+def test_mutated_path_constructor_cannot_qualify_an_asset_or_verifier(
+    tmp_path: Path, write: str, qualified: bool
+) -> None:
+    filename = "tests/test_asset.py"
+    files = {
+        "tests/asset.bin": b"\x00",
+        filename: (
+            "import pathlib as library\n"
+            "class Replacement: pass\n"
+            f"{write}\n"
+            "from pathlib import Path as InputPath\n"
+            "RESOURCE = InputPath(__file__).with_name('asset.bin')\n"
+            "def test_asset(): assert RESOURCE.read_bytes()\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        packet = repository.verification.changed_set(["tests/asset.bin"])
+    (change,) = assert_records(packet["changes"])
+    rows = assert_records(assert_object(change["asset"])["consumers"])
+    assert {row["relation_kind"] for row in rows} == (
+        {"python-module-relative-path", "python-literal-file-read"}
+        if qualified
+        else {"literal-reference"}
+    )
+    assert [row["path"] for row in assert_records(packet["targets"])] == (
+        [filename] if qualified else []
+    )
+
+
+@pytest.mark.parametrize(
+    ("annotation", "qualified"),
+    [("library.Path: type", True), ("library.Path: type = object", False)],
+)
+def test_module_attribute_annotation_distinguishes_constructor_writes(
+    tmp_path: Path, annotation: str, qualified: bool
+) -> None:
+    files = {
+        "asset.bin": b"\x00",
+        "adapter.py": (
+            f"import pathlib as library\n{annotation}\n"
+            "VALUE = library.Path(__file__).with_name('asset.bin').read_bytes()\n"
+        ),
+    }
+    with _repository(tmp_path, files) as repository:
+        asset = assert_object(_change(repository, "asset.bin")["asset"])
+    (consumer,) = assert_records(asset["consumers"])
+    assert consumer["relation_kind"] == (
+        "python-literal-file-read" if qualified else "literal-reference"
+    )
+
+
 def test_documentation_asset_keeps_runtime_and_test_consumers(tmp_path: Path) -> None:
     files = {
         "docs/assets/screen.png": _PNG,

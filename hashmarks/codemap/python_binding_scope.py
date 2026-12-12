@@ -297,6 +297,7 @@ class PythonScopes(ast.NodeVisitor):
         self.function_scopes: dict[FunctionNode, PythonScope] = {}
         self.type_nodes: set[ast.AST] = set()
         self.annotation_roots: set[ast.AST] = set()
+        self.annotation_only_targets: set[ast.AST] = set()
         self.literal_arguments: dict[ast.AST, tuple[ast.Call, ast.AST]] = {}
         self.formatted_string_parts: set[ast.Constant] = set()
         self._argument_call: tuple[ast.Call, ast.AST] | None = None
@@ -346,6 +347,8 @@ class PythonScopes(ast.NodeVisitor):
         self._visit_type(node.annotation)
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+        if node.value is None:
+            self.annotation_only_targets.add(node.target)
         self.visit(node.target)
         self._visit_type(node.annotation)
         if node.value is not None:
