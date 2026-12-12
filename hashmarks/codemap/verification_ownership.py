@@ -18,6 +18,28 @@ if TYPE_CHECKING:
     from .task_evidence_types import TaskVerificationPlan
 
 
+def verification_qualification(
+    relevance: Mapping[str, object], *, compact: bool = False
+) -> dict[str, object]:
+    """Keep unknown qualifiers absent. Display bounds never establish absence."""
+    keys = (
+        "completeness",
+        "truncation",
+        "qualified_identity_ambiguous",
+        "verifier_identity_ambiguous",
+        "candidate_count",
+    )
+    if not compact:
+        keys += (
+            "authority",
+            "negative_evidence_admissible",
+            "bounds",
+            "search_bound_reasons",
+            "selection_reason",
+        )
+    return {key: deepcopy(relevance[key]) for key in keys if key in relevance}
+
+
 class _VerificationOwner(TypedDict):
     path: str
     score: object
@@ -246,22 +268,7 @@ class VerificationOwnershipMixin:
             "edit_candidates": edit_paths,
             "edit_authorities": edit_authorities,
             "verification_owners": verifiers,
-            "verification_qualification": {
-                key: deepcopy(relevance.get(key))
-                for key in (
-                    "authority",
-                    "completeness",
-                    "truncation",
-                    "negative_evidence_admissible",
-                    "qualified_identity_ambiguous",
-                    "verifier_identity_ambiguous",
-                    "candidate_count",
-                    "bounds",
-                    "search_bound_reasons",
-                    "selection_reason",
-                )
-                if key in relevance
-            },
+            "verification_qualification": verification_qualification(relevance),
             "summary": {
                 "edit_candidates": len(edit_paths),
                 "edit_authorities": len(edit_authorities),

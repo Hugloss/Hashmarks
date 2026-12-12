@@ -37,10 +37,28 @@ class _TaskFindFusion:
 class _TaskRetrievalResult:
     hits: tuple[SearchHit, ...]
     bound_reasons: tuple[str, ...]
+    # Only the already-observed tail of an otherwise complete bounded query.
+    # Ownership may qualify competing starts without returning more search hits.
+    omitted_hits: tuple[SearchHit, ...] = ()
+
+    @classmethod
+    def project(
+        cls, hits: tuple[SearchHit, ...], limit: int, reasons: set[str]
+    ) -> _TaskRetrievalResult:
+        omitted = hits[limit:] if not reasons else ()
+        if len(hits) > limit:
+            reasons = reasons | {"task-result-limit"}
+        return cls(hits[:limit], tuple(sorted(reasons)), omitted)
 
     @property
     def complete(self) -> bool:
         return not self.bound_reasons
+
+    @property
+    def complete_before_result_limit(self) -> bool:
+        return self.complete or (
+            self.bound_reasons == ("task-result-limit",) and bool(self.omitted_hits)
+        )
 
     @property
     def truncation(self) -> str:
@@ -975,6 +993,8 @@ class TaskRetrievalMixin(ReadScopeOwner):
             RepositoryDomain.CONTRACT,
         }
         if has_test and domains.intersection(action_domains) and len(unique_paths) >= 2:
+            if bound_reasons is not None and len(fast_hits) > limit:
+                bound_reasons.add("task-rare-result-limit")
             return tuple(fast_hits[:limit])
         return None
 
@@ -1484,20 +1504,14 @@ class TaskRetrievalMixin(ReadScopeOwner):
                 rare_token, max(20, limit), bound_reasons
             )
             if result is not None:
-                bounded = result[:limit]
-                if len(result) > limit:
-                    bound_reasons.add("task-result-limit")
-                evidence = _TaskRetrievalResult(bounded, tuple(sorted(bound_reasons)))
+                evidence = _TaskRetrievalResult.project(result, limit, bound_reasons)
                 self._task_result_cache[cache_key] = evidence
                 return evidence
         island = self._task_local_island_result(
             task, max(20, limit), cue_words, bound_reasons
         )
         if island is not None:
-            bounded = island[:limit]
-            if len(island) > limit:
-                bound_reasons.add("task-result-limit")
-            evidence = _TaskRetrievalResult(bounded, tuple(sorted(bound_reasons)))
+            evidence = _TaskRetrievalResult.project(island, limit, bound_reasons)
             self._task_result_cache[cache_key] = evidence
             return evidence
         views, sequences, view_reasons = self._task_find_sequences(task, max(20, limit))
@@ -1512,13 +1526,15 @@ class TaskRetrievalMixin(ReadScopeOwner):
         self._task_fill_ranked_paths(sequences, ranked_paths, max(20, limit), fusion)
         self._task_preserve_scoped_authority(views, sequences, max(20, limit), fusion)
         self._task_preserve_scoped_readme(views, sequences, max(20, limit), fusion)
-        if len(ranked_paths) > max(20, limit) or len(fusion.selected) > limit:
+        if len(ranked_paths) > max(20, limit) or set(ranked_paths).difference(
+            fusion.selected
+        ):
             bound_reasons.add("task-result-limit")
         result = tuple(
             replace(fusion.best_hit[path], score=fusion.path_scores[path] * 1000.0)
-            for path in fusion.selected[:limit]
+            for path in fusion.selected
         )
-        evidence = _TaskRetrievalResult(result, tuple(sorted(bound_reasons)))
+        evidence = _TaskRetrievalResult.project(result, limit, bound_reasons)
         self._task_result_cache[cache_key] = evidence
         return evidence
 

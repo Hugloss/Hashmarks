@@ -389,6 +389,16 @@ The semantic initial view has its own `InitialTaskEvidenceProjection` contract, 
 
 `PreviousTaskEvidence` accepts a current typed default packet or an ordinary dictionary loaded from JSON. Read-only mappings are rejected, and packet identity/context validation still runs before synchronization. `task_post_change_delta()` accepts only the current default task-evidence schema; older development packets are rejected before synchronization.
 
+The [MCP comparison adapter](../integration/MCP.md#comparing-against-a-pre-edit-observation)
+can resolve an exact initial envelope or full packet reference to a retained
+default packet on the same server. This leaves the core v5 input contract
+unchanged. The Python decision brief prefers the full qualified occurrence in
+`symbol` and preserves a distinct verification selector when present.
+Its compact `verification_qualification` echoes available completeness,
+truncation, candidate count and identity ambiguity from verification relevance.
+Missing optional qualifiers remain unknown. The legacy `safe` field describes
+role coverage only.
+
 For natural-language tasks, `retrieval.results` may end with at most two `retrieval_supplement: "bounded-natural-language"` rows. These use the same search-hit fields as canonical rows, but their `score_basis` is `natural-identifier-phrase-relevance`; their scores are not comparable with canonical relevance scores. The requested result limit remains a hard cap. When supplements displace canonical rows, `retrieval.canonical_omitted_results` reports the exact number displaced and `retrieval.ordering` is `canonical-then-bounded-natural-language`. Supplements carry no ownership or verification authority.
 
 `CodeMap.tasks.verification_ownership_graph()` and `hashmarks map verification-ownership` expose existing edit-authority links and bounded verifier candidates through `hashmarks.verification-ownership.v2`. `verification_qualification` retains the underlying relevance observation's authority, completeness, truncation, candidate count and bounds when supplied. Summary `unowned` and `ambiguous` values may be `null` when their observation scope is unknown or incomplete. Empty returned candidates alone cannot establish absence; a hidden, observed second candidate cannot disappear from ambiguity merely because the displayed candidate limit is smaller. These summaries describe repository observations, not verification sufficiency or execution permission.

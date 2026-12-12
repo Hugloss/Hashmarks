@@ -364,6 +364,67 @@ evidence delivery. Explicit `structured`, `compact`, and `text` presentations ke
 their existing text-content formats. Explicit `result_mode="default"` keeps the
 complete v5 response and its JSON text mirror.
 
+### Focused Python inspection
+
+The optional `view` selector changes the text sent to the model. The host still
+receives the complete selected response in `structuredContent`. Keep that
+response available for inspection and avoid sending the same facts twice.
+The default `view="normal"` preserves the usual delivery. Focused views require
+`presentation="none"`. Each request observes current evidence, so compare
+identities before combining facts from different requests.
+
+| Tool | Additional input | Model-visible observation |
+|---|---|---|
+| `task_evidence` | `{"view":"first_look"}` | Owner locator and proof scope, ambiguity, freshness, verifier relevance and retrieval bounds |
+| `task_evidence` | `{"result_mode":"default","view":"source","token_budget":512}` | The admitted source or its smaller representation, source budget, and any pending range |
+| `structural_locality` | `{"target":"src/worker.py::Worker.run","max_depth":1,"view":"calls"}` | Direct indexed calls, exact and unresolved caller observations, and limits |
+
+Supply the task string to each task request. The Python equivalents in
+`hashmarks.evidence_inspection` are `task_first_look(packet)`,
+`task_source_view(full_packet)` and `call_view(locality_packet)`. Each reads
+only the supplied packet. For an exact symbol in Python,
+`cm.source.read("src/worker.py::Worker.run", token_budget=128)` can also
+return a size report without a body. Existing `source_observation` requests
+expose explicit line context or byte ranges in MCP.
+
+Repeated locator collections display up to three rows with omitted counts.
+The selected relevance locator is separate from the candidate rows omitted
+from the first look. `display_qualified` requires current freshness and the
+producer's completed ownership proof. An unresolved call keeps a null target.
+These displays confer neither repository absence nor test sufficiency.
+
+### Comparing against a pre-edit observation
+
+The MCP surface retains up to four distinct pre-edit task observations in
+memory. It retains a v5 packet only when the encoded packet fits the
+262,144-byte input limit. Each retained initial envelope also has that limit.
+Closing the surface clears the observations. No packet is persisted for replay.
+
+`post_change` accepts the original v5 packet, the exact retained initial
+envelope, or a single-field object containing the full packet identity from
+the initial envelope or first look. For example, given the original task and
+the identity returned before an edit, the arguments have this shape.
+
+```json
+{
+  "task": "Inspect Worker.run",
+  "changed_paths": ["src/worker.py"],
+  "previous_evidence": {"source_evidence_identity": "sha256:<original full packet digest>"}
+}
+```
+
+Only the retained v5 packet reaches the delta producer. Repository, task,
+generation, context and full-packet identity validation still run before
+refresh. The original retrieval limit and per-role bound are preserved.
+Evicted, altered and foreign references fail closed. For an independent
+session, retain the original v5 packet before editing. A new read after
+editing cannot replace the original observation.
+
+**OBSERVER** — The existing task and locality producers own these repository
+facts. MCP projects their qualified observations and holds bounded immutable
+comparison inputs. CodeMap still establishes freshness and continuity.
+The consumer owns source changes, prompt selection and verification execution.
+
 The tools are read-only from the repository consumer's perspective. Hashmarks may update its own disposable derived cache while answering them.
 
 ### Canonical operation schema authority

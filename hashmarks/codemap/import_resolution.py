@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from hashmarks.python_ast_cache import parse_python_ast, read_python_ast
 
 from .go_module_declaration import declared_go_module
-from .python_bindings import python_import_member_changed
+from .python_call_bindings import python_import_member_changed
 from .python_exports import (
     AllExportStatus,
     PythonExportBinding,

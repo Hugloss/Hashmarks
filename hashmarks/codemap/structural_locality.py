@@ -20,7 +20,7 @@ from hashmarks.python_ast_cache import read_python_ast
 from .decision_session import ReadScopeOwner, decision_scoped
 from .model import EvidenceVisibility
 from .ownership.filesystem_lifecycle import locality_lifecycle
-from .python_bindings import (
+from .python_call_bindings import (
     PythonMethodCall,
     python_direct_method,
     python_function_module_import,
@@ -382,18 +382,25 @@ class RepositoryStructure(ReadScopeOwner):
         )
 
     def _python_class_bases(
-        self, path: str, qualname: str, member: str
+        self,
+        path: str,
+        qualname: str,
+        member: str,
+        *,
+        selected: tuple[ast.expr, ...] | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
-        node = self._python_class_node(path, qualname)
-        if node is None:
-            return [], True
+        if selected is None:
+            node = self._python_class_node(path, qualname)
+            if node is None:
+                return [], True
+            selected = tuple(node.bases)
         enclosing, _, _ = qualname.rpartition(".")
         parent = self._python_class_node(path, enclosing) if enclosing else None
         if enclosing and parent is None:
             return [], True
         bases: list[tuple[str, str]] = []
         incomplete = False
-        for base in node.bases:
+        for base in selected:
             if not isinstance(base, ast.Name):
                 incomplete = True
                 continue
@@ -517,12 +524,14 @@ class RepositoryStructure(ReadScopeOwner):
         key = (path, class_name)
         if key in seen:
             return False
-        write, inherits = python_initializer_effect(
+        write, selected = python_initializer_effect(
             self._python_snapshot(path), class_name, member
         )
-        if write or not inherits:
+        if write or not selected:
             return write
-        bases, _ = self._python_class_bases(path, class_name, "__init__")
+        bases, _ = self._python_class_bases(
+            path, class_name, "__init__", selected=selected
+        )
         return any(
             self._python_initializer_may_shadow(
                 base_path, base_name, member, seen | {key}
