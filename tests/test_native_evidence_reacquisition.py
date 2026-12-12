@@ -51,6 +51,24 @@ def _change_input(root: Path, change: str) -> None:
         (root / "source.py").unlink()
 
 
+def test_reacquisition_reuses_indexed_python_line_convention(tmp_path: Path) -> None:
+    (tmp_path / "source.py").write_bytes(b"# header\rVALUE = 1\r\n")
+    scope = {
+        "scope": "python-symbol-lines",
+        "path": "source.py",
+        "start_line": 2,
+        "end_line": 2,
+    }
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        original = cm.bindings.observe([{"binding_id": "input", "evidence": [scope]}])
+        descriptor = describe_evidence_binding_reacquisition(
+            original, binding_id="input"
+        )
+        assert assert_object(descriptor["requery"])["evidence"] == [scope]
+        assert requery(cm, descriptor) == original
+
+
 @pytest.mark.parametrize(
     "change", ["member", "span", "dependency", "relationship", "delete"]
 )

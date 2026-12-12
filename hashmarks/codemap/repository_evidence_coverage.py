@@ -172,7 +172,7 @@ class RepositoryEvidenceCoverageMixin:
             )
             if "member" in scopes:
                 reasons.add("bound-member-content-changed")
-            if "lines" in scopes:
+            if scopes & {"lines", "python-symbol-lines"}:
                 reasons.add("bound-range-content-changed")
 
         locator = detail.get("locator_evidence")

@@ -35,7 +35,8 @@ The binding ID is opaque. Hashmarks never derives policy from its spelling.
 
 ## Evidence scopes
 
-Two explicit scope forms are supported.
+Bindings support physical line ranges, indexed Python symbol line ranges and
+whole members.
 
 ### Exact physical line range
 
@@ -46,6 +47,26 @@ Two explicit scope forms are supported.
 Line numbers are one-based and inclusive. Physical lines are split on the LF byte only. CRLF bytes are preserved, a missing final LF is preserved, UTF-8 BOM bytes remain part of the first line, and Unicode separators such as U+2028/U+2029 do not create repository line boundaries.
 
 Text ranges require valid UTF-8 and source-visible repository evidence. A denied or outline-only member cannot be upgraded to raw source evidence through this API.
+
+For a qualified indexed Python member, a present physical span also records
+`python_symbol_lines`, the inclusive range of indexed syntax lines covered by
+those bytes. One physical line can contain several syntax lines. A consumer
+can compare an explicit physical location with a declaration using this
+revision-bound mapping.
+
+### Indexed Python symbol line range
+
+~~~json
+{"scope": "python-symbol-lines", "path": "src/owner.py", "start_line": 10, "end_line": 14}
+~~~
+
+Use this scope for line coordinates supplied by an indexed Python declaration.
+The binding records the index's line convention in `line_basis`. Native Python
+syntax uses `python-universal` (LF, CRLF or bare CR), and the fallback range
+provider uses `physical-lf`. The digest covers complete original lines,
+including their original terminators. Both text scopes use the same span hash
+for the same bytes. Their binding definitions distinguish their coordinates.
+An unavailable source revision or line convention leaves the span unqualified.
 
 ### Whole repository member
 

@@ -133,7 +133,11 @@ def _reacquisition_scopes(rows: object) -> list[dict[str, object]]:
         raise ValueError("invalid bounded evidence scopes")
     scopes: list[dict[str, object]] = []
     for row in rows:
-        if not isinstance(row, dict) or row.get("scope") not in ("member", "lines"):
+        if not isinstance(row, dict) or row.get("scope") not in (
+            "member",
+            "lines",
+            "python-symbol-lines",
+        ):
             raise ValueError("invalid evidence scope")
         path = row.get("path")
         if (
@@ -142,7 +146,7 @@ def _reacquisition_scopes(rows: object) -> list[dict[str, object]]:
         ):
             raise ValueError("invalid reacquisition path")
         scope: dict[str, object] = {"scope": row["scope"], "path": path}
-        if row["scope"] == "lines":
+        if row["scope"] != "member":
             start, end = row.get("start_line"), row.get("end_line")
             if (
                 type(start) is not int
@@ -150,6 +154,8 @@ def _reacquisition_scopes(rows: object) -> list[dict[str, object]]:
                 or start < 1
                 or end < start
             ):
+                raise ValueError("invalid reacquisition span")
+            if row["scope"] == "python-symbol-lines" and end >= 1 << 63:
                 raise ValueError("invalid reacquisition span")
             scope.update(start_line=start, end_line=end)
         scopes.append(scope)
