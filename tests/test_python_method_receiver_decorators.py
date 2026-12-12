@@ -92,8 +92,14 @@ def test_refreshed_decorator_does_not_reuse_a_previous_receiver(tmp_path: Path) 
     [
         ("self", "self.step = replacement"),
         ("self", "alias = self\n        alias.step = replacement"),
+        ("self", "object.__setattr__(self, 'step', replacement)"),
+        (
+            "self",
+            "from builtins import setattr as assign\n        assign(self, 'step', replacement)",
+        ),
         ("self", "del self.step"),
         ("cls", "setattr(cls, 'step', replacement)"),
+        ("cls", "import builtins as b\n        b.setattr(cls, 'step', replacement)"),
         ("cls", "setattr(cls, field, replacement)"),
     ],
 )
