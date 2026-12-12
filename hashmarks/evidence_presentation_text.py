@@ -10,15 +10,31 @@ from typing import Any
 from hashmarks.operation_contract import operation_schema
 
 
-def _encode(value: object) -> str:
+def encode_record(
+    value: object, *, sort_keys: bool = False, compact: bool = True
+) -> str:
+    """Keep JSON on one physical line without escaping printable source text."""
     encoded = json.dumps(
-        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+        value,
+        ensure_ascii=False,
+        allow_nan=False,
+        sort_keys=sort_keys,
+        separators=(",", ":") if compact else None,
     )
-    return (
-        encoded
-        if encoded.isprintable()
-        else json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-    )
+    if encoded.isprintable():
+        return encoded
+    # JSON handles ASCII controls. Escape other nonprinting values, including
+    # line separators, isolated surrogates and non-BMP controls, individually.
+    escapes = {
+        ord(char): json.dumps(char, ensure_ascii=True)[1:-1]
+        for char in set(encoded)
+        if not char.isprintable()
+    }
+    return encoded.translate(escapes)
+
+
+def _encode(value: object) -> str:
+    return encode_record(value, sort_keys=True)
 
 
 def _relationship_delta_lines(value: Mapping[str, Any]) -> list[str]:

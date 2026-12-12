@@ -393,6 +393,19 @@ from the first look. `display_qualified` requires current freshness and the
 producer's completed ownership proof. An unresolved call keeps a null target.
 These displays confer neither repository absence nor test sufficiency.
 
+For `view="calls"`, the three displayed outgoing calls include the first
+observed example of each available outcome (resolved, unresolved, external or
+unindexed). Remaining slots use the earliest other calls. Rows retain source
+order, including repeated calls on one line. For a null target, `resolution`
+identifies the producer's `unresolved` or `external-or-unindexed` category.
+The number of possible names alone cannot determine that category. Call limits
+and omitted display rows are counted separately.
+
+In `calls` and `unresolved_caller_candidates`, a group's optional `shared`
+object holds identical qualifiers for its `shown` rows only. Overlay each row
+on that object to read its path, confidence, search bounds and count of omitted
+candidate IDs. Exact symbol IDs and individual call sites stay on the rows.
+
 ### Comparing against a pre-edit observation
 
 The MCP surface retains up to four distinct pre-edit task observations in

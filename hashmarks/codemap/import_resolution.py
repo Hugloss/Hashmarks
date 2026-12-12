@@ -12,10 +12,14 @@ from typing import TYPE_CHECKING
 from hashmarks.python_ast_cache import parse_python_ast, read_python_ast
 
 from .go_module_declaration import declared_go_module
-from .python_call_bindings import python_import_member_changed
+from .python_call_bindings import (
+    python_import_member_changed,
+    python_local_call_bindings,
+)
 from .python_exports import (
     AllExportStatus,
     PythonExportBinding,
+    python_class_export_binding,
     python_export_bindings,
     python_import_alias_targets,
     python_import_target,
@@ -525,6 +529,40 @@ class RepositoryImports:
             snapshot.identity,
             snapshot.tree,
         ).binding(exported_name, before_line=before_line)
+
+    def python_base_binding(
+        self,
+        path: str,
+        base: ast.Name | ast.Attribute,
+        enclosing: str,
+        parent: ast.ClassDef | None,
+        snapshot: PythonAstSnapshot,
+    ) -> tuple[PythonExportBinding, str]:
+        """Use header-qualified names first, then an exact alias from the same tree."""
+        if isinstance(base, ast.Name):
+            observed, name = self._python_named_base_binding(
+                path, base, enclosing, parent
+            )
+            if observed.kind != "local" or observed.declaration is not None:
+                return observed, name
+        origin = python_local_call_bindings(snapshot).base_origins.get(base)
+        if origin is None:
+            return PythonExportBinding("unknown"), ""
+        return origin, origin.declaration.name if origin.declaration else ""
+
+    def _python_named_base_binding(
+        self, path: str, base: ast.Name, enclosing: str, parent: ast.ClassDef | None
+    ) -> tuple[PythonExportBinding, str]:
+        """A class header reads the enclosing class namespace before the module."""
+        if parent is not None:
+            observed = python_class_export_binding(
+                parent, base.id, before_line=base.lineno
+            )
+            if observed.kind != "unknown":
+                return observed, f"{enclosing}.{base.id}"
+        return self._python_export_observation(
+            path, base.id, before_line=base.lineno
+        ), base.id
 
     def _python_star_export_authority(
         self, facade_path: str, target: str, exported_name: str

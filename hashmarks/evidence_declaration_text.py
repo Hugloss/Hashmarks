@@ -2,24 +2,11 @@
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping, Sequence
 from typing import Any
 
 from hashmarks.codemap.task_evidence_initial import decode_initial_collection
-
-
-def _dump(value: object) -> str:
-    encoded = json.dumps(
-        value, ensure_ascii=False, separators=(",", ":"), allow_nan=False
-    )
-    return (
-        encoded
-        if encoded.isprintable()
-        else json.dumps(
-            value, ensure_ascii=True, separators=(",", ":"), allow_nan=False
-        )
-    )
+from hashmarks.evidence_presentation_text import encode_record as _dump
 
 
 def _metadata(context: Mapping[str, Any]) -> dict[str, Any]:

@@ -126,6 +126,8 @@ def test_native_declaration_text_preserves_lines_and_recovers_source_path(
     )
     decoded, _ = json.JSONDecoder().raw_decode(common)
     assert decoded["path"] == filename
-    if not separator:
-        assert "répository" in common
+    assert "répository" in common
+    assert "répository" in next(
+        line for line in lines if line.startswith("Source candidate: ")
+    )
     assert response["result"] == wire == original
