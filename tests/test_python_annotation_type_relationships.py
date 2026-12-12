@@ -6,6 +6,25 @@ from contract_assertions import assert_records
 from hashmarks.codemap import CodeMap, python_binding_scope
 
 
+@pytest.mark.parametrize(
+    ("statement", "qualified"),
+    [("t.Annotated: type", True), ("t.Annotated: type = replacement", False)],
+)
+def test_typing_form_attribute_annotation_requires_a_value_to_rebind(
+    tmp_path: Path, statement: str, qualified: bool
+) -> None:
+    (tmp_path / "api.py").write_text(
+        "import typing as t\n"
+        + statement
+        + "\nclass Payload: pass\n"
+        + "def handle() -> t.Annotated[Payload, 'tag']: ...\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        rows = assert_records(cm.relationships.deps("handle")["edges"])
+    targets = {row["target"] for row in rows if row["kind"] == "return-type"}
+    assert targets == ({"t.Annotated", "Payload"} if qualified else {"t.Annotated"})
+
+
 def test_inheritance_edges_locate_only_direct_named_bases(tmp_path: Path) -> None:
     (tmp_path / "api.py").write_text(
         "import collections as pkg\n"

@@ -214,7 +214,9 @@ def asset_references(
             rows = []
             syntax = "python-syntax-unavailable"
         else:
-            reads, declared_paths = literal_asset_file_references(tree, reader, target)
+            reads, declared_paths = literal_asset_file_references(
+                tree, reader, target, source=text
+            )
             rows = [
                 {
                     **read,

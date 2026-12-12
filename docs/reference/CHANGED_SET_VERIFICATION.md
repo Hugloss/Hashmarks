@@ -252,6 +252,11 @@ the consumer. Unsupported reference syntax and ordinary mentions can remain
 `literal-only`; computed paths, dynamic loaders and files outside the maintained
 index are not an exhaustively observed consumer set.
 
+A source-qualified write to `pathlib.Path` through a module alias leaves the
+constructor's identity uncertain under other import spellings in that member.
+Function exits bound that function's suite. Module-level path declarations and
+reads following the function definition retain their own source locations.
+
 **Observer ownership: OBSERVER.** Within the existing bounded asset search,
 `python-module-relative-path` records where Python source constructs the exact
 asset path in an assignment, return value or call argument. Its line and UTF-8
