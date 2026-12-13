@@ -174,8 +174,7 @@ class TaskEvidencePacketMixin(
         candidate = self._task_decision_anchor(packet.get("candidate"))
         verify = self._task_decision_anchor(packet.get("verify"))
         contract = self._task_decision_anchor(packet.get("contract"))
-        used = {row["path"] for row in (edit, verify) if row is not None}
-        if contract is not None and contract["path"] in used:
+        if contract in (edit, verify):
             contract = None
         plan = packet.get("verification_plan")
         plan = plan if isinstance(plan, dict) else {}
@@ -234,36 +233,6 @@ class TaskEvidencePacketMixin(
             }
         return result
 
-    def _minimum_safe_action_budget(self, action: Mapping[str, object]) -> int:
-        """Return exact tokens required by the mandatory action skeleton.
-
-        ``work_context`` admits unique edit/verify/contract anchors before any
-        discretionary evidence, so the minimum safe budget is simply the sum of
-        those unique mandatory anchor costs. This is the production fast path;
-        exhaustive budget sweeps remain a QA/diagnostic surface.
-        """
-        if TYPE_CHECKING:
-            self = cast("RepositoryTasks", self)
-        used = 0
-        seen: set[str] = set()
-        for role in ("edit", "verify", "contract"):
-            row = action.get(role)
-            if not isinstance(row, dict):
-                continue
-            path = str(row.get("path") or "")
-            if not path or path in seen:
-                continue
-            seen.add(path)
-            used += int(
-                cast(
-                    int,
-                    self.context._work_context_anchor(row, role=role)[
-                        "estimated_tokens"
-                    ],
-                )
-            )
-        return used
-
     @staticmethod
     def _owner_path_text(action: Mapping[str, object]) -> str | None:
         """Render the already-selected ownership path without changing ownership."""
@@ -318,6 +287,27 @@ class TaskEvidencePacketMixin(
         if verify is not None and verify.get("path"):
             result["verify_path"] = str(verify["path"])
 
+    def _task_action_brief_contract(
+        self,
+        result: dict[str, object],
+        contract: Mapping[str, object] | None,
+        edit: Mapping[str, object] | None,
+        verify: Mapping[str, object] | None,
+    ) -> None:
+        """Share exact locators and distinguish separate roles on one path."""
+        locator = self._task_decision_anchor(contract)
+        if locator is None or locator in (
+            self._task_decision_anchor(edit),
+            self._task_decision_anchor(verify),
+        ):
+            return
+        result["contract"] = locator["path"]
+        if "symbol" in locator and locator["path"] in (
+            result.get("edit"),
+            result.get("verify_path"),
+        ):
+            result["contract_symbol"] = locator["symbol"]
+
     def _task_action_brief_from_action(
         self,
         action: Mapping[str, object],
@@ -370,22 +360,11 @@ class TaskEvidencePacketMixin(
         if edit and edit.get("path"):
             result["edit"] = str(edit["path"])
         self._task_action_brief_verification(result, verification, verify)
+        self._task_action_brief_contract(result, contract, edit, verify)
 
         owner_path_text = self._owner_path_text(action)
         if owner_path_text is not None:
             result["owner_path"] = owner_path_text
-
-        used_paths = {
-            str(row.get("path"))
-            for row in (edit, verify)
-            if isinstance(row, dict) and row.get("path")
-        }
-        if (
-            contract
-            and contract.get("path")
-            and str(contract["path"]) not in used_paths
-        ):
-            result["contract"] = str(contract["path"])
 
         missing = list(cast(list[str], context.get("missing_roles") or []))
         if missing:
@@ -1327,7 +1306,7 @@ class TaskEvidencePacketMixin(
             normalized_budgets = sorted({int(value) for value in candidate_budgets})
             if not normalized_budgets or normalized_budgets[0] < 1:
                 raise ValueError("candidate_budgets must contain positive integers")
-            required = self._minimum_safe_action_budget(action)
+            required = self.context._mandatory_work_context_tokens(action)
             selected_budget = next(
                 (budget for budget in normalized_budgets if budget >= required),
                 normalized_budgets[-1],

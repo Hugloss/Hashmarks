@@ -210,3 +210,76 @@ def test_shared_mandatory_path_reports_all_uncovered_roles_when_budget_is_tiny()
         "verify": False,
         "contract": False,
     }
+
+
+def test_mandatory_roles_do_not_swap_when_longer_edit_starts_fitting() -> None:
+    context = WorkContextProjection()
+    action = {
+        "edit": {
+            "path": "owner.py",
+            "signature": "def longer_editor(source: str) -> str",
+        },
+        "verify": {"path": "test.py"},
+    }
+    sweep = context.budget_sweep(action, budgets=range(1, 32))
+    assert sweep["mandatory_monotonic"] is True
+    assert context.work(action, token_budget=8)["missing_roles"] == ["edit", "verify"]
+    assert context.work(action, token_budget=20)["missing_roles"] == ["verify"]
+    assert context.work(action, token_budget=26)["safe"] is True
+
+
+def test_same_path_different_mandatory_symbols_do_not_share_coverage() -> None:
+    context = WorkContextProjection()
+    edit = _row("pkg/policy.py", 1, "edit")
+    contract = {**edit, "qualname": "other.target", "canonical_rank": 2}
+    action = {"edit": edit, "verify": dict(edit), "contract": contract}
+    items = assert_records(context.work(action)["items"])
+    assert [row["symbol"] for row in items] == ["pkg.target", "other.target"]
+    assert items[0]["covered_roles"] == ["edit", "verify"]
+    assert items[1]["covered_roles"] == ["contract"]
+    narrow = context.work(
+        action, token_budget=estimate_tokens(assert_text(items[0]["content"]))
+    )
+    assert narrow["safe"] is False
+    assert narrow["missing_roles"] == ["contract"]
+
+
+def test_action_budget_includes_contract_symbol_beside_file_edit(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "src").mkdir()
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "src/policy.py").write_text(
+        "class PolicySpec: pass\ndef change_policy(): return 42\n"
+    )
+    (tmp_path / "tests/test_policy.py").write_text(
+        "from src.policy import change_policy\ndef test_policy(): assert change_policy() == 42\n"
+    )
+    task = "fix change_policy in src/policy.py"
+    with CodeMap(tmp_path) as cm:
+        action = cm.tasks.action_map(task)
+        items = assert_records(cm.context.work(action)["items"])
+        assert [(row["role"], row["symbol"]) for row in items if row["mandatory"]] == [
+            ("edit", None),
+            ("verify", "test_policy"),
+            ("contract", "change_policy"),
+        ]
+        minimum = sum(
+            estimate_tokens(assert_text(row["content"]))
+            for row in items
+            if row["mandatory"]
+        )
+        partial = cm.tasks.action_brief(task, token_budget=minimum - 1)
+        assert partial["status"] == "unsafe" and partial["missing"] == ["contract"]
+        auto = cm.tasks.action_brief(task, candidate_budgets=[minimum - 1, minimum])
+        assert auto["status"] == "safe-unknown"
+        assert auto["contract"] == auto["edit"] == "src/policy.py"
+        assert auto["contract_symbol"] == "change_policy"
+        brief = cm.tasks.decision_brief(task, token_budget=minimum)
+        assert brief["contract"] == {"path": "src/policy.py", "symbol": "change_policy"}
+
+        same = cm.tasks.action_map("Fix change_policy")
+        assert assert_object(same["edit"])["qualname"] == "change_policy"
+        assert assert_object(same["contract"])["qualname"] == "change_policy"
+        shared = cm.tasks.action_brief("Fix change_policy")
+        assert "contract" not in shared and "contract_symbol" not in shared
