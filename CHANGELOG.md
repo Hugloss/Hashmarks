@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.37.0 — 2026-12-13
+
+- Compare functions with `hashmarks navigation-profile` or the `navigation_profile` MCP tool. See direct calls, unresolved references, overlapping source ranges and related tests. Add `--overlap` to compare matching Python bodies and repeated defaults across files.
+- Python context follows qualified imports and re-exports to the declaring file. Caller and field evidence preserves uncertainty when namespace writes, shadowing or conflicting declarations prevent an exact match.
+- Python verification tracks module-relative resources and test helpers more precisely. Diagnostic spans retain their byte positions across newline conventions. Change summaries surface modified paths and invalidated relationships first.
+- Use `hashmarks context --compact` for single-line JSON. MCP JSON replies omit indentation, and Python context avoids repeating source bodies and shared assignments while retaining locators.
+- Python lookups retain fewer syntax trees and reuse qualified binding facts and complete symbol groups. Increasing the evidence budget preserves already selected mandatory roles, including distinct symbols in the same file.
+
 ## 0.36.6 — 2026-12-02
 
 - Diagnostic correlation preserves exact filenames with leading spaces, rejects fractional line numbers and distinguishes a line beyond EOF from a real blank or comment line.
