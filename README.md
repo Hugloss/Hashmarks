@@ -144,6 +144,14 @@ Python function bodies and repeated default settings. Inspect the sites
 before deciding whether the code should share an implementation. The
 read-only MCP tool accepts `{"path":"src","overlap":true}`.
 
+For a large repository, start at the root, narrow `--path` to the production
+folder and then a subsystem, and finish with explicit `path::qualname` targets.
+Automatic selection includes tests in scope. Overlap scans a separate bounded
+file sample: a root profile can reach its 256-file limit even when only five
+targets are displayed. Check the reported limits, then narrow the path; increasing
+`--limit` changes the selected targets, not the overlap scan. Keep the same explicit
+targets when comparing revisions.
+
 **FileLen** counts physical lines in the file. **Span** counts lines in the declaration. **Context** adds the code in its
 resolved direct calls and counts overlapping lines once. Check the unresolved
 calls and limit flags before drawing conclusions. A short function can still

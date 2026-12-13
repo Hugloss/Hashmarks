@@ -1,0 +1,456 @@
+{
+  "comparison": {
+    "bounds": {
+      "call_limit_per_symbol": 1024,
+      "max_depth": 2,
+      "ref_limit_per_symbol": 1024
+    },
+    "correspondence": [
+      {
+        "after": "hashmarks/codemap/change_relationship_projection.py::change_impact_roles",
+        "before": [
+          "hashmarks/codemap/change_impact.py::_ImpactState.roles",
+          "hashmarks/codemap/change_relationship_projection.py::_change_impact_roles"
+        ],
+        "responsibility": "ordered-impact-roles"
+      },
+      {
+        "after": "hashmarks/codemap/freshness_map.py::project_ownership_summary",
+        "before": [
+          "hashmarks/codemap/cross_repository_evidence.py::RepositoryCrossRepository._cross_ownership_projection",
+          "hashmarks/codemap/freshness_map.py::EvidenceFreshnessMapMixin._ownership_projection"
+        ],
+        "responsibility": "four-field-ownership-summary"
+      }
+    ],
+    "measurement_configuration_identity": "sha256:bf505754b04c0a6171741fe12c51ae532bd69d2ac88a6516109aba8c7ba05b00",
+    "observations": {
+      "post": [
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 20,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 8,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 3,
+            "unresolved_call_count": 1,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:ac9b442cbc95d1a57e6aa96fd34d04dfe80529b5bab64387038cd34fe45653d5",
+          "source_identity": "sha256:91c6f493c0ff900e527936da63e0ded6b2b4ac4e706596f8bdf8a2a548aacead",
+          "target": "hashmarks/codemap/change_relationship_projection.py::change_impact_roles",
+          "unresolved_caller_candidates": 0,
+          "unresolved_calls": [
+            {
+              "candidate_search": {
+                "completeness": "complete",
+                "negative_evidence_admissible": true,
+                "truncation": "complete",
+                "uniqueness_admissible": true
+              },
+              "candidate_symbol_ids": [
+                "hashmarks/codemap/repository_domains.py::classify_repository_path"
+              ],
+              "confidence": "static-name",
+              "line": 36,
+              "path": "hashmarks/codemap/change_relationship_projection.py",
+              "resolved_symbol_id": null,
+              "source_symbol_id": "hashmarks/codemap/change_relationship_projection.py::change_impact_roles",
+              "target_text": "classify_repository_path"
+            }
+          ]
+        },
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 10,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 2,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 2,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:ac9b442cbc95d1a57e6aa96fd34d04dfe80529b5bab64387038cd34fe45653d5",
+          "source_identity": "sha256:5062253e91681848d9beed235b40761caea7d247d93f45fdf6f29a508323b3dc",
+          "target": "hashmarks/codemap/freshness_map.py::project_ownership_summary",
+          "unresolved_caller_candidates": 0,
+          "unresolved_calls": []
+        }
+      ],
+      "pre": [
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 19,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 8,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 1,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:6ffa82ed167c98d3de49d8a2a5b5d904414d63550583f9a7a0e4ff9fa3113c40",
+          "source_identity": "sha256:e991c59f93fe22fa90e87c850e30d64f042b859350a7047a37f2ef0ab1080f22",
+          "target": "hashmarks/codemap/change_impact.py::_ImpactState.roles",
+          "unresolved_caller_candidates": 1,
+          "unresolved_calls": [
+            {
+              "candidate_search": {
+                "completeness": "complete",
+                "negative_evidence_admissible": true,
+                "truncation": "complete",
+                "uniqueness_admissible": true
+              },
+              "candidate_symbol_ids": [
+                "hashmarks/codemap/repository_domains.py::classify_repository_path"
+              ],
+              "confidence": "static-name",
+              "line": 143,
+              "path": "hashmarks/codemap/change_impact.py",
+              "resolved_symbol_id": null,
+              "source_symbol_id": "hashmarks/codemap/change_impact.py::_ImpactState.roles",
+              "target_text": "classify_repository_path"
+            }
+          ]
+        },
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 19,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 8,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 1,
+            "unresolved_call_count": 1,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:6ffa82ed167c98d3de49d8a2a5b5d904414d63550583f9a7a0e4ff9fa3113c40",
+          "source_identity": "sha256:cfa65d168cab788f5f83ff3810742590402e7def6e658a7d03b398aaf4918e6f",
+          "target": "hashmarks/codemap/change_relationship_projection.py::_change_impact_roles",
+          "unresolved_caller_candidates": 0,
+          "unresolved_calls": [
+            {
+              "candidate_search": {
+                "completeness": "complete",
+                "negative_evidence_admissible": true,
+                "truncation": "complete",
+                "uniqueness_admissible": true
+              },
+              "candidate_symbol_ids": [
+                "hashmarks/codemap/repository_domains.py::classify_repository_path"
+              ],
+              "confidence": "static-name",
+              "line": 35,
+              "path": "hashmarks/codemap/change_relationship_projection.py",
+              "resolved_symbol_id": null,
+              "source_symbol_id": "hashmarks/codemap/change_relationship_projection.py::_change_impact_roles",
+              "target_text": "classify_repository_path"
+            }
+          ]
+        },
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 11,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 2,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:6ffa82ed167c98d3de49d8a2a5b5d904414d63550583f9a7a0e4ff9fa3113c40",
+          "source_identity": "sha256:1054f7f41e0869a96e19b801e7b17b1a914a602c396eb5af51b1e2f44d464344",
+          "target": "hashmarks/codemap/cross_repository_evidence.py::RepositoryCrossRepository._cross_ownership_projection",
+          "unresolved_caller_candidates": 2,
+          "unresolved_calls": []
+        },
+        {
+          "all_caller_bounds_complete": true,
+          "dimensions": {
+            "context_lines": 9,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 2,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "repository_identity": "sha256:6ffa82ed167c98d3de49d8a2a5b5d904414d63550583f9a7a0e4ff9fa3113c40",
+          "source_identity": "sha256:c87545a00f958ed1f2028c0e4b975f875f55c221c625509ddee20b6eea226bf3",
+          "target": "hashmarks/codemap/freshness_map.py::EvidenceFreshnessMapMixin._ownership_projection",
+          "unresolved_caller_candidates": 1,
+          "unresolved_calls": []
+        }
+      ]
+    },
+    "provider_implementation_identity": "sha256:587a2bca6398d81267f27dcfcfdf6fd02b6f43fd7ba2de798210dfa11b6bba57",
+    "qualification": {
+      "NP-3": {
+        "reason": "One unresolved classify_repository_path call remains in each baseline role mapper and the shared candidate mapper; complete search bounds do not authorize resolution.",
+        "status": "OPEN"
+      },
+      "NP-4": {
+        "reason": "Zero unresolved outgoing repository calls before and after; identical depth and expanded bounds. External/unindexed calls and unknown global caller completeness remain qualified.",
+        "status": "complete-within-admitted-source-scope"
+      }
+    },
+    "remaining_uncertainty_basis": {
+      "interpretation": "Expected conservative callable-binding uncertainty, observed unchanged before and after the consolidation. No package-specific decorator exception added.",
+      "observer_rule": "PythonExportBinding.unwrapped_declaration requires no decorator_list; _python_imported_symbol_binding preserves that qualification.",
+      "source_fact": "Decorated by functools.lru_cache.",
+      "status": "NP-3 structural-locality qualification remains OPEN.",
+      "target": "hashmarks/codemap/repository_domains.py::classify_repository_path"
+    },
+    "same_producer_and_configuration": true,
+    "scope": "Eight exact source files including canonical path-domain dependencies. External/unindexed calls remain qualified as such; this does not prove repository-wide absence or complete callers."
+  },
+  "inputs": {
+    "inputs": {
+      "post": [
+        {
+          "bytes": 5955,
+          "path": "hashmarks/__init__.py",
+          "sha256": "90c160bcc17c6957ef78e81f1c797519b633ec1d11564980479de0f89784b39f"
+        },
+        {
+          "bytes": 5381,
+          "path": "hashmarks/codemap/__init__.py",
+          "sha256": "3097acfbad71230ed097a9d5c619397cb6bf8ef572a26b5d62fe48ccf6669577"
+        },
+        {
+          "bytes": 26244,
+          "path": "hashmarks/codemap/change_impact.py",
+          "sha256": "8c79d2e738e4b892128be2248c2e5ce8843a611a83474f8a83db57c17066a73d"
+        },
+        {
+          "bytes": 5261,
+          "path": "hashmarks/codemap/change_relationship_projection.py",
+          "sha256": "78518dde05d484cf805d902939ef71b4f135d43964c47583d5c031ea14243735"
+        },
+        {
+          "bytes": 10302,
+          "path": "hashmarks/codemap/cross_repository_evidence.py",
+          "sha256": "19ca7ef34cca57f3347245bb72b91d7130f83cd61ccd4ac0173c53d533112255"
+        },
+        {
+          "bytes": 17714,
+          "path": "hashmarks/codemap/freshness_map.py",
+          "sha256": "b33e6046d8d122f2aa4175fffc65337b434288ca90069f489b4344c9c1e958bc"
+        },
+        {
+          "bytes": 4506,
+          "path": "hashmarks/codemap/repository_domains.py",
+          "sha256": "8b0c80ab267f59c51fe70b2da780225872c5de81353ae352e8c46e611d1815de"
+        },
+        {
+          "bytes": 759,
+          "path": "hashmarks/codemap/source_languages.py",
+          "sha256": "60a9ef112ad67198240d149d94811a7403be54696c18b65183ebb340c40f9c4d"
+        }
+      ],
+      "pre": [
+        {
+          "bytes": 5955,
+          "path": "hashmarks/__init__.py",
+          "sha256": "90c160bcc17c6957ef78e81f1c797519b633ec1d11564980479de0f89784b39f"
+        },
+        {
+          "bytes": 5381,
+          "path": "hashmarks/codemap/__init__.py",
+          "sha256": "3097acfbad71230ed097a9d5c619397cb6bf8ef572a26b5d62fe48ccf6669577"
+        },
+        {
+          "bytes": 27103,
+          "path": "hashmarks/codemap/change_impact.py",
+          "sha256": "1a5c72bb587e2e52b4a41164f9a6d03c42604765e01abf28f536647b6fc23f91"
+        },
+        {
+          "bytes": 5181,
+          "path": "hashmarks/codemap/change_relationship_projection.py",
+          "sha256": "c9994d62ab3546d530101db5ef01020ded34db59f98a65d0f3ccfef20244084e"
+        },
+        {
+          "bytes": 10702,
+          "path": "hashmarks/codemap/cross_repository_evidence.py",
+          "sha256": "60c6573926536fae66a04060371d038fa387e2243bcac5bca60e120a16ba5060"
+        },
+        {
+          "bytes": 17681,
+          "path": "hashmarks/codemap/freshness_map.py",
+          "sha256": "44c2e43e431f692bdd60d14ff42b869f3cfada61f0b2532df7ab97dbd3e0b154"
+        },
+        {
+          "bytes": 4506,
+          "path": "hashmarks/codemap/repository_domains.py",
+          "sha256": "8b0c80ab267f59c51fe70b2da780225872c5de81353ae352e8c46e611d1815de"
+        },
+        {
+          "bytes": 759,
+          "path": "hashmarks/codemap/source_languages.py",
+          "sha256": "60a9ef112ad67198240d149d94811a7403be54696c18b65183ebb340c40f9c4d"
+        }
+      ]
+    },
+    "scope": "Exact source declarations and canonical repository-domain dependencies; original tests retained separately. No inferred completeness outside these files."
+  },
+  "rule_bodies": {
+    "classification": "REFACTOR INTERNALLY",
+    "measurements": [
+      {
+        "after": [
+          {
+            "body_sha256": "0d1aaa0f6c1fc3d71eb2cbbd5b013be3d7245fdcec7040196f1b89b9ac2cbac3",
+            "lines": [
+              34,
+              53
+            ],
+            "name": "change_impact_roles",
+            "path": "hashmarks/codemap/change_relationship_projection.py",
+            "span_lines": 20
+          }
+        ],
+        "after_rule_implementations": 1,
+        "before": [
+          {
+            "body_sha256": "0d1aaa0f6c1fc3d71eb2cbbd5b013be3d7245fdcec7040196f1b89b9ac2cbac3",
+            "lines": [
+              142,
+              160
+            ],
+            "name": "roles",
+            "path": "hashmarks/codemap/change_impact.py",
+            "span_lines": 19
+          },
+          {
+            "body_sha256": "0d1aaa0f6c1fc3d71eb2cbbd5b013be3d7245fdcec7040196f1b89b9ac2cbac3",
+            "lines": [
+              34,
+              52
+            ],
+            "name": "_change_impact_roles",
+            "path": "hashmarks/codemap/change_relationship_projection.py",
+            "span_lines": 19
+          }
+        ],
+        "before_rule_implementations": 2,
+        "body_preserved": true,
+        "responsibility": "ordered-impact-roles"
+      },
+      {
+        "after": [
+          {
+            "body_sha256": "89acf9ec6877a89ebde4a73158977a74aecd933755c9d823977696c56f8b033f",
+            "lines": [
+              43,
+              52
+            ],
+            "name": "project_ownership_summary",
+            "path": "hashmarks/codemap/freshness_map.py",
+            "span_lines": 10
+          }
+        ],
+        "after_rule_implementations": 1,
+        "before": [
+          {
+            "body_sha256": "89acf9ec6877a89ebde4a73158977a74aecd933755c9d823977696c56f8b033f",
+            "lines": [
+              153,
+              163
+            ],
+            "name": "_cross_ownership_projection",
+            "path": "hashmarks/codemap/cross_repository_evidence.py",
+            "span_lines": 11
+          },
+          {
+            "body_sha256": "89acf9ec6877a89ebde4a73158977a74aecd933755c9d823977696c56f8b033f",
+            "lines": [
+              61,
+              69
+            ],
+            "name": "_ownership_projection",
+            "path": "hashmarks/codemap/freshness_map.py",
+            "span_lines": 9
+          }
+        ],
+        "before_rule_implementations": 2,
+        "body_preserved": true,
+        "responsibility": "four-field-ownership-summary"
+      }
+    ],
+    "scope": [
+      "hashmarks/codemap/change_impact.py",
+      "hashmarks/codemap/change_relationship_projection.py",
+      "hashmarks/codemap/cross_repository_evidence.py",
+      "hashmarks/codemap/freshness_map.py"
+    ]
+  }
+}

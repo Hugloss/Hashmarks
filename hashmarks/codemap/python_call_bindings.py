@@ -10,6 +10,7 @@ import ast
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
+from itertools import islice
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
 from weakref import ReferenceType, ref
@@ -21,6 +22,7 @@ from .python_exports import (
     PythonExportBinding,
     python_class_member_binding,
     python_class_node,
+    python_import_target,
     python_reference_line,
     python_source_functions,
 )
@@ -45,6 +47,7 @@ class PythonLocalCallBindings:
     method_descriptors: Mapping[int, str]
     nested_calls: Mapping[tuple[_Position, int, str], int]
     function_module_imports: Mapping[tuple[_Position, str], _Position]
+    function_from_imports: Mapping[tuple[_Position, str], tuple[str, int]]
     receiver_calls: frozenset[tuple[_Position, int, str]]
     class_member_writes: frozenset[tuple[int, str | None]] | None
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
@@ -235,11 +238,32 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
     )
 
 
+def _function_from_imports(
+    bindings: PythonBindings,
+) -> Mapping[tuple[_Position, str], tuple[str, int]]:
+    """Retain qualified function-owned import spellings without retaining syntax."""
+    return MappingProxyType(
+        {
+            (_position(scope.node), binding.name): (
+                python_import_target(
+                    binding.imported, cast(ast.alias, binding.node).name
+                ),
+                binding.imported.end_lineno or binding.imported.lineno,
+            )
+            for scope in bindings.syntax.function_scopes.values()
+            for binding in scope.bindings.values()
+            if isinstance(binding.imported, ast.ImportFrom)
+            and bindings.syntax.lookup(binding.name, scope) is binding
+        }
+    )
+
+
 def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
     except BindingObservationBound:
         return PythonLocalCallBindings(
+            MappingProxyType({}),
             MappingProxyType({}),
             MappingProxyType({}),
             MappingProxyType({}),
@@ -290,6 +314,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
                 and bindings.syntax.lookup(binding.name, scope) is binding
             }
         ),
+        _function_from_imports(bindings),
         frozenset(receiver_calls),
         frozenset((cls.lineno, name) for cls, name in bindings.class_member_writes),
         bindings.imported_member_writes(),
@@ -504,3 +529,34 @@ def python_function_module_import(
         ),
         None,
     )
+
+
+def python_function_from_import(
+    snapshot: PythonAstSnapshot, source: str, name: str, line: int
+) -> str | None:
+    """Qualify a preceding from-import in this exact function, never a closure."""
+    callers = python_source_functions(snapshot.function_definitions_by_qualname, source)
+    if len(callers) != 1:
+        return None
+    imported = python_local_call_bindings(snapshot).function_from_imports.get(
+        (_position(callers[0]), name)
+    )
+    return imported[0] if imported is not None and imported[1] < line else None
+
+
+def python_function_from_alias_targets(
+    snapshot: PythonAstSnapshot, name: str
+) -> tuple[list[tuple[str, str]], bool]:
+    """Nominate bounded aliases without strengthening unavailable binding facts."""
+    facts = python_local_call_bindings(snapshot)
+    aliases = list(
+        islice(
+            (
+                (alias, target)
+                for (_, alias), (target, _) in facts.function_from_imports.items()
+                if target.rsplit(".", 1)[-1] == name
+            ),
+            17,
+        )
+    )
+    return aliases, facts.imported_member_writes is not None

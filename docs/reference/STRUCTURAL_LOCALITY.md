@@ -51,7 +51,7 @@ terminal table displays a subset. Its columns have these meanings.
 
 | Column | Meaning |
 | --- | --- |
-| FileLen | Physical file lines, counting the last unterminated line. JSON also includes byte size. An unavailable read shows `?`. |
+| FileLen | Physical file lines using LF, CRLF or CR terminators, counting the last unterminated line. JSON also includes unchanged byte size. An unavailable read shows `?`. |
 | Span | Inclusive indexed lines from the start to the end of the target declaration. Some providers record only a declaration line. |
 | Context | Union of the target and resolved direct callee spans, counted once per file. |
 | Files, Symbols | Distinct files and declarations in that context. |
@@ -105,8 +105,42 @@ The scan reads up to 256 files in path order and up to 8 MiB of source.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
 The response reports limits, skipped file and body counts and up to eight
 groups per family with four locations each. Narrow the path for more detail.
+The table names the shared terms or default key and shows how many sites from
+each group are displayed. These are previews of observed sites, not a complete
+repository inventory.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+### Narrow a large repository before comparing changes
+
+Start with root orientation, then select the production folder and a smaller
+subsystem. For example, from a Hashmarks checkout:
+
+```bash
+hashmarks navigation-profile --overlap --table
+hashmarks navigation-profile --path hashmarks --overlap --table
+hashmarks navigation-profile --path hashmarks/codemap --overlap --table
+hashmarks navigation-profile \
+  hashmarks/codemap/navigation_profile.py::_measure \
+  hashmarks/codemap/navigation_overlap.py::navigation_overlap --overlap --table
+```
+
+Automatic selection can include long test fixtures as well as production
+functions. The overlap file sample is separate from the selected target rows:
+it starts in path order, and a selected target can lie outside that sample.
+Increasing `--limit` changes the number of target rows; it does not raise the
+256-file, source-byte, body-node or group/site preview limits. Narrow the path
+when a limit is reported, then inspect explicit targets and their source.
+Even a scan with no skipped files or file-limit marker remains bounded by the
+other reported limits and does not establish semantic completeness.
+
+Keep the same explicit targets across revisions so automatic ranking does not
+change the sample being compared. Use `structural-locality` for full edge details
+and supported larger call/reference bounds when necessary. Its verification
+depth remains three. The `Tests` column and its three-path preview describe
+structurally related files; inspect the actual test assertions before choosing
+verification. An omitted path or zero count does not establish that tests are
+absent or that the displayed files are sufficient.
 
 ## What the packet owns
 
@@ -646,6 +680,15 @@ repository declaration identity, source visibility, shadowing, ambiguity, cycles
 and the eight-hop bound still qualify resolution. Later assignments do not leave
 an earlier function declaration authoritative. Renamed facade chains retain the
 actual declaration's path and qualified name.
+
+A function-local `from ... import ...` can qualify a later bare call in the same
+function when the import is unconditional, precedes the call and has a unique
+lexical binding. Relative imports, `as` aliases and re-exports use the existing
+import resolver. Calls before or on the import's final line, conditional imports,
+shadowing, rebinding, deletion and observed module-member writes retain
+uncertainty. Closure bindings and `global` or `nonlocal` redirection are not
+promoted by this rule. Exhausted binding or import bounds preserve unresolved
+identity; bounded reverse discovery cannot claim complete caller coverage.
 
 An explicit module import can also qualify a direct call. For example,
 `import pkg.service as svc` can bind `svc.publish()` to a unique repository

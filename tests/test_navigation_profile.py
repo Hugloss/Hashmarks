@@ -11,6 +11,7 @@ from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks.cli import main
+from hashmarks.codemap.navigation_profile import _file_metrics
 from hashmarks.codemap.structural_locality_model import locality_identity
 
 
@@ -198,3 +199,47 @@ def test_cli_native_and_table_views(
     assert "3 distinct lines in 1 file " in text
     assert main([*args, "--path", "missing", "--table"]) == 0
     assert "No eligible indexed" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected_lines"),
+    [
+        pytest.param(b"value = 1\nvalue = 2\n", 2, id="lf"),
+        pytest.param(b"value = 1\r\nvalue = 2\r\n", 2, id="crlf"),
+        pytest.param(b"value = 1\rvalue = 2\r", 2, id="cr"),
+        pytest.param(b"a = 1\r\nb = 2\rc = 3\n", 3, id="mixed"),
+        pytest.param(b"value = 1\rvalue = 2", 2, id="unterminated-cr"),
+        pytest.param(b"value = 1\nvalue = 2", 2, id="unterminated-lf"),
+        pytest.param(b"", 0, id="empty"),
+        pytest.param(b"\r\n\r\n", 2, id="blank-lines"),
+        pytest.param(
+            "# \v\f\x85\u2028\u2029\nvalue = 1".encode(),
+            2,
+            id="nonphysical-separators",
+        ),
+    ],
+)
+def test_file_metrics_counts_physical_newlines_without_rewriting_bytes(
+    tmp_path: Path, raw: bytes, expected_lines: int
+) -> None:
+    path = tmp_path / "settings.py"
+    path.write_bytes(raw)
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        metrics = _file_metrics(cm.structure, "settings.py")
+    assert metrics == {"lines": expected_lines, "bytes": len(raw)}
+    assert path.read_bytes() == raw
+
+
+def test_profile_cr_only_file_lines_match_indexed_declaration_span(
+    tmp_path: Path,
+) -> None:
+    raw = b"def example():\r    value = 2\r    return value\r"
+    (tmp_path / "example.py").write_bytes(raw)
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(["example.py::example"])
+    row = assert_records(packet["targets"])[0]
+    assert row["file"] == {"lines": 3, "bytes": len(raw)}
+    assert row["lines"] == [1, 3]
+    assert row["span_lines"] == 3
+    assert assert_object(row["dimensions"])["context_lines"] == 3

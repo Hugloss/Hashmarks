@@ -13,6 +13,7 @@ from hashmarks.python_ast_cache import parse_python_ast, read_python_ast
 
 from .go_module_declaration import declared_go_module
 from .python_call_bindings import (
+    python_function_from_alias_targets,
     python_import_member_changed,
     python_local_call_bindings,
 )
@@ -316,18 +317,23 @@ class RepositoryImports:
         ):
             return [], False
         try:
-            tree = read_python_ast(self.workspace / path).tree
+            snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], False
-        candidates = python_import_alias_targets(tree, name)
-        complete = len(candidates) <= 16
+        local, local_available = python_function_from_alias_targets(snapshot, name)
+        # Preserve occurrence bounds before deduplication: repeated local aliases
+        # may have exhausted the probe before a later distinct name was seen.
+        candidates = [*python_import_alias_targets(snapshot.tree, name), *local]
+        complete = local_available and len(candidates) <= 16
         aliases = []
         for alias, imported in candidates[:16]:
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
                 complete = False
             if symbols == [target] and not unresolved:
-                if self._python_export_binding(path, alias) == ("reexport", [imported]):
+                if (alias, imported) in local or self._python_export_binding(
+                    path, alias
+                ) == ("reexport", [imported]):
                     aliases.append(alias)
         return sorted(set(aliases)), complete
 
@@ -349,14 +355,54 @@ class RepositoryImports:
         return self._python_export_observation(path, name).declaration is not None
 
     def _resolve_import_symbol_evidence(
-        self, source_path: str, target: str
+        self,
+        source_path: str,
+        target: str,
+        *,
+        supporting_bindings: set[tuple[str, str]] | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         """Expose exact declaration leaves from the existing bounded import walk."""
         paths = self._python_from_target_paths(source_path, target)
         name = target.lstrip(".").rsplit(".", 1)[-1]
         return self._python_member_symbol_evidence(
-            paths, name, unresolved=len(paths) != 1
+            paths,
+            name,
+            unresolved=len(paths) != 1,
+            supporting_bindings=supporting_bindings,
         )
+
+    def _python_function_import_symbol_evidence(
+        self, source_path: str, target: str, snapshot: PythonAstSnapshot
+    ) -> tuple[list[tuple[str, str]], bool]:
+        """Keep every imported/re-exported witness free of source-visible writes."""
+        supporting: set[tuple[str, str]] = set()
+        symbols, unresolved = self._resolve_import_symbol_evidence(
+            source_path, target, supporting_bindings=supporting
+        )
+        if unresolved:
+            return symbols, True
+        module, _, member = self._python_relative_module_candidate(
+            source_path, target
+        ).rpartition(".")
+        rows = self.reads.file_rows(path for path, _name in supporting)
+        members = {(module, member)} | {
+            (str(rows.get(path, {}).get("module_name") or ""), name)
+            for path, name in supporting
+        }
+        if any(
+            not module
+            or python_import_member_changed(
+                snapshot,
+                module,
+                member,
+                relative_package=lambda level: self._python_relative_module_candidate(
+                    source_path, "." * level
+                ),
+            )
+            for module, member in members
+        ):
+            return [], True
+        return symbols, False
 
     def _python_module_call_evidence(
         self,

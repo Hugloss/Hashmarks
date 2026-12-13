@@ -23,6 +23,7 @@ from .ownership.filesystem_lifecycle import locality_lifecycle
 from .python_call_bindings import (
     PythonMethodCall,
     python_direct_method,
+    python_function_from_import,
     python_function_module_import,
     python_import_member_changed,
     python_initializer_effect,
@@ -269,22 +270,7 @@ class RepositoryStructure(ReadScopeOwner):
         if source_qualname and python_function_scope_binds(
             snapshot.function_definitions_by_qualname, source_qualname, short
         ):
-            site = (
-                python_nested_call_site(snapshot, source_qualname, short, line)
-                if visible
-                else None
-            )
-            owned = (
-                [
-                    row
-                    for row in self._qualified_path_symbols(source_path)
-                    if (row.get("parent"), row.get("start_line")) == site
-                    and row.get("name") == short
-                ]
-                if site is not None
-                else []
-            )
-            return _binding_result(owned, candidates, unresolved=site is not None)
+            return self._python_local_call_binding(edge, short, candidates, snapshot)
         observed = self.imports._python_export_observation(
             source_path, short, before_line=None if source_qualname else line
         )
@@ -315,6 +301,39 @@ class RepositoryStructure(ReadScopeOwner):
             )
             return self._python_imported_symbol_binding(symbols, unresolved, candidates)
         return None, candidate_ids, False
+
+    def _python_local_call_binding(
+        self,
+        edge: Mapping[str, object],
+        short: str,
+        candidates: list[dict[str, object]],
+        snapshot: PythonAstSnapshot,
+    ) -> tuple[dict[str, object] | None, list[str], bool]:
+        source_path = str(edge["path"])
+        source = str(edge["source"])
+        line = locality_coordinate(edge.get("line") or 0)
+        if (
+            self.files.decide(source_path).evidence_visibility
+            is not EvidenceVisibility.SOURCE
+        ):
+            return _binding_result([], candidates, unresolved=False)
+        if imported := python_function_from_import(snapshot, source, short, line):
+            symbols, unresolved = self.imports._python_function_import_symbol_evidence(
+                source_path, imported, snapshot
+            )
+            return self._python_imported_symbol_binding(symbols, unresolved, candidates)
+        site = python_nested_call_site(snapshot, source, short, line)
+        owned = (
+            [
+                row
+                for row in self._qualified_path_symbols(source_path)
+                if (row.get("parent"), row.get("start_line")) == site
+                and row.get("name") == short
+            ]
+            if site is not None
+            else []
+        )
+        return _binding_result(owned, candidates, unresolved=site is not None)
 
     def _python_imported_symbol_binding(
         self,
