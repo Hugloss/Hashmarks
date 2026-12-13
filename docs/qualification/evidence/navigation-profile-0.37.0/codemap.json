@@ -1,0 +1,765 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "max_depth": 1,
+    "overlap": true,
+    "ref_limit_per_symbol": 256,
+    "verification_max_depth": 3,
+    "verification_preview_per_target": 3
+  },
+  "evidence_identity": "sha256:7ca0eeeb181dbaae219ef2a778cdd51af6ae97951d29e763ccb6a8c4065c16b7",
+  "execution_effect": "none",
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+  "negative_evidence_admissible": false,
+  "overlap": {
+    "body_limit_count": 19,
+    "bounds": {
+      "bytes": 8388608,
+      "files": 256,
+      "groups_per_family": 8,
+      "python_body_nodes": 512,
+      "sites_per_group": 4
+    },
+    "file_names": {
+      "groups": [
+        {
+          "kind": "file",
+          "shared_terms": "action task",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "task_action_projection",
+              "path": "hashmarks/codemap/task_action_projection.py"
+            },
+            {
+              "line": 1,
+              "name": "task_action_types",
+              "path": "hashmarks/codemap/task_action_types.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "adapter relationship",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "lsp_relationship_adapter",
+              "path": "hashmarks/codemap/lsp_relationship_adapter.py"
+            },
+            {
+              "line": 1,
+              "name": "scip_relationship_adapter",
+              "path": "hashmarks/codemap/scip_relationship_adapter.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "adapter scip",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "scip_adapter",
+              "path": "hashmarks/codemap/scip_adapter.py"
+            },
+            {
+              "line": 1,
+              "name": "scip_relationship_adapter",
+              "path": "hashmarks/codemap/scip_relationship_adapter.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "binding evidence",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "repository_evidence_binding_delta",
+              "path": "hashmarks/codemap/repository_evidence_binding_delta.py"
+            },
+            {
+              "line": 1,
+              "name": "repository_evidence_binding_validation",
+              "path": "hashmarks/codemap/repository_evidence_binding_validation.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "binding scope",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "ecmascript_binding_scope",
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py"
+            },
+            {
+              "line": 1,
+              "name": "python_binding_scope",
+              "path": "hashmarks/codemap/python_binding_scope.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "bindings python",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "python_bindings",
+              "path": "hashmarks/codemap/python_bindings.py"
+            },
+            {
+              "line": 1,
+              "name": "python_call_bindings",
+              "path": "hashmarks/codemap/python_call_bindings.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "cache invalidation",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "cache_invalidation",
+              "path": "hashmarks/codemap/cache_invalidation.py"
+            },
+            {
+              "line": 1,
+              "name": "cache_invalidation",
+              "path": "hashmarks/codemap/ownership/cache_invalidation.py"
+            }
+          ]
+        },
+        {
+          "kind": "file",
+          "shared_terms": "cache ownership",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 1,
+              "name": "cache_ownership",
+              "path": "hashmarks/codemap/cache_ownership.py"
+            },
+            {
+              "line": 1,
+              "name": "cache_ownership",
+              "path": "hashmarks/codemap/ownership/cache_ownership.py"
+            }
+          ]
+        }
+      ],
+      "observed_groups": 33
+    },
+    "files_observed": 184,
+    "files_skipped": 0,
+    "more_files": false,
+    "negative_evidence_admissible": false,
+    "python_bodies": {
+      "groups": [
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 142,
+              "name": "roles",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 34,
+              "name": "_change_impact_roles",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            }
+          ]
+        },
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 30,
+              "name": "__init__",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 34,
+              "name": "__init__",
+              "path": "hashmarks/codemap/intelligence_economics.py"
+            }
+          ]
+        },
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 153,
+              "name": "_cross_ownership_projection",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 61,
+              "name": "_ownership_projection",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ]
+        },
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 267,
+              "name": "_task_action_verification_plan",
+              "path": "hashmarks/codemap/evidence_packet.py"
+            },
+            {
+              "line": 181,
+              "name": "_task_decision_verification_plan",
+              "path": "hashmarks/codemap/task_receipts.py"
+            }
+          ]
+        }
+      ],
+      "observed_groups": 4
+    },
+    "python_defaults": {
+      "groups": [
+        {
+          "key": "_allow_incomplete",
+          "site_count": 4,
+          "sites": [
+            {
+              "line": 261,
+              "name": "_allow_incomplete",
+              "path": "hashmarks/codemap/decision_session.py"
+            },
+            {
+              "line": 1479,
+              "name": "_allow_incomplete",
+              "path": "hashmarks/codemap/indexing_lifecycle.py"
+            },
+            {
+              "line": 395,
+              "name": "_allow_incomplete",
+              "path": "hashmarks/codemap/decision_session.py"
+            },
+            {
+              "line": 495,
+              "name": "_allow_incomplete",
+              "path": "hashmarks/codemap/decision_session.py"
+            }
+          ],
+          "syntax": "matching-literals"
+        },
+        {
+          "key": "_delta_schema",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 26,
+              "name": "_DELTA_SCHEMA",
+              "path": "hashmarks/codemap/evidence_correlation_replay.py"
+            },
+            {
+              "line": 27,
+              "name": "_DELTA_SCHEMA",
+              "path": "hashmarks/codemap/repository_declaration_discovery.py"
+            }
+          ],
+          "syntax": "different-literals"
+        },
+        {
+          "key": "_digest",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 59,
+              "name": "_DIGEST",
+              "path": "hashmarks/codemap/lsp_relationship_adapter.py"
+            },
+            {
+              "line": 49,
+              "name": "_DIGEST",
+              "path": "hashmarks/codemap/semantic_relationship_model.py"
+            }
+          ],
+          "syntax": "expression-present"
+        },
+        {
+          "key": "_fields",
+          "site_count": 4,
+          "sites": [
+            {
+              "line": 33,
+              "name": "_FIELDS",
+              "path": "hashmarks/codemap/dependency_projection.py"
+            },
+            {
+              "line": 22,
+              "name": "_FIELDS",
+              "path": "hashmarks/codemap/dependency_resolution_contract.py"
+            },
+            {
+              "line": 22,
+              "name": "_FIELDS",
+              "path": "hashmarks/codemap/dependency_version_predicates.py"
+            },
+            {
+              "line": 45,
+              "name": "_FIELDS",
+              "path": "hashmarks/codemap/lsp_relationship_adapter.py"
+            }
+          ],
+          "syntax": "expression-present"
+        },
+        {
+          "key": "_max_groups",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 25,
+              "name": "_MAX_GROUPS",
+              "path": "hashmarks/codemap/navigation_overlap.py"
+            },
+            {
+              "line": 26,
+              "name": "_MAX_GROUPS",
+              "path": "hashmarks/codemap/static_python_interface_declarations.py"
+            }
+          ],
+          "syntax": "different-literals"
+        },
+        {
+          "key": "_max_id_chars",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 34,
+              "name": "_MAX_ID_CHARS",
+              "path": "hashmarks/codemap/dependency_resolution_evidence.py"
+            },
+            {
+              "line": 42,
+              "name": "_MAX_ID_CHARS",
+              "path": "hashmarks/codemap/evidence_correlation.py"
+            }
+          ],
+          "syntax": "matching-literals"
+        },
+        {
+          "key": "_max_paths",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 27,
+              "name": "_MAX_PATHS",
+              "path": "hashmarks/codemap/dependency_projection.py"
+            },
+            {
+              "line": 25,
+              "name": "_MAX_PATHS",
+              "path": "hashmarks/codemap/static_python_interface_declarations.py"
+            }
+          ],
+          "syntax": "different-literals"
+        },
+        {
+          "key": "_max_source_bytes",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 31,
+              "name": "_MAX_SOURCE_BYTES",
+              "path": "hashmarks/codemap/dependency_projection.py"
+            },
+            {
+              "line": 22,
+              "name": "_MAX_SOURCE_BYTES",
+              "path": "hashmarks/codemap/task_evidence_source_context.py"
+            }
+          ],
+          "syntax": "different-literals"
+        }
+      ],
+      "observed_groups": 121
+    },
+    "scope": "scoped-files",
+    "symbol_names": {
+      "groups": [
+        {
+          "kind": "symbol",
+          "shared_terms": "_append",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 376,
+              "name": "_append",
+              "path": "hashmarks/codemap/ecmascript_bindings.py"
+            },
+            {
+              "line": 131,
+              "name": "_append",
+              "path": "hashmarks/codemap/make_shell_declarations.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_assignment",
+          "site_count": 3,
+          "sites": [
+            {
+              "line": 336,
+              "name": "_assignment",
+              "path": "hashmarks/codemap/ecmascript_syntax.py"
+            },
+            {
+              "line": 98,
+              "name": "_Assignment",
+              "path": "hashmarks/codemap/make_shell_declarations.py"
+            },
+            {
+              "line": 842,
+              "name": "_assignment",
+              "path": "hashmarks/codemap/make_shell_declarations.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_call",
+          "site_count": 3,
+          "sites": [
+            {
+              "line": 714,
+              "name": "_call",
+              "path": "hashmarks/codemap/ecmascript_bindings.py"
+            },
+            {
+              "line": 362,
+              "name": "_call",
+              "path": "hashmarks/codemap/ecmascript_syntax.py"
+            },
+            {
+              "line": 431,
+              "name": "_call",
+              "path": "hashmarks/codemap/filesystem_lifecycle.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_callee",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 34,
+              "name": "_callee",
+              "path": "hashmarks/codemap/function_boundary_syntax.py"
+            },
+            {
+              "line": 47,
+              "name": "_callee",
+              "path": "hashmarks/codemap/handler_input_syntax.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_candidate",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 975,
+              "name": "_candidate",
+              "path": "hashmarks/codemap/make_shell_declarations.py"
+            },
+            {
+              "line": 31,
+              "name": "_Candidate",
+              "path": "hashmarks/codemap/make_shell_static_bindings.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_context",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 163,
+              "name": "_Context",
+              "path": "hashmarks/codemap/ecmascript_bindings.py"
+            },
+            {
+              "line": 221,
+              "name": "_context",
+              "path": "hashmarks/codemap/function_boundary_syntax.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_declaration",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 274,
+              "name": "_declaration",
+              "path": "hashmarks/codemap/ecmascript_bindings.py"
+            },
+            {
+              "line": 433,
+              "name": "_declaration",
+              "path": "hashmarks/codemap/providers.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "_declarations",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 501,
+              "name": "_declarations",
+              "path": "hashmarks/codemap/make_shell_declarations.py"
+            },
+            {
+              "line": 19,
+              "name": "_declarations",
+              "path": "hashmarks/codemap/repository_declaration_delta.py"
+            }
+          ]
+        }
+      ],
+      "observed_groups": 978
+    }
+  },
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+  "schema": "hashmarks.navigation-profile.v1",
+  "selection": {
+    "basis": "longest-indexed-callables",
+    "eligible_count": 3379,
+    "limit": 5,
+    "omitted_count": 3374,
+    "path": "hashmarks/codemap",
+    "selected_count": 5
+  },
+  "summary": {
+    "context_lines": 1030,
+    "file_count": 6,
+    "symbol_count": 16,
+    "verifier_file_count": 401
+  },
+  "targets": [
+    {
+      "coverage": {
+        "call_limit_reached": true,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 275,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 40,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 5,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 11,
+        "verifier_file_count": 166
+      },
+      "file": {
+        "bytes": 33605,
+        "lines": 887
+      },
+      "lines": [
+        645,
+        862
+      ],
+      "source_identity": "sha256:8114304ff61dc6945f510a863014ceac7f0fe24fcea59f543609dd0969850170",
+      "span_lines": 218,
+      "target": "hashmarks/codemap/dependency_resolution_query.py::dependency_query",
+      "verification_paths": [
+        "tests/test_backend_consumer_pair_evidence.py",
+        "tests/test_backend_evaluation_workflows.py",
+        "tests/test_backend_navigation_ablation.py"
+      ],
+      "verification_paths_omitted": 163
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 11
+      },
+      "dimensions": {
+        "context_lines": 273,
+        "cross_file_symbol_count": 2,
+        "external_or_unindexed_call_count": 8,
+        "file_count": 3,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 5,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 299
+      },
+      "file": {
+        "bytes": 59443,
+        "lines": 1515
+      },
+      "lines": [
+        291,
+        449
+      ],
+      "source_identity": "sha256:e8780fae836e77fbf31a7e39fdab285779fd6a85e1158290e39d33cf4aa9c532",
+      "span_lines": 159,
+      "target": "hashmarks/codemap/repository_index_store.py::WorkspaceMapStore.__init__",
+      "verification_paths": [
+        "tests/native_evidence_support.py",
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py"
+      ],
+      "verification_paths_omitted": 296
+    },
+    {
+      "coverage": {
+        "call_limit_reached": true,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 154,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 44,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 3,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 14,
+        "verifier_file_count": 39
+      },
+      "file": {
+        "bytes": 60799,
+        "lines": 1502
+      },
+      "lines": [
+        1349,
+        1502
+      ],
+      "source_identity": "sha256:c1c2d27771bd4c09a2a0487637de8239db41b80cb079319b5b49c05c8371c0ea",
+      "span_lines": 154,
+      "target": "hashmarks/codemap/dependency_resolution_evidence.py::DependencyResolutionEvidenceMixin._dependency_resolution_delta_v3",
+      "verification_paths": [
+        "tests/test_codemap_query_router.py",
+        "tests/test_codemap_surface_calibration.py",
+        "tests/test_component_input_binding.py"
+      ],
+      "verification_paths_omitted": 36
+    },
+    {
+      "coverage": {
+        "call_limit_reached": true,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 149,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 61,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 3,
+        "verifier_file_count": 62
+      },
+      "file": {
+        "bytes": 50827,
+        "lines": 1224
+      },
+      "lines": [
+        430,
+        578
+      ],
+      "source_identity": "sha256:3f9cfe2e67019ffeba7e2eead1eea3cf5c4824779828fd21eac96d1267fbbd05",
+      "span_lines": 149,
+      "target": "hashmarks/codemap/task_evidence_scoped_method.py::TaskEvidenceScopedMethodMixin._task_evidence_candidate_verifiers",
+      "verification_paths": [
+        "tests/test_agent_native_evidence.py",
+        "tests/test_backend_changed_line_evidence.py",
+        "tests/test_backend_declaration_transport.py"
+      ],
+      "verification_paths_omitted": 59
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 179,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 21,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 19,
+        "verifier_file_count": 39
+      },
+      "file": {
+        "bytes": 60799,
+        "lines": 1502
+      },
+      "lines": [
+        137,
+        273
+      ],
+      "source_identity": "sha256:ee88842cf7481d8e338468d003d5fce067283103952b4d6567d5af8ef5e77995",
+      "span_lines": 137,
+      "target": "hashmarks/codemap/dependency_resolution_evidence.py::DependencyResolutionEvidenceMixin._dependency_resolution_evidence_v3",
+      "verification_paths": [
+        "tests/test_codemap_query_router.py",
+        "tests/test_codemap_surface_calibration.py",
+        "tests/test_component_input_binding.py"
+      ],
+      "verification_paths_omitted": 36
+    }
+  ]
+}

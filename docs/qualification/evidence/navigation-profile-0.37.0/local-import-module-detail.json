@@ -1,0 +1,208 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 1,
+    "ref_limit_per_symbol": 256,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "claims": {
+    "ambiguous_calls_promoted_to_exact": false,
+    "execution_authority": false,
+    "refactor_recommendation": false,
+    "semantic_responsibility_inferred": false
+  },
+  "dimensions": {
+    "context_lines": 5,
+    "cross_file_symbol_count": 1,
+    "external_or_unindexed_call_count": 0,
+    "file_count": 2,
+    "forwarding_only_symbol_count": 1,
+    "forwarding_unknown_symbol_count": 0,
+    "max_navigation_depth": 1,
+    "symbol_count": 2,
+    "target_exact_caller_count": 0,
+    "unresolved_call_count": 0,
+    "verifier_file_count": 0
+  },
+  "edges": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "pkg/callee.py::helper"
+      ],
+      "confidence": "static-name",
+      "line": 4,
+      "path": "pkg/module_import.py",
+      "resolved_symbol_id": "pkg/callee.py::helper",
+      "source_symbol_id": "pkg/module_import.py::module_from",
+      "target_text": "helper"
+    }
+  ],
+  "evidence_identity": "sha256:e9ef2639fb86f9e55b4e828f44a4e79dcd5e0532704dc8f0f45b75b8054b92ac",
+  "external_or_unindexed_calls": [],
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:af1174cb55686f938525c83e934e455b37eda67c2952bf1f94d92d71f5e16cd1",
+  "native_semantic_relationships": {
+    "authority": "scip-producer-claim-only",
+    "negative_evidence_admissible": false,
+    "observation_coverage": {
+      "definition_limit": 128,
+      "definition_scope": "exact-admitted-path-display-name-start-line",
+      "definitions_observed": 0,
+      "negative_evidence_admissible": false,
+      "producer_response_completeness": "unknown",
+      "relationship_limit_per_definition": 64,
+      "state": "no-provider-observation",
+      "truncated": false
+    },
+    "producer_bindings": [],
+    "provider_capabilities": [],
+    "provider_status_truncated": false,
+    "relationships": [],
+    "scope": "target-definition-start-line-only",
+    "source_revision": {
+      "binding_state": "unknown",
+      "observed_at_import": [],
+      "observed_current": "d585126b0a44b547c7d25d08fc704bdca712efe0b12f668de4289ccf8ed94ca5",
+      "producer_claim_state": "not-captured-by-scip-adapter",
+      "producer_claimed_revision": null,
+      "same_as_current_observation": null
+    },
+    "target_resolution_truncated": false,
+    "target_resolutions": [],
+    "truncated": false
+  },
+  "nodes": [
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 0,
+      "exact_callers": [],
+      "file_digest": "d585126b0a44b547c7d25d08fc704bdca712efe0b12f668de4289ccf8ed94ca5",
+      "forwarding_only": true,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        3,
+        4
+      ],
+      "name": "module_from",
+      "navigation_depth": 0,
+      "path": "pkg/module_import.py",
+      "qualname": "module_from",
+      "signature": "def module_from()",
+      "symbol_evidence_identity": "sha256:0f7629634ffacb38ff095cebee32354fe18aa47db0dba8e71dfcfd7273e4734e",
+      "symbol_id": "pkg/module_import.py::module_from",
+      "symbol_source_identity": "sha256:f0ddcb70c6b6a669481fc13f72c0582195ad3e0a5a4e5f78d1de8b22a2c4599d",
+      "unresolved_caller_candidates": []
+    },
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 1,
+      "exact_callers": [
+        {
+          "confidence": "static-name",
+          "line": 4,
+          "path": "pkg/module_import.py",
+          "source": "module_from"
+        }
+      ],
+      "file_digest": "476e1004de99238e53be458f9b79f4bb1555f9ff0f2575a351763b75d65a0f17",
+      "forwarding_only": false,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        1,
+        3
+      ],
+      "name": "helper",
+      "navigation_depth": 1,
+      "path": "pkg/callee.py",
+      "qualname": "helper",
+      "signature": "def helper()",
+      "symbol_evidence_identity": "sha256:a8c046acab171fc3412ee603d3c5be5d8c9198d04d8a9ac896e86545f4486cee",
+      "symbol_id": "pkg/callee.py::helper",
+      "symbol_source_identity": "sha256:2ba76351eee70674a18ddc199ae83985768970e263b0f248c29c2a5c9a1f6faa",
+      "unresolved_caller_candidates": []
+    }
+  ],
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+  "resource_lifecycle": {
+    "accounting": {
+      "analyzed_paths": 2,
+      "bounded_paths": 0,
+      "considered_paths": 2,
+      "failed_paths": 0,
+      "observed": 0,
+      "omitted": 0,
+      "requested_paths": 2,
+      "returned": 0
+    },
+    "authority": "repository-evidence-only",
+    "bounds": {
+      "calls_per_symbol": 64,
+      "candidate_paths": 10000,
+      "max_depth": 1,
+      "observations": 256,
+      "references_per_symbol": 256,
+      "symbols_per_anchor": 256
+    },
+    "coverage": {
+      "completeness": "incomplete",
+      "negative_evidence_admissible": false,
+      "runtime_protection": "unverified",
+      "truncated": false
+    },
+    "execution_effect": "none",
+    "generation": 1,
+    "observation_identity": "sha256:280853cfcf4f2b8ce434500c680c5ef3939917e7802d71ebd29480618d1b6e6c",
+    "observations": [],
+    "operations": [],
+    "producer": {
+      "implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+      "rules": "python-filesystem-source-bindings.v1",
+      "version": "0.37.0"
+    },
+    "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+    "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+    "scope": [
+      "pkg/callee.py",
+      "pkg/module_import.py"
+    ],
+    "source_revisions": {
+      "pkg/callee.py": "476e1004de99238e53be458f9b79f4bb1555f9ff0f2575a351763b75d65a0f17",
+      "pkg/module_import.py": "d585126b0a44b547c7d25d08fc704bdca712efe0b12f668de4289ccf8ed94ca5"
+    },
+    "stale": null,
+    "unresolved": [
+      {
+        "line": 4,
+        "path": "pkg/module_import.py",
+        "reason": "callee-exit-flow-unresolved",
+        "symbol": "module_from"
+      }
+    ]
+  },
+  "schema": "hashmarks.structural-locality.v1",
+  "source_identity": "sha256:f0ddcb70c6b6a669481fc13f72c0582195ad3e0a5a4e5f78d1de8b22a2c4599d",
+  "target": "pkg/module_import.py::module_from",
+  "target_symbol_id": "pkg/module_import.py::module_from",
+  "unresolved_calls": [],
+  "verification_paths": []
+}

@@ -1,0 +1,195 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 1,
+    "ref_limit_per_symbol": 256,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "claims": {
+    "ambiguous_calls_promoted_to_exact": false,
+    "execution_authority": false,
+    "refactor_recommendation": false,
+    "semantic_responsibility_inferred": false
+  },
+  "dimensions": {
+    "context_lines": 4,
+    "cross_file_symbol_count": 0,
+    "external_or_unindexed_call_count": 1,
+    "file_count": 1,
+    "forwarding_only_symbol_count": 0,
+    "forwarding_unknown_symbol_count": 0,
+    "max_navigation_depth": 0,
+    "symbol_count": 1,
+    "target_exact_caller_count": 0,
+    "unresolved_call_count": 0,
+    "verifier_file_count": 0
+  },
+  "edges": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "pkg/callee.py::helper"
+      ],
+      "confidence": "static-name",
+      "line": 4,
+      "path": "pkg/rebound.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "pkg/rebound.py::rebound_from",
+      "target_text": "helper"
+    }
+  ],
+  "evidence_identity": "sha256:8250125658221eb30303ab0fe8da4b57a083a5c8fdfcc6c489d20484c5232779",
+  "external_or_unindexed_calls": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "pkg/callee.py::helper"
+      ],
+      "confidence": "static-name",
+      "line": 4,
+      "path": "pkg/rebound.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "pkg/rebound.py::rebound_from",
+      "target_text": "helper"
+    }
+  ],
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:af1174cb55686f938525c83e934e455b37eda67c2952bf1f94d92d71f5e16cd1",
+  "native_semantic_relationships": {
+    "authority": "scip-producer-claim-only",
+    "negative_evidence_admissible": false,
+    "observation_coverage": {
+      "definition_limit": 128,
+      "definition_scope": "exact-admitted-path-display-name-start-line",
+      "definitions_observed": 0,
+      "negative_evidence_admissible": false,
+      "producer_response_completeness": "unknown",
+      "relationship_limit_per_definition": 64,
+      "state": "no-provider-observation",
+      "truncated": false
+    },
+    "producer_bindings": [],
+    "provider_capabilities": [],
+    "provider_status_truncated": false,
+    "relationships": [],
+    "scope": "target-definition-start-line-only",
+    "source_revision": {
+      "binding_state": "unknown",
+      "observed_at_import": [],
+      "observed_current": "e919c0c31bafdb0eb534400b7ad037d604a4591e43ee3182e2a668ce63607f5b",
+      "producer_claim_state": "not-captured-by-scip-adapter",
+      "producer_claimed_revision": null,
+      "same_as_current_observation": null
+    },
+    "target_resolution_truncated": false,
+    "target_resolutions": [],
+    "truncated": false
+  },
+  "nodes": [
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 0,
+      "exact_callers": [],
+      "file_digest": "e919c0c31bafdb0eb534400b7ad037d604a4591e43ee3182e2a668ce63607f5b",
+      "forwarding_only": false,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        1,
+        4
+      ],
+      "name": "rebound_from",
+      "navigation_depth": 0,
+      "path": "pkg/rebound.py",
+      "qualname": "rebound_from",
+      "signature": "def rebound_from(replacement)",
+      "symbol_evidence_identity": "sha256:e8b233808ee83008df4d3f85822156fb5d3bc8f5dab6b076fe3a8c921c0fa81e",
+      "symbol_id": "pkg/rebound.py::rebound_from",
+      "symbol_source_identity": "sha256:ab6873b54a6b918e2716f9a394ad73a860a195d0ba2014a21ba7c6e8db93c1d2",
+      "unresolved_caller_candidates": []
+    }
+  ],
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+  "resource_lifecycle": {
+    "accounting": {
+      "analyzed_paths": 1,
+      "bounded_paths": 0,
+      "considered_paths": 1,
+      "failed_paths": 0,
+      "observed": 0,
+      "omitted": 0,
+      "requested_paths": 1,
+      "returned": 0
+    },
+    "authority": "repository-evidence-only",
+    "bounds": {
+      "calls_per_symbol": 64,
+      "candidate_paths": 10000,
+      "max_depth": 1,
+      "observations": 256,
+      "references_per_symbol": 256,
+      "symbols_per_anchor": 256
+    },
+    "coverage": {
+      "completeness": "incomplete",
+      "negative_evidence_admissible": false,
+      "runtime_protection": "unverified",
+      "truncated": false
+    },
+    "execution_effect": "none",
+    "generation": 1,
+    "observation_identity": "sha256:bb1747392dae07e3c2ae206050d03bec2e22ce7a0780db405cf059000743f428",
+    "observations": [],
+    "operations": [],
+    "producer": {
+      "implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+      "rules": "python-filesystem-source-bindings.v1",
+      "version": "0.37.0"
+    },
+    "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+    "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+    "scope": [
+      "pkg/rebound.py"
+    ],
+    "source_revisions": {
+      "pkg/rebound.py": "e919c0c31bafdb0eb534400b7ad037d604a4591e43ee3182e2a668ce63607f5b"
+    },
+    "stale": null,
+    "unresolved": [
+      {
+        "line": 4,
+        "path": "pkg/rebound.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "rebound_from"
+      }
+    ]
+  },
+  "schema": "hashmarks.structural-locality.v1",
+  "source_identity": "sha256:ab6873b54a6b918e2716f9a394ad73a860a195d0ba2014a21ba7c6e8db93c1d2",
+  "target": "pkg/rebound.py::rebound_from",
+  "target_symbol_id": "pkg/rebound.py::rebound_from",
+  "unresolved_calls": [],
+  "verification_paths": []
+}

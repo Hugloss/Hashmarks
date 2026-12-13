@@ -1,0 +1,7 @@
+{
+  "artifact_checksums_passed": 19,
+  "native_evidence_identities_passed": 13,
+  "self_repository_identities_passed": 8,
+  "root_replay_bytes_equal": true,
+  "scope": "19 original evidence artifacts; this receipt and later hygiene/preflight logs are outside that audit count"
+}

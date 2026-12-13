@@ -1,0 +1,263 @@
+{
+  "measurement": "direct-source-helper-characterization",
+  "provider_version": "0.37.0",
+  "python_version": "3.12.16",
+  "role_controls": [
+    {
+      "path": "src/engine.py",
+      "expected": [
+        "implementation"
+      ],
+      "impact_result": [
+        "implementation"
+      ],
+      "relationship_result": [
+        "implementation"
+      ],
+      "passed": true
+    },
+    {
+      "path": "tests/test_engine.py",
+      "expected": [
+        "verification"
+      ],
+      "impact_result": [
+        "verification"
+      ],
+      "relationship_result": [
+        "verification"
+      ],
+      "passed": true
+    },
+    {
+      "path": "schema.json",
+      "expected": [
+        "contract",
+        "build_config"
+      ],
+      "impact_result": [
+        "contract",
+        "build_config"
+      ],
+      "relationship_result": [
+        "contract",
+        "build_config"
+      ],
+      "passed": true
+    },
+    {
+      "path": "AGENTS.md",
+      "expected": [
+        "contract",
+        "orientation"
+      ],
+      "impact_result": [
+        "contract",
+        "orientation"
+      ],
+      "relationship_result": [
+        "contract",
+        "orientation"
+      ],
+      "passed": true
+    },
+    {
+      "path": "docs/architecture.md",
+      "expected": [
+        "orientation"
+      ],
+      "impact_result": [
+        "orientation"
+      ],
+      "relationship_result": [
+        "orientation"
+      ],
+      "passed": true
+    },
+    {
+      "path": "Makefile",
+      "expected": [
+        "build_config"
+      ],
+      "impact_result": [
+        "build_config"
+      ],
+      "relationship_result": [
+        "build_config"
+      ],
+      "passed": true
+    },
+    {
+      "path": "scripts/build.sh",
+      "expected": [
+        "build_config"
+      ],
+      "impact_result": [
+        "build_config"
+      ],
+      "relationship_result": [
+        "build_config"
+      ],
+      "passed": true
+    },
+    {
+      "path": "unknown.bin",
+      "expected": [
+        "other"
+      ],
+      "impact_result": [
+        "other"
+      ],
+      "relationship_result": [
+        "other"
+      ],
+      "passed": true
+    },
+    {
+      "path": "src/test_factory.py",
+      "expected": [
+        "implementation"
+      ],
+      "impact_result": [
+        "implementation"
+      ],
+      "relationship_result": [
+        "implementation"
+      ],
+      "passed": true
+    }
+  ],
+  "ownership_controls": [
+    {
+      "case": "missing",
+      "input": {},
+      "expected": null,
+      "cross_repository_result": null,
+      "freshness_result": null,
+      "passed": true
+    },
+    {
+      "case": "null",
+      "input": {
+        "ownership_resolution": null
+      },
+      "expected": null,
+      "cross_repository_result": null,
+      "freshness_result": null,
+      "passed": true
+    },
+    {
+      "case": "ambiguous",
+      "input": {
+        "ownership_resolution": {
+          "status": "ambiguous",
+          "selected": null,
+          "via": null,
+          "owner_path": [],
+          "extra": "ignored"
+        }
+      },
+      "expected": {
+        "status": "ambiguous",
+        "selected": null,
+        "via": null,
+        "owner_path": []
+      },
+      "cross_repository_result": {
+        "status": "ambiguous",
+        "selected": null,
+        "via": null,
+        "owner_path": []
+      },
+      "freshness_result": {
+        "status": "ambiguous",
+        "selected": null,
+        "via": null,
+        "owner_path": []
+      },
+      "passed": true
+    },
+    {
+      "case": "resolved",
+      "input": {
+        "ownership_resolution": {
+          "status": "resolved",
+          "selected": "src/engine.py",
+          "via": "exact",
+          "owner_path": [
+            {
+              "from": "tests/test_engine.py",
+              "to": "src/engine.py",
+              "relation": "imports"
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "resolved",
+        "selected": "src/engine.py",
+        "via": "exact",
+        "owner_path": [
+          {
+            "from": "tests/test_engine.py",
+            "to": "src/engine.py",
+            "relation": "imports"
+          }
+        ]
+      },
+      "cross_repository_result": {
+        "status": "resolved",
+        "selected": "src/engine.py",
+        "via": "exact",
+        "owner_path": [
+          {
+            "from": "tests/test_engine.py",
+            "to": "src/engine.py",
+            "relation": "imports"
+          }
+        ]
+      },
+      "freshness_result": {
+        "status": "resolved",
+        "selected": "src/engine.py",
+        "via": "exact",
+        "owner_path": [
+          {
+            "from": "tests/test_engine.py",
+            "to": "src/engine.py",
+            "relation": "imports"
+          }
+        ]
+      },
+      "passed": true
+    }
+  ],
+  "same_body_different_global_control": {
+    "input_description": "mapping with x=float('nan')",
+    "reason": "Matching _identity bodies resolve _canonical_bytes to different serializers.",
+    "outcomes": [
+      {
+        "module": "hashmarks.qualification_units",
+        "expected_kind": "ValueError",
+        "expected_value": null,
+        "actual": {
+          "kind": "ValueError",
+          "message": "Out of range float values are not JSON compliant: nan"
+        },
+        "passed": true
+      },
+      {
+        "module": "hashmarks.qualified_identity",
+        "expected_kind": "bytes",
+        "expected_value": "{\"x\":NaN}",
+        "actual": {
+          "kind": "bytes",
+          "value": "{\"x\":NaN}"
+        },
+        "passed": true
+      }
+    ]
+  },
+  "passed": true,
+  "scope": "Nine role paths, four ownership inputs, and one non-finite serializer counterexample; not an end-to-end equivalence proof."
+}

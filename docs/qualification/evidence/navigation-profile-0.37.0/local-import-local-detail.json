@@ -1,0 +1,195 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 1,
+    "ref_limit_per_symbol": 256,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "claims": {
+    "ambiguous_calls_promoted_to_exact": false,
+    "execution_authority": false,
+    "refactor_recommendation": false,
+    "semantic_responsibility_inferred": false
+  },
+  "dimensions": {
+    "context_lines": 3,
+    "cross_file_symbol_count": 0,
+    "external_or_unindexed_call_count": 1,
+    "file_count": 1,
+    "forwarding_only_symbol_count": 0,
+    "forwarding_unknown_symbol_count": 0,
+    "max_navigation_depth": 0,
+    "symbol_count": 1,
+    "target_exact_caller_count": 0,
+    "unresolved_call_count": 0,
+    "verifier_file_count": 0
+  },
+  "edges": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "pkg/callee.py::helper"
+      ],
+      "confidence": "static-name",
+      "line": 3,
+      "path": "pkg/local_import.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "pkg/local_import.py::local_from",
+      "target_text": "helper"
+    }
+  ],
+  "evidence_identity": "sha256:ec020ae3e46d48f0a7924c48b673c20c4055a48cc53d0507e1c57fa5d13d5546",
+  "external_or_unindexed_calls": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "pkg/callee.py::helper"
+      ],
+      "confidence": "static-name",
+      "line": 3,
+      "path": "pkg/local_import.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "pkg/local_import.py::local_from",
+      "target_text": "helper"
+    }
+  ],
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:af1174cb55686f938525c83e934e455b37eda67c2952bf1f94d92d71f5e16cd1",
+  "native_semantic_relationships": {
+    "authority": "scip-producer-claim-only",
+    "negative_evidence_admissible": false,
+    "observation_coverage": {
+      "definition_limit": 128,
+      "definition_scope": "exact-admitted-path-display-name-start-line",
+      "definitions_observed": 0,
+      "negative_evidence_admissible": false,
+      "producer_response_completeness": "unknown",
+      "relationship_limit_per_definition": 64,
+      "state": "no-provider-observation",
+      "truncated": false
+    },
+    "producer_bindings": [],
+    "provider_capabilities": [],
+    "provider_status_truncated": false,
+    "relationships": [],
+    "scope": "target-definition-start-line-only",
+    "source_revision": {
+      "binding_state": "unknown",
+      "observed_at_import": [],
+      "observed_current": "c9cf0966ef6c46a136809b2e68464b779705de4bec1558bc88f1dca2bbef0f9d",
+      "producer_claim_state": "not-captured-by-scip-adapter",
+      "producer_claimed_revision": null,
+      "same_as_current_observation": null
+    },
+    "target_resolution_truncated": false,
+    "target_resolutions": [],
+    "truncated": false
+  },
+  "nodes": [
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 0,
+      "exact_callers": [],
+      "file_digest": "c9cf0966ef6c46a136809b2e68464b779705de4bec1558bc88f1dca2bbef0f9d",
+      "forwarding_only": false,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        1,
+        3
+      ],
+      "name": "local_from",
+      "navigation_depth": 0,
+      "path": "pkg/local_import.py",
+      "qualname": "local_from",
+      "signature": "def local_from()",
+      "symbol_evidence_identity": "sha256:7789ed600b41fcc423262fcc80dde7238e613635d3190c604c5413ca35a47b19",
+      "symbol_id": "pkg/local_import.py::local_from",
+      "symbol_source_identity": "sha256:e01d2ff4edf81fe7e02b36601e2f6f6c010150dab590da94b4e5f1d5dcf9a8d1",
+      "unresolved_caller_candidates": []
+    }
+  ],
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+  "resource_lifecycle": {
+    "accounting": {
+      "analyzed_paths": 1,
+      "bounded_paths": 0,
+      "considered_paths": 1,
+      "failed_paths": 0,
+      "observed": 0,
+      "omitted": 0,
+      "requested_paths": 1,
+      "returned": 0
+    },
+    "authority": "repository-evidence-only",
+    "bounds": {
+      "calls_per_symbol": 64,
+      "candidate_paths": 10000,
+      "max_depth": 1,
+      "observations": 256,
+      "references_per_symbol": 256,
+      "symbols_per_anchor": 256
+    },
+    "coverage": {
+      "completeness": "incomplete",
+      "negative_evidence_admissible": false,
+      "runtime_protection": "unverified",
+      "truncated": false
+    },
+    "execution_effect": "none",
+    "generation": 1,
+    "observation_identity": "sha256:0aaa2a695360cfcbf61ce8e42802a8253d833eb3ddbc856454eba77e5df7ba23",
+    "observations": [],
+    "operations": [],
+    "producer": {
+      "implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+      "rules": "python-filesystem-source-bindings.v1",
+      "version": "0.37.0"
+    },
+    "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+    "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+    "scope": [
+      "pkg/local_import.py"
+    ],
+    "source_revisions": {
+      "pkg/local_import.py": "c9cf0966ef6c46a136809b2e68464b779705de4bec1558bc88f1dca2bbef0f9d"
+    },
+    "stale": null,
+    "unresolved": [
+      {
+        "line": 3,
+        "path": "pkg/local_import.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "local_from"
+      }
+    ]
+  },
+  "schema": "hashmarks.structural-locality.v1",
+  "source_identity": "sha256:e01d2ff4edf81fe7e02b36601e2f6f6c010150dab590da94b4e5f1d5dcf9a8d1",
+  "target": "pkg/local_import.py::local_from",
+  "target_symbol_id": "pkg/local_import.py::local_from",
+  "unresolved_calls": [],
+  "verification_paths": []
+}

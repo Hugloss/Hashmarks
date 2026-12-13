@@ -1,0 +1,279 @@
+{
+  "source_commit": "be5e5b7f7444492bec6b0c5d6c38e167aade8e74",
+  "release": "v0.37.0",
+  "release_url": "https://github.com/Hugloss/Hashmarks/releases/tag/v0.37.0",
+  "release_published_at_utc": "2026-12-13T12:24:25Z",
+  "binary_asset": "hashmarks-linux-x86_64",
+  "binary_sha256": "f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929",
+  "platform": "Linux x86_64, glibc 2.41",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+  "timing_scope": "One diagnostic wall-time sample per CLI invocation, including standalone startup and explicit sync. Warm means reused persisted index in a new process. Timings are not controlled optimization benchmarks; other local work may overlap. Only wall time is retained from the wrapper.",
+  "notes": [
+    "The first /usr/bin/time launcher failed before Hashmarks started because that executable is absent; the subsequent Python timer executed the product normally.",
+    "An initial explicit-target request used CrossRepositoryEvidence._cross_ownership_projection instead of RepositoryCrossRepository._cross_ownership_projection. Exit 1, empty stdout, retained stderr. The corrected four-target request is review-pairs.json.",
+    "The CR-only fixture is a separate synthetic repository and has its own repository identity; it is not evidence that the checked-in Hashmarks source uses CR-only newlines.",
+    "Source-helper characterization and pytest use the pinned checkout and Python 3.12.16; navigation packets come from the checksummed released standalone binary.",
+    "An initial make ruff-available probe failed because locked Ruff was not cached offline. The later make agent-finish and make agent-preflight invocations both succeeded; retained logs are final authority."
+  ],
+  "artifacts": [
+    {
+      "file": "root-cold.json",
+      "sha256": "54a5ba09ca0824d20315035b5d59c314e31c26a2dbe88bca44a8e46898071627",
+      "bytes": 22808,
+      "arguments": [
+        "navigation-profile",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 26.63771595100002,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:e367bbfbbb345fc3d2a4eacdaaca4cbb632cbefef7e918caabc9225a386a57d1"
+    },
+    {
+      "file": "root-warm.json",
+      "sha256": "54a5ba09ca0824d20315035b5d59c314e31c26a2dbe88bca44a8e46898071627",
+      "bytes": 22808,
+      "arguments": [
+        "navigation-profile",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 7.23358477599993,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:e367bbfbbb345fc3d2a4eacdaaca4cbb632cbefef7e918caabc9225a386a57d1"
+    },
+    {
+      "file": "production.json",
+      "sha256": "f051b734f57901a62ac8752e437eca0451e83d01a7f66b602a3145a2f21f590b",
+      "bytes": 22451,
+      "arguments": [
+        "navigation-profile",
+        "--path",
+        "hashmarks",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 8.240067167999996,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:378976b6b4401bd4bc28ab96d75f9c0326925c1d5ba1170e5f05c61feac58a9e"
+    },
+    {
+      "file": "codemap.json",
+      "sha256": "986157f6fb0d00ae1cca6146b9715ec7a1bbecf5b682cd53b79fd09507e288ff",
+      "bytes": 22276,
+      "arguments": [
+        "navigation-profile",
+        "--path",
+        "hashmarks/codemap",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 6.445809581999981,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:7ca0eeeb181dbaae219ef2a778cdd51af6ae97951d29e763ccb6a8c4065c16b7"
+    },
+    {
+      "file": "navigation-self.json",
+      "sha256": "96427c674a07977f7108ecd673b79950e5e85c3716c33b244bd9de760d9e19c6",
+      "bytes": 6675,
+      "arguments": [
+        "navigation-profile",
+        "hashmarks/codemap/navigation_profile.py::_profile",
+        "hashmarks/codemap/navigation_profile.py::_measure",
+        "hashmarks/codemap/navigation_overlap.py::navigation_overlap",
+        "hashmarks/navigation_table.py::navigation_table",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 5.4877787809999745,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:c350953020bec072fe925229a8e1e0ac32d462e1484471ceac7001a4ae94f3b1"
+    },
+    {
+      "file": "review-pairs.json",
+      "sha256": "51d1eff8bc0c6748069eb7980719b37cecd7256140f0ff646c6ed5cd9f4924b2",
+      "bytes": 15341,
+      "arguments": [
+        "navigation-profile",
+        "hashmarks/codemap/change_impact.py::_ImpactState.roles",
+        "hashmarks/codemap/change_relationship_projection.py::_change_impact_roles",
+        "hashmarks/codemap/cross_repository_evidence.py::RepositoryCrossRepository._cross_ownership_projection",
+        "hashmarks/codemap/freshness_map.py::EvidenceFreshnessMapMixin._ownership_projection",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 7.432469670999922,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:5bfe93d88a5c9e5f3ac15be64fafd891a62527149d3103b083b1482f1198b281"
+    },
+    {
+      "file": "navigation-self-detail.json",
+      "sha256": "28a9981c6565366628a844de5e81a9f5db227e7c1b065ad3b3dc28c455ee36fe",
+      "bytes": 33777,
+      "arguments": [
+        "structural-locality",
+        "hashmarks/codemap/navigation_profile.py::_measure",
+        "--max-depth",
+        "1",
+        "--call-limit",
+        "256",
+        "--ref-limit",
+        "1024"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 2.873932704000026,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:1780d82a7ade84156f92b2a0ec2a6cb5dbaeb0749fa3ecb284479046011fff75"
+    },
+    {
+      "file": "navigation-public.json",
+      "sha256": "93129fd62c2b08fa9fd001ee1307249f202fb1a9bc608118c4246522a2843189",
+      "bytes": 4806,
+      "arguments": [
+        "navigation-profile",
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure.navigation_profile",
+        "hashmarks/codemap/navigation_profile.py::navigation_profile",
+        "--overlap"
+      ],
+      "exit_code": 0,
+      "wall_seconds": 3.277597599000046,
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+      "evidence_identity": "sha256:e83a334b73cb29ab03bdb2fc1b477bdbab9e32dfdf9e349018121c880f3ece3d"
+    },
+    {
+      "file": "production-table.txt",
+      "sha256": "516dbf928fbcec9ff20ef58d7e0a61122b81e93d671cce449ff37879b70d9eb8",
+      "bytes": 5655
+    },
+    {
+      "file": "overlap-characterization.json",
+      "sha256": "2f3e15a3fb9b2d7e990f75c94a68d3a6ffc67ae372e7dbdae727ef706e5d3933",
+      "bytes": 5746
+    },
+    {
+      "file": "focused-tests.txt",
+      "sha256": "9440029ecd3a237488e8e33599de8b92f740e4fa6473604cdef39e4a4d4445e5",
+      "bytes": 99
+    },
+    {
+      "file": "invalid-target.stderr.txt",
+      "sha256": "98f4c4cce495dc46dfe84c1cc637004f71e5d18303c10968d7b180e9f803a826",
+      "bytes": 120
+    },
+    {
+      "file": "cr-only-profile.json",
+      "sha256": "ac27b1473ce362204ff9e2a9ae31014f3cdc04deb7cd60da71a978f021a6522a",
+      "bytes": 2247
+    },
+    {
+      "file": "local-import-commands.json",
+      "sha256": "ac56a7769ad43b00f0a440a472566bf5081318a094751aa4f34ddce33a48671f",
+      "bytes": 1454,
+      "scope": "supplemental-local-import-fixture"
+    },
+    {
+      "file": "local-import-inputs.json",
+      "sha256": "40e44c0c4cfbe605a3df5686273941c2729b30660509f55a57b40f3debcbfb6e",
+      "bytes": 946,
+      "scope": "supplemental-local-import-fixture"
+    },
+    {
+      "file": "local-import-local-detail.json",
+      "sha256": "f425ccb66d2fe3cd3467704db82c23bbf13ace980ad233d3788e4c6f1cf0ee1a",
+      "bytes": 6420,
+      "scope": "supplemental-local-import-fixture",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+      "evidence_identity": "sha256:ec020ae3e46d48f0a7924c48b673c20c4055a48cc53d0507e1c57fa5d13d5546"
+    },
+    {
+      "file": "local-import-module-detail.json",
+      "sha256": "8dfd98c4d8b08f0ea789325fc34ad0ec853c7c1030c22f61c175156afc1ae4f3",
+      "bytes": 7035,
+      "scope": "supplemental-local-import-fixture",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+      "evidence_identity": "sha256:e9ef2639fb86f9e55b4e828f44a4e79dcd5e0532704dc8f0f45b75b8054b92ac"
+    },
+    {
+      "file": "local-import-profile.json",
+      "sha256": "d4a5d12ba987dc8ce653b651c5b1201d2659ed3caf75cc9e4194b53f1c5ecfc8",
+      "bytes": 4240,
+      "scope": "supplemental-local-import-fixture",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+      "evidence_identity": "sha256:61d7708ae26dc788c9e78eaf105cb4407245521fb851f180fd48ce45bb4e9b15"
+    },
+    {
+      "file": "local-import-rebound-detail.json",
+      "sha256": "d3e4deab20730acc793faff3dbdc2685c030583e08661df758f936efe8d3899c",
+      "bytes": 6394,
+      "scope": "supplemental-local-import-fixture",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+      "evidence_identity": "sha256:8250125658221eb30303ab0fe8da4b57a083a5c8fdfcc6c489d20484c5232779"
+    },
+    {
+      "file": "agent-finish.txt",
+      "sha256": "b32307e5dab1afd0c65dd72411b99624aad0cadb550ca39b8e4fa53dd0350806",
+      "bytes": 589,
+      "scope": "local-validation"
+    },
+    {
+      "file": "agent-preflight.txt",
+      "sha256": "c8d72529cd68aa70b73555519ae26d51db96fb3b530f9a8c80fd2b838b95bf1a",
+      "bytes": 354,
+      "scope": "local-validation"
+    },
+    {
+      "file": "audit.json",
+      "sha256": "8b2e3d1de29f39412e511edc415d4581e4e481c3d85823360869dac3b5a8c3ed",
+      "bytes": 279,
+      "scope": "local-validation"
+    }
+  ],
+  "validation": {
+    "focused_test_command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "uv",
+      "run",
+      "--frozen",
+      "--offline",
+      "--no-sync",
+      "--group",
+      "test",
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_navigation_profile.py",
+      "tests/test_navigation_profile_selection.py",
+      "tests/test_navigation_overlap.py"
+    ],
+    "focused_tests_passed": 35,
+    "focused_tests_seconds": 0.95,
+    "source_helper_role_controls": 9,
+    "source_helper_ownership_controls": 4,
+    "source_helper_serializer_outcomes": 2,
+    "ruff": "PASS: make agent-finish and make agent-preflight; configured locked Ruff; 1088 files unchanged",
+    "product_code_changes": false,
+    "agent_finish": "PASS",
+    "agent_preflight": "PASS",
+    "portable_hygiene": "PASS",
+    "git_diff_check": "PASS"
+  }
+}
