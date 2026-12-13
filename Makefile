@@ -113,7 +113,7 @@ evaluation-help:
 	  '  make metrics-worker-multistep-ab' \
 	  '  make metrics-worker-failed-verification-ab' \
 	  '  make metrics-agent-economics' \
-	  '  make metrics-context-economics-csv  Project Codex economics evidence to CSV' \
+	  '  make metrics-context-economics-csv  Project historical Codex economics evidence to CSV' \
 	  '  make splunk-csv-dogfood  Stream masked Splunk CSV into bounded evidence' \
 	  '  make metrics-bm25-economics' \
 	  '  make metrics-agent-suite HASHMARKS_TARGET=/external/hashmarks-source OH_GOON=/external/oh-goon-source' \
@@ -121,9 +121,7 @@ evaluation-help:
 	  '  make metrics-agent-experiment' \
 	  '  make metrics-agent-experiment-set' \
 	  '  make metrics-agent-regret' \
-	  '  make metrics-agent-regret-suite' \
-	  '  make codex-agent-economics-preflight' \
-	  '  make codex-agent-economics'
+	  '  make metrics-agent-regret-suite'
 
 lock:
 	@$(UV) lock
@@ -593,26 +591,6 @@ metrics-compare:
 
 clean-metrics:
 	@rm -rf .hashmarks/metrics
-
-.PHONY: codex-agent-economics-preflight codex-agent-economics
-codex-agent-economics-preflight:
-	$(UV_RUN) --offline python -m scripts.agent_evaluation.codex_agent_economics --preflight --output .hashmarks/metrics/codex-agent-preflight.json
-
-codex-agent-economics:
-	$(UV_RUN) --offline python -m scripts.agent_evaluation.codex_agent_economics --output .hashmarks/metrics/codex-agent-economics-latest.json
-
-.PHONY: codex-selective-scout-economics
-codex-selective-scout-economics:
-	$(UV_RUN) --offline python -m scripts.agent_evaluation.codex_selective_scout_economics --output .hashmarks/metrics/codex-selective-scout-latest.json
-
-.PHONY: codex-economics-matrix-plan
-codex-economics-matrix-plan:
-	$(UV_RUN) --offline python -m scripts.agent_evaluation.codex_economics_matrix --plan-only \
-	  --variant cheap-native:CHEAP_MODEL:low:native \
-	  --variant cheap-hashmarks:CHEAP_MODEL:low:hashmarks \
-	  --variant cheap-selective:CHEAP_MODEL:low:selective-real \
-	  --variant strong-native:STRONG_MODEL:medium:native \
-	  --output .hashmarks/metrics/codex-economics-matrix-plan.json
 
 .PHONY: metrics-context-economics-csv splunk-csv-dogfood
 metrics-context-economics-csv:

@@ -2,7 +2,7 @@
 
 This directory contains **development and measurement infrastructure**, not Hashmarks product runtime.
 
-The tools here may launch or model external coding agents, benchmark worker behavior, grade retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package.
+The tools here model worker behavior in deterministic fixtures, grade retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package. Native-agent execution uses EvalShot's existing benchmark entry point.
 
 Key rules:
 
@@ -31,3 +31,11 @@ Native-agent campaigns, independent scoring, and benchmark reports are owned by
 and thin Make aliases. Reusable Skills and review guidance remain
 agentsCookbook-owned. Historical evaluation receipts retain their source pins
 and versioned schema identifiers.
+
+The separate Codex economics runners, context bridge, selective scout and model
+matrix have been retired. Use `make benchmark-check`, `make benchmark` and
+`make benchmark-report` for EvalShot's configured experiment. The
+[retirement and retained-tool inventory](../../benchmarks/agent_evaluation/README.md#retired-native-codex-experiments)
+records the preserved model-free fixtures, historical receipt readers and the
+remaining trace/experiment/regret consolidation work. Current EvalShot protocols
+do not establish parity with those retired experiments.

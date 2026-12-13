@@ -111,6 +111,11 @@ def test_benchmark_make_aliases_delegate_all_launch_authority() -> None:
         "native-matrix-v3",
         "enola-cycle-reproduction-v1",
         "agent-selection",
+        "codex-agent-economics:",
+        "codex-agent-economics-preflight:",
+        "codex-selective-scout-economics:",
+        "codex-economics-matrix-plan:",
+        "scripts.agent_evaluation.codex_",
     )
     for token in stale_launch_owners:
         assert token not in text
@@ -390,27 +395,3 @@ def test_agent_suite_make_alias_keeps_only_repo_and_qualification_policy(
         assert command[command.index(flag) + 1] == value
     assert "--budget" not in command
     assert "--limit" not in command
-
-
-def test_codex_agent_economics_make_alias_delegates_root_default() -> None:
-    text = (ROOT / "Makefile").read_text(encoding="utf-8")
-    recipe = _make_recipe(text, "codex-agent-economics")
-    joined = "\n".join(recipe)
-
-    assert "scripts.agent_evaluation.codex_agent_economics" in joined
-    assert "--output .hashmarks/metrics/codex-agent-economics-latest.json" in joined
-    assert "--root .hashmarks/benchmarks/codex-agent-economics" not in joined
-
-    preflight = "\n".join(_make_recipe(text, "codex-agent-economics-preflight"))
-    assert "--preflight" in preflight
-    assert "--output .hashmarks/metrics/codex-agent-preflight.json" in preflight
-
-
-def test_codex_selective_scout_make_alias_delegates_root_default() -> None:
-    text = (ROOT / "Makefile").read_text(encoding="utf-8")
-    recipe = _make_recipe(text, "codex-selective-scout-economics")
-    joined = "\n".join(recipe)
-
-    assert "scripts.agent_evaluation.codex_selective_scout_economics" in joined
-    assert "--output .hashmarks/metrics/codex-selective-scout-latest.json" in joined
-    assert "--root .hashmarks/benchmarks/codex-selective-scout" not in joined

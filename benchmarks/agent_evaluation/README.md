@@ -188,6 +188,50 @@ benchmark subject. The host owns model/provider/authentication and normal
 configuration. EvalShot observes and binds the actual executable, source,
 workspace, configuration, and exposure before measured work.
 
+### Retired native Codex experiments
+
+The separate `codex_agent_economics`, `codex_selective_scout_economics`,
+`codex_economics_matrix` and `codex_context_bridge` modules and their Make
+entry points have been retired. Native-agent launch, preflight, model/strategy
+selection, scout delegation, run directories and scoring belong to EvalShot.
+Use the three thin aliases above; configure the experiment in EvalShot instead
+of introducing replacement launch defaults in Hashmarks.
+
+The retired `current`/`selective` bridge, ambiguity-only real-scout protocol and
+model matrix remain recoverable from
+[their pinned source](https://github.com/Hugloss/Hashmarks/tree/7c4778049d34c082aa0bfcdb203511910e181eeb/scripts/agent_evaluation).
+Current EvalShot campaigns have their own protocol identities. This retirement
+establishes no experiment parity, measured agent improvement or behavioral
+verification result. The old runner graded selected edit/test paths; it did not
+execute a candidate patch, and one hardcoded verifier path per fixture was not
+proof of task-specific assertion coverage.
+
+The shared model-free fixture owners remain unchanged:
+`metrics_fresh_multi_repo` retains six localization tasks in each of
+`python-orders`, `typescript-dashboard` and `release-contracts`;
+`metrics_blind_worker_ab` retains their public questions and historical-note
+decoys. All 18 scenarios remain available to the retrieval and simulated-worker
+checks. They are localization fixtures, not a new behavioral benchmark. Reusing
+them in an EvalShot experiment requires an independently reviewed task/oracle
+contract and a new protocol identity.
+
+This bounded change also preserves existing evidence consumers. Do not rewrite
+historical receipts, owner metadata, schema names or identities to look like
+EvalShot output. Their producer and experimental scope remain part of the
+evidence, including failed and incomplete attempts.
+
+| Retained family | Current modules | Later consolidation scope |
+| --- | --- | --- |
+| Trace normalization and journaling | `normalize_agent_trace`, `agent_runner_journal` | Preserve input schemas, explicit tool mappings and original trace provenance before changing ownership. |
+| Trace and experiment comparison | `metrics_agent_trace`, `metrics_agent_experiment`, `metrics_agent_experiment_set` | Inventory external verdict/usage bindings, complete-pair rules and frozen scenario coverage before migrating active reporting. |
+| Retrieval regret | `metrics_agent_regret`, `metrics_agent_regret_suite` | Preserve evidence-grounded discovery/read measurements and their denominators; these are not a measure of internal agent confusion. |
+| Historical native-run evidence | `context_economics_csv`, `codex_rollout_usage` | Continue reading existing report/log schemas without relaunching the retired experiments or upgrading old path scores into behavioral correctness. |
+
+These retained readers are separate from the removed native launchers. Their
+future ownership consolidation must inspect actual contracts and consumers;
+the common directory name does not make model-free retrieval, observer quality,
+backend evidence exports or simulated regression checks duplicate agent runners.
+
 ### Evidence and historical identity
 
 Current backend-navigation exports name `external-EvalShot` as the experiment
