@@ -507,6 +507,19 @@ The `hashmarks.structural-locality-delta.v1` result reports:
 - exact before/after evidence and repository identities;
 - comparability/incomparability reasons.
 
+Each endpoint must list its observed verifier paths explicitly, including an
+empty list when its verifier count is zero. Paths must be distinct, canonical
+repository-relative strings. If `verification_path_reasons` is present, it
+must have one entry per path. Every node must likewise carry a distinct,
+nonblank symbol ID. The two inventories must match the integer counts in
+`dimensions.verifier_file_count` and `dimensions.symbol_count`.
+
+An inconsistent inventory makes the result incomparable. For example, an
+omitted verifier list in the second packet yields `after-verifier-inventory`.
+The affected additions and removals are empty and its count delta is withheld.
+Other measurements remain available for diagnosis. Consumer projections
+may describe an observed change only when the endpoints are comparable.
+
 Changed parser provenance makes the endpoints incomparable. Missing, malformed
 or unbound parser provenance also fails qualification, including older v1
 packets that did not record it. Reobserve both endpoints with the same parser
