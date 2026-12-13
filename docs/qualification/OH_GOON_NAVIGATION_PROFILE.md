@@ -1,5 +1,55 @@
 # Oh-Goon dogfood of navigation-profile
 
+> The original report below describes the frozen v0.37.0 observations.
+> [Integration PR #546](https://github.com/Hugloss/Hashmarks/pull/546) implemented
+> H1–H6, and [Oh-Goon #286](https://github.com/oh-goon/oh-goon/pull/286) implemented
+> O1–O3. [PR #543](https://github.com/Hugloss/Hashmarks/pull/543) retains the
+> current findings record. The source candidate below continues that record;
+> it does not change the already published v0.37.0 artifacts.
+
+## Implementation follow-up: source and qualification boundaries
+
+Adversarial controls against integrated baseline
+`38c8a6bc5f5d7bee17caa8d4680e892b313f38c0` exposed five additional gaps.
+These are supplemental generic controls discovered while qualifying the
+Oh-Goon workflow, not five newly observed failures in the frozen consumer.
+
+| Finding | Baseline observation | Candidate repair |
+| --- | --- | --- |
+| H7 — overlap byte accounting | Two failed Python parses followed by a settings file returned 136 source bytes under a 62-byte bound. A skipped file lost its consumed-byte count. | Keep consumed bytes separate from skip reasons and charge every returned source buffer, including post-read exclusions. Rejections that return no bytes preserve the remaining allowance. |
+| H8 — invalid measurement evidence | An explicitly selected custom-provider span `[3, 1]` produced negative context lines. A valid root with a `[5, 1]` callee produced `summary.context_lines=-2`. Partial declarations with a parse error could also contribute metrics. | Require current parsed source and positive ordered indexed coordinates for the root and every measured callee. Root permission checks precede qualification. Invalid measurements fail with a safe error instead of being dropped or clamped. |
+| H9 — dot-prefixed bare imports | An import of `.owner` incorrectly nominated a repository file named `.owner.ts`, creating a related-test association. | Require a relative path spelling before generating local candidates. `./.owner.ts` retains its existing positive association. |
+| H10 — repository-root directory imports | Relative `./` or `../` imports lost directory-index candidates when normalization reached the repository root. Nested directories worked. | Preserve root `index.*` candidates while retaining the existing suffix order, repository boundary, ambiguity and visibility qualifications. |
+| H11 — standalone qualification mismatch | The release check accepted a real navigation packet after per-target capability fields were removed or overstated, or after the admitted inventory contradicted its observed declarations. | Check language and unavailable call analysis on every fixture target, plus all three admitted files and no exclusions. Existing aggregate language checks and additive observations remain intact. |
+
+The [validation manifest](evidence/navigation-profile-boundaries/validation.json)
+records exact source hashes, fixture observations, commands, failed baseline
+controls, repaired controls and validation scope. Its adjacent transcripts retain
+the unsuccessful stages. This is a bounded regression study, not a new benchmark
+or repository-wide proof.
+
+The target repair uses the existing generation-scoped metadata reads. Valid
+custom-provider classes, methods and functions retain unknown capabilities.
+Independent review also reproduced a fractional-callee bypass in the initial
+repair: graph construction converted `[1.5, 2.5]` into integer coordinates
+before validation. The final candidate qualifies each callee's raw indexed
+coordinates. The failed intermediate control and its repair are retained.
+The overlap repair retains the original byte limit, file limit and continuation
+contract. Directory imports remain advisory file associations; they do not prove
+the runtime module or exact JavaScript/TypeScript calls. The standalone check
+qualifies its exact JS/TS/TSX fixture, without claiming general language coverage.
+
+Frozen Oh-Goon uses bundler resolution, mixed type/value imports and multi-parent
+relative imports. The exact H9/H10 defective spellings were not found in that
+corpus. The controls retain the known CommonJS limitation, unavailable indexed
+frontend call analysis and inadmissible negative evidence.
+
+The historical unavailable-root byte probe is now rejected by H8 before overlap;
+it must not be reported as a successful zero-byte profile. General structural
+locality outside navigation-profile measurement remains outside this repair.
+The separate Python mutation work in
+[PR #548](https://github.com/Hugloss/Hashmarks/pull/548) retains its own review.
+
 ## Review outcome
 
 Hashmarks **v0.37.0** is useful for locating concrete review candidates in

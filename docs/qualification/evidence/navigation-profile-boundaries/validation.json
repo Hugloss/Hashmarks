@@ -1,0 +1,179 @@
+{
+  "baseline_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+  "findings_record": "https://github.com/Hugloss/Hashmarks/pull/543",
+  "parallel_work": "https://github.com/Hugloss/Hashmarks/pull/548",
+  "classification": "OBSERVER: source qualification, repository-relative candidates and bounded measurement. Standalone checks qualify this project artifact; no consumer execution authority is added.",
+  "candidate_source_sha256": {
+    "hashmarks/codemap/import_resolution.py": "d34400afa23b88b4974351e56e3f1ad2ba546177b8b5bb085973e885ba16eb01",
+    "hashmarks/codemap/navigation_overlap.py": "191fe19e8358b232dad0238628410a757ddafd0121330ad9cd5979257159e07e",
+    "hashmarks/codemap/navigation_profile.py": "e2c1b26fe1fc1cb5590df612e45c04a9c78385907f39749c7d9938cdee113886",
+    "scripts/release_contract.py": "5c55a9c4f591d9cc52bb7aa90db49235d853f0fc2bed71e5be351c050162f58d",
+    "tests/test_ecmascript_import_path_boundaries.py": "16afa27975e5d99909c52be30a31be58fe08ae0b0b7ab1db33f488aaf963d493",
+    "tests/test_navigation_overlap_byte_budget.py": "daae83b4a0cab464308a7bcb3570c4c71843b7524cafc564bbddc70f580d13bd",
+    "tests/test_navigation_profile_target_qualification.py": "959aa8c402ca5939f60e7e12c52805b71855162d45c36f01d980f99c7df2e4c6",
+    "tests/test_standalone_syntax_smoke.py": "abc4a9db2d0aea617ed1ad17d3b3f08860d02427a0dffa17d00f2601b1954de3"
+  },
+  "baseline_source_sha256": {
+    "hashmarks/codemap/import_resolution.py": "313108144d44a02043e57e8494c8b84336c97a260729d05fd15d0936bf4fc26e",
+    "hashmarks/codemap/navigation_overlap.py": "2098f5580389575b72b7e1b6e2474ce111ed87e343aaa7eaafc9970f977a967d",
+    "hashmarks/codemap/navigation_profile.py": "efab54f52811fe93b740147b992d68375228bb917fe693f330eba66427c44d7d",
+    "scripts/release_contract.py": "902e403417f3db9bf1259102541bd2286891892871a96b7aa177fb5a206d3001"
+  },
+  "runtime": {
+    "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "environment": "uv sync --frozen --extra mcp --group test --group typing",
+    "uv_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+  },
+  "regressions": {
+    "new_cases": 68,
+    "final_test_modules": [
+      "tests/test_ecmascript_import_path_boundaries.py",
+      "tests/test_navigation_overlap_byte_budget.py",
+      "tests/test_navigation_profile_target_qualification.py",
+      "tests/test_standalone_syntax_smoke.py"
+    ],
+    "baseline": {
+      "method": "git archive of exact baseline; overlay only the four final regression modules; assert imported package and release-contract paths belong to the extracted baseline.",
+      "passed": 37,
+      "failed": 51,
+      "seconds": 4.77,
+      "log": "regression-output.txt",
+      "interpretation": "Failures are regression cases, not a count of defects. Three post-read qualification units also exercise the changed private consumed-bytes return contract. The two public parse-failure cases establish H7 behavior independently."
+    },
+    "candidate": {
+      "passed": 275,
+      "seconds": 32.71,
+      "log": "regression-output.txt",
+      "modules": [
+        "tests/test_ecmascript_import_path_boundaries.py",
+        "tests/test_navigation_overlap_byte_budget.py",
+        "tests/test_navigation_profile_target_qualification.py",
+        "tests/test_standalone_syntax_smoke.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_navigation_profile_presentation.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_profile_interfaces.py",
+        "tests/test_navigation_table.py",
+        "tests/test_ecmascript_relationships.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_standalone_build.py",
+        "tests/test_release_contract.py"
+      ]
+    },
+    "retained_intermediate": {
+      "finding": "The initial root/callee repair validated already-coerced callee coordinates. Fractional raw spans bypassed the check.",
+      "passed": 16,
+      "failed": 2,
+      "correction": "Validate raw indexed callee coordinates through the existing exact-target owner.",
+      "log": "regression-output.txt"
+    }
+  },
+  "independent_review": {
+    "frontend_and_overlap": "No blocker after focused source and behavior review.",
+    "release_gate": "No blocker; all four exact fixture targets checked, unknowns rejected and additive observations retained.",
+    "measurement": "Fractional-callee blocker found, reproduced, corrected and independently replayed; invalid raw coordinates remain unchanged and now fail both direct and indirect requests."
+  },
+  "local_gates": {
+    "agent_preflight": "pass; canonical Ruff0.16.8, zero complexity debt and no production file over1600lines",
+    "ty": "pass",
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "source_compileall": "pass"
+  },
+  "standalone": {
+    "build_command": "taskset -c 0,1 .venv/bin/python -m scripts.standalone_build",
+    "qualification_command": "taskset -c 0,1 .venv/bin/python -m scripts.release_contract standalone-qualification --root . --artifact ${ARTIFACT_DIR}/hashmarks-linux-x86_64 --checksum ${ARTIFACT_DIR}/hashmarks-linux-x86_64.sha256 --platform linux --architecture x86_64 --output ${ARTIFACT_DIR}/standalone-qualification.json",
+    "receipt": {
+      "installer_checksum": {
+        "architecture": "x86_64",
+        "filename": "hashmarks-linux-x86_64.sha256",
+        "for": "hashmarks-linux-x86_64",
+        "kind": "installer-checksum",
+        "platform": "linux",
+        "sha256": "sha256:f9e64b0bec9015a7092cfeb96ee55232de9f7c080631a6eac7fb8fe2a380db22",
+        "size_bytes": 89
+      },
+      "project": "hashmarks",
+      "qualification_identity": "sha256:91e700904350634a2792e2477bfa7ec27ce9081fdde79e527d31e28bd96bae0a",
+      "schema": "hashmarks.standalone-qualification.v2",
+      "smoke": {
+        "command": "--version",
+        "reported_version": "0.37.0",
+        "status": "pass"
+      },
+      "standalone": {
+        "architecture": "x86_64",
+        "filename": "hashmarks-linux-x86_64",
+        "kind": "standalone",
+        "platform": "linux",
+        "sha256": "sha256:0c763406cd09c1ea9115846e6dad957d9b167ac1c092ce7fe66dda541c2f73e0",
+        "size_bytes": 35951496,
+        "version": "0.37.0"
+      },
+      "syntax_smoke": {
+        "grammars": [
+          "javascript",
+          "typescript",
+          "tsx"
+        ],
+        "navigation_coverage": "syntax-qualified-with-relationship-limits",
+        "navigation_targets": [
+          "feature.mjs::renderValue",
+          "feature.mjs::Renderer.render",
+          "feature.ts::typedValue",
+          "feature.tsx::Panel"
+        ],
+        "source_fact_kinds": [
+          "module-declaration",
+          "call-site"
+        ],
+        "status": "pass"
+      },
+      "version": "0.37.0"
+    },
+    "scope": "Locally built Linux candidate. Published release, Windows execution, signing and deployment were not part of this observation."
+  },
+  "consumer_replay": {
+    "file": "oh-goon-replay.json",
+    "consumer_commit": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+    "selected_rows_equal": 14,
+    "frontend_eligible": 932,
+    "frontend_selected": 8,
+    "backend_selected": 6,
+    "qualification": "Full target payloads, selection, summary, coverage, bounds, repository identity and selected source-byte hashes agree; producer/evidence identities change. Source-candidate runs, shared state/cache used sequentially; no timing-performance claim."
+  },
+  "scope_limits": [
+    "Supplemental generic provider/import boundary fixtures; exact H9/H10 defective spellings were not found in frozen Oh-Goon.",
+    "General structural locality outside navigation-profile measurements is unchanged.",
+    "ESM file associations remain advisory; JavaScript/TypeScript exact indexed calls and CommonJS associations remain unsupported in the reviewed scope.",
+    "Historical unavailable-root overlap probe now fails before overlap under H8, so no successful zero-byte profile is claimed.",
+    "No release version, packaging transform, dependency lock, persistent cache, graph owner or execution authority changes."
+  ],
+  "after_export": "Exact source ZIP identity, extracted-source replay and compatibility with PR548 are recorded in the PR description after export, avoiding self-referential archive hashes.",
+  "evidence_files": {
+    "observer-controls.json": {
+      "sha256": "a5f08757d087c98ba3989b96b359f1c3f38adbe8ce8a37b12a3e2f2c0deba5c0",
+      "size_bytes": 85864
+    },
+    "oh-goon-replay.json": {
+      "sha256": "495a62ef60e5429c6da8b41c309ed21dfa75b7d86fdf2d943f28f1b03c29007e",
+      "size_bytes": 141223
+    },
+    "regression-output.txt": {
+      "sha256": "4a18e8124feaff235e1c12375fab592719a55ee4bf3417d35a51bfae9bec6915",
+      "size_bytes": 73310
+    },
+    "release-gate-probe.json": {
+      "sha256": "04e5fe8fe33e8c3ec10c30f370265790db60a236c01b127cf159da2c9057dbca",
+      "size_bytes": 10161
+    }
+  }
+}

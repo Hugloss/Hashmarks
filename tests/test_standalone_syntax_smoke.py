@@ -35,13 +35,23 @@ def _navigation_packet() -> dict[str, object]:
     ]
     return {
         "targets": [
-            {"target": target, "lines": lines, "source_identity": "sha256:fixture"}
+            {
+                "target": target,
+                "lines": lines,
+                "source_identity": "sha256:fixture",
+                "language": "javascript"
+                if target.startswith("feature.mjs::")
+                else "typescript",
+                "coverage": {"call_analysis": "unavailable"},
+            }
             for target, lines in declarations
         ],
         "negative_evidence_admissible": False,
         "coverage": {
             "scope": "target-files",
             "indexed_files": 3,
+            "admitted_files": 3,
+            "excluded_files": {},
             "negative_evidence_admissible": False,
             "languages": [
                 {
@@ -177,6 +187,72 @@ def test_syntax_smoke_rejects_unqualified_or_overstated_navigation_coverage(
 
     with pytest.raises(ValueError, match="coverage or relationship limits differ"):
         release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize("target_index", range(4))
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("language", None),
+        ("language", "python"),
+        ("coverage", None),
+        ("coverage", {}),
+        ("coverage", {"call_analysis": "bounded-static"}),
+        ("coverage", {"call_analysis": "unknown"}),
+    ],
+)
+def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+    target_index: int,
+    field: str,
+    value: object,
+) -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    if value is None:
+        rows[target_index].pop(field)
+    else:
+        rows[target_index][field] = value
+
+    with pytest.raises(ValueError, match="target capability qualification differs"):
+        release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("admitted_files", None),
+        ("admitted_files", 0),
+        ("excluded_files", None),
+        ("excluded_files", {"native-syntax-unavailable": 3}),
+    ],
+)
+def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+    field: str,
+    value: object,
+) -> None:
+    packet = _navigation_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    if value is None:
+        coverage.pop(field)
+    else:
+        coverage[field] = value
+
+    with pytest.raises(ValueError, match="scoped coverage is missing"):
+        release_contract._check_standalone_navigation(packet)
+
+
+def test_syntax_smoke_keeps_additional_qualified_evidence() -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    for row in rows:
+        row["coverage"]["caller_reference_bound_complete"] = True
+        row["verification_path_reasons"] = []
+    packet["future_observation"] = {"status": "unknown"}
+
+    release_contract._check_standalone_navigation(packet)
 
 
 @pytest.mark.parametrize(

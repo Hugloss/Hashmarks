@@ -169,18 +169,20 @@ def _observe_file(
     facts: _Observations,
     path: str,
     remaining: int,
-) -> int | str:
+) -> tuple[int, str | None]:
+    """Keep consumed source bytes separate from post-read qualification."""
     meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
+    consumed = len(raw) if raw is not None else 0
     if raw is None or meta.get("index_state") != "indexed":
-        return str(meta.get("reason", "unindexed"))
+        return consumed, str(meta.get("reason", "unindexed"))
     row = structure.reads.file_row(path)
     if not row or row.get("parse_error") is not None:
-        return "syntax-unavailable"
+        return consumed, "syntax-unavailable"
     if row["language"] == "python":
         try:
             tree = parse_python_ast(raw, filename=path)
         except (ValueError, SyntaxError, RecursionError):
-            return "parse-failed"
+            return consumed, "parse-failed"
         facts.python(path, tree)
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
     for item in structure.reads.symbols_for_path(path):
@@ -191,7 +193,7 @@ def _observe_file(
                     path, locality_coordinate(item["start_line"]), str(item["name"])
                 ),
             )
-    return len(raw)
+    return consumed, None
 
 
 def _provider_signatures(
@@ -224,11 +226,10 @@ def navigation_overlap(
     skipped: Counter[str] = Counter()
     sample = paths[:_MAX_FILES]
     for path in sample:
-        size = _observe_file(structure, facts, path, _MAX_BYTES - used)
-        if isinstance(size, str):
-            skipped[size] += 1
-        else:
-            used += size
+        consumed, reason = _observe_file(structure, facts, path, _MAX_BYTES - used)
+        used += consumed
+        if reason is not None:
+            skipped[reason] += 1
     observation: dict[str, object] = {
         "scope": "target-files" if targets else "scoped-files",
         "bounds": {

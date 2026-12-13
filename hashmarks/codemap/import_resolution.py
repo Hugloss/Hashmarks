@@ -892,19 +892,19 @@ class RepositoryImports:
     @staticmethod
     def _js_import_path_candidates(source_path: str, target: str) -> list[str]:
         """Return lexical JS/TS import candidates without repository reads."""
-        if not target.startswith("."):
+        if target not in {".", ".."} and not target.startswith(("./", "../")):
             return []
         base = (Path(source_path).parent / target).as_posix()
         normalized = posixpath.normpath(base)
         if (
             posixpath.isabs(normalized)
-            or normalized in {"", ".", ".."}
+            or normalized in {"", ".."}
             or normalized.startswith("../")
         ):
             return []
         if normalized.startswith("./"):
             normalized = normalized[2:]
-        candidates = [normalized]
+        candidates = [] if normalized == "." else [normalized]
         explicit_suffix = Path(normalized).suffix.lower()
         source_variant_suffixes = {
             ".js": (".ts", ".tsx"),
@@ -920,9 +920,10 @@ class RepositoryImports:
         candidates.extend(
             normalized + suffix
             for suffix in (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
+            if normalized != "."
         )
         candidates.extend(
-            normalized.rstrip("/") + suffix
+            posixpath.normpath(normalized.rstrip("/") + suffix)
             for suffix in (
                 "/index.ts",
                 "/index.tsx",

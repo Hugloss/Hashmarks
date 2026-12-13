@@ -78,6 +78,13 @@ Configured providers keep their own provenance. Per-target `language` and
 call analysis and unknown provider capabilities. The table displays `?`
 for unsupported zero call counts and preserves positive associations.
 
+Every measured declaration requires parsed source and raw indexed line
+coordinates that are positive, ordered integers. This includes callees reached
+from an otherwise valid target. Invalid evidence fails the profile before its
+metrics are accepted; navigation does not drop the declaration or coerce its
+coordinates to manufacture a valid measurement. Source-visibility checks retain
+priority over parse and span qualification.
+
 Reverse impact and related-test traversal reuse the import owner's indexed
 JavaScript/TypeScript file candidates, including in-repository parent segments,
 runtime-to-source suffix variants and directory indexes. Re-exports follow the

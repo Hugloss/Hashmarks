@@ -77,19 +77,55 @@ def _selection(
     return _Selection(canonical, "", len(canonical))
 
 
-def _measure(
+def _validate_measurement(
+    structure: RepositoryStructure, target: str, start: object, end: object
+) -> None:
+    """Use current indexed qualification before turning a declaration into metrics."""
+    path, _ = locality_target_parts(target)
+    row = structure.reads.file_row(path)
+    if (
+        row is not None
+        and row["evidence_visibility"] != EvidenceVisibility.SOURCE.value
+    ):
+        raise PermissionError(f"navigation requires source visibility: {target!r}")
+    if row is None or row["parse_error"] is not None:
+        raise ValueError(f"navigation requires parsed source: {target!r}")
+    if not isinstance(start, int) or not isinstance(end, int) or not 1 <= start <= end:
+        raise ValueError(f"navigation requires a valid declaration span: {target!r}")
+
+
+def _qualified_graph(
     structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
-) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
+) -> tuple[
+    list[LocalityNode],
+    list[dict[str, object]],
+    list[dict[str, object]],
+    list[dict[str, object]],
+]:
     row = structure._exact_locality_target(target)
     if row["evidence_visibility"] != EvidenceVisibility.SOURCE.value:
         raise PermissionError(f"navigation requires source visibility: {target}")
-    nodes, edges, unresolved, external = structure._locality_graph(
+    _validate_measurement(structure, target, row["start_line"], row["end_line"])
+    graph = structure._locality_graph(
         row,
         max_depth=1,
         call_limit_per_symbol=DEFAULT_CALL_LIMIT,
         ref_limit_per_symbol=DEFAULT_REF_LIMIT,
         reuse=reuse,
     )
+    # Locality nodes coerce coordinates. Qualify each callee's raw indexed span.
+    for node in graph[0][1:]:
+        callee = structure._exact_locality_target(node["symbol_id"])
+        _validate_measurement(
+            structure, node["symbol_id"], callee["start_line"], callee["end_line"]
+        )
+    return graph
+
+
+def _measure(
+    structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
+) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
+    nodes, edges, unresolved, external = _qualified_graph(structure, target, reuse)
     root = nodes[0]  # Structural locality orders nodes by depth, starting at zero.
     verification = structure._locality_verification(root, reuse)
     verifiers = verification.impact | verification.callers

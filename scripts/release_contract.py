@@ -437,12 +437,27 @@ def _check_standalone_navigation(packet: dict[str, object]) -> None:
             or not row.get("source_identity")
         ):
             raise ValueError("standalone native syntax declaration evidence is missing")
+        _check_standalone_target_capability(row)
         observed[row["target"]] = row.get("lines")
     if observed != _STANDALONE_SYNTAX_TARGETS:
         raise ValueError("standalone native syntax declaration ranges do not match")
     if packet.get("negative_evidence_admissible") is not False:
         raise ValueError("standalone native syntax navigation uncertainty is missing")
     _check_standalone_navigation_coverage(packet)
+
+
+def _check_standalone_target_capability(row: dict[str, object]) -> None:
+    target = str(row["target"])
+    language = "javascript" if target.startswith("feature.mjs::") else "typescript"
+    coverage = row.get("coverage")
+    if (
+        row.get("language") != language
+        or not isinstance(coverage, dict)
+        or coverage.get("call_analysis") != "unavailable"
+    ):
+        raise ValueError(
+            "standalone native syntax target capability qualification differs"
+        )
 
 
 def _check_standalone_language(row: dict[str, object], count: int) -> None:
@@ -465,10 +480,15 @@ def _check_standalone_language(row: dict[str, object], count: int) -> None:
 
 def _check_standalone_navigation_coverage(packet: dict[str, object]) -> None:
     coverage = packet.get("coverage")
+    expected = {
+        "scope": "target-files",
+        "indexed_files": 3,
+        "admitted_files": 3,
+        "excluded_files": {},
+    }
     if (
         not isinstance(coverage, dict)
-        or coverage.get("scope") != "target-files"
-        or coverage.get("indexed_files") != 3
+        or any(coverage.get(key) != value for key, value in expected.items())
         or coverage.get("negative_evidence_admissible") is not False
     ):
         raise ValueError("standalone native syntax scoped coverage is missing")

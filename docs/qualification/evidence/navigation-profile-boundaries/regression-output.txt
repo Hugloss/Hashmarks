@@ -1,0 +1,1732 @@
+
+=== FINAL BASELINE: exact 38c8a6b extraction with final regression files ===
+{"module": "hashmarks", "path": "/workspace/scratch/78f17a3e3b18/navigation-boundaries-baseline-source/hashmarks/__init__.py", "sha256": "90c160bcc17c6957ef78e81f1c797519b633ec1d11564980479de0f89784b39f"}
+{"module": "scripts.release_contract", "path": "/workspace/scratch/78f17a3e3b18/navigation-boundaries-baseline-source/scripts/release_contract.py", "sha256": "902e403417f3db9bf1259102541bd2286891892871a96b7aa177fb5a206d3001"}
+FFFF.....FFFF.FFFFFF...FFFF.FFFF.....F...............FFFFFFFFFFFFFFFFFFF [ 81%]
+FFFFFFFFF.......                                                         [100%]
+=================================== FAILURES ===================================
+_______ test_invalid_explicit_span_fails_before_graph_observation[span0] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_explicit_span_fai0')
+span = (0, 3)
+
+    @pytest.mark.parametrize("span", [(0, 3), (-1, 3), (3, 1)])
+    def test_invalid_explicit_span_fails_before_graph_observation(
+        tmp_path: Path, span: tuple[int, int]
+    ) -> None:
+        (tmp_path / "sample.py").write_text("def run():\n    value = 1\n    return value\n")
+        with _codemap(tmp_path, QualificationProvider(span=span)) as cm:
+            automatic = cm.structure.navigation_profile(limit=1)
+            assert automatic["targets"] == []
+            assert assert_object(automatic["selection"])["eligible_count"] == 0
+            with patch.object(
+                cm.structure, "_locality_graph", wraps=cm.structure._locality_graph
+            ) as graph:
+>               with pytest.raises(ValueError, match="valid declaration span"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:67: Failed
+_______ test_invalid_explicit_span_fails_before_graph_observation[span1] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_explicit_span_fai1')
+span = (-1, 3)
+
+    @pytest.mark.parametrize("span", [(0, 3), (-1, 3), (3, 1)])
+    def test_invalid_explicit_span_fails_before_graph_observation(
+        tmp_path: Path, span: tuple[int, int]
+    ) -> None:
+        (tmp_path / "sample.py").write_text("def run():\n    value = 1\n    return value\n")
+        with _codemap(tmp_path, QualificationProvider(span=span)) as cm:
+            automatic = cm.structure.navigation_profile(limit=1)
+            assert automatic["targets"] == []
+            assert assert_object(automatic["selection"])["eligible_count"] == 0
+            with patch.object(
+                cm.structure, "_locality_graph", wraps=cm.structure._locality_graph
+            ) as graph:
+>               with pytest.raises(ValueError, match="valid declaration span"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:67: Failed
+_______ test_invalid_explicit_span_fails_before_graph_observation[span2] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_explicit_span_fai2')
+span = (3, 1)
+
+    @pytest.mark.parametrize("span", [(0, 3), (-1, 3), (3, 1)])
+    def test_invalid_explicit_span_fails_before_graph_observation(
+        tmp_path: Path, span: tuple[int, int]
+    ) -> None:
+        (tmp_path / "sample.py").write_text("def run():\n    value = 1\n    return value\n")
+        with _codemap(tmp_path, QualificationProvider(span=span)) as cm:
+            automatic = cm.structure.navigation_profile(limit=1)
+            assert automatic["targets"] == []
+            assert assert_object(automatic["selection"])["eligible_count"] == 0
+            with patch.object(
+                cm.structure, "_locality_graph", wraps=cm.structure._locality_graph
+            ) as graph:
+>               with pytest.raises(ValueError, match="valid declaration span"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:67: Failed
+___ test_partial_explicit_declaration_fails_without_exposing_parser_message ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_partial_explicit_declarat0')
+
+    def test_partial_explicit_declaration_fails_without_exposing_parser_message(
+        tmp_path: Path,
+    ) -> None:
+        (tmp_path / "sample.py").write_text("def run(): return 1\n")
+        provider = QualificationProvider(error="incomplete parser: PRIVATE_SOURCE_MARKER")
+        with _codemap(tmp_path, provider) as cm:
+            automatic = cm.structure.navigation_profile(limit=1)
+            assert automatic["targets"] == []
+            assert assert_object(automatic["coverage"])["excluded_files"] == {
+                "parse-failed": 1
+            }
+            with patch.object(
+                cm.structure, "_locality_graph", wraps=cm.structure._locality_graph
+            ) as graph:
+>               with pytest.raises(ValueError, match="parsed source") as error:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:86: Failed
+_ test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[False-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_callee_fails_the_0')
+automatic = False, partial = False
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("partial", [False, True])
+    def test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence(
+        tmp_path: Path, automatic: bool, partial: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(
+            name="helper",
+            span=None if partial else (5, 1),
+            error="PRIVATE_SOURCE_MARKER" if partial else None,
+        )
+        message = "parsed source" if partial else "valid declaration span"
+        with _codemap(tmp_path, provider) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match=message) as error:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:156: Failed
+_ test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[False-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_callee_fails_the_1')
+automatic = True, partial = False
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("partial", [False, True])
+    def test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence(
+        tmp_path: Path, automatic: bool, partial: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(
+            name="helper",
+            span=None if partial else (5, 1),
+            error="PRIVATE_SOURCE_MARKER" if partial else None,
+        )
+        message = "parsed source" if partial else "valid declaration span"
+        with _codemap(tmp_path, provider) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match=message) as error:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:156: Failed
+_ test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[True-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_callee_fails_the_2')
+automatic = False, partial = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("partial", [False, True])
+    def test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence(
+        tmp_path: Path, automatic: bool, partial: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(
+            name="helper",
+            span=None if partial else (5, 1),
+            error="PRIVATE_SOURCE_MARKER" if partial else None,
+        )
+        message = "parsed source" if partial else "valid declaration span"
+        with _codemap(tmp_path, provider) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match=message) as error:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:156: Failed
+_ test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[True-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_invalid_callee_fails_the_3')
+automatic = True, partial = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("partial", [False, True])
+    def test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence(
+        tmp_path: Path, automatic: bool, partial: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(
+            name="helper",
+            span=None if partial else (5, 1),
+            error="PRIVATE_SOURCE_MARKER" if partial else None,
+        )
+        message = "parsed source" if partial else "valid declaration span"
+        with _codemap(tmp_path, provider) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match=message) as error:
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:156: Failed
+___ test_fractional_spans_cannot_be_measured_as_integral_lines[False-False] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_fractional_spans_cannot_b0')
+automatic = False, callee = False
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+____ test_fractional_spans_cannot_be_measured_as_integral_lines[False-True] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_fractional_spans_cannot_b1')
+automatic = True, callee = False
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+____ test_fractional_spans_cannot_be_measured_as_integral_lines[True-False] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_fractional_spans_cannot_b2')
+automatic = False, callee = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+____ test_fractional_spans_cannot_be_measured_as_integral_lines[True-True] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_fractional_spans_cannot_b3')
+automatic = True, callee = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+____________ test_failed_parse_consumes_the_entire_remaining_budget ____________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_failed_parse_consumes_the0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3dc0bf2650>
+
+    def test_failed_parse_consumes_the_entire_remaining_budget(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        invalid = b"def broken(\n" + b"# padding\n" * 5
+        files = {"a.py": invalid, "b.py": invalid, "c.py": b"TIMEOUT = 1\n"}
+        monkeypatch.setattr(navigation_overlap, "_MAX_BYTES", len(invalid))
+        with _repository(tmp_path, files, _RecoveringProvider()) as cm:
+            packet = cm.structure.navigation_profile(overlap=True)
+        assert packet["targets"] == []
+        overlap = assert_object(packet["overlap"])
+>       assert overlap["files_observed"] == 0
+E       assert 1 == 0
+
+tests/test_navigation_overlap_byte_budget.py:63: AssertionError
+_____ test_failed_parse_leaves_only_the_unconsumed_budget_for_later_files ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-124/test_failed_parse_leaves_only_0')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7f3dc0bf2780>
+
+    def test_failed_parse_leaves_only_the_unconsumed_budget_for_later_files(
+        tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        invalid = b"def broken(\n" + b"# padding\n" * 5
+        setting = b"TIMEOUT = 1\n"
+        monkeypatch.setattr(navigation_overlap, "_MAX_BYTES", len(invalid) + len(setting))
+        with _repository(
+            tmp_path,
+            {"a.py": invalid, "b.py": setting, "c.py": setting},
+            _RecoveringProvider(),
+        ) as cm:
+            packet = cm.structure.navigation_profile(overlap=True)
+        overlap = assert_object(packet["overlap"])
+>       assert overlap["files_observed"] == 1
+E       assert 2 == 1
+
+tests/test_navigation_overlap_byte_budget.py:82: AssertionError
+_ test_post_read_qualification_exclusions_preserve_consumed_bytes[unindexed-None-unindexed] _
+
+index_state = 'unindexed', row = None, reason = 'unindexed'
+
+    @pytest.mark.parametrize(
+        ("index_state", "row", "reason"),
+        [
+            ("unindexed", None, "unindexed"),
+            ("indexed", None, "syntax-unavailable"),
+            ("indexed", {"parse_error": "native-syntax-unavailable"}, "syntax-unavailable"),
+        ],
+    )
+    def test_post_read_qualification_exclusions_preserve_consumed_bytes(
+        index_state: str, row: dict[str, object] | None, reason: str
+    ) -> None:
+        raw = b"TIMEOUT = 1\n"
+        structure = SimpleNamespace(
+            source=SimpleNamespace(
+                member=lambda _path, **_kwargs: ({"index_state": index_state}, raw)
+            ),
+            reads=SimpleNamespace(file_row=lambda _path: row),
+        )
+        facts = navigation_overlap._Observations()
+>       consumed, skipped = navigation_overlap._observe_file(
+        ^^^^^^^^^^^^^^^^^
+            cast("RepositoryStructure", structure), facts, "source.py", len(raw)
+        )
+E       ValueError: too many values to unpack (expected 2)
+
+tests/test_navigation_overlap_byte_budget.py:158: ValueError
+_ test_post_read_qualification_exclusions_preserve_consumed_bytes[indexed-None-syntax-unavailable] _
+
+index_state = 'indexed', row = None, reason = 'syntax-unavailable'
+
+    @pytest.mark.parametrize(
+        ("index_state", "row", "reason"),
+        [
+            ("unindexed", None, "unindexed"),
+            ("indexed", None, "syntax-unavailable"),
+            ("indexed", {"parse_error": "native-syntax-unavailable"}, "syntax-unavailable"),
+        ],
+    )
+    def test_post_read_qualification_exclusions_preserve_consumed_bytes(
+        index_state: str, row: dict[str, object] | None, reason: str
+    ) -> None:
+        raw = b"TIMEOUT = 1\n"
+        structure = SimpleNamespace(
+            source=SimpleNamespace(
+                member=lambda _path, **_kwargs: ({"index_state": index_state}, raw)
+            ),
+            reads=SimpleNamespace(file_row=lambda _path: row),
+        )
+        facts = navigation_overlap._Observations()
+>       consumed, skipped = navigation_overlap._observe_file(
+        ^^^^^^^^^^^^^^^^^
+            cast("RepositoryStructure", structure), facts, "source.py", len(raw)
+        )
+E       ValueError: too many values to unpack (expected 2)
+
+tests/test_navigation_overlap_byte_budget.py:158: ValueError
+_ test_post_read_qualification_exclusions_preserve_consumed_bytes[indexed-row2-syntax-unavailable] _
+
+index_state = 'indexed', row = {'parse_error': 'native-syntax-unavailable'}
+reason = 'syntax-unavailable'
+
+    @pytest.mark.parametrize(
+        ("index_state", "row", "reason"),
+        [
+            ("unindexed", None, "unindexed"),
+            ("indexed", None, "syntax-unavailable"),
+            ("indexed", {"parse_error": "native-syntax-unavailable"}, "syntax-unavailable"),
+        ],
+    )
+    def test_post_read_qualification_exclusions_preserve_consumed_bytes(
+        index_state: str, row: dict[str, object] | None, reason: str
+    ) -> None:
+        raw = b"TIMEOUT = 1\n"
+        structure = SimpleNamespace(
+            source=SimpleNamespace(
+                member=lambda _path, **_kwargs: ({"index_state": index_state}, raw)
+            ),
+            reads=SimpleNamespace(file_row=lambda _path: row),
+        )
+        facts = navigation_overlap._Observations()
+>       consumed, skipped = navigation_overlap._observe_file(
+        ^^^^^^^^^^^^^^^^^
+            cast("RepositoryStructure", structure), facts, "source.py", len(raw)
+        )
+E       ValueError: too many values to unpack (expected 2)
+
+tests/test_navigation_overlap_byte_budget.py:158: ValueError
+______ test_dot_prefixed_bare_name_does_not_guess_a_relative_file[.owner] ______
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+specifier = '.owner'
+
+    @pytest.mark.parametrize("specifier", [".owner", "./.owner.ts"])
+    def test_dot_prefixed_bare_name_does_not_guess_a_relative_file(
+        repository: CodeMap, specifier: str
+    ) -> None:
+        owner = "tests/.owner.ts"
+        importer = "tests/owner.test.ts"
+        _owner(repository, owner)
+        _import(repository, importer, specifier)
+        relative = specifier.startswith("./")
+    
+>       _navigation(repository, owner, [importer] if relative else [])
+
+tests/test_ecmascript_import_path_boundaries.py:67: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+owner = 'tests/.owner.ts', expected = []
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert ['tests/owner.test.ts'] == []
+E         
+E         Left contains one more item: 'tests/owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+___ test_repository_root_directory_keeps_index_candidates[owner.test.ts-./] ____
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f42e40>
+importer = 'owner.test.ts', specifier = './'
+
+    @pytest.mark.parametrize(
+        ("importer", "specifier"),
+        [
+            ("owner.test.ts", "./"),
+            ("owner.test.ts", "."),
+            ("tests/owner.test.ts", "../"),
+            ("tests/owner.test.ts", ".."),
+        ],
+    )
+    def test_repository_root_directory_keeps_index_candidates(
+        repository: CodeMap, importer: str, specifier: str
+    ) -> None:
+        _owner(repository, "index.ts")
+        _import(repository, importer, specifier)
+    
+>       _navigation(repository, "index.ts", [importer])
+
+tests/test_ecmascript_import_path_boundaries.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f42e40>
+owner = 'index.ts', expected = ['owner.test.ts']
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert [] == ['owner.test.ts']
+E         
+E         Right contains one more item: 'owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+____ test_repository_root_directory_keeps_index_candidates[owner.test.ts-.] ____
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+importer = 'owner.test.ts', specifier = '.'
+
+    @pytest.mark.parametrize(
+        ("importer", "specifier"),
+        [
+            ("owner.test.ts", "./"),
+            ("owner.test.ts", "."),
+            ("tests/owner.test.ts", "../"),
+            ("tests/owner.test.ts", ".."),
+        ],
+    )
+    def test_repository_root_directory_keeps_index_candidates(
+        repository: CodeMap, importer: str, specifier: str
+    ) -> None:
+        _owner(repository, "index.ts")
+        _import(repository, importer, specifier)
+    
+>       _navigation(repository, "index.ts", [importer])
+
+tests/test_ecmascript_import_path_boundaries.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+owner = 'index.ts', expected = ['owner.test.ts']
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert [] == ['owner.test.ts']
+E         
+E         Right contains one more item: 'owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+_ test_repository_root_directory_keeps_index_candidates[tests/owner.test.ts-../] _
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f430e0>
+importer = 'tests/owner.test.ts', specifier = '../'
+
+    @pytest.mark.parametrize(
+        ("importer", "specifier"),
+        [
+            ("owner.test.ts", "./"),
+            ("owner.test.ts", "."),
+            ("tests/owner.test.ts", "../"),
+            ("tests/owner.test.ts", ".."),
+        ],
+    )
+    def test_repository_root_directory_keeps_index_candidates(
+        repository: CodeMap, importer: str, specifier: str
+    ) -> None:
+        _owner(repository, "index.ts")
+        _import(repository, importer, specifier)
+    
+>       _navigation(repository, "index.ts", [importer])
+
+tests/test_ecmascript_import_path_boundaries.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f430e0>
+owner = 'index.ts', expected = ['tests/owner.test.ts']
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert [] == ['tests/owner.test.ts']
+E         
+E         Right contains one more item: 'tests/owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+_ test_repository_root_directory_keeps_index_candidates[tests/owner.test.ts-..] _
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+importer = 'tests/owner.test.ts', specifier = '..'
+
+    @pytest.mark.parametrize(
+        ("importer", "specifier"),
+        [
+            ("owner.test.ts", "./"),
+            ("owner.test.ts", "."),
+            ("tests/owner.test.ts", "../"),
+            ("tests/owner.test.ts", ".."),
+        ],
+    )
+    def test_repository_root_directory_keeps_index_candidates(
+        repository: CodeMap, importer: str, specifier: str
+    ) -> None:
+        _owner(repository, "index.ts")
+        _import(repository, importer, specifier)
+    
+>       _navigation(repository, "index.ts", [importer])
+
+tests/test_ecmascript_import_path_boundaries.py:86: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f434d0>
+owner = 'index.ts', expected = ['tests/owner.test.ts']
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert [] == ['tests/owner.test.ts']
+E         
+E         Right contains one more item: 'tests/owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+___________ test_root_index_competitors_remain_advisory_associations ___________
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f43b60>
+
+    def test_root_index_competitors_remain_advisory_associations(
+        repository: CodeMap,
+    ) -> None:
+        owners = {"index.ts", "index.tsx"}
+        importer = "tests/owner.test.ts"
+        for owner in sorted(owners):
+            _owner(repository, owner)
+        _import(repository, importer, "../")
+    
+        for owner in sorted(owners):
+>           _navigation(repository, owner, [importer])
+
+tests/test_ecmascript_import_path_boundaries.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f3dc0f43b60>
+owner = 'index.ts', expected = ['tests/owner.test.ts']
+
+    def _navigation(cm: CodeMap, owner: str, expected: list[str]) -> None:
+        packet = cm.structure.navigation_profile([f"{owner}::owner"])
+        target = assert_records(packet["targets"])[0]
+>       assert target["verification_paths"] == expected
+E       AssertionError: assert [] == ['tests/owner.test.ts']
+E         
+E         Right contains one more item: 'tests/owner.test.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_path_boundaries.py:41: AssertionError
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-0] _
+
+target_index = 0, field = 'language', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-1] _
+
+target_index = 1, field = 'language', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-2] _
+
+target_index = 2, field = 'language', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-3] _
+
+target_index = 3, field = 'language', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-0] _
+
+target_index = 0, field = 'language', value = 'python'
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-1] _
+
+target_index = 1, field = 'language', value = 'python'
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-2] _
+
+target_index = 2, field = 'language', value = 'python'
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-3] _
+
+target_index = 3, field = 'language', value = 'python'
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-0] _
+
+target_index = 0, field = 'coverage', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-1] _
+
+target_index = 1, field = 'coverage', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-2] _
+
+target_index = 2, field = 'coverage', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-3] _
+
+target_index = 3, field = 'coverage', value = None
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-0] _
+
+target_index = 0, field = 'coverage', value = {}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-1] _
+
+target_index = 1, field = 'coverage', value = {}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-2] _
+
+target_index = 2, field = 'coverage', value = {}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-3] _
+
+target_index = 3, field = 'coverage', value = {}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-0] _
+
+target_index = 0, field = 'coverage'
+value = {'call_analysis': 'bounded-static'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-1] _
+
+target_index = 1, field = 'coverage'
+value = {'call_analysis': 'bounded-static'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-2] _
+
+target_index = 2, field = 'coverage'
+value = {'call_analysis': 'bounded-static'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-3] _
+
+target_index = 3, field = 'coverage'
+value = {'call_analysis': 'bounded-static'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-0] _
+
+target_index = 0, field = 'coverage', value = {'call_analysis': 'unknown'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-1] _
+
+target_index = 1, field = 'coverage', value = {'call_analysis': 'unknown'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-2] _
+
+target_index = 2, field = 'coverage', value = {'call_analysis': 'unknown'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-3] _
+
+target_index = 3, field = 'coverage', value = {'call_analysis': 'unknown'}
+
+    @pytest.mark.parametrize("target_index", range(4))
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("language", None),
+            ("language", "python"),
+            ("coverage", None),
+            ("coverage", {}),
+            ("coverage", {"call_analysis": "bounded-static"}),
+            ("coverage", {"call_analysis": "unknown"}),
+        ],
+    )
+    def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+        target_index: int,
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        rows = packet["targets"]
+        assert isinstance(rows, list)
+        if value is None:
+            rows[target_index].pop(field)
+        else:
+            rows[target_index][field] = value
+    
+>       with pytest.raises(ValueError, match="target capability qualification differs"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:217: Failed
+_ test_syntax_smoke_rejects_inconsistent_admitted_inventory[admitted_files-None] _
+
+field = 'admitted_files', value = None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("admitted_files", None),
+            ("admitted_files", 0),
+            ("excluded_files", None),
+            ("excluded_files", {"native-syntax-unavailable": 3}),
+        ],
+    )
+    def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        coverage = packet["coverage"]
+        assert isinstance(coverage, dict)
+        if value is None:
+            coverage.pop(field)
+        else:
+            coverage[field] = value
+    
+>       with pytest.raises(ValueError, match="scoped coverage is missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:242: Failed
+_ test_syntax_smoke_rejects_inconsistent_admitted_inventory[admitted_files-0] __
+
+field = 'admitted_files', value = 0
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("admitted_files", None),
+            ("admitted_files", 0),
+            ("excluded_files", None),
+            ("excluded_files", {"native-syntax-unavailable": 3}),
+        ],
+    )
+    def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        coverage = packet["coverage"]
+        assert isinstance(coverage, dict)
+        if value is None:
+            coverage.pop(field)
+        else:
+            coverage[field] = value
+    
+>       with pytest.raises(ValueError, match="scoped coverage is missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:242: Failed
+_ test_syntax_smoke_rejects_inconsistent_admitted_inventory[excluded_files-None] _
+
+field = 'excluded_files', value = None
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("admitted_files", None),
+            ("admitted_files", 0),
+            ("excluded_files", None),
+            ("excluded_files", {"native-syntax-unavailable": 3}),
+        ],
+    )
+    def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        coverage = packet["coverage"]
+        assert isinstance(coverage, dict)
+        if value is None:
+            coverage.pop(field)
+        else:
+            coverage[field] = value
+    
+>       with pytest.raises(ValueError, match="scoped coverage is missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:242: Failed
+_ test_syntax_smoke_rejects_inconsistent_admitted_inventory[excluded_files-value3] _
+
+field = 'excluded_files', value = {'native-syntax-unavailable': 3}
+
+    @pytest.mark.parametrize(
+        ("field", "value"),
+        [
+            ("admitted_files", None),
+            ("admitted_files", 0),
+            ("excluded_files", None),
+            ("excluded_files", {"native-syntax-unavailable": 3}),
+        ],
+    )
+    def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+        field: str,
+        value: object,
+    ) -> None:
+        packet = _navigation_packet()
+        coverage = packet["coverage"]
+        assert isinstance(coverage, dict)
+        if value is None:
+            coverage.pop(field)
+        else:
+            coverage[field] = value
+    
+>       with pytest.raises(ValueError, match="scoped coverage is missing"):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_standalone_syntax_smoke.py:242: Failed
+=========================== short test summary info ============================
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_explicit_span_fails_before_graph_observation[span0]
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_explicit_span_fails_before_graph_observation[span1]
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_explicit_span_fails_before_graph_observation[span2]
+FAILED tests/test_navigation_profile_target_qualification.py::test_partial_explicit_declaration_fails_without_exposing_parser_message
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[False-False]
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[False-True]
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[True-False]
+FAILED tests/test_navigation_profile_target_qualification.py::test_invalid_callee_fails_the_profile_without_dropping_or_clamping_evidence[True-True]
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[False-False]
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[False-True]
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[True-False]
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[True-True]
+FAILED tests/test_navigation_overlap_byte_budget.py::test_failed_parse_consumes_the_entire_remaining_budget
+FAILED tests/test_navigation_overlap_byte_budget.py::test_failed_parse_leaves_only_the_unconsumed_budget_for_later_files
+FAILED tests/test_navigation_overlap_byte_budget.py::test_post_read_qualification_exclusions_preserve_consumed_bytes[unindexed-None-unindexed]
+FAILED tests/test_navigation_overlap_byte_budget.py::test_post_read_qualification_exclusions_preserve_consumed_bytes[indexed-None-syntax-unavailable]
+FAILED tests/test_navigation_overlap_byte_budget.py::test_post_read_qualification_exclusions_preserve_consumed_bytes[indexed-row2-syntax-unavailable]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_dot_prefixed_bare_name_does_not_guess_a_relative_file[.owner]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_repository_root_directory_keeps_index_candidates[owner.test.ts-./]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_repository_root_directory_keeps_index_candidates[owner.test.ts-.]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_repository_root_directory_keeps_index_candidates[tests/owner.test.ts-../]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_repository_root_directory_keeps_index_candidates[tests/owner.test.ts-..]
+FAILED tests/test_ecmascript_import_path_boundaries.py::test_root_index_competitors_remain_advisory_associations
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-None-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[language-python-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-None-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value3-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value4-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-1]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-2]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_missing_or_overstated_target_capability[coverage-value5-3]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_inconsistent_admitted_inventory[admitted_files-None]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_inconsistent_admitted_inventory[admitted_files-0]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_inconsistent_admitted_inventory[excluded_files-None]
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_rejects_inconsistent_admitted_inventory[excluded_files-value3]
+51 failed, 37 passed in 4.77s
+
+
+=== INTERMEDIATE CANDIDATE: fractional callee bypass ===
+................FF                                                       [100%]
+=================================== FAILURES ===================================
+____ test_fractional_spans_cannot_be_measured_as_integral_lines[True-False] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-120/test_fractional_spans_cannot_b2')
+automatic = False, callee = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+____ test_fractional_spans_cannot_be_measured_as_integral_lines[True-True] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-120/test_fractional_spans_cannot_b3')
+automatic = True, callee = True
+
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_fractional_spans_cannot_be_measured_as_integral_lines(
+        tmp_path: Path, automatic: bool, callee: bool
+    ) -> None:
+        (tmp_path / "callee.py").write_text("def helper(): return 1\n")
+        (tmp_path / "owner.py").write_text(
+            "from callee import helper\ndef run(): return helper()\n"
+        )
+        provider = QualificationProvider(name="helper", span=(1.5, 2.5))
+        target = "owner.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, provider) as cm:
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_target_qualification.py:195: Failed
+=========================== short test summary info ============================
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[True-False]
+FAILED tests/test_navigation_profile_target_qualification.py::test_fractional_spans_cannot_be_measured_as_integral_lines[True-True]
+2 failed, 16 passed in 0.41s
+
+
+=== FINAL CANDIDATE: focused behavior ring ===
+........................................................................ [ 26%]
+........................................................................ [ 52%]
+........................................................................ [ 78%]
+...........................................................              [100%]
+275 passed in 32.71s
+
+
+=== FINAL PREFLIGHT ===
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1110 files left unchanged
+1110 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}
+
+
+=== FINAL TY ===
+All checks passed!
+
+
+=== FINAL PYRIGHT ===
+0 errors, 0 warnings, 0 informations
