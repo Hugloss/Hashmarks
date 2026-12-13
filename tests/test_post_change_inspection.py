@@ -123,6 +123,31 @@ def test_paths_are_bounded_after_role_and_plan_changes_are_observed(
     assert delta == original
 
 
+def test_unchanged_paths_cannot_hide_modified_and_removed_members(
+    tmp_path: Path,
+) -> None:
+    root = _fixture(tmp_path / "source")
+    same = [f"src/other_{index}.py" for index in range(4)]
+    for path in same:
+        (root / path).write_text("enabled = True\n")
+    with CodeMap(root, state_dir=tmp_path / "state") as cm:
+        cm.index.sync()
+        previous = cm.tasks.evidence(_TASK)
+        _write_owner(root, "Beta")
+        (root / _TEST).unlink()
+        (root / "added.py").write_text("enabled = False\n")
+        delta = cm.changes.task_delta(
+            _TASK, [*same, _SOURCE, _TEST, "added.py"], previous_evidence=previous
+        )
+    view = post_change_view(delta)
+    assert view["path_changes"] == [
+        p for p in delta["path_changes"] if p["state"] != "unchanged"
+    ]
+    assert view["path_changes_omitted"] == len(same)
+    assert view["omitted_path_states"] == {"unchanged": len(same)}
+    assert len(delta["path_changes"]) == len(same) + 3
+
+
 def _assert_rename_display(name: str, text: str, native: TaskPostChangeDelta) -> str:
     visible = json.loads(text)
     identity = visible.pop("source_evidence_identity")

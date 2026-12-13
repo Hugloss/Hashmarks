@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import json
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from ._version import __version__
@@ -18,6 +17,7 @@ from .evidence_presentation import (
     presentation_response,
     validate_presentation,
 )
+from .evidence_presentation_text import encode_record
 from .mcp_contract import (
     MCP_READ_ONLY_ANNOTATIONS,
     MCP_SERVER_DESCRIPTION,
@@ -115,20 +115,11 @@ def _compact_json_tool_result(
     """Keep the validated native object when a host requests narrower text."""
     from mcp.types import CallToolResult, TextContent
 
-    from .evidence_presentation_task import _initial_json_record
-
     return CallToolResult(
         content=[
             TextContent(
                 type="text",
-                text=_initial_json_record(display, sort_keys=False)
-                if display is not None
-                else json.dumps(
-                    result,
-                    separators=(",", ":"),
-                    ensure_ascii=False,
-                    allow_nan=False,
-                ),
+                text=encode_record(result if display is None else display),
             )
         ],
         structured_content=result,
@@ -158,9 +149,7 @@ def _task_evidence_tool_result(
     if presentation in {"none", "text"}:
         text = str(projection["text"])
     else:
-        text = json.dumps(
-            projection, separators=(",", ":"), ensure_ascii=False, allow_nan=False
-        )
+        text = encode_record(projection)
     return CallToolResult(
         content=[TextContent(type="text", text=text)], structured_content=native
     )
@@ -384,11 +373,6 @@ def _register_agent_evidence_tools(
 
     source_contract = tool_contract("source_observation")
 
-    @server.tool(
-        name=source_contract.name,
-        description=source_contract.description,
-        annotations=annotations,
-    )
     def source_observation(  # noqa: PLR0913 - stable selectors and explicit source byte bounds
         paths: list[str],
         literal: str | list[str] | None = None,
@@ -399,8 +383,8 @@ def _register_agent_evidence_tools(
         *,
         byte_range: dict[str, object] | None = None,
         max_bytes: _SourceInteger = 1_048_576,
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             source_contract,
             tool_error,
             surface.source_observation,
@@ -415,6 +399,9 @@ def _register_agent_evidence_tools(
             max_bytes=max_bytes,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, source_contract, annotations, source_observation)
 
     binding_contract = tool_contract("repository_evidence")
 

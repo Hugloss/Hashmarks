@@ -20,6 +20,7 @@ from .source_binding_contract import (
 )
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+_BuiltinPath = Callable[[ast.expr], tuple[str, ...] | None]
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
@@ -307,7 +308,6 @@ class PythonScopes(ast.NodeVisitor):
             _scope_bindings(scope)
         self._qualify_scope_declarations()
         self._qualify_external_writes()
-        self._qualify_dynamic_namespace_writes()
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -502,33 +502,37 @@ class PythonScopes(ast.NodeVisitor):
         return None
 
     def _namespace_owner(
-        self, node: ast.AST | None, scope: PythonScope, depth: int = 0
+        self,
+        node: ast.AST | None,
+        scope: PythonScope,
+        builtin_path: _BuiltinPath,
+        depth: int = 0,
     ) -> PythonScope | None:
         if depth >= MAX_ALIAS_DEPTH:
             return None
         if isinstance(node, ast.Name):
             binding = self.lookup(node.id, scope)
             return (
-                self._namespace_owner(binding.value, binding.scope, depth + 1)
+                self._namespace_owner(
+                    binding.value, binding.scope, builtin_path, depth + 1
+                )
                 if binding is not None and binding.kind == "alias"
                 else None
             )
         if not isinstance(node, ast.Call) or node.args or node.keywords:
             return None
-        if (
-            not isinstance(node.func, ast.Name)
-            or self.lookup(node.func.id, scope) is not None
-        ):
-            return None
-        if node.func.id == "globals":
+        origin = builtin_path(node.func)
+        if origin == ("globals",):
             return self.root
-        return scope if node.func.id in {"locals", "vars"} else None
+        return scope if origin in {("locals",), ("vars",)} else None
 
-    def _namespace_write(self, node: ast.AST) -> PythonScope | None:
+    def _namespace_write(
+        self, node: ast.AST, builtin_path: _BuiltinPath
+    ) -> PythonScope | None:
         if isinstance(node, ast.Subscript) and isinstance(
             node.ctx, (ast.Store, ast.Del)
         ):
-            return self._namespace_owner(node.value, self.owners[node])
+            return self._namespace_owner(node.value, self.owners[node], builtin_path)
         if (
             isinstance(node, ast.Call)
             and isinstance(node.func, ast.Attribute)
@@ -544,20 +548,26 @@ class PythonScopes(ast.NodeVisitor):
                 "__ior__",
             }
         ):
-            return self._namespace_owner(node.func.value, self.owners[node])
+            return self._namespace_owner(
+                node.func.value, self.owners[node], builtin_path
+            )
         return None
 
-    def _qualify_dynamic_namespace_writes(self) -> None:
+    def qualify_dynamic_namespace_writes(self, builtin_path: _BuiltinPath) -> None:
+        """Resolve namespace operations through the same bounded aliases as all builtins."""
         changed: set[PythonScope] = set()
         for node in self.nodes:
+            if node in self.annotation_only_targets:
+                continue
             if (
                 isinstance(node, ast.Call)
-                and isinstance(node.func, ast.Name)
-                and node.func.id == "exec"
-                and self.lookup("exec", self.owners[node]) is None
+                and (
+                    not isinstance(node.func, ast.Attribute) or node.func.attr == "exec"
+                )
+                and builtin_path(node.func) == ("exec",)
             ):
                 changed.update((self.root, self.owners[node]))
-            owner = self._namespace_write(node)
+            owner = self._namespace_write(node, builtin_path)
             if owner is not None:
                 changed.add(owner)
         for scope in changed:

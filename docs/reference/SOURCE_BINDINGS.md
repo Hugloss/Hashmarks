@@ -152,6 +152,20 @@ prefix. Reassignment, unsupported binding patterns and dynamic behavior remain
 unknown where they prevent a unique source relationship. This is conservative
 source interpretation, not full dataflow, type analysis or execution simulation.
 
+Python compares writes to an imported property across the module and member
+spellings authored at the same relative import level. For example, a write
+to `pkg.service.dispatch` can withdraw the origin of `api.dispatch` when
+`api` is an alias for `pkg.service`. Each import keeps its original syntax.
+Matching a write does not establish that the module was loaded.
+
+Writes through an object's `__dict__` or a qualified `vars(obj)` also count,
+including bounded aliases of the namespace. A known string key names the
+affected property. A computed key or whole-namespace update can invalidate
+all properties on the observed receiver. Reading the mapping or mutating a
+copy supplies no such write. Aliases of the builtin namespace operations
+`globals`, `locals`, `vars` and `exec` retain the same lexical checks as
+their direct spellings. A shadowing parameter cannot prove a builtin operation.
+
 ### Parameters, defaults and local helper calls
 
 Consider a Python member:
