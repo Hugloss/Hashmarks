@@ -1,14 +1,10 @@
 {
-  "purpose": "Qualification of navigation-profile coverage, local-import resolution and physical line-count fixes",
+  "purpose": "Qualification of navigation-profile indexed scope and capability disclosure on Oh-Goon",
   "base_revision": "7c4778049d34c082aa0bfcdb203511910e181eeb",
-  "provider_implementation_identity": "sha256:bcfe64d164bb802135425cfeb11ed0613dc76e2183f75bfb1429bfda84ab5190",
+  "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
   "changed_package_file_sha256": {
-    "hashmarks/codemap/import_resolution.py": "4e88d2c7117eaaed577740444536a123275232c7a44e4668b0d80a34114c2c5f",
-    "hashmarks/codemap/navigation_profile.py": "bb79fd2af530572f097a898bfd595f34df060246f3a7ebfa1cec647c89043a47",
-    "hashmarks/codemap/python_bindings.py": "340dcc8ed413cfb0c71f2667164bdbddf47f87f097c683e01b6e1c8a7ad5fc05",
-    "hashmarks/codemap/python_call_bindings.py": "02313e7ea87024952bf890df6847d1eddeb978d36fc066097900b9abfb5f50fc",
+    "hashmarks/codemap/navigation_profile.py": "e1eb0517436a6a13c8cac79347ff5d73940f6b3c8ee38da3f9c8344d34d5466f",
     "hashmarks/codemap/store_queries.py": "b62e105fcfea4bae9b06e1de2a66e5a2986686c2c867a24543430223f647705b",
-    "hashmarks/codemap/structural_locality.py": "aeba57d8384019b50088fa4bc73e5f1e701ecb40176b2dc7bd7b3149a159ed4f",
     "hashmarks/evidence_presentation.py": "7024dc0ec29a5eb2bc1624c6f2339a63de9d41ff3f4a346ed859f3107b8fc30f",
     "hashmarks/navigation_table.py": "f033a2aa87660e168f09bd4553f8f6479395fea5a61e7e0d57d717daeff84111"
   },
@@ -40,13 +36,13 @@
           1
         ],
         "state_reuse_mode": "direct-existing-replay-state",
-        "started_at": "2026-12-13T13:22:08.186577+00:00",
-        "wall_seconds_informational_only": 1.638911,
+        "started_at": "2026-12-13T13:28:03.720945+00:00",
+        "wall_seconds_informational_only": 1.331125,
         "packet": {
           "schema": "hashmarks.navigation-profile.v1",
           "provider": "hashmarks",
           "provider_version": "0.37.0",
-          "provider_implementation_identity": "sha256:bcfe64d164bb802135425cfeb11ed0613dc76e2183f75bfb1429bfda84ab5190",
+          "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
           "repository_identity": "sha256:de376e89659acf2674d4bd213300411bccc285e968df7741110481a4a8ecc4b5",
           "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
           "bounds": {
@@ -105,7 +101,7 @@
           "targets": [],
           "negative_evidence_admissible": false,
           "execution_effect": "none",
-          "evidence_identity": "sha256:081ac7f2d6638e3c295c902ae18facce5bc33934796a2db06991b48bdd4fc0ba"
+          "evidence_identity": "sha256:0b49a7e8113363c10cfad2746b9082f938c369702f9244ad9d4c168595bed1cb"
         },
         "table": "No eligible indexed functions or methods observed in this scope.\nIndexed scope: 342 source-visible files; 315 excluded by parse errors or unavailable syntax.\n  315 files: typescript: native-syntax-unavailable\nCoverage counts indexed files only; unindexed files are outside this scope.\n"
       },
@@ -124,13 +120,13 @@
           1
         ],
         "state_reuse_mode": "direct-existing-replay-state",
-        "started_at": "2026-12-13T13:22:09.849678+00:00",
-        "wall_seconds_informational_only": 1.629007,
+        "started_at": "2026-12-13T13:28:05.069579+00:00",
+        "wall_seconds_informational_only": 2.109745,
         "packet": {
           "schema": "hashmarks.navigation-profile.v1",
           "provider": "hashmarks",
           "provider_version": "0.37.0",
-          "provider_implementation_identity": "sha256:bcfe64d164bb802135425cfeb11ed0613dc76e2183f75bfb1429bfda84ab5190",
+          "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
           "repository_identity": "sha256:de376e89659acf2674d4bd213300411bccc285e968df7741110481a4a8ecc4b5",
           "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
           "bounds": {
@@ -542,416 +538,49 @@
           ],
           "negative_evidence_admissible": false,
           "execution_effect": "none",
-          "evidence_identity": "sha256:8dcdceb2222cb983976e1dfa84b5716273e0846fe5619016a73ceb95eb7075b8"
+          "evidence_identity": "sha256:2a541a9fdcb58ea4a42406e98d77ecedf55ab68da11be1251853e92f3843c386"
         },
         "table": "8 of 932 targets (longest-indexed-callables, one hop, current)\nIndexed scope: 342 source-visible files; 0 excluded by parse errors or unavailable syntax.\nCoverage counts indexed files only; unindexed files are outside this scope.\nFileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target\n    596    466      466      1        1          ?        ?      0  frontend/src/features/league/components/SharedPlanPanel.tsx::SharedPlanPanel  [unavailable: indexed calls/callers]\n    395    384      384      1        1          ?        ?      0  frontend/src/app/createApiClient.ts::createApiClient  [unavailable: indexed calls/callers]\n    366    292      292      1        1          ?        ?      0  frontend/src/app/pages/RunsPage.tsx::RunsPage  [unavailable: indexed calls/callers]\n    384    281      281      1        1          ?        ?      0  frontend/src/app/FleetRunProvider.tsx::FleetRunProvider  [unavailable: indexed calls/callers]\n    355    199      199      1        1          ?        ?      0  frontend/src/features/game-tape/components/GameTapeFlow.tsx::GameTapeFlow  [unavailable: indexed calls/callers]\n    349    181      181      1        1          ?        ?      0  frontend/src/features/game-tape/components/GameTape.tsx::GameTapeRun  [unavailable: indexed calls/callers]\n    207    179      179      1        1          ?        ?      0  frontend/src/features/league/components/SavedPlanManager.tsx::SavedPlanManager  [unavailable: indexed calls/callers]\n    183    169      169      1        1          ?        ?      0  frontend/src/features/history/components/PlanTrustReceipt.tsx::PlanTrustReceipt  [unavailable: indexed calls/callers]\nSelected targets span 2151 distinct lines in 8 files including resolved direct calls.\nExternal includes unindexed calls. The Tests column counts related files.\n? marks unavailable indexed call evidence. Zero related tests does not establish absence.\n"
       }
     }
   },
-  "function_local_import": {
-    "inputs": "navigation-profile-0.37.0/local-import-inputs.json",
-    "baseline_profile": "navigation-profile-0.37.0/local-import-profile.json",
-    "comparison": [
-      {
-        "target": "pkg/module_import.py::module_from",
-        "before": {
-          "context_lines": 5,
-          "cross_file_symbol_count": 1,
-          "external_or_unindexed_call_count": 0,
-          "file_count": 2,
-          "forwarding_only_symbol_count": 1,
-          "forwarding_unknown_symbol_count": 0,
-          "max_navigation_depth": 1,
-          "symbol_count": 2,
-          "target_exact_caller_count": 0,
-          "unresolved_call_count": 0,
-          "verifier_file_count": 0
-        },
-        "after": {
-          "symbol_count": 2,
-          "file_count": 2,
-          "max_navigation_depth": 1,
-          "forwarding_only_symbol_count": 1,
-          "forwarding_unknown_symbol_count": 0,
-          "context_lines": 5,
-          "verifier_file_count": 0,
-          "cross_file_symbol_count": 1,
-          "unresolved_call_count": 0,
-          "external_or_unindexed_call_count": 0,
-          "target_exact_caller_count": 0
-        },
-        "resolved_symbol_ids": [
-          "pkg/callee.py::helper"
-        ]
-      },
-      {
-        "target": "pkg/local_import.py::local_from",
-        "before": {
-          "context_lines": 3,
-          "cross_file_symbol_count": 0,
-          "external_or_unindexed_call_count": 1,
-          "file_count": 1,
-          "forwarding_only_symbol_count": 0,
-          "forwarding_unknown_symbol_count": 0,
-          "max_navigation_depth": 0,
-          "symbol_count": 1,
-          "target_exact_caller_count": 0,
-          "unresolved_call_count": 0,
-          "verifier_file_count": 0
-        },
-        "after": {
-          "symbol_count": 2,
-          "file_count": 2,
-          "max_navigation_depth": 1,
-          "forwarding_only_symbol_count": 0,
-          "forwarding_unknown_symbol_count": 0,
-          "context_lines": 6,
-          "verifier_file_count": 0,
-          "cross_file_symbol_count": 1,
-          "unresolved_call_count": 0,
-          "external_or_unindexed_call_count": 0,
-          "target_exact_caller_count": 0
-        },
-        "resolved_symbol_ids": [
-          "pkg/callee.py::helper"
-        ]
-      },
-      {
-        "target": "pkg/rebound.py::rebound_from",
-        "before": {
-          "context_lines": 4,
-          "cross_file_symbol_count": 0,
-          "external_or_unindexed_call_count": 1,
-          "file_count": 1,
-          "forwarding_only_symbol_count": 0,
-          "forwarding_unknown_symbol_count": 0,
-          "max_navigation_depth": 0,
-          "symbol_count": 1,
-          "target_exact_caller_count": 0,
-          "unresolved_call_count": 0,
-          "verifier_file_count": 0
-        },
-        "after": {
-          "symbol_count": 1,
-          "file_count": 1,
-          "max_navigation_depth": 0,
-          "forwarding_only_symbol_count": 0,
-          "forwarding_unknown_symbol_count": 0,
-          "context_lines": 4,
-          "verifier_file_count": 0,
-          "cross_file_symbol_count": 0,
-          "unresolved_call_count": 0,
-          "external_or_unindexed_call_count": 1,
-          "target_exact_caller_count": 0
-        },
-        "resolved_symbol_ids": [
-          null
-        ]
-      }
-    ],
-    "packet": {
-      "schema": "hashmarks.navigation-profile.v1",
-      "provider": "hashmarks",
-      "provider_version": "0.37.0",
-      "provider_implementation_identity": "sha256:bcfe64d164bb802135425cfeb11ed0613dc76e2183f75bfb1429bfda84ab5190",
-      "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
-      "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
-      "bounds": {
-        "max_depth": 1,
-        "call_limit_per_symbol": 64,
-        "ref_limit_per_symbol": 256,
-        "verification_max_depth": 3,
-        "verification_preview_per_target": 3,
-        "overlap": false
-      },
-      "freshness": {
-        "generation": 1,
-        "identity_generation": null,
-        "stale": null,
-        "state": "current",
-        "basis": "explicit-sync"
-      },
-      "selection": {
-        "basis": "explicit",
-        "path": null,
-        "limit": 3,
-        "eligible_count": 3,
-        "selected_count": 3,
-        "omitted_count": 0
-      },
-      "coverage": {
-        "basis": "source-visible-indexed-files",
-        "scope": "explicit-target-files",
-        "file_count": 3,
-        "files_with_parse_error": 0,
-        "groups": [
-          {
-            "language": "python",
-            "reason": null,
-            "file_count": 3
-          }
-        ],
-        "repository_wide_completeness": "not-claimed"
-      },
-      "summary": {
-        "symbol_count": 4,
-        "file_count": 4,
-        "context_lines": 12,
-        "verifier_file_count": 0
-      },
-      "targets": [
-        {
-          "target": "pkg/module_import.py::module_from",
-          "source_identity": "sha256:f0ddcb70c6b6a669481fc13f72c0582195ad3e0a5a4e5f78d1de8b22a2c4599d",
-          "lines": [
-            3,
-            4
-          ],
-          "span_lines": 2,
-          "dimensions": {
-            "symbol_count": 2,
-            "file_count": 2,
-            "max_navigation_depth": 1,
-            "forwarding_only_symbol_count": 1,
-            "forwarding_unknown_symbol_count": 0,
-            "context_lines": 5,
-            "verifier_file_count": 0,
-            "cross_file_symbol_count": 1,
-            "unresolved_call_count": 0,
-            "external_or_unindexed_call_count": 0,
-            "target_exact_caller_count": 0
-          },
-          "coverage": {
-            "language": "python",
-            "indexed_call_relations": {
-              "state": "available",
-              "basis": "python-ast-index"
-            },
-            "forwarding_provider": "python-ast",
-            "verification": {
-              "basis": "bounded-related-file-evidence",
-              "negative_evidence_admissible": false
-            },
-            "call_limit_reached": false,
-            "candidate_search_bounded": false,
-            "caller_reference_bound_complete": true,
-            "unresolved_caller_candidates": 0
-          },
-          "verification_paths": [],
-          "verification_paths_omitted": 0,
-          "file": {
-            "lines": 4,
-            "bytes": 67
-          }
-        },
-        {
-          "target": "pkg/local_import.py::local_from",
-          "source_identity": "sha256:e01d2ff4edf81fe7e02b36601e2f6f6c010150dab590da94b4e5f1d5dcf9a8d1",
-          "lines": [
-            1,
-            3
-          ],
-          "span_lines": 3,
-          "dimensions": {
-            "symbol_count": 2,
-            "file_count": 2,
-            "max_navigation_depth": 1,
-            "forwarding_only_symbol_count": 0,
-            "forwarding_unknown_symbol_count": 0,
-            "context_lines": 6,
-            "verifier_file_count": 0,
-            "cross_file_symbol_count": 1,
-            "unresolved_call_count": 0,
-            "external_or_unindexed_call_count": 0,
-            "target_exact_caller_count": 0
-          },
-          "coverage": {
-            "language": "python",
-            "indexed_call_relations": {
-              "state": "available",
-              "basis": "python-ast-index"
-            },
-            "forwarding_provider": "python-ast",
-            "verification": {
-              "basis": "bounded-related-file-evidence",
-              "negative_evidence_admissible": false
-            },
-            "call_limit_reached": false,
-            "candidate_search_bounded": false,
-            "caller_reference_bound_complete": true,
-            "unresolved_caller_candidates": 0
-          },
-          "verification_paths": [],
-          "verification_paths_omitted": 0,
-          "file": {
-            "lines": 3,
-            "bytes": 69
-          }
-        },
-        {
-          "target": "pkg/rebound.py::rebound_from",
-          "source_identity": "sha256:ab6873b54a6b918e2716f9a394ad73a860a195d0ba2014a21ba7c6e8db93c1d2",
-          "lines": [
-            1,
-            4
-          ],
-          "span_lines": 4,
-          "dimensions": {
-            "symbol_count": 1,
-            "file_count": 1,
-            "max_navigation_depth": 0,
-            "forwarding_only_symbol_count": 0,
-            "forwarding_unknown_symbol_count": 0,
-            "context_lines": 4,
-            "verifier_file_count": 0,
-            "cross_file_symbol_count": 0,
-            "unresolved_call_count": 0,
-            "external_or_unindexed_call_count": 1,
-            "target_exact_caller_count": 0
-          },
-          "coverage": {
-            "language": "python",
-            "indexed_call_relations": {
-              "state": "available",
-              "basis": "python-ast-index"
-            },
-            "forwarding_provider": "python-ast",
-            "verification": {
-              "basis": "bounded-related-file-evidence",
-              "negative_evidence_admissible": false
-            },
-            "call_limit_reached": false,
-            "candidate_search_bounded": false,
-            "caller_reference_bound_complete": true,
-            "unresolved_caller_candidates": 0
-          },
-          "verification_paths": [],
-          "verification_paths_omitted": 0,
-          "file": {
-            "lines": 4,
-            "bytes": 107
-          }
-        }
-      ],
-      "negative_evidence_admissible": false,
-      "execution_effect": "none",
-      "evidence_identity": "sha256:0da07a9d730b6e0a864c9696b5dc8a6a15f959cba822f647b0a70fca1e626a83"
-    }
-  },
-  "cr_only": {
-    "source": "def sample():\r    value = 1\r    return value\r",
-    "source_sha256": "996d3411e305c1825a95c8925ac96aaeeb2dd9bb731965d11c7c8aecc9bfb99b",
-    "packet": {
-      "schema": "hashmarks.navigation-profile.v1",
-      "provider": "hashmarks",
-      "provider_version": "0.37.0",
-      "provider_implementation_identity": "sha256:bcfe64d164bb802135425cfeb11ed0613dc76e2183f75bfb1429bfda84ab5190",
-      "repository_identity": "sha256:d6009eb4439922d15ccf157a18590697f22eeeca9aedfb46eb2aa439ca9cec82",
-      "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
-      "bounds": {
-        "max_depth": 1,
-        "call_limit_per_symbol": 64,
-        "ref_limit_per_symbol": 256,
-        "verification_max_depth": 3,
-        "verification_preview_per_target": 3,
-        "overlap": false
-      },
-      "freshness": {
-        "generation": 1,
-        "identity_generation": null,
-        "stale": null,
-        "state": "current",
-        "basis": "explicit-sync"
-      },
-      "selection": {
-        "basis": "explicit",
-        "path": null,
-        "limit": 1,
-        "eligible_count": 1,
-        "selected_count": 1,
-        "omitted_count": 0
-      },
-      "coverage": {
-        "basis": "source-visible-indexed-files",
-        "scope": "explicit-target-files",
-        "file_count": 1,
-        "files_with_parse_error": 0,
-        "groups": [
-          {
-            "language": "python",
-            "reason": null,
-            "file_count": 1
-          }
-        ],
-        "repository_wide_completeness": "not-claimed"
-      },
-      "summary": {
-        "symbol_count": 1,
-        "file_count": 1,
-        "context_lines": 3,
-        "verifier_file_count": 0
-      },
-      "targets": [
-        {
-          "target": "sample.py::sample",
-          "source_identity": "sha256:0bd06621cf212d4ef82fef00b1dd242c6c4f926f2ab4629bbe947167416fb9c7",
-          "lines": [
-            1,
-            3
-          ],
-          "span_lines": 3,
-          "dimensions": {
-            "symbol_count": 1,
-            "file_count": 1,
-            "max_navigation_depth": 0,
-            "forwarding_only_symbol_count": 0,
-            "forwarding_unknown_symbol_count": 0,
-            "context_lines": 3,
-            "verifier_file_count": 0,
-            "cross_file_symbol_count": 0,
-            "unresolved_call_count": 0,
-            "external_or_unindexed_call_count": 0,
-            "target_exact_caller_count": 0
-          },
-          "coverage": {
-            "language": "python",
-            "indexed_call_relations": {
-              "state": "available",
-              "basis": "python-ast-index"
-            },
-            "forwarding_provider": "python-ast",
-            "verification": {
-              "basis": "bounded-related-file-evidence",
-              "negative_evidence_admissible": false
-            },
-            "call_limit_reached": false,
-            "candidate_search_bounded": false,
-            "caller_reference_bound_complete": true,
-            "unresolved_caller_candidates": 0
-          },
-          "verification_paths": [],
-          "verification_paths_omitted": 0,
-          "file": {
-            "lines": 3,
-            "bytes": 45
-          }
-        }
-      ],
-      "negative_evidence_admissible": false,
-      "execution_effect": "none",
-      "evidence_identity": "sha256:668527945602327c6000e4edf4f7b8ea95662422a15a4642a5eb42b882a09cdc"
-    },
-    "source_bytes_unchanged": true
-  },
   "validation": {
-    "focused_pytest_passed": 534,
-    "new_regression_cases": 46,
+    "focused_pytest_passed": 120,
+    "new_regression_cases": 11,
     "agent_preflight": "passed",
     "ty": "passed",
-    "pyright": "passed"
+    "pyright": "passed",
+    "integration_with_pr_542": {
+      "head_revision": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+      "application": "clean three-way application in an isolated worktree; no unmerged paths",
+      "combined_pytest_passed": 178,
+      "combined_pytest_files": [
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_evidence_presentation_contract.py",
+        "tests/test_mcp_contract.py",
+        "tests/test_documentation_links.py",
+        "tests/test_publication_docs.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_navigation_table.py"
+      ],
+      "combined_source_import_verified": true,
+      "changed_surface_ruff": "passed",
+      "whitespace_check": "passed"
+    }
+  },
+  "coordination": {
+    "related_pull_request": "https://github.com/Hugloss/Hashmarks/pull/542",
+    "related_head": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+    "shared_findings_owned_there": [
+      "qualified function-local imports",
+      "physical file lines using universal newlines"
+    ]
   },
   "limitations": [
-    "Source execution of the candidate, not a rebuilt release artifact.",
+    "Source execution of the coverage candidate, not a rebuilt release artifact.",
     "Coverage counts source-visible indexed files only.",
     "JavaScript/TypeScript indexed call relationships remain unsupported by navigation profiles.",
     "Related verification paths are bounded evidence; empty results do not prove absence.",
@@ -960,7 +589,7 @@
   "reproduction": [
     "Use the locked project environment: uv sync --frozen --extra mcp --group test.",
     "Use a clean checkout of oh-goon/oh-goon at the revision above. Open CodeMap(workspace, state_dir=separate_state, range_provider=TreeSitterRangeProvider()) for the absent-native mode, and TreeSitterRangeProvider.auto() for configured-native mode. Call structure.navigation_profile(path=\"frontend/src\", limit=8, overlap=False).",
-    "Materialize the recorded source strings from function_local_import.inputs without changes. Open CodeMap with state and artifacts outside that fixture workspace; call structure.navigation_profile with the three targets listed in comparison. Use structure.locality(target, max_depth=1, refresh=False) for resolved edge identities.",
-    "Write cr_only.source bytes to sample.py in a separate workspace and profile sample.py::sample. Source byte size and SHA-256 must remain unchanged."
+    "Restrict each observation to the same two available CPU cores. Retain the native packet and navigation_table(packet); compare coverage and capability fields, not elapsed times.",
+    "Run tests/test_navigation_profile_coverage.py for unavailable/empty/settings-only scopes, literal scope and visibility boundaries, unsupported TypeScript call evidence, and empty structured/compact/text presentation."
   ]
 }
