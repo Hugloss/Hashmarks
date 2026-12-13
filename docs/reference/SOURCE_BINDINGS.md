@@ -162,7 +162,11 @@ Writes through an object's `__dict__`, a qualified `vars(obj)`, or the supported
 literal getter `getattr(obj, "__dict__")` also count, including bounded aliases
 of the namespace. Getter namespaces share the ordinary getter's builtin and
 attribute-name proof. Competing builtin writes must be observed before that
-proof can authorize another object's namespace mutation. A known string key
+proof can authorize another object's namespace mutation. A rewrite through
+`getattr(builtins, "__dict__")` also competes with dependent calls to
+`setattr`, `delattr` and `vars`, regardless of source order. Those calls
+require the same builtin proof as their direct and aliased spellings.
+A known string key
 names the affected property. A computed key or whole-namespace update can invalidate
 all properties on the observed receiver. Reading the mapping or mutating a
 copy supplies no such write. Aliases of the builtin namespace operations

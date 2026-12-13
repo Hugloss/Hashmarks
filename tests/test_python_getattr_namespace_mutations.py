@@ -231,3 +231,47 @@ def test_getter_namespace_matches_existing_receiver_write_qualification(
             )
     assert observations[1] == observations[0]
     assert observations[1]["keep"] == "owner.py::Service.keep"
+
+
+@pytest.mark.parametrize(
+    "writer, use",
+    [
+        ("setattr", "setattr(impl, 'build', replacement)"),
+        ("delattr", "delattr(impl, 'build')"),
+        ("vars", "vars(impl)['build'] = replacement"),
+    ],
+)
+@pytest.mark.parametrize("rewrite_first", [False, True])
+def test_getter_namespace_rewrite_precedes_dependent_builtin_writers(
+    tmp_path: Path, writer: str, use: str, rewrite_first: bool
+) -> None:
+    _package(tmp_path, "")
+    consumer = tmp_path / "pkg/consumer.py"
+    with CodeMap(tmp_path) as cm:
+        for target in (
+            f"builtins.{writer}",
+            f"vars(builtins)['{writer}']",
+            f"getattr(builtins, '__dict__')['{writer}']",
+            f"namespace['{writer}']",
+            "namespace['different']",
+        ):
+            rewrite = f"{target} = noop"
+            actions = (rewrite, use) if rewrite_first else (use, rewrite)
+            consumer.write_text(
+                "import pkg.impl as impl\nimport builtins\n"
+                "def noop(*args): return {}\ndef replacement(): return 42\n"
+                "namespace = getattr(builtins, '__dict__')\n"
+                + "\n".join(actions)
+                + "\ndef invoke():\n    from .impl import build\n    return build()\n"
+            )
+            packet = cm.structure.locality("pkg/consumer.py::invoke")
+            exact = "different" not in target
+            assert [
+                row["resolved_symbol_id"]
+                for row in assert_records(packet["edges"])
+                if row["target_text"] == "build"
+            ] == ["pkg/impl.py::build" if exact else None]
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+            assert assert_records(reverse["nodes"])[0]["exact_caller_count"] == int(
+                exact
+            )
