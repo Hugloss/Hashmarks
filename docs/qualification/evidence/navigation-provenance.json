@@ -1,0 +1,376 @@
+{
+  "base_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+  "base_tree": "44524780ed3223bc2264f71a8e7d0adc16fac4c1",
+  "candidate_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "date": "2026-12-13",
+  "native_source_binding": {
+    "after": {
+      "current_source_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+      "receipt_schema": "hashmarks.standalone-qualification.v3",
+      "receipt_written": false,
+      "returncode": 1,
+      "status": "expected-rejection",
+      "stderr": "standalone implementation identity does not match selected source\n"
+    },
+    "before": {
+      "binary_sha256": "sha256:e75be2726d572d184b3fb3179e8a50b4256a47474179dcfa74b58e99666e5d9a",
+      "current_source_implementation_identity": "sha256:1029340a70c9ca2e6f2afbe3ecf9d34a1d036db0fc98bde0bbd6b2a268eedad6",
+      "older_binary_implementation_identity": "sha256:265aba8db38dd8ccffe0e855dc1c20e9e19117a35c7cd03c18994eb3b9fa630c",
+      "qualification_identity": "sha256:2ec94b7719a88e1ae3896ebdb1e901dfefa7d0748f812cfc1cce2fad14b21e70",
+      "qualification_status": "pass",
+      "same_version_different_source_accepted": true
+    },
+    "limit": "The mismatch proves a qualification defect; it does not establish that a published release used the wrong source. Implementation identity binds package Python inputs, not executable authenticity.",
+    "matching_older_source_with_new_machinery": {
+      "artifact": {
+        "architecture": "x86_64",
+        "filename": "hashmarks-linux-x86_64",
+        "kind": "standalone",
+        "platform": "linux",
+        "sha256": "sha256:e75be2726d572d184b3fb3179e8a50b4256a47474179dcfa74b58e99666e5d9a",
+        "size_bytes": 50900816,
+        "version": "0.37.0"
+      },
+      "provider_implementation_identity": "sha256:265aba8db38dd8ccffe0e855dc1c20e9e19117a35c7cd03c18994eb3b9fa630c",
+      "qualification_identity": "sha256:e2d4d0e68aa8446e1abdb10df7e1d547090c0e2457f544014c6f1c33a0fa192c",
+      "result": "pass",
+      "schema": "hashmarks.standalone-qualification.v3",
+      "verified_identity": "sha256:e2d4d0e68aa8446e1abdb10df7e1d547090c0e2457f544014c6f1c33a0fa192c"
+    },
+    "negative_control_same_binary": {
+      "implementation_identity": "sha256:265aba8db38dd8ccffe0e855dc1c20e9e19117a35c7cd03c18994eb3b9fa630c",
+      "sha256": "sha256:e75be2726d572d184b3fb3179e8a50b4256a47474179dcfa74b58e99666e5d9a",
+      "version": "0.37.0"
+    },
+    "new_candidate_native_proof": {
+      "build_count": 1,
+      "builder": "scripts.standalone_build",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "pyinstaller": "6.22.3",
+      "python": "3.14.10",
+      "qualification_identity": "sha256:11cf88b650a7310a67b87fd4322b35b0e5912b5fcb151db8aaf13ce583dab315",
+      "reproducibility_claim": false,
+      "result": "pass",
+      "schema": "hashmarks.standalone-qualification.v3",
+      "source_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+      "standalone": {
+        "architecture": "x86_64",
+        "filename": "hashmarks-linux-x86_64",
+        "kind": "standalone",
+        "platform": "linux",
+        "sha256": "sha256:09ca5c521286c597c5e3acb9a2ccc46e2f80fb01bf4f5b4719c717e66f47d67f",
+        "size_bytes": 35953616,
+        "version": "0.37.0"
+      },
+      "syntax_smoke": {
+        "grammars": [
+          "javascript",
+          "typescript",
+          "tsx"
+        ],
+        "navigation_coverage": "syntax-qualified-with-relationship-limits",
+        "navigation_targets": [
+          "feature.mjs::renderValue",
+          "feature.mjs::Renderer.render",
+          "feature.ts::typedValue",
+          "feature.tsx::Panel"
+        ],
+        "provider_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+        "source_fact_kinds": [
+          "module-declaration",
+          "call-site"
+        ],
+        "status": "pass"
+      }
+    }
+  },
+  "publish_retry_transport": {
+    "finding": "Pinned-source native jobs used their source receipt schema while the publication validator used newer workflow machinery.",
+    "hosted_workflow_dispatched": false,
+    "native_windows_executed_locally": false,
+    "repair": "Both native jobs keep source-pinned builds/install smokes and then use separately checked-out github.sha qualification machinery with explicit --root . for fresh receipts.",
+    "workflow_tests": 23
+  },
+  "record_kind": "generic navigation and native qualification regression evidence",
+  "remaining_qualification_gaps": [
+    "Exact native syntax receipts prove JavaScript, TypeScript and TSX; broader advertised grammar loading, including the separately distributed C# binding, still needs artifact-level coverage.",
+    "Existing installed MCP artifact smoke lists navigation_profile/source_observation but does not invoke them; exact native MCP navigation calls remain a separate qualification extension."
+  ],
+  "runtime_measurement": {
+    "after": {
+      "cross_runtime_cursor": {
+        "accepted": false,
+        "error": "overlap cursor no longer matches this observation"
+      },
+      "cross_runtime_delta": {
+        "after_evidence_identity": "sha256:fae1b18de3216940458e6738cc43c9dc9479a166375d3ff1bb3fdceb791be674",
+        "after_repository_identity": "sha256:6cb233c9c0321d484eba47769cfd9d1c7f012c4af5010e0bcf6e23fc99dc47d9",
+        "before_evidence_identity": "sha256:dabb63aa30b7754da22c273d30442dde58218dac6882abf2801155b8e2d6196e",
+        "before_repository_identity": "sha256:1e1f7ccec7e4be8030e58807d42d520b10dadcc2199590d505baf1a819157ddf",
+        "claims": {
+          "architectural_improvement": false,
+          "consumer_policy_applied": false,
+          "refactor_recommendation": false
+        },
+        "comparable": false,
+        "dimension_delta": {
+          "context_lines": -2,
+          "cross_file_symbol_count": 0,
+          "external_or_unindexed_call_count": 0,
+          "file_count": 0,
+          "forwarding_only_symbol_count": 0,
+          "forwarding_unknown_symbol_count": 0,
+          "max_navigation_depth": -1,
+          "symbol_count": -1,
+          "target_exact_caller_count": 0,
+          "unresolved_call_count": 0,
+          "verifier_file_count": 0
+        },
+        "evidence_identity": "sha256:8c9730483288e0b73c74a4344a8fd5ead1b0f736aa43568e826eb79ed1fffd18",
+        "incomparability_reasons": [
+          "measurement-configuration",
+          "parser-configuration-changed"
+        ],
+        "introduced_symbol_ids": [],
+        "measurement_configuration_identity": "sha256:45e873225f9bd5863ea06f201fc2cb86970ed9e5e43dde7818af30a0fec82bec",
+        "native_relationships_added": [],
+        "native_relationships_comparable": false,
+        "native_relationships_incomparability_reasons": [
+          "producer-bindings-differ-or-unobserved",
+          "structural-endpoints-incomparable"
+        ],
+        "native_relationships_removed": [],
+        "removed_symbol_ids": [
+          "sample.py::make_annotation"
+        ],
+        "schema": "hashmarks.structural-locality-delta.v1",
+        "target": "sample.py::owner",
+        "verification_paths_added": [],
+        "verification_paths_removed": []
+      },
+      "legacy_delta": {
+        "after_evidence_identity": "sha256:5a8e9d40524d430e7f62ff80208575b70be0b5c4b1147ccb16ced283eed86ece",
+        "after_repository_identity": "sha256:6cb233c9c0321d484eba47769cfd9d1c7f012c4af5010e0bcf6e23fc99dc47d9",
+        "before_evidence_identity": "sha256:ab46a04dcfc828d89765832e89d7aad7dbffa11410cd3f3a584af3a1e717ff9f",
+        "before_repository_identity": "sha256:1e1f7ccec7e4be8030e58807d42d520b10dadcc2199590d505baf1a819157ddf",
+        "claims": {
+          "architectural_improvement": false,
+          "consumer_policy_applied": false,
+          "refactor_recommendation": false
+        },
+        "comparable": false,
+        "dimension_delta": {
+          "context_lines": -2,
+          "cross_file_symbol_count": 0,
+          "external_or_unindexed_call_count": 0,
+          "file_count": 0,
+          "forwarding_only_symbol_count": 0,
+          "forwarding_unknown_symbol_count": 0,
+          "max_navigation_depth": -1,
+          "symbol_count": -1,
+          "target_exact_caller_count": 0,
+          "unresolved_call_count": 0,
+          "verifier_file_count": 0
+        },
+        "evidence_identity": "sha256:45803254ea676a3a948a12f139fbe20ef81425d338a2c76ab3e132d57936ad6e",
+        "incomparability_reasons": [
+          "after-parser-provenance-unqualified",
+          "before-parser-provenance-unqualified"
+        ],
+        "introduced_symbol_ids": [],
+        "measurement_configuration_identity": "sha256:af1174cb55686f938525c83e934e455b37eda67c2952bf1f94d92d71f5e16cd1",
+        "native_relationships_added": [],
+        "native_relationships_comparable": false,
+        "native_relationships_incomparability_reasons": [
+          "producer-bindings-differ-or-unobserved",
+          "structural-endpoints-incomparable"
+        ],
+        "native_relationships_removed": [],
+        "removed_symbol_ids": [
+          "sample.py::make_annotation"
+        ],
+        "schema": "hashmarks.structural-locality-delta.v1",
+        "target": "sample.py::owner",
+        "verification_paths_added": [],
+        "verification_paths_removed": []
+      },
+      "measurement_configuration_differs": true,
+      "package_identity_equal": true,
+      "parser_provenance_differs": true,
+      "same_runtime_control": {
+        "after_evidence_identity": "sha256:fae1b18de3216940458e6738cc43c9dc9479a166375d3ff1bb3fdceb791be674",
+        "after_repository_identity": "sha256:6cb233c9c0321d484eba47769cfd9d1c7f012c4af5010e0bcf6e23fc99dc47d9",
+        "before_evidence_identity": "sha256:d564fc2aae68148e14985c3efef96c0081a1c5647eec24987aa3fd3f74201e12",
+        "before_repository_identity": "sha256:1e1f7ccec7e4be8030e58807d42d520b10dadcc2199590d505baf1a819157ddf",
+        "claims": {
+          "architectural_improvement": false,
+          "consumer_policy_applied": false,
+          "refactor_recommendation": false
+        },
+        "comparable": true,
+        "dimension_delta": {
+          "context_lines": 0,
+          "cross_file_symbol_count": 0,
+          "external_or_unindexed_call_count": 0,
+          "file_count": 0,
+          "forwarding_only_symbol_count": 0,
+          "forwarding_unknown_symbol_count": 0,
+          "max_navigation_depth": 0,
+          "symbol_count": 0,
+          "target_exact_caller_count": 0,
+          "unresolved_call_count": 0,
+          "verifier_file_count": 0
+        },
+        "evidence_identity": "sha256:076536b2d09ae6deba790ed155a09ffd189ce253cd01dd4b8b37fece0c8ee327",
+        "incomparability_reasons": [],
+        "introduced_symbol_ids": [],
+        "measurement_configuration_identity": "sha256:a026bdca9265a0e721b80c71bab4b59eee561ac37c0793ccc848deebb2fbf7bd",
+        "native_relationships_added": [],
+        "native_relationships_comparable": false,
+        "native_relationships_incomparability_reasons": [
+          "producer-bindings-differ-or-unobserved"
+        ],
+        "native_relationships_removed": [],
+        "removed_symbol_ids": [],
+        "schema": "hashmarks.structural-locality-delta.v1",
+        "target": "sample.py::owner",
+        "verification_paths_added": [],
+        "verification_paths_removed": []
+      }
+    },
+    "artifact_invalidation_already_worked": true,
+    "before": {
+      "cross_runtime_cursor_accepted": true,
+      "cross_runtime_delta": {
+        "after_evidence_identity": "sha256:5a8e9d40524d430e7f62ff80208575b70be0b5c4b1147ccb16ced283eed86ece",
+        "after_repository_identity": "sha256:6cb233c9c0321d484eba47769cfd9d1c7f012c4af5010e0bcf6e23fc99dc47d9",
+        "before_evidence_identity": "sha256:ab46a04dcfc828d89765832e89d7aad7dbffa11410cd3f3a584af3a1e717ff9f",
+        "before_repository_identity": "sha256:1e1f7ccec7e4be8030e58807d42d520b10dadcc2199590d505baf1a819157ddf",
+        "claims": {
+          "architectural_improvement": false,
+          "consumer_policy_applied": false,
+          "refactor_recommendation": false
+        },
+        "comparable": true,
+        "dimension_delta": {
+          "context_lines": -2,
+          "cross_file_symbol_count": 0,
+          "external_or_unindexed_call_count": 0,
+          "file_count": 0,
+          "forwarding_only_symbol_count": 0,
+          "forwarding_unknown_symbol_count": 0,
+          "max_navigation_depth": -1,
+          "symbol_count": -1,
+          "target_exact_caller_count": 0,
+          "unresolved_call_count": 0,
+          "verifier_file_count": 0
+        },
+        "evidence_identity": "sha256:b626dbca5bcc5a4402076ee4805f303a77762063aa93b9a484988f3633b27317",
+        "incomparability_reasons": [],
+        "introduced_symbol_ids": [],
+        "measurement_configuration_identity": "sha256:af1174cb55686f938525c83e934e455b37eda67c2952bf1f94d92d71f5e16cd1",
+        "native_relationships_added": [],
+        "native_relationships_comparable": false,
+        "native_relationships_incomparability_reasons": [
+          "producer-bindings-differ-or-unobserved"
+        ],
+        "native_relationships_removed": [],
+        "removed_symbol_ids": [
+          "sample.py::make_annotation"
+        ],
+        "schema": "hashmarks.structural-locality-delta.v1",
+        "target": "sample.py::owner",
+        "verification_paths_added": [],
+        "verification_paths_removed": []
+      },
+      "measurement_configuration_equal": true,
+      "package_identity_equal": true
+    },
+    "fixtures": {
+      "sample.py": "def make_annotation():\n    return int\n\n\ndef owner():\n    def inner(value: make_annotation()):\n        return value\n\n    return inner\n",
+      "settings_left.py": "OPTION_00 = 0\nOPTION_01 = 1\nOPTION_02 = 2\nOPTION_03 = 3\nOPTION_04 = 4\nOPTION_05 = 5\nOPTION_06 = 6\nOPTION_07 = 7\nOPTION_08 = 8\nOPTION_09 = 9\n",
+      "settings_right.py": "OPTION_00 = 0\nOPTION_01 = 1\nOPTION_02 = 2\nOPTION_03 = 3\nOPTION_04 = 4\nOPTION_05 = 5\nOPTION_06 = 6\nOPTION_07 = 7\nOPTION_08 = 8\nOPTION_09 = 9\n"
+    },
+    "observation": "CodeMap.structure.locality(\"sample.py::owner\", max_depth=1); navigation_profile(limit=1, overlap=True), shared derived state across runtimes",
+    "range_provider": "TreeSitterRangeProvider(None)",
+    "runtimes": [
+      "CPython 3.11.18",
+      "CPython 3.14.10"
+    ],
+    "sample_source_unchanged": true,
+    "unrelated_change": {
+      "after": "# State B: an unrelated repository note changed without editing sample.py.\n",
+      "before_kind": "comment-only source; exact prior comment text is not retained here",
+      "path": "note.py"
+    }
+  },
+  "validation": {
+    "counts_overlap": true,
+    "final_retry_workflow_ring": {
+      "files": [
+        "tests/test_workflow_supply_chain.py"
+      ],
+      "passed": 23
+    },
+    "full_repository_pytest_run": false,
+    "integration_ring_before_retry_workflow_edit": {
+      "files": [
+        "tests/test_operation_contract.py",
+        "tests/test_evidence_presentation_contract.py",
+        "tests/test_structural_locality_presentation_collections.py",
+        "tests/test_navigation_projection_ownership.py",
+        "tests/test_producer_identity_provenance.py",
+        "tests/test_documentation_links.py",
+        "tests/test_workflow_supply_chain.py",
+        "tests/test_product_boundary.py",
+        "tests/test_component_architecture_contract.py",
+        "tests/test_mcp_native_interop.py::test_mcp_navigation_profile_preserves_selection_and_native_response"
+      ],
+      "passed": 181
+    },
+    "locality_ring": {
+      "files": [
+        "tests/test_locality_parser_provenance.py",
+        "tests/test_structural_locality.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_python_call_retention.py",
+        "tests/test_codemap_worktree_overlay.py",
+        "tests/test_producer_identity_provenance.py"
+      ],
+      "passed": 100
+    },
+    "native_builder_transform_changed": false,
+    "overlap_ring": {
+      "files": [
+        "tests/test_navigation_overlap.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_profile_interfaces.py"
+      ],
+      "passed": 47
+    },
+    "release_ring_before_retry_workflow_edit": {
+      "files": [
+        "tests/test_standalone_build.py",
+        "tests/test_standalone_syntax_smoke.py",
+        "tests/test_standalone_source_binding.py",
+        "tests/test_release_contract.py",
+        "tests/test_workflow_supply_chain.py",
+        "tests/test_post_publish_smoke_workflow.py"
+      ],
+      "passed": 125
+    },
+    "static_checks": [
+      "agent-preflight: PASS",
+      "ty: PASS",
+      "Pyright: PASS",
+      "source compileall: PASS"
+    ]
+  }
+}

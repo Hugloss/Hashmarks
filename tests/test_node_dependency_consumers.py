@@ -203,8 +203,19 @@ def test_native_syntax_unavailable_or_malformed_is_unknown(
             node_ids=_nodes(observation),
         )
         codemap.index.range_provider = TreeSitterRangeProvider()
+        # The parser change requalifies the same files in a new generation.
+        # Live consumers must reject the old binding before reporting unknowns.
+        with pytest.raises(ValueError, match="repository binding mismatch"):
+            codemap.dependencies.consumers(
+                observation, source_paths=["consumer.ts"], node_ids=_nodes(observation)
+            )
+        current = codemap.dependencies.observe(_snapshot())
+        before = assert_object(observation["repository_binding"])
+        after = assert_object(current["repository_binding"])
+        assert before["repository_identity"] == after["repository_identity"]
+        assert before["codemap_generation"] != after["codemap_generation"]
         unavailable = codemap.dependencies.consumers(
-            observation, source_paths=["consumer.ts"], node_ids=_nodes(observation)
+            current, source_paths=["consumer.ts"], node_ids=_nodes(current)
         )
     assert malformed["consumers"] == unavailable["consumers"] == []
     assert assert_object(malformed["source_scope"])["unavailable"] == [

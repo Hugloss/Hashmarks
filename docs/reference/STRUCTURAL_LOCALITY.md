@@ -54,6 +54,30 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
+### Parser provenance
+
+Navigation and locality packets carry `parser_provenance` alongside the package
+implementation identity. `python_grammar` identifies the canonical Python AST
+owner, including the interpreter implementation and version.
+`parser_configuration_identity` binds the existing parser signatures for the
+configured source grammars, including the separate TSX grammar and optional
+native range provider. It is an opaque identity, not proof that every grammar
+can parse every source member; read `coverage` for the observed scope.
+
+The measurement configuration identity includes this provenance as well as the
+requested bounds. Package bytes alone do not describe the parser environment:
+Python annotation evaluation, for example, can change which calls belong to an
+enclosing function across interpreter versions. The package implementation
+identity continues to identify source bytes only.
+
+Parser qualification is conservative across the configured grammar set because
+reverse references and verification relationships can cross target languages.
+A change to a configured parser can therefore invalidate comparison even when
+the selected target's language is unchanged. The durable index binds the same
+configuration. When that binding changes or an existing map lacks it, a partial
+sync reconciles the full scope before publishing the new identity. Subsequent
+syncs with the same configuration can remain path-bounded.
+
 ### Parser and relationship coverage
 
 Read `coverage` before interpreting a zero. The inventory counts source-visible CodeMap records
@@ -78,11 +102,63 @@ Configured providers keep their own provenance. Per-target `language` and
 call analysis and unknown provider capabilities. The table displays `?`
 for unsupported zero call counts and preserves positive associations.
 
+Every measured declaration requires parsed source and raw indexed line
+coordinates that are positive, ordered integers. This includes callees reached
+from an otherwise valid target. An invalid explicit target or reached callee
+fails the profile before its metrics are accepted. Automatic discovery excludes
+ineligible spans before counting and limiting its targets; an empty selection
+does not establish negative evidence. Navigation does not drop a reached callee
+or coerce its coordinates to manufacture a valid measurement. Source-visibility
+checks retain priority over parse and span qualification.
+Artifact reuse preserves the provider's serialized coordinates; a cache read
+must not round invalid evidence into an admissible declaration span.
+The workspace projection stores the entire span as the invalid `[0, 0]` sentinel
+if either coordinate lacks native integer type, falls outside SQLite's positive
+integer range, or the end precedes the start. The name remains available for
+lookup. The raw artifact retains the original values and types. Artifact-key
+domain v5 retires earlier projections that could coerce coordinates or match
+a positive line with a partially invalid range.
+
+Available revision-matched source bytes also bound the declaration's end line,
+including measured callees. This check uses Python universal-newline coordinates
+for parsed Python and physical LF coordinates for other indexed languages.
+Unavailable source bytes leave the file length unknown and do not supply an EOF
+proof; they are never treated as an empty file. FileLen retains its existing
+universal-newline display independently of the indexed coordinate basis.
+
+Structural locality applies the same coordinate checks before measuring the
+root or any reached callee. Each traversal reuses the measured file bounds.
+Named source reads also reject invalid spans. A caller-supplied locality
+packet with malformed node coordinates cannot qualify for comparison even
+when its evidence digest matches. The delta compares supplied packets and
+cannot reconstruct file lengths without source bytes.
+
 Reverse impact and related-test traversal reuse the import owner's indexed
 JavaScript/TypeScript file candidates, including in-repository parent segments,
 runtime-to-source suffix variants and directory indexes. Re-exports follow the
 same bounded graph. Multiple indexed candidates remain advisory associations;
 they do not establish an exact runtime module or call target.
+The exact authored module string reaches both forward and reverse resolution.
+Whitespace inside that string is path data: it is not trimmed into a different
+module request. An ECMAScript import edge has no qualified symbol resolver;
+`deps()` therefore reports `resolved_symbols=[]` and
+`symbol_resolution="unresolved"` even when its file candidates are known. A
+matching extension or basename elsewhere cannot establish an imported symbol.
+
+The filesystem fallback withholds specifiers containing query, fragment or
+percent-encoding markers. Their authored syntax remains observable, but resolving
+URL components is outside that fallback's authority.
+
+CommonJS file associations consume qualified, value-syntax `require()` module
+observations from the existing source-binding interpreter and the same admitted
+native tree. Supported immutable loader and literal aliases share that
+qualification. Conditional or unknown bindings, dynamic import calls and
+type-only requests add no CommonJS index edge. Binding-bound exhaustion
+withholds the complete CommonJS projection while preserving independently
+qualified static ES imports and declarations. The resulting dependency and
+test-file relationships describe authored references; they prove neither
+execution nor exact JavaScript callers. Native parser and binding-interpreter
+identity participate in indexed artifact freshness.
 
 Denied files do not appear in or connect reverse impact, related-test or
 navigation verification paths. Outline-only metadata remains eligible. Raw
@@ -90,7 +166,13 @@ indexed module candidates still constrain resolution before disclosure is
 filtered, so a hidden competitor cannot make a visible owner appear unique.
 Explicit denied impact/test roots raise `PermissionError`; admitted files
 without an index row still use the existing file-admission owner. Forward
-dependency candidate reporting retains its existing contract.
+dependency `deps().edges[].resolved_paths` applies the same disclosure boundary
+to resolved file locations after resolving the complete indexed namespace. An
+import spelling
+authored in a visible consumer remains visible, but it does not authorize
+disclosing a denied indexed location. Source and outline locations remain
+eligible, and hidden candidates still constrain ambiguity and longest-prefix
+ownership before filtering.
 
 | Column | Meaning |
 | --- | --- |
@@ -168,6 +250,12 @@ limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
 
+Indexed symbol-name sites require positive ordered raw integer spans within the
+observed source's coordinate extent. Invalid spans contribute to
+`invalid_symbol_span_count` instead of becoming inspection locations. Independently
+valid file names, Python bodies and defaults from the same file remain observable;
+symbol rejection does not classify the entire file as skipped.
+
 ### Continue a bounded overlap preview
 
 To see more groups or sites from the **same** sample, append the returned
@@ -191,7 +279,9 @@ with CodeMap(".") as repository:
 ```
 
 Each request reobserves the bounded sample. A change to the repository,
-policy, provider, scope or observed groups can invalidate the cursor. In
+policy, provider, canonical parser signature, scope or observed groups can
+invalidate the cursor. Python's signature includes its interpreter identity;
+TypeScript and TSX retain distinct grammar qualification. In
 that case start again without a cursor. Only the requested family or group
 has preview rows on a continuation. Other families retain their totals.
 `bounds.overlap_continuation` gives zero-based offsets. No cursor extends
@@ -206,6 +296,8 @@ A `hashmarks.structural-locality.v1` packet binds:
 - the synchronized repository fingerprint;
 - the exact target source identity;
 - the measurement configuration identity;
+- canonical parser provenance, including the Python runtime and configured
+  native grammar signatures;
 - bounded reachable symbols and static call edges;
 - exact observed caller evidence when the indexed target resolves unambiguously; this is a conservative lower bound, not a proof that no aliased or dynamically bound callers exist;
 - unresolved call/caller candidates when exact resolution is not possible;
@@ -247,6 +339,11 @@ that prefix leaves the owner unresolved. A relative import from a top-level
 script, or above its top-level package, has no qualified repository path.
 The indexed reverse traversal reads relative imports once for each top-level
 package it enters and reuses them across depth levels in that request.
+When admitted JavaScript/TypeScript relative imports can contribute to the
+graph, Python roots use the existing full-graph traversal and its reuse owner.
+This preserves script consumers at any allowed depth. Python-only repositories,
+external-only script imports and denied script sources retain the Python
+shortcut; the guard observes indexed edges without resolving another graph.
 When a header calls the name its declaration will publish, the final file
 binding cannot prove that earlier call's target. Such calls remain unresolved;
 ordinary body recursion and parameter names do not change that boundary.
@@ -395,7 +492,8 @@ A forwarding-only function may still be required by an external compatibility or
 
 ## Delta
 
-Two packets measured with the same target and measurement configuration can be compared with:
+Two packets measured with the same target, qualified parser configuration and
+measurement bounds can be compared with:
 
 ```bash
 hashmarks structural-locality-delta --before before.json --after after.json
@@ -408,6 +506,17 @@ The `hashmarks.structural-locality-delta.v1` result reports:
 - verifier-path additions/removals;
 - exact before/after evidence and repository identities;
 - comparability/incomparability reasons.
+
+Changed parser provenance makes the endpoints incomparable. Missing, malformed
+or unbound parser provenance also fails qualification, including older v1
+packets that did not record it. Reobserve both endpoints with the same parser
+configuration before interpreting a dimension difference as a repository change.
+Evidence digests prove packet consistency; they do not supply missing parser
+qualification.
+
+The [generic qualification evidence](../qualification/evidence/navigation-provenance.json)
+retains the Python 3.11/3.14 reproduction, its original false-comparability result,
+the corrected result and the same-runtime control.
 
 It intentionally contains no architectural score, recommendation, winner, edit instruction, or merge authority.
 

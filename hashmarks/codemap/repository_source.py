@@ -26,7 +26,7 @@ from .decision_session import (
     ReadScopeOwner,
     decision_scoped,
 )
-from .model import EvidenceVisibility
+from .model import EvidenceVisibility, qualified_symbol_span
 from .providers import source_grammar
 from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol_bytes
 from .query_primitives import _WORD_RE
@@ -89,6 +89,18 @@ def indexed_python_line_basis(
     if row is None or row.get("language") != "python":
         return None
     return "python-universal" if row["parse_error"] is None else "physical-lf"
+
+
+def indexed_line_count(
+    raw: bytes, *, line_basis: Literal["python-universal", "physical-lf"]
+) -> int:
+    """Count source lines in the indexed coordinates, excluding a final empty row."""
+    breaks = raw.count(b"\n")
+    endings = (b"\n",)
+    if line_basis == "python-universal":
+        breaks += raw.count(b"\r") - raw.count(b"\r\n")
+        endings = (b"\n", b"\r")
+    return breaks + int(bool(raw) and not raw.endswith(endings))
 
 
 def _literal_source_lines(
@@ -1229,8 +1241,8 @@ class RepositorySource(
             raise PermissionError(f"source body is not agent-visible: {path}")
         content = self.slice(
             path,
-            int(current["start_line"]),
-            int(current["end_line"]),
+            cast("int", current["start_line"]),
+            cast("int", current["end_line"]),
             qualname=qualname,
         )
         return path, qualname, current, content
@@ -1402,6 +1414,17 @@ class RepositorySource(
             "stale": stale,
         }
 
+    def _slice_bytes(self, path: str) -> bytes:
+        """Read the exact member revision that supplies the slice coordinates."""
+        observation, raw = self.member(path, include_bytes=True)
+        if raw is None:
+            if observation.get("reason") == "member-revision-mismatch":
+                raise DecisionRefreshRequired(path)
+            raise OSError(
+                f"source observation unavailable for {path}: {observation['state']}"
+            )
+        return raw
+
     @decision_scoped
     def slice(
         self, path: str, start: int, end: int, *, qualname: str | None = None
@@ -1420,17 +1443,17 @@ class RepositorySource(
             current = self.store.symbol_at(path, qualname)
             if current is None:
                 raise SourceSymbolNotFound(f"symbol not found: {path}::{qualname}")
-            start = int(current["start_line"])
-            end = int(current["end_line"])
+            span = qualified_symbol_span(current["start_line"], current["end_line"])
+            if span is None:
+                raise ValueError(f"invalid declaration span: {path}::{qualname}")
+            start, end = span
             columns = _symbol_columns(current)
-        observation, raw = self.member(path, include_bytes=True)
-        if raw is None:
-            if observation.get("reason") == "member-revision-mismatch":
-                raise DecisionRefreshRequired(path)
-            raise OSError(
-                f"source observation unavailable for {path}: {observation['state']}"
-            )
+        raw = self._slice_bytes(path)
         python_basis = indexed_python_line_basis(row)
+        if qualname is not None and end > indexed_line_count(
+            raw, line_basis=python_basis or "physical-lf"
+        ):
+            raise ValueError(f"declaration span exceeds source: {path}::{qualname}")
         if qualname is not None and python_basis is not None:
             # CPython counts bare CR as a newline. The advisory range provider
             # counts LF rows, so keep embedded CR bytes in that coordinate space.

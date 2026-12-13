@@ -15,14 +15,16 @@ from hashmarks.producer_identity import native_producer_implementation_identity
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
+from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
     VERIFICATION_MAX_DEPTH,
     LocalityNode,
-    LocalityReadReuse,
     locality_dimensions,
     locality_identity,
+    locality_measurement_identity,
+    locality_parser_provenance,
     locality_target_parts,
     union_line_count,
 )
@@ -77,19 +79,31 @@ def _selection(
     return _Selection(canonical, "", len(canonical))
 
 
-def _measure(
+def _qualified_graph(
     structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
-) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
+) -> tuple[
+    list[LocalityNode],
+    list[dict[str, object]],
+    list[dict[str, object]],
+    list[dict[str, object]],
+]:
     row = structure._exact_locality_target(target)
     if row["evidence_visibility"] != EvidenceVisibility.SOURCE.value:
         raise PermissionError(f"navigation requires source visibility: {target}")
-    nodes, edges, unresolved, external = structure._locality_graph(
+    reuse.declaration_span(structure, row)
+    return structure._locality_graph(
         row,
         max_depth=1,
         call_limit_per_symbol=DEFAULT_CALL_LIMIT,
         ref_limit_per_symbol=DEFAULT_REF_LIMIT,
         reuse=reuse,
     )
+
+
+def _measure(
+    structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
+) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
+    nodes, edges, unresolved, external = _qualified_graph(structure, target, reuse)
     root = nodes[0]  # Structural locality orders nodes by depth, starting at zero.
     verification = structure._locality_verification(root, reuse)
     verifiers = verification.impact | verification.callers
@@ -140,26 +154,6 @@ def _measure(
     )
 
 
-def _physical_line_count(raw: bytes) -> int:
-    """Universal newlines, without splitting or decoding the source."""
-    breaks = raw.count(b"\n")
-    if b"\r" in raw:
-        breaks += raw.count(b"\r") - raw.count(b"\r\n")
-    return breaks + int(bool(raw) and not raw.endswith((b"\n", b"\r")))
-
-
-def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object]:
-    meta, raw = structure.source.member(
-        path, include_bytes=True, max_bytes=structure.index.max_index_bytes
-    )
-    if raw is None or meta.get("index_state") != "indexed":
-        return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
-    return {
-        "lines": _physical_line_count(raw),
-        "bytes": len(raw),
-    }
-
-
 def _profile(
     structure: RepositoryStructure,
     selection: _Selection,
@@ -170,18 +164,20 @@ def _profile(
     rows = []
     symbols: dict[str, LocalityNode] = {}
     paths: set[str] = set()
-    reuse = LocalityReadReuse()
+    reuse = LocalityReadReuse(require_parsed_source=True)
     for target in targets:
         row, nodes, verifiers = _measure(structure, target, reuse)
         path = nodes[0]["path"]
-        if path not in reuse.files:
-            reuse.files[path] = _file_metrics(structure, path)
-        row["file"] = reuse.files[path]
+        row["file"] = {
+            key: value
+            for key, value in reuse.files[path].items()
+            if key != "_line_bound"
+        }
         rows.append(row)
         symbols.update((node["symbol_id"], node) for node in nodes)
         paths.update(verifiers)
 
-    _, fingerprint = structure.index.publication_binding()
+    fingerprint = structure.index.publication_binding()[1]
     if not fingerprint:
         raise RuntimeError(
             "navigation profile requires a published repository fingerprint"
@@ -196,14 +192,18 @@ def _profile(
     }
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
+    parser_provenance = locality_parser_provenance(structure.index.range_provider)
     freshness = structure.reads.freshness_fields()
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
         "provider_version": __version__,
         "provider_implementation_identity": native_producer_implementation_identity(),
+        "parser_provenance": parser_provenance,
         "repository_identity": "sha256:" + fingerprint,
-        "measurement_configuration_identity": locality_identity(bounds),
+        "measurement_configuration_identity": locality_measurement_identity(
+            bounds, parser_provenance
+        ),
         "bounds": bounds,
         "freshness": {
             **freshness,

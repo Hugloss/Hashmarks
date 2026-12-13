@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_integer, assert_object, assert_records
 
 from hashmarks import CodeMap
 from hashmarks.codemap import ecmascript_syntax
@@ -41,6 +41,7 @@ const dependency = require('./unresolved');
         codemap.index.sync()
         edges = assert_records(codemap.relationships.deps("owner.ts")["edges"])
         packet = codemap.source.ecmascript("owner.ts", limit=500)
+        bindings = codemap.source.bindings("owner.ts", limit=500)
     modules = [
         row
         for row in assert_records(packet["facts"])
@@ -52,8 +53,28 @@ const dependency = require('./unresolved');
         if row["module_specifier"] is not None
     }
     assert observed == {("./actual", 4), ("./reexport", 7), ("./types", 8)}
-    assert {(row["target"], row["line"]) for row in edges} == observed
-    assert all(row["confidence"] == "native" for row in edges)
+    requests = [
+        row
+        for row in assert_records(bindings["facts"])
+        if row["kind"] == "module-declaration"
+        and row["declaration_kind"] == "require-call"
+        and row["qualification"] == "qualified"
+    ]
+    assert len(requests) == 1
+    assert requests[0]["module_specifier"] == "./unresolved"
+    request_range = assert_object(requests[0]["range"])
+    assert (
+        raw[
+            assert_integer(request_range["start_byte"]) : assert_integer(
+                request_range["end_byte"]
+            )
+        ]
+        == b"require('./unresolved')"
+    )
+    assert {(row["target"], row["line"], row["confidence"]) for row in edges} == {
+        *((target, line, "native") for target, line in observed),
+        ("./unresolved", 11, "source-binding"),
+    }
     assert modules[2]["type_only"] is True
     assert modules[3]["module_specifier"] is None
     assert packet["semantic_resolution"] == "not-performed"

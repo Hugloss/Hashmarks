@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from collections.abc import Mapping, Sequence
 
 from hashmarks.operation_contract import operation_response
@@ -10,7 +11,46 @@ from .structural_locality_model import (
     LOCALITY_DELTA_SCHEMA,
     LOCALITY_SCHEMA,
     locality_identity,
+    locality_measurement_identity,
+    locality_node_span,
 )
+
+
+def _parser_provenance_fields(packet: Mapping[str, object]) -> dict[str, str] | None:
+    provenance = packet.get("parser_provenance")
+    if not isinstance(provenance, Mapping) or set(provenance) != {
+        "python_grammar",
+        "parser_configuration_identity",
+    }:
+        return None
+    grammar = provenance["python_grammar"]
+    identity = provenance["parser_configuration_identity"]
+    if (
+        not isinstance(grammar, str)
+        or len(grammar) > 256
+        or re.fullmatch(
+            r"hashmarks\.python-source\.v[1-9][0-9]*:[A-Za-z0-9_-]+:[0-9]+\.[0-9]+\.[0-9]+",
+            grammar,
+        )
+        is None
+    ):
+        return None
+    if (
+        not isinstance(identity, str)
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", identity) is None
+    ):
+        return None
+    return {"python_grammar": grammar, "parser_configuration_identity": identity}
+
+
+def _parser_provenance_qualified(packet: Mapping[str, object]) -> bool:
+    provenance = _parser_provenance_fields(packet)
+    bounds = packet.get("bounds")
+    if provenance is None or not isinstance(bounds, Mapping):
+        return False
+    return packet.get(
+        "measurement_configuration_identity"
+    ) == locality_measurement_identity(bounds, provenance)
 
 
 def _packet_identity_valid(packet: Mapping[str, object]) -> bool:
@@ -21,6 +61,18 @@ def _packet_identity_valid(packet: Mapping[str, object]) -> bool:
         str(key): value for key, value in packet.items() if key != "evidence_identity"
     }
     return identity == locality_identity(semantic)
+
+
+def _declaration_spans_valid(packet: Mapping[str, object]) -> bool:
+    nodes = packet.get("nodes")
+    return (
+        isinstance(nodes, list)
+        and bool(nodes)
+        and all(
+            isinstance(node, Mapping) and locality_node_span(node) is not None
+            for node in nodes
+        )
+    )
 
 
 def _delta_incomparability_reasons(
@@ -42,6 +94,8 @@ def _delta_incomparability_reasons(
         ),
         ("before-evidence-identity", _packet_identity_valid(before)),
         ("after-evidence-identity", _packet_identity_valid(after)),
+        ("before-declaration-spans", _declaration_spans_valid(before)),
+        ("after-declaration-spans", _declaration_spans_valid(after)),
         ("target", before.get("target") == after.get("target")),
         (
             "measurement-configuration",
@@ -54,6 +108,20 @@ def _delta_incomparability_reasons(
         ),
     )
     issues = [label for label, valid in checks if not valid]
+    qualified = {
+        label: _parser_provenance_qualified(packet)
+        for label, packet in (("before", before), ("after", after))
+    }
+    issues.extend(
+        f"{label}-parser-provenance-unqualified"
+        for label, valid in qualified.items()
+        if not valid
+    )
+    if (
+        all(qualified.values())
+        and before["parser_provenance"] != after["parser_provenance"]
+    ):
+        issues.append("parser-configuration-changed")
     for label, packet in (("before", before), ("after", after)):
         freshness = packet.get("freshness")
         if not isinstance(freshness, Mapping) or freshness.get("state") != "current":

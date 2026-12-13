@@ -1,0 +1,360 @@
+{
+  "status": "verified-local-source-candidate",
+  "baseline_commit": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+  "pull_request": "https://github.com/Hugloss/Hashmarks/pull/550",
+  "findings": [
+    "H12: known source extent bounds",
+    "H13: malformed overlap inspection sites",
+    "H14: URL-bearing ECMAScript specifiers",
+    "H15: artifact decoder must preserve raw symbol coordinates"
+  ],
+  "scope": "Supplemental generic fixture controls discovered during Oh-Goon dogfood follow-up. No new corpus-wide consumer result is claimed.",
+  "preserved_limits": [
+    "Unknown source bytes supply no EOF proof; indexed spans remain observable under the prior FileLen unknown contract.",
+    "Native directory candidates remain advisory; URL resolution and indexed JavaScript/TypeScript exact calls remain unsupported.",
+    "General Source.read and structural-locality behavior outside navigation measurements remain unchanged.",
+    "Historical H7-H11 consumer replay and standalone receipts apply to their recorded source hashes."
+  ],
+  "baseline_ci": [
+    {
+      "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49130356682",
+      "conclusion": "success"
+    },
+    {
+      "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49130356701",
+      "conclusion": "success"
+    }
+  ],
+  "independent_review": {
+    "source_bounds": "No blocker: existing revision qualification, coordinate basis, unknown semantics, one source observation per measured path, public metric shape preserved.",
+    "overlap": "No loopguard blocker; canonical returned bytes, shared coordinate basis, raw validation, independent facts and cursor binding preserved. Integration exposed H15 separately; final combined ring passes after its repair."
+  },
+  "classification": "OBSERVER: raw source-coordinate qualification, source-bound overlap projection, conservative import candidates, and fidelity of cached repository observations. No consumer/executor authority.",
+  "candidate_producer_implementation_identity": "sha256:989ed81f6b1f497f4a4227d56b103b12a781ff1aa4fbb78771651de46b31551f",
+  "candidate_source_and_test_sha256": {
+    "hashmarks/codemap/import_resolution.py": "ca9dbcce949435c47cf720af45dbe0cc037caa804cdaf5fca2c71847035c2c48",
+    "hashmarks/codemap/navigation_overlap.py": "587075b47b9af6b8f07f70a5848459997f4bcfc3790ff4e3f284d65041357d05",
+    "hashmarks/codemap/navigation_profile.py": "2146c71c6f30538214e1f7c893afe34527e721859182f15601ab9836cb2eba4b",
+    "hashmarks/codemap/parsers.py": "986d2cfb7bf83b7478fb47f19703df1d3e60bfe1bcc4e15faf47c2ea3dd75348",
+    "hashmarks/codemap/repository_index_store.py": "b2f03437b3d0625d70209e2ddfbfc61651e7399363e832d1125327a0a6bb78fb",
+    "hashmarks/codemap/structural_locality_model.py": "932949b9b1f65b9a7f3e7002c7931a80f75819415904a3c364c25da5210db6a1",
+    "tests/test_artifact_symbol_coordinate_preservation.py": "80c317c5aa6595650164f9943958ffd9ab319302dd7a92269e57f47f93d6d7ac",
+    "tests/test_ecmascript_import_url_boundaries.py": "8d42c1aee6ba27b9fe98b4cc5bb9e719d2054e307d5f146b5926a1f5d42c7849",
+    "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+    "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f"
+  },
+  "baseline_source_sha256": {
+    "hashmarks/codemap/import_resolution.py": "d34400afa23b88b4974351e56e3f1ad2ba546177b8b5bb085973e885ba16eb01",
+    "hashmarks/codemap/navigation_overlap.py": "191fe19e8358b232dad0238628410a757ddafd0121330ad9cd5979257159e07e",
+    "hashmarks/codemap/navigation_profile.py": "e2c1b26fe1fc1cb5590df612e45c04a9c78385907f39749c7d9938cdee113886",
+    "hashmarks/codemap/parsers.py": "fd823e4c58150a1f8b2cd3f2d3df8cccbc4440efa3200dc1636851e882cc8333",
+    "hashmarks/codemap/repository_index_store.py": "3ffdf405c2abb0b19353b76ddcd5d8b7543625f2458009ea9a58f23d6abfa3e1",
+    "hashmarks/codemap/structural_locality_model.py": "1018326c5976e8b81f79c126cd10c21cd3f1b44303f04cb44b67a592d2a6463e"
+  },
+  "runtime": {
+    "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+    "packages": {
+      "pytest": "9.1.1",
+      "tree-sitter": "0.26.0",
+      "tree-sitter-language-pack": "0.13.0",
+      "ty": "0.0.83",
+      "pyright": "1.1.414"
+    },
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "uv_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889",
+    "environment": "uv sync --frozen --extra mcp --group test --group typing",
+    "timing_scope": "Single observations; no performance comparison or speedup claim."
+  },
+  "regressions": {
+    "new_cases": 49,
+    "baseline": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/.venv/bin/python",
+        "-c",
+        "import sys,pathlib; sys.path.insert(0,'/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-overlap/baseline-source'); import hashmarks,pytest; assert pathlib.Path(hashmarks.__file__).resolve()==pathlib.Path('/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-overlap/baseline-source/hashmarks/__init__.py'); print('IMMUTABLE_BASELINE_IMPORT='+hashmarks.__file__,flush=True); raise SystemExit(pytest.main(['-q', '-o', 'pythonpath=', 'tests/test_navigation_profile_source_bounds.py', 'tests/test_navigation_overlap_source_bounds.py', 'tests/test_ecmascript_import_url_boundaries.py', 'tests/test_artifact_symbol_coordinate_preservation.py']))"
+      ],
+      "cwd": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+      "baseline_commit": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+      "snapshot": "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-overlap/baseline-source",
+      "package_blob_hashes_verified": 275,
+      "test_sha256": {
+        "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f",
+        "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+        "tests/test_ecmascript_import_url_boundaries.py": "8d42c1aee6ba27b9fe98b4cc5bb9e719d2054e307d5f146b5926a1f5d42c7849",
+        "tests/test_artifact_symbol_coordinate_preservation.py": "80c317c5aa6595650164f9943958ffd9ab319302dd7a92269e57f47f93d6d7ac"
+      },
+      "exit_code": 1,
+      "seconds": 5.355,
+      "output": "baseline-final-tests.txt",
+      "failed": 27,
+      "passed": 22,
+      "pytest_seconds": 3.89,
+      "interpretation": "Case counts, not defect counts. Two failures additionally require the new callee source-observation contract. All final test bytes match the source candidate. All 275 package Git blob hashes match immutable 56c5990."
+    },
+    "candidate": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_navigation_profile_source_bounds.py",
+        "tests/test_navigation_overlap_source_bounds.py",
+        "tests/test_ecmascript_import_url_boundaries.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_target_qualification.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_navigation_profile_presentation.py",
+        "tests/test_navigation_profile_interfaces.py",
+        "tests/test_navigation_table.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_overlap_byte_budget.py",
+        "tests/test_ecmascript_import_path_boundaries.py",
+        "tests/test_ecmascript_relationships.py",
+        "tests/test_ecmascript_index_ssot.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_structural_locality.py",
+        "tests/test_structural_locality_bound_scope.py",
+        "tests/test_structural_locality_module_calls.py",
+        "tests/test_structural_locality_import_call_scope.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_structural_locality_direct_call_scope.py",
+        "tests/test_structural_locality_import_mutations.py",
+        "tests/test_structural_locality_presentation_collections.py",
+        "tests/test_standalone_syntax_smoke.py",
+        "tests/test_documentation_links.py",
+        "tests/test_artifact_symbol_coordinate_preservation.py",
+        "tests/test_repository_index_component.py",
+        "tests/test_polyglot_parser.py",
+        "tests/test_index_surfaces.py",
+        "tests/test_indexing_lifecycle_discovery_metadata.py"
+      ],
+      "cwd": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+      "modules": [
+        "tests/test_navigation_profile_source_bounds.py",
+        "tests/test_navigation_overlap_source_bounds.py",
+        "tests/test_ecmascript_import_url_boundaries.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_target_qualification.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_navigation_profile_presentation.py",
+        "tests/test_navigation_profile_interfaces.py",
+        "tests/test_navigation_table.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_overlap_byte_budget.py",
+        "tests/test_ecmascript_import_path_boundaries.py",
+        "tests/test_ecmascript_relationships.py",
+        "tests/test_ecmascript_index_ssot.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_structural_locality.py",
+        "tests/test_structural_locality_bound_scope.py",
+        "tests/test_structural_locality_module_calls.py",
+        "tests/test_structural_locality_import_call_scope.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_structural_locality_direct_call_scope.py",
+        "tests/test_structural_locality_import_mutations.py",
+        "tests/test_structural_locality_presentation_collections.py",
+        "tests/test_standalone_syntax_smoke.py",
+        "tests/test_documentation_links.py",
+        "tests/test_artifact_symbol_coordinate_preservation.py",
+        "tests/test_repository_index_component.py",
+        "tests/test_polyglot_parser.py",
+        "tests/test_index_surfaces.py",
+        "tests/test_indexing_lifecycle_discovery_metadata.py"
+      ],
+      "source_and_test_sha256": {
+        "hashmarks/codemap/import_resolution.py": "ca9dbcce949435c47cf720af45dbe0cc037caa804cdaf5fca2c71847035c2c48",
+        "hashmarks/codemap/navigation_overlap.py": "587075b47b9af6b8f07f70a5848459997f4bcfc3790ff4e3f284d65041357d05",
+        "hashmarks/codemap/navigation_profile.py": "2146c71c6f30538214e1f7c893afe34527e721859182f15601ab9836cb2eba4b",
+        "hashmarks/codemap/parsers.py": "986d2cfb7bf83b7478fb47f19703df1d3e60bfe1bcc4e15faf47c2ea3dd75348",
+        "hashmarks/codemap/repository_index_store.py": "b2f03437b3d0625d70209e2ddfbfc61651e7399363e832d1125327a0a6bb78fb",
+        "hashmarks/codemap/structural_locality_model.py": "932949b9b1f65b9a7f3e7002c7931a80f75819415904a3c364c25da5210db6a1",
+        "tests/test_artifact_symbol_coordinate_preservation.py": "80c317c5aa6595650164f9943958ffd9ab319302dd7a92269e57f47f93d6d7ac",
+        "tests/test_ecmascript_import_url_boundaries.py": "8d42c1aee6ba27b9fe98b4cc5bb9e719d2054e307d5f146b5926a1f5d42c7849",
+        "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+        "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f"
+      },
+      "exit_code": 0,
+      "seconds": 15.392,
+      "baseline_commit": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+      "output": "combined-final-tests.txt",
+      "passed": 617,
+      "pytest_seconds": 13.64
+    },
+    "retained_intermediate": {
+      "failed": 1,
+      "passed": 512,
+      "cause": "Shared artifact decoder rounded raw fractional coordinates for the second identical-content file; the overlap guard correctly rejected only the still-fractional indexed row.",
+      "repair": "Preserve raw serialized coordinates and retire old artifact-key identity v2 through existing v3 domain.",
+      "source_diagnosis": "artifact-coordinates-before.json",
+      "output": "regression-output.txt"
+    },
+    "static_assertion_correction": "Initial Ty/Pyright each rejected object >0 in a new test; use the existing typed assert_number helper. Original diagnostic outputs are retained."
+  },
+  "local_gates": {
+    "preflight": {
+      "command": "taskset -c 0,1 make agent-preflight RUFF_RUN=/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-fixes/.ruff-venv/bin/ruff UV_RUN='uv run --frozen --no-sync'",
+      "exit_code": 0,
+      "result": "Canonical Ruff 0.16.8 formatting/checks; zero complexity debt and no production file above 1,600 lines."
+    },
+    "ty": {
+      "command": "taskset -c 0,1 .venv/bin/ty check .",
+      "exit_code": 0,
+      "result": "All checks passed"
+    },
+    "pyright": {
+      "command": "taskset -c 0,1 .venv/bin/pyright",
+      "exit_code": 0,
+      "result": "0 errors, 0 warnings, 0 informations"
+    },
+    "compileall": {
+      "command": "taskset -c 0,1 .venv/bin/python -m compileall -q hashmarks scripts benchmarks tests",
+      "exit_code": 0
+    }
+  },
+  "native_replays": {
+    "source_bounds": {
+      "before": "source-spans-before.json",
+      "after": "source-spans-after.json",
+      "malformed_profiles_rejected": 6,
+      "shared_context_before_edit": 3,
+      "shared_context_after_edit": 4,
+      "identity_agreement_and_refresh": true,
+      "unreadable_source_raises": "PermissionError"
+    },
+    "overlap": {
+      "before": "overlap-before.json",
+      "after": "overlap-after.json",
+      "invalid_symbols_on_each_page": 6,
+      "valid_sites_across_pages": 6,
+      "files_observed": 6,
+      "files_skipped": 0,
+      "preserved_groups": {
+        "file_names": 1,
+        "python_bodies": 1,
+        "python_defaults": 2
+      },
+      "cursor_controls": "Unchanged cursor succeeds; changed provider, target order and limit reject."
+    },
+    "frontend": {
+      "before": "frontend-before.json",
+      "after": "frontend-after.json",
+      "comparison": "frontend-comparison.json",
+      "cases": 9,
+      "false_associations_removed": 5,
+      "unchanged_relationship_controls": 4,
+      "native_node_version": "v24.24.0",
+      "official_context": "https://nodejs.org/api/esm.html#urls",
+      "fixture_bytes_native_authored_facts_and_node_behavior_unchanged": true
+    },
+    "artifact_coordinate_upgrade": {
+      "diagnosis": "artifact-coordinates-before.json",
+      "actual_upgrade": "artifact-coordinate-upgrade.json",
+      "old_source_commit": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+      "same_workspace_and_state": true,
+      "source_bytes_unchanged": true,
+      "generation": [
+        1,
+        2
+      ],
+      "candidate_parsed": 1,
+      "candidate_reused": 1,
+      "warm_reopen_parsed": 0,
+      "warm_reopen_reused": 2,
+      "raw_fractional_coordinates_restored": true,
+      "invalid_symbol_count_after_upgrade_and_reopen": 2
+    }
+  },
+  "consumer_scope": {
+    "repository": "oh-goon/oh-goon",
+    "commit": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+    "basis": "Previously admitted frozen consumer relevance only; exact URL spellings absent from searched frontend sources. No new broad consumer replay is claimed. Historical fourteen-target comparison remains bound to its old source hashes."
+  },
+  "upgrade_effect": "Existing artifact-key domain v2 is retired in favor of v3. First ordinary sync rebuilds derived index rows; subsequent warm reuse remains. SQLite schema is unchanged.",
+  "publication_scope": "Source candidate. No version bump or release publication. Source archive hash/replay and cross-PR integration receipts are recorded on PR #550 after export to avoid self-reference. Earlier Linux artifact receipt is historical and does not qualify this new source.",
+  "transcript_sources": [
+    {
+      "section": "Exact previous-head baseline, final four regression modules",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/baseline-final-tests.txt",
+      "source_sha256": "73cf1052919455f45f38db55ea96be1dcdda95e08810bde0b5b9ae5d98f5296e",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Retained intermediate H12-H14 combined run: artifact coercion discovered",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/combined-tests.txt",
+      "source_sha256": "1f6aa3f8d1b41884b3eb4a204e8d480c8de68039c5156a706861a5710f997087",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Retained initial Ty diagnostic in a new regression assertion",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/ty.txt",
+      "source_sha256": "380a6de6e6493cee81763f5c5be8efdf42b618b9a516b8274f6dab206fdaa5be",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Retained initial Pyright diagnostic in a new regression assertion",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/pyright.txt",
+      "source_sha256": "039ab989a6fcc581fdbcfbb5f5cca6bc640b60eab004173a4a3eabc3892bcb0c",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Final combined source ring",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/combined-final-tests.txt",
+      "source_sha256": "a92a2c4e91196508ce55e76300d4a49bcaae67e91591e76d8e465d72c44dbda1",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Final canonical preflight",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/preflight-final.txt",
+      "source_sha256": "108676cfcd7c5dd3c61982e499c1855a16a527fde468457cb81dd222f2f0ba71",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Final Ty",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/ty-final.txt",
+      "source_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Final Pyright",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/pyright-final.txt",
+      "source_sha256": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    },
+    {
+      "section": "Final compileall, exit 0",
+      "source_path": "/workspace/scratch/78f17a3e3b18/navigation-round4/compileall-final.txt",
+      "source_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "normalization": "Remove trailing horizontal whitespace only; add section header and final newline."
+    }
+  ],
+  "evidence_sha256": {
+    "artifact-coordinate-upgrade.json": "19875904b60255d87afa7ac12d56d334784b70a14722d0a838bed3cffde6cbb7",
+    "artifact-coordinates-before.json": "8a7ff9e50fbf73dcaf0f43c123ccf105cbf3cf82bde1b182dfddb4a561be0813",
+    "frontend-after.json": "8ebfade0d8c77d60a6cb7b89c640ed67e55d89e021aadcb33b82c2b276df3b77",
+    "frontend-before.json": "aac099cef27d25a6256eba599b90ebc5b9727f29251f71b045bc63e25434587e",
+    "frontend-comparison.json": "8aec476308ed6a743779562d3e86ea641a14132683eac3999dd5dc041279f44c",
+    "overlap-after.json": "185bd73239ef4adf4cb6f00076cb80d0a6d4a9113c8baea4f73df190cbcb5583",
+    "overlap-before.json": "ee826c4e3bf3d8b3cd34506b579ed318cd728ec845a7f0e749e09ad0c28a7046",
+    "regression-output.txt": "aeafc2510571201b1aab08f09f534f5500225d5d1d43f547f8768aa89fa18a93",
+    "source-spans-after.json": "f76c2fad97513097dd27ad27aa3623c02f05a89bcb9420cd24e9567ec2b1884e",
+    "source-spans-before.json": "db07c709654fe9eb1c256c4703b609d27180b6928d5e556042d4e363df389423"
+  },
+  "transcript_combination_hygiene": "The first staged whitespace check found an extra blank line at EOF after the empty compileall log. Removed that final blank line before source export; no diagnostic or test content was removed."
+}

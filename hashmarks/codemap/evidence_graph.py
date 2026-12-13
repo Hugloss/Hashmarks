@@ -14,7 +14,7 @@ from .import_resolution import (
     unique_python_module_owner,
 )
 from .model import EvidenceVisibility
-from .providers import source_grammar
+from .providers import ECMASCRIPT_GRAMMARS, source_grammar
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
 
@@ -81,10 +81,13 @@ class RepositoryRelationships(ReadScopeOwner):
 
         for edge in self.store.all_edges("import"):
             source = str(edge["path"])
-            target = str(edge["target"] or "").strip()
+            target = str(edge["target"] or "")
             if not target or source not in graph:
                 continue
             language = rows[source]["language"]
+            target = (
+                target if language in {"javascript", "typescript"} else target.strip()
+            )
             if language == "python":
                 spelling = python_import_spelling(
                     source, rows[source]["module_name"] or "", target
@@ -202,6 +205,11 @@ class RepositoryRelationships(ReadScopeOwner):
             for row in root_rows.values()
         ):
             return None
+        # Relative script imports can name Python files at any reverse depth.
+        # Their existing file associations require the full graph, even when
+        # every root and the first dependents are Python module owners.
+        if self.store.has_script_relative_imports():
+            return None
         # Native file evidence can add cross-language/path relationships that
         # raw Python imports do not represent. Preserve existing semantics by
         # falling back whenever such evidence is currently authoritative.
@@ -288,6 +296,14 @@ class RepositoryRelationships(ReadScopeOwner):
             candidates, value["symbol_resolution"] = (
                 self.imports.python_dependency_symbols(path, target, site)
             )
+        elif (
+            value.get("kind") == "import"
+            and source_grammar(path) in ECMASCRIPT_GRAMMARS
+        ):
+            # These index rows establish module references only. A module name
+            # or suffix cannot nominate a repository declaration by short name.
+            candidates = []
+            value["symbol_resolution"] = "unresolved"
         else:
             short = target.rsplit(".", 1)[-1]
             candidates = self.store.symbols_named(short, limit=9, visible_only=True)
@@ -299,7 +315,15 @@ class RepositoryRelationships(ReadScopeOwner):
             }
             for row in candidates[:8]
         ]
-        value["resolved_paths"] = resolved_paths
+        # Resolve against the raw namespace before applying disclosure. Hidden
+        # candidates still constrain ambiguity and longest-prefix ownership.
+        members = self.reads.file_rows(resolved_paths)
+        value["resolved_paths"] = [
+            path
+            for path in resolved_paths
+            if (member := members.get(path)) is not None
+            and member["evidence_visibility"] != EvidenceVisibility.DENY.value
+        ]
         value["resolved_symbols"] = resolved_symbols
         if len(candidates) > 8:
             value["resolved_symbols_truncated"] = True

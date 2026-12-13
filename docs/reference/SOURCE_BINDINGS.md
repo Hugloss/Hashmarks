@@ -33,7 +33,7 @@ contract. Its syntax facts do not gain the qualification of this operation.
 Schema: `hashmarks.source-bindings.v1`.
 
 The additive consumer-evidence fields below are produced by
-`hashmarks.source-binding-interpreter.v6`. Consumers bind the actual producer
+`hashmarks.source-binding-interpreter.v7`. Consumers bind the actual producer
 identity and supported interpreter contract; the schema name alone does not
 prove that a released installation supplies these fields.
 
@@ -337,6 +337,31 @@ including supported aliases. Each row retains its `declaration_kind`, `source`,
 `module_specifier`, `type_only` and `module_resolution="not-performed"`.
 Unsupported specifiers or shadowed loaders stay unknown. Type-only imports do
 not become runtime call or reference facts.
+
+The interpreter checks the enclosing execution scope for direct `eval` calls.
+Parentheses and transparent TypeScript wrappers preserve direct references.
+A direct `eval` with no known local binding keeps lexical resolution unknown
+in that scope. An optional or indirect call such as `(0, eval)(text)` does
+not establish this condition. TypeScript `module require { ... }` shadows
+the loader just as `namespace require { ... }` does. A quoted ambient module
+name introduces no local identifier.
+
+The ECMAScript CodeMap index consumes a narrow projection of qualified,
+value-syntax `require-call` module observations from this same interpreter.
+Those import edges carry `confidence="source-binding"`, separate from native
+static ES declarations and their compiler-resolution inputs.
+It reuses the admitted native tree and complete bounded lexical scope. Only
+observations with `qualification="qualified"` and no retained conditions or
+reasons are projected. Conditional and unknown observations, type-only
+requests and dynamic `import-call` observations are withheld. A qualified
+reference can occur in an authored conditional branch;
+its qualification does not prove that the branch or loader executes. Indexed
+file candidates remain advisory relationships with no runtime module identity
+or exact call-target authority. If binding qualification exceeds its bound,
+no partial CommonJS projection is retained; independently qualified static ES
+imports and declarations remain available. The binding interpreter signature
+is part of the ECMAScript index artifact identity, so an interpreter change
+cannot silently reuse older dependency edges for unchanged source bytes.
 
 `literal-expression` identifies native string occurrences and supported string
 expressions. Unsupported interpolated strings remain unknown. Python suppresses

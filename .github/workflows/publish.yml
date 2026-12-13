@@ -253,14 +253,12 @@ jobs:
         run: uv sync --frozen --extra mcp --extra syntax --python 3.14
       - name: Build self-contained executable
         run: uv run --frozen --no-sync python scripts/standalone_build.py
-      - name: Smoke standalone CLI and MCP
+      - name: Smoke standalone CLI
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           test "$(./dist/hashmarks --version)" = "hashmarks version $RELEASE_VERSION"
           ./dist/hashmarks version
-          .venv/bin/python -I scripts/mcp_installed_artifact_smoke.py \
-            --hashmarks "$PWD/dist/hashmarks"
       - name: Install exact standalone through Linux/WSL installer
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
@@ -279,6 +277,17 @@ jobs:
             sh install.sh
           cmp dist/hashmarks "$target/hashmarks"
           test "$("$target/hashmarks" --version)" = "hashmarks version $RELEASE_VERSION"
+      - name: Checkout qualification machinery
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: workflow
+          persist-credentials: false
+      - name: Smoke standalone MCP with current qualification machinery
+        run: |
+          .venv/bin/python -I workflow/scripts/mcp_installed_artifact_smoke.py \
+            --hashmarks "$PWD/dist/hashmarks" \
+            --native-syntax
       - name: Bind native Linux/WSL standalone qualification
         run: |
           mkdir -p release/standalone/linux
@@ -288,13 +297,15 @@ jobs:
             cd release/standalone/linux
             sha256sum hashmarks-linux-x86_64 > hashmarks-linux-x86_64.sha256
           )
-          .venv/bin/python scripts/release_contract.py standalone-qualification \
+          .venv/bin/python workflow/scripts/release_contract.py standalone-qualification \
+            --root . \
             --artifact release/standalone/linux/hashmarks-linux-x86_64 \
             --checksum release/standalone/linux/hashmarks-linux-x86_64.sha256 \
             --platform linux \
             --architecture x86_64 \
             --output release/standalone/linux/standalone-qualification.json
-          .venv/bin/python scripts/release_contract.py verify-standalone-qualification \
+          .venv/bin/python workflow/scripts/release_contract.py verify-standalone-qualification \
+            --root . \
             --bundle release/standalone/linux
       - name: Upload Linux/WSL qualified bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -326,7 +337,7 @@ jobs:
       - name: Build self-contained executable
         shell: pwsh
         run: uv run --frozen --no-sync python scripts\standalone_build.py
-      - name: Smoke standalone CLI, MCP, install, and upgrade
+      - name: Smoke standalone CLI, install, and upgrade
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
@@ -335,13 +346,26 @@ jobs:
           if ($reported -ne "hashmarks version $env:RELEASE_VERSION") {
             throw "Windows standalone version mismatch: $reported"
           }
-          & .venv\Scripts\python.exe -I scripts\mcp_installed_artifact_smoke.py `
-            --hashmarks "$PWD\dist\hashmarks.exe" `
-            --boundary-only
           & scripts\windows_installer_smoke.ps1 `
             -Hashmarks "$PWD\dist\hashmarks.exe" `
             -Version $env:RELEASE_VERSION
           & .venv\Scripts\python.exe scripts\windows_handoff_smoke.py
+      - name: Checkout qualification machinery
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          path: workflow
+          persist-credentials: false
+      - name: Smoke standalone MCP with current qualification machinery
+        shell: pwsh
+        run: |
+          & .venv\Scripts\python.exe -I workflow\scripts\mcp_installed_artifact_smoke.py `
+            --hashmarks "$PWD\dist\hashmarks.exe" `
+            --boundary-only `
+            --native-syntax
+          if ($LASTEXITCODE -ne 0) {
+            throw "Windows standalone native MCP syntax smoke failed"
+          }
       - name: Bind native Windows standalone qualification
         shell: pwsh
         run: |
@@ -351,13 +375,15 @@ jobs:
           $checksum = "$asset.sha256"
           $digest = (Get-FileHash -LiteralPath $asset -Algorithm SHA256).Hash.ToLowerInvariant()
           Set-Content -LiteralPath $checksum -Value "$digest  hashmarks-windows-x86_64.exe" -Encoding ascii
-          & .venv\Scripts\python.exe scripts\release_contract.py standalone-qualification `
+          & .venv\Scripts\python.exe workflow\scripts\release_contract.py standalone-qualification `
+            --root . `
             --artifact $asset `
             --checksum $checksum `
             --platform windows `
             --architecture x86_64 `
             --output release\standalone\windows\standalone-qualification.json
-          & .venv\Scripts\python.exe scripts\release_contract.py verify-standalone-qualification `
+          & .venv\Scripts\python.exe workflow\scripts\release_contract.py verify-standalone-qualification `
+            --root . `
             --bundle release\standalone\windows
       - name: Upload Windows qualified bundle
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

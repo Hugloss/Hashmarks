@@ -1,0 +1,213 @@
+{
+  "base_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "date": "2026-12-13",
+  "final_native_qualification": {
+    "artifact": {
+      "architecture": "x86_64",
+      "filename": "hashmarks-linux-x86_64",
+      "kind": "standalone",
+      "platform": "linux",
+      "sha256": "sha256:14b567a767495315e5b1684a84b3f447a553567ab843af2057638e235087c656",
+      "size_bytes": 33857464,
+      "version": "0.37.0"
+    },
+    "build": {
+      "environment": "frozen uv.lock with MCP and syntax extras",
+      "final_candidate_build_count": 1,
+      "independent_binary_reproducibility_claim": false,
+      "owner": "scripts/standalone_build.py",
+      "packaging_transform_changed": false,
+      "pyinstaller": "6.22.3",
+      "python": "3.14.10"
+    },
+    "create_exit": 0,
+    "grammar_scope": {
+      "all_advertised_executable_grammars_proven": false,
+      "build_environment_advertised_parsers_loaded": 14,
+      "exact_executable_fixtures": [
+        "javascript",
+        "typescript",
+        "tsx",
+        "csharp",
+        "java"
+      ],
+      "exact_mcp_fixtures": [
+        "javascript",
+        "typescript",
+        "tsx"
+      ],
+      "native_range_call_analysis": "unavailable",
+      "native_range_relationship_completeness": "not-established",
+      "native_range_syntax_qualified_files": null
+    },
+    "mcp": {
+      "boundary": {
+        "arguments": [
+          "--boundary-only",
+          "--native-syntax"
+        ],
+        "exit": 0,
+        "log": {
+          "file": "hashmarks-combined-final-native/mcp-boundary.log",
+          "sha256": "sha256:d8f3ee5b53bcf02e181b34f056ca72f1922e6bf1ed93792e9d1765a14b6ad171"
+        }
+      },
+      "full": {
+        "arguments": [
+          "--native-syntax"
+        ],
+        "exit": 0,
+        "log": {
+          "file": "hashmarks-combined-final-native/mcp-full.log",
+          "sha256": "sha256:d8f3ee5b53bcf02e181b34f056ca72f1922e6bf1ed93792e9d1765a14b6ad171"
+        }
+      }
+    },
+    "mcp_expected_negative_control": "An empty find query returns invalid-request; both runs then report PASS.",
+    "older_receipt_rejection_controls": {
+      "intermediate-combination-receipt": {
+        "diagnostic": "standalone implementation identity does not match selected source",
+        "exit": 1
+      },
+      "original-551-receipt": {
+        "diagnostic": "standalone implementation identity does not match selected source",
+        "exit": 1
+      }
+    },
+    "qualification_identity": "sha256:c39da8ec53d1a882fe95808b0f19df0cf6a546b6d39ba81c1eb8ef5672319512",
+    "receipt_schema": "hashmarks.standalone-qualification.v3",
+    "reload_exit": 0,
+    "source_implementation_identity": "sha256:b01cf5ade0c55d161569fadc566168249bf5e7b17592cba9d9d10659a4d2e6e5",
+    "summary": {
+      "file": "hashmarks-combined-final-native/summary.json",
+      "sha256": "sha256:c5269dd8490edb84d5df1312a545f32cb8c4b33c4cbe70197f1fa9939b42a0cc"
+    }
+  },
+  "final_source_validation": {
+    "agent_preflight": {
+      "command": "make agent-preflight",
+      "complexity_rule_findings": 0,
+      "format_and_ruff": "pass",
+      "production_files_above_1600_lines": 0,
+      "status": "pass"
+    },
+    "canonical_typecheck": {
+      "command": "make typecheck",
+      "exit": 0,
+      "log": {
+        "file": "hashmarks-combined-final-typecheck.log",
+        "sha256": "sha256:13e0e42521a7025e22a8b1fb2b5c21ebcebd9fbf20dd3fad23e31b5bb875dc6a"
+      },
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "python": "3.11.18",
+      "ty": "pass"
+    },
+    "disjoint_case_count": 862,
+    "focused_three_ring_count": 668,
+    "membership_check": "JUnit classname/name pairs are disjoint across the four rings.",
+    "rings": {
+      "integration": {
+        "errors": 0,
+        "failures": 0,
+        "junit": {
+          "file": "hashmarks-combined-final-integration-tests.xml",
+          "sha256": "sha256:3bc826cccd45cee439efe2cc9c1b2d2545d226fd62e83b362c269ab2f7d1dd91"
+        },
+        "module_count": 7,
+        "passed": 194,
+        "skipped": 0
+      },
+      "navigation": {
+        "errors": 0,
+        "failures": 0,
+        "junit": {
+          "file": "hashmarks-combined-final-navigation-tests.xml",
+          "sha256": "sha256:10f3eab7e5301931697d7e5133faf6b7998380bcfb94deb88e92524b9fa905c8"
+        },
+        "module_count": 15,
+        "passed": 286,
+        "skipped": 0
+      },
+      "relationship": {
+        "errors": 0,
+        "failures": 0,
+        "junit": {
+          "file": "hashmarks-combined-final-relationship-tests.xml",
+          "sha256": "sha256:e6a72fe9b8aebf91ebe9941ffb7f783990fa844bd54937abf6971a17ead5e311"
+        },
+        "module_count": 14,
+        "passed": 230,
+        "skipped": 0
+      },
+      "release": {
+        "errors": 0,
+        "failures": 0,
+        "junit": {
+          "file": "hashmarks-combined-final-release-tests.xml",
+          "sha256": "sha256:bab063a5b6c5bc4ce06bd2c1ed2788b8f4b000a1520ec981d7ecfc7afb7653dc"
+        },
+        "module_count": 6,
+        "passed": 152,
+        "skipped": 0
+      }
+    },
+    "setup_correction": "An initial external typing environment reported three missing-watchdog imports because Pyright selected the combined checkout environment. Canonical make materialization restored the frozen CPython 3.11.18 typing environment; no production repair was needed.",
+    "source_compileall": "pass"
+  },
+  "input_heads": {
+    "549": "7e676edfe6b8c0e39be65ac3a4585cd94367c094",
+    "550": "2450cef5e192fbca42a485a7b5d71d67077de68c",
+    "551": "52566e2772e845e15859ffb36561aad428387f72",
+    "main": "f1c9d9bd2c4bbd3514c196eb53166b5501f87d64"
+  },
+  "interaction_regressions": {
+    "case_count": 7,
+    "cases": [
+      "root-directory",
+      "leading-space",
+      "bare-dot-name",
+      "relative-dot-name",
+      "query-marker",
+      "fragment-marker",
+      "percent-marker"
+    ],
+    "release_integration": "The shared validator retains per-target language, unavailable call analysis and admitted inventory checks for ECMAScript and C#/Java, together with selected-source implementation binding. MCP uses that same validator.",
+    "scope": "CommonJS dependency spelling, relative file associations, unresolved symbol identity, reverse impact, related tests and navigation capability limits.",
+    "test_module": "tests/test_navigation_combined_relationships.py"
+  },
+  "intermediate_history": {
+    "disjoint_case_count": 719,
+    "earlier_550_head": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+    "environment_note": "The intermediate build also included the test dependency group. No binary size or timing improvement is inferred from the final environment.",
+    "native_artifact_sha256": "sha256:e20db9c7533812649eea2a787fa2a3849527dc73e0a4b2c923e5d9c0ff2e4397",
+    "native_qualification_identity": "sha256:4392ebd9e624606dd9ef4d38367ad5bd445dc3682123520d57efc05d7fceb905",
+    "native_source_implementation_identity": "sha256:96af4fdc2e475cb7333f19f81ab58becf8fa0535ea10129e1c0a920b7a8642dd",
+    "native_summary": {
+      "file": "hashmarks-combined-native/summary.json",
+      "sha256": "sha256:ba775f635009085e9e2d16ae1f139fa172a72bb0a2d429e34b691e90a92ad5a2"
+    },
+    "qualifies_final_combination": false,
+    "reason": "PR 550 advanced during consolidation; its earlier combined results were retained and requalified after incorporating the new head.",
+    "source_test_counts": {
+      "integration": 194,
+      "navigation": 156,
+      "relationship": 217,
+      "release": 152
+    },
+    "status": "superseded by the final input set"
+  },
+  "limits": [
+    "This record contains generic controls only. Earlier consumer observations and native receipts retain their original revision scope.",
+    "The final native proof comes from one fresh build; original and intermediate receipts were rejected against the combined selected source.",
+    "Executable and MCP fixtures are bounded grammar observations, not complete parser coverage, exact runtime module identity or semantic completeness.",
+    "No full pytest run, hosted workflow dispatch, native Windows execution, release publication or independent binary reproducibility claim is made.",
+    "Final source archive and extraction observations are recorded separately after this evidence file is frozen."
+  ],
+  "record_kind": "generic combined navigation qualification evidence",
+  "review": "docs/qualification/NAVIGATION_COMBINED_REVIEW.md"
+}

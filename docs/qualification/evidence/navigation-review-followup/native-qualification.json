@@ -1,0 +1,192 @@
+{
+  "base_head": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "build_python": "3.14.10",
+  "commands": {
+    "create": {
+      "argv": [
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/.build-venv/bin/python",
+        "-I",
+        "-S",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/scripts/release_contract.py",
+        "standalone-qualification",
+        "--root",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined",
+        "--artifact",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux/hashmarks-linux-x86_64",
+        "--checksum",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux/hashmarks-linux-x86_64.sha256",
+        "--platform",
+        "linux",
+        "--architecture",
+        "x86_64",
+        "--output",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux/standalone-qualification.json"
+      ],
+      "exit": 0,
+      "log": "create.log"
+    },
+    "mcp-boundary": {
+      "argv": [
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/.venv/bin/python",
+        "-I",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/scripts/mcp_installed_artifact_smoke.py",
+        "--hashmarks",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux/hashmarks-linux-x86_64",
+        "--native-syntax",
+        "--boundary-only"
+      ],
+      "exit": 0,
+      "log": "mcp-boundary.log"
+    },
+    "mcp-full": {
+      "argv": [
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/.venv/bin/python",
+        "-I",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/scripts/mcp_installed_artifact_smoke.py",
+        "--hashmarks",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux/hashmarks-linux-x86_64",
+        "--native-syntax"
+      ],
+      "exit": 0,
+      "log": "mcp-full.log"
+    },
+    "previous-75bba-receipt": {
+      "argv": [
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/.build-venv/bin/python",
+        "-I",
+        "-S",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/scripts/release_contract.py",
+        "verify-standalone-qualification",
+        "--root",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined",
+        "--bundle",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-combined-final-native/linux"
+      ],
+      "exit": 1,
+      "log": "previous-75bba-receipt.log"
+    },
+    "reload": {
+      "argv": [
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/.build-venv/bin/python",
+        "-I",
+        "-S",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined/scripts/release_contract.py",
+        "verify-standalone-qualification",
+        "--root",
+        "/workspace/scratch/0f5cb8c9617d/Hashmarks-combined",
+        "--bundle",
+        "/workspace/scratch/0f5cb8c9617d/hashmarks-continue551-native/linux"
+      ],
+      "exit": 0,
+      "log": "reload.log"
+    }
+  },
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "create_exit": 0,
+  "final_candidate_build_count": 1,
+  "independent_binary_reproducibility_claim": false,
+  "limits": [
+    "Exact executable CLI and MCP fixtures each cover five grammars.",
+    "Build preflight covers fourteen grammars in the build environment; this does not prove all fourteen packaged parsers.",
+    "No local Windows execution."
+  ],
+  "mcp": {
+    "boundary": {
+      "exit": 0,
+      "grammar_fixture_count": 5,
+      "pass_message": true
+    },
+    "full": {
+      "exit": 0,
+      "grammar_fixture_count": 5,
+      "pass_message": true
+    }
+  },
+  "packaging_transform_changed": false,
+  "pyinstaller": "6.22.3",
+  "receipt": {
+    "installer_checksum": {
+      "architecture": "x86_64",
+      "filename": "hashmarks-linux-x86_64.sha256",
+      "for": "hashmarks-linux-x86_64",
+      "kind": "installer-checksum",
+      "platform": "linux",
+      "sha256": "sha256:58d06867b8e94ccd47f1e5bda566bf3d94cc3601a8f169b8a53c77f2be149022",
+      "size_bytes": 89
+    },
+    "project": "hashmarks",
+    "qualification_identity": "sha256:bfc6bd0a3df17b839a0f19a220e4f7b92a21c9c42df43a6f30149744a2667938",
+    "schema": "hashmarks.standalone-qualification.v3",
+    "smoke": {
+      "command": "--version",
+      "reported_version": "0.37.0",
+      "status": "pass"
+    },
+    "standalone": {
+      "architecture": "x86_64",
+      "filename": "hashmarks-linux-x86_64",
+      "kind": "standalone",
+      "platform": "linux",
+      "sha256": "sha256:2afc0671574251bf8bc7e95addc82eebeb25bac1df7dfb6f1fedfdddf083325a",
+      "size_bytes": 33858240,
+      "version": "0.37.0"
+    },
+    "syntax_smoke": {
+      "grammars": [
+        "javascript",
+        "typescript",
+        "tsx"
+      ],
+      "native_range_smoke": {
+        "call_analysis": "unavailable",
+        "declaration_basis": "path-only-with-optional-native-ranges",
+        "declarations": {
+          "Feature.cs::Feature.Render": {
+            "lines": [
+              2,
+              4
+            ],
+            "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca"
+          },
+          "Feature.java::Feature.render": {
+            "lines": [
+              2,
+              4
+            ],
+            "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897"
+          }
+        },
+        "grammars": [
+          "csharp",
+          "java"
+        ],
+        "relationship_completeness": "not-established",
+        "syntax_qualified_files": null
+      },
+      "navigation_coverage": "syntax-qualified-with-relationship-limits",
+      "navigation_targets": [
+        "feature.mjs::renderValue",
+        "feature.mjs::Renderer.render",
+        "feature.ts::typedValue",
+        "feature.tsx::Panel"
+      ],
+      "provider_implementation_identity": "sha256:667c7c78ade5e86c0a8b081b73f1adc86e1c8696fffc54acc2ade1b4877133cd",
+      "source_fact_kinds": [
+        "module-declaration",
+        "call-site"
+      ],
+      "status": "pass"
+    },
+    "version": "0.37.0"
+  },
+  "reload_exit": 0,
+  "source_controls": {
+    "previous-75bba-receipt": {
+      "diagnostic": "standalone implementation identity does not match selected source",
+      "exit": 1
+    }
+  }
+}

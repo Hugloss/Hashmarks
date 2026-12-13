@@ -1,0 +1,616 @@
+{
+  "baseline_commit": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+  "final_candidate_head": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+  "baseline_specimen_receipt": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/receipt.json",
+  "final_specimen_receipt": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/receipt.json",
+  "producer_implementation_identities": {
+    "baseline": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+    "final": "sha256:989ed81f6b1f497f4a4227d56b103b12a781ff1aa4fbb78771651de46b31551f"
+  },
+  "final_source_hashes": {
+    "hashmarks/codemap/import_resolution.py": "ca9dbcce949435c47cf720af45dbe0cc037caa804cdaf5fca2c71847035c2c48",
+    "hashmarks/codemap/evidence_graph.py": "bf361420ad0dd52053b3643cecf3c7d44a6d7594ee66f27fffdf6bfd37d71837",
+    "hashmarks/codemap/ecmascript_syntax.py": "1db234cfaf34cad67985d1edc287671a87664eeb89ad513c4a25006a692cd6af",
+    "hashmarks/codemap/providers.py": "aafa7294a65c7d93e9ba4a098e3e654ca0652fab523c95d87aaf0e799e5e4d08"
+  },
+  "regression_test_sha256": "8d42c1aee6ba27b9fe98b4cc5bb9e719d2054e307d5f146b5926a1f5d42c7849",
+  "cases": 9,
+  "false_associations_removed": 5,
+  "unchanged_controls": 4,
+  "observations": [
+    {
+      "case": "ordinary-relative",
+      "changed": false,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/ordinary-relative/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/ordinary-relative/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs",
+            "resolved_paths": [
+              "src/owner.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs",
+            "resolved_paths": [
+              "src/owner.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "javascript-string-escape",
+      "changed": false,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/javascript-string-escape/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/javascript-string-escape/result.json",
+      "before": {
+        "resolved_imports": [],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "percent-name",
+      "changed": true,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/percent-name/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/percent-name/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/%6fwner.mjs",
+            "resolved_paths": [
+              "src/%6fwner.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/%6fwner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/%6fwner.mjs",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/%6fwner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "percent-parent",
+      "changed": true,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/percent-parent/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/percent-parent/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "./%2e%2e/src/owner.mjs",
+            "resolved_paths": [
+              "tests/%2e%2e/src/owner.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "tests/%2e%2e/src/owner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "./%2e%2e/src/owner.mjs",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "tests/%2e%2e/src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "simple-query-unknown",
+      "changed": false,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/simple-query-unknown/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/simple-query-unknown/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?raw",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?raw",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "query-path-segments",
+      "changed": true,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/query-path-segments/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/query-path-segments/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?variant/../decoy.mjs",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?variant/../decoy.mjs",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "fragment-path-segments",
+      "changed": true,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/fragment-path-segments/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/fragment-path-segments/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs#variant/../decoy.mjs",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs#variant/../decoy.mjs",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "encoded-separator",
+      "changed": true,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/encoded-separator/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/sub%2Fowner.mjs",
+            "resolved_paths": [
+              "src/sub%2Fowner.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/sub%2Fowner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/sub%2Fowner.mjs",
+            "resolved_paths": []
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/sub%2Fowner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    },
+    {
+      "case": "advisory-directory-control",
+      "changed": false,
+      "fixture_bytes_equal": true,
+      "native_authored_module_facts_equal": true,
+      "node_behavior_equal": true,
+      "baseline_result": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/result.json",
+      "final_result": "/workspace/scratch/78f17a3e3b18/navigation-round4/frontend-url/final-specimens/advisory-directory-control/result.json",
+      "before": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner",
+            "resolved_paths": [
+              "src/owner/index.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner/index.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      },
+      "after": {
+        "resolved_imports": [
+          {
+            "target": "../src/owner",
+            "resolved_paths": [
+              "src/owner/index.mjs"
+            ]
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner/index.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false
+      }
+    }
+  ],
+  "qualification": "Final combined source candidate with H15 source-coordinate and artifact-domain repairs. Exact original56c fixture bytes and authored native module facts preserved. No new URL resolution: URL-bearing static filesystem associations remain unknown. Four controls unchanged. All profiles retain unavailable indexed-call analysis, zero exact test callers and inadmissible negative evidence. Native Node fixture execution is host-specific; advisory directory candidates remain unchanged. No installed-artifact or release qualification claim."
+}

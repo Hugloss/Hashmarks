@@ -1,0 +1,40 @@
+{
+  "base_head": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "probe": "MCP smoke with disjoint native range implementation identity available to session",
+  "result": "rejected",
+  "diagnostic": "installed MCP native range implementation identity changed",
+  "observed_tool_calls": [
+    [
+      "navigation_profile",
+      {
+        "targets": [
+          "feature.mjs::renderValue",
+          "feature.mjs::Renderer.render",
+          "feature.ts::typedValue",
+          "feature.tsx::Panel"
+        ]
+      }
+    ],
+    [
+      "source_observation",
+      {
+        "paths": [
+          "feature.mjs"
+        ],
+        "result_mode": "ecmascript",
+        "limit": 32
+      }
+    ],
+    [
+      "navigation_profile",
+      {
+        "targets": [
+          "Feature.cs::Feature.Render",
+          "Feature.java::Feature.render"
+        ]
+      }
+    ]
+  ],
+  "native_range_profile_requested": true,
+  "scope_limit": "This proves the qualification control with a synthetic MCP response, not an actual bad native executable."
+}

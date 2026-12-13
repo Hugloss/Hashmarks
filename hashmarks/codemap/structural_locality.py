@@ -37,6 +37,7 @@ from .python_exports import (
 )
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
+from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -44,11 +45,12 @@ from .structural_locality_model import (
     VERIFICATION_MAX_DEPTH,
     LocalityNode,
     LocalityNodeFacts,
-    LocalityReadReuse,
     LocalityVerification,
     locality_coordinate,
     locality_dimensions,
     locality_identity,
+    locality_measurement_identity,
+    locality_parser_provenance,
     locality_target_parts,
 )
 from .structural_search import AstGrepSearchProvider
@@ -783,11 +785,14 @@ class RepositoryStructure(ReadScopeOwner):
         *,
         navigation_depth: int,
         ref_limit: int,
+        reuse: LocalityReadReuse,
     ) -> LocalityNode:
         path = str(row["path"])
-        start = locality_coordinate(row["start_line"])
-        end = locality_coordinate(row["end_line"])
-        file_row = self.store.file_row(path)
+        key = (path, str(row["qualname"]), navigation_depth, ref_limit)
+        if key in reuse.nodes:
+            return reuse.nodes[key]
+        start, end = reuse.declaration_span(self, row)
+        file_row = self.reads.file_row(path)
         digest = "" if file_row is None else str(file_row["file_digest"])
         forwarding: bool | None = None
         forwarding_provider = "unsupported-language"
@@ -823,28 +828,14 @@ class RepositoryStructure(ReadScopeOwner):
             "caller_reference_bound_complete": caller_reference_bound_complete,
             "unresolved_caller_candidates": unresolved_callers,
         }
-        return {
+        node: LocalityNode = {
             "symbol_id": _symbol_id(row),
             **semantic,
             "symbol_source_identity": locality_identity(source_semantic),
             "symbol_evidence_identity": locality_identity(semantic),
         }
-
-    def _graph_node(
-        self,
-        row: Mapping[str, object],
-        depth: int,
-        ref_limit: int,
-        reuse: LocalityReadReuse | None,
-    ) -> LocalityNode:
-        if reuse is None:
-            return self._locality_node(row, navigation_depth=depth, ref_limit=ref_limit)
-        key = (str(row["path"]), str(row["qualname"]), depth, ref_limit)
-        if key not in reuse.nodes:
-            reuse.nodes[key] = self._locality_node(
-                row, navigation_depth=depth, ref_limit=ref_limit
-            )
-        return reuse.nodes[key]
+        reuse.nodes[key] = node
+        return node
 
     def _locality_graph(
         self,
@@ -853,7 +844,7 @@ class RepositoryStructure(ReadScopeOwner):
         max_depth: int,
         call_limit_per_symbol: int,
         ref_limit_per_symbol: int,
-        reuse: LocalityReadReuse | None = None,
+        reuse: LocalityReadReuse,
     ) -> tuple[
         list[LocalityNode],
         list[dict[str, object]],
@@ -870,7 +861,9 @@ class RepositoryStructure(ReadScopeOwner):
             symbol_id = _symbol_id(row)
             if symbol_id in nodes:
                 continue
-            nodes[symbol_id] = self._graph_node(row, depth, ref_limit_per_symbol, reuse)
+            nodes[symbol_id] = self._locality_node(
+                row, navigation_depth=depth, ref_limit=ref_limit_per_symbol, reuse=reuse
+            )
             if depth >= max_depth:
                 continue
             outgoing = [
@@ -1387,6 +1380,7 @@ class RepositoryStructure(ReadScopeOwner):
             external_or_unindexed_calls,
         ) = self._locality_graph(
             target_row,
+            reuse=LocalityReadReuse(),
             max_depth=max_depth,
             call_limit_per_symbol=call_limit_per_symbol,
             ref_limit_per_symbol=ref_limit_per_symbol,
@@ -1413,6 +1407,7 @@ class RepositoryStructure(ReadScopeOwner):
             "call_resolution": "unambiguous-indexed-symbol-only",
             "refresh": refresh,
         }
+        parser_provenance = locality_parser_provenance(self.index.range_provider)
         freshness_fields = self.reads.freshness_fields()
         freshness_state = (
             "current" if refresh else _freshness(freshness_fields.get("stale"))
@@ -1422,9 +1417,12 @@ class RepositoryStructure(ReadScopeOwner):
             "provider": "hashmarks",
             "provider_version": __version__,
             "provider_implementation_identity": native_producer_implementation_identity(),
+            "parser_provenance": parser_provenance,
             "repository_identity": repository_identity,
             "source_identity": target_node["symbol_source_identity"],
-            "measurement_configuration_identity": locality_identity(configuration),
+            "measurement_configuration_identity": locality_measurement_identity(
+                configuration, parser_provenance
+            ),
             "target": target,
             "target_symbol_id": _symbol_id(target_row),
             "freshness": {

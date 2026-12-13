@@ -75,6 +75,9 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md) — mutation qualification and original controls for Python imports, role and ownership projections, line counts and overlap display.
 - [`qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md) — post-integration module-call witness and computed-receiver bound repairs, with retained unsuccessful stages and qualification limits.
 - [`qualification/NAVIGATION_PROFILE_COVERAGE.md`](qualification/NAVIGATION_PROFILE_COVERAGE.md) — original parser and relationship coverage observations on a consumer checkout.
+- [`qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md) — CommonJS file associations and dependency visibility repairs, with neutral regression fixtures and repeated consumer profiles.
+- [`qualification/NAVIGATION_COMBINED_REVIEW.md`](qualification/NAVIGATION_COMBINED_REVIEW.md) — combined relationship, navigation-boundary, parser-provenance and native-qualification review with exact input revisions and interaction controls.
+- [`qualification/NAVIGATION_REVIEW_FOLLOWUP.md`](qualification/NAVIGATION_REVIEW_FOLLOWUP.md) — continued #551 review: workspace coordinate qualification, cache upgrade and five-grammar MCP observations.
 - [`qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md`](qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md) — commands to replay the self-profile, reconstruct the fixtures and verify the retained evidence.
 - [`qualification/TEST_RUNTIME_ECONOMICS.md`](qualification/TEST_RUNTIME_ECONOMICS.md) — test-proof scope and runtime-economics guidance.
 

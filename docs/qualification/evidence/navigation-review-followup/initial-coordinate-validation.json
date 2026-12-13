@@ -1,0 +1,133 @@
+{
+  "failed": 25,
+  "failures": [
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span4]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span0]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span1]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span2]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span3]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span4]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span0]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span1]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span2]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span3]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span4]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span0]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span1]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span2]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span3]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span4]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span4]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span4]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span4]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span0]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span1]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span2]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span0]"
+    },
+    {
+      "cause": "incorrect-test-expectation",
+      "message": "AssertionError: assert [{'path': 'a....inding', ...}] == []\n  \n  Left contains one more item: {'path': 'a.py', 'name': 'TIMEOUT', 'qualname': 'TIMEOUT', 'kind': 'binding', ...}\n  Use -v to get more diff",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span1]"
+    },
+    {
+      "cause": "mixed-coordinate-ordering",
+      "message": "TypeError: '<' not supported between instances of 'str' and 'int'",
+      "node": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span2]"
+    }
+  ],
+  "interpretation": "Nine cases exposed the mixed-coordinate ordering defect. Sixteen new assertions incorrectly omitted the legitimate TIMEOUT binding. Both causes were corrected before final validation.",
+  "passed": 75,
+  "status": "failed-intermediate-candidate"
+}

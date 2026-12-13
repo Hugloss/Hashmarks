@@ -1,0 +1,5423 @@
+{
+  "scope": "Nine generated ESM fixtures; complete native observer packets and host-specific Node execution controls. No runtime execution authority is added to Hashmarks.",
+  "receipt": {
+    "command": [
+      "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/.venv/bin/python",
+      "/workspace/scratch/78f17a3e3b18/probe_frontend_url_boundaries.py"
+    ],
+    "cwd": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+    "loaded_module": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/hashmarks/__init__.py",
+    "producer_head": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+    "producer_clean_before_after": true,
+    "producer_source_bytes_sha256": {
+      "hashmarks/codemap/import_resolution.py": "d34400afa23b88b4974351e56e3f1ad2ba546177b8b5bb085973e885ba16eb01",
+      "hashmarks/codemap/evidence_graph.py": "bf361420ad0dd52053b3643cecf3c7d44a6d7594ee66f27fffdf6bfd37d71837",
+      "hashmarks/codemap/ecmascript_syntax.py": "1db234cfaf34cad67985d1edc287671a87664eeb89ad513c4a25006a692cd6af",
+      "hashmarks/codemap/providers.py": "aafa7294a65c7d93e9ba4a098e3e654ca0652fab523c95d87aaf0e799e5e4d08"
+    },
+    "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+    "provider": {
+      "name": "tree-sitter-ranges",
+      "available": true,
+      "version": "0.13.0",
+      "detail": "tree-sitter binding 0.26.0"
+    },
+    "node_version": "v24.24.0",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "consumer_relevance": {
+      "sha": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+      "files": {
+        "frontend/package.json": "c573c6344d3fd3f506fa82afa5aac46d6129ca7e648ba6663b916a58ca382417",
+        "frontend/tsconfig.app.json": "06aad5696ca261fc38afaa0b6ce328eec51f15fd8df2ae10aa14b130d6509d5b",
+        "frontend/src/features/league/components/SharedPlanPanel.agent.test.tsx": "df7aba7191b166c84f7dc2818acc33ce3e7dfce7d26fb51bb09e103bfab1eb16"
+      },
+      "scope": "Frozen source relevance only; no consumer index or execution. Exact URL-like spellings were not found in the searched frontend TypeScript/JavaScript source."
+    },
+    "cases": [
+      {
+        "case": "ordinary-relative",
+        "specifier": "../src/owner.mjs",
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs",
+            "resolved_paths": [
+              "src/owner.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/owner.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "javascript-string-escape",
+        "specifier": "../src/own\\u0065r.mjs",
+        "resolved_imports": [],
+        "module_facts": [
+          {
+            "module_specifier": null,
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "percent-name",
+        "specifier": "../src/%6fwner.mjs",
+        "resolved_imports": [
+          {
+            "target": "../src/%6fwner.mjs",
+            "resolved_paths": [
+              "src/%6fwner.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/%6fwner.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/%6fwner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "percent-parent",
+        "specifier": "./%2e%2e/src/owner.mjs",
+        "resolved_imports": [
+          {
+            "target": "./%2e%2e/src/owner.mjs",
+            "resolved_paths": [
+              "tests/%2e%2e/src/owner.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "./%2e%2e/src/owner.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "tests/%2e%2e/src/owner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "simple-query-unknown",
+        "specifier": "../src/owner.mjs?raw",
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?raw",
+            "resolved_paths": []
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/owner.mjs?raw",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "query-path-segments",
+        "specifier": "../src/owner.mjs?variant/../decoy.mjs",
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs?variant/../decoy.mjs",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/owner.mjs?variant/../decoy.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "fragment-path-segments",
+        "specifier": "../src/owner.mjs#variant/../decoy.mjs",
+        "resolved_imports": [
+          {
+            "target": "../src/owner.mjs#variant/../decoy.mjs",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/owner.mjs#variant/../decoy.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 0,
+          "stdout": "{\"result\":\"real\"}\n",
+          "error_code": null
+        }
+      },
+      {
+        "case": "encoded-separator",
+        "specifier": "../src/sub%2Fowner.mjs",
+        "resolved_imports": [
+          {
+            "target": "../src/sub%2Fowner.mjs",
+            "resolved_paths": [
+              "src/sub%2Fowner.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/sub%2Fowner.mjs",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/sub%2Fowner.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 1,
+          "stdout": "",
+          "error_code": "TypeError [ERR_INVALID_MODULE_SPECIFIER]: Invalid module \"/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/repo/src/sub%2Fowner.mjs\" must not include encoded \"/\" or \"\\\" characters imported from /workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/repo/tests/owner.test.mjs"
+        }
+      },
+      {
+        "case": "advisory-directory-control",
+        "specifier": "../src/owner",
+        "resolved_imports": [
+          {
+            "target": "../src/owner",
+            "resolved_paths": [
+              "src/owner/index.mjs"
+            ]
+          }
+        ],
+        "module_facts": [
+          {
+            "module_specifier": "../src/owner",
+            "type_only": false,
+            "declaration_kind": "import"
+          }
+        ],
+        "navigation": [
+          {
+            "target": "src/owner/index.mjs::owner",
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "node": {
+          "exit_code": 1,
+          "stdout": "",
+          "error_code": "Error [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo/src/owner' is not supported resolving ES modules imported from /workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo/tests/owner.test.mjs"
+        }
+      }
+    ],
+    "scope": "Nine tiny generated ESM repositories. Native Node controls are host-specific: directory associations remain advisory and Node directory rejection alone is not classified as a defect. No CommonJS or denied-dependency work."
+  },
+  "cases": {
+    "advisory-directory-control": {
+      "case": "advisory-directory-control",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner/index.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/owner\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner/index.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "fbec8882ca3f10b7428438b824e123ae6682de516f3b786cde5105bd7cc5b293"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner",
+            "target_short": "/src/owner",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/owner/index.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "b08541d12de617f2b33ad7aa589f9352f6267a0a5ee578a797ddd836f749f150",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 34
+              },
+              "text": "\"../src/owner\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/owner",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 35
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:8c48bb281eed1df7b619a8ab61d4e93895d118832a5c66be1ae2a8fec585d70e"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 34
+              },
+              "text": "\"../src/owner\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:c528becfa20914ced9fc7ece07fc1d4ca626bf32043d5c5e59bb1e38462a46e2"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 36,
+                "end_byte": 47
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 47,
+                "end_byte": 81
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 36,
+              "end_byte": 81
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:5f2cc3d2b39a097f0c3d097edf7fe3e02d6155a65e4bb5d4ecf1d1ab314762cf"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 36,
+                "end_byte": 43
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 44,
+                  "end_byte": 47
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 36,
+              "end_byte": 47
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:7e2bf489575e52d8ef67d4d9405907a82292b7ac8cb30aab0d8f9456f7fb7373"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 48,
+                "end_byte": 62
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 62,
+                "end_byte": 80
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 48,
+              "end_byte": 80
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:fc1516b3e02d83386685b64734da20b2fcb3ef658ce6f9fdf1af1a6ca43c7dd8"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 48,
+                "end_byte": 52
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 53,
+                  "end_byte": 62
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 48,
+              "end_byte": 62
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:0fa7a36788cc4fcf0b6655cd98d91761db7b7f5d06a84512c1b560f3d3e3d7f3"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 71,
+                "end_byte": 76
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 76,
+                "end_byte": 78
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 71,
+              "end_byte": 78
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 83
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:3501dbf852f16044876a477e67c00dba85b518baaee423cabcfe3501dcde0e3f"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:caa214a4622bccd3a65ac8804c6f3648aa7607179111a5df670623435801e02c",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:e86942aab8281a478fe06c5799284af9ab99769a4df4f0b2563328ce26aca9fa",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner/index.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:80c9b7c1487725ebdf46115520968813861b2656b1c5c90977c0829bd2786bdc",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:e783a8f4ff5bfbdb69e4738b498d5944de204d6e3eefe47395cf283ca73d43bb"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "node:internal/modules/esm/resolve:260\n    throw new ERR_UNSUPPORTED_DIR_IMPORT(path, basePath, String(resolved));\n          ^\n\nError [ERR_UNSUPPORTED_DIR_IMPORT]: Directory import '/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo/src/owner' is not supported resolving ES modules imported from /workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo/tests/owner.test.mjs\n    at finalizeResolution (node:internal/modules/esm/resolve:260:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)\n    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {\n  code: 'ERR_UNSUPPORTED_DIR_IMPORT',\n  url: 'file:///workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/advisory-directory-control/repo/src/owner'\n}\n\nNode.js v24.24.0\n"
+      }
+    },
+    "encoded-separator": {
+      "case": "encoded-separator",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/sub%2Fowner.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/sub%2Fowner.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/sub%2Fowner.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "4d116cde0181387beea28c02d4b316268d81700f8bb6d9943160c82b4543cc64"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/sub%2Fowner.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/sub%2Fowner.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "846dec2f6dc329a31e0bc31eec42a16d58d44179e8e54b7e74ab4836d8d5073c",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 44
+              },
+              "text": "\"../src/sub%2Fowner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/sub%2Fowner.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 45
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:2e4994f58333c259fb5d271434989d7176cc367af3d27fe17f4ee0827e2eea56"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 44
+              },
+              "text": "\"../src/sub%2Fowner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:6939ec665e089e4786f0d051e2a9856cfea0180cdacf6196795618034bb64f60"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 46,
+                "end_byte": 57
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 57,
+                "end_byte": 91
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 46,
+              "end_byte": 91
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:f83d2220777ebb5b1f1a3a4e7ce20e666fb4542b1972ac5d4e6617b70598e8a6"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 46,
+                "end_byte": 53
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 54,
+                  "end_byte": 57
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 46,
+              "end_byte": 57
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:3217540928b81812fe397fc5659a523fb36a59025467a28961c34996874a2dde"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 58,
+                "end_byte": 72
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 72,
+                "end_byte": 90
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 58,
+              "end_byte": 90
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:90b128bccd1169022f8826850ec80f2992345f624237c3fa20c82670641cf02c"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 58,
+                "end_byte": 62
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 63,
+                  "end_byte": 72
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 58,
+              "end_byte": 72
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:a507d7ed7ab79ce6230e902e992e8d4fc4c072b826f535a25b381a4f8f0bf80c"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 81,
+                "end_byte": 86
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 86,
+                "end_byte": 88
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 81,
+              "end_byte": 88
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:4737ff3a76588ff4c0aeb707b0cab2e6a6873737d334b810c0027a743ae62335"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:689967ac31853ef80bee3afe0aafef54f7ea5653ddba2b30a7b50de2c891ed8a",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:57d37f65fa0c06a4754962d2317caa0697cfcc6ae125fd38c3b422303fb6415d",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/sub%2Fowner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:0861de6bc9eee1cf8ab410bfcd5e75ff1e72ba9b5cefed4e52297040f0b35193",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:9f66538c94ffebfb9e3650af62802b2e5ac2d7f8cea00c098e09f62227f29b53"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/repo",
+        "exit_code": 1,
+        "stdout": "",
+        "stderr": "node:internal/modules/esm/resolve:234\n    throw new ERR_INVALID_MODULE_SPECIFIER(\n          ^\n\nTypeError [ERR_INVALID_MODULE_SPECIFIER]: Invalid module \"/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/repo/src/sub%2Fowner.mjs\" must not include encoded \"/\" or \"\\\" characters imported from /workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/encoded-separator/repo/tests/owner.test.mjs\n    at finalizeResolution (node:internal/modules/esm/resolve:234:11)\n    at moduleResolve (node:internal/modules/esm/resolve:879:10)\n    at defaultResolve (node:internal/modules/esm/resolve:1006:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:705:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:725:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:763:56)\n    at #resolve (node:internal/modules/esm/loader:687:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:607:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:276:33)\n    at ModuleJob.link (node:internal/modules/esm/module_job:381:17) {\n  code: 'ERR_INVALID_MODULE_SPECIFIER'\n}\n\nNode.js v24.24.0\n"
+      }
+    },
+    "fragment-path-segments": {
+      "case": "fragment-path-segments",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/owner.mjs#variant/../decoy.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "3edb6fc7d317d15fe8219c448e79250e8a32ad9e36da7f27beb304fbf5927c04"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.mjs#variant/../decoy.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "bfedbb0fb032c58be6146ba06f2e61dd837d49deefd8ab65e148c936b93bd874",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 59
+              },
+              "text": "\"../src/owner.mjs#variant/../decoy.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/owner.mjs#variant/../decoy.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 60
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:15bcfb20f3473e9d235f708a0143dac23de5bdcf9d2b1fe3bcf9548c2bfe5706"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 59
+              },
+              "text": "\"../src/owner.mjs#variant/../decoy.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:8324f965907e756a94dbd3aa3fdb1073ab5be7395b8d356970d90f07d7bf9fcf"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 61,
+                "end_byte": 72
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 72,
+                "end_byte": 106
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 61,
+              "end_byte": 106
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:4384f78baa4a86342a6cae8af1dd80dd4270e9572515ef8cddeae47eeafffac6"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 61,
+                "end_byte": 68
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 69,
+                  "end_byte": 72
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 61,
+              "end_byte": 72
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:7cd38ce3e25920497c9629693f566b4898e5aa525cda0d88ca09368e64fc130d"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 73,
+                "end_byte": 87
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 87,
+                "end_byte": 105
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 73,
+              "end_byte": 105
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:2ae96ded29be8ef6b685ec04ae5471dd4ad34515d2945dcd9378dfccf4cc0b72"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 73,
+                "end_byte": 77
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 78,
+                  "end_byte": 87
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 73,
+              "end_byte": 87
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:1a342150b74ce8640b1ea696b29a2716d214927684627b0b8ad21786afa4b76d"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 96,
+                "end_byte": 101
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 101,
+                "end_byte": 103
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 96,
+              "end_byte": 103
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:b9f867f1f0df3dd0dcc83a8efb13365f44c89301b3c94ee66610cb3bf4d75e0c"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:3682cf6b8dc7c47bec6ecf2117aa376c329b4c64d0a2b2fb38344e8e86327c11",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:cd86a03892511bc0b0ffc6345dd0af32158c094e5e3929f21d6447ab875518c9",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:e694e76cb107f7ae550d45c2faf8cad7211088d38a0fe1bcd722aaed95734ea3"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/fragment-path-segments/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "javascript-string-escape": {
+      "case": "javascript-string-escape",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/own\\u0065r.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "d856aed6fe3ebd2c02cd252ec10075146322c698137ca2ae1eeabc8cfc273803"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "19764794685a62b6f3c434a07fd33204d54134e8c027b3ce361a12f3c09f903e",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 43
+              },
+              "text": "\"../src/own\\u0065r.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": null,
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 44
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:b6929792f2a9d9d5b0e7b0a7ae19a3712e22554585630f13d9dd49e3927da883"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 43
+              },
+              "text": "\"../src/own\\u0065r.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:3f84f119bfb7a51481fc1e12c6bd769836428d782114b9966b91462c3dadb02f"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 45,
+                "end_byte": 56
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 56,
+                "end_byte": 90
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 45,
+              "end_byte": 90
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:d3bfa758fc5143df96db869a2bbeb043a6ec763047fc54ef96d7063f4cf5d95c"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 45,
+                "end_byte": 52
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 53,
+                  "end_byte": 56
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 45,
+              "end_byte": 56
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:c1b21ec0fbd58c93373f124fe03efc01a73ab1fdae00e76c23295338615468f1"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 57,
+                "end_byte": 71
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 71,
+                "end_byte": 89
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 57,
+              "end_byte": 89
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:0165944768da3dcbfd49773726dc097e2eab88f0fe725c7c846435c4f2fd461b"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 57,
+                "end_byte": 61
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 62,
+                  "end_byte": 71
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 57,
+              "end_byte": 71
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:96e091ded5d9dd4f783f37bbc02eae2cdb7916c40145fe8c9f3ea762cacd43a5"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 80,
+                "end_byte": 85
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 85,
+                "end_byte": 87
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 80,
+              "end_byte": 87
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 92
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:71304efca1d6aa0fb9bdbb0daa9e155ada2e5a330c3a354380280410ba5b77cf"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:9ab821be55e7ffec812ad319bb68283f7f54a9c7c928c176afcc5aeebcd7c697",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:eaa3c382b3c8d1e420e94d68fa14384b048d9357de7c2151baddb4b96569bfd1",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:cdcbbcfe513c3cef3d872a4ed79f79e36a557f3d2ca44b978a5585dee4767f06"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/javascript-string-escape/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "ordinary-relative": {
+      "case": "ordinary-relative",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/owner.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "59bae1e855518ced22262c0f1ae006a05b27834600345d474d8e57341f3d8798"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/owner.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "9b8bf30320eaea880b85b40eb0e65693e95159b94b2f1fe9afb3443bd5ee6a1a",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 38
+              },
+              "text": "\"../src/owner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/owner.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 39
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:d93d87ad03c9d1d8921bdaa442815cfd6eea415eb245b97fccf52c7568cb9e0b"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 38
+              },
+              "text": "\"../src/owner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:3131067e904b2dcd068c208cdb64b34d3ae4b0cf958761ed06b3bb131a8db472"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 40,
+                "end_byte": 51
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 51,
+                "end_byte": 85
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 40,
+              "end_byte": 85
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:0225c0d8a8b64e987fae49decc22ce5434842b9879ba927f3ec05b9e5e2c2553"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 40,
+                "end_byte": 47
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 48,
+                  "end_byte": 51
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 40,
+              "end_byte": 51
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:81ff01a17cc0d81a119d68b8e019fe7f743260c2c56fe1a42c35649d4807908e"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 52,
+                "end_byte": 66
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 66,
+                "end_byte": 84
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 52,
+              "end_byte": 84
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:c807a801f13a7529833bf92417728aefeea6dff21c7c97464d0e4a88da3cbc6e"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 52,
+                "end_byte": 56
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 57,
+                  "end_byte": 66
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 52,
+              "end_byte": 66
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:082fe09bf324bf9b5788313f8e639cc6f90761a0dac91c1eb35d05cec57acfac"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 75,
+                "end_byte": 80
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 80,
+                "end_byte": 82
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 75,
+              "end_byte": 82
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 87
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:3643b3d778c91e940ef5ff2c0447b6c1cee12129ad0a7b3ab3575ab236b67aee"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:e0ed3370b1bb258237c74bd239dee7540e3d25f1f7e019c06fcbbe12a4abf3ad",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:efa6f4f284550fe362b0467359396f0041cdd0f05a538d488dad9ed19d2ffe6f",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:8f8b252468c4c856061eaf957298e30328453be12b2304c3188c0595c349b281"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/ordinary-relative/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "percent-name": {
+      "case": "percent-name",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/%6fwner.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/%6fwner.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/%6fwner.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "b3ae45838c2ffe1e9919aedc0ee4ae1cca963f89fba8077ca9bab94cb1477eac"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/%6fwner.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/%6fwner.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "24922267f86d5fe2a5fa62984b1e6e31184cdfcc765e1856e4696bcb2bc774fd",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 40
+              },
+              "text": "\"../src/%6fwner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/%6fwner.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 41
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:7032f406248ebc4777cdc72f1429ff0247d7fd7150e8121a6ba60661cc3efaa3"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 40
+              },
+              "text": "\"../src/%6fwner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:c2b03fe04684155ac8e6c7ae75c937464c1f2e5863c736579def12a24b6404a4"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 42,
+                "end_byte": 53
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 53,
+                "end_byte": 87
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 42,
+              "end_byte": 87
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:d565c5a027a6f372aa98dde07ea281732c8c63120c83b40b5d4d7f25b79c224d"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 42,
+                "end_byte": 49
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 50,
+                  "end_byte": 53
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 42,
+              "end_byte": 53
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:d4cfa99112b31ab3082b267c6d6575779c715e538f55b02b9ffca957e5adc6de"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 54,
+                "end_byte": 68
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 68,
+                "end_byte": 86
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 54,
+              "end_byte": 86
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:15e921e8ebcaab57908194f7a75661a3ae5a53f49acd046929d37e4dc045639d"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 54,
+                "end_byte": 58
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 59,
+                  "end_byte": 68
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 54,
+              "end_byte": 68
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:959d3e2bc33851624bc53b860191521f2ecb4b0f2d58ffd1b66e3e7caf2177b4"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 77,
+                "end_byte": 82
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 82,
+                "end_byte": 84
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 77,
+              "end_byte": 84
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 89
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:5e1f87fcac951d4771aecb461422568d4c85b540fb1bb9980b853c7c256560f2"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:e97c88d8b1f7d3775218947bedc9cb57e3281e687fbc05578fd675222a24a665",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:3154333d49872e06585922b4dab5eccec604a3649cb353dbce22eb60c35b7e60",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/%6fwner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:55791a121c24314811402aa741ef66aee249cff1622c582c488c2102106d110b",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:cd28b2bd7e040c9122cee76cafe3053368a6190523ea54a0a0bd71bdc5edf6e7"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/percent-name/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "percent-parent": {
+      "case": "percent-parent",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "tests/%2e%2e/src/owner.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"./%2e%2e/src/owner.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "tests/%2e%2e/src/owner.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "1fbf5037603038884cee9233c7ad0b3bcc6abc7c1ca7c3e455a3c5b331100340"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "./%2e%2e/src/owner.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "tests/%2e%2e/src/owner.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "c1696dbeee3c58db46fdbb27f9b060385feab27021d8992ccac93b501c3aee40",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 44
+              },
+              "text": "\"./%2e%2e/src/owner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "./%2e%2e/src/owner.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 45
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:1472a0bfc44f1eebf404af125d674bc9ef0b14d7bc1c0f9a464dd612faeb0f99"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 44
+              },
+              "text": "\"./%2e%2e/src/owner.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:f651df295ab3ed01947e71fc24df5deb3e5ad91ddb54deca69aac24241755edd"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 46,
+                "end_byte": 57
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 57,
+                "end_byte": 91
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 46,
+              "end_byte": 91
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:7bbfd21cfc54d073b6f6768533a20c691985a557ec3debef441d3977a6c6c35b"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 46,
+                "end_byte": 53
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 54,
+                  "end_byte": 57
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 46,
+              "end_byte": 57
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:e8f2a8dce2b32a5bb3a45c6e5d6e68c6f6c510e3fa1a998e4227a2125c479727"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 58,
+                "end_byte": 72
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 72,
+                "end_byte": 90
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 58,
+              "end_byte": 90
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:b5c79c4e5ae4cdc4ea3236b45c7bc3d0fa69f68700881083e434ad07c8de1f60"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 58,
+                "end_byte": 62
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 63,
+                  "end_byte": 72
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 58,
+              "end_byte": 72
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:7340ec16ed777646445cbed70e728740900a049720a2e5612ce8dcd622af741b"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 81,
+                "end_byte": 86
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 86,
+                "end_byte": 88
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 81,
+              "end_byte": 88
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 93
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:7029549fe74cd7770df9d4d91032fd301f4638d32ba822f2a87e9151d90323de"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:fcb86d355b2eb1f0da115c3c12f938370c0955137e3426f75fcefa34b61e0c6c",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:202eabf3f7f60ca857c13d2ae84f939b4f54232a0f47b7bf1edaeb3f722eb120",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "tests/%2e%2e/src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:dd5ea5e9e31dc31a6c0aaf72f0de684cdf09ec9dbf2a2d70d1062b7478fbbe4a",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:d412f5a4340d8b4bf35edbd7d9c91a1d2d01843abd4628436dc1291d3240922e"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/percent-parent/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "query-path-segments": {
+      "case": "query-path-segments",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/owner.mjs?variant/../decoy.mjs\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "70443d4abcf42d8832796d079fc68ac517ee368af806306f25b7ecfc0e248129"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.mjs?variant/../decoy.mjs",
+            "target_short": "mjs",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [
+              "src/decoy.mjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "6dd2e412c06da9eded0055f41021e136807c551b3c0f0bfc4cb84b4e3133f2ab",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 59
+              },
+              "text": "\"../src/owner.mjs?variant/../decoy.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/owner.mjs?variant/../decoy.mjs",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 60
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:f9bd94b6e3254800bb02225923a0210e424d079f686c609781bc577d7d3a24fb"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 59
+              },
+              "text": "\"../src/owner.mjs?variant/../decoy.mjs\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:6ea57819d65424bc83390e4f653752904a4b02d96a68f3c85987ccf647b234d3"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 61,
+                "end_byte": 72
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 72,
+                "end_byte": 106
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 61,
+              "end_byte": 106
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:b880ffbea0509073a72d6335c53997d3e998317a31d25f84aa607ffc84f717a2"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 61,
+                "end_byte": 68
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 69,
+                  "end_byte": 72
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 61,
+              "end_byte": 72
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:6dc73d6fd48de121fa4d4ae594f0084cc339177ea708e2160ca8dc331f8b3122"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 73,
+                "end_byte": 87
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 87,
+                "end_byte": 105
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 73,
+              "end_byte": 105
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:3b4bfa07f3000eac787a340c51ea5ce6d992adadbddaaedf700ad07bac8b1851"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 73,
+                "end_byte": 77
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 78,
+                  "end_byte": 87
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 73,
+              "end_byte": 87
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:5725d3173f40adae42fa853f50985e93c312ac3fab283a0097570944740c3526"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 96,
+                "end_byte": 101
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 101,
+                "end_byte": 103
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 96,
+              "end_byte": 103
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 108
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:04af00cd26d3d2d687444a57e20e439bf248319748e522a4bc4d95289b97a65c"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:2bc1097b3f652935750940a6b33181feadb09ce656715364ef079950f0bf93f6",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:31acb8f71f6e6c637a046327a49d0638c91f0be7d1df4bb4cf45b7246cc399de",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 1
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 1,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "tests/owner.test.mjs"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:2d961a4644f20e50bcc3a04381208cc95ab28a84fcbb741adc9171726f050420"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/query-path-segments/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    },
+    "simple-query-unknown": {
+      "case": "simple-query-unknown",
+      "files": {
+        "package.json": "{\"type\":\"module\"}\n",
+        "src/owner.mjs": "export function owner() { return \"real\"; }\n",
+        "src/decoy.mjs": "export function owner() { return \"decoy\"; }\n",
+        "tests/owner.test.mjs": "import {owner} from \"../src/owner.mjs?raw\";\nconsole.log(JSON.stringify({result:owner()}));\n"
+      },
+      "source_bytes_sha256": {
+        "package.json": "1239d4d885dcad42201a27ed9324f8f0f760b78700d8db9ced39a511cffe7eae",
+        "src/owner.mjs": "670f8a3b61db89630a1ef3a137fa9b70eaaf8c15767a3fed3b4653829f66481d",
+        "src/decoy.mjs": "6f9d2d9ee6a3c6f6fadb93648084b22952d1ee774c331e13cb39e1991e307237",
+        "tests/owner.test.mjs": "bc640abdc66184e7f5c1a8bde92706077ae1f6152b2d96c717708807fe3f3605"
+      },
+      "deps": {
+        "schema": "hashmarks.deps.v1",
+        "query": "tests/owner.test.mjs",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "edges": [
+          {
+            "path": "tests/owner.test.mjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.mjs?raw",
+            "target_short": "mjs?raw",
+            "line": 1,
+            "confidence": "native",
+            "resolved_paths": [],
+            "resolved_symbols": []
+          }
+        ],
+        "native_edges": [],
+        "native_file_edges": []
+      },
+      "source_syntax": {
+        "schema": "hashmarks.ecmascript-source-observation.v1",
+        "member": {
+          "path": "tests/owner.test.mjs",
+          "state": "known-present",
+          "member_revision": "026528dc9a90f487574e32d9954b87ceacd4b1a10fa627a1efe214cb8bb6fc97",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "observation_scope": "exact-admitted-member-native-syntax",
+        "coordinate_system": "zero-based-half-open-bytes",
+        "limits": {
+          "results": 200,
+          "max_bytes": 1048576,
+          "max_syntax_nodes": 100000,
+          "expression_preview_bytes": 256
+        },
+        "coverage": {
+          "fact_kinds": [
+            "module-declaration",
+            "import-binding",
+            "export-binding",
+            "binding",
+            "destructured-binding",
+            "assignment",
+            "property-access",
+            "call-site"
+          ],
+          "destructuring": "object-pattern-components",
+          "expression_text": "bounded-preview",
+          "semantic_resolution": "not-performed"
+        },
+        "availability": "observed",
+        "completeness": "complete",
+        "truncation": "not-truncated",
+        "facts": [
+          {
+            "kind": "module-declaration",
+            "declaration_kind": "import",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 42
+              },
+              "text": "\"../src/owner.mjs?raw\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "module_specifier": "../src/owner.mjs?raw",
+            "type_only": false,
+            "line": 1,
+            "syntax_type": "import_statement",
+            "range": {
+              "start_byte": 0,
+              "end_byte": 43
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "program",
+            "evidence_identity": "sha256:6d05047e08da04a6d51ed52489ca421035c2137384709966c71952fe87dc1be3"
+          },
+          {
+            "kind": "import-binding",
+            "source": {
+              "syntax_type": "string",
+              "range": {
+                "start_byte": 20,
+                "end_byte": 42
+              },
+              "text": "\"../src/owner.mjs?raw\"",
+              "text_truncated": false,
+              "name": null
+            },
+            "name": "owner",
+            "alias": "owner",
+            "name_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "alias_expression": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 8,
+                "end_byte": 13
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "type_only": false,
+            "syntax_type": "import_specifier",
+            "range": {
+              "start_byte": 8,
+              "end_byte": 13
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "named_imports",
+            "evidence_identity": "sha256:4352530979951efa009924f88a44276ff78f4623662ff6531fe020e4fa0e2786"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 44,
+                "end_byte": 55
+              },
+              "text": "console.log",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 55,
+                "end_byte": 89
+              },
+              "text": "(JSON.stringify({result:owner()}))",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 44,
+              "end_byte": 89
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "expression_statement",
+            "evidence_identity": "sha256:f66e1181d4a880143c778d1862859f01148d51f57e467888dc4b1a7ccd422899"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 44,
+                "end_byte": 51
+              },
+              "text": "console",
+              "text_truncated": false,
+              "name": "console"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 52,
+                  "end_byte": 55
+                },
+                "text": "log",
+                "text_truncated": false,
+                "name": "log"
+              },
+              "name": "log",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 44,
+              "end_byte": 55
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:06cca76637011e5ef60dcdb4c50d55bff4d24c3bea49b2e253bbe26872c68f46"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "member_expression",
+              "range": {
+                "start_byte": 56,
+                "end_byte": 70
+              },
+              "text": "JSON.stringify",
+              "text_truncated": false,
+              "name": null
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 70,
+                "end_byte": 88
+              },
+              "text": "({result:owner()})",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 56,
+              "end_byte": 88
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "arguments",
+            "evidence_identity": "sha256:6fa703b0d2b33d1c03a0f00bfb319eac38308c4a06c0174648fb9d3fa668918a"
+          },
+          {
+            "kind": "property-access",
+            "object": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 56,
+                "end_byte": 60
+              },
+              "text": "JSON",
+              "text_truncated": false,
+              "name": "JSON"
+            },
+            "property": {
+              "expression": {
+                "syntax_type": "property_identifier",
+                "range": {
+                  "start_byte": 61,
+                  "end_byte": 70
+                },
+                "text": "stringify",
+                "text_truncated": false,
+                "name": "stringify"
+              },
+              "name": "stringify",
+              "literal_text": null
+            },
+            "computed": false,
+            "optional": false,
+            "syntax_type": "member_expression",
+            "range": {
+              "start_byte": 56,
+              "end_byte": 70
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "call_expression",
+            "evidence_identity": "sha256:319a230a5fd7740eb96b47fa3c9540bef4ad4ad148f9f327b277e6fff5135c6e"
+          },
+          {
+            "kind": "call-site",
+            "call_kind": "call",
+            "callee": {
+              "syntax_type": "identifier",
+              "range": {
+                "start_byte": 79,
+                "end_byte": 84
+              },
+              "text": "owner",
+              "text_truncated": false,
+              "name": "owner"
+            },
+            "arguments": {
+              "syntax_type": "arguments",
+              "range": {
+                "start_byte": 84,
+                "end_byte": 86
+              },
+              "text": "()",
+              "text_truncated": false,
+              "name": null
+            },
+            "optional": false,
+            "resolved_target": null,
+            "syntax_type": "call_expression",
+            "range": {
+              "start_byte": 79,
+              "end_byte": 86
+            },
+            "scope": {
+              "syntax_type": "program",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 91
+              }
+            },
+            "syntax_context": "value-syntax",
+            "parent_syntax_type": "pair",
+            "evidence_identity": "sha256:4faa8d64c0aead54460b7a8946491bbc2a4af1819cfc4ee792e0cf55a623301d"
+          }
+        ],
+        "observed_fact_count": 7,
+        "returned_fact_count": 7,
+        "observation_identity": "sha256:3c14f092b021ffdd61e93407ab8378fc187fd601100bf164e48a43569cf7e701",
+        "semantic_resolution": "not-performed",
+        "reason": null,
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "language": "javascript",
+        "parser": {
+          "capability": {
+            "name": "tree-sitter-ranges",
+            "available": true,
+            "version": "0.13.0",
+            "detail": "tree-sitter binding 0.26.0"
+          },
+          "grammar": "javascript",
+          "signature": "hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown"
+      },
+      "profile": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "repository_identity": "sha256:55d660dab60b9d4e5e37834928ff9673adf5917ab7ed8889c440fdb430b2a5c9",
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 2,
+          "admitted_files": 2,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "javascript",
+              "indexed_files": 2,
+              "files_without_parse_error": 2,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 2,
+              "indexed_callables": 2,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 2,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 2,
+          "eligible_count": 2,
+          "selected_count": 2,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 2,
+          "file_count": 2,
+          "context_lines": 2,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "target": "src/owner.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:075cd273b323aa3270b26cce13703bf11fec44fcdf01eeab76552c17f4e5fc6d",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 43
+            }
+          },
+          {
+            "target": "src/decoy.mjs::owner",
+            "language": "javascript",
+            "source_identity": "sha256:9cddc9260fe607f64124bc1fc8dbdfbd14f4f9666e18fab359b6043b0ecffd80",
+            "lines": [
+              1,
+              1
+            ],
+            "span_lines": 1,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 1,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 1,
+              "bytes": 44
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:c6bb474c24c03bf47c7933bdf705f33a6955221587e6b4bd5e1c51b79f822513"
+      },
+      "node": {
+        "command": [
+          "node",
+          "tests/owner.test.mjs"
+        ],
+        "cwd": "/workspace/scratch/78f17a3e3b18/frontend-url-boundaries-56c5990/simple-query-unknown/repo",
+        "exit_code": 0,
+        "stdout": "{\"result\":\"real\"}\n",
+        "stderr": ""
+      }
+    }
+  }
+}

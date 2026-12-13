@@ -65,7 +65,12 @@ def _bundle(
         monkeypatch.setattr(
             release_contract,
             "_smoke_standalone_syntax",
-            lambda _path: release_contract._standalone_syntax_evidence(),
+            lambda _path: {
+                **release_contract._standalone_syntax_evidence(),
+                "provider_implementation_identity": release_contract._source_implementation_identity(
+                    _root()
+                ),
+            },
         )
         if platform == "windows":
             monkeypatch.setattr(
@@ -196,7 +201,7 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
         )
     )
 
-    assert qualification["schema"] == "hashmarks.standalone-qualification.v2"
+    assert qualification["schema"] == "hashmarks.standalone-qualification.v3"
     assert qualification["smoke"] == {
         "command": "--version",
         "reported_version": hashmarks.__version__,
@@ -213,6 +218,26 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
         ],
         "navigation_coverage": "syntax-qualified-with-relationship-limits",
         "source_fact_kinds": ["module-declaration", "call-site"],
+        "native_range_smoke": {
+            "grammars": ["csharp", "java"],
+            "declarations": {
+                "Feature.cs::Feature.Render": {
+                    "lines": [2, 4],
+                    "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca",
+                },
+                "Feature.java::Feature.render": {
+                    "lines": [2, 4],
+                    "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897",
+                },
+            },
+            "syntax_qualified_files": None,
+            "call_analysis": "unavailable",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "relationship_completeness": "not-established",
+        },
+        "provider_implementation_identity": release_contract._source_implementation_identity(
+            _root()
+        ),
     }
     assert qualification["standalone"]["platform"] == "linux"
     assert qualification["standalone"]["architecture"] == "x86_64"
@@ -277,6 +302,34 @@ def test_standalone_bundle_rejects_version_only_receipt(
         "schema mismatch" if legacy_schema else "native syntax evidence is missing"
     )
     with pytest.raises(ValueError, match=message):
+        release_contract._load_standalone_bundle(_root(), bundle)
+
+
+@pytest.mark.parametrize("mutation", ["missing", "ranges", "source-identity"])
+def test_standalone_bundle_rejects_missing_or_tampered_native_range_proof(
+    tmp_path: Path, mutation: str
+) -> None:
+    bundle = _bundle(tmp_path, "linux")
+    receipt = bundle / release_contract.STANDALONE_QUALIFICATION_FILENAME
+    payload = json.loads(receipt.read_text(encoding="utf-8"))
+    syntax = payload["syntax_smoke"]
+    if mutation == "missing":
+        syntax.pop("native_range_smoke")
+    else:
+        declaration = syntax["native_range_smoke"]["declarations"][
+            "Feature.cs::Feature.Render"
+        ]
+        if mutation == "ranges":
+            declaration["lines"] = [2, 2]
+        else:
+            declaration["source_identity"] = "sha256:" + "c" * 64
+    payload.pop("qualification_identity")
+    payload["qualification_identity"] = release_contract._manifest_identity(
+        payload["schema"], payload
+    )
+    receipt.write_text(json.dumps(payload), encoding="utf-8")
+
+    with pytest.raises(ValueError, match="native syntax evidence is missing"):
         release_contract._load_standalone_bundle(_root(), bundle)
 
 

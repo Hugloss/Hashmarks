@@ -1,0 +1,1290 @@
+{
+  "scope": "Configured-provider span counterexamples and shared-callee/freshness/read-denial controls; complete native packets. General Source.read behavior is observed only, not repaired by this navigation-only guard.",
+  "receipt": {
+    "argv": [
+      "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-source-span-qualification/probe.py",
+      "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+      "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-source-span-qualification"
+    ],
+    "observations": {
+      "all-beyond-eof": {
+        "automatic": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 3,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 3,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 3,
+                "indexed_call_edges": 2,
+                "indexed_callables": 3,
+                "indexed_files": 3,
+                "indexed_import_edges": 2,
+                "indexed_symbols": 3,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "scoped-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:026d29a5b14b08224b88dc2b71126dfff44eac57eeb39876b788c9a63df1b8f2",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "longest-indexed-callables",
+            "eligible_count": 3,
+            "limit": 1,
+            "omitted_count": 2,
+            "path": ".",
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 4,
+            "file_count": 1,
+            "symbol_count": 1,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 4,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 23,
+                "lines": 1
+              },
+              "language": "python",
+              "lines": [
+                5,
+                8
+              ],
+              "source_identity": "sha256:ee36b855c9e9878324b2698fda8b8e54073fb7a865991d63ecf1efda09d25cc4",
+              "span_lines": 4,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "callee": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 1,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 1,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 1,
+                "indexed_call_edges": 1,
+                "indexed_callables": 1,
+                "indexed_files": 1,
+                "indexed_import_edges": 1,
+                "indexed_symbols": 1,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:62afa33a1e4f44aaf2b78f6aea827efa0854ca2e5e659929147bb5a215807863",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 1,
+            "limit": 1,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 5,
+            "file_count": 2,
+            "symbol_count": 2,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 5,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 1,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:556aa9e09c179d8b2f0e48c560dc0d5d056d5d64751e58b12713dc374760db0f",
+              "span_lines": 1,
+              "target": "left.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "root": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 1,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 1,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 1,
+                "indexed_call_edges": 0,
+                "indexed_callables": 1,
+                "indexed_files": 1,
+                "indexed_import_edges": 0,
+                "indexed_symbols": 1,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:3358134f4affdb2d85a70976eb944b79d17ee2c797bf74ca2948f98ae60ac3fe",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 1,
+            "limit": 1,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 4,
+            "file_count": 1,
+            "symbol_count": 1,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 4,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 23,
+                "lines": 1
+              },
+              "language": "python",
+              "lines": [
+                5,
+                8
+              ],
+              "source_identity": "sha256:ee36b855c9e9878324b2698fda8b8e54073fb7a865991d63ecf1efda09d25cc4",
+              "span_lines": 4,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "source": {
+          "budget": 4000,
+          "content": "",
+          "estimated_tokens": 0,
+          "lines": [
+            5,
+            8
+          ],
+          "path": "callee.py",
+          "qualname": "helper",
+          "query": "callee.py::helper",
+          "schema": "hashmarks.source.v1",
+          "signature": "def helper()",
+          "symbol_id": "callee.py::helper",
+          "too_large": false
+        }
+      },
+      "end-beyond-eof": {
+        "automatic": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 3,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 3,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 3,
+                "indexed_call_edges": 2,
+                "indexed_callables": 3,
+                "indexed_files": 3,
+                "indexed_import_edges": 2,
+                "indexed_symbols": 3,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "scoped-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:cbf9516145410c81000ece588b8c5704c01de1527a02f1c197bd036d7acfc483",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "longest-indexed-callables",
+            "eligible_count": 3,
+            "limit": 1,
+            "omitted_count": 2,
+            "path": ".",
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 100,
+            "file_count": 1,
+            "symbol_count": 1,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 100,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 23,
+                "lines": 1
+              },
+              "language": "python",
+              "lines": [
+                1,
+                100
+              ],
+              "source_identity": "sha256:ab5a06717671432bd21bda279b05fdb9d1983f9ed43ba2eeadb9c253ec09dc49",
+              "span_lines": 100,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "callee": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 1,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 1,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 1,
+                "indexed_call_edges": 1,
+                "indexed_callables": 1,
+                "indexed_files": 1,
+                "indexed_import_edges": 1,
+                "indexed_symbols": 1,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:f758bbae0dc0e837f6722660486526c749c86c0b8c18c68e6b0fd89484076fcc",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 1,
+            "limit": 1,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 101,
+            "file_count": 2,
+            "symbol_count": 2,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 101,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:556aa9e09c179d8b2f0e48c560dc0d5d056d5d64751e58b12713dc374760db0f",
+              "span_lines": 1,
+              "target": "left.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "root": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 1,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 1,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 1,
+                "indexed_call_edges": 0,
+                "indexed_callables": 1,
+                "indexed_files": 1,
+                "indexed_import_edges": 0,
+                "indexed_symbols": 1,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:be598047efcf0a8d5239ffe1697d3500bb49275591a6ada707e0e9ac1e74452a",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 1,
+            "limit": 1,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 100,
+            "file_count": 1,
+            "symbol_count": 1,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 100,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 23,
+                "lines": 1
+              },
+              "language": "python",
+              "lines": [
+                1,
+                100
+              ],
+              "source_identity": "sha256:ab5a06717671432bd21bda279b05fdb9d1983f9ed43ba2eeadb9c253ec09dc49",
+              "span_lines": 100,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "source": {
+          "budget": 4000,
+          "content": "def helper(): return 1\n",
+          "estimated_tokens": 6,
+          "lines": [
+            1,
+            100
+          ],
+          "path": "callee.py",
+          "qualname": "helper",
+          "query": "callee.py::helper",
+          "schema": "hashmarks.source.v1",
+          "signature": "def helper()",
+          "symbol_id": "callee.py::helper",
+          "too_large": false
+        }
+      },
+      "readable-again": {
+        "bounds": {
+          "call_limit_per_symbol": 64,
+          "max_depth": 1,
+          "overlap": false,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3
+        },
+        "coverage": {
+          "admitted_files": 3,
+          "basis": "source-visible-indexed-files",
+          "excluded_files": {},
+          "indexed_files": 3,
+          "languages": [
+            {
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "declaration_basis": "configured-provider-index",
+              "files_without_parse_error": 3,
+              "indexed_call_edges": 2,
+              "indexed_callables": 3,
+              "indexed_files": 3,
+              "indexed_import_edges": 2,
+              "indexed_symbols": 3,
+              "language": "python",
+              "parse_error_files": 0,
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "relationship_completeness": "not-established",
+              "syntax_qualified_files": null,
+              "syntax_unavailable_files": 0,
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+            }
+          ],
+          "negative_evidence_admissible": false,
+          "scope": "target-files",
+          "selection_state": "targets-observed"
+        },
+        "evidence_identity": "sha256:3f0c9bad5883d11954ca6ea7328937fb26a71ab46c15a484a6d2d5173d31b178",
+        "execution_effect": "none",
+        "freshness": {
+          "basis": "explicit-sync",
+          "generation": 2,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current"
+        },
+        "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+        "negative_evidence_admissible": false,
+        "provider": "hashmarks",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:a80e587880f2b60c2925d08010c7c98b8fb313cd65ba85234b6a4d32aa94d7f3",
+        "schema": "hashmarks.navigation-profile.v1",
+        "selection": {
+          "basis": "explicit",
+          "eligible_count": 3,
+          "limit": 3,
+          "omitted_count": 0,
+          "path": null,
+          "selected_count": 3
+        },
+        "summary": {
+          "context_lines": 4,
+          "file_count": 3,
+          "symbol_count": 3,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 3,
+              "cross_file_symbol_count": 1,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 2,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 1,
+              "symbol_count": 2,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 53,
+              "lines": 2
+            },
+            "language": "python",
+            "lines": [
+              2,
+              2
+            ],
+            "source_identity": "sha256:556aa9e09c179d8b2f0e48c560dc0d5d056d5d64751e58b12713dc374760db0f",
+            "span_lines": 1,
+            "target": "left.py::run",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 3,
+              "cross_file_symbol_count": 1,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 2,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 1,
+              "symbol_count": 2,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 53,
+              "lines": 2
+            },
+            "language": "python",
+            "lines": [
+              2,
+              2
+            ],
+            "source_identity": "sha256:dfe9b6967897562c12f83f20084139e1ae05a84c61b1eda27bc9071e943fe9c1",
+            "span_lines": 1,
+            "target": "right.py::run",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 2,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 27,
+              "lines": 2
+            },
+            "language": "python",
+            "lines": [
+              1,
+              2
+            ],
+            "source_identity": "sha256:4ba19898a45dc525ab8a03c7d196801412c56b2cc33c4d93ff7207996917b8e1",
+            "span_lines": 2,
+            "target": "callee.py::helper",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          }
+        ]
+      },
+      "shared-callee-control": {
+        "after": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 3,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 3,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 3,
+                "indexed_call_edges": 2,
+                "indexed_callables": 3,
+                "indexed_files": 3,
+                "indexed_import_edges": 2,
+                "indexed_symbols": 3,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:3f0c9bad5883d11954ca6ea7328937fb26a71ab46c15a484a6d2d5173d31b178",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 2,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:a80e587880f2b60c2925d08010c7c98b8fb313cd65ba85234b6a4d32aa94d7f3",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 3,
+            "limit": 3,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 3
+          },
+          "summary": {
+            "context_lines": 4,
+            "file_count": 3,
+            "symbol_count": 3,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 3,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:556aa9e09c179d8b2f0e48c560dc0d5d056d5d64751e58b12713dc374760db0f",
+              "span_lines": 1,
+              "target": "left.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            },
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 3,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:dfe9b6967897562c12f83f20084139e1ae05a84c61b1eda27bc9071e943fe9c1",
+              "span_lines": 1,
+              "target": "right.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            },
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 2,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 27,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                1,
+                2
+              ],
+              "source_identity": "sha256:4ba19898a45dc525ab8a03c7d196801412c56b2cc33c4d93ff7207996917b8e1",
+              "span_lines": 2,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "after_identity_agrees": true,
+        "before": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 3,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 3,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 3,
+                "indexed_call_edges": 2,
+                "indexed_callables": 3,
+                "indexed_files": 3,
+                "indexed_import_edges": 2,
+                "indexed_symbols": 3,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:0af30ca0b4039acee05608eb7276ba45512aa576fce1d383dec4a8fc9f324d30",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:be11649279422020ff4a8f6b53578f87bbf5382e134bd1ca88d2de0faebe9ae1",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 3,
+            "limit": 3,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 3
+          },
+          "summary": {
+            "context_lines": 3,
+            "file_count": 3,
+            "symbol_count": 3,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 2,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:556aa9e09c179d8b2f0e48c560dc0d5d056d5d64751e58b12713dc374760db0f",
+              "span_lines": 1,
+              "target": "left.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            },
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 2,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:dfe9b6967897562c12f83f20084139e1ae05a84c61b1eda27bc9071e943fe9c1",
+              "span_lines": 1,
+              "target": "right.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            },
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 1,
+                "cross_file_symbol_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 1,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 0,
+                "symbol_count": 1,
+                "target_exact_caller_count": 2,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 23,
+                "lines": 1
+              },
+              "language": "python",
+              "lines": [
+                1,
+                1
+              ],
+              "source_identity": "sha256:8dcd79efaf45623787cf1781bd0c8532ec08ceab1fe774585794d833758faa68",
+              "span_lines": 1,
+              "target": "callee.py::helper",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "before_identity_agrees": true,
+        "callee_identity_changed": true,
+        "repository_identity_changed": true
+      },
+      "unreadable": {
+        "callee": {
+          "exception": "PermissionError",
+          "message": "[Errno 13] Permission denied: '/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-source-span-qualification/shared-callee-control/repo/callee.py'"
+        },
+        "root": {
+          "exception": "PermissionError",
+          "message": "[Errno 13] Permission denied: '/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-source-span-qualification/shared-callee-control/repo/callee.py'"
+        }
+      }
+    },
+    "probe_sha256": "160d86a50a0babe8b3c05affce4f68e5702574c64e389ee642f885c06627e118",
+    "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+    "source_head": "56c59905a395cee1f5d8e44ba5dde00539b0e554",
+    "uid": 1000,
+    "worktree_status": ""
+  },
+  "probe_source": "\"\"\"Read-only product probes against tiny, caller-owned scratch repositories.\"\"\"\n\nfrom __future__ import annotations\n\nimport hashlib\nimport json\nimport os\nimport subprocess\nimport sys\nfrom dataclasses import replace\nfrom pathlib import Path\n\nSOURCE_ROOT = Path(sys.argv[1]).resolve()\nOUTPUT = Path(sys.argv[2]).resolve()\nsys.path.insert(0, str(SOURCE_ROOT))\n\nfrom hashmarks.codemap import CodeMap\nfrom hashmarks.codemap.providers import ProviderStatus\n\n\nclass SpanProvider:\n    def __init__(self, span):\n        self.span = span\n\n    def signature(self, language):\n        return f\"round4-span-fixture:{self.span}\"\n\n    def status(self):\n        return ProviderStatus(\"round4-span-fixture\", True)\n\n    def enrich(self, artifact, source, language):\n        if self.span is None:\n            return artifact\n        return replace(\n            artifact,\n            symbols=tuple(\n                replace(row, start_line=self.span[0], end_line=self.span[1])\n                if row.name == \"helper\"\n                else row\n                for row in artifact.symbols\n            ),\n        )\n\n\ndef emit(path, value):\n    path.write_text(json.dumps(value, indent=2, sort_keys=True) + \"\\n\")\n\n\ndef capture(case, name, operation):\n    try:\n        result = operation()\n    except Exception as exc:\n        result = {\"exception\": type(exc).__name__, \"message\": str(exc)}\n    emit(case / (name + \".native.json\"), result)\n    return result\n\n\ndef prepare(case):\n    root = case / \"repo\"\n    root.mkdir(parents=True, exist_ok=True)\n    (root / \"callee.py\").write_bytes(b\"def helper(): return 1\\n\")\n    for path in (\"left.py\", \"right.py\"):\n        (root / path).write_bytes(\n            b\"from callee import helper\\ndef run(): return helper()\\n\"\n        )\n    return root\n\n\ndef open_map(case, span):\n    return CodeMap(\n        case / \"repo\",\n        state_dir=case / \"state\",\n        artifact_db=case / \"artifacts.sqlite3\",\n        range_provider=SpanProvider(span),\n    )\n\n\nOUTPUT.mkdir(parents=True, exist_ok=True)\nobservations = {}\nfor name, span in ((\"end-beyond-eof\", (1, 100)), (\"all-beyond-eof\", (5, 8))):\n    case = OUTPUT / name\n    prepare(case)\n    with open_map(case, span) as cm:\n        observations[name] = {\n            \"root\": capture(case, \"explicit-root\", lambda: cm.structure.navigation_profile([\"callee.py::helper\"])),\n            \"callee\": capture(case, \"explicit-callee\", lambda: cm.structure.navigation_profile([\"left.py::run\"])),\n            \"automatic\": capture(case, \"automatic\", lambda: cm.structure.navigation_profile(limit=1)),\n            \"source\": capture(case, \"source\", lambda: cm.source.read(\"callee.py::helper\")),\n        }\n\ncase = OUTPUT / \"shared-callee-control\"\nroot = prepare(case)\ntargets = [\"left.py::run\", \"right.py::run\", \"callee.py::helper\"]\nwith open_map(case, None) as cm:\n    before = capture(case, \"before\", lambda: cm.structure.navigation_profile(targets))\n    before_detail = capture(case, \"before-detail\", lambda: cm.structure.locality(\"left.py::run\", max_depth=1, refresh=False))\n    (root / \"callee.py\").write_bytes(b\"def helper():\\n    return 2\\n\")\n    after = capture(case, \"after\", lambda: cm.structure.navigation_profile(targets))\n    after_detail = capture(case, \"after-detail\", lambda: cm.structure.locality(\"left.py::run\", max_depth=1, refresh=False))\n    observations[\"shared-callee-control\"] = {\n        \"before\": before,\n        \"after\": after,\n        \"before_identity_agrees\": before[\"targets\"][2][\"source_identity\"] == before_detail[\"nodes\"][1][\"symbol_source_identity\"],\n        \"after_identity_agrees\": after[\"targets\"][2][\"source_identity\"] == after_detail[\"nodes\"][1][\"symbol_source_identity\"],\n        \"callee_identity_changed\": before[\"targets\"][2][\"source_identity\"] != after[\"targets\"][2][\"source_identity\"],\n        \"repository_identity_changed\": before[\"repository_identity\"] != after[\"repository_identity\"],\n    }\n    if os.geteuid() == 0:\n        observations[\"unreadable\"] = {\"not_probed\": \"root privileges bypass file mode read denial\"}\n    else:\n        callee = root / \"callee.py\"\n        mode = callee.stat().st_mode\n        callee.chmod(0)\n        try:\n            observations[\"unreadable\"] = {\n                \"root\": capture(case, \"unreadable-root\", lambda: cm.structure.navigation_profile([\"callee.py::helper\"])),\n                \"callee\": capture(case, \"unreadable-callee\", lambda: cm.structure.navigation_profile([\"left.py::run\"])),\n            }\n        finally:\n            callee.chmod(mode)\n        observations[\"readable-again\"] = capture(case, \"readable-again\", lambda: cm.structure.navigation_profile(targets))\n\nreceipt = {\n    \"argv\": sys.argv,\n    \"python\": sys.version,\n    \"uid\": os.geteuid(),\n    \"source_head\": subprocess.check_output([\"git\", \"-C\", str(SOURCE_ROOT), \"rev-parse\", \"HEAD\"], text=True).strip(),\n    \"worktree_status\": subprocess.check_output([\"git\", \"-C\", str(SOURCE_ROOT), \"status\", \"--short\"], text=True),\n    \"probe_sha256\": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),\n    \"observations\": observations,\n}\nemit(OUTPUT / \"receipt.json\", receipt)\nprint(json.dumps(receipt, sort_keys=True))\n",
+  "fixture_sources_at_capture_end": {
+    "all-beyond-eof/repo/callee.py": "def helper(): return 1\n",
+    "all-beyond-eof/repo/left.py": "from callee import helper\ndef run(): return helper()\n",
+    "all-beyond-eof/repo/right.py": "from callee import helper\ndef run(): return helper()\n",
+    "end-beyond-eof/repo/callee.py": "def helper(): return 1\n",
+    "end-beyond-eof/repo/left.py": "from callee import helper\ndef run(): return helper()\n",
+    "end-beyond-eof/repo/right.py": "from callee import helper\ndef run(): return helper()\n",
+    "shared-callee-control/repo/callee.py": "def helper():\n    return 2\n",
+    "shared-callee-control/repo/left.py": "from callee import helper\ndef run(): return helper()\n",
+    "shared-callee-control/repo/right.py": "from callee import helper\ndef run(): return helper()\n"
+  }
+}

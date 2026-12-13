@@ -23,6 +23,7 @@ from .python_ast import (
     parse_python,
     python_parser_signature,
 )
+from .source_languages import SOURCE_LANGUAGES
 
 if TYPE_CHECKING:
     from .providers import SourceRangeProvider
@@ -60,6 +61,26 @@ def parser_signature(
     return base if extra is None else f"{base}+{extra}"
 
 
+def parser_configuration_identity(provider: SourceRangeProvider) -> str:
+    """Bind the configured grammar surface used by the index and its readers.
+
+    Reverse evidence can come from languages outside the requested paths.
+    Hash the bounded signature set without exposing custom provider details.
+    """
+    grammars = {"text"}
+    for suffix in SOURCE_LANGUAGES:
+        grammar = source_grammar("member" + suffix)
+        if grammar is not None:
+            grammars.add(grammar)
+    signatures = {
+        grammar: parser_signature(grammar, provider) for grammar in sorted(grammars)
+    }
+    encoded = json.dumps(
+        signatures, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
 def artifact_key_for(
     file_digest: str,
     language: str,
@@ -88,8 +109,8 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    # Retire artifacts that ingestion could bind to a digest from another read.
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v2\0" + payload).hexdigest()
+    # Retire workspace rows with coerced, non-positive or reversed coordinates.
+    return hashlib.sha256(b"hashmarks.codemap-artifact.v5\0" + payload).hexdigest()
 
 
 def _symbol(
@@ -245,11 +266,13 @@ def _unique_symbol_occurrences(
     """
     used: set[str] = set()
     out: list[SymbolRecord] = []
+    # Invalid producer coordinates remain raw evidence; they cannot order source
+    # declarations or be compared across unrelated Python value types.
     for row in sorted(
         symbols,
         key=lambda value: (
-            value.start_line,
-            value.end_line,
+            value.start_line if type(value.start_line) is int else 0,
+            value.end_line if type(value.end_line) is int else 0,
             value.qualname,
             value.kind,
         ),

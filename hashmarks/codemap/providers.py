@@ -9,9 +9,14 @@ from importlib import metadata
 from pathlib import PurePath
 from typing import TYPE_CHECKING, Literal, Protocol, cast, runtime_checkable
 
+from .ecmascript_bindings import ecmascript_module_calls
 from .ecmascript_syntax import SyntaxObservationBound, module_declarations
 from .model import EdgeRecord, ParsedArtifact, SymbolRecord, allocate_symbol_occurrence
 from .python_ast import estimate_tokens
+from .source_binding_contract import (
+    BINDING_INTERPRETER_SIGNATURE,
+    BindingObservationBound,
+)
 from .source_languages import SOURCE_LANGUAGES
 
 if TYPE_CHECKING:
@@ -285,7 +290,12 @@ class TreeSitterRangeProvider:
             version = json.dumps(
                 [version, self._binding_version], separators=(",", ":")
             )
-        return f"{TREE_SITTER_RANGE_SCHEMA}:{version}:{self._LANGUAGE_NAMES[language]}"
+        signature = (
+            f"{TREE_SITTER_RANGE_SCHEMA}:{version}:{self._LANGUAGE_NAMES[language]}"
+        )
+        if language in ECMASCRIPT_GRAMMARS:
+            signature += f":{BINDING_INTERPRETER_SIGNATURE}"
+        return signature
 
     def _parser(self, language: str) -> StructuralParser:
         name = self._LANGUAGE_NAMES[language]
@@ -530,9 +540,9 @@ class TreeSitterRangeProvider:
 
     @staticmethod
     def _module_edges(tree: StructuralTree, raw: bytes) -> tuple[EdgeRecord, ...]:
-        # Native import/export declarations prove source references. Calls named
-        # require/import remain call syntax, not resolved module bindings.
-        return tuple(
+        # Static declarations and qualified lexical require requests describe
+        # authored references, never runtime loader identity or execution.
+        edges = [
             EdgeRecord(
                 None,
                 "import",
@@ -542,7 +552,30 @@ class TreeSitterRangeProvider:
             )
             for row in module_declarations(tree, raw)
             if isinstance(row["module_specifier"], str)
+        ]
+        try:
+            calls = ecmascript_module_calls(tree, raw)
+        except BindingObservationBound:
+            # A failed complete binding scope cannot publish a request prefix.
+            # Independently observed static declarations remain qualified.
+            return tuple(edges)
+        edges.extend(
+            EdgeRecord(
+                None,
+                "import",
+                str(row["module_specifier"]),
+                cast("int", row["line"]),
+                "source-binding",
+            )
+            for row in calls
+            if row["declaration_kind"] == "require-call"
+            and row["qualification"] == "qualified"
+            and not row["conditions"]
+            and not row["reasons"]
+            and not row["type_only"]
+            and isinstance(row["module_specifier"], str)
         )
+        return tuple(edges)
 
     @staticmethod
     def _unavailable(artifact: ParsedArtifact, reason: str) -> ParsedArtifact:

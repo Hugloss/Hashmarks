@@ -4,6 +4,8 @@
 > Consult the [current navigation contract](../reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
 > for the integrated fields, presentation and bounds. Historical receipts describe
 > their recorded inputs only.
+> The [relationship follow-up](NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md)
+> records the later CommonJS association and forward dependency disclosure repairs.
 
 Date: 2026-12-13. Scope: the H1/H2 coverage defects found while using the
 v0.37.0 release on `learning-app`, plus two relationship defects discovered

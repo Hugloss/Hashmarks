@@ -39,6 +39,15 @@ CALLABLE_SCOPES = frozenset(
         "method_definition",
     }
 )
+WRAPPED_EXPRESSIONS = frozenset(
+    {
+        "parenthesized_expression",
+        "as_expression",
+        "satisfies_expression",
+        "non_null_expression",
+        "type_assertion",
+    }
+)
 _SCOPE_TYPES = CALLABLE_SCOPES | frozenset(
     {
         "program",
@@ -182,6 +191,13 @@ class SyntaxProjection:
     @staticmethod
     def _has_token(node: StructuralNode | None, token: str) -> bool:
         return node is not None and any(child.type == token for child in node.children)
+
+    @staticmethod
+    def wrapped_child(node: StructuralNode) -> StructuralNode | None:
+        children = [child for child in node.named_children if child.type != "comment"]
+        if not children:
+            return None
+        return children[-1] if node.type == "type_assertion" else children[0]
 
     @staticmethod
     def optional(node: StructuralNode) -> bool:
