@@ -65,7 +65,7 @@ the wider release surfaces:
 - the standalone Windows x86_64 executable and the public PowerShell installer;
 - CLI and MCP startup from each native standalone;
 - install/upgrade behavior and version identity;
-- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, reported version and native syntax evidence;
+- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, reported version, native syntax evidence and the selected source implementation identity;
 - a publication aggregation rehearsal that downloads the independently qualified Python, Linux/WSL, and Windows workflow artifacts, reconstructs the final publication manifest, materializes the exact public bundle, and verifies its manifest-derived asset membership.
 
 WSL intentionally uses the Linux executable and installer. It is not a third mirrored build.
@@ -76,8 +76,20 @@ exact JavaScript, TypeScript and TSX declaration ranges, including a class metho
 and observes a JavaScript import and call site through Source. Navigation must
 retain the relationship limits and keep negative evidence inadmissible. An empty
 or partial profile fails even when the executable exits successfully.
-Publication requires the resulting v2 receipt. Version-only v1 receipts cannot
-qualify a new release.
+Qualification also compares the executable's reported implementation identity
+with the canonical identity of the selected `--root` package source. Matching
+version strings and passing syntax examples are insufficient: a different
+implementation with the same package version fails qualification. The comparison
+uses the existing producer-identity owner; release tooling does not maintain a
+second source hash algorithm. A newer release script can qualify an explicitly
+selected older source root without substituting its own package identity.
+
+Publication requires the resulting v3 receipt and rechecks its implementation
+binding against the selected source before accepting the bundle. Earlier v1/v2
+receipts lack this required proof and cannot qualify a new release. The receipt
+binds observed implementation and artifact bytes; it does not authenticate an
+untrusted executable or turn successful syntax checks into complete semantic
+analysis.
 
 ## Automatic publication
 
@@ -174,6 +186,14 @@ publication_attempt = 2
 Increment `publication_attempt` for each subsequent retry.
 
 `source_sha` owns release content identity. `publication_attempt` only creates an auditable new publication attempt. Newer workflow machinery may perform the retry, but it must qualify, tag, and publish the explicitly requested source bytes.
+
+The native jobs build and install from the pinned release source. They then
+check out the triggering workflow commit separately and use its qualification
+tool with an explicit source root. The same machinery therefore creates and
+validates the native receipts, including across receipt-schema upgrades.
+Retries produce fresh receipts from the exact executable; an older source must
+still pass the current capability and source-binding checks. A historical
+receipt is never relabeled as a newer proof.
 
 A retry does not trust partial draft state from the failed attempt. Publish reconciles the draft title and notes, removes any existing draft assets, uploads the newly qualified asset set, verifies that the draft contains exactly the expected public filenames, downloads every draft asset back from GitHub, compares those bytes with the qualified local bundle, and only then publishes it.
 

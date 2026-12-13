@@ -65,7 +65,12 @@ def _bundle(
         monkeypatch.setattr(
             release_contract,
             "_smoke_standalone_syntax",
-            lambda _path: release_contract._standalone_syntax_evidence(),
+            lambda _path: {
+                **release_contract._standalone_syntax_evidence(),
+                "provider_implementation_identity": release_contract._source_implementation_identity(
+                    _root()
+                ),
+            },
         )
         if platform == "windows":
             monkeypatch.setattr(
@@ -196,7 +201,7 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
         )
     )
 
-    assert qualification["schema"] == "hashmarks.standalone-qualification.v2"
+    assert qualification["schema"] == "hashmarks.standalone-qualification.v3"
     assert qualification["smoke"] == {
         "command": "--version",
         "reported_version": hashmarks.__version__,
@@ -213,6 +218,9 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
         ],
         "navigation_coverage": "syntax-qualified-with-relationship-limits",
         "source_fact_kinds": ["module-declaration", "call-site"],
+        "provider_implementation_identity": release_contract._source_implementation_identity(
+            _root()
+        ),
     }
     assert qualification["standalone"]["platform"] == "linux"
     assert qualification["standalone"]["architecture"] == "x86_64"

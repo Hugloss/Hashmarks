@@ -23,6 +23,8 @@ from .structural_locality_model import (
     LocalityReadReuse,
     locality_dimensions,
     locality_identity,
+    locality_measurement_identity,
+    locality_parser_provenance,
     locality_target_parts,
     union_line_count,
 )
@@ -181,7 +183,7 @@ def _profile(
         symbols.update((node["symbol_id"], node) for node in nodes)
         paths.update(verifiers)
 
-    _, fingerprint = structure.index.publication_binding()
+    fingerprint = structure.index.publication_binding()[1]
     if not fingerprint:
         raise RuntimeError(
             "navigation profile requires a published repository fingerprint"
@@ -196,14 +198,18 @@ def _profile(
     }
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
+    parser_provenance = locality_parser_provenance(structure.index.range_provider)
     freshness = structure.reads.freshness_fields()
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
         "provider_version": __version__,
         "provider_implementation_identity": native_producer_implementation_identity(),
+        "parser_provenance": parser_provenance,
         "repository_identity": "sha256:" + fingerprint,
-        "measurement_configuration_identity": locality_identity(bounds),
+        "measurement_configuration_identity": locality_measurement_identity(
+            bounds, parser_provenance
+        ),
         "bounds": bounds,
         "freshness": {
             **freshness,

@@ -54,6 +54,28 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
+### Parser provenance
+
+Navigation and locality packets carry `parser_provenance` alongside the package
+implementation identity. `python_grammar` identifies the canonical Python AST
+owner, including the interpreter implementation and version.
+`parser_configuration_identity` binds the existing parser signatures for the
+configured source grammars, including the separate TSX grammar and optional
+native range provider. It is an opaque identity, not proof that every grammar
+can parse every source member; read `coverage` for the observed scope.
+
+The measurement configuration identity includes this provenance as well as the
+requested bounds. Package bytes alone do not describe the parser environment:
+Python annotation evaluation, for example, can change which calls belong to an
+enclosing function across interpreter versions. The package implementation
+identity continues to identify source bytes only.
+
+Parser qualification is conservative across the configured grammar set because
+reverse references and verification relationships can cross target languages.
+A change to a configured parser can therefore invalidate comparison even when
+the selected target's language is unchanged. No repository path enumeration or
+new parser registry is introduced by this qualification.
+
 ### Parser and relationship coverage
 
 Read `coverage` before interpreting a zero. The inventory counts source-visible CodeMap records
@@ -191,7 +213,9 @@ with CodeMap(".") as repository:
 ```
 
 Each request reobserves the bounded sample. A change to the repository,
-policy, provider, scope or observed groups can invalidate the cursor. In
+policy, provider, canonical parser signature, scope or observed groups can
+invalidate the cursor. Python's signature includes its interpreter identity;
+TypeScript and TSX retain distinct grammar qualification. In
 that case start again without a cursor. Only the requested family or group
 has preview rows on a continuation. Other families retain their totals.
 `bounds.overlap_continuation` gives zero-based offsets. No cursor extends
@@ -206,6 +230,8 @@ A `hashmarks.structural-locality.v1` packet binds:
 - the synchronized repository fingerprint;
 - the exact target source identity;
 - the measurement configuration identity;
+- canonical parser provenance, including the Python runtime and configured
+  native grammar signatures;
 - bounded reachable symbols and static call edges;
 - exact observed caller evidence when the indexed target resolves unambiguously; this is a conservative lower bound, not a proof that no aliased or dynamically bound callers exist;
 - unresolved call/caller candidates when exact resolution is not possible;
@@ -385,7 +411,8 @@ A forwarding-only function may still be required by an external compatibility or
 
 ## Delta
 
-Two packets measured with the same target and measurement configuration can be compared with:
+Two packets measured with the same target, qualified parser configuration and
+measurement bounds can be compared with:
 
 ```bash
 hashmarks structural-locality-delta --before before.json --after after.json
@@ -398,6 +425,17 @@ The `hashmarks.structural-locality-delta.v1` result reports:
 - verifier-path additions/removals;
 - exact before/after evidence and repository identities;
 - comparability/incomparability reasons.
+
+Changed parser provenance makes the endpoints incomparable. Missing, malformed
+or unbound parser provenance also fails qualification, including older v1
+packets that did not record it. Reobserve both endpoints with the same parser
+configuration before interpreting a dimension difference as a repository change.
+Evidence digests prove packet consistency; they do not supply missing parser
+qualification.
+
+The [generic qualification evidence](../qualification/evidence/navigation-provenance.json)
+retains the Python 3.11/3.14 reproduction, its original false-comparability result,
+the corrected result and the same-runtime control.
 
 It intentionally contains no architectural score, recommendation, winner, edit instruction, or merge authority.
 

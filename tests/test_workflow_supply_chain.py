@@ -4,6 +4,8 @@ import re
 import tomllib
 from pathlib import Path
 
+import pytest
+
 _SHA_PIN = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}(?:\s+#.*)?$")
 
 
@@ -285,6 +287,50 @@ def test_publish_requires_native_linux_wsl_and_windows_release_identity() -> Non
         in publish
     )
     assert '"hashmarks version $RELEASE_VERSION"' in publish
+
+
+@pytest.mark.parametrize(
+    ("job", "following_job", "last_smoke"),
+    [
+        (
+            "standalone-linux",
+            "standalone-windows",
+            'test "$("$target/hashmarks" --version)"',
+        ),
+        ("standalone-windows", "publish", "scripts/windows_handoff_smoke.py"),
+    ],
+)
+def test_native_publish_qualifies_pinned_source_with_current_machinery(
+    job: str, following_job: str, last_smoke: str
+) -> None:
+    text = _publish_workflow_text()
+    native = text.split(f"  {job}:\n", 1)[1].split(f"\n  {following_job}:\n", 1)[0]
+    build, qualification = native.split(
+        "      - name: Checkout qualification machinery\n", 1
+    )
+    machinery, proof = qualification.split("      - name: Bind native", 1)
+
+    assert native.count("actions/checkout@") == 2
+    assert "ref: ${{ needs.prepare.outputs.source_sha }}" in build
+    assert "ref: ${{ github.sha }}" not in build
+    normalized_build = build.replace("\\", "/")
+    assert normalized_build.index(
+        "scripts/standalone_build.py"
+    ) < normalized_build.index(last_smoke)
+    assert "path: workflow" not in build
+    assert "ref: ${{ github.sha }}" in machinery
+    assert "path: workflow" in machinery
+    assert "persist-credentials: false" in machinery
+    assert "standalone_build.py" not in qualification
+    assert "working-directory:" not in native
+
+    commands = proof.replace("\\\n", " ").replace("`\n", " ").replace("\\", "/")
+    assert commands.count("scripts/release_contract.py") == 2
+    for operation in ("standalone-qualification", "verify-standalone-qualification"):
+        assert re.search(
+            rf"workflow/scripts/release_contract\.py {operation}\s+--root \.(?:\s|$)",
+            commands,
+        )
 
 
 def test_ci_rehearses_cross_job_publication_aggregation() -> None:

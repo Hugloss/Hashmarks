@@ -6,11 +6,19 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
 
+from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
 from .model import SignatureDisclosure
+from .parsers import parser_signature
+from .providers import source_grammar
+from .source_languages import SOURCE_LANGUAGES
+
+if TYPE_CHECKING:
+    from .providers import SourceRangeProvider
 
 LOCALITY_SCHEMA = operation_schema("structural_locality")
 LOCALITY_DELTA_SCHEMA = operation_schema("structural_locality_delta")
@@ -79,6 +87,35 @@ def locality_identity(payload: Mapping[str, object]) -> str:
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
+def locality_parser_provenance(provider: SourceRangeProvider) -> dict[str, str]:
+    """Bind the finite configured grammar surface, including reverse evidence.
+
+    A target's language does not bound its callers or resolution candidates.
+    Conservatively qualify every grammar from the existing source-language owner;
+    an unrelated configured parser change also invalidates comparison. Hash the
+    signatures so custom provider details and their size do not reach packets.
+    """
+    grammars = {"text"}
+    for suffix in SOURCE_LANGUAGES:
+        grammar = source_grammar("member" + suffix)
+        if grammar is not None:
+            grammars.add(grammar)
+    signatures = {
+        grammar: parser_signature(grammar, provider) for grammar in sorted(grammars)
+    }
+    return {
+        "python_grammar": python_ast_cache.python_ast_signature(),
+        "parser_configuration_identity": locality_identity(signatures),
+    }
+
+
+def locality_measurement_identity(
+    bounds: Mapping[str, object], parser_provenance: Mapping[str, str]
+) -> str:
+    """Qualify existing measurement bounds with their canonical parser owners."""
+    return locality_identity({"bounds": bounds, "parser_provenance": parser_provenance})
 
 
 CallTargetResolver = Callable[

@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -14,7 +15,10 @@ import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
-from typing import Protocol
+from typing import TYPE_CHECKING, Protocol, cast
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 class SubParsers(Protocol):
@@ -27,7 +31,7 @@ def _log_command_output(*values: object) -> None:
 
 SCHEMA = "hashmarks.release-artifact-manifest.v2"
 PUBLICATION_SCHEMA = "hashmarks.release-publication-manifest.v3"
-STANDALONE_QUALIFICATION_SCHEMA = "hashmarks.standalone-qualification.v2"
+STANDALONE_QUALIFICATION_SCHEMA = "hashmarks.standalone-qualification.v3"
 STANDALONE_QUALIFICATION_FILENAME = "standalone-qualification.json"
 STANDALONE_SPECS = {
     ("linux", "x86_64"): "hashmarks-linux-x86_64",
@@ -425,7 +429,38 @@ def _standalone_syntax_json(
     return packet
 
 
-def _check_standalone_navigation(packet: dict[str, object]) -> None:
+def _native_implementation_identity(packet: dict[str, object]) -> str:
+    identity = packet.get("provider_implementation_identity")
+    if (
+        not isinstance(identity, str)
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", identity) is None
+    ):
+        raise ValueError(
+            "standalone native implementation identity is missing or malformed"
+        )
+    return identity
+
+
+def _source_implementation_identity(root: Path) -> str:
+    # Publication runs with stdlib-only machinery and an independently selected
+    # --root. Load the canonical owner without importing either package runtime.
+    owner = Path(__file__).resolve().parents[1] / "hashmarks" / "producer_identity.py"
+    namespace = runpy.run_path(str(owner))
+    native_producer_implementation_identity = cast(
+        "Callable[..., str]", namespace["native_producer_implementation_identity"]
+    )
+    return native_producer_implementation_identity(package_root=root / "hashmarks")
+
+
+def _validate_standalone_source(root: Path, syntax: dict[str, object]) -> None:
+    observed = _native_implementation_identity(syntax)
+    if observed != _source_implementation_identity(root):
+        raise ValueError(
+            "standalone implementation identity does not match selected source"
+        )
+
+
+def _check_standalone_navigation(packet: dict[str, object]) -> str:
     rows = packet.get("targets")
     if not isinstance(rows, list) or len(rows) != len(_STANDALONE_SYNTAX_TARGETS):
         raise ValueError("standalone native syntax navigation declarations are missing")
@@ -443,6 +478,7 @@ def _check_standalone_navigation(packet: dict[str, object]) -> None:
     if packet.get("negative_evidence_admissible") is not False:
         raise ValueError("standalone native syntax navigation uncertainty is missing")
     _check_standalone_navigation_coverage(packet)
+    return _native_implementation_identity(packet)
 
 
 def _check_standalone_language(row: dict[str, object], count: int) -> None:
@@ -524,7 +560,7 @@ def _smoke_standalone_syntax(path: Path) -> dict[str, object]:
         root.mkdir()
         for filename, source in _STANDALONE_SYNTAX_FILES.items():
             (root / filename).write_text(source, encoding="utf-8", newline="\n")
-        _check_standalone_navigation(
+        implementation_identity = _check_standalone_navigation(
             _standalone_syntax_json(
                 path, root, ("navigation-profile", *_STANDALONE_SYNTAX_TARGETS)
             )
@@ -543,7 +579,10 @@ def _smoke_standalone_syntax(path: Path) -> dict[str, object]:
                 ),
             )
         )
-    return _standalone_syntax_evidence()
+    return {
+        **_standalone_syntax_evidence(),
+        "provider_implementation_identity": implementation_identity,
+    }
 
 
 def standalone_qualification(
@@ -567,6 +606,7 @@ def standalone_qualification(
     installer_checksum = _standalone_checksum_row(checksum, standalone)
     _smoke_standalone(artifact, version=version)
     syntax_smoke = _smoke_standalone_syntax(artifact)
+    _validate_standalone_source(root, syntax_smoke)
 
     payload: dict[str, object] = {
         "schema": STANDALONE_QUALIFICATION_SCHEMA,
@@ -622,8 +662,18 @@ def _qualification_parts(
         raise ValueError("standalone qualification receipt is malformed")
     if not isinstance(smoke, dict) or smoke.get("status") != "pass":
         raise ValueError("standalone qualification smoke evidence is missing")
-    if value.get("syntax_smoke") != _standalone_syntax_evidence():
+    syntax = value.get("syntax_smoke")
+    if (
+        not isinstance(syntax, dict)
+        or {
+            key: item
+            for key, item in syntax.items()
+            if key != "provider_implementation_identity"
+        }
+        != _standalone_syntax_evidence()
+    ):
         raise ValueError("standalone qualification native syntax evidence is missing")
+    _validate_standalone_source(root, syntax)
 
     project = _project(root)
     version = str(project["version"])

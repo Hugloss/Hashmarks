@@ -19,6 +19,7 @@ from .navigation_overlap_projection import (
     OverlapProjection,
     OverlapSite,
 )
+from .parsers import parser_signature
 from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
@@ -196,11 +197,16 @@ def _observe_file(
 
 def _provider_signatures(
     structure: RepositoryStructure, paths: list[str]
-) -> dict[str, str | None]:
-    grammars = {source_grammar(path) for path in paths}
+) -> dict[str, str]:
+    # Bind the same parser authority as ingestion, including Python's runtime.
+    # A representative path preserves the separate TSX grammar without repeating
+    # signature construction for every member in the bounded sample.
+    grammar_paths = {
+        grammar: path for path in paths if (grammar := source_grammar(path)) is not None
+    }
     return {
-        grammar: structure.index.range_provider.signature(grammar)
-        for grammar in sorted(item for item in grammars if item is not None)
+        grammar: parser_signature(grammar, structure.index.range_provider, path=path)
+        for grammar, path in sorted(grammar_paths.items())
     }
 
 

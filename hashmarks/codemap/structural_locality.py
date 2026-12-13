@@ -50,6 +50,8 @@ from .structural_locality_model import (
     locality_coordinate,
     locality_dimensions,
     locality_identity,
+    locality_measurement_identity,
+    locality_parser_provenance,
     locality_target_parts,
 )
 from .structural_search import AstGrepSearchProvider
@@ -1406,6 +1408,7 @@ class RepositoryStructure(ReadScopeOwner):
             "call_resolution": "unambiguous-indexed-symbol-only",
             "refresh": refresh,
         }
+        parser_provenance = locality_parser_provenance(self.index.range_provider)
         freshness_fields = self.reads.freshness_fields()
         freshness_state = (
             "current" if refresh else _freshness(freshness_fields.get("stale"))
@@ -1415,9 +1418,12 @@ class RepositoryStructure(ReadScopeOwner):
             "provider": "hashmarks",
             "provider_version": __version__,
             "provider_implementation_identity": native_producer_implementation_identity(),
+            "parser_provenance": parser_provenance,
             "repository_identity": repository_identity,
             "source_identity": target_node["symbol_source_identity"],
-            "measurement_configuration_identity": locality_identity(configuration),
+            "measurement_configuration_identity": locality_measurement_identity(
+                configuration, parser_provenance
+            ),
             "target": target,
             "target_symbol_id": _symbol_id(target_row),
             "freshness": {

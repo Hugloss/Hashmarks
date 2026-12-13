@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from hashmarks.producer_identity import native_producer_implementation_identity
 from scripts import release_contract
 
 
@@ -20,10 +21,12 @@ def test_syntax_smoke_exercises_real_profile_and_source(
     assert (
         release_contract.main(["standalone-syntax-smoke", "--artifact", str(path)]) == 0
     )
+    evidence = json.loads(capsys.readouterr().out)
     assert (
-        json.loads(capsys.readouterr().out)
-        == release_contract._standalone_syntax_evidence()
+        evidence.pop("provider_implementation_identity")
+        == native_producer_implementation_identity()
     )
+    assert evidence == release_contract._standalone_syntax_evidence()
 
 
 def _navigation_packet() -> dict[str, object]:
@@ -34,6 +37,7 @@ def _navigation_packet() -> dict[str, object]:
         ("feature.tsx::Panel", [1, 3]),
     ]
     return {
+        "provider_implementation_identity": "sha256:" + "a" * 64,
         "targets": [
             {"target": target, "lines": lines, "source_identity": "sha256:fixture"}
             for target, lines in declarations
@@ -119,6 +123,20 @@ def test_syntax_smoke_runs_exact_executable_in_isolated_generic_workspace(
     assert commands == ["navigation-profile", "source-observation"]
     assert evidence["status"] == "pass"
     assert evidence["grammars"] == ["javascript", "typescript", "tsx"]
+    assert evidence["provider_implementation_identity"] == "sha256:" + "a" * 64
+
+
+@pytest.mark.parametrize("identity", [None, "", "sha256:invalid", "sha256:" + "A" * 64])
+def test_syntax_smoke_rejects_missing_or_malformed_native_identity(
+    identity: object,
+) -> None:
+    packet = _navigation_packet()
+    packet["provider_implementation_identity"] = identity
+
+    with pytest.raises(
+        ValueError, match="implementation identity is missing or malformed"
+    ):
+        release_contract._check_standalone_navigation(packet)
 
 
 @pytest.mark.parametrize("missing", range(4))
