@@ -39,3 +39,11 @@ matrix have been retired. Use `make benchmark-check`, `make benchmark` and
 records the preserved model-free fixtures, historical receipt readers and the
 remaining trace/experiment/regret consolidation work. Current EvalShot protocols
 do not establish parity with those retired experiments.
+
+The legacy synthetic work-trace emitter/scorer, full-edit executor/batch wrapper,
+and internal-agent execution ledger/grader are also retired. Their source pins,
+schemas and reproduced verification limitations are recorded in the same
+inventory. Proposed file locations, executed edits and independently verified
+results remain distinct claims. The corpus generators and model-free
+hard-decision/simulated-worker checks remain here; current agent execution and
+grading use EvalShot's existing harness and independent oracles.

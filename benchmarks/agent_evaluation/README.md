@@ -215,6 +215,58 @@ checks. They are localization fixtures, not a new behavioral benchmark. Reusing
 them in an EvalShot experiment requires an independently reviewed task/oracle
 contract and a new protocol identity.
 
+#### Legacy work traces and repair execution
+
+The following additional implementations have been retired. Their last callable
+source is pinned at
+[Hashmarks `de6f132b7f4b577ae4454608d25145bed94b4091`](https://github.com/Hugloss/Hashmarks/tree/de6f132b7f4b577ae4454608d25145bed94b4091/scripts/agent_evaluation).
+Use EvalShot's existing runtime adapters, bounded process execution, task
+admission, independent oracles and reporting for new agent experiments. No
+replacement executor or compatibility scorer is maintained in Hashmarks.
+
+| Retired family | Modules | Historical schemas |
+| --- | --- | --- |
+| Synthetic work traces and aggregate scoring | `emit_process_work_traces`, `score_agent_work` | `hashmarks.agent-work-trace.v1`, `hashmarks.agent-work-score.v1` |
+| Full-edit execution and category batches | `full_edit_verify_benchmark`, `run_full_edit_batch` | `hashmarks.full-edit-verify-comparison.v1`, `hashmarks.full-edit-verify-category.v1` |
+| Internal-agent execution and grading | `internal_agent_ledger`, `grade_internal_agent_runs` | `hashmarks.internal-agent-ledger.v1`, `hashmarks.internal-agent-evidence-efficiency.v1` |
+
+Review reproduced two false verification claims in the work scorer: a passing
+verification followed by another unverified edit to the same file, and a passing
+verification followed by a failed verification, both produced
+`verified_solution=true` and `work_score=100`. The scorer retained passed paths
+without binding them to the final source state or invalidating them after later
+events. An empty trace received a work score of 30. Those aggregate scores must
+not be interpreted as measured agent competence. The paired emitter also wrote
+an `edit_attempt` event for a selected packet path without modifying the file;
+its output therefore did not establish that an edit occurred.
+
+The full-edit executor launched source-selected Python and pytest without time
+or output bounds, mutated fixtures and used the secret expected owner for
+recovery after a failed verification. Its protocol disclosed that gold-driven
+recovery. A resulting green test was evidence about the controlled intervention,
+not an observed agent repair. The internal ledger likewise owned editing and
+pytest execution, while its grader trusted the caller's final `verified` flag
+without requiring a corresponding successful verification event or rechecking
+the sealed identity. That flag did not establish independent verification.
+
+Preserve old receipt bytes and the schemas above. These findings do not authorize
+silently regrading historical runs, converting a path selection into an executed
+edit, or treating self-reported verification as a qualified EvalShot result.
+Current localization and behavioral experiments need their own declared task,
+oracle and execution identities; the retired protocols have no automatic parity
+with them.
+
+The independent fixture owners remain available: `generate_full_edit_corpus`
+retains vocabulary mismatch, duplicate-symbol and dead-code decoys, cross-layer
+and configuration ownership, and non-obvious verification cases.
+`generate_hard_agent_corpus`, `score_hard_agent_decisions`,
+`sanitized_agent_swarm` and `process_swarm_real_repo_v2` retain their model-free
+repository-evidence qualification. Removing the legacy execution/scoring path
+does not discard these observer fixtures or introduce another fixture generator
+in EvalShot.
+
+#### Retained evidence consumers
+
 This bounded change also preserves existing evidence consumers. Do not rewrite
 historical receipts, owner metadata, schema names or identities to look like
 EvalShot output. Their producer and experimental scope remain part of the
