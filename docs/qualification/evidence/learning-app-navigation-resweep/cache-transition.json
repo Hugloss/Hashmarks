@@ -1,0 +1,600 @@
+{
+  "schema": "hashmarks.qualification.method-scope-cache.v1",
+  "consumer_bytes_changed": false,
+  "separate_process_per_stage": true,
+  "explicit_index_sync_per_stage": true,
+  "same_repository_state_and_artifact_database": true,
+  "stage_provenance": {
+    "old-cold": {
+      "stage": "old-cold",
+      "owner_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "46511413f81c76d2dc159714a08c3696fa03e380a1d944db23ae8529bbca51f7",
+        "hashmarks/codemap/source_binding_contract.py": "cdfc140d3eea0cbafebaa5e3764178d9078b0178ce5e773fc261107f17a6e4e9"
+      },
+      "binding_interpreter": "hashmarks.source-binding-interpreter.v7",
+      "python": "3.11.18",
+      "native_packages": {
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "0.13.0"
+      },
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "raw_receipt_sha256": "e1aacc93079039752e51dcf2d35014493b8af1cdcbf7a87af737b6ae1513a33d",
+      "checkout_base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "source_kind": "pristine-baseline-production"
+    },
+    "old-warm": {
+      "stage": "old-warm",
+      "owner_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "46511413f81c76d2dc159714a08c3696fa03e380a1d944db23ae8529bbca51f7",
+        "hashmarks/codemap/source_binding_contract.py": "cdfc140d3eea0cbafebaa5e3764178d9078b0178ce5e773fc261107f17a6e4e9"
+      },
+      "binding_interpreter": "hashmarks.source-binding-interpreter.v7",
+      "python": "3.11.18",
+      "native_packages": {
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "0.13.0"
+      },
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "raw_receipt_sha256": "b2f7a9ce678c4cb2a425cc5971c3bc575af05e12a6ca70b2f1d392c3ee86948e",
+      "checkout_base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "source_kind": "pristine-baseline-production"
+    },
+    "new-requalified": {
+      "stage": "new-requalified",
+      "owner_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758"
+      },
+      "binding_interpreter": "hashmarks.source-binding-interpreter.v8",
+      "python": "3.11.18",
+      "native_packages": {
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "0.13.0"
+      },
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "raw_receipt_sha256": "455be060db589cdc56ffdb818d7ca2f407fe22be399f0ba09fa7e6f1479bf13c",
+      "checkout_base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "source_kind": "candidate-production-on-recorded-base"
+    },
+    "new-warm": {
+      "stage": "new-warm",
+      "owner_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758"
+      },
+      "binding_interpreter": "hashmarks.source-binding-interpreter.v8",
+      "python": "3.11.18",
+      "native_packages": {
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "0.13.0"
+      },
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "raw_receipt_sha256": "e8790b6980f2b9a2f83dc9cdfd3af4ac5f052fd21ff7aeeb27d806e1ba35eadc",
+      "checkout_base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "source_kind": "candidate-production-on-recorded-base"
+    }
+  },
+  "all_cache_assertions_passed": true,
+  "cases": [
+    {
+      "case": "computed-write",
+      "source": "const other=()=>{}; const registry = { [require = other](require) {} }; require('./owner.cjs');\n",
+      "source_sha256": "e107a4761b9d45191212c4df271f0229de492897f4bdce1796ca8d9d27799ce1",
+      "file_digest": "3376364c823dc9b42605eb12d86b1779114942823217ed0d54ff3e639cf8afcc",
+      "stages": [
+        {
+          "artifact_key": "9a334ae546b6efb4e91cdb11b7fb7aaddc3c55ba29638b537ff417346dd515a1",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-cold",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "9a334ae546b6efb4e91cdb11b7fb7aaddc3c55ba29638b537ff417346dd515a1",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        },
+        {
+          "artifact_key": "470f95f2c838a8d540ce26f06ab1ff4eb7d3cdaa274bdb0a3814551ac970cdcc",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "new-requalified",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "470f95f2c838a8d540ce26f06ab1ff4eb7d3cdaa274bdb0a3814551ac970cdcc",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "new-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        }
+      ]
+    },
+    {
+      "case": "computed-eval",
+      "source": "const registry = { [eval(source)](eval) {} }; require('./owner.cjs');\n",
+      "source_sha256": "73cfb64b154ccd774d27c471520567b19aae51af0e9f8329a20f7c61649f8ffe",
+      "file_digest": "b9d30142990abafdf28ece4322d54a1926a1d00b922f16baf2a1c90a553ef02b",
+      "stages": [
+        {
+          "artifact_key": "96bbcb54d11dc98c7db5e24eb9127233cf0034bd2e70970bfc17b70c24d5810d",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-cold",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "96bbcb54d11dc98c7db5e24eb9127233cf0034bd2e70970bfc17b70c24d5810d",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        },
+        {
+          "artifact_key": "ae920be1fc81365ad7d08315f668a80914e2917cb3b8b49ac07e29e4a6404b79",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "new-requalified",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "ae920be1fc81365ad7d08315f668a80914e2917cb3b8b49ac07e29e4a6404b79",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "new-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        }
+      ]
+    },
+    {
+      "case": "computed-read",
+      "source": "const registry = { [require('./owner.cjs')](require) {} };\n",
+      "source_sha256": "e7ad90d412993b9760d5506a37b24b169531ccdccf79e4f70d18d83efbf7ae80",
+      "file_digest": "e2daf12f2fd78af39e1cb03e7ea450e74d8e275885cfc171182e37c8a61b87c7",
+      "stages": [
+        {
+          "artifact_key": "2be7356f645991a24f85a92007a4de4791b9e123b24e6fc8447e7efcbe0acb1a",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "old-cold",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "2be7356f645991a24f85a92007a4de4791b9e123b24e6fc8447e7efcbe0acb1a",
+          "module_observations": [
+            {
+              "module_specifier": null,
+              "qualification": "unknown",
+              "conditions": [],
+              "reasons": [
+                "module-loader-callee-unqualified"
+              ]
+            }
+          ],
+          "dependencies": [],
+          "affected_files": [],
+          "related_tests": [],
+          "verification_paths": [],
+          "negative_evidence_admissible": false,
+          "stage": "old-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        },
+        {
+          "artifact_key": "511c3512b1585e1232c3fbba3a43d953dba63e25e8194e8b23158352539b8239",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "new-requalified",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "511c3512b1585e1232c3fbba3a43d953dba63e25e8194e8b23158352539b8239",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "new-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        }
+      ]
+    },
+    {
+      "case": "method-body-control",
+      "source": "const registry = { method(require) { require = other; } }; require('./owner.cjs');\n",
+      "source_sha256": "5468ca2ca90939ce143133f5f1bc6f91ed75313b38cadf7c4d79fedbe3fa3aa9",
+      "file_digest": "90a9f849392f78164781ab00390d56c0127dd29de7c90c546d6426e03b09859c",
+      "stages": [
+        {
+          "artifact_key": "e75ae51502132a9a348676dab654fedf1890ab04bb695045938d4f24b250c0df",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-cold",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "e75ae51502132a9a348676dab654fedf1890ab04bb695045938d4f24b250c0df",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "old-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        },
+        {
+          "artifact_key": "c0cef1ee731b2f141b695fd78cd1b539d3acdbbca21e207008603a6b445e1387",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "new-requalified",
+          "parsed_artifacts": 2,
+          "reused_artifacts": 0
+        },
+        {
+          "artifact_key": "c0cef1ee731b2f141b695fd78cd1b539d3acdbbca21e207008603a6b445e1387",
+          "module_observations": [
+            {
+              "module_specifier": "./owner.cjs",
+              "qualification": "qualified",
+              "conditions": [],
+              "reasons": []
+            }
+          ],
+          "dependencies": [
+            {
+              "target": "./owner.cjs",
+              "confidence": "source-binding",
+              "resolved_paths": [
+                "owner.cjs"
+              ],
+              "resolved_symbols": [],
+              "symbol_resolution": "unresolved"
+            }
+          ],
+          "affected_files": [
+            "consumer.test.cjs"
+          ],
+          "related_tests": [
+            "consumer.test.cjs"
+          ],
+          "verification_paths": [
+            "consumer.test.cjs"
+          ],
+          "negative_evidence_admissible": false,
+          "stage": "new-warm",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2
+        }
+      ]
+    }
+  ]
+}

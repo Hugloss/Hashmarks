@@ -1,0 +1,925 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF...........................F..F.. [ 54%]
+F..FFFFFFFFFFFF....FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF              [100%]
+=================================== FAILURES ===================================
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:72: in test_computed_method_keys_preserve_enclosing_writes_and_direct_eval
+    _assert_request(request, qualified=False)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[object-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[object-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[object-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[class-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[class-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[class-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[static-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[static-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[static-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:90: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    (request,) = _modules(native, source, grammar)
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:90: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    (request,) = _modules(native, source, grammar)
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:90: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    (request,) = _modules(native, source, grammar)
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:91: in test_computed_method_requests_are_not_shadowed_by_method_parameters
+    _assert_request(request, qualified=True)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_admitted_method_decorators_keep_the_enclosing_scope[outer-write-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:165: in test_admitted_method_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_decorators_keep_the_enclosing_scope[outer-eval-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:165: in test_admitted_method_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_decorators_keep_the_enclosing_scope[outer-request-javascript] _
+tests/test_ecmascript_method_evaluation_scope.py:165: in test_admitted_method_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[required-parameter-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[required-parameter-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[optional-parameter-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[optional-parameter-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[constructor-parameter-write-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[constructor-parameter-write-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-eval-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-eval-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-request-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-request-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:227: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    _assert_request(request, qualified=qualified)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-loader-alias-typescript] _
+tests/test_ecmascript_method_evaluation_scope.py:226: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    (request,) = _modules(native, source, grammar)
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-loader-alias-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:226: in test_admitted_method_parameter_decorators_keep_the_enclosing_scope
+    (request,) = _modules(native, source, grammar)
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.cjs', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.ts', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.tsx', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.cjs', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.ts', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.tsx', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:322: in _assert_file_relationships
+    (request,) = [
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:322: in _assert_file_relationships
+    (request,) = [
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:322: in _assert_file_relationships
+    (request,) = [
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-cjs] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:259: in test_method_definition_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.ts', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.tsx', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'qualified' == 'unknown'
+E
+E     - unknown
+E     + qualified
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.ts', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:337: in _assert_file_relationships
+    assert edges == []
+E   AssertionError: assert [{'path': 'co...er.cjs', ...}] == []
+E
+E     Left contains one more item: {'path': 'consumer.test.tsx', 'source': None, 'kind': 'import', 'target': './owner.cjs', ...}
+E     Use -v to get more diff
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:327: in _assert_file_relationships
+    _assert_request(request, qualified=related)
+tests/test_ecmascript_method_evaluation_scope.py:35: in _assert_request
+    assert row["qualification"] == ("qualified" if qualified else "unknown")
+E   AssertionError: assert 'unknown' == 'qualified'
+E
+E     - qualified
+E     + unknown
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:322: in _assert_file_relationships
+    (request,) = [
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:322: in _assert_file_relationships
+    (request,) = [
+    ^^^^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-ts] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+_ test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-tsx] _
+tests/test_ecmascript_method_evaluation_scope.py:297: in test_parameter_decorator_scope_reaches_only_qualified_file_relationships
+    _assert_file_relationships(tmp_path, native, suffix, visibility, source, related)
+tests/test_ecmascript_method_evaluation_scope.py:330: in _assert_file_relationships
+    (edge,) = edges
+    ^^^^^^^
+E   ValueError: not enough values to unpack (expected 1, got 0)
+=========================== short test summary info ============================
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[static-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-update-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-update-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-parameter-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[object-eval-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_keys_preserve_enclosing_writes_and_direct_eval[class-eval-parameter-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[object-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[object-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[object-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[class-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[class-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[class-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[static-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[static-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[static-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[loader-alias-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_computed_method_requests_are_not_shadowed_by_method_parameters[literal-alias-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_decorators_keep_the_enclosing_scope[outer-write-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_decorators_keep_the_enclosing_scope[outer-eval-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_decorators_keep_the_enclosing_scope[outer-request-javascript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[required-parameter-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[required-parameter-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[optional-parameter-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[optional-parameter-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[constructor-parameter-write-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[constructor-parameter-write-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-eval-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-eval-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-request-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-request-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-loader-alias-typescript]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_admitted_method_parameter_decorators_keep_the_enclosing_scope[parameter-loader-alias-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-write-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-eval-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-request-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-cjs]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_method_definition_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-write-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-eval-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-request-outline-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-tsx]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-ts]
+FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-tsx]
+94 failed, 37 passed in 14.71s

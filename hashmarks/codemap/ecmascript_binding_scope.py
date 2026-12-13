@@ -230,6 +230,10 @@ class BindingInventory:
         for visit in self.visits:
             node = visit.node
             parent = self.scopes.get(node_key(visit.parent)) if visit.parent else None
+            if parent is not None and self._method_definition_expression(visit, parent):
+                # Method keys and decorators are evaluated in the enclosing
+                # scope, before entering the method's parameters or body.
+                parent = parent.parent
             kind = (
                 "function"
                 if node.type in CALLABLE_SCOPES
@@ -249,6 +253,23 @@ class BindingInventory:
                 )
             assert parent is not None
             self.scopes[node_key(node)] = parent
+
+    @staticmethod
+    def _method_definition_expression(visit: SyntaxVisit, scope: LexicalScope) -> bool:
+        if scope.node.type != "method_definition" or visit.parent is None:
+            return False
+        if node_key(visit.parent) == node_key(scope.node):
+            return visit.node.type in {"computed_property_name", "decorator"}
+        if visit.node.type != "decorator" or visit.parent.type not in {
+            "required_parameter",
+            "optional_parameter",
+        }:
+            return False
+        parameters = scope.node.child_by_field_name("parameters")
+        return parameters is not None and any(
+            node_key(parameter) == node_key(visit.parent)
+            for parameter in parameters.named_children
+        )
 
     @staticmethod
     def _block_kind(visit: SyntaxVisit) -> str:

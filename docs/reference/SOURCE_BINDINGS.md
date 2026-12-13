@@ -33,7 +33,7 @@ contract. Its syntax facts do not gain the qualification of this operation.
 Schema: `hashmarks.source-bindings.v1`.
 
 The additive consumer-evidence fields below are produced by
-`hashmarks.source-binding-interpreter.v7`. Consumers bind the actual producer
+`hashmarks.source-binding-interpreter.v8`. Consumers bind the actual producer
 identity and supported interpreter contract; the schema name alone does not
 prove that a released installation supplies these fields.
 
@@ -345,6 +345,10 @@ in that scope. An optional or indirect call such as `(0, eval)(text)` does
 not establish this condition. TypeScript `module require { ... }` shadows
 the loader just as `namespace require { ... }` does. A quoted ambient module
 name introduces no local identifier.
+
+Computed method names, method decorators and admitted method-parameter
+decorators retain the enclosing lexical scope. Method parameters, their
+default expressions and method bodies retain the method's own scope.
 
 The ECMAScript CodeMap index consumes a narrow projection of qualified,
 value-syntax `require-call` module observations from this same interpreter.

@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "review_scope": "Bounded navigation controls and independent review of method evaluation scope",
+  "assembled_at_utc": "2026-12-13T20:32:23.961392+00:00",
+  "base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "candidate_files_at_final_review": {
+    "hashmarks/codemap/ecmascript_binding_scope.py": {
+      "sha256": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+      "bytes": 23305
+    },
+    "hashmarks/codemap/source_binding_contract.py": {
+      "sha256": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+      "bytes": 891
+    },
+    "tests/test_ecmascript_method_evaluation_scope.py": {
+      "sha256": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+      "bytes": 12528
+    },
+    "tests/test_python_conditional_call_bindings.py": {
+      "sha256": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+      "bytes": 8682
+    },
+    "docs/reference/SOURCE_BINDINGS.md": {
+      "sha256": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f",
+      "bytes": 35671
+    }
+  },
+  "environment": {
+    "python_implementation": "CPython",
+    "python_version": "3.11.18",
+    "pytest_version": "9.1.1",
+    "tree_sitter_version": "0.26.0",
+    "tree_sitter_language_pack_version": "0.13.0",
+    "uv_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "dependency_basis": "Root-provisioned frozen development environment"
+  },
+  "navigation": {
+    "disposition": "NO_CHANGE",
+    "fixture_count": 7,
+    "controls": [
+      "Repeated function and class-method occurrences retain distinct selectable identities and their own spans.",
+      "Literal comparison distinguishes Boolean/integer, float/integer, and string/bytes; expressions remain unevaluated.",
+      "Nested body/default observations retain lexical owners and source locations.",
+      "Unicode identifier observations agree with Python parser normalization.",
+      "The existing relative-path contract rejects a Windows-drive-like spelling; an ordinary later colon remains addressable."
+    ],
+    "probe": "probe_navigation.py",
+    "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/probe_navigation.py",
+    "raw_evidence": "initial-controls.json",
+    "continuation": {
+      "disposition": "NO_CHANGE",
+      "page_count": 11,
+      "family_continuations": 1,
+      "site_continuations": 9,
+      "observed_files": 2,
+      "recovered_groups": 9,
+      "recovered_sites": 54,
+      "sites_per_group": 6,
+      "roles_per_group": {
+        "module-assignment": 2,
+        "class-member": 2,
+        "parameter": 2
+      },
+      "repository_identity_count": 1,
+      "negative_evidence_admissible": false,
+      "validation": "Probe assertions conserve all sites, roles, family totals, file scope, and repository identity.",
+      "probe": "probe_continuation.py",
+      "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/probe_continuation.py",
+      "raw_evidence": "continuation-controls.json"
+    },
+    "retained_coverage_limit": {
+      "subject": "Python settings inside module/class statement containers",
+      "neutral_fixture_excerpt": "DIRECT = 1\nif enabled:\n    GUARDED = 1\n",
+      "observation": "Direct module/class settings are observed; assignments nested under if/try are omitted by the existing direct-statement collector.",
+      "classification": "NO_CHANGE: supported-form coverage limit",
+      "denominator_review": "files_observed counts admitted source files; observed_groups counts supported observations. Neither promises all Python settings.",
+      "negative_evidence_admissible": false
+    }
+  },
+  "independent_scope_review": {
+    "baseline_interpreter": "hashmarks.source-binding-interpreter.v7",
+    "baseline_scope_owner_sha256": "46511413f81c76d2dc159714a08c3696fa03e380a1d944db23ae8529bbca51f7",
+    "candidate_interpreter": "hashmarks.source-binding-interpreter.v8",
+    "candidate_scope_owner_sha256": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+    "confirmed_sibling": "Admitted TypeScript/TSX method parameter decorators inherited the method parameter scope instead of the enclosing evaluation scope.",
+    "neutral_fixture_examples": [
+      "class Example { method(@decorate(require = other) require: unknown) {} } require('./owner.cjs');",
+      "class Example { method(@decorate(require('./owner.cjs')) require: unknown) {} }"
+    ],
+    "native_tree_boundary": [
+      "method_definition",
+      "formal_parameters",
+      "required_parameter or optional_parameter",
+      "decorator"
+    ],
+    "responsibility_decision": "KEEP COHESIVE in the existing binding inventory",
+    "controls": [
+      {
+        "subject": "Required, optional, constructor parameter decorators, eval, immutable aliases, and default/body controls",
+        "observations": 16,
+        "grammars": [
+          "typescript",
+          "tsx"
+        ],
+        "result": "Expected candidate qualifications retained",
+        "validation": "Independent comparison of v7 and v8 source facts, with default/body controls",
+        "probe": "probe_parameter_decorators.py",
+        "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/probe_parameter_decorators.py",
+        "raw_evidence": [
+          "parameter-decorator-controls-before.json",
+          "parameter-decorator-controls.json"
+        ]
+      },
+      {
+        "subject": "Nested arrows, functions, classes, and eval remain in their own scopes",
+        "observations": 19,
+        "grammars": [
+          "javascript",
+          "typescript",
+          "tsx"
+        ],
+        "result": "Passed probe assertions",
+        "probe": "review_nested_method_scopes.py",
+        "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/review_nested_method_scopes.py",
+        "raw_evidence": "nested-method-scope-controls.json"
+      },
+      {
+        "subject": "Captured loader/literal initialization and optional-call qualifications",
+        "observations": 22,
+        "grammars": [
+          "javascript",
+          "typescript",
+          "tsx"
+        ],
+        "result": "Passed probe assertions; captured and optional-call conditions remain conditional",
+        "probe": "review_scope_conditions.py",
+        "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/review_scope_conditions.py",
+        "raw_evidence": "method-scope-condition-controls.json"
+      },
+      {
+        "subject": "Fresh candidate public CodeMap Source/dependency/reverse-test/navigation observations",
+        "cases": 2,
+        "result": "Passed probe assertions",
+        "write_case": {
+          "dependency_edges": 0,
+          "navigation_verifier_paths": []
+        },
+        "genuine_request_case": {
+          "dependency_edges": 1,
+          "navigation_verifier_paths": [
+            "consumer.test.ts"
+          ]
+        },
+        "syntax_parse_errors": 0,
+        "negative_evidence_admissible": false,
+        "probe": "review_parameter_relationships.py",
+        "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/review_parameter_relationships.py",
+        "raw_evidence": "parameter-relationship-controls-final.json"
+      }
+    ],
+    "source_level_observation_count": 57,
+    "fresh_public_case_count": 2,
+    "counting_boundary": "Standalone probe observations; not additional pytest cases or complete language coverage",
+    "final_patch_review": {
+      "result": "No remaining concrete issue found in the reviewed patch and regression file",
+      "checks": [
+        "Only method definition evaluation nodes move to the enclosing scope.",
+        "The parameter-decorator exception verifies membership in the method's own formal parameter list.",
+        "Default expressions, bodies, and nested callable scopes keep their established ownership.",
+        "Interpreter v8 flows through the existing signature owner; no second resolver, parser, or graph is introduced.",
+        "Regression assertions preserve source/outline disclosure and distinguish file associations from exact symbol/call authority."
+      ],
+      "product_or_test_edits_by_reviewer": false
+    }
+  },
+  "unsuccessful_control": {
+    "subject": "Withdrawn intermediate-candidate cache suspicion",
+    "classification": "Unsuccessful v7-to-v8 upgrade control; withdrawn inference",
+    "initial_observation": "Reopened indexed dependencies retained earlier relationships while Source exposed the completed parameter-decorator repair.",
+    "provenance_correction": "Preserved public baseline packets already advertise v8. They were created during the in-progress repair before the parameter-decorator sibling was complete, so both candidates shared one signature.",
+    "conclusion": "This does not demonstrate a v7-to-v8 invalidation defect. No lifecycle/cache code was changed. Root independently owns the immutable-base upgrade proof.",
+    "explicit_sync": "The probe called index.sync before Source, dependencies, affected files, tests, and navigation; navigation performed its own sync as well.",
+    "probe": "probe_parameter_relationships.py",
+    "command": "taskset -c 0,1 <repository>/.venv/bin/python <probe-directory>/probe_parameter_relationships.py",
+    "raw_evidence": [
+      "parameter-relationship-controls-before.json",
+      "parameter-relationship-controls.json"
+    ],
+    "retained_status": "Preserved without counting as successful upgrade evidence"
+  },
+  "probes": [
+    {
+      "file": "probe_navigation.py",
+      "sha256": "03c08af9d17b2b70c87cbf04bc83f65d8c5d8adf0fc706950dc13691a66214ad",
+      "bytes": 3797
+    },
+    {
+      "file": "probe_continuation.py",
+      "sha256": "88703446b22db814f0b5eae58c3679260723080d7d340787aec9e1d2cf081ec3",
+      "bytes": 3433
+    },
+    {
+      "file": "probe_parameter_decorators.py",
+      "sha256": "d0189b41a2c4a912b19bb38878e800c3a2d1054ffd02c3d206a92ae888600056",
+      "bytes": 3336
+    },
+    {
+      "file": "review_nested_method_scopes.py",
+      "sha256": "262125935afe4ba9f6ad1eb00443a66bf05d55cdfcb69cb700303ab035697fae",
+      "bytes": 3131
+    },
+    {
+      "file": "review_scope_conditions.py",
+      "sha256": "9896f0fa4650025f6ecd7a7a808c25923820bc296ed64b4b140888c9d39fd530",
+      "bytes": 2892
+    },
+    {
+      "file": "probe_parameter_relationships.py",
+      "sha256": "6dc6d8f088999e87f385ed746dd1dfff9dea05bf57317b6964e064515e405207",
+      "bytes": 1713
+    },
+    {
+      "file": "review_parameter_relationships.py",
+      "sha256": "35197f6746c485299f3a1be02f96a2bba4010060fd9f23f15f52044f9cb10e9d",
+      "bytes": 2614
+    }
+  ],
+  "raw_local_evidence": [
+    {
+      "file": "initial-controls.json",
+      "sha256": "28f08514ce8e636662ec999dd765f2c26c6839d06d5781659d18b2ada79b8fd5",
+      "bytes": 47684
+    },
+    {
+      "file": "continuation-controls.json",
+      "sha256": "b80e46d34e7b71f271e877381d9f5f864698213aa6150641871f41caedb6211b",
+      "bytes": 88402
+    },
+    {
+      "file": "parameter-decorator-controls-before.json",
+      "sha256": "7e7eab9c8c19619d4d70e74cc5882ce1bbe2f81039612c88af5af6275ef96b6a",
+      "bytes": 45355
+    },
+    {
+      "file": "parameter-decorator-controls.json",
+      "sha256": "79d8186d1fae6d398e41dedfa05d0b1de2b6392ce9d1cf593b4ba80f70edc1e7",
+      "bytes": 48239
+    },
+    {
+      "file": "nested-method-scope-controls.json",
+      "sha256": "481b0da30f7aa1045d03c12199fe90855c5ebe05cd9ac0e07a91537cf7972f70",
+      "bytes": 55357
+    },
+    {
+      "file": "method-scope-condition-controls.json",
+      "sha256": "4b726e5e3c57deb9e063c24134cd54da5760e78f2d8876105bfee2e8351609b0",
+      "bytes": 41897
+    },
+    {
+      "file": "parameter-relationship-controls-final.json",
+      "sha256": "86e4aa0f1d55f013bb7b938a56090e2886f2fdca60ced30c0456ba17d9cbdf23",
+      "bytes": 51821
+    },
+    {
+      "file": "parameter-relationship-controls-before.json",
+      "sha256": "937c7ae7b5ecb8b214c3186f8dcbbe53be1b96be5239593109926d6100e73b0d",
+      "bytes": 49754
+    },
+    {
+      "file": "parameter-relationship-controls.json",
+      "sha256": "c69c850d6da56cba2e10c5a7977bc5fca1c837ff228eeb3de90399bb91afcb00",
+      "bytes": 48407
+    }
+  ],
+  "fixture_origin": "Neutral authored fixtures only; no private consumer data"
+}
