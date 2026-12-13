@@ -10,27 +10,50 @@ def _safe(value: object) -> str:
     return json.dumps(str(value))[1:-1]
 
 
+def _language_row(facts: dict[str, object]) -> str:
+    calls = facts["builtin_call_extraction"]
+    if facts["declaration_basis"] == "configured-provider-index":
+        relationship = "calls and refs unknown"
+    elif calls == "python-ast":
+        relationship = "bounded calls, refs and test associations"
+    else:
+        references = (
+            "module-imports"
+            if facts["declaration_basis"] == "native-syntax"
+            else "unknown"
+        )
+        relationship = f"built-in calls: {_safe(calls)}, refs {references}, tests bounded-file-impact"
+    return (
+        f"{_safe(facts['language'])} ({facts['indexed_files']}): declarations {_safe(facts['declaration_basis'])}, "
+        + relationship
+    )
+
+
 def _scope_rows(packet: dict[str, object]) -> list[str]:
-    scope = cast("dict[str,object]", packet["scope"])
+    scope = cast("dict[str,object]", packet.get("coverage"))
+    if not scope:
+        return ["Source/parser coverage was not reported."]
     excluded = cast("dict[str,int]", scope["excluded_files"])
-    languages = cast("dict[str,dict[str,object]]", scope["languages"])
+    languages = cast("list[dict[str,object]]", scope["languages"])
     rows = [
-        f"Scope: {scope['admitted_files']}/{scope['indexed_files']} indexed files admitted"
+        f"Coverage: {scope['indexed_files']} source-visible indexed files, {scope['admitted_files']} admitted"
     ]
-    if scope["status"] != "observed":
-        rows[0] += f" ({scope['status']})"
+    if scope["selection_state"] == "policy-denied":
+        rows[0] += " (policy-denied)"
     if excluded:
         rows[0] += ". Excluded: " + ", ".join(
             f"{n} {_safe(k)}" for k, n in excluded.items()
         )
-    for language, facts in languages.items():
-        excluded_count = facts["syntax_excluded"]
-        omitted = f", {excluded_count} syntax exclusions" if excluded_count else ""
+    rows.extend(_language_row(facts) for facts in languages)
+    if "native-syntax-unavailable" in excluded:
         rows.append(
-            f"{_safe(language)} ({facts['files']}{omitted}): declarations {facts['declarations']}, "
-            f"calls {facts['calls']}, refs {facts['references']}, tests {facts['verifiers']}"
+            "Native syntax unavailable. Python installs can use hashmarks[syntax]. Standalone builds need syntax support."
         )
     return rows
+
+
+def _metric(value: int, analysis: object) -> str:
+    return str(value) if value or analysis == "bounded-static" else "?"
 
 
 def _limits(target: dict[str, object]) -> list[str]:
@@ -49,15 +72,21 @@ def _row(target: dict[str, object]) -> str:
     dimensions = cast("dict[str, int]", target["dimensions"])
     coverage = cast("dict[str, object]", target["coverage"])
     limits = _limits(target)
+    analysis = coverage.get("call_analysis", "unknown")
     # Keep repository-controlled identifiers on one terminal-safe line.
     name = _safe(target["target"])
     file_lines = cast("dict[str,object]", target["file"])["lines"]
     return (
         f"{file_lines if file_lines is not None else '?':>7} {target['span_lines']:>6} {dimensions['context_lines']:>8} "
         f"{dimensions['file_count']:>6} {dimensions['symbol_count']:>8} "
-        f"{dimensions['unresolved_call_count']:>10} "
-        f"{dimensions['external_or_unindexed_call_count']:>8} "
-        f"{dimensions['verifier_file_count']:>6} {target['exact_test_caller_files']:>6}  {name}"
+        f"{_metric(dimensions['unresolved_call_count'], analysis):>10} "
+        f"{_metric(dimensions['external_or_unindexed_call_count'], analysis):>8} "
+        f"{dimensions['verifier_file_count']:>6} {_metric(cast('int', target.get('exact_test_caller_files', 0)), analysis):>6}  {name}"
+        + (
+            f"  [{_safe(target.get('language', '?'))} call analysis: {_safe(analysis)}]"
+            if analysis != "bounded-static"
+            else ""
+        )
         + (f"  [limited: {', '.join(limits)}]" if limits else "")
         + (
             f"  [{coverage['unresolved_caller_candidates']} unresolved callers]"
@@ -76,23 +105,28 @@ def _location(site: dict[str, object], prefix: str) -> str:
 
 def _group_row(group: dict[str, object], prefix: str) -> str:
     sites = cast("list[dict[str,object]]", group["sites"])
-    term = group.get("shared_terms") or group.get("key")
-    title = f"{_safe(term)} " if term else ""
+    title = ""
+    if "shared_terms" in group:
+        title = f"terms: {json.dumps(group['shared_terms'])} "
+    elif "key" in group:
+        title = f"key: {json.dumps(group['key'])} "
     syntax = f" ({_safe(group['syntax'])})" if "syntax" in group else ""
-    count = f"{group['site_count']} sites"
-    if len(sites) < cast("int", group["site_count"]):
-        count = f"showing {len(sites)} of {count}"
+    count = f"showing {len(sites)} of {group['site_count']} sites"
+    more = (
+        f" [more sites: {_safe(group['next_sites_cursor'])}]"
+        if group.get("next_sites_cursor")
+        else ""
+    )
     locations = ", ".join(_location(site, prefix) for site in sites)
-    return f"  {title}{count}{syntax}  {locations}"
+    return f"  {title}{count}{syntax}  {locations}{more}"
 
 
-def _overlap_rows(packet: dict[str, object]) -> list[str]:
-    if "overlap" not in packet:
-        return []
-    detail = cast("dict[str,object]", packet["overlap"])
-    scanned = cast("list[str]", detail["scanned_path_range"])
-    reasons = cast("dict[str,int]", detail["skip_reasons"])
-    path = cast("dict[str,object]", packet["selection"])["path"]
+def _overlap_scope(
+    detail: dict[str, object], selection: dict[str, object]
+) -> tuple[list[str], str]:
+    scanned = cast("list[str]", detail.get("scanned_path_range", []))
+    reasons = cast("dict[str,int]", detail.get("skip_reasons", {}))
+    path = selection.get("path")
     prefix = (
         f"{path}/" if path and path != "." and scanned and scanned[0] != path else ""
     )
@@ -109,24 +143,47 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
         )
     if prefix:
         lines.append(f"Locations relative to {_safe(prefix)}")
-    omitted = bool(detail["more_files"])
+    return lines, prefix
+
+
+def _overlap_rows(packet: dict[str, object]) -> list[str]:
+    if "overlap" not in packet:
+        return []
+    detail = cast("dict[str,object]", packet["overlap"])
+    lines, prefix = _overlap_scope(
+        detail, cast("dict[str,object]", packet["selection"])
+    )
+    if detail.get("cursor_prefix"):
+        lines.append(
+            f"For --overlap-cursor append a suffix below to {_safe(detail['cursor_prefix'])}"
+        )
+    requested = cast(
+        "dict[str,object]",
+        cast("dict[str,object]", packet.get("bounds", {})).get(
+            "overlap_continuation", {}
+        ),
+    )
+    if requested:
+        lines.append(
+            f"Continuation for {_safe(requested['family'])}, group offset {requested['group_offset']}, site offset {requested.get('site_offset', 0)}"
+        )
     for key, label in (
         ("file_names", "Shared file names or terms"),
         ("symbol_names", "Shared symbol names or terms"),
         ("python_bodies", "Matching Python bodies"),
         ("python_defaults", "Repeated Python settings"),
     ):
+        if requested and requested["family"] != key:
+            continue
         result = cast("dict[str,object]", detail[key])
         groups = cast("list[dict[str,object]]", result["groups"])
         lines.append(f"{label} (showing {len(groups)} of {result['observed_groups']})")
         lines.extend(_group_row(group, prefix) for group in groups)
-        omitted |= len(groups) < cast("int", result["observed_groups"]) or any(
-            len(cast("list[object]", g["sites"])) < cast("int", g["site_count"])
-            for g in groups
-        )
-    if omitted:
+        if result.get("next_cursor"):
+            lines.append(f"  More groups: {_safe(result['next_cursor'])}")
+    if detail["more_files"]:
         lines.append(
-            "Partial overlap sample. Narrow --path or compare exact targets with --overlap."
+            "Partial file sample. Narrow --path or compare exact targets with --overlap."
         )
     return lines
 
@@ -142,6 +199,7 @@ def navigation_table(packet: dict[str, object]) -> str:
             [
                 "No eligible indexed functions or methods observed in this scope.",
                 *_scope_rows(packet),
+                "An empty sample does not establish complete call or test relationships.",
                 *_overlap_rows(packet),
             ]
         )
@@ -161,7 +219,7 @@ def navigation_table(packet: dict[str, object]) -> str:
             *(_row(row) for row in rows),
             f"Selected targets span {summary['context_lines']} distinct {lines} "
             f"in {summary['file_count']} {files} including resolved direct calls.",
-            "External includes unindexed calls. Tests counts related files, Direct counts exact test caller files. Neither proves coverage.",
+            "External includes unindexed calls. Tests = related files, Direct = exact test caller files. Test association is incomplete. ? = unknown.",
             *hint,
             *_overlap_rows(packet),
         ]

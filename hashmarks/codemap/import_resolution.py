@@ -6,6 +6,7 @@ import posixpath
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -24,7 +25,6 @@ from .python_exports import (
     python_import_alias_targets,
     python_import_target,
     python_reexport_targets,
-    python_source_functions,
     static_all_exports,
 )
 
@@ -200,16 +200,12 @@ class _CallReferenceSearch:
     remaining: int
     frontier: deque[tuple[str, int]]
     visited: set[str] = field(default_factory=set)
-    imports: set[tuple[str, str, str]] = field(default_factory=set)
     rows: list[dict[str, object]] = field(default_factory=list)
     complete: bool = True
 
-    def _aliases(self, path: str, name: str, source: str, depth: int) -> None:
-        if (path, name, source) in self.imports:
-            return
-        self.imports.add((path, name, source))
+    def _aliases(self, path: str, name: str, local: bool, depth: int) -> None:
         aliases, complete = self.resolver._python_reverse_import_aliases(
-            path, name, source, self.target
+            path, name, self.target, include_local=local
         )
         self.complete &= complete
         for alias in aliases:
@@ -226,6 +222,7 @@ class _CallReferenceSearch:
             self.complete = False
         selected = refs[: self.remaining]
         self.remaining -= len(selected)
+        imports: dict[str, bool] = {}
         for row in selected:
             path = str(row["path"])
             if str(row.get("evidence_visibility")) != "source":
@@ -234,7 +231,9 @@ class _CallReferenceSearch:
             if row.get("kind") == "call":
                 self.rows.append(dict(row))
             elif row.get("kind") == "import":
-                self._aliases(path, name, str(row.get("source") or ""), depth)
+                imports[path] = imports.get(path, False) or bool(row.get("source"))
+        for path, local in imports.items():
+            self._aliases(path, name, local, depth)
 
     def run(self) -> tuple[list[dict[str, object]], bool]:
         while self.frontier and self.remaining:
@@ -307,7 +306,7 @@ class RepositoryImports:
         return search.run()
 
     def _python_reverse_import_aliases(
-        self, path: str, name: str, source: str, target: tuple[str, str]
+        self, path: str, name: str, target: tuple[str, str], *, include_local: bool
     ) -> tuple[list[str], bool]:
         decision = self.files.decide(path)
         if (
@@ -320,25 +319,27 @@ class RepositoryImports:
             snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], False
-        if source:
-            callers = python_source_functions(
-                snapshot.function_definitions_by_qualname, source
+        candidates = python_import_alias_targets(snapshot.tree, name)
+        module_count = len(candidates)
+        available = True
+        # A file has one occurrence budget across all functions. Probe the
+        # seventeenth occurrence before deduplicating repeated alias spellings.
+        if include_local and module_count <= 16:
+            facts = python_local_call_bindings(snapshot)
+            available = facts.imported_member_writes is not None
+            candidates.extend(
+                islice(facts.function_from_aliases(name), 17 - module_count)
             )
-            if len(callers) != 1:
-                return [], False
-            candidates = python_import_alias_targets(callers[0], name)
-        else:
-            candidates = python_import_alias_targets(snapshot.tree, name)
-        complete = len(candidates) <= 16
+        complete = available and len(candidates) <= 16
         aliases = []
-        for alias, imported in candidates[:16]:
+        for index, (alias, imported) in enumerate(candidates[:16]):
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
                 complete = False
             # Local aliases nominate calls only. The forward resolver must
             # still prove the binding at each call site in its own scope.
             elif symbols == [target] and (
-                source
+                index >= module_count
                 or self._python_export_binding(path, alias) == ("reexport", [imported])
             ):
                 aliases.append(alias)
@@ -385,9 +386,9 @@ class RepositoryImports:
         # A caller can patch the selected function through a different alias
         # of its defining module, even when it imports via a facade.
         if supporting and not unresolved:
+            rows = self.reads.file_rows(path for path, _ in supporting)
             for path, exported in supporting:
-                row = self.reads.file_row(path)
-                module = str((row or {}).get("module_name") or "")
+                module = str(rows.get(path, {}).get("module_name") or "")
                 if not module or python_import_member_changed(
                     caller,
                     module,

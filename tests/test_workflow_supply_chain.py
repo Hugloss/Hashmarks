@@ -198,8 +198,21 @@ def test_standalone_workflows_consume_one_build_owner() -> None:
         text = path.read_text(encoding="utf-8")
         normalized = text.replace("\\", "/")
         assert normalized.count("scripts/standalone_build.py") == 2
+        assert (
+            text.count("uv sync --frozen --extra mcp --extra syntax --python 3.14") == 2
+        )
         assert "pyinstaller" not in text.casefold()
         assert "scripts/hashmarks_entrypoint.py" not in normalized
+
+    windows = (_root() / ".github/workflows/windows-installer.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "uv sync --frozen --extra mcp --extra syntax --python 3.14" in windows
+    assert "-SyntaxPython" in windows
+    script = (_root() / "scripts/windows_installer_smoke.ps1").read_text(
+        encoding="utf-8"
+    )
+    assert "standalone-syntax-smoke --artifact $target" in script
 
 
 def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:
@@ -216,6 +229,7 @@ def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:
     assert "Install exact standalone through Linux/WSL installer" in linux
     assert 'HASHMARKS_DOWNLOAD_BASE_URL="file://$bundle"' in linux
     assert 'HASHMARKS_INSTALL_DIR="$target"' in linux
+    assert 'cmp dist/hashmarks "$target/hashmarks"' in linux
     assert 'HASHMARKS_VERSION="$version"' in linux
     assert "hashmarks-linux-x86_64.sha256" in linux
     assert "standalone-qualification" in linux
@@ -247,6 +261,7 @@ def test_publish_requires_native_linux_wsl_and_windows_release_identity() -> Non
 
     assert "Build verified standalone Linux/WSL CLI/MCP" in linux
     assert 'HASHMARKS_VERSION="$RELEASE_VERSION"' in linux
+    assert 'cmp dist/hashmarks "$target/hashmarks"' in linux
     assert "hashmarks-linux-x86_64.sha256" in linux
     assert "--platform linux" in linux
     assert "mcp_installed_artifact_smoke.py" in linux

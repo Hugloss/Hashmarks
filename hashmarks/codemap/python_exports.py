@@ -592,10 +592,8 @@ def _import_from_binding(
     return "star" if star else "reexport", list(dict.fromkeys(targets))
 
 
-def python_import_alias_targets(
-    tree: ast.Module | ast.FunctionDef | ast.AsyncFunctionDef, name: str
-) -> list[tuple[str, str]]:
-    """Nominate at most seventeen direct imported aliases in the indexed scope."""
+def python_import_alias_targets(tree: ast.Module, name: str) -> list[tuple[str, str]]:
+    """Nominate at most seventeen explicit top-level imported alias bindings."""
     rows: list[tuple[str, str]] = []
     for node in tree.body:
         if not isinstance(node, ast.ImportFrom):

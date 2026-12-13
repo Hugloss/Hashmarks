@@ -810,38 +810,66 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
-    def navigation_inventory(
-        self, prefix: str, paths: tuple[str, ...]
-    ) -> list[tuple[str, str, int]]:
-        """Count scoped index records before target or overlap limits, without paths."""
+    def navigation_scope_counts(
+        self, prefix: str, *, paths: Sequence[str] = ()
+    ) -> list[dict]:
+        """Aggregate source-visible index facts without disclosing member paths.
+
+        Unlike target selection, coverage includes recorded parse failures and
+        files with no declarations. These counts describe the indexed scope;
+        they do not prove filesystem discovery or semantic completeness.
+        """
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
-        if paths:
-            scope = "path IN (" + ",".join("?" for _ in paths) + ")"
-            params = paths
-        else:
-            scope = "(?='' OR path=? OR (path>=? AND path<?))"
-            params = (prefix, prefix, prefix + "/", prefix + "0")
-        # Never disclose paths, languages or parser diagnostics for hidden members.
-        # Python parse errors may contain source text and cannot be grouping keys.
-        self._count_read("navigation_inventory")
+        self._count_read("navigation_scope_counts")
         with self._lock:
             rows = self._db.execute(
-                f"""SELECT CASE WHEN evidence_visibility='source' THEN language ELSE '' END,
-                           CASE WHEN evidence_visibility!='source' THEN evidence_visibility
-                                WHEN parse_error IS NULL THEN
-                                  CASE WHEN language='python' OR EXISTS (
-                                      SELECT 1 FROM symbol s WHERE s.path=file_map.path
-                                      AND s.kind IN ('function','method','class'))
-                                    THEN 'indexed' ELSE 'no-indexed-declarations' END
-                                WHEN parse_error IN ('native-syntax-unavailable',
-                                    'native-syntax-node-bound','native-syntax-provider-changed')
-                                    THEN parse_error
-                                ELSE 'parse-failed' END, COUNT(*)
-                    FROM file_map WHERE {scope} GROUP BY 1,2 ORDER BY 1,2""",
-                params,
+                """WITH scoped AS (
+                     SELECT path,language,parse_error FROM file_map
+                     WHERE evidence_visibility='source' AND (
+                       (:explicit=0 AND (:root='' OR path=:root
+                         OR (path>=:lower AND path<:upper)))
+                       OR (:explicit=1 AND path IN (SELECT value FROM json_each(:paths)))
+                     )
+                   ), symbols AS (
+                     SELECT s.path,COUNT(*) AS symbol_count,
+                            SUM(s.kind IN ('function','method','class')) AS declarations,
+                            SUM(s.kind IN ('function','method')) AS callable_count
+                     FROM symbol s JOIN scoped f ON f.path=s.path
+                     GROUP BY s.path
+                   ), edges AS (
+                     SELECT e.path,SUM(e.kind='call') AS call_count,
+                            SUM(e.kind='import') AS import_count
+                     FROM edge e JOIN scoped f ON f.path=e.path
+                     GROUP BY e.path
+                   )
+                   SELECT f.language,COUNT(*) AS indexed_files,
+                     SUM(f.parse_error IS NULL) AS files_without_parse_error,
+                     SUM(f.parse_error IS NULL AND f.language!='python' AND
+                         COALESCE(s.declarations,0)=0) AS no_declaration_files,
+                     SUM(f.parse_error IS 'native-syntax-node-bound') AS node_bound_files,
+                     SUM(f.parse_error IS 'native-syntax-parse-failed') AS syntax_failed_files,
+                     SUM(f.parse_error IS 'native-syntax-provider-changed') AS provider_changed_files,
+                     SUM(CASE WHEN f.parse_error='native-syntax-unavailable'
+                              THEN 1 ELSE 0 END) AS syntax_unavailable_files,
+                     SUM(f.parse_error IS NOT NULL
+                         AND f.parse_error!='native-syntax-unavailable') AS parse_error_files,
+                     SUM(COALESCE(s.symbol_count,0)) AS indexed_symbols,
+                     SUM(COALESCE(s.callable_count,0)) AS indexed_callables,
+                     SUM(COALESCE(e.call_count,0)) AS indexed_call_edges,
+                     SUM(COALESCE(e.import_count,0)) AS indexed_import_edges
+                   FROM scoped f LEFT JOIN symbols s ON s.path=f.path
+                                 LEFT JOIN edges e ON e.path=f.path
+                   GROUP BY f.language ORDER BY f.language""",
+                {
+                    "root": prefix,
+                    "lower": prefix + "/",
+                    "upper": prefix + "0",
+                    "explicit": bool(paths),
+                    "paths": json.dumps(list(paths)),
+                },
             ).fetchall()
-        return [(str(language), str(state), int(n)) for language, state, n in rows]
+        return [dict(row) for row in rows]
 
     def navigation_files(self, prefix: str, *, limit: int) -> list[str]:
         """Read a deterministic prefix of visible parsed files for overlap evidence."""

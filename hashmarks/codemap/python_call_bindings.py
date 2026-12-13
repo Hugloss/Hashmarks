@@ -7,7 +7,7 @@ snapshot cache retains only the projections needed by static call resolution.
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 from types import MappingProxyType
@@ -34,6 +34,9 @@ if TYPE_CHECKING:
 # Keys are scoped to one admitted source and grammar. Each definition starts
 # on its own line. Bases on the same line need the UTF-8 start column too.
 _Position = tuple[int, int]
+# Import statement end and either the from-import's target spelling or
+# the explicit module alias position in the admitted tree.
+_FunctionImport = tuple[int, str | _Position]
 
 
 def _position(node: ast.AST) -> _Position:
@@ -45,7 +48,7 @@ def _position(node: ast.AST) -> _Position:
 class PythonLocalCallBindings:
     method_descriptors: Mapping[int, str]
     nested_calls: Mapping[tuple[_Position, int, str], int]
-    function_imports: Mapping[tuple[_Position, str], _Position]
+    function_imports: Mapping[tuple[_Position, str], _FunctionImport]
     receiver_calls: frozenset[tuple[_Position, int, str]]
     class_member_writes: frozenset[tuple[int, str | None]] | None
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
@@ -54,6 +57,12 @@ class PythonLocalCallBindings:
     base_origins: Mapping[_Position, str | int]
     object_bases: frozenset[_Position]
     module_name_writes: frozenset[str] | None
+
+    def function_from_aliases(self, name: str) -> Iterator[tuple[str, str]]:
+        """Yield qualified occurrences, preserving duplicates across scopes."""
+        for (_, alias), (_, target) in self.function_imports.items():
+            if isinstance(target, str) and target.rsplit(".", 1)[-1] == name:
+                yield alias, target
 
     def base_origin(
         self, tree: ast.Module, base: ast.expr
@@ -236,6 +245,30 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
     )
 
 
+def _function_imports(
+    bindings: PythonBindings,
+) -> Mapping[tuple[_Position, str], _FunctionImport]:
+    imports: dict[tuple[_Position, str], _FunctionImport] = {}
+    for scope in bindings.syntax.function_scopes.values():
+        for binding in scope.bindings.values():
+            node = binding.imported
+            if (
+                node is None
+                or bindings.syntax.lookup(binding.name, scope) is not binding
+            ):
+                continue
+            target = (
+                python_import_target(node, cast(ast.alias, binding.node).name)
+                if isinstance(node, ast.ImportFrom)
+                else _position(binding.node)
+            )
+            imports[_position(scope.node), binding.name] = (
+                node.end_lineno or node.lineno,
+                target,
+            )
+    return MappingProxyType(imports)
+
+
 def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
@@ -282,15 +315,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     return PythonLocalCallBindings(
         MappingProxyType(descriptors),
         MappingProxyType(nested_calls),
-        MappingProxyType(
-            {
-                (_position(scope.node), binding.name): _position(binding.node)
-                for scope in bindings.syntax.function_scopes.values()
-                for binding in scope.bindings.values()
-                if binding.imported is not None
-                and bindings.syntax.lookup(binding.name, scope) is binding
-            }
-        ),
+        _function_imports(bindings),
         frozenset(receiver_calls),
         frozenset((cls.lineno, name) for cls, name in bindings.class_member_writes),
         bindings.imported_member_writes(),
@@ -489,22 +514,19 @@ def python_function_import(
         isinstance(node, (ast.Import, ast.ImportFrom)) for node in callers[0].body
     ):
         return PythonExportBinding("unknown")
-    position = python_local_call_bindings(snapshot).function_imports.get(
+    imported = python_local_call_bindings(snapshot).function_imports.get(
         (_position(callers[0]), name)
     )
-    if position is None:
+    # The compact edge carries no column to order same-line reads.
+    if imported is None or imported[0] >= line:
         return PythonExportBinding("unknown")
+    target = imported[1]
+    if isinstance(target, str):
+        return PythonExportBinding("reexport", (target,))
     for node in callers[0].body:
-        # The compact edge carries no column to order same-line reads.
-        if (
-            not isinstance(node, (ast.Import, ast.ImportFrom))
-            or (node.end_lineno or node.lineno) >= line
-        ):
+        if not isinstance(node, ast.Import):
             continue
         for alias in node.names:
-            if _position(alias) == position:
-                if isinstance(node, ast.Import):
-                    return PythonExportBinding("module", module_import=alias)
-                target = python_import_target(node, alias.name)
-                return PythonExportBinding("reexport", (target,))
+            if _position(alias) == target:
+                return PythonExportBinding("module", module_import=alias)
     return PythonExportBinding("unknown")

@@ -8,10 +8,18 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import combinations, islice
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING
 
+from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .navigation_overlap_projection import (
+    OverlapCursor,
+    OverlapGroup,
+    OverlapProjection,
+    OverlapSite,
+)
+from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
 from .structural_locality import _body_without_docstring
@@ -27,36 +35,20 @@ _MAX_SITES = 4
 _MAX_BODY_NODES = 512
 
 
-class _Site(NamedTuple):
-    path: str
-    line: int
-    name: str
-    kind: str = ""
-    owner: str = ""
-
-    def record(self) -> dict[str, object]:
-        record: dict[str, object] = {
-            "path": self.path,
-            "line": self.line,
-            "name": self.name,
-        }
-        if self.kind:
-            record.update(kind=self.kind, owner=self.owner or None)
-        return record
-
-
 @dataclass
 class _Observations:
     body_limit_count: int = 0
-    names: dict[tuple[str, str], list[_Site]] = field(
+    names: dict[tuple[str, str], list[OverlapSite]] = field(
         default_factory=lambda: defaultdict(list)
     )
-    bodies: dict[bytes, list[_Site]] = field(default_factory=lambda: defaultdict(list))
-    defaults: dict[str, list[tuple[_Site, tuple[type, object] | None]]] = field(
+    bodies: dict[bytes, list[OverlapSite]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
+    defaults: dict[str, list[tuple[OverlapSite, tuple[type, object] | None]]] = field(
         default_factory=lambda: defaultdict(list)
     )
 
-    def name(self, kind: str, site: _Site) -> None:
+    def name(self, kind: str, site: OverlapSite) -> None:
         name = site.name
         terms = sorted(set(identifier_terms(name)) - {name.lower()})
         if len(terms) >= 2:
@@ -65,7 +57,7 @@ class _Observations:
         elif len(name) >= 5 and not name.startswith("__"):
             self.names[kind, name.lower()].append(site)
 
-    def default(self, site: _Site, value: ast.expr) -> None:
+    def default(self, site: OverlapSite, value: ast.expr) -> None:
         # Compare syntax locally. No authored values or their digests leave this read.
         literal = (
             (type(value.value), value.value)
@@ -84,12 +76,14 @@ class _Observations:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for parameter, value in function_defaults(node):
                     self.default(
-                        _Site(path, value.lineno, parameter.arg, "parameter", owner),
+                        OverlapSite(
+                            path, value.lineno, parameter.arg, "parameter", owner
+                        ),
                         value,
                     )
                 body = _body_without_docstring(node)
                 if len(body) >= 2:
-                    self._body(_Site(path, node.lineno, node.name), body)
+                    self._body(OverlapSite(path, node.lineno, node.name), body)
             elif isinstance(node, (ast.ClassDef, ast.Module)):
                 self._fields(path, owner, node.body)
             pending.extend((child, owner) for child in ast.iter_child_nodes(node))
@@ -103,18 +97,18 @@ class _Observations:
                 and stmt.value
             ):
                 self.default(
-                    _Site(path, stmt.value.lineno, stmt.target.id, kind, owner),
+                    OverlapSite(path, stmt.value.lineno, stmt.target.id, kind, owner),
                     stmt.value,
                 )
             elif isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
                 target = stmt.targets[0]
                 if isinstance(target, ast.Name) and target.id.isupper():
                     self.default(
-                        _Site(path, stmt.value.lineno, target.id, kind, owner),
+                        OverlapSite(path, stmt.value.lineno, target.id, kind, owner),
                         stmt.value,
                     )
 
-    def _body(self, site: _Site, body: list[ast.stmt]) -> None:
+    def _body(self, site: OverlapSite, body: list[ast.stmt]) -> None:
         block = ast.Module(body=body, type_ignores=[])
         if next(islice(ast.walk(block), _MAX_BODY_NODES, None), None) is not None:
             self.body_limit_count += 1
@@ -127,27 +121,19 @@ class _Observations:
         self.bodies[fingerprint].append(site)
 
 
-def _group(sites: list[_Site], **facts: str) -> dict[str, object]:
+def _group(sites: list[OverlapSite], **facts: str) -> OverlapGroup:
     # Show distinct files first even when one member declares the name repeatedly.
-    first: dict[str, _Site] = {}
+    first: dict[str, OverlapSite] = {}
     rest = []
     for site in sorted(sites):
         if site.path in first:
             rest.append(site)
         else:
             first[site.path] = site
-    return {
-        **facts,
-        "site_count": len(sites),
-        "sites": [site.record() for site in [*first.values(), *rest][:_MAX_SITES]],
-    }
+    return OverlapGroup([*first.values(), *rest], facts)
 
 
-def _preview(groups: list[dict[str, object]]) -> dict[str, object]:
-    return {"observed_groups": len(groups), "groups": groups[:_MAX_GROUPS]}
-
-
-def _names(facts: _Observations, family: str) -> dict[str, object]:
+def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
     groups = []
     seen = set()
     for (kind, terms), sites in sorted(facts.names.items()):
@@ -157,10 +143,10 @@ def _names(facts: _Observations, family: str) -> dict[str, object]:
         if identity not in seen:
             groups.append(_group(sites, kind=kind, shared_terms=terms))
             seen.add(identity)
-    return _preview(groups)
+    return groups
 
 
-def _defaults(facts: _Observations) -> dict[str, object]:
+def _defaults(facts: _Observations) -> list[OverlapGroup]:
     groups = []
     for key, occurrences in sorted(facts.defaults.items()):
         sites = [site for site, _ in occurrences]
@@ -175,7 +161,7 @@ def _defaults(facts: _Observations) -> dict[str, object]:
                 syntax="expression-present" if None in literals else state,
             )
         )
-    return _preview(groups)
+    return groups
 
 
 def _observe_file(
@@ -196,18 +182,36 @@ def _observe_file(
         except (ValueError, SyntaxError, RecursionError):
             return "parse-failed"
         facts.python(path, tree)
-    facts.name("file", _Site(path, 1, PurePosixPath(path).stem))
+    facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
     for item in structure.reads.symbols_for_path(path):
         if item["kind"] in {"function", "method", "class"}:
             facts.name(
                 "symbol",
-                _Site(path, locality_coordinate(item["start_line"]), str(item["name"])),
+                OverlapSite(
+                    path, locality_coordinate(item["start_line"]), str(item["name"])
+                ),
             )
     return len(raw)
 
 
+def _provider_signatures(
+    structure: RepositoryStructure, paths: list[str]
+) -> dict[str, str | None]:
+    grammars = {source_grammar(path) for path in paths}
+    return {
+        grammar: structure.index.range_provider.signature(grammar)
+        for grammar in sorted(item for item in grammars if item is not None)
+    }
+
+
 def navigation_overlap(
-    structure: RepositoryStructure, prefix: str, targets: tuple[str, ...]
+    structure: RepositoryStructure,
+    prefix: str,
+    targets: tuple[str, ...],
+    *,
+    selection_limit: int,
+    repository_identity: str,
+    cursor: OverlapCursor | None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     paths = (
@@ -225,7 +229,7 @@ def navigation_overlap(
             skipped[size] += 1
         else:
             used += size
-    return {
+    observation: dict[str, object] = {
         "scope": "target-files" if targets else "scoped-files",
         "bounds": {
             "files": _MAX_FILES,
@@ -241,14 +245,30 @@ def navigation_overlap(
         "more_files": len(paths) > _MAX_FILES,
         "body_limit_count": facts.body_limit_count,
         "negative_evidence_admissible": False,
+    }
+    families = {
         "file_names": _names(facts, "file"),
         "symbol_names": _names(facts, "symbol"),
-        "python_bodies": _preview(
-            [
-                _group(sites)
-                for sites in facts.bodies.values()
-                if len({site.path for site in sites}) > 1
-            ]
-        ),
+        "python_bodies": [
+            _group(sites)
+            for sites in facts.bodies.values()
+            if len({site.path for site in sites}) > 1
+        ],
         "python_defaults": _defaults(facts),
+    }
+    return {
+        **observation,
+        **OverlapProjection(_MAX_GROUPS, _MAX_SITES).project(
+            families,
+            {
+                "repository_identity": repository_identity,
+                "policy": structure.files.policy_fingerprint(),
+                "provider": native_producer_implementation_identity(),
+                "syntax": _provider_signatures(structure, sample),
+                "selection": (prefix, targets, selection_limit),
+                "sample": sample,
+                "observation": observation,
+            },
+            cursor,
+        ),
     }

@@ -1,0 +1,252 @@
+=== baseline-tests.txt ===
+........................................................................ [ 33%]
+........................................................................ [ 66%]
+..................F......................................F.........F...  [100%]
+=================================== FAILURES ===================================
+_______________________ test_service_task_change_impact ________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-2/test_service_task_change_impac0')
+
+    def test_service_task_change_impact(tmp_path: Path) -> None:
+        task = _repo(tmp_path)
+        socket_path = tmp_path / "change-impact.sock"
+        service = CodeMapService(tmp_path, socket_path=socket_path)
+        thread = threading.Thread(target=service.serve_forever, daemon=True)
+        thread.start()
+        client = CodeMapServiceClient(tmp_path, socket_path=socket_path)
+>       _wait(client)
+
+tests/test_task_change_impact.py:236:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <hashmarks.codemap.service.CodeMapServiceClient object at 0x7fdd1c7c6810>
+
+    def _wait(client: CodeMapServiceClient) -> None:
+        for _ in range(100):
+            try:
+                client.status()
+                return
+            except OSError:
+                time.sleep(0.01)
+>       raise AssertionError("service did not start")
+E       AssertionError: service did not start
+
+tests/test_task_change_impact.py:226: AssertionError
+________________ test_cross_repository_packet_service_roundtrip ________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-2/test_cross_repository_packet_s0')
+fake_maven_wrapper = <function fake_maven_wrapper.<locals>.install at 0x7fdd1ce7b880>
+
+    def test_cross_repository_packet_service_roundtrip(
+        tmp_path: Path, fake_maven_wrapper: Callable[[Path], None]
+    ) -> None:
+        _repo(tmp_path, fake_maven_wrapper)
+        socket_path = tmp_path / "cross-repo.sock"
+        service = CodeMapService(tmp_path, socket_path=socket_path)
+        thread = threading.Thread(target=service.serve_forever, daemon=True)
+        thread.start()
+        client = CodeMapServiceClient(tmp_path, socket_path=socket_path)
+        deadline = time.time() + 5
+        while True:
+            try:
+>               client.status()
+
+tests/test_cross_repository_evidence_packet.py:130:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+hashmarks/codemap/service.py:1047: in status
+    return self.request("status")
+           ^^^^^^^^^^^^^^^^^^^^^^
+hashmarks/codemap/service.py:1006: in request
+    sock = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = <socket.socket fd=-1, family=0, type=0, proto=0>
+family = <AddressFamily.AF_UNIX: 1>, type = <SocketKind.SOCK_STREAM: 1>
+proto = 0, fileno = None
+
+    def __init__(self, family=-1, type=-1, proto=-1, fileno=None):
+        # For user code address family and type values are IntEnum members, but
+        # for the underlying _socket.socket they're just integers. The
+        # constructor of _socket.socket converts the given argument to an
+        # integer automatically.
+        if fileno is None:
+            if family == -1:
+                family = AF_INET
+            if type == -1:
+                type = SOCK_STREAM
+            if proto == -1:
+                proto = 0
+>       _socket.socket.__init__(self, family, type, proto, fileno)
+E       PermissionError: [Errno 1] Operation not permitted
+
+/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py:233: PermissionError
+______________________ test_service_exposes_freshness_map ______________________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-2/test_service_exposes_freshness0')
+
+    def test_service_exposes_freshness_map(tmp_path: Path) -> None:
+        task = _repo(tmp_path)
+        socket_path = tmp_path / "hm.sock"
+        service = CodeMapService(tmp_path, socket_path=socket_path)
+        thread = threading.Thread(target=service.serve_forever, daemon=True)
+        thread.start()
+        client = CodeMapServiceClient(tmp_path, socket_path=socket_path)
+>       _wait(client)
+
+tests/test_evidence_freshness_map.py:262:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+client = <hashmarks.codemap.service.CodeMapServiceClient object at 0x7fdd1c869880>
+
+    def _wait(client: CodeMapServiceClient) -> None:
+        for _ in range(100):
+            try:
+                client.status()
+                return
+            except OSError:
+                time.sleep(0.01)
+>       raise AssertionError("service did not start")
+E       AssertionError: service did not start
+
+tests/test_evidence_freshness_map.py:252: AssertionError
+=============================== warnings summary ===============================
+tests/test_task_change_impact.py::test_service_task_change_impact
+  /workspace/scratch/669dfa5a47c1/Hashmarks/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-1 (serve_forever)
+
+  Traceback (most recent call last):
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/workspace/scratch/669dfa5a47c1/Hashmarks/hashmarks/codemap/service.py", line 958, in serve_forever
+      server = _Server(str(self.socket_path), _Handler)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 453, in __init__
+      self.socket = socket.socket(self.address_family,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+      _socket.socket.__init__(self, family, type, proto, fileno)
+  PermissionError: [Errno 1] Operation not permitted
+
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip
+  /workspace/scratch/669dfa5a47c1/Hashmarks/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-2 (serve_forever)
+
+  Traceback (most recent call last):
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/workspace/scratch/669dfa5a47c1/Hashmarks/hashmarks/codemap/service.py", line 958, in serve_forever
+      server = _Server(str(self.socket_path), _Handler)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 453, in __init__
+      self.socket = socket.socket(self.address_family,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+      _socket.socket.__init__(self, family, type, proto, fileno)
+  PermissionError: [Errno 1] Operation not permitted
+
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map
+  /workspace/scratch/669dfa5a47c1/Hashmarks/.venv/lib/python3.12/site-packages/_pytest/threadexception.py:58: PytestUnhandledThreadExceptionWarning: Exception in thread Thread-3 (serve_forever)
+
+  Traceback (most recent call last):
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1075, in _bootstrap_inner
+      self.run()
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/threading.py", line 1012, in run
+      self._target(*self._args, **self._kwargs)
+    File "/workspace/scratch/669dfa5a47c1/Hashmarks/hashmarks/codemap/service.py", line 958, in serve_forever
+      server = _Server(str(self.socket_path), _Handler)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socketserver.py", line 453, in __init__
+      self.socket = socket.socket(self.address_family,
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/socket.py", line 233, in __init__
+      _socket.socket.__init__(self, family, type, proto, fileno)
+  PermissionError: [Errno 1] Operation not permitted
+
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+    warnings.warn(pytest.PytestUnhandledThreadExceptionWarning(msg))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_task_change_impact.py::test_service_task_change_impact - As...
+FAILED tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip
+FAILED tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map
+3 failed, 212 passed, 3 warnings in 14.21s
+
+
+=== candidate-tests.txt ===
+........................................................................ [ 24%]
+........................................................................ [ 49%]
+........................................................................ [ 74%]
+........................................................................ [ 99%]
+..                                                                       [100%]
+290 passed, 3 deselected in 7.97s
+
+
+=== architecture-docs-tests.txt ===
+........................................................................ [ 78%]
+....................                                                     [100%]
+92 passed in 13.87s
+
+
+=== import-authority-tests.txt ===
+........................................................................ [ 40%]
+........................................................................ [ 80%]
+...................s...............                                      [100%]
+178 passed, 1 skipped in 2.61s
+
+
+=== agent-preflight.txt ===
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1 file reformatted, 1088 files left unchanged
+1089 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}
+
+
+=== typecheck-isolated-environment.txt ===
+Downloading cpython-3.11.18-linux-x86_64-gnu (download) (29.4MiB)
+ Downloaded cpython-3.11.18-linux-x86_64-gnu (download)
+Using CPython 3.11.18
+Creating virtual environment at: .typing-venv
+Downloading pydantic-core (2.0MiB)
+ Downloaded pydantic-core
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 46 packages in 1.05s
+All checks passed!
+/workspace/scratch/669dfa5a47c1/Hashmarks-fixes/hashmarks/watcher.py
+  /workspace/scratch/669dfa5a47c1/Hashmarks-fixes/hashmarks/watcher.py:408:18 - error: Import "watchdog.events" could not be resolved (reportMissingImports)
+  /workspace/scratch/669dfa5a47c1/Hashmarks-fixes/hashmarks/watcher.py:409:18 - error: Import "watchdog.observers" could not be resolved (reportMissingImports)
+  /workspace/scratch/669dfa5a47c1/Hashmarks-fixes/hashmarks/watcher.py:474:16 - error: Import "watchdog" could not be resolved (reportMissingImports)
+3 errors, 0 warnings, 0 informations
+make: *** [Makefile:258: pyright-check] Error 1
+
+
+=== typecheck.txt ===
+Using CPython 3.11.18
+Removed virtual environment at: .venv
+Creating virtual environment at: .venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 46 packages in 1.06s
+All checks passed!
+0 errors, 0 warnings, 0 informations

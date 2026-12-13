@@ -40,7 +40,8 @@ FRESHNESS_MAP_DEFAULT_OPTIONS = FreshnessMapOptions()
 FRESHNESS_MAP_SCHEMA = "hashmarks.evidence-freshness-map.v1"
 
 
-def ownership_projection(action: Mapping[str, object]) -> dict[str, object] | None:
+def project_ownership_summary(action: Mapping[str, object]) -> dict[str, object] | None:
+    """Retain the same bounded ownership facts across derived evidence packets."""
     ownership = action.get("ownership_resolution")
     if not isinstance(ownership, Mapping):
         return None
@@ -422,7 +423,7 @@ class EvidenceFreshnessMapMixin(ReadScopeOwner):
             entries = [
                 self._ownership_freshness_entry(
                     scope,
-                    ownership_projection(action),
+                    project_ownership_summary(action),
                 ),
                 self._impact_freshness_entry(scope, impact),
                 self._verification_freshness_entry(
