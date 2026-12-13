@@ -24,6 +24,7 @@ from .python_exports import (
     python_import_alias_targets,
     python_import_target,
     python_reexport_targets,
+    python_source_functions,
     static_all_exports,
 )
 
@@ -199,16 +200,16 @@ class _CallReferenceSearch:
     remaining: int
     frontier: deque[tuple[str, int]]
     visited: set[str] = field(default_factory=set)
-    imports: set[tuple[str, str]] = field(default_factory=set)
+    imports: set[tuple[str, str, str]] = field(default_factory=set)
     rows: list[dict[str, object]] = field(default_factory=list)
     complete: bool = True
 
-    def _aliases(self, path: str, name: str, depth: int) -> None:
-        if (path, name) in self.imports:
+    def _aliases(self, path: str, name: str, source: str, depth: int) -> None:
+        if (path, name, source) in self.imports:
             return
-        self.imports.add((path, name))
+        self.imports.add((path, name, source))
         aliases, complete = self.resolver._python_reverse_import_aliases(
-            path, name, self.target
+            path, name, source, self.target
         )
         self.complete &= complete
         for alias in aliases:
@@ -233,7 +234,7 @@ class _CallReferenceSearch:
             if row.get("kind") == "call":
                 self.rows.append(dict(row))
             elif row.get("kind") == "import":
-                self._aliases(path, name, depth)
+                self._aliases(path, name, str(row.get("source") or ""), depth)
 
     def run(self) -> tuple[list[dict[str, object]], bool]:
         while self.frontier and self.remaining:
@@ -306,7 +307,7 @@ class RepositoryImports:
         return search.run()
 
     def _python_reverse_import_aliases(
-        self, path: str, name: str, target: tuple[str, str]
+        self, path: str, name: str, source: str, target: tuple[str, str]
     ) -> tuple[list[str], bool]:
         decision = self.files.decide(path)
         if (
@@ -316,19 +317,31 @@ class RepositoryImports:
         ):
             return [], False
         try:
-            tree = read_python_ast(self.workspace / path).tree
+            snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], False
-        candidates = python_import_alias_targets(tree, name)
+        if source:
+            callers = python_source_functions(
+                snapshot.function_definitions_by_qualname, source
+            )
+            if len(callers) != 1:
+                return [], False
+            candidates = python_import_alias_targets(callers[0], name)
+        else:
+            candidates = python_import_alias_targets(snapshot.tree, name)
         complete = len(candidates) <= 16
         aliases = []
         for alias, imported in candidates[:16]:
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
                 complete = False
-            if symbols == [target] and not unresolved:
-                if self._python_export_binding(path, alias) == ("reexport", [imported]):
-                    aliases.append(alias)
+            # Local aliases nominate calls only. The forward resolver must
+            # still prove the binding at each call site in its own scope.
+            elif symbols == [target] and (
+                source
+                or self._python_export_binding(path, alias) == ("reexport", [imported])
+            ):
+                aliases.append(alias)
         return sorted(set(aliases)), complete
 
     def _python_imported_call_name(self, source_path: str, called_name: str) -> str:
@@ -349,14 +362,42 @@ class RepositoryImports:
         return self._python_export_observation(path, name).declaration is not None
 
     def _resolve_import_symbol_evidence(
-        self, source_path: str, target: str
+        self,
+        source_path: str,
+        target: str,
+        *,
+        caller: PythonAstSnapshot | None = None,
+        member: str | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         """Expose exact declaration leaves from the existing bounded import walk."""
         paths = self._python_from_target_paths(source_path, target)
         name = target.lstrip(".").rsplit(".", 1)[-1]
-        return self._python_member_symbol_evidence(
-            paths, name, unresolved=len(paths) != 1
+        supporting: set[tuple[str, str]] | None = None
+        if caller is not None:
+            writes = python_local_call_bindings(caller).imported_member_writes
+            if writes is None:
+                return [], True
+            if writes:
+                supporting = set()
+        symbols, unresolved = self._python_member_symbol_evidence(
+            paths, name, unresolved=len(paths) != 1, supporting_bindings=supporting
         )
+        # A caller can patch the selected function through a different alias
+        # of its defining module, even when it imports via a facade.
+        if supporting and not unresolved:
+            for path, exported in supporting:
+                row = self.reads.file_row(path)
+                module = str((row or {}).get("module_name") or "")
+                if not module or python_import_member_changed(
+                    caller,
+                    module,
+                    f"{exported}.{member}" if member else exported,
+                    relative_package=lambda level: (
+                        self._python_relative_module_candidate(source_path, "." * level)
+                    ),
+                ):
+                    return [], True
+        return symbols, unresolved
 
     def _python_module_call_evidence(
         self,

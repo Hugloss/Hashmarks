@@ -3,12 +3,12 @@
 from __future__ import annotations
 
 import ast
-from collections import defaultdict
+from collections import Counter, defaultdict, deque
 from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import combinations, islice
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from hashmarks.python_ast_cache import parse_python_ast
 
@@ -25,7 +25,24 @@ _MAX_BYTES = 8 * 1024 * 1024
 _MAX_GROUPS = 8
 _MAX_SITES = 4
 _MAX_BODY_NODES = 512
-_Site = tuple[str, int, str]
+
+
+class _Site(NamedTuple):
+    path: str
+    line: int
+    name: str
+    kind: str = ""
+    owner: str = ""
+
+    def record(self) -> dict[str, object]:
+        record: dict[str, object] = {
+            "path": self.path,
+            "line": self.line,
+            "name": self.name,
+        }
+        if self.kind:
+            record.update(kind=self.kind, owner=self.owner or None)
+        return record
 
 
 @dataclass
@@ -40,7 +57,7 @@ class _Observations:
     )
 
     def name(self, kind: str, site: _Site) -> None:
-        name = site[2]
+        name = site.name
         terms = sorted(set(identifier_terms(name)) - {name.lower()})
         if len(terms) >= 2:
             for pair in combinations(terms[:6], 2):
@@ -48,38 +65,54 @@ class _Observations:
         elif len(name) >= 5 and not name.startswith("__"):
             self.names[kind, name.lower()].append(site)
 
-    def default(self, path: str, key: str, value: ast.expr) -> None:
+    def default(self, site: _Site, value: ast.expr) -> None:
         # Compare syntax locally. No authored values or their digests leave this read.
         literal = (
             (type(value.value), value.value)
             if isinstance(value, ast.Constant)
             else None
         )
-        self.defaults[key.casefold()].append(((path, value.lineno, key), literal))
+        self.defaults[site.name.casefold()].append((site, literal))
 
     def python(self, path: str, tree: ast.Module) -> None:
-        for node in ast.walk(tree):
+        # Preserve breadth-first sampling while retaining the lexical parent.
+        pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
+        while pending:
+            node, owner = pending.popleft()
+            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                owner = f"{owner}.{node.name}" if owner else node.name
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for parameter, value in function_defaults(node):
-                    self.default(path, parameter.arg, value)
+                    self.default(
+                        _Site(path, value.lineno, parameter.arg, "parameter", owner),
+                        value,
+                    )
                 body = _body_without_docstring(node)
                 if len(body) >= 2:
-                    self._body((path, node.lineno, node.name), body)
+                    self._body(_Site(path, node.lineno, node.name), body)
             elif isinstance(node, (ast.ClassDef, ast.Module)):
-                self._fields(path, node.body)
+                self._fields(path, owner, node.body)
+            pending.extend((child, owner) for child in ast.iter_child_nodes(node))
 
-    def _fields(self, path: str, statements: list[ast.stmt]) -> None:
+    def _fields(self, path: str, owner: str, statements: list[ast.stmt]) -> None:
+        kind = "class-member" if owner else "module-assignment"
         for stmt in statements:
             if (
                 isinstance(stmt, ast.AnnAssign)
                 and isinstance(stmt.target, ast.Name)
                 and stmt.value
             ):
-                self.default(path, stmt.target.id, stmt.value)
+                self.default(
+                    _Site(path, stmt.value.lineno, stmt.target.id, kind, owner),
+                    stmt.value,
+                )
             elif isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
                 target = stmt.targets[0]
                 if isinstance(target, ast.Name) and target.id.isupper():
-                    self.default(path, target.id, stmt.value)
+                    self.default(
+                        _Site(path, stmt.value.lineno, target.id, kind, owner),
+                        stmt.value,
+                    )
 
     def _body(self, site: _Site, body: list[ast.stmt]) -> None:
         block = ast.Module(body=body, type_ignores=[])
@@ -99,17 +132,14 @@ def _group(sites: list[_Site], **facts: str) -> dict[str, object]:
     first: dict[str, _Site] = {}
     rest = []
     for site in sorted(sites):
-        if site[0] in first:
+        if site.path in first:
             rest.append(site)
         else:
-            first[site[0]] = site
+            first[site.path] = site
     return {
         **facts,
         "site_count": len(sites),
-        "sites": [
-            {"path": path, "line": line, "name": name}
-            for path, line, name in [*first.values(), *rest][:_MAX_SITES]
-        ],
+        "sites": [site.record() for site in [*first.values(), *rest][:_MAX_SITES]],
     }
 
 
@@ -121,7 +151,7 @@ def _names(facts: _Observations, family: str) -> dict[str, object]:
     groups = []
     seen = set()
     for (kind, terms), sites in sorted(facts.names.items()):
-        if kind != family or len({site[0] for site in sites}) < 2:
+        if kind != family or len({site.path for site in sites}) < 2:
             continue
         identity = tuple(sorted(sites))
         if identity not in seen:
@@ -134,7 +164,7 @@ def _defaults(facts: _Observations) -> dict[str, object]:
     groups = []
     for key, occurrences in sorted(facts.defaults.items()):
         sites = [site for site, _ in occurrences]
-        if len({site[0] for site in sites}) < 2:
+        if len({site.path for site in sites}) < 2:
             continue
         literals = {value for _, value in occurrences}
         state = "matching-literals" if len(literals) == 1 else "different-literals"
@@ -153,25 +183,25 @@ def _observe_file(
     facts: _Observations,
     path: str,
     remaining: int,
-) -> int | None:
+) -> int | str:
     meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
     if raw is None or meta.get("index_state") != "indexed":
-        return None
+        return str(meta.get("reason", "unindexed"))
     row = structure.reads.file_row(path)
     if not row or row.get("parse_error") is not None:
-        return None
+        return "syntax-unavailable"
     if row["language"] == "python":
         try:
             tree = parse_python_ast(raw, filename=path)
         except (ValueError, SyntaxError, RecursionError):
-            return None
+            return "parse-failed"
         facts.python(path, tree)
-    facts.name("file", (path, 1, PurePosixPath(path).stem))
+    facts.name("file", _Site(path, 1, PurePosixPath(path).stem))
     for item in structure.reads.symbols_for_path(path):
         if item["kind"] in {"function", "method", "class"}:
             facts.name(
                 "symbol",
-                (path, locality_coordinate(item["start_line"]), str(item["name"])),
+                _Site(path, locality_coordinate(item["start_line"]), str(item["name"])),
             )
     return len(raw)
 
@@ -186,11 +216,13 @@ def navigation_overlap(
         else structure.store.navigation_files(prefix, limit=_MAX_FILES + 1)
     )
     facts = _Observations()
-    used = skipped = 0
-    for path in paths[:_MAX_FILES]:
+    used = 0
+    skipped: Counter[str] = Counter()
+    sample = paths[:_MAX_FILES]
+    for path in sample:
         size = _observe_file(structure, facts, path, _MAX_BYTES - used)
-        if size is None:
-            skipped += 1
+        if isinstance(size, str):
+            skipped[size] += 1
         else:
             used += size
     return {
@@ -202,8 +234,10 @@ def navigation_overlap(
             "sites_per_group": _MAX_SITES,
             "python_body_nodes": _MAX_BODY_NODES,
         },
-        "files_observed": min(len(paths), _MAX_FILES) - skipped,
-        "files_skipped": skipped,
+        "scanned_path_range": [sample[0], sample[-1]] if sample else [],
+        "files_observed": len(sample) - skipped.total(),
+        "files_skipped": skipped.total(),
+        "skip_reasons": dict(skipped),
         "more_files": len(paths) > _MAX_FILES,
         "body_limit_count": facts.body_limit_count,
         "negative_evidence_admissible": False,
@@ -213,7 +247,7 @@ def navigation_overlap(
             [
                 _group(sites)
                 for sites in facts.bodies.values()
-                if len({site[0] for site in sites}) > 1
+                if len({site.path for site in sites}) > 1
             ]
         ),
         "python_defaults": _defaults(facts),

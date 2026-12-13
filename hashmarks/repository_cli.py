@@ -611,7 +611,9 @@ def _navigation_profile_code(args: Namespace) -> int:
 
         log_command_output(logger, navigation_table(value))
     else:
-        _print_operation("navigation_profile", value, presentation=args.presentation)
+        _print_operation(
+            "navigation_profile", value, presentation=args.presentation, compact=True
+        )
     return 0
 
 
@@ -633,6 +635,7 @@ def _structural_locality_code(args: Namespace) -> int:
         value,
         mode=args.result_mode,
         presentation=args.presentation,
+        compact=True,
     )
     return 0
 

@@ -810,6 +810,39 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def navigation_inventory(
+        self, prefix: str, paths: tuple[str, ...]
+    ) -> list[tuple[str, str, int]]:
+        """Count scoped index records before target or overlap limits, without paths."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        if paths:
+            scope = "path IN (" + ",".join("?" for _ in paths) + ")"
+            params = paths
+        else:
+            scope = "(?='' OR path=? OR (path>=? AND path<?))"
+            params = (prefix, prefix, prefix + "/", prefix + "0")
+        # Never disclose paths, languages or parser diagnostics for hidden members.
+        # Python parse errors may contain source text and cannot be grouping keys.
+        self._count_read("navigation_inventory")
+        with self._lock:
+            rows = self._db.execute(
+                f"""SELECT CASE WHEN evidence_visibility='source' THEN language ELSE '' END,
+                           CASE WHEN evidence_visibility!='source' THEN evidence_visibility
+                                WHEN parse_error IS NULL THEN
+                                  CASE WHEN language='python' OR EXISTS (
+                                      SELECT 1 FROM symbol s WHERE s.path=file_map.path
+                                      AND s.kind IN ('function','method','class'))
+                                    THEN 'indexed' ELSE 'no-indexed-declarations' END
+                                WHEN parse_error IN ('native-syntax-unavailable',
+                                    'native-syntax-node-bound','native-syntax-provider-changed')
+                                    THEN parse_error
+                                ELSE 'parse-failed' END, COUNT(*)
+                    FROM file_map WHERE {scope} GROUP BY 1,2 ORDER BY 1,2""",
+                params,
+            ).fetchall()
+        return [(str(language), str(state), int(n)) for language, state, n in rows]
+
     def navigation_files(self, prefix: str, *, limit: int) -> list[str]:
         """Read a deterministic prefix of visible parsed files for overlap evidence."""
         if TYPE_CHECKING:

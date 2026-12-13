@@ -31,7 +31,7 @@ _CHANGE_IMPACT_SURFACES = (
 )
 
 
-def _change_impact_roles(path: str) -> tuple[str, ...]:
+def change_impact_roles(path: str) -> tuple[str, ...]:
     domains = set(classify_repository_path(path))
     roles: list[str] = []
     if RepositoryDomain.TEST in domains:
@@ -72,7 +72,7 @@ class _ChangeImpactAccumulator:
         if path in self.roots:
             return
         domains = [domain.value for domain in classify_repository_path(path)]
-        for role in _change_impact_roles(path):
+        for role in change_impact_roles(path):
             key = (role, path)
             if key in self.seen or len(self.surfaces[role]) >= self.limit_per_surface:
                 continue

@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
+from dataclasses import dataclass, field
 
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
@@ -38,6 +39,32 @@ class LocalityNode(LocalityNodeFacts):
     symbol_id: str
     symbol_source_identity: str
     symbol_evidence_identity: str
+
+
+@dataclass
+class LocalityReadReuse:
+    """Disposable for one profile in one synchronized read scope."""
+
+    nodes: dict[tuple[str, str, int, int], LocalityNode] = field(default_factory=dict)
+    impacts: dict[str, frozenset[str]] = field(default_factory=dict)
+    files: dict[str, dict[str, object]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class LocalityVerification:
+    impact: frozenset[str]
+    callers: frozenset[str]
+
+    def paths(self) -> list[str]:
+        return sorted(self.impact | self.callers)
+
+    def reasons(self, paths: Sequence[str]) -> list[list[str]]:
+        """One reason list per returned path, retaining both independent witnesses."""
+        return [
+            (["file-impact"] if path in self.impact else [])
+            + (["exact-caller"] if path in self.callers else [])
+            for path in paths
+        ]
 
 
 def locality_coordinate(value: object) -> int:

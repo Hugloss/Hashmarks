@@ -12,12 +12,16 @@ The projection is repository evidence, not refactor policy. It is intended for e
 
 Use one read to compare the code around several entry points. The CLI
 synchronizes CodeMap once. The result belongs to one generation, even when
-the same callee appears under several targets.
+the same callee appears under several targets. Start at the repository root,
+narrow to the production subtree, then inspect one subsystem. Use the same
+explicit targets when comparing revisions.
 
 ```bash
 hashmarks navigation-profile --table
 hashmarks navigation-profile --path src --limit 3 --table
+hashmarks navigation-profile --path src/billing --overlap --table
 hashmarks navigation-profile src/orders.py::total src/tax.py::estimate
+hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128 --ref-limit 512
 ```
 
 ```python
@@ -46,8 +50,24 @@ Python method. A request can use either of two selection methods.
   comparing different samples.
 
 The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
-freshness, measurement bounds, selection, target rows and a summary. The
-terminal table displays a subset. Its columns have these meanings.
+freshness, measurement bounds, scope, selection, target rows and a summary.
+The CLI emits the full native profile and locality JSON without indentation.
+The terminal table displays a subset.
+
+Read `scope` before interpreting a zero. The inventory counts CodeMap records
+under the requested path or in the explicit target files before target and
+overlap limits. It admits source-visible, parsed Python files (including
+settings-only files) and other parsed files with indexed declarations.
+`excluded_files` groups the rest by reason. An unavailable grammar, a failed
+parse, a syntax node bound and a visibility restriction are distinct. A
+policy-denied path can have no index record. Pruned or unreadable files outside
+the index are unknown. No empty result proves repository absence.
+
+Language capabilities describe the admitted index. Python calls and references
+are bounded static observations. JavaScript and TypeScript declarations and
+module imports do not establish call edges or exact test callers. A complete
+reference query can still have limited language support. `syntax_excluded`
+counts files whose syntax could not be used, even in a mixed scope.
 
 | Column | Meaning |
 | --- | --- |
@@ -57,14 +77,24 @@ terminal table displays a subset. Its columns have these meanings.
 | Files, Symbols | Distinct files and declarations in that context. |
 | Unresolved | Observed call sites with unresolved repository bindings. A limit marker contributes no call. |
 | External | External or unindexed calls. These and unresolved sites add no callee lines. |
-| Tests | Number of structurally related verification files. The JSON previews up to three paths and counts the rest. Inspect the assertions to determine coverage. |
+| Tests | Distinct files related by reverse file impact up to depth three, exact test calls, or both. |
+| Direct | Files with exact indexed test callers of this target. Inspect assertions to determine coverage. |
+
+The JSON previews up to three paths, exact test callers first and then other
+files, alphabetically within each set. `verification_paths_omitted` counts the
+rest. Each `verification_path_reasons` entry corresponds to the path at the
+same position in `verification_paths`. Both `file-impact` and `exact-caller`
+can apply. Use the one-hop locality query for all observed paths and reasons.
+Unresolved candidates and reference limits still apply.
 
 `summary` counts overlapping spans, shared declarations and related test
 paths once across the selected targets. It describes the selected sample.
 Every target uses one hop, up to 64 outgoing calls and up to 256 references
 per symbol. The table marks truncated calls, bounded candidate searches and
 incomplete target reference queries. Zero observed calls cannot establish
-absence. Use `structural-locality` on a specific target for full edge details.
+absence. For a limited row, copy its exact Target into `structural-locality`
+with `--max-depth 1`. Its call and reference limits each support up to 1,024.
+These options do not increase candidate search or verification depth.
 
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
@@ -97,14 +127,21 @@ entry points can identify files to compare even if their helper names differ.
 - **Python defaults.** Function parameter defaults, annotated module or
   class fields and uppercase assignments group by case-folded name.
   The output distinguishes matching constants, different constants and
-  unevaluated expressions. It withholds default values and body hashes.
+  unevaluated expressions. A site identifies a parameter, class member or
+  module assignment, with the enclosing qualified name when present. The
+  observation withholds default values and body hashes.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
 The scan reads up to 256 files in path order and up to 8 MiB of source.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
-The response reports limits, skipped file and body counts and up to eight
-groups per family with four locations each. Narrow the path for more detail.
+The response reports the first and last paths sampled, skip reasons, body
+limits and up to eight groups per family with four locations each. The table
+shows shared terms, setting keys and the number of sites omitted by each
+preview. The range includes skipped paths. The endpoint is not a continuation
+cursor. For omitted sites or groups narrow the directory or pass up to 16
+explicit targets from the files to compare. This produces a new sample and
+can change the groups. Increasing the target limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
 
@@ -646,6 +683,13 @@ repository declaration identity, source visibility, shadowing, ambiguity, cycles
 and the eight-hop bound still qualify resolution. Later assignments do not leave
 an earlier function declaration authoritative. Renamed facade chains retain the
 actual declaration's path and qualified name.
+
+A function-local `from .prices import total as cost` can qualify a later
+`cost()` in the same function. The import must be unconditional and uniquely
+bound before the call. Local alias references nominate possible callers for
+the same forward check. Calls before or on the import line, conflicting or
+conditional bindings, rebinding and writes to the imported member preserve
+uncertainty. A single short-name match cannot resolve them.
 
 An explicit module import can also qualify a direct call. For example,
 `import pkg.service as svc` can bind `svc.publish()` to a unique repository
