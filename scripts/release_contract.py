@@ -4,11 +4,13 @@ import argparse
 import email
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
 import sys
 import tarfile
+import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
@@ -25,7 +27,7 @@ def _log_command_output(*values: object) -> None:
 
 SCHEMA = "hashmarks.release-artifact-manifest.v2"
 PUBLICATION_SCHEMA = "hashmarks.release-publication-manifest.v3"
-STANDALONE_QUALIFICATION_SCHEMA = "hashmarks.standalone-qualification.v1"
+STANDALONE_QUALIFICATION_SCHEMA = "hashmarks.standalone-qualification.v2"
 STANDALONE_QUALIFICATION_FILENAME = "standalone-qualification.json"
 STANDALONE_SPECS = {
     ("linux", "x86_64"): "hashmarks-linux-x86_64",
@@ -35,6 +37,27 @@ REQUIRED_STANDALONES = frozenset(STANDALONE_SPECS)
 BOOTSTRAP_INSTALLERS = {
     "linux-wsl": "install.sh",
     "windows": "install.ps1",
+}
+_STANDALONE_SYNTAX_FILES = {
+    "common.mjs": "export function formatValue(value) {\n  return String(value);\n}\n",
+    "feature.mjs": (
+        'import {formatValue} from "./common.mjs";\n'
+        "export function renderValue(value) {\n  return formatValue(value);\n}\n"
+        "export class Renderer {\n  render(value) {\n"
+        "    return formatValue(value);\n  }\n}\n"
+    ),
+    "feature.ts": (
+        "export function typedValue(value: number): number {\n  return value + 1;\n}\n"
+    ),
+    "feature.tsx": (
+        "export function Panel() {\n  return <section>ready</section>;\n}\n"
+    ),
+}
+_STANDALONE_SYNTAX_TARGETS = {
+    "feature.mjs::renderValue": [2, 4],
+    "feature.mjs::Renderer.render": [6, 8],
+    "feature.ts::typedValue": [1, 3],
+    "feature.tsx::Panel": [1, 3],
 }
 
 
@@ -356,6 +379,173 @@ def _smoke_standalone(path: Path, *, version: str) -> None:
         )
 
 
+def _standalone_syntax_json(
+    path: Path, root: Path, arguments: tuple[str, ...]
+) -> dict[str, object]:
+    environment = dict(os.environ)
+    environment.pop("PYTHONPATH", None)
+    environment.pop("PYTHONHOME", None)
+    environment.update(
+        HASHMARKS_NO_UPDATE_CHECK="1",
+        XDG_CACHE_HOME=str(root.parent / "cache"),
+        LOCALAPPDATA=str(root.parent / "cache"),
+    )
+    try:
+        completed = subprocess.run(
+            [
+                str(path.resolve()),
+                "--workspace",
+                str(root),
+                "--state-dir",
+                str(root.parent / "state"),
+                *arguments,
+            ],
+            cwd=root,
+            env=environment,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise ValueError("standalone native syntax smoke failed to execute") from exc
+    if completed.returncode != 0:
+        raise ValueError(
+            f"standalone native syntax smoke {arguments[0]} failed with "
+            f"exit code {completed.returncode}: {completed.stderr.strip()}"
+        )
+    try:
+        packet = json.loads(completed.stdout)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            "standalone native syntax smoke returned invalid JSON"
+        ) from exc
+    if not isinstance(packet, dict):
+        raise ValueError("standalone native syntax smoke must return a JSON object")
+    return packet
+
+
+def _check_standalone_navigation(packet: dict[str, object]) -> None:
+    rows = packet.get("targets")
+    if not isinstance(rows, list) or len(rows) != len(_STANDALONE_SYNTAX_TARGETS):
+        raise ValueError("standalone native syntax navigation declarations are missing")
+    observed = {}
+    for row in rows:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("target"), str)
+            or not row.get("source_identity")
+        ):
+            raise ValueError("standalone native syntax declaration evidence is missing")
+        observed[row["target"]] = row.get("lines")
+    if observed != _STANDALONE_SYNTAX_TARGETS:
+        raise ValueError("standalone native syntax declaration ranges do not match")
+    if packet.get("negative_evidence_admissible") is not False:
+        raise ValueError("standalone native syntax navigation uncertainty is missing")
+    _check_standalone_navigation_coverage(packet)
+
+
+def _check_standalone_language(row: dict[str, object], count: int) -> None:
+    expected = {
+        "indexed_files": count,
+        "files_without_parse_error": count,
+        "syntax_qualified_files": count,
+        "syntax_unavailable_files": 0,
+        "parse_error_files": 0,
+        "indexed_call_edges": 0,
+        "declaration_basis": "native-syntax",
+        "builtin_call_extraction": "not-emitted",
+        "relationship_completeness": "not-established",
+    }
+    if any(row.get(key) != value for key, value in expected.items()):
+        raise ValueError(
+            "standalone native syntax coverage or relationship limits differ"
+        )
+
+
+def _check_standalone_navigation_coverage(packet: dict[str, object]) -> None:
+    coverage = packet.get("coverage")
+    if (
+        not isinstance(coverage, dict)
+        or coverage.get("scope") != "target-files"
+        or coverage.get("indexed_files") != 3
+        or coverage.get("negative_evidence_admissible") is not False
+    ):
+        raise ValueError("standalone native syntax scoped coverage is missing")
+    rows = coverage.get("languages")
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise ValueError("standalone native syntax language coverage is missing")
+    languages = {row.get("language"): row for row in rows}
+    if set(languages) != {"javascript", "typescript"} or len(rows) != 2:
+        raise ValueError("standalone native syntax language coverage does not match")
+    _check_standalone_language(languages["javascript"], 1)
+    _check_standalone_language(languages["typescript"], 2)
+
+
+def _check_standalone_ecmascript(packet: dict[str, object]) -> None:
+    if packet.get("availability") != "observed":
+        raise ValueError("standalone native ECMAScript syntax is unavailable")
+    if (
+        packet.get("semantic_resolution") != "not-performed"
+        or packet.get("negative_evidence") != "not-admissible"
+    ):
+        raise ValueError("standalone native ECMAScript uncertainty is missing")
+    facts = packet.get("facts")
+    if not isinstance(facts, list) or not all(isinstance(row, dict) for row in facts):
+        raise ValueError("standalone native ECMAScript syntax facts are missing")
+    imports = any(
+        fact.get("kind") == "module-declaration"
+        and fact.get("declaration_kind") == "import"
+        and fact.get("module_specifier") == "./common.mjs"
+        for fact in facts
+    )
+    callees = [fact.get("callee") for fact in facts if fact.get("kind") == "call-site"]
+    calls = any(
+        isinstance(callee, dict) and callee.get("name") == "formatValue"
+        for callee in callees
+    )
+    if not imports or not calls:
+        raise ValueError("standalone native ECMAScript import/call evidence is missing")
+
+
+def _standalone_syntax_evidence() -> dict[str, object]:
+    return {
+        "status": "pass",
+        "grammars": ["javascript", "typescript", "tsx"],
+        "navigation_targets": list(_STANDALONE_SYNTAX_TARGETS),
+        "navigation_coverage": "syntax-qualified-with-relationship-limits",
+        "source_fact_kinds": ["module-declaration", "call-site"],
+    }
+
+
+def _smoke_standalone_syntax(path: Path) -> dict[str, object]:
+    with tempfile.TemporaryDirectory(prefix="hashmarks-standalone-syntax-") as name:
+        root = Path(name) / "repo"
+        root.mkdir()
+        for filename, source in _STANDALONE_SYNTAX_FILES.items():
+            (root / filename).write_text(source, encoding="utf-8", newline="\n")
+        _check_standalone_navigation(
+            _standalone_syntax_json(
+                path, root, ("navigation-profile", *_STANDALONE_SYNTAX_TARGETS)
+            )
+        )
+        _check_standalone_ecmascript(
+            _standalone_syntax_json(
+                path,
+                root,
+                (
+                    "source-observation",
+                    "feature.mjs",
+                    "--result-mode",
+                    "ecmascript",
+                    "--limit",
+                    "32",
+                ),
+            )
+        )
+    return _standalone_syntax_evidence()
+
+
 def standalone_qualification(
     root: Path,
     artifact: Path,
@@ -363,7 +553,6 @@ def standalone_qualification(
     *,
     platform: str,
     architecture: str,
-    smoke: bool = True,
 ) -> dict[str, object]:
     root = root.resolve()
     project = _project(root)
@@ -376,8 +565,8 @@ def standalone_qualification(
         architecture=architecture,
     )
     installer_checksum = _standalone_checksum_row(checksum, standalone)
-    if smoke:
-        _smoke_standalone(artifact, version=version)
+    _smoke_standalone(artifact, version=version)
+    syntax_smoke = _smoke_standalone_syntax(artifact)
 
     payload: dict[str, object] = {
         "schema": STANDALONE_QUALIFICATION_SCHEMA,
@@ -390,6 +579,7 @@ def standalone_qualification(
             "reported_version": version,
             "status": "pass",
         },
+        "syntax_smoke": syntax_smoke,
     }
     payload["qualification_identity"] = _manifest_identity(
         STANDALONE_QUALIFICATION_SCHEMA,
@@ -432,6 +622,8 @@ def _qualification_parts(
         raise ValueError("standalone qualification receipt is malformed")
     if not isinstance(smoke, dict) or smoke.get("status") != "pass":
         raise ValueError("standalone qualification smoke evidence is missing")
+    if value.get("syntax_smoke") != _standalone_syntax_evidence():
+        raise ValueError("standalone qualification native syntax evidence is missing")
 
     project = _project(root)
     version = str(project["version"])
@@ -792,6 +984,9 @@ def _add_package_commands(sub: SubParsers) -> None:
 
 
 def _add_standalone_commands(sub: SubParsers) -> None:
+    syntax = sub.add_parser("standalone-syntax-smoke")
+    syntax.add_argument("--artifact", required=True)
+
     standalone = sub.add_parser("standalone-qualification")
     standalone.add_argument("--root", default=".")
     standalone.add_argument("--artifact", required=True)
@@ -864,6 +1059,10 @@ def _run_validate_tag(args: argparse.Namespace, root: Path) -> int:
 
 
 def _run_standalone_command(args: argparse.Namespace, root: Path) -> int:
+    if args.command == "standalone-syntax-smoke":
+        syntax = _smoke_standalone_syntax(Path(args.artifact))
+        _log_command_output(json.dumps(syntax, indent=2, sort_keys=True))
+        return 0
     if args.command == "standalone-qualification":
         value = standalone_qualification(
             root,
@@ -969,6 +1168,7 @@ def _run_command(args: argparse.Namespace) -> int:
     elif args.command == "materialize-publication":
         result = _run_materialize_publication(args)
     elif args.command in {
+        "standalone-syntax-smoke",
         "standalone-qualification",
         "verify-standalone-qualification",
     }:

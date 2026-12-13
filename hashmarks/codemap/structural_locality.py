@@ -23,7 +23,7 @@ from .ownership.filesystem_lifecycle import locality_lifecycle
 from .python_call_bindings import (
     PythonMethodCall,
     python_direct_method,
-    python_function_module_import,
+    python_function_import,
     python_import_member_changed,
     python_initializer_effect,
     python_local_call_bindings,
@@ -45,6 +45,8 @@ from .structural_locality_model import (
     VERIFICATION_MAX_DEPTH,
     LocalityNode,
     LocalityNodeFacts,
+    LocalityReadReuse,
+    LocalityVerification,
     locality_coordinate,
     locality_dimensions,
     locality_identity,
@@ -238,9 +240,7 @@ class RepositoryStructure(ReadScopeOwner):
             snapshot.function_definitions_by_qualname, source, name
         ):
             if self.files.decide(path).evidence_visibility is EvidenceVisibility.SOURCE:
-                alias = python_function_module_import(snapshot, source, name, line)
-                if alias is not None:
-                    return PythonExportBinding("module", module_import=alias)
+                return python_function_import(snapshot, source, name, line)
             return PythonExportBinding("unknown")
         if python_local_call_bindings(snapshot).module_name_changed(name):
             return PythonExportBinding("ambiguous")
@@ -266,9 +266,11 @@ class RepositoryStructure(ReadScopeOwner):
             self.files.decide(source_path).evidence_visibility
             is EvidenceVisibility.SOURCE
         )
-        if source_qualname and python_function_scope_binds(
-            snapshot.function_definitions_by_qualname, source_qualname, short
-        ):
+        observed = self._python_call_root_binding(
+            source_path, source_qualname, short, line, snapshot
+        )
+        kind, targets = observed.kind, observed.targets
+        if source_qualname and kind == "unknown":
             site = (
                 python_nested_call_site(snapshot, source_qualname, short, line)
                 if visible
@@ -285,15 +287,7 @@ class RepositoryStructure(ReadScopeOwner):
                 else []
             )
             return _binding_result(owned, candidates, unresolved=site is not None)
-        observed = self.imports._python_export_observation(
-            source_path, short, before_line=None if source_qualname else line
-        )
-        kind, targets = observed.kind, observed.targets
-        if (
-            kind in {"ambiguous", "star"}
-            or (kind == "local" and not evidence.complete)
-            or python_local_call_bindings(snapshot).module_name_changed(short)
-        ):
+        if kind in {"ambiguous", "star"} or (kind == "local" and not evidence.complete):
             return None, candidate_ids, True
         if kind == "local":
             local = (
@@ -311,7 +305,7 @@ class RepositoryStructure(ReadScopeOwner):
             )
         if kind == "reexport" and len(targets) == 1:
             symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-                source_path, targets[0]
+                source_path, targets[0], caller=snapshot
             )
             return self._python_imported_symbol_binding(symbols, unresolved, candidates)
         return None, candidate_ids, False
@@ -600,10 +594,12 @@ class RepositoryStructure(ReadScopeOwner):
         target: str,
         import_target: str,
         candidates: list[dict[str, object]],
+        snapshot: PythonAstSnapshot,
     ) -> tuple[dict[str, object] | None, list[str], bool, bool]:
         candidate_ids = sorted(_symbol_id(row) for row in candidates)
+        member = target.split(".", 1)[1]
         symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-            source_path, import_target
+            source_path, import_target, caller=snapshot, member=member
         )
         if unresolved or len(symbols) != 1:
             data_binding = self._python_imported_data_binding(
@@ -611,11 +607,6 @@ class RepositoryStructure(ReadScopeOwner):
             )
             return None, candidate_ids, not data_binding, data_binding
         path, class_name = symbols[0]
-        member = target.split(".", 1)[1]
-        if python_import_member_changed(
-            self._python_snapshot(source_path), import_target, member
-        ):
-            return None, candidate_ids, True, True
         return self._python_class_member_call_binding(
             path, f"{class_name}.{member}", candidates
         )
@@ -667,7 +658,7 @@ class RepositoryStructure(ReadScopeOwner):
             )
         if kind == "reexport" and len(targets) == 1:
             return self._python_reexport_qualified_call_binding(
-                source_path, target, targets[0], candidates
+                source_path, target, targets[0], candidates, snapshot
             )
         return None, candidate_ids, kind in {"local", "ambiguous", "star"}, True
 
@@ -832,6 +823,22 @@ class RepositoryStructure(ReadScopeOwner):
             "symbol_evidence_identity": locality_identity(semantic),
         }
 
+    def _graph_node(
+        self,
+        row: Mapping[str, object],
+        depth: int,
+        ref_limit: int,
+        reuse: LocalityReadReuse | None,
+    ) -> LocalityNode:
+        if reuse is None:
+            return self._locality_node(row, navigation_depth=depth, ref_limit=ref_limit)
+        key = (str(row["path"]), str(row["qualname"]), depth, ref_limit)
+        if key not in reuse.nodes:
+            reuse.nodes[key] = self._locality_node(
+                row, navigation_depth=depth, ref_limit=ref_limit
+            )
+        return reuse.nodes[key]
+
     def _locality_graph(
         self,
         target_row: Mapping[str, object],
@@ -839,6 +846,7 @@ class RepositoryStructure(ReadScopeOwner):
         max_depth: int,
         call_limit_per_symbol: int,
         ref_limit_per_symbol: int,
+        reuse: LocalityReadReuse | None = None,
     ) -> tuple[
         list[LocalityNode],
         list[dict[str, object]],
@@ -855,9 +863,7 @@ class RepositoryStructure(ReadScopeOwner):
             symbol_id = _symbol_id(row)
             if symbol_id in nodes:
                 continue
-            nodes[symbol_id] = self._locality_node(
-                row, navigation_depth=depth, ref_limit=ref_limit_per_symbol
-            )
+            nodes[symbol_id] = self._graph_node(row, depth, ref_limit_per_symbol, reuse)
             if depth >= max_depth:
                 continue
             outgoing = [
@@ -908,12 +914,18 @@ class RepositoryStructure(ReadScopeOwner):
         path: str | None = None,
         limit: int | None = None,
         overlap: bool = False,
+        overlap_cursor: str | None = None,
     ) -> dict[str, object]:
         """Measure selected symbols and their direct calls in one fresh read."""
         from .navigation_profile import navigation_profile
 
         return navigation_profile(
-            self, targets, path=path, limit=limit, overlap=overlap
+            self,
+            targets,
+            path=path,
+            limit=limit,
+            overlap=overlap,
+            overlap_cursor=overlap_cursor,
         )
 
     def locality(  # noqa: PLR0913 - retain traversal bounds alongside explicit observation inputs
@@ -1375,7 +1387,8 @@ class RepositoryStructure(ReadScopeOwner):
         target_node = next(
             row for row in ordered_nodes if row["symbol_id"] == _symbol_id(target_row)
         )
-        verification_paths = self._locality_verification_paths(target_row, target_node)
+        verification = self._locality_verification(target_node)
+        verification_paths = verification.paths()
         dimensions = locality_dimensions(
             ordered_nodes,
             target_node,
@@ -1439,6 +1452,7 @@ class RepositoryStructure(ReadScopeOwner):
                 ),
             ),
             "verification_paths": verification_paths,
+            "verification_path_reasons": verification.reasons(verification_paths),
             "dimensions": dimensions,
             "claims": {
                 "refactor_recommendation": False,
@@ -1513,19 +1527,19 @@ class RepositoryStructure(ReadScopeOwner):
             "warnings": list(warnings),
         }
 
-    def _locality_verification_paths(
-        self, target: Mapping[str, object], node: Mapping[str, object]
-    ) -> list[str]:
-        """Add qualified indexed test callers to existing bounded impact evidence."""
-        affected = cast(
-            "Sequence[str]",
-            self.relationships.tests(
-                str(target["path"]), max_depth=VERIFICATION_MAX_DEPTH
-            ).get("tests", []),
+    def _locality_verification(
+        self, node: LocalityNode, reuse: LocalityReadReuse | None = None
+    ) -> LocalityVerification:
+        """Only file impact is shared. Exact callers belong to the selected symbol."""
+        path = node["path"]
+        impacts = reuse.impacts if reuse is not None else {}
+        if path not in impacts:
+            result = self.relationships.tests(path, max_depth=VERIFICATION_MAX_DEPTH)
+            impacts[path] = frozenset(map(str, cast("Sequence[str]", result["tests"])))
+        callers = (str(row["path"]) for row in node["exact_callers"])
+        return LocalityVerification(
+            impacts[path], frozenset(p for p in callers if is_test_path(p))
         )
-        callers = cast("Sequence[Mapping[str, object]]", node["exact_callers"])
-        direct = {str(row["path"]) for row in callers if is_test_path(str(row["path"]))}
-        return sorted(set(map(str, affected)) | direct)
 
 
 def _candidate_search_contract(complete: bool) -> dict[str, object]:

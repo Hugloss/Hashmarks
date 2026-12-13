@@ -6,6 +6,7 @@ on:
       - .github/workflows/windows-installer.yml
       - install.ps1
       - scripts/windows_installer_smoke.ps1
+      - scripts/release_contract.py
       - scripts/standalone_build.py
       - scripts/hashmarks_entrypoint.py
       - pyproject.toml
@@ -32,8 +33,8 @@ jobs:
           version: "0.12.15"
           enable-cache: false
       - run: uv python install 3.14
-      - name: Materialize locked Hashmarks + MCP runtime
-        run: uv sync --frozen --extra mcp --python 3.14
+      - name: Materialize locked Hashmarks with MCP and native syntax
+        run: uv sync --frozen --extra mcp --extra syntax --python 3.14
       - name: Build through the canonical standalone owner
         shell: pwsh
         run: uv run --frozen --no-sync python scripts\standalone_build.py
@@ -46,4 +47,5 @@ jobs:
           }
           & scripts\windows_installer_smoke.ps1 `
             -Hashmarks "$PWD\dist\hashmarks.exe" `
+            -SyntaxPython "$PWD\.venv\Scripts\python.exe" `
             -Version $version

@@ -13,7 +13,7 @@ from contract_assertions import assert_records
 from hashmarks import CodeMap, python_ast_cache
 from hashmarks.codemap import python_binding_scope
 from hashmarks.codemap.python_call_bindings import (
-    python_function_module_import,
+    python_function_import,
     python_initializer_effect,
     python_local_call_bindings,
     python_nested_call_site,
@@ -85,8 +85,12 @@ def test_reparsed_call_inputs_keep_same_line_bases_and_imports_distinct(
     imports = entry.body[0]
     assert isinstance(imports, ast.Import)
     assert python_initializer_effect(new, "Worker", "run").bases == (worker.bases[1],)
-    assert python_function_module_import(new, "entry", "a", 6) is imports.names[0]
-    assert python_function_module_import(new, "entry", "b", 6) is imports.names[1]
+    assert (
+        python_function_import(new, "entry", "a", 6).module_import is imports.names[0]
+    )
+    assert (
+        python_function_import(new, "entry", "b", 6).module_import is imports.names[1]
+    )
     assert python_nested_call_site(new, "entry", "helper", 7) == ("entry", 6)
 
 

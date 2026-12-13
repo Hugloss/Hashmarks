@@ -544,16 +544,14 @@ class PythonScopes(ast.NodeVisitor):
         builtin_path: _BuiltinPath,
         depth: int = 0,
     ) -> PythonScope | None:
-        if depth >= MAX_ALIAS_DEPTH:
-            return None
         if isinstance(node, ast.Name):
             binding = self.lookup(node.id, scope)
-            return (
-                self._namespace_owner(
-                    binding.value, binding.scope, builtin_path, depth + 1
-                )
-                if binding is not None and binding.kind == "alias"
-                else None
+            if binding is None or binding.kind != "alias":
+                return None
+            if depth >= MAX_ALIAS_DEPTH:
+                raise BindingObservationBound("namespace-alias-depth-bound")
+            return self._namespace_owner(
+                binding.value, binding.scope, builtin_path, depth + 1
             )
         if not isinstance(node, ast.Call) or node.args or node.keywords:
             return None
@@ -589,7 +587,9 @@ class PythonScopes(ast.NodeVisitor):
             )
         return None
 
-    def qualify_dynamic_namespace_writes(self, builtin_path: _BuiltinPath) -> None:
+    def qualify_dynamic_namespace_writes(
+        self, builtin_path: _BuiltinPath, *, namespace_builtin_path: _BuiltinPath
+    ) -> None:
         """Resolve namespace operations through the same bounded aliases as all builtins."""
         changed: set[PythonScope] = set()
         for node in self.mutation_candidates:
@@ -603,7 +603,7 @@ class PythonScopes(ast.NodeVisitor):
                 and builtin_path(node.func) == ("exec",)
             ):
                 changed.update((self.root, self.owners[node]))
-            owner = self._namespace_write(node, builtin_path)
+            owner = self._namespace_write(node, namespace_builtin_path)
             if owner is not None:
                 changed.add(owner)
         for scope in changed:

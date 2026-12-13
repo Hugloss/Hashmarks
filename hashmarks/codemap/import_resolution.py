@@ -6,6 +6,7 @@ import posixpath
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
+from itertools import islice
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -199,16 +200,12 @@ class _CallReferenceSearch:
     remaining: int
     frontier: deque[tuple[str, int]]
     visited: set[str] = field(default_factory=set)
-    imports: set[tuple[str, str]] = field(default_factory=set)
     rows: list[dict[str, object]] = field(default_factory=list)
     complete: bool = True
 
-    def _aliases(self, path: str, name: str, depth: int) -> None:
-        if (path, name) in self.imports:
-            return
-        self.imports.add((path, name))
+    def _aliases(self, path: str, name: str, local: bool, depth: int) -> None:
         aliases, complete = self.resolver._python_reverse_import_aliases(
-            path, name, self.target
+            path, name, self.target, include_local=local
         )
         self.complete &= complete
         for alias in aliases:
@@ -225,6 +222,7 @@ class _CallReferenceSearch:
             self.complete = False
         selected = refs[: self.remaining]
         self.remaining -= len(selected)
+        imports: dict[str, bool] = {}
         for row in selected:
             path = str(row["path"])
             if str(row.get("evidence_visibility")) != "source":
@@ -233,7 +231,9 @@ class _CallReferenceSearch:
             if row.get("kind") == "call":
                 self.rows.append(dict(row))
             elif row.get("kind") == "import":
-                self._aliases(path, name, depth)
+                imports[path] = imports.get(path, False) or bool(row.get("source"))
+        for path, local in imports.items():
+            self._aliases(path, name, local, depth)
 
     def run(self) -> tuple[list[dict[str, object]], bool]:
         while self.frontier and self.remaining:
@@ -306,7 +306,7 @@ class RepositoryImports:
         return search.run()
 
     def _python_reverse_import_aliases(
-        self, path: str, name: str, target: tuple[str, str]
+        self, path: str, name: str, target: tuple[str, str], *, include_local: bool
     ) -> tuple[list[str], bool]:
         decision = self.files.decide(path)
         if (
@@ -316,19 +316,33 @@ class RepositoryImports:
         ):
             return [], False
         try:
-            tree = read_python_ast(self.workspace / path).tree
+            snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], False
-        candidates = python_import_alias_targets(tree, name)
-        complete = len(candidates) <= 16
+        candidates = python_import_alias_targets(snapshot.tree, name)
+        module_count = len(candidates)
+        available = True
+        # A file has one occurrence budget across all functions. Probe the
+        # seventeenth occurrence before deduplicating repeated alias spellings.
+        if include_local and module_count <= 16:
+            facts = python_local_call_bindings(snapshot)
+            available = facts.imported_member_writes is not None
+            candidates.extend(
+                islice(facts.function_from_aliases(name), 17 - module_count)
+            )
+        complete = available and len(candidates) <= 16
         aliases = []
-        for alias, imported in candidates[:16]:
+        for index, (alias, imported) in enumerate(candidates[:16]):
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
                 complete = False
-            if symbols == [target] and not unresolved:
-                if self._python_export_binding(path, alias) == ("reexport", [imported]):
-                    aliases.append(alias)
+            # Local aliases nominate calls only. The forward resolver must
+            # still prove the binding at each call site in its own scope.
+            elif symbols == [target] and (
+                index >= module_count
+                or self._python_export_binding(path, alias) == ("reexport", [imported])
+            ):
+                aliases.append(alias)
         return sorted(set(aliases)), complete
 
     def _python_imported_call_name(self, source_path: str, called_name: str) -> str:
@@ -349,14 +363,65 @@ class RepositoryImports:
         return self._python_export_observation(path, name).declaration is not None
 
     def _resolve_import_symbol_evidence(
-        self, source_path: str, target: str
+        self,
+        source_path: str,
+        target: str,
+        *,
+        caller: PythonAstSnapshot | None = None,
+        member: str | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         """Expose exact declaration leaves from the existing bounded import walk."""
         paths = self._python_from_target_paths(source_path, target)
         name = target.lstrip(".").rsplit(".", 1)[-1]
-        return self._python_member_symbol_evidence(
-            paths, name, unresolved=len(paths) != 1
+        supporting: set[tuple[str, str]] | None = None
+        if caller is not None:
+            writes = python_local_call_bindings(caller).imported_member_writes
+            if writes is None:
+                return [], True
+            if writes:
+                supporting = set()
+        symbols, unresolved = self._python_member_symbol_evidence(
+            paths, name, unresolved=len(paths) != 1, supporting_bindings=supporting
         )
+        # A caller can patch the selected function through a different alias
+        # of its defining module, even when it imports via a facade.
+        if (
+            supporting
+            and not unresolved
+            and self._python_import_members_changed(
+                source_path, caller, supporting, member=member
+            )
+        ):
+            return [], True
+        return symbols, unresolved
+
+    def _python_import_members_changed(
+        self,
+        source_path: str,
+        snapshot: PythonAstSnapshot | None,
+        supporting: set[tuple[str, str]],
+        *,
+        member: str | None = None,
+    ) -> bool:
+        """Check writes to any witness, relative to the source making the write."""
+        if snapshot is None:
+            return True
+        writes = python_local_call_bindings(snapshot).imported_member_writes
+        if not writes:
+            return writes is None
+        rows = self.reads.file_rows(path for path, _ in supporting)
+        for path, exported in supporting:
+            module = str(rows.get(path, {}).get("module_name") or "")
+            if not module or python_import_member_changed(
+                snapshot,
+                module,
+                f"{exported}.{member}" if member else exported,
+                relative_package=lambda level: self._python_relative_module_candidate(
+                    source_path, "." * level
+                ),
+            ):
+                return True
+        return False
 
     def _python_module_call_evidence(
         self,
@@ -555,11 +620,15 @@ class RepositoryImports:
             or len(walk.symbol_leaves) > 1
             or (bool(paths) and not walk.symbol_leaves)
         )
-        # A unique declaration still depends on each name under which the
-        # provider and any intervening modules published it.
+        # A facade can change the defining member even when it imports
+        # through a second facade under another spelling.
         if not unresolved and walk.symbol_leaves:
             unresolved = any(
-                self._python_binding_snapshot(path, exported_name) is None
+                self._python_import_members_changed(
+                    path,
+                    self._python_binding_snapshot(path, exported_name),
+                    walk.visited,
+                )
                 for path, exported_name in walk.visited
             )
         return sorted(walk.symbol_leaves), unresolved
@@ -820,8 +889,9 @@ class RepositoryImports:
                 return len(resolved) > 1
         return False
 
-    def _resolve_js_import_paths(self, source_path: str, target: str) -> list[str]:
-        """Resolve exact in-workspace JS/TS relative-import evidence."""
+    @staticmethod
+    def _js_import_path_candidates(source_path: str, target: str) -> list[str]:
+        """Return lexical JS/TS import candidates without repository reads."""
         if not target.startswith("."):
             return []
         base = (Path(source_path).parent / target).as_posix()
@@ -864,9 +934,13 @@ class RepositoryImports:
                 "/index.cjs",
             )
         )
-        ordered = list(dict.fromkeys(candidates))
-        existing = self.reads.file_rows(ordered)
-        return [candidate for candidate in ordered if candidate in existing]
+        return list(dict.fromkeys(candidates))
+
+    def _resolve_js_import_paths(self, source_path: str, target: str) -> list[str]:
+        """Resolve exact in-workspace JS/TS relative-import evidence."""
+        candidates = self._js_import_path_candidates(source_path, target)
+        existing = self.reads.file_rows(candidates)
+        return [candidate for candidate in candidates if candidate in existing]
 
     def _resolve_go_import_paths(self, target: str) -> list[str]:
         """Resolve Go module/package evidence without broad repository guessing."""

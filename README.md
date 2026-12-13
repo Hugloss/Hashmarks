@@ -131,12 +131,15 @@ Hashmarks has no required third-party runtime dependencies. Its CodeMap is deriv
 
 ### How much code surrounds a function?
 
-Run `hashmarks navigation-profile --path src --table` to see the five longest
-indexed functions and methods under `src`. To compare specific entry points
-instead, pass their names together.
+Start at the root, narrow the sample to a source tree and then a subsystem,
+and keep the exact targets fixed when comparing revisions.
 
 ```bash
+hashmarks navigation-profile --table
+hashmarks navigation-profile --path src --table
+hashmarks navigation-profile --path src/billing --overlap --table
 hashmarks navigation-profile src/orders.py::total src/tax.py::estimate --table
+hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128
 ```
 
 Add `--overlap` to see files and symbols with words in common, matching
@@ -148,7 +151,10 @@ read-only MCP tool accepts `{"path":"src","overlap":true}`.
 resolved direct calls and counts overlapping lines once. Check the unresolved
 calls and limit flags before drawing conclusions. A short function can still
 lead to several files. Omit `--table` for JSON with source identities and
-related test paths. See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
+related test paths. Check the scope and language capabilities before interpreting
+zero counts. A direct test caller and a file-level dependency give different
+reasons to inspect a test. Neither proves assertion coverage.
+See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
 for selection limits and examples in Python.
 
 ## MCP server for coding agents
@@ -560,7 +566,9 @@ Use that direct command when repairing or materializing the project environment 
 The `test` dependency group includes the MCP SDK and native syntax parser, so
 normal CI and local qualification exercise both integrations without dependency
 skips. Installed-package users can enable the same declaration ranges with
-`pip install 'hashmarks[syntax]'`.
+`pip install 'hashmarks[syntax]'`. Standalone builds from this source include
+the native grammars used by CodeMap. The published v0.37.0 Linux executable
+predates this change.
 This uses bundled grammars and keeps repository parsing local. One configured
 syntax provider supplies JavaScript/JSX, TypeScript and TSX declarations, module
 references and Source observations. Without this extra, or when native parsing

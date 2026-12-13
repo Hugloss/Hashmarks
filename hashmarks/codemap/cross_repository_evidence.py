@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, cast
 
 from .change_impact import ChangeImpactOptions
 from .decision_session import ReadScopeOwner, diagnostic_producer
-from .freshness_map import FreshnessMapOptions
+from .freshness_map import FreshnessMapOptions, project_ownership_summary
 from .project_impact_codec import expand_project_impact
 from .repository_observation import packet_digest
 
@@ -149,19 +149,6 @@ class RepositoryCrossRepository(ReadScopeOwner):
             )
         return unresolved
 
-    @staticmethod
-    def _cross_ownership_projection(
-        action: Mapping[str, object],
-    ) -> dict[str, object] | None:
-        ownership = action.get("ownership_resolution")
-        if not isinstance(ownership, Mapping):
-            return None
-        return {
-            key: ownership[key]
-            for key in ("status", "selected", "via", "owner_path")
-            if key in ownership
-        }
-
     def _cross_verification_evidence(
         self, task: str, action: Mapping[str, object], limit: int
     ) -> tuple[dict[str, object], Mapping[str, object]]:
@@ -246,10 +233,11 @@ class RepositoryCrossRepository(ReadScopeOwner):
                 task, action, limit
             )
 
+            ownership = project_ownership_summary(action)
             unresolved = self._cross_unresolved_evidence(
                 impact.get("project_impact"),
                 expanded,
-                self._cross_ownership_projection(action),
+                ownership,
                 verification,
             )
 
@@ -263,7 +251,7 @@ class RepositoryCrossRepository(ReadScopeOwner):
                 "dependents": dependents,
                 "relationships": relationships,
                 "affected_ownership_surface": {
-                    "ownership": self._cross_ownership_projection(action),
+                    "ownership": ownership,
                     "surfaces": {
                         key: list(value) for key, value in surfaces.items() if value
                     },

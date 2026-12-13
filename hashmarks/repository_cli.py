@@ -603,7 +603,11 @@ def _navigation_profile_code(args: Namespace) -> int:
     value = _call_codemap(
         args,
         lambda codemap: codemap.structure.navigation_profile(
-            args.targets or None, path=args.path, limit=args.limit, overlap=args.overlap
+            args.targets or None,
+            path=args.path,
+            limit=args.limit,
+            overlap=args.overlap,
+            overlap_cursor=args.overlap_cursor,
         ),
     )
     if args.table:
@@ -611,7 +615,9 @@ def _navigation_profile_code(args: Namespace) -> int:
 
         log_command_output(logger, navigation_table(value))
     else:
-        _print_operation("navigation_profile", value, presentation=args.presentation)
+        _print_operation(
+            "navigation_profile", value, presentation=args.presentation, compact=True
+        )
     return 0
 
 
@@ -633,6 +639,7 @@ def _structural_locality_code(args: Namespace) -> int:
         value,
         mode=args.result_mode,
         presentation=args.presentation,
+        compact=True,
     )
     return 0
 
@@ -1154,6 +1161,10 @@ def _add_navigation_profile_cli(
         "--overlap",
         action="store_true",
         help="also compare names, Python bodies and default settings across scoped files",
+    )
+    profile.add_argument(
+        "--overlap-cursor",
+        help="join cursor_prefix and next_cursor or next_sites_cursor from the same --overlap query",
     )
     display = profile.add_mutually_exclusive_group()
     display.add_argument(

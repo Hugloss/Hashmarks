@@ -1,0 +1,287 @@
+"""Navigation counters qualify the indexed scope before any bounded preview."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from contract_assertions import assert_array, assert_object, assert_records
+from test_structural_locality import _codemap, _write
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.codemap import navigation_overlap
+from hashmarks.codemap.navigation_profile import _physical_line_count
+from hashmarks.codemap.providers import TreeSitterRangeProvider
+from hashmarks.codemap.structural_locality_model import locality_identity
+from hashmarks.evidence_presentation import present_repository_evidence
+from hashmarks.navigation_table import navigation_table
+
+
+def test_unavailable_syntax_is_distinct_from_empty_denied_and_failed(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "ui/view.tsx", "export function View() { return <div/>; }")
+    _write(tmp_path, "ui/load.ts", "export function load() { return 1; }")
+    _write(tmp_path, "ui_extra/load.ts", "export function load() { return 2; }")
+    _write(tmp_path, "broken.py", "def secret_syntax_error(\n")
+    _write(tmp_path, "hidden.py", "def hidden(): pass\n")
+    _write(tmp_path, "private.py", "def private(): pass\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="hidden.py"\nvisibility="deny"\n'
+        '[[rule]]\npattern="private.py"\nindex=false\n',
+    )
+    with CodeMap(tmp_path, range_provider=TreeSitterRangeProvider()) as cm:
+
+        def scope(path: str) -> dict[str, object]:
+            return assert_object(cm.structure.navigation_profile(path=path)["coverage"])
+
+        unavailable = cm.structure.navigation_profile(path="ui", limit=1, overlap=True)
+        assert (
+            scope("unknown")["selection_state"]
+            == "no-source-visible-indexed-files-observed"
+        )
+        assert scope("private.py")["selection_state"] == "policy-denied"
+        assert scope("hidden.py")["selection_state"] == "policy-denied"
+        assert scope("broken.py")["excluded_files"] == {"parse-failed": 1}
+        whole = cm.structure.navigation_profile()
+    assert unavailable["targets"] == []
+    assert unavailable["negative_evidence_admissible"] is False
+    facts = assert_object(unavailable["coverage"])
+    assert facts["indexed_files"] == 2 and facts["admitted_files"] == 0
+    assert facts["excluded_files"] == {"native-syntax-unavailable": 2}
+    assert "2 native-syntax-unavailable" in navigation_table(unavailable)
+    assert "Native syntax unavailable" in navigation_table(unavailable)
+    assert "secret_syntax_error" not in json.dumps(whole)
+    assert "hidden.py" not in json.dumps(whole)
+    assert "native-syntax-unavailable" in json.dumps(
+        present_repository_evidence(unavailable, format="compact")
+    )
+
+
+def test_native_declarations_do_not_authorize_call_or_test_coverage(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    for name in ("left", "right"):
+        _write(tmp_path, f"{name}.tsx", "export function View() { return <section/>; }")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(limit=1)
+        selected = cm.structure.navigation_profile(["right.tsx::View"])
+    scope = assert_object(profile["coverage"])
+    assert scope["admitted_files"] == 2
+    assert assert_object(selected["coverage"])["admitted_files"] == 1
+    assert assert_object(profile["selection"])["omitted_count"] == 1
+    assert profile["negative_evidence_admissible"] is False
+    table = navigation_table(profile)
+    assert (
+        "declarations native-syntax" in table and "call analysis: unavailable" in table
+    )
+    assert "refs module-imports" in table and "tests bounded-file-impact" in table
+
+
+def test_profile_reuses_shared_reads_but_keeps_witnesses_per_symbol(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "cost.py", "def cents(n): return n * 100\n")
+    _write(
+        tmp_path,
+        "billing.py",
+        "from cost import cents\ndef bill(n): return cents(n)\ndef tax(n): return cents(n)\n",
+    )
+    for name in "abcd":
+        _write(
+            tmp_path,
+            f"tests/test_{name}.py",
+            "from billing import tax\ndef test_tax(): assert tax(1)\n",
+        )
+    witness = "tests/test_z.py"
+    _write(
+        tmp_path, witness, "from billing import bill\ndef test_bill(): assert bill(1)\n"
+    )
+    targets = ["billing.py::bill", "billing.py::tax"]
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(
+                cm.relationships, "tests", wraps=cm.relationships.tests
+            ) as impacts,
+            patch.object(
+                cm.structure, "_locality_callers", wraps=cm.structure._locality_callers
+            ) as callers,
+        ):
+            result = cm.structure.navigation_profile(targets)
+        assert impacts.call_count == 1
+        assert callers.call_count == 3
+        bill, tax = assert_records(result["targets"])
+        for row, target in zip((bill, tax), targets, strict=True):
+            detail = cm.structure.locality(target, max_depth=1, refresh=False)
+            assert row["dimensions"] == detail["dimensions"]
+            reasons = dict(
+                zip(
+                    assert_array(detail["verification_paths"]),
+                    assert_array(detail["verification_path_reasons"]),
+                    strict=True,
+                )
+            )
+            assert row["verification_path_reasons"] == [
+                reasons[path] for path in assert_array(row["verification_paths"])
+            ]
+        assert bill["exact_test_caller_files"] == 1
+        assert tax["exact_test_caller_files"] == 4
+        assert assert_array(bill["verification_paths"])[0] == witness
+        assert bill["verification_paths_omitted"] == 2
+        assert bill["verification_path_reasons"] == [
+            ["file-impact", "exact-caller"],
+            ["file-impact"],
+            ["file-impact"],
+        ]
+        _write(
+            tmp_path,
+            witness,
+            "from billing import tax\ndef test_tax(): assert tax(1)\n",
+        )
+        changed = cm.structure.navigation_profile(targets)
+    assert assert_records(changed["targets"])[0]["exact_test_caller_files"] == 0
+    assert result["evidence_identity"] != changed["evidence_identity"]
+
+
+def test_direct_only_witness_retains_its_reason(tmp_path: Path) -> None:
+    _write(tmp_path, "billing.py", "def bill(): return 1\n")
+    _write(
+        tmp_path,
+        "tests/test_it.py",
+        "from billing import bill\ndef test_it(): assert bill()\n",
+    )
+    with (
+        _codemap(tmp_path) as cm,
+        patch.object(cm.relationships, "tests", return_value={"tests": []}),
+    ):
+        profile = cm.structure.navigation_profile(["billing.py::bill"])
+    row = assert_records(profile["targets"])[0]
+    assert row["verification_paths"] == ["tests/test_it.py"]
+    assert row["verification_path_reasons"] == [["exact-caller"]]
+
+
+def test_default_roles_omissions_and_scope_are_terminal_safe(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write(
+        tmp_path,
+        "src/a.py",
+        'class Options:\n    CONTEXT = "private value"\n    def run(self, context=None): pass\n',
+    )
+    for name in "bcde":
+        _write(tmp_path, f"src/{name}.py", "def load_item(context=None): pass\n")
+    _write(tmp_path, "src/f.py", "CONTEXT = None\n")
+    monkeypatch.setattr(navigation_overlap, "_MAX_FILES", 5)
+    with _codemap(tmp_path) as cm:
+        result = cm.structure.navigation_profile(path="src", overlap=True)
+        monkeypatch.setattr(navigation_overlap, "_MAX_BYTES", 1)
+        tiny = cm.structure.navigation_profile(path="src", overlap=True)
+    overlap = assert_object(result["overlap"])
+    assert overlap["scanned_path_range"] == ["src/a.py", "src/e.py"]
+    assert overlap["more_files"] is True
+    assert assert_object(tiny["overlap"])["skip_reasons"] == {"source-size-bound": 5}
+    assert "source-size-bound" in navigation_table(tiny)
+    group = assert_records(assert_object(overlap["python_defaults"])["groups"])[0]
+    assert group["site_count"] == 6
+    table = navigation_table(result)
+    assert 'key: "context" showing 4 of 6 sites' in table
+    assert "class-member in Options" in table and "parameter in load_item" in table
+    assert "item load" in table
+    assert "private value" not in json.dumps(result)
+    assert result["evidence_identity"] == locality_identity(
+        {k: v for k, v in result.items() if k != "evidence_identity"}
+    )
+    group["key"] = "unsafe\x1b[2J\nkey"
+    assert_records(group["sites"])[0]["owner"] = "trick\rname"
+    table = navigation_table(result)
+    assert "\x1b" not in table and "\r" not in table and "\nkey" not in table
+
+
+def test_limited_table_names_same_target_and_detail_bounds(tmp_path: Path) -> None:
+    _write(tmp_path, "run.py", "def run():\n" + "    print(1)\n" * 70)
+    with _codemap(tmp_path) as cm:
+        table = navigation_table(cm.structure.navigation_profile())
+    assert "run.py::run" in table and "limited: calls" in table
+    assert (
+        "structural-locality TARGET --max-depth 1 --call-limit 1024 --ref-limit 1024"
+        in table
+    )
+
+
+@pytest.mark.parametrize("operation", ["structural-locality", "navigation-profile"])
+def test_cli_native_output_preserves_identity_without_pretty_printing(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], operation: str
+) -> None:
+    _write(tmp_path, "api.py", "def price(): return 0\n")
+    assert main(["--workspace", str(tmp_path), operation, "api.py::price"]) == 0
+    output = capsys.readouterr().out
+    assert len(output.splitlines()) == 1
+    packet = json.loads(output)
+    assert packet["evidence_identity"] == locality_identity(
+        {k: v for k, v in packet.items() if k != "evidence_identity"}
+    )
+
+
+def test_syntax_bound_is_reported_without_recovering_call_edges(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap.ecmascript_syntax import SyntaxObservationBound
+
+    def stop(*_: object) -> None:
+        raise SyntaxObservationBound("bounded")
+
+    provider = TreeSitterRangeProvider.auto()
+    monkeypatch.setattr(provider, "syntax_tree", stop)
+    _write(tmp_path, "ui.ts", "export function render() {return 1;}")
+    with CodeMap(tmp_path, range_provider=provider) as cm:
+        profile = cm.structure.navigation_profile()
+    assert assert_object(profile["coverage"])["excluded_files"] == {
+        "native-syntax-node-bound": 1
+    }
+    assert profile["targets"] == []
+    assert profile["negative_evidence_admissible"] is False
+
+
+def test_nested_default_owners_and_empty_group_previews(tmp_path: Path) -> None:
+    _write(tmp_path, "settings.py", "TIMEOUT = 4\n")
+    _write(
+        tmp_path, "job.py", "class Work:\n    async def submit(self, timeout=5): pass\n"
+    )
+    with _codemap(tmp_path) as cm:
+        observed = cm.structure.navigation_profile(overlap=True)
+    table = navigation_table(observed)
+    assert "Matching Python bodies (showing 0 of 0)" in table
+    assert 'key: "timeout" 2 sites' in table
+    assert "parameter in Work.submit" in table
+    assert "module-assignment" in table
+
+
+def test_syntactic_call_does_not_authorize_an_indexed_typescript_call(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    _write(
+        tmp_path,
+        "owner.ts",
+        "function helper() { return 1; }\nexport function owner() { return helper(); }\n",
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(["owner.ts::owner"])
+        syntax = cm.source.ecmascript("owner.ts")
+    assert any(row["kind"] == "call-site" for row in assert_records(syntax["facts"]))
+    target = assert_records(profile["targets"])[0]
+    assert target["language"] == "typescript"
+    assert assert_object(target["coverage"])["call_analysis"] == "unavailable"
+    rendered = next(
+        line
+        for line in navigation_table(profile).splitlines()
+        if "owner.ts::owner" in line
+    )
+    assert rendered.split()[5:7] == ["?", "?"]
+    assert profile["negative_evidence_admissible"] is False

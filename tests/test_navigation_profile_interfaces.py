@@ -1,0 +1,165 @@
+"""Coverage and overlap continuation retain CLI, Python and MCP boundaries."""
+
+from __future__ import annotations
+
+import asyncio
+import json
+from pathlib import Path
+from typing import cast
+from unittest.mock import patch
+
+import pytest
+from contract_assertions import assert_object, assert_records, assert_text
+from test_structural_locality import _codemap, _write
+
+from hashmarks.cli import main
+from hashmarks.mcp_surface import HashmarksMcpSurface, McpSurfaceError
+
+
+def _settings(root: Path) -> None:
+    for number in range(6):
+        _write(
+            root,
+            f"config/settings_{number}.py",
+            "".join(f"OPTION_{key} = {key}\n" for key in range(10)),
+        )
+
+
+def _family(packet: dict[str, object]) -> dict[str, object]:
+    return assert_object(assert_object(packet["overlap"])["python_defaults"])
+
+
+def _prefix(packet: dict[str, object]) -> str:
+    return assert_text(assert_object(packet["overlap"])["cursor_prefix"])
+
+
+def test_cli_continues_native_groups_and_sites(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        initial = cm.structure.navigation_profile(path="config", overlap=True)
+    family = _family(initial)
+    groups = assert_records(family["groups"])
+    args = [
+        "--workspace",
+        str(tmp_path),
+        "navigation-profile",
+        "--path",
+        "config",
+        "--overlap",
+    ]
+    assert (
+        main(
+            [
+                *args,
+                "--overlap-cursor",
+                _prefix(initial) + assert_text(family["next_cursor"]),
+            ]
+        )
+        == 0
+    )
+    following = json.loads(capsys.readouterr().out)
+    assert following["coverage"] == initial["coverage"]
+    assert [group["key"] for group in assert_records(_family(following)["groups"])] == [
+        "option_8",
+        "option_9",
+    ]
+    assert (
+        main(
+            [
+                *args,
+                "--overlap-cursor",
+                _prefix(initial) + assert_text(groups[0]["next_sites_cursor"]),
+            ]
+        )
+        == 0
+    )
+    sites = assert_records(_family(json.loads(capsys.readouterr().out))["groups"])[0]
+    assert len(assert_records(sites["sites"])) == 2
+    assert sites["site_count"] == 6
+    assert "next_sites_cursor" not in sites
+    assert main([*args, "--table"]) == 0
+    table = capsys.readouterr().out
+    assert "--overlap-cursor" in table
+    assert _prefix(initial) in table
+    assert assert_text(family["next_cursor"]) in table
+    assert assert_text(groups[0]["next_sites_cursor"]) in table
+    cursor = _prefix(initial) + assert_text(groups[0]["next_sites_cursor"])
+    assert main([*args, "--table", "--overlap-cursor", cursor]) == 0
+    continuation = capsys.readouterr().out
+    assert "python_defaults" in continuation and "site offset 4" in continuation
+    assert "settings_5.py" in continuation and "settings_0.py:" not in continuation
+
+
+@pytest.mark.parametrize("cursor", ["", "broken", "x" * 4097, 42, False, {}])
+def test_invalid_cursor_never_synchronizes_python_or_mcp(
+    tmp_path: Path, cursor: object
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
+            with pytest.raises(ValueError, match="cursor"):
+                cm.structure.navigation_profile(
+                    overlap=True, overlap_cursor=cast("str", cursor)
+                )
+            sync.assert_not_called()
+    surface = HashmarksMcpSurface(str(tmp_path), state_dir=str(tmp_path / "state"))
+    try:
+        with pytest.raises(McpSurfaceError) as error:
+            surface.navigation_profile(overlap=True, overlap_cursor=cast("str", cursor))
+        assert error.value.reason == "invalid-request"
+        assert surface._map.views.status()["generation"] == 0
+    finally:
+        surface.close()
+
+
+@pytest.mark.host_mcp_sdk
+def test_native_mcp_continues_groups_and_sites_and_keeps_json_mirror(
+    tmp_path: Path,
+) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    _settings(tmp_path)
+    tool = "navigation_profile"
+    server = build_server(tmp_path, state_dir=tmp_path / "state", tool_names=(tool,))
+
+    async def request(cursor: object = None) -> dict[str, object]:
+        result = await server.call_tool(
+            tool, {"path": "config", "overlap": True, "overlap_cursor": cursor}
+        )
+        assert isinstance(result, CallToolResult) and not result.is_error
+        packet = assert_object(result.structured_content)
+        content = result.content[0]
+        assert isinstance(content, TextContent)
+        assert json.loads(content.text) == packet
+        return packet
+
+    async def exercise() -> None:
+        first = await request()
+        family = _family(first)
+        next_group = await request(_prefix(first) + assert_text(family["next_cursor"]))
+        assert len(assert_records(_family(next_group)["groups"])) == 2
+        assert next_group["coverage"] == first["coverage"]
+        group = assert_records(family["groups"])[0]
+        next_sites = await request(
+            _prefix(first) + assert_text(group["next_sites_cursor"])
+        )
+        remaining = assert_records(_family(next_sites)["groups"])[0]
+        assert len(assert_records(remaining["sites"])) == 2
+        with pytest.raises(ToolError, match="invalid-request"):
+            await server.call_tool(
+                tool,
+                {"overlap_cursor": _prefix(first) + assert_text(family["next_cursor"])},
+            )
+        with pytest.raises(ToolError, match="valid string"):
+            await request(42)
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)

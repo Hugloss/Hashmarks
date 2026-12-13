@@ -40,6 +40,18 @@ FRESHNESS_MAP_DEFAULT_OPTIONS = FreshnessMapOptions()
 FRESHNESS_MAP_SCHEMA = "hashmarks.evidence-freshness-map.v1"
 
 
+def project_ownership_summary(action: Mapping[str, object]) -> dict[str, object] | None:
+    """Retain the same bounded ownership facts across derived evidence packets."""
+    ownership = action.get("ownership_resolution")
+    if not isinstance(ownership, Mapping):
+        return None
+    return {
+        key: ownership[key]
+        for key in ("status", "selected", "via", "owner_path")
+        if key in ownership
+    }
+
+
 class EvidenceFreshnessMapMixin(ReadScopeOwner):
     """Derived freshness projection over existing repository-intelligence facts.
 
@@ -57,30 +69,20 @@ class EvidenceFreshnessMapMixin(ReadScopeOwner):
             payload,
         )
 
-    @staticmethod
-    def _ownership_projection(action: Mapping[str, object]) -> dict[str, object] | None:
-        ownership = action.get("ownership_resolution")
-        if not isinstance(ownership, Mapping):
-            return None
-        return {
-            key: ownership[key]
-            for key in ("status", "selected", "via", "owner_path")
-            if key in ownership
-        }
-
     def _freshness_changed_revisions(
         self,
         changed_rows: Sequence[object],
     ) -> list[dict[str, object]]:
         if TYPE_CHECKING:
             self = cast("RepositoryChanges", self)
-        paths = [
-            str(row.get("path") or "")
-            for row in changed_rows
-            if isinstance(row, Mapping) and row.get("path")
-        ]
         revisions: list[dict[str, object]] = []
-        for path in paths:
+        for changed in changed_rows:
+            if not isinstance(changed, Mapping) or not changed.get("path"):
+                continue
+            path = str(changed["path"])
+            if changed.get("state") == "excluded":
+                revisions.append({"path": path, "revision": None, "state": "excluded"})
+                continue
             file_row = self.reads.file_row(path)
             revisions.append(
                 {
@@ -422,7 +424,7 @@ class EvidenceFreshnessMapMixin(ReadScopeOwner):
             entries = [
                 self._ownership_freshness_entry(
                     scope,
-                    self._ownership_projection(action),
+                    project_ownership_summary(action),
                 ),
                 self._impact_freshness_entry(scope, impact),
                 self._verification_freshness_entry(
