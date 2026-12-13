@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 from typing import cast
 
 import pytest
@@ -686,3 +687,51 @@ def test_forward_annotation_interpretation_bound_never_returns_partial_origins()
     annotation = "|".join("E" for _ in range(100))
     with pytest.raises(BindingObservationBound, match="forward-annotation-node-bound"):
         _observe(f"from example import E\nclass Model:\n    data: {annotation!r}\n")
+
+
+def test_leaf_visits_still_spend_the_syntax_node_bound(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    raw = b"result = value + 1\n"
+    tree = parse_python_ast(raw)
+    node_count = sum(1 for _ in ast.walk(tree))
+    monkeypatch.setattr(python_binding_scope, "MAX_BINDING_NODES", node_count)
+    assert python_bindings(tree, raw, 50)[0]
+    monkeypatch.setattr(python_binding_scope, "MAX_BINDING_NODES", node_count - 1)
+    with pytest.raises(BindingObservationBound):
+        python_bindings(tree, raw, 50)
+
+
+def test_scope_declarations_and_invalid_uses_stay_with_their_lexical_owner() -> None:
+    rows = _observe(
+        "import shared as helper\nimport other as plugin\n"
+        "def outer():\n    import local as helper\n    import nested as plugin\n"
+        "    def use_outer():\n        nonlocal helper\n        nonlocal plugin\n"
+        "        helper.process()\n        plugin.show()\n"
+        "    def use_module():\n        global helper\n        global plugin\n"
+        "        helper.open()\n        plugin.open()\n"
+        "    def broken():\n        helper.invalid()\n        global helper\n"
+        "    def sibling():\n        helper.run()\n"
+    )
+    assert _import(_call(rows, "helper.process"))["module"] == "local"
+    assert _import(_call(rows, "plugin.show"))["module"] == "nested"
+    assert _import(_call(rows, "helper.open"))["module"] == "shared"
+    assert _import(_call(rows, "plugin.open"))["module"] == "other"
+    assert _call(rows, "helper.invalid")["reasons"] == ["scope-declaration-after-use"]
+    assert _import(_call(rows, "helper.run"))["module"] == "local"
+
+
+def test_mixed_physical_newlines_keep_mutation_and_call_ranges() -> None:
+    raw = (
+        "import service as api\r\nlabel = 'å\u2028🌍'\r"
+        "api.dispatch()\napi.keep()\r\ndel api.__dict__['dispatch']\r"
+    ).encode()
+    rows = _observe(raw)
+    call = _call(rows, "api.dispatch")
+    assert call["qualification"] == "unknown"
+    assert call["reasons"] == ["property-binding-may-be-mutated"]
+    assert _import(_call(rows, "api.keep"))["properties"] == ["keep"]
+    supports = cast(list[dict[str, int]], call["supporting_ranges"])
+    assert b"api.__dict__['dispatch']" in [
+        raw[row["start_byte"] : row["end_byte"]] for row in supports
+    ]

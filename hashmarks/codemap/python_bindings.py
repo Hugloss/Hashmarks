@@ -8,6 +8,7 @@ separate conditional observations; neither can resolve a parameter use.
 from __future__ import annotations
 
 import ast
+import re
 from dataclasses import dataclass, replace
 from typing import cast
 
@@ -53,7 +54,7 @@ _CONTAINER_WRITERS = {
 }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _PropertyWrite:
     node: ast.AST
     target: ast.expr
@@ -61,14 +62,14 @@ class _PropertyWrite:
     container: bool = False
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _SymbolicReference:
     root: PythonBinding
     properties: tuple[str, ...] = ()
     reasons: tuple[str, ...] = ()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class _Value:
     target: dict[str, object] | None = None
     literal: str | None = None
@@ -175,11 +176,7 @@ def _immediate_read(binding: PythonBinding, scope: PythonScope) -> bool:
 
 def _line_offsets(raw: bytes) -> list[int]:
     """Python coordinates use UTF-8 columns and universal physical newlines."""
-    offsets = [0]
-    for index, byte in enumerate(raw):
-        if byte == 10 or (byte == 13 and raw[index + 1 : index + 2] != b"\n"):
-            offsets.append(index + 1)
-    return offsets
+    return [0, *(match.end() for match in re.finditer(rb"\r\n?|\n", raw))]
 
 
 def _import_key(target: dict[str, object] | None) -> _ImportKey | None:
@@ -605,7 +602,8 @@ class PythonBindings:
             # explicitly redirects or rebinds the name.
             return (
                 cls.id not in scope.bindings
-                and cls.id not in scope.globals | scope.nonlocals
+                and cls.id not in scope.globals
+                and cls.id not in scope.nonlocals
             )
         return self.resolve(cls, scope).declaration is self.syntax.owners[method].node
 
@@ -772,25 +770,20 @@ class PythonBindings:
         self.initializer_member_writes: set[tuple[ast.FunctionDef, str | None]] = set()
         candidates: list[ast.Call] = []
         direct: list[_PropertyWrite] = []
-        for node in self.syntax.nodes:
+        for node in self.syntax.mutation_candidates:
             if node in self.syntax.annotation_only_targets:
                 continue
-            if isinstance(node, ast.Attribute) and isinstance(
-                node.ctx, (ast.Store, ast.Del)
-            ):
+            if isinstance(node, ast.Attribute):
                 direct.append(_PropertyWrite(node, node.value, node.attr))
-            elif isinstance(node, ast.Subscript) and isinstance(
-                node.ctx, (ast.Store, ast.Del)
-            ):
+            elif isinstance(node, ast.Subscript):
                 direct.extend(self._container_writes(node, node.value))
-            elif isinstance(node, ast.Call):
-                if (
-                    isinstance(node.func, ast.Attribute)
-                    and node.func.attr in _CONTAINER_WRITERS
-                ):
-                    direct.extend(self._container_writes(node, node.func.value))
-                elif node.args:
-                    candidates.append(node)
+            elif (
+                isinstance(node.func, ast.Attribute)
+                and node.func.attr in _CONTAINER_WRITERS
+            ):
+                direct.extend(self._container_writes(node, node.func.value))
+            elif node.args:
+                candidates.append(node)
         self._record_property_writes(direct)
         self._custom_builtins = self._has_custom_builtins()
         self._record_property_writes(
