@@ -7,6 +7,7 @@ from hashmarks.freshness import freshness_state
 
 from .change_impact import ChangeImpactOptions
 from .decision_session import ReadScopeOwner, diagnostic_producer
+from .model import EvidenceVisibility
 from .repository_observation import packet_digest
 
 if TYPE_CHECKING:
@@ -30,15 +31,24 @@ class ChangeIntelligenceMixin(ReadScopeOwner):
         paths = [
             str(row.get("path") or "")
             for row in changed_rows
-            if isinstance(row, dict) and row.get("path")
+            if isinstance(row, dict)
+            and row.get("path")
+            and row.get("state") != "excluded"
         ]
-        symbols_by_path = self.store.symbols_for_paths_many(paths, limit_per_path=16)
+        visible = {
+            path: member
+            for path, member in self.reads.file_rows(paths).items()
+            if member["evidence_visibility"] != EvidenceVisibility.DENY.value
+        }
+        symbols_by_path = self.store.symbols_for_paths_many(
+            list(visible), limit_per_path=16
+        )
         changed: list[dict[str, object]] = []
         for row in changed_rows:
             if not isinstance(row, dict):
                 continue
             path = str(row.get("path") or "")
-            file_row = self.reads.file_row(path)
+            file_row = visible.get(path)
             revision = (
                 None
                 if file_row is None or not file_row["file_digest"]
