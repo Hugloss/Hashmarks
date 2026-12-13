@@ -513,6 +513,23 @@ freshness and previous-observation replay remain owned by the existing
 repository declaration operation, with no runtime route correspondence
 or API compatibility verdict.
 
+## Changed-path impact routes
+
+In `hashmarks.task-change-impact.v1`, a row with `via=reverse-impact` reports
+the minimum `depth` observed for that role and path across the bounded
+changed-root observations. The producer merges reverse routes by depth and
+path before applying the shared surface cap. The `changed` list retains the
+caller's order. Bounds and visibility can omit other routes, so this depth
+does not establish the shortest route in the whole repository.
+
+When a task owner chain also reaches the same row, `via=task-owner-path`,
+`depth` and `relation` describe the owner chain. The optional positive
+`reverse_depth` retains the separate observed reverse distance within
+`bounds.depth`. An owner-only row or a selected verification command cannot
+supply that distance. Missing `reverse_depth` on an owner row leaves reverse
+reachability unknown, including for historical packets. Verification selection
+and execution decisions remain with their existing owners.
+
 ## Backend changed-line evidence: direct correlation without impact inference
 
 The existing `change_impact` owner can optionally include

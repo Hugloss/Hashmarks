@@ -191,6 +191,28 @@ def _work_context(
     return {}
 
 
+def _valid_impact_reverse_depths(payload: Mapping[str, object]) -> bool:
+    surfaces, bounds = payload.get("surfaces", {}), payload.get("bounds")
+    limit = bounds.get("depth") if isinstance(bounds, Mapping) else None
+    if not isinstance(surfaces, Mapping):
+        return False
+    for rows in surfaces.values():
+        if not isinstance(rows, list):
+            return False
+        for row in rows:
+            if not isinstance(row, Mapping) or "reverse_depth" not in row:
+                continue
+            depth = row["reverse_depth"]
+            if (
+                row.get("via") != "task-owner-path"
+                or type(depth) is not int
+                or type(limit) is not int
+                or not 1 <= depth <= limit
+            ):
+                return False
+    return True
+
+
 def _change_impact(
     payload: Mapping[str, object], reasons: list[str]
 ) -> dict[str, object]:
@@ -203,6 +225,8 @@ def _change_impact(
         reasons.append("owner-not-external")
     if payload.get("completeness") != "not-claimed":
         reasons.append("completeness-overclaim")
+    if not _valid_impact_reverse_depths(payload):
+        reasons.append("invalid-impact-reverse-depth")
     return {"codemap_generation": generation}
 
 
