@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
+from weakref import ReferenceType, ref
 
+from . import python_binding_scope
 from .model import symbol_occurrence_parts
 from .python_bindings import PythonBindings
 from .python_exports import (
@@ -28,19 +30,41 @@ if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot
 
 
+# Keys are scoped to one admitted source and grammar. Each definition starts
+# on its own line. Bases on the same line need the UTF-8 start column too.
+_Position = tuple[int, int]
+
+
+def _position(node: ast.AST) -> _Position:
+    assert isinstance(node, (ast.stmt, ast.expr, ast.alias))
+    return node.lineno, node.col_offset
+
+
 @dataclass(frozen=True)
 class PythonLocalCallBindings:
-    method_descriptors: Mapping[ast.expr, str]
-    nested_calls: Mapping[tuple[ast.AST, int, str], int]
-    function_module_imports: Mapping[tuple[ast.AST, str], ast.alias]
-    receiver_calls: frozenset[tuple[ast.AST, int, str]]
-    class_member_writes: frozenset[tuple[ast.ClassDef, str | None]] | None
+    method_descriptors: Mapping[int, str]
+    nested_calls: Mapping[tuple[_Position, int, str], int]
+    function_module_imports: Mapping[tuple[_Position, str], _Position]
+    receiver_calls: frozenset[tuple[_Position, int, str]]
+    class_member_writes: frozenset[tuple[int, str | None]] | None
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
-    initializer_member_writes: frozenset[tuple[ast.FunctionDef, str | None]] | None
-    initializer_bases: Mapping[ast.FunctionDef, frozenset[ast.expr]]
-    base_origins: Mapping[ast.expr, PythonExportBinding]
-    object_bases: frozenset[ast.expr]
+    initializer_member_writes: frozenset[tuple[int, str | None]] | None
+    initializer_bases: Mapping[int, frozenset[_Position]]
+    base_origins: Mapping[_Position, str | int]
+    object_bases: frozenset[_Position]
     module_name_writes: frozenset[str] | None
+
+    def base_origin(
+        self, tree: ast.Module, base: ast.expr
+    ) -> PythonExportBinding | None:
+        origin = self.base_origins.get(_position(base))
+        if isinstance(origin, str):
+            return PythonExportBinding("reexport", (origin,))
+        if origin is not None:
+            for node in tree.body:
+                if isinstance(node, ast.ClassDef) and node.lineno == origin:
+                    return PythonExportBinding("local", declaration=node)
+        return None
 
     def module_name_changed(self, name: str) -> bool:
         """Whether a lookup at module scope has competing or unavailable evidence."""
@@ -60,19 +84,23 @@ class PythonLocalCallBindings:
 
     def class_member_may_be_changed(self, owner: ast.ClassDef, member: str) -> bool:
         writes = self.class_member_writes
-        return writes is None or (owner, member) in writes or (owner, None) in writes
+        return (
+            writes is None
+            or (owner.lineno, member) in writes
+            or (owner.lineno, None) in writes
+        )
 
     def method_descriptor(
         self, declaration: ast.FunctionDef | ast.AsyncFunctionDef
     ) -> str | None:
         if len(declaration.decorator_list) != 1:
             return None
-        return self.method_descriptors.get(declaration.decorator_list[0])
+        return self.method_descriptors.get(declaration.lineno)
 
     def method_receiver(
         self, method: ast.FunctionDef | ast.AsyncFunctionDef, member: str, line: int
     ) -> str | None:
-        if (method, line, member) not in self.receiver_calls:
+        if (_position(method), line, member) not in self.receiver_calls:
             return None
         if not method.decorator_list:
             return "self"
@@ -126,7 +154,7 @@ def _initializer_targets(
 
 def _initializer_bases(
     bindings: PythonBindings,
-) -> Mapping[ast.FunctionDef, frozenset[ast.expr]]:
+) -> Mapping[int, frozenset[_Position]]:
     delegated: dict[ast.FunctionDef, set[ast.expr]] = {}
     for node in bindings.syntax.nodes:
         if not (
@@ -148,40 +176,66 @@ def _initializer_bases(
                 bindings, method, owner, node, node.func.value
             )
             delegated.setdefault(method, set()).update(targets)
-    return MappingProxyType({key: frozenset(value) for key, value in delegated.items()})
+    return MappingProxyType(
+        {
+            key.lineno: frozenset(map(_position, value))
+            for key, value in delegated.items()
+        }
+    )
 
 
 def _base_origins(
     bindings: PythonBindings,
-) -> tuple[Mapping[ast.expr, PythonExportBinding], frozenset[ast.expr]]:
+) -> tuple[Mapping[_Position, str | int], frozenset[_Position]]:
     """Keep lexical origins for dotted and assigned bases, scoped to this tree."""
-    origins = {}
+    origins: dict[_Position, str | int] = {}
     object_bases = set()
     for node in bindings.syntax.nodes:
         if not isinstance(node, ast.ClassDef):
             continue
         for base in node.bases:
             if bindings.builtin_path(base) == ("object",):
-                object_bases.add(base)
+                object_bases.add(_position(base))
                 continue
             value = bindings.resolve(base, bindings.syntax.owners[base])
             if target := value.imported_base():
-                origins[base] = PythonExportBinding("reexport", (target,))
+                origins[_position(base)] = target
             elif (
                 isinstance(value.declaration, ast.ClassDef)
                 and bindings.syntax.owners[value.declaration] is bindings.syntax.root
             ):
-                origins[base] = PythonExportBinding(
-                    "local", declaration=value.declaration
-                )
+                origins[_position(base)] = value.declaration.lineno
     return MappingProxyType(origins), frozenset(object_bases)
 
 
-# Keep the same bounded working set as the export syntax used for each
-# import witness. The caller still revalidates the file before reusing a tree.
+@dataclass(frozen=True, slots=True)
+class _CallSource:
+    syntax_key: tuple[str, bytes]
+    node_bound: int
+    # The miss path borrows this exact admitted tree. Cache keys and results
+    # must not keep modules or individual function bodies alive.
+    snapshot: ReferenceType[PythonAstSnapshot] = field(compare=False)
+
+
 @lru_cache(maxsize=256)
+def _call_facts(source: _CallSource) -> PythonLocalCallBindings:
+    snapshot = source.snapshot()
+    assert snapshot is not None
+    return _observe_calls(snapshot)
+
+
 def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
-    """Retain compact qualified call-site evidence for this exact source snapshot."""
+    """Retain only immutable source coordinates and names across tree eviction."""
+    if snapshot.syntax_key is None:
+        return _observe_calls(snapshot)
+    return _call_facts(
+        _CallSource(
+            snapshot.syntax_key, python_binding_scope.MAX_BINDING_NODES, ref(snapshot)
+        )
+    )
+
+
+def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
     except BindingObservationBound:
@@ -198,9 +252,9 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
             frozenset(),
             None,
         )
-    descriptors: dict[ast.expr, str] = {}
-    nested_calls: dict[tuple[ast.AST, int, str], int] = {}
-    receiver_calls: set[tuple[ast.AST, int, str]] = set()
+    descriptors: dict[int, str] = {}
+    nested_calls: dict[tuple[_Position, int, str], int] = {}
+    receiver_calls: set[tuple[_Position, int, str]] = set()
     for node in bindings.syntax.nodes:
         if (
             isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
@@ -209,25 +263,27 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
             decorator = node.decorator_list[0]
             path = bindings.builtin_path(decorator)
             if path and path in {("classmethod",), ("staticmethod",), ("property",)}:
-                descriptors[decorator] = path[0]
+                descriptors[node.lineno] = path[0]
         elif (
             isinstance(node, ast.Call)
             and (receiver := bindings.qualified_receiver_call(node)) is not None
         ):
-            receiver_calls.add(receiver)
+            receiver_calls.add((_position(receiver[0]), receiver[1], receiver[2]))
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
             declaration = bindings.direct_nested_declaration(node.func)
             if declaration is not None:
                 scope = bindings.syntax.owners[node]
                 nested_calls[
-                    scope.node, python_reference_line(node.func), node.func.id
+                    _position(scope.node),
+                    python_reference_line(node.func),
+                    node.func.id,
                 ] = declaration.lineno
     return PythonLocalCallBindings(
         MappingProxyType(descriptors),
         MappingProxyType(nested_calls),
         MappingProxyType(
             {
-                (scope.node, binding.name): cast(ast.alias, binding.node)
+                (_position(scope.node), binding.name): _position(binding.node)
                 for scope in bindings.syntax.function_scopes.values()
                 for binding in scope.bindings.values()
                 if isinstance(binding.imported, ast.Import)
@@ -235,9 +291,11 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
             }
         ),
         frozenset(receiver_calls),
-        frozenset(bindings.class_member_writes),
+        frozenset((cls.lineno, name) for cls, name in bindings.class_member_writes),
         bindings.imported_member_writes(),
-        frozenset(bindings.initializer_member_writes),
+        frozenset(
+            (init.lineno, name) for init, name in bindings.initializer_member_writes
+        ),
         _initializer_bases(bindings),
         *_base_origins(bindings),
         bindings.module_name_writes(),
@@ -317,7 +375,7 @@ def _imported_initializer_changed(
     return any(
         python_import_member_changed(snapshot, target, "__init__")
         for base in bases
-        if (origin := bindings.base_origins.get(base)) is not None
+        if (origin := bindings.base_origin(snapshot.tree, base)) is not None
         for target in origin.targets
     )
 
@@ -336,7 +394,9 @@ def python_initializer_effect(
         return PythonInitializerEffect(True)
     kind, initializer = python_class_member_binding(owner, "__init__")
     # A qualified builtin object contributes no instance member writes.
-    bases = tuple(base for base in owner.bases if base not in bindings.object_bases)
+    bases = tuple(
+        base for base in owner.bases if _position(base) not in bindings.object_bases
+    )
     if initializer is None:
         # An absent local binding permits inheritance. An assigned or
         # conditional initializer cannot prove the instance member unchanged.
@@ -350,10 +410,10 @@ def python_initializer_effect(
         or initializer.decorator_list
     ):
         return PythonInitializerEffect(True)
-    selected = bindings.initializer_bases.get(initializer, frozenset())
+    selected = bindings.initializer_bases.get(initializer.lineno, frozenset())
     return PythonInitializerEffect(
-        (initializer, member) in writes or (initializer, None) in writes,
-        tuple(base for base in bases if base in selected),
+        (initializer.lineno, member) in writes or (initializer.lineno, None) in writes,
+        tuple(base for base in bases if _position(base) in selected),
         delegated=True,
     )
 
@@ -414,7 +474,7 @@ def python_nested_call_site(
     if len(callers) != 1:
         return None
     start = python_local_call_bindings(snapshot).nested_calls.get(
-        (callers[0], line, name)
+        (_position(callers[0]), line, name)
     )
     return (source, start) if start is not None else None
 
@@ -428,11 +488,19 @@ def python_function_module_import(
         isinstance(node, ast.Import) for node in callers[0].body
     ):
         return None
-    alias = python_local_call_bindings(snapshot).function_module_imports.get(
-        (callers[0], name)
+    position = python_local_call_bindings(snapshot).function_module_imports.get(
+        (_position(callers[0]), name)
     )
-    return (
-        alias
-        if alias is not None and (alias.end_lineno or alias.lineno) < line
-        else None
+    if position is None:
+        return None
+    return next(
+        (
+            alias
+            for node in callers[0].body
+            if isinstance(node, ast.Import)
+            for alias in node.names
+            if _position(alias) == position
+            and (alias.end_lineno or alias.lineno) < line
+        ),
+        None,
     )

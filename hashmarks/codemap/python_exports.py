@@ -4,10 +4,11 @@ import ast
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
-from functools import lru_cache
 from itertools import chain
+from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+from weakref import WeakKeyDictionary
 
 from .model import symbol_occurrence_parts
 
@@ -87,7 +88,14 @@ class PythonExportBindings:
         return _export_binding(self.body, name, self.writes, before_line=before_line)
 
 
-@lru_cache(maxsize=256)
+# Do not extend a parsed module's lifetime with a second strong cache key.
+_ExportOrigin = tuple[str, tuple[int, int, int, int, int]]
+_export_indexes: WeakKeyDictionary[
+    ast.Module, tuple[_ExportOrigin, PythonExportBindings]
+] = WeakKeyDictionary()
+_export_lock = RLock()
+
+
 def python_export_bindings(
     absolute_path: str,
     source_identity: tuple[int, int, int, int, int],
@@ -98,7 +106,12 @@ def python_export_bindings(
     Path, full parser-snapshot identity and the actual tree bind this disposable
     acceleration. Source-only APIs remain uncached and observe their input tree.
     """
-    return PythonExportBindings(
+    origin = absolute_path, source_identity
+    with _export_lock:
+        cached = _export_indexes.get(tree)
+        if cached is not None and cached[0] == origin:
+            return cached[1]
+    bindings = PythonExportBindings(
         tuple(tree.body),
         MappingProxyType(
             {
@@ -109,6 +122,9 @@ def python_export_bindings(
             }
         ),
     )
+    with _export_lock:
+        _export_indexes[tree] = origin, bindings
+    return bindings
 
 
 def _export_binding(

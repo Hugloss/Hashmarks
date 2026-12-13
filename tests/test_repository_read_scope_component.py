@@ -240,3 +240,34 @@ def test_diagnostic_startup_failure_does_not_publish_a_scope(
     with reads.session() as scope:
         assert scope.generation == index.store.generation()
         assert reads.depth == 1
+
+
+def test_symbol_iteration_detaches_rows_and_keeps_one_generation(
+    index: RepositoryIndex,
+) -> None:
+    (index.workspace / "first.py").write_text("def one(): pass\n")
+    later = index.workspace / "last.py"
+    later.write_text("def two(): pass\ndef three(): pass\n")
+    index.sync()
+    paths = ["last.py", "first.py", "last.py"]
+    reads = DecisionScope(index)
+    expected = index.store.symbols_for_paths(paths, limit=3)
+    with reads.session():
+        pending = iter(reads.iter_symbols_for_paths(paths, limit=2))
+        first = next(pending)
+        assert first == expected[0]
+        first["name"] = "modified"
+        first["_relation_boost"] = 100
+        assert reads.symbols_for_paths(paths, limit=3) == expected
+        assert reads.stats()["store_symbols_for_paths_complete"] == 1
+
+    later.write_text("def replacement(): pass\n")
+    index.sync()
+    with reads.session():
+        assert list(pending) == expected[1:2]
+        assert [
+            row["name"] for row in reads.iter_symbols_for_paths(paths, limit=2)
+        ] == [
+            "one",
+            "replacement",
+        ]

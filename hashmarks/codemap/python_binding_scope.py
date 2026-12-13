@@ -9,7 +9,7 @@ from __future__ import annotations
 import ast
 import sys
 from collections import Counter
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 
 from .python_exports import _binding_children, _binding_writes
@@ -21,11 +21,19 @@ from .source_binding_contract import (
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
 _BuiltinPath = Callable[[ast.expr], tuple[str, ...] | None]
+_ScopeNames = set[str] | frozenset[str]
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
-@dataclass(eq=False)
+def _record_scope_names(names: _ScopeNames, additions: Iterable[str]) -> set[str]:
+    """Allocate mutable scope sets only when a declaration needs one."""
+    result = names if isinstance(names, set) else set(names)
+    result.update(additions)
+    return result
+
+
+@dataclass(eq=False, slots=True)
 class PythonScope:
     node: ast.AST
     kind: str
@@ -33,15 +41,15 @@ class PythonScope:
     parent: PythonScope | None = None
     defining: PythonScope | None = None
     bindings: dict[str, PythonBinding] = field(default_factory=dict)
-    globals: set[str] = field(default_factory=set)
-    nonlocals: set[str] = field(default_factory=set)
-    external_writes: set[str] = field(default_factory=set)
+    globals: _ScopeNames = frozenset()
+    nonlocals: _ScopeNames = frozenset()
+    external_writes: _ScopeNames = frozenset()
     star_import: bool = False
     dynamic_namespace: bool = False
-    invalid_declarations: set[str] = field(default_factory=set)
+    invalid_declarations: _ScopeNames = frozenset()
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class PythonBinding:
     name: str
     node: ast.AST
@@ -294,6 +302,9 @@ class PythonScopes(ast.NodeVisitor):
         self.current = self.root
         self.scopes = [self.root]
         self.nodes: list[ast.AST] = []
+        # Both namespace and property qualification need every call and
+        # attribute/subscript store or delete, in the original visitor order.
+        self.mutation_candidates: list[ast.Call | ast.Subscript | ast.Attribute] = []
         self.owners: dict[ast.AST, PythonScope] = {}
         self.function_scopes: dict[FunctionNode, PythonScope] = {}
         self.type_nodes: set[ast.AST] = set()
@@ -318,9 +329,21 @@ class PythonScopes(ast.NodeVisitor):
             self.type_nodes.add(node)
         if isinstance(node, (ast.Constant, ast.JoinedStr)) and self._argument_call:
             self.literal_arguments[node] = self._argument_call
+        # Count every syntax node, including expression contexts, before
+        # bypassing generic visitor dispatch for nodes with no AST children.
+        if not node._fields or isinstance(node, ast.Constant):
+            return
+        if isinstance(node, (ast.Attribute, ast.Subscript)) and isinstance(
+            node.ctx, (ast.Store, ast.Del)
+        ):
+            self.mutation_candidates.append(node)
         super().visit(node)
 
+    def visit_Name(self, node: ast.Name) -> None:
+        self.visit(node.ctx)
+
     def visit_Call(self, node: ast.Call) -> None:
+        self.mutation_candidates.append(node)
         self.visit(node.func)
         before = self._argument_call
         for argument in (*node.args, *node.keywords):
@@ -413,10 +436,10 @@ class PythonScopes(ast.NodeVisitor):
         self._comprehension(node)
 
     def visit_Global(self, node: ast.Global) -> None:
-        self.current.globals.update(node.names)
+        self.current.globals = _record_scope_names(self.current.globals, node.names)
 
     def visit_Nonlocal(self, node: ast.Nonlocal) -> None:
-        self.current.nonlocals.update(node.names)
+        self.current.nonlocals = _record_scope_names(self.current.nonlocals, node.names)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         self.current.star_import |= any(alias.name == "*" for alias in node.names)
@@ -424,24 +447,37 @@ class PythonScopes(ast.NodeVisitor):
 
     def _qualify_external_writes(self) -> None:
         for scope in self.scopes:
+            if not scope.globals and not scope.nonlocals:
+                continue
             for name in scope.globals & scope.bindings.keys():
                 if scope.bindings[name].kind != "parameter":
-                    self.root.external_writes.add(name)
+                    self.root.external_writes = _record_scope_names(
+                        self.root.external_writes, (name,)
+                    )
             for name in scope.nonlocals & scope.bindings.keys():
                 outer = self._nonlocal_scope(name, scope)
                 if outer is not None and scope.bindings[name].kind != "parameter":
-                    outer.external_writes.add(name)
+                    outer.external_writes = _record_scope_names(
+                        outer.external_writes, (name,)
+                    )
 
     def _qualify_scope_declarations(self) -> None:
         """AST parsing alone does not reject declarations after lexical use."""
-        seen: dict[PythonScope, set[str]] = {}
+        seen: dict[PythonScope, set[str]] = {
+            scope: set() for scope in self.scopes if scope.globals or scope.nonlocals
+        }
+        if not seen:
+            return
         for node in self.nodes:
             scope = self.owners[node]
-            names = seen.setdefault(scope, set())
+            if scope not in seen:
+                continue
             if isinstance(node, ast.Name):
-                names.add(node.id)
+                seen[scope].add(node.id)
             elif isinstance(node, (ast.Global, ast.Nonlocal)):
-                scope.invalid_declarations.update(names.intersection(node.names))
+                scope.invalid_declarations = _record_scope_names(
+                    scope.invalid_declarations, seen[scope].intersection(node.names)
+                )
 
     def _nonlocal_scope(self, name: str, scope: PythonScope) -> PythonScope | None:
         current = scope.parent
@@ -458,9 +494,9 @@ class PythonScopes(ast.NodeVisitor):
     ) -> tuple[PythonScope | None, str | None]:
         if name in scope.invalid_declarations:
             return None, "scope-declaration-after-use"
-        if name not in scope.globals | scope.nonlocals:
+        if name not in scope.globals and name not in scope.nonlocals:
             return scope, None
-        if name in scope.globals & scope.nonlocals:
+        if name in scope.globals and name in scope.nonlocals:
             return None, "conflicting-scope-declarations"
         binding = scope.bindings.get(name)
         if binding is not None and binding.kind == "parameter":
@@ -556,7 +592,7 @@ class PythonScopes(ast.NodeVisitor):
     def qualify_dynamic_namespace_writes(self, builtin_path: _BuiltinPath) -> None:
         """Resolve namespace operations through the same bounded aliases as all builtins."""
         changed: set[PythonScope] = set()
-        for node in self.nodes:
+        for node in self.mutation_candidates:
             if node in self.annotation_only_targets:
                 continue
             if (

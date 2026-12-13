@@ -957,33 +957,42 @@ class DecisionScope:
         # not be cached as if each per-path list were complete.  The caller has
         # already bounded the candidate path set, so preload complete symbol
         # evidence for exactly those paths in one query.
+        # The store returns detached dictionaries. Adopt them directly rather
+        # than duplicating every complete per-file row for the scope.
         for row in self._store.symbols_for_paths_complete(missing):
             path = str(row.get("path") or "")
             if path in grouped:
-                value = dict(row)
-                value.pop("row_type", None)
-                grouped[path].append(value)
+                row.pop("row_type", None)
+                grouped[path].append(row)
         for path, rows in grouped.items():
             self._symbols_cache[(generation, path)] = rows
             self._stats["symbols_miss"] += 1
 
-    def symbols_for_paths(
+    def iter_symbols_for_paths(
         self, paths: Sequence[str], *, limit: int
-    ) -> list[dict[str, object]]:
-        """Return symbol rows for a path set while reusing per-path session evidence."""
+    ) -> Iterable[dict[str, object]]:
+        """Bind the entire prefix now but only detach one projected row at a time."""
         unique = sorted({str(path) for path in paths if path})
         if not unique:
-            return []
+            return ()
         if self._depth <= 0:
             return self._store.symbols_for_paths(unique, limit=limit)
         self.preload_symbols(unique)
+        # Capture row references in this observation. A partly consumed
+        # iterator must never fetch later paths from a different generation.
         rows: list[dict[str, object]] = []
+        bound = max(1, limit)
         for path in unique:
-            for row in self.symbols_for_path(path):
-                rows.append({"row_type": "symbol", **row})
-                if len(rows) >= limit:
-                    return rows
-        return rows
+            rows.extend(self.symbols_for_path(path)[: bound - len(rows)])
+            if len(rows) >= bound:
+                break
+        return ({"row_type": "symbol", **row} for row in rows)
+
+    def symbols_for_paths(
+        self, paths: Sequence[str], *, limit: int
+    ) -> list[dict[str, object]]:
+        """Detach projected rows, leaving complete path observations untouched."""
+        return list(self.iter_symbols_for_paths(paths, limit=limit))
 
     def lexical_document_frequencies(
         self, terms: Sequence[str]

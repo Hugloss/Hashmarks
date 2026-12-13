@@ -333,17 +333,16 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         bridge_rows: list[dict[str, object]] = []
         bridge_count: dict[str, int] = {}
         bound = max(1000, ctx.limit * 150)
-        symbol_rows = self.reads.symbols_for_paths(candidate_paths, limit=bound)
-        if len(symbol_rows) >= bound:
-            ctx.bound_reasons.add("find-lexical-symbol-limit")
-        for raw_row in symbol_rows:
-            path = str(raw_row.get("path", ""))
+        symbol_rows = self.reads.iter_symbols_for_paths(candidate_paths, limit=bound)
+        for position, row in enumerate(symbol_rows, 1):
+            if position == bound:
+                ctx.bound_reasons.add("find-lexical-symbol-limit")
+            path = str(row.get("path", ""))
             matches = match_by_path.get(path, 0)
             bridge = bridge_count.get(path, 0) < 4
-            matched = self._find_symbol_matches_terms(raw_row, ctx.terms)
+            matched = self._find_symbol_matches_terms(row, ctx.terms)
             if not bridge and not matched:
                 continue
-            row = dict(raw_row)
             row["_relation_boost"] = min(18.0, float(matches) * 2.0)
             if bridge:
                 bridge_rows.append(row)
@@ -371,7 +370,10 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
                 str(row.get("signature") or ""),
             )
         ).lower()
-        return any(term in haystack for term in terms)
+        for term in terms:
+            if term in haystack:
+                return True
+        return False
 
     def _find_add_path_candidates(  # noqa: C901
         self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
@@ -464,7 +466,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
                 seed_by_identity[key] = row
         for row in bridge_rows:
             key = (str(row.get("path") or ""), str(row.get("qualname") or ""))
-            seed_by_identity.setdefault(key, dict(row))
+            seed_by_identity.setdefault(key, row)
         return list(seed_by_identity.values())
 
     @staticmethod
@@ -485,9 +487,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         seed_rows = self._find_symbol_seed_rows(candidates, bridge_rows)
         seed_rows.sort(
             key=lambda row: (
-                -self._score(
-                    ctx.query, row, tokens=list(ctx.terms), raw_query=ctx.raw_query
-                )
+                -self._score(ctx.query, row, tokens=ctx.terms, raw_query=ctx.raw_query)
             )
         )
         seed_limit = 12 if ctx.route.intent.value == "relationship" else 8
@@ -575,9 +575,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         seeds = self._find_exact_semantic_seeds(candidates, set(ctx.terms))
         seeds.sort(
             key=lambda row: (
-                -self._score(
-                    ctx.query, row, tokens=list(ctx.terms), raw_query=ctx.raw_query
-                )
+                -self._score(ctx.query, row, tokens=ctx.terms, raw_query=ctx.raw_query)
             )
         )
         seed_limit = (
@@ -650,10 +648,10 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
     ) -> SearchHit | None:
         score = self._score(
             ctx.query,
-            dict(row),
+            row,
             ranks=None,
             recent=recent,
-            tokens=list(ctx.terms),
+            tokens=ctx.terms,
             raw_query=ctx.raw_query,
         )
         if score <= 0:

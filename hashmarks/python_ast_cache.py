@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import hashlib
 import os
 import re
 import sys
@@ -165,6 +166,11 @@ class PythonAstSnapshot:
     source: str
     tree: ast.Module
     identity: _FileIdentity
+    # Pure syntax projections can outlive a tree without retaining its bytes.
+    # This never replaces the stable read, repository digest or freshness proof.
+    syntax_key: tuple[str, bytes] | None = field(
+        default=None, repr=False, compare=False
+    )
 
     @property
     def size_bytes(self) -> int:
@@ -227,12 +233,14 @@ def _metadata(path: Path) -> _FileIdentity:
     )
 
 
-@lru_cache(maxsize=4096)
+# Large modules expand to many times their source size in CPython nodes.
+@lru_cache(maxsize=16)
 def _cached_snapshot(
     absolute_path: str,
     identity: _FileIdentity,
     encoding: str,
     errors: str,
+    grammar: str,
 ) -> PythonAstSnapshot:
     path = Path(absolute_path)
     raw = path.read_bytes()
@@ -253,7 +261,12 @@ def _cached_snapshot(
         )
     tree = parse_python_ast(text, filename=absolute_path)
     source = text.replace("\r\n", "\n").replace("\r", "\n")
-    return PythonAstSnapshot(source=source, tree=tree, identity=identity)
+    return PythonAstSnapshot(
+        source=source,
+        tree=tree,
+        identity=identity,
+        syntax_key=(grammar, hashlib.sha256(raw).digest()),
+    )
 
 
 def read_python_ast(
@@ -276,7 +289,9 @@ def read_python_ast(
     for _ in range(max_attempts):
         identity = _metadata(candidate)
         try:
-            return _cached_snapshot(absolute, identity, encoding, errors)
+            return _cached_snapshot(
+                absolute, identity, encoding, errors, python_ast_signature()
+            )
         except UnstablePythonSourceError as exc:
             last_error = exc
     if last_error is not None:
