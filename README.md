@@ -21,13 +21,6 @@ curl -fsSL https://github.com/Hugloss/Hashmarks/releases/latest/download/install
 
 The installer downloads checksum-verified, self-contained release bytes from GitHub Releases. The target machine does not need Python, uv, pip, or PyPI access.
 
-Standalone builds include the locked native syntax provider for JavaScript/JSX,
-TypeScript and TSX declarations and imports. The native qualification checks
-those facts in the actual executable. This build contract applies to releases
-containing this change; older executables may lack syntax support. Python
-package installations continue to make the provider optional through `[syntax]`.
-Available declarations do not imply complete call or test relationships.
-
 For source-development bootstrap only, the repository-maintained script remains available at `https://raw.githubusercontent.com/Hugloss/Hashmarks/main/install.sh`; end-user installs should use the published release installer above.
 
 
@@ -580,6 +573,13 @@ references and Source observations. Without this extra, or when native parsing
 fails, those structural facts are explicitly unavailable. Lexical search and
 source disclosure remain available; they do not restore structural facts through
 a fallback tokenizer.
+
+Standalone builds include the locked native syntax provider for JavaScript/JSX,
+TypeScript and TSX declarations and imports. The native qualification checks
+those facts in the actual executable. This build contract applies to releases
+containing this change; older executables may lack syntax support. Python
+package installations continue to make the provider optional through `[syntax]`.
+Available declarations do not imply complete call or test relationships.
 
 External benchmark execution, scoring, and campaign reports are owned by
 [EvalShot](https://github.com/Hugloss/EvalShot). Configure the sibling EvalShot
