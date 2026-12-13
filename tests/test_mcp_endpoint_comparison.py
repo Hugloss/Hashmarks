@@ -48,8 +48,9 @@ def _diagnostic(*, collection: str, rows: list[dict[str, object]]) -> dict[str, 
 
 
 @pytest.mark.parametrize("format", ["structured", "compact", "text"])
+@pytest.mark.parametrize("symbol_count", [1, 2])
 def test_structural_comparison_preserves_incomparability(
-    tmp_path: Path, format: str
+    tmp_path: Path, format: str, symbol_count: int
 ) -> None:
     surface = HashmarksMcpSurface(
         str(_repo(tmp_path)), state_dir=str(tmp_path / "state")
@@ -64,7 +65,7 @@ def test_structural_comparison_preserves_incomparability(
         after = {
             **before,
             "nodes": [{"symbol_id": "unqualified:new"}],
-            "dimensions": {"symbol_count": 2},
+            "dimensions": {"symbol_count": symbol_count},
         }
         result = surface.evidence_comparison(before, after)
         assert result["schema"] == operation_schema("evidence_comparison", "structural")
@@ -88,8 +89,11 @@ def test_structural_comparison_preserves_incomparability(
             section["source_ref"]: section
             for section in assert_records(projection["unprojected_sections"])
         }
+        # A consistent inventory retains raw diagnostics. A count mismatch
+        # withholds the unsupported symbol and count changes even in native JSON.
+        expected_count = 1 if symbol_count == 1 else 0
         for field in ("introduced_symbol_ids", "removed_symbol_ids", "dimension_delta"):
-            assert excluded["/" + field]["native_item_count"] == 1
+            assert excluded["/" + field]["native_item_count"] == expected_count
         if format == "text":
             assert '"comparable":false' in assert_text(projection["text"])
             assert '"source_ref":"/dimension_delta"' in assert_text(projection["text"])

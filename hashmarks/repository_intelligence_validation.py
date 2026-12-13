@@ -230,6 +230,27 @@ def _change_impact(
     return {"codemap_generation": generation}
 
 
+def _verification_plan_projection(
+    payload: Mapping[str, object], reasons: list[str]
+) -> None:
+    """Check optional v1 projections without deriving a target from advisory argv."""
+    if payload.get("execution_authority", "external") != "external":
+        reasons.append("execution-authority-mismatch")
+    if payload.get("command_intent_authority", "advisory-only") != "advisory-only":
+        reasons.append("command-intent-authority-mismatch")
+    symbol = payload.get("test_symbol")
+    if symbol is not None and (not isinstance(symbol, str) or not symbol.strip()):
+        reasons.append("invalid-verification-test-symbol")
+    if "verification_target" in payload:
+        target = payload["verification_target"]
+        if (
+            payload.get("available") is not True
+            or not isinstance(target, Mapping)
+            or target != {"path": payload.get("path"), "test_symbol": symbol}
+        ):
+            reasons.append("invalid-verification-target")
+
+
 def _verification_plan(
     payload: Mapping[str, object],
     reasons: list[str],
@@ -237,6 +258,7 @@ def _verification_plan(
     path = payload.get("path")
     if not isinstance(path, str) or not path.strip():
         reasons.append("invalid-verification-path")
+    _verification_plan_projection(payload, reasons)
     available = payload.get("available")
     if type(available) is not bool:
         reasons.append("invalid-availability")
