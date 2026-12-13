@@ -61,6 +61,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 
 ## Qualification
 
+- [`qualification/OH_GOON_NAVIGATION_PROFILE.md`](qualification/OH_GOON_NAVIGATION_PROFILE.md) — v0.37.0 dogfood findings on pinned Oh-Goon source, capability controls, retained observations and review proposals.
 - [`qualification/STABILIZATION_REPORT.md`](qualification/STABILIZATION_REPORT.md) — current stabilization evidence, source identity, complete checks and retained limitations; broad 5/5 research remains incomplete.
 - [`qualification/DIAGNOSTIC_CORRESPONDENCE.md`](qualification/DIAGNOSTIC_CORRESPONDENCE.md) — standalone HM-OBS-01..09 implementation, local fixture replay, contract changes and comparable read economics.
 - [`qualification/OPTIONAL_MCP_TESTS.md`](qualification/OPTIONAL_MCP_TESTS.md) — SDK-absent CI execution, preserved CLI coverage, SDK-present checks and inventory-independent economics assertions.
