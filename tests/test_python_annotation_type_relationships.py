@@ -11,6 +11,9 @@ from hashmarks.codemap import CodeMap, python_binding_scope
     [
         ("t.Annotated: type", True),
         ("t.Annotated: type = replacement", False),
+        ("vars(t)['Annotated'] = other", False),
+        ("attrs = t.__dict__\nattrs.update(Annotated=other)", False),
+        ("attrs = t.__dict__\nattrs.update(Other=other)", True),
         ("from builtins import setattr as put\nput(t, 'Annotated', other)", False),
         ("import builtins as b\nb.delattr(t, 'Annotated')", False),
         ("from custom import setattr as put\nput(t, 'Annotated', other)", True),

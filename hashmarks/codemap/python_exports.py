@@ -4,7 +4,7 @@ import ast
 from collections.abc import Iterator, Mapping, Sequence
 from dataclasses import dataclass, replace
 from enum import Enum
-from functools import cached_property, lru_cache
+from functools import lru_cache
 from itertools import chain
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -81,48 +81,10 @@ class PythonExportBindings:
     def binding(
         self, name: str, *, before_line: int | None = None
     ) -> PythonExportBinding:
-        observed = _export_binding(
-            self.body, name, self.writes, before_line=before_line
-        )
-        if observed.module_import is not None and any(
-            observed.module_import.name == module
-            or observed.module_import.name.startswith(module + ".")
-            for module in self._mutated_modules
-        ):
-            # Keep the import spelling as provenance, without using this receiver
-            # to prove an exact callable after an authored attribute write.
-            return PythonExportBinding(observed.kind, observed.targets)
-        return observed
-
-    @cached_property
-    def _mutated_modules(self) -> frozenset[str]:
-        roots: set[str] = set()
-        for statement in self.body:
-            for node in ast.walk(statement):
-                if isinstance(node, ast.Attribute) and isinstance(
-                    node.ctx, (ast.Store, ast.Del)
-                ):
-                    target = node.value
-                elif (
-                    isinstance(node, ast.Call)
-                    and isinstance(node.func, ast.Name)
-                    and node.func.id in {"setattr", "delattr"}
-                    and node.args
-                ):
-                    target = node.args[0]
-                else:
-                    continue
-                while isinstance(target, ast.Attribute):
-                    target = target.value
-                if isinstance(target, ast.Name):
-                    roots.add(target.id)
-        return frozenset(
-            target
-            for root in roots
-            if (binding := _export_binding(self.body, root, self.writes)).kind
-            == "module"
-            for target in binding.targets
-        )
+        # This owner describes import syntax. The call and binding observers
+        # qualify actual member writes, including aliases and shadowing, against
+        # the same snapshot. A same-spelled receiver alone proves no mutation.
+        return _export_binding(self.body, name, self.writes, before_line=before_line)
 
 
 @lru_cache(maxsize=256)

@@ -40,6 +40,11 @@ class PythonLocalCallBindings:
     initializer_bases: Mapping[ast.FunctionDef, frozenset[ast.expr]]
     base_origins: Mapping[ast.expr, PythonExportBinding]
     object_bases: frozenset[ast.expr]
+    module_name_writes: frozenset[str] | None
+
+    def module_name_changed(self, name: str) -> bool:
+        """Whether a lookup at module scope has competing or unavailable evidence."""
+        return self.module_name_writes is None or name in self.module_name_writes
 
     @cached_property
     def relative_write_levels(self) -> frozenset[int]:
@@ -189,6 +194,7 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
             MappingProxyType({}),
             MappingProxyType({}),
             frozenset(),
+            None,
         )
     descriptors: dict[ast.expr, str] = {}
     nested_calls: dict[tuple[ast.AST, int, str], int] = {}
@@ -232,6 +238,7 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
         frozenset(bindings.initializer_member_writes),
         _initializer_bases(bindings),
         *_base_origins(bindings),
+        bindings.module_name_writes(),
     )
 
 

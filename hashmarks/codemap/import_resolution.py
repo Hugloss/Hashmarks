@@ -364,6 +364,9 @@ class RepositoryImports:
         binding: PythonExportBinding,
         target: str,
         snapshot: PythonAstSnapshot | None,
+        *,
+        supporting_bindings: set[tuple[str, str]] | None = None,
+        field_name: str | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         """Qualify one member of a module named by an explicit Python import."""
         alias = binding.module_import
@@ -386,13 +389,84 @@ class RepositoryImports:
         if python_import_member_changed(
             snapshot,
             module,
-            member,
+            member if field_name is None else f"{member}.{field_name}",
             relative_package=lambda level: self._python_relative_module_candidate(
                 source_path, "." * level
             ),
         ):
             return [], True
-        return self._python_member_symbol_evidence(paths, member)
+        return self._python_member_symbol_evidence(
+            paths,
+            member,
+            supporting_bindings=supporting_bindings,
+            start_depth=0 if field_name is None else 1,
+        )
+
+    def _field_binding_current(self, path: str, name: str, field_name: str) -> bool:
+        """Check each witnessed export for rebinding or mutation of this field."""
+        try:
+            snapshot = read_python_ast(self.workspace / path)
+        except (OSError, UnicodeError, SyntaxError, ValueError):
+            return False
+        binding = self._python_export_observation(path, name)
+        local = python_local_call_bindings(snapshot)
+        if local.module_name_changed(name):
+            return False
+        if isinstance(binding.declaration, ast.ClassDef):
+            return (
+                binding.unwrapped_declaration
+                and not local.class_member_may_be_changed(
+                    binding.declaration, field_name
+                )
+            )
+        return (
+            binding.kind in {"reexport", "star"}
+            and len(binding.targets) == 1
+            and not python_import_member_changed(
+                snapshot,
+                binding.targets[0],
+                field_name,
+                relative_package=lambda level: self._python_relative_module_candidate(
+                    path, "." * level
+                ),
+            )
+        )
+
+    def python_class_field_origin(
+        self, path: str, owner: str, field_name: str
+    ) -> tuple[str, str, tuple[str, ...]] | None:
+        """Follow one imported class spelling through the normal bounded symbol walk."""
+        supporting: set[tuple[str, str]] = set()
+        receiver, _, name = owner.rpartition(".")
+        if receiver:
+            root = receiver.split(".")[0]
+            binding = self._python_export_observation(path, root)
+            try:
+                snapshot = read_python_ast(self.workspace / path)
+            except (OSError, UnicodeError, SyntaxError, ValueError):
+                return None
+            if python_local_call_bindings(snapshot).module_name_changed(root):
+                return None
+            symbols, unresolved = self._python_module_call_evidence(
+                path,
+                binding,
+                owner,
+                snapshot,
+                supporting_bindings=supporting,
+                field_name=field_name,
+            )
+        else:
+            symbols, unresolved = self._python_member_symbol_evidence(
+                [path], name, supporting_bindings=supporting
+            )
+        if unresolved or len(symbols) != 1:
+            return None
+        if not all(
+            self._field_binding_current(p, n, field_name) for p, n in supporting
+        ):
+            return None
+        file, symbol = symbols[0]
+        return file, symbol, tuple(sorted({path, *(p for p, _ in supporting)}))
 
     def python_import_sites(self, path: str) -> PythonImportSites:
         """Identify authored import forms on the same revision as the indexed edges."""
@@ -455,11 +529,19 @@ class RepositoryImports:
         return (rows, "qualified-import") if len(rows) == 1 else ([], "unresolved")
 
     def _python_member_symbol_evidence(
-        self, paths: list[str], name: str, *, unresolved: bool = False
+        self,
+        paths: list[str],
+        name: str,
+        *,
+        unresolved: bool = False,
+        supporting_bindings: set[tuple[str, str]] | None = None,
+        start_depth: int = 0,
     ) -> tuple[list[tuple[str, str]], bool]:
         walk = _OwnerWalk(self, declarations_only=True, unresolved=unresolved)
         for path in paths[:20]:
-            walk.visit(path, name, 0)
+            walk.visit(path, name, start_depth)
+        if supporting_bindings is not None:
+            supporting_bindings.update(walk.visited)
         return sorted(walk.symbol_leaves), (
             walk.unresolved
             or walk.symbol_unresolved

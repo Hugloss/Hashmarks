@@ -25,6 +25,7 @@ from hashmarks.codemap.task_evidence_initial import (
     initial_packet_identity,
 )
 from hashmarks.digest import FILE_DOMAIN, hash_file
+from hashmarks.evidence_inspection import task_first_look
 from hashmarks.evidence_presentation import FORMATS, presentation_response
 
 TASK = "Default provider configuration in settings.py constructs a separate provider."
@@ -67,6 +68,111 @@ def _larger_declaration_file(root: Path) -> None:
         "    context: object = Field(default_factory=build_provider)\n"
         "    decorators: list = ()\n    get_dependency: object = None\n"
     )
+
+
+def test_first_look_reuses_initial_field_positions_without_expanding_the_owner(
+    tmp_path: Path,
+) -> None:
+    _larger_declaration_file(tmp_path)
+    task = "Inspect Settings.provider in settings.py"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        full = cm.tasks.evidence(task)
+        initial = cm.tasks.evidence(task, result_mode="initial")
+        unrelated = cm.tasks.evidence("Inspect settings.py")
+    original = deepcopy(full)
+    view = task_first_look(full)
+    assert view == task_first_look(initial)
+    assert full == original
+    fields = assert_object(view["field_declarations"])
+    assert fields["ownership_authority"] is False
+    assert fields["negative_evidence_admissible"] is False
+    assert fields["coverage"] == "incomplete"
+    assert fields["omitted_fields"] == 5
+    assert fields["omitted_groups"] == 1
+    assert fields["source_revision"] == _context(full)["source_revision"]
+    shown = assert_records(fields["shown"])
+    assert len(shown) == 1
+    assert shown[0]["path"] == "settings.py"
+    assert shown[0]["class_name_syntax"] == "Settings"
+    assert shown[0]["class_line"] == 7
+    assert shown[0]["name"] == "provider"
+    assert shown[0]["line"] == 9
+    assert shown[0]["runtime_binding"] == "not-established"
+    assert "build_provider" in json.dumps(shown[0]["default"])
+    assert "serializer" not in json.dumps(fields)
+    assert "field_declarations" not in task_first_look(unrelated)
+
+
+@pytest.mark.parametrize("visibility", ["source", "outline", "deny"])
+def test_first_look_separates_an_imported_field_from_the_requested_member(
+    tmp_path: Path, visibility: str
+) -> None:
+    (tmp_path / "consumer.py").write_text(
+        "from config import Record as Settings\nclass Local:\n    timeout: int = 0\n"
+    )
+    (tmp_path / "config.py").write_text(
+        "class Record:\n    timeout: int = 5\n    secret: str = 'internal'\n"
+    )
+    if visibility != "source":
+        (tmp_path / ".hashmarks-context.toml").write_text(
+            f'[[rule]]\npattern = "config.py"\nvisibility = "{visibility}"\n'
+        )
+    task = "Inspect Settings.timeout in consumer.py"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        full = cm.tasks.evidence(task)
+        wire = cm.tasks.evidence(task, result_mode="initial")
+    view = task_first_look(wire)
+    assert view == task_first_look(full)
+    assert (
+        assert_object(assert_object(view["ownership"])["owner"])["path"]
+        == "consumer.py"
+    )
+    fields = assert_object(view["field_declarations"])
+    assert fields["requested_path"] == "consumer.py"
+    assert fields["ownership_authority"] is False
+    assert fields["negative_evidence_admissible"] is False
+    assert fields["selector"] == "Settings.timeout"
+    if visibility != "source":
+        assert fields["state"] == "unavailable"
+        assert "shown" not in fields
+        assert "config.py" not in json.dumps(fields)
+        return
+    (field,) = assert_records(fields["shown"])
+    assert field["path"] == "config.py"
+    assert field["class_name_syntax"] == "Record"
+    assert field["name"] == "timeout"
+    assert field["line"] == 2
+    assert field["default"] == {"state": "literal-kind-only", "kind": "integer"}
+    assert "secret" not in json.dumps(fields)
+
+
+def test_large_field_defaults_keep_their_locations_and_explicit_omissions(
+    tmp_path: Path,
+) -> None:
+    keywords = ", ".join(f"option{i}=provider_{i}_{'x' * 110}" for i in range(8))
+    (tmp_path / "settings.py").write_text(
+        "".join(
+            f"class Client{i}:\n    config: str = Field({keywords})\n" for i in range(3)
+        )
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        task = "Inspect config in settings.py"
+        full = cm.tasks.evidence(task)
+        wire = cm.tasks.evidence(task, result_mode="initial")
+    view = task_first_look(full)
+    assert task_first_look(wire) == view
+    fields = assert_object(view["field_declarations"])
+    shown = assert_records(fields["shown"])
+    assert [row["line"] for row in shown] == [2, 4, 6]
+    assert assert_object(fields["shared"])["default"] == {
+        "state": "direct-call-syntax",
+        "details_omitted": True,
+    }
+    assert "provider_7" not in json.dumps(fields)
+    assert "provider_7" in json.dumps(_context(wire))
 
 
 @pytest.mark.parametrize("mode", ["default", "initial"])

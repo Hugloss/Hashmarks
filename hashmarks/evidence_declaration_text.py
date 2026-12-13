@@ -180,6 +180,8 @@ def field_declaration_scope(context: Mapping[str, Any], ref: str) -> dict[str, A
             for key in (
                 "state",
                 "reason",
+                "selector",
+                "declaration_path",
                 "coverage",
                 "source_revision",
                 "ownership_authority",

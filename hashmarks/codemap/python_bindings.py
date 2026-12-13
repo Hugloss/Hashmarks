@@ -31,6 +31,7 @@ from .source_binding_contract import (
 )
 
 _ImportKey = tuple[str, str | None, int, tuple[str, ...]]
+_ImportWrite = tuple[int, tuple[str, ...]]
 _SymbolicKey = tuple[ast.AST, tuple[str, ...]]
 _ATTRIBUTE_WRITERS = {
     ("setattr",),
@@ -196,6 +197,11 @@ def _import_key(target: dict[str, object] | None) -> _ImportKey | None:
     )
 
 
+def _import_path(module: str, properties: tuple[str, ...]) -> tuple[str, ...]:
+    """Compare authored import paths without treating the import form as identity."""
+    return (*module.split("."), *properties) if module else properties
+
+
 class PythonBindings:
     def __init__(self, tree: ast.Module, raw: bytes) -> None:
         self.raw = raw
@@ -203,8 +209,11 @@ class PythonBindings:
         self.syntax = PythonScopes(tree)
         self.rows: list[dict[str, object]] = []
         self._parameter_calls: dict[ast.AST, list[tuple[ast.Call, _Value]]] = {}
-        self._property_mutations: dict[_ImportKey, ast.AST] = {}
+        self._property_mutations: dict[_ImportWrite, ast.AST] = {}
+        self._write_depths: tuple[int, ...] = ()
         self._symbolic_mutations: dict[_SymbolicKey, ast.AST] = {}
+        self._custom_builtins = self._has_custom_builtins()
+        self.syntax.qualify_dynamic_namespace_writes(self.builtin_path)
         self._observe_property_writes()
 
     def range(self, node: ast.AST) -> dict[str, int]:
@@ -372,10 +381,15 @@ class PythonBindings:
         self, module: str, properties: tuple[str, ...], *, level: int = 0
     ) -> ast.AST | None:
         """Return a source write to an imported property path or one of its prefixes."""
-        for depth in range(len(properties) + 1):
-            mutation = self._property_mutations.get(
-                (module, None, level, properties[:depth])
-            )
+        if not self._property_mutations:
+            return None
+        path = _import_path(module, properties)
+        # A long dotted import is a single AST alias. Only probe lengths
+        # actually written instead of slicing every possible module prefix.
+        for depth in self._write_depths:
+            if depth > len(path):
+                break
+            mutation = self._property_mutations.get((level, path[:depth]))
             if mutation is not None:
                 return mutation
         return None
@@ -458,6 +472,8 @@ class PythonBindings:
             isinstance(node.func, ast.Name)
             and node.func.id == "getattr"
             and self.syntax.lookup("getattr", scope) is None
+            and not self._custom_builtins
+            and self.import_member_write("builtins", ("getattr",)) is None
         ):
             return self._unknown("unsupported-call-expression")
         if len(node.args) != 2 or node.keywords:
@@ -530,10 +546,25 @@ class PythonBindings:
         return path if self.import_member_write("builtins", path) is None else None
 
     def imported_member_writes(self) -> frozenset[tuple[int, tuple[str, ...]]]:
-        return frozenset(
-            (level, (*module.split("."), *properties) if module else properties)
-            for module, _, level, properties in self._property_mutations
-        )
+        return frozenset(self._property_mutations)
+
+    def module_name_writes(self) -> frozenset[str] | None:
+        """A module write can invalidate a lookup without changing import syntax."""
+        root = self.syntax.root
+        if root.dynamic_namespace:
+            return None
+        # Declaration order and global redirects are qualified by the export
+        # and caller scopes. A global statement in another deferred body does
+        # not execute when that body's declaration is constructed.
+        names: set[str] = set()
+        if self._property_mutations:
+            names.update(
+                name
+                for name, binding in root.bindings.items()
+                if binding.kind == "import"
+                and self._bound_value(binding, (), 0).target is None
+            )
+        return frozenset(names)
 
     def _attribute_writer(self, call: ast.Call) -> bool:
         # A dotted use retains its final member name. Bare calls may use
@@ -676,6 +707,64 @@ class PythonBindings:
             return self._getattr(node, scope, trail, depth)
         return self._unknown("unsupported-expression")
 
+    def _namespace_receiver(self, target: ast.expr, depth: int = 0) -> ast.expr | None:
+        """Recover the receiver only for its own namespace, never a copy."""
+        if isinstance(target, ast.Attribute) and target.attr == "__dict__":
+            return target.value
+        if (
+            isinstance(target, ast.Call)
+            and len(target.args) == 1
+            and not target.keywords
+            and self.builtin_path(target.func) == ("vars",)
+        ):
+            return target.args[0]
+        if isinstance(target, ast.Name) and depth < MAX_ALIAS_DEPTH:
+            scope = self.syntax.owners[target]
+            binding = self.syntax.lookup(target.id, scope)
+            if (
+                binding is not None
+                and binding.kind == "alias"
+                and isinstance(binding.value, ast.expr)
+                and not (
+                    _immediate_read(binding, scope)
+                    and _publication_position(binding) > _position(target)
+                )
+            ):
+                return self._namespace_receiver(binding.value, depth + 1)
+        return None
+
+    def _namespace_keys(self, node: ast.Subscript | ast.Call) -> list[str | None]:
+        """An unknown key may change any property of this receiver only."""
+
+        def literal(key: ast.expr | None) -> str | None:
+            return (
+                None
+                if key is None
+                else self.resolve(key, self.syntax.owners[key]).literal
+            )
+
+        if isinstance(node, ast.Subscript):
+            return [literal(node.slice)]
+        assert isinstance(node.func, ast.Attribute)
+        if node.func.attr in {"update", "__ior__"}:
+            keys = [item.arg for item in node.keywords]
+            for arg in node.args:
+                if not isinstance(arg, ast.Dict):
+                    return [None]
+                keys.extend(literal(key) for key in arg.keys)
+            return keys
+        return [literal(node.args[0]) if node.args else None]
+
+    def _container_writes(
+        self, node: ast.Subscript | ast.Call, target: ast.expr
+    ) -> list[_PropertyWrite]:
+        receiver = self._namespace_receiver(target)
+        if receiver is None:
+            return [_PropertyWrite(node, target, container=True)]
+        return [
+            _PropertyWrite(node, receiver, name) for name in self._namespace_keys(node)
+        ]
+
     def _observe_property_writes(self) -> None:
         # Collect competing writes before qualifying calls to builtin writers.
         # Neither the source order nor a same-spelled local binding proves an alias.
@@ -693,13 +782,13 @@ class PythonBindings:
             elif isinstance(node, ast.Subscript) and isinstance(
                 node.ctx, (ast.Store, ast.Del)
             ):
-                direct.append(_PropertyWrite(node, node.value, container=True))
+                direct.extend(self._container_writes(node, node.value))
             elif isinstance(node, ast.Call):
                 if (
                     isinstance(node.func, ast.Attribute)
                     and node.func.attr in _CONTAINER_WRITERS
                 ):
-                    direct.append(_PropertyWrite(node, node.func.value, container=True))
+                    direct.extend(self._container_writes(node, node.func.value))
                 elif node.args:
                     candidates.append(node)
         self._record_property_writes(direct)
@@ -726,18 +815,17 @@ class PythonBindings:
                     self.initializer_member_writes.add(site)
 
     def _record_property_writes(self, writes: list[_PropertyWrite]) -> None:
-        mutations: dict[_ImportKey, ast.AST] = {}
+        mutations: dict[_ImportWrite, ast.AST] = {}
         symbolic: dict[_SymbolicKey, ast.AST] = {}
         for write in writes:
             node, target, name = write.node, write.target, write.name
-            scope = self.syntax.owners[node]
+            scope = self.syntax.owners[target]
             base = self.resolve(target, scope)
             if not write.container:
                 key = _import_key(base.target)
                 if key is not None:
-                    mutations[key if name is None else (*key[:3], (*key[3], name))] = (
-                        node
-                    )
+                    path = _import_path(key[0], key[3])
+                    mutations[key[2], path if name is None else (*path, name)] = node
                 elif isinstance(base.declaration, ast.ClassDef):
                     self.class_member_writes.add((base.declaration, name))
             source_key = self._symbolic_mutation_base(target, scope)
@@ -756,6 +844,9 @@ class PythonBindings:
             ) is not None:
                 self.initializer_member_writes.add(write_site)
         self._property_mutations.update(mutations)
+        self._write_depths = tuple(
+            sorted({len(path) for _, path in self._property_mutations})
+        )
         self._symbolic_mutations.update(symbolic)
 
     def _initializer_member_write(

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections import Counter
+from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from typing import Any
 
@@ -14,15 +15,18 @@ from .codemap.task_evidence_contract import (
 from .codemap.task_evidence_initial import (
     decode_initial_collection,
     decode_initial_packet,
+    initial_field_context,
 )
 from .codemap.verification_ownership import verification_qualification
 from .evidence_presentation_task import (
     _task_owner_display_qualified,
     factor_record_qualifiers,
 )
+from .evidence_presentation_text import encode_record
 from .operation_contract import operation_schema, validate_operation_response
 
 _DISPLAY_ROWS = 3
+_FIELD_SYNTAX_BYTES = 512
 
 
 def _locator(row: Mapping[str, object] | None) -> dict[str, object] | None:
@@ -90,7 +94,10 @@ def _ownership_view(
 
 
 def _relevance_view(
-    relevance: Mapping[str, Any], *, include_reference_flags: bool = False
+    relevance: Mapping[str, Any],
+    *,
+    include_reference_flags: bool = False,
+    include_references: bool = False,
 ) -> dict[str, object]:
     selected = relevance["selected"]
     locator = _locator(selected)
@@ -98,6 +105,14 @@ def _relevance_view(
         for key in ("direct_reference", "indirect_reference"):
             if key in selected:
                 locator[key] = selected[key]
+        if include_references:
+            for key in (
+                "reference_symbols",
+                "indirect_reference_symbols",
+                "indirect_via_paths",
+            ):
+                if key in selected:
+                    locator[key] = _sample(selected[key])
     return {
         "selected": locator,
         **verification_qualification(relevance, compact=True),
@@ -134,6 +149,77 @@ def _unresolved_locators(data: Mapping[str, Any]) -> dict[str, object]:
     return extra
 
 
+def _field_syntax(value: Mapping[str, Any]) -> Mapping[str, Any]:
+    """Keep the original syntax state when its detail exceeds the first look."""
+    if len(encode_record(value).encode("utf-8")) <= _FIELD_SYNTAX_BYTES:
+        return value
+    return {"state": value.get("state"), "details_omitted": True}
+
+
+def _field_locators(group: Mapping[str, Any]) -> list[dict[str, object]]:
+    value = group["value"]
+    return [
+        {
+            **group["scope"],
+            "authority": value["authority"],
+            "runtime_binding": value["runtime_binding"],
+            "name": field["name"],
+            "line": field["line"],
+            "end_line": field["end_line"],
+            "annotation": _field_syntax(field["annotation"]),
+            "default": _field_syntax(field["default"]),
+        }
+        for field in value["fields"]
+    ]
+
+
+def _field_view(rows: Sequence[Mapping[str, Any]]) -> dict[str, object]:
+    """Show explicitly matched syntax, never a fallback group or a runtime binding."""
+    for index, row in enumerate(rows):
+        context = row.get("field_declarations")
+        if not isinstance(context, dict):
+            continue
+        selection = context.get("initial_field_selection", {})
+        if context.get("state") != "unavailable" and not selection.get("matched"):
+            continue
+        disclosed = initial_field_context(context, index=index)
+        summary = {
+            key: disclosed[key]
+            for key in (
+                "scope",
+                "state",
+                "reason",
+                "declaration_path",
+                "selector",
+                "coverage",
+                "ownership_authority",
+                "negative_evidence_admissible",
+                "source_revision",
+            )
+            if key in disclosed
+        }
+        summary["requested_path"] = row["path"]
+        if "groups" in disclosed:
+            summary["selection_basis"] = selection.get("basis")
+            summary["shown"] = [
+                item for group in disclosed["groups"] for item in _field_locators(group)
+            ]
+            factor_record_qualifiers(
+                summary,
+                "shown",
+                "shared",
+                fields=frozenset(
+                    {"authority", "runtime_binding", "annotation", "default"}
+                ),
+            )
+            summary["omitted_groups"] = disclosed["omitted"]
+            summary["omitted_fields"] = disclosed.get(
+                "initial_field_projection", {}
+            ).get("omitted_fields", 0)
+        return {"field_declarations": summary}
+    return {}
+
+
 def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
     """Project a v5 packet or its encoded initial disclosure. Never select an owner."""
     data: Mapping[str, Any]
@@ -150,6 +236,7 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
             "freshness": data["freshness"],
             **_ownership_view(data["ownership"], data["freshness"]),
             **_unresolved_locators(data),
+            **_field_view(data["retrieval"]["results"]),
             "verification_relevance": _relevance_view(
                 data["verification"]["relevance"]
             ),
@@ -164,7 +251,7 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
 
 
 def _replacement_view(
-    replacement: Mapping[str, Any], freshness: str
+    replacement: Mapping[str, Any], freshness: str, invalidated: list[str]
 ) -> dict[str, object]:
     """Keep the replacement roles distinct from supporting candidates and plan evidence."""
     shown: dict[str, object] = {}
@@ -181,7 +268,9 @@ def _replacement_view(
             "selected": _locator(verification["selected"]),
             "authority": verification["authority"],
             "relevance": _relevance_view(
-                verification["relevance"], include_reference_flags=True
+                verification["relevance"],
+                include_reference_flags=True,
+                include_references="verification-qualification" in invalidated,
             ),
             "plan": {
                 key: plan[key]
@@ -203,21 +292,126 @@ def _replacement_view(
     return shown
 
 
+def _path_changes(paths: Sequence[Mapping[str, Any]]) -> dict[str, object]:
+    """Keep a witness for each actual edit before unchanged or unindexed paths."""
+    if len(paths) <= _DISPLAY_ROWS:
+        return {"path_changes": paths}
+    edits = [
+        i
+        for i, row in enumerate(paths)
+        if row["state"] in {"added", "removed", "changed"}
+    ]
+    chosen: dict[str, int] = {}
+    for i in edits:
+        chosen.setdefault(paths[i]["state"], i)
+    indices = set(chosen.values())
+    for i in (*edits, *range(len(paths))):
+        if len(indices) >= _DISPLAY_ROWS:
+            break
+        indices.add(i)
+    omitted = Counter(row["state"] for i, row in enumerate(paths) if i not in indices)
+    return {
+        "path_changes": [paths[i] for i in sorted(indices)],
+        "path_changes_omitted": sum(omitted.values()),
+        "omitted_path_states": dict(omitted),
+    }
+
+
+def _relationship_endpoint(
+    endpoint: Mapping[str, Any] | None,
+) -> dict[str, object] | None:
+    """Keep both count scopes and every producer's own freshness in the focused view."""
+    if endpoint is None:
+        return None
+    view = {
+        key: endpoint[key]
+        for key in (
+            "authority",
+            "subject",
+            "observation_state",
+            "repository_freshness",
+            "observed_relationship_count",
+            "observed_relationship_count_scope",
+            "associated_observed_relationship_count",
+            "associated_observed_relationship_count_scope",
+            "completeness",
+            "truncated",
+            "source_equivalence",
+            "repository_revision_observation",
+            "claims_omitted_from_summary",
+            "negative_evidence_admissible",
+        )
+        if key in endpoint
+    }
+    evidence = endpoint.get("evidence")
+    if isinstance(evidence, Mapping):
+        summary = {
+            key: evidence[key]
+            for key in (
+                "authority",
+                "observation_identity",
+                "coverage",
+                "omitted_from_presentation",
+                "negative_evidence_admissible",
+            )
+            if key in evidence
+        }
+        if "qualifications" in evidence:
+            summary["qualifications"] = [
+                {
+                    key: row[key]
+                    for key in (
+                        "producer",
+                        "collection_state",
+                        "freshness",
+                        "truncated",
+                        "negative_evidence_admissible",
+                    )
+                    if key in row
+                }
+                for row in evidence["qualifications"]
+            ]
+        view["evidence"] = summary
+    return view
+
+
+def _relationship_view(comparison: Mapping[str, Any]) -> dict[str, object]:
+    before, after = comparison["before"], comparison["after"]
+    # Never infer equivalence from two reduced views. Only share a complete
+    # endpoint summary when the producer also reports it unchanged.
+    same = (
+        comparison.get("changed") is False
+        and before is not None
+        and encode_record(before, sort_keys=True)
+        == encode_record(after, sort_keys=True)
+    )
+    return {
+        **comparison,
+        "before": {"value_ref": "/semantic_relationships/after"}
+        if same
+        else _relationship_endpoint(before),
+        "after": _relationship_endpoint(after),
+        "details_ref": "/semantic_relationships",
+    }
+
+
 def post_change_view(packet: Mapping[str, Any]) -> dict[str, object]:
     """Display bounded path and replacement locators, preserving all invalidations."""
     delta = read_post_change_delta(packet)
     result: dict[str, object] = {
         key: value
         for key, value in delta.items()
-        if key not in {"schema", "replacement", "path_changes"}
+        if key
+        not in {"schema", "replacement", "path_changes", "semantic_relationships"}
     }
-    paths = delta["path_changes"]
-    result["path_changes"] = paths[:_DISPLAY_ROWS]
-    if len(paths) > _DISPLAY_ROWS:
-        result["path_changes_omitted"] = len(paths) - _DISPLAY_ROWS
+    result.update(_path_changes(delta["path_changes"]))
+    if "semantic_relationships" in delta:
+        result["semantic_relationships"] = _relationship_view(
+            delta["semantic_relationships"]
+        )
     if "replacement" in delta:
         result["replacement"] = _replacement_view(
-            delta["replacement"], delta["freshness"]
+            delta["replacement"], delta["freshness"], delta["invalidated"]
         )
     result["coverage"] = "changed-role-locators-only"
     result["negative_evidence_admissible"] = False

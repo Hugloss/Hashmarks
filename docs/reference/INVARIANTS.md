@@ -144,6 +144,13 @@ competing candidate identities or ambiguity reason invalidates
 previous one even when the provisional candidate remains the same. Equal
 bounded lists cannot establish repository-wide uniqueness.
 
+`field-declarations` invalidates the bounded field disclosure when its
+declaration, member evidence or qualification changes. Repository-wide
+generation and fingerprint changes alone do not invalidate that disclosure.
+This label never transfers edit ownership or establishes field absence.
+The current task packet carries the actual observed fields. The delta neither
+duplicates their tables nor grants reuse when no change is displayed.
+
 A reused `verification-surface` refers only to the same test locator. A
 `verification-plan` comparison includes the entire advisory plan, including
 its evidence and confidence. High confidence in the legacy Python plan
@@ -152,9 +159,11 @@ Comments, strings and malformed TOML leave only test-domain evidence for
 that advisory plan. The independent nomination still requires qualified
 source inputs and preserves unavailability. A change to the
 bounded verification qualification or the selected reference's strength,
-directness or indirectness invalidates `verification-qualification` and
-returns the current verification observation. A matching summary never
-establishes reuse of undisclosed evidence.
+directness, observed symbols or intermediate paths invalidates
+`verification-qualification` and returns the current verification observation.
+Changing an import alias can preserve the test node and plan while changing
+the helper that connects them to the selected source. An unchanged reference
+basis does not establish reuse of source bytes or undisclosed evidence.
 
 **G30. Changed-code impact remains bounded repository evidence, not a follow-up plan.** Hashmarks may expose affected implementation/contract/test relationships with provenance; it must not choose the next edit, decide runtime verification policy, or orchestrate follow-up work.
 
