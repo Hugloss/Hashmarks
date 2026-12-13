@@ -22,7 +22,7 @@ from .model import (
     ParsedArtifact,
     SymbolRecord,
 )
-from .store_queries import WorkspaceMapQueryMixin
+from .store_queries import WorkspaceMapQueryMixin, _DecodedSymbols
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
@@ -440,6 +440,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         # Process-local diagnostics for repository-read amplification. These
         # counters are observational only and are never persisted as authority.
         self._read_counters: dict[str, int] = {}
+        self._decoded_symbols: _DecodedSymbols | None = None
         self._bulk_file_write_batch_size = 0
         self._bulk_file_write_count = 0
         self._bulk_file_write_committed = 0
@@ -735,6 +736,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
 
     def close(self) -> None:
         with self._lock:
+            self._decoded_symbols = None
             self._db.close()
 
     def meta(self, key: str, default: str | None = None) -> str | None:

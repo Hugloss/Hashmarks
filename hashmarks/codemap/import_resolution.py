@@ -635,13 +635,23 @@ class RepositoryImports:
         snapshot: PythonAstSnapshot,
     ) -> tuple[PythonExportBinding, str]:
         """Use header-qualified names first, then an exact alias from the same tree."""
+        # The caller may have obtained the base before a source refresh. Its
+        # coordinates alone cannot connect it to a different revision.
+        self.source.ensure_current(path)
+        if not any(
+            base is item
+            for node in ast.walk(snapshot.tree)
+            if isinstance(node, ast.ClassDef)
+            for item in node.bases
+        ):
+            return PythonExportBinding("unknown"), ""
         if isinstance(base, ast.Name):
             observed, name = self._python_named_base_binding(
                 path, base, enclosing, parent
             )
             if observed.kind != "local" or observed.declaration is not None:
                 return observed, name
-        origin = python_local_call_bindings(snapshot).base_origins.get(base)
+        origin = python_local_call_bindings(snapshot).base_origin(snapshot.tree, base)
         if origin is None:
             return PythonExportBinding("unknown"), ""
         return origin, origin.declaration.name if origin.declaration else ""

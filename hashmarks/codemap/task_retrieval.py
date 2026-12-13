@@ -6,7 +6,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from pathlib import Path
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, NamedTuple, cast
 
 from .decision_session import ReadScopeOwner, decision_scoped
 from .model import EvidenceVisibility, SearchHit
@@ -67,8 +67,7 @@ class _TaskRetrievalResult:
         return "unknown" if self.bound_reasons else "complete"
 
 
-@dataclass(frozen=True, slots=True)
-class _ScoreSurface:
+class _ScoreSurface(NamedTuple):
     path: str
     name: str
     qualname: str
@@ -288,12 +287,12 @@ class TaskRetrievalMixin(ReadScopeOwner):
         return tuple(enriched)
 
     @staticmethod
-    def _score_surface(row: dict[str, object]) -> _ScoreSurface:
+    def _score_surface(row: Mapping[str, object]) -> _ScoreSurface:
         return _ScoreSurface(
-            path=str(row.get("path", "")).lower(),
-            name=str(row.get("name", "")).lower(),
-            qualname=str(row.get("qualname", "")).lower(),
-            signature=str(row.get("signature", "")).lower(),
+            str(row.get("path", "")).lower(),
+            str(row.get("name", "")).lower(),
+            str(row.get("qualname", "")).lower(),
+            str(row.get("signature", "")).lower(),
         )
 
     @staticmethod
@@ -326,24 +325,25 @@ class TaskRetrievalMixin(ReadScopeOwner):
         exact_name, name_contains, path_contains, qual_contains, signature_contains = (
             weights
         )
-        return sum(
-            (
-                exact_name
-                if token == surface.name
-                else name_contains
-                if token in surface.name
-                else 0.0
-            )
-            + (path_contains if token in surface.path else 0.0)
-            + (qual_contains if token in surface.qualname else 0.0)
-            + (signature_contains if token in surface.signature else 0.0)
-            for token in tokens
-        )
+        total = 0.0
+        path, name, qualname, signature = surface
+        for token in tokens:
+            if token == name:
+                total += exact_name
+            elif token in name:
+                total += name_contains
+            if token in path:
+                total += path_contains
+            if token in qualname:
+                total += qual_contains
+            if token in signature:
+                total += signature_contains
+        return total
 
     def _score(
         self,
         query: str,
-        row: dict[str, object],
+        row: Mapping[str, object],
         *,
         ranks: dict[str, float] | None = None,
         recent: set[str] | None = None,

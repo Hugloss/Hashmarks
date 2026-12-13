@@ -1,5 +1,7 @@
 from pathlib import Path
 
+import pytest
+
 from hashmarks.codemap import CodeMap
 
 
@@ -184,3 +186,100 @@ def test_preferred_reference_window_keeps_its_truncation_lookahead(
     assert len(lookahead) == 1025
     assert prefix == lookahead[:1024]
     assert all(row["path"] == preferred for row in lookahead)
+
+
+def test_complete_symbol_decoding_is_detached_and_requires_current_data(
+    tmp_path: Path,
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    (tmp_path / "module.py").write_text("def dispatch(): pass\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        paths = ["module.py"]
+        generation = store.generation()
+        store.reset_read_counters()
+        first = store.symbols_for_paths_complete(paths)
+        first[0]["qualname"] = "mutated by caller"
+        again = store.symbols_for_paths_complete(paths)
+        assert again[0]["qualname"] == "dispatch"
+        assert store.read_counters()["symbols_for_paths_complete"] == 1
+
+        # A local update, an aborted transaction and a different writer can
+        # all change the rows visible to the reader without changing generation.
+        store._db.execute("UPDATE symbol SET signature='local'")
+        store._db.commit()
+        assert store.symbols_for_paths_complete(paths)[0]["signature"] == "local"
+        store._db.execute("UPDATE symbol SET signature='pending'")
+        assert store.symbols_for_paths_complete(paths)[0]["signature"] == "pending"
+        store._db.rollback()
+        assert store.symbols_for_paths_complete(paths)[0]["signature"] == "local"
+        with closing(sqlite3.connect(store.db_path)) as writer:
+            writer.execute("UPDATE file_map SET evidence_visibility='deny'")
+            writer.commit()
+        current = store.symbols_for_paths_complete(paths)
+        assert current[0]["evidence_visibility"] == "deny"
+        assert current == store.symbols_for_paths(paths, limit=1)
+        assert store.generation() == generation
+
+
+def test_partial_symbol_reuse_holds_one_committed_view_across_writer(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    (tmp_path / "first.py").write_text("def first(): pass\n")
+    (tmp_path / "second.py").write_text("def second(): pass\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        paths = ["second.py", "first.py"]
+        before = store.symbols_for_paths(paths, limit=5)
+        store.symbols_for_paths_complete(["first.py"])
+        read = store._read_symbol_rows
+
+        def publish_during_load(missing: list[str]) -> list[dict]:
+            assert missing == ["second.py"]
+            with closing(sqlite3.connect(store.db_path)) as writer:
+                writer.execute("UPDATE symbol SET signature='published'")
+                writer.commit()
+            return read(missing)
+
+        with monkeypatch.context() as change:
+            change.setattr(store, "_read_symbol_rows", publish_during_load)
+            assert store.symbols_for_paths_complete(paths) == before
+        assert [
+            row["signature"] for row in store.symbols_for_paths_complete(paths)
+        ] == ["published", "published"]
+
+
+def test_symbol_cache_limits_do_not_truncate_or_mix_complete_groups(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap import store_queries
+
+    (tmp_path / "a.py").write_text("def first(): pass\n")
+    (tmp_path / "b.py").write_text("def second(): pass\n")
+    (tmp_path / "dense.py").write_text("def third(): pass\ndef fourth(): pass\n")
+    (tmp_path / "large.py").write_text("def large(a='" + "界" * 300 + "'): pass\n")
+    monkeypatch.setattr(store_queries, "_MAX_SYMBOL_ROWS", 1)
+    monkeypatch.setattr(store_queries, "_MAX_SYMBOL_TEXT_BYTES", 512)
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        store.symbols_for_paths_complete(["b.py"])
+        paths = ["b.py", "a.py", "b.py", "dense.py", "large.py"]
+        expected = store.symbols_for_paths(paths, limit=10)
+        assert len(expected) == 5
+        assert store.symbols_for_paths_complete(paths) == expected
+        store.reset_read_counters()
+        assert store.symbols_for_paths_complete(["a.py"]) == expected[:1]
+        assert not store.read_counters()
+        for path in ("b.py", "large.py", "dense.py", "large.py", "dense.py"):
+            assert store.symbols_for_paths_complete([path]) == [
+                row for row in expected if row["path"] == path
+            ]
+        assert store.read_counters()["symbols_for_paths_complete"] == 5

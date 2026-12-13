@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import json
+from collections import OrderedDict
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -12,6 +14,50 @@ if TYPE_CHECKING:
 # Bounded semantic readers retain at most 1,024 references and request one
 # additional row to distinguish a complete prefix from a truncated universe.
 MAX_REFERENCE_QUERY_ROWS = 1025
+
+
+# Only complete, nonempty groups are reusable. Bound scalar rows as well
+# as their variable-size text (signatures can dwarf all other columns).
+_MAX_SYMBOL_ROWS = 8192
+_MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
+
+
+@dataclass(slots=True)
+class _DecodedSymbols:
+    """Disposable SQLite row decoding for one store and publication."""
+
+    stamp: tuple[int, int, int]
+    groups: OrderedDict[str, tuple[list[dict], int]] = field(
+        default_factory=OrderedDict
+    )
+    rows: int = 0
+    text_bytes: int = 0
+
+    def get(self, path: str) -> list[dict] | None:
+        group = self.groups.get(path)
+        if group is None:
+            return None
+        self.groups.move_to_end(path)
+        return group[0]
+
+    def retain(self, path: str, rows: list[dict]) -> None:
+        if not rows or len(rows) > _MAX_SYMBOL_ROWS:
+            return
+        size = sum(
+            len(value.encode("utf-8"))
+            for row in rows
+            for value in row.values()
+            if isinstance(value, str)
+        )
+        if size > _MAX_SYMBOL_TEXT_BYTES:
+            return
+        self.groups[path] = rows, size
+        self.rows += len(rows)
+        self.text_bytes += size
+        while self.rows > _MAX_SYMBOL_ROWS or self.text_bytes > _MAX_SYMBOL_TEXT_BYTES:
+            _, (discarded, weight) = self.groups.popitem(last=False)
+            self.rows -= len(discarded)
+            self.text_bytes -= weight
 
 
 class WorkspaceMapQueryMixin:
@@ -642,21 +688,57 @@ class WorkspaceMapQueryMixin:
         unique = sorted({str(path) for path in paths if path})
         if not unique:
             return []
-        self._count_read("symbols_for_paths_complete")
-        placeholders = ",".join("?" for _ in unique)
         with self._lock:
-            cursor = self._db.execute(
-                f"""SELECT s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
-                WHERE s.path IN ({placeholders}) ORDER BY s.path,s.start_line""",
-                tuple(unique),
-            )
-            columns = tuple(field[0] for field in cursor.description)
-            cursor.row_factory = None
-            rows = cursor.fetchall()
-        return [
-            {"row_type": "symbol", **dict(zip(columns, row, strict=True))}
-            for row in rows
-        ]
+            # Never reuse, or populate from, an uncommitted transaction.
+            if self._db.in_transaction:
+                return self._read_symbol_rows(unique)
+            with self.read_snapshot():
+                return self._published_symbol_rows(unique)
+
+    def _published_symbol_rows(self, paths: list[str]) -> list[dict]:
+        """Bind cached and newly decoded paths to the same SQLite snapshot."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        # Generation is the repository boundary. Same-connection writes and
+        # external commits also invalidate decoding, even without a generation bump.
+        stamp = (
+            self.generation(),
+            self._db.total_changes,
+            int(self._db.execute("PRAGMA data_version").fetchone()[0]),
+        )
+        if self._decoded_symbols is None or self._decoded_symbols.stamp != stamp:
+            self._decoded_symbols = _DecodedSymbols(stamp)
+        decoded = self._decoded_symbols
+        # Hold references to this read's hits before eviction can occur.
+        groups: dict[str, list[dict]] = {}
+        missing: list[str] = []
+        for path in paths:
+            cached = decoded.get(path)
+            if cached is None:
+                missing.append(path)
+                groups[path] = []
+            else:
+                groups[path] = cached
+        if missing:
+            for row in self._read_symbol_rows(missing):
+                groups[row["path"]].append(row)
+            for path in missing:
+                decoded.retain(path, groups[path])
+        return [row.copy() for path in paths for row in groups[path]]
+
+    def _read_symbol_rows(self, paths: list[str]) -> list[dict]:
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        self._count_read("symbols_for_paths_complete")
+        placeholders = ",".join("?" for _ in paths)
+        cursor = self._db.execute(
+            f"""SELECT 'symbol' AS row_type, s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
+            WHERE s.path IN ({placeholders}) ORDER BY s.path,s.start_line""",
+            tuple(paths),
+        )
+        columns = tuple(field[0] for field in cursor.description)
+        cursor.row_factory = None
+        return [dict(zip(columns, row, strict=True)) for row in cursor]
 
     def symbols_for_paths_many(
         self,
