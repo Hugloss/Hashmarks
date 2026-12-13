@@ -78,6 +78,20 @@ Configured providers keep their own provenance. Per-target `language` and
 call analysis and unknown provider capabilities. The table displays `?`
 for unsupported zero call counts and preserves positive associations.
 
+Reverse impact and related-test traversal reuse the import owner's indexed
+JavaScript/TypeScript file candidates, including in-repository parent segments,
+runtime-to-source suffix variants and directory indexes. Re-exports follow the
+same bounded graph. Multiple indexed candidates remain advisory associations;
+they do not establish an exact runtime module or call target.
+
+Denied files do not appear in or connect reverse impact, related-test or
+navigation verification paths. Outline-only metadata remains eligible. Raw
+indexed module candidates still constrain resolution before disclosure is
+filtered, so a hidden competitor cannot make a visible owner appear unique.
+Explicit denied impact/test roots raise `PermissionError`; admitted files
+without an index row still use the existing file-admission owner. Forward
+dependency candidate reporting retains its existing contract.
+
 | Column | Meaning |
 | --- | --- |
 | FileLen | Physical file lines, counting the last unterminated line. JSON also includes byte size. An unavailable read shows `?`. |
