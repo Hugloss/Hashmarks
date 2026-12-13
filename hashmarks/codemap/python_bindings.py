@@ -489,7 +489,11 @@ class PythonBindings:
             return self._unknown("unsupported-getattr-arguments")
         attribute = self.resolve(node.args[1], scope, trail, depth + 1)
         if attribute.literal is None or not attribute.literal.isidentifier():
-            return self._unknown("nonliteral-getattr-attribute")
+            return _Value(
+                reasons=tuple(
+                    dict.fromkeys((*attribute.reasons, "nonliteral-getattr-attribute"))
+                )
+            )
         base = self.resolve(node.args[0], scope, trail, depth + 1)
         value = self._property(base, attribute.literal)
         return self._supported(

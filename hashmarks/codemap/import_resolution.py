@@ -460,11 +460,17 @@ class RepositoryImports:
             ),
         ):
             return [], True
-        return self._python_member_symbol_evidence(
+        supporting: set[tuple[str, str]] = set()
+        symbols, unresolved = self._python_member_symbol_evidence(
             paths,
             member,
-            supporting_bindings=supporting_bindings,
+            supporting_bindings=supporting,
             start_depth=0 if field_name is None else 1,
+        )
+        if supporting_bindings is not None:
+            supporting_bindings.update(supporting)
+        return symbols, unresolved or self._python_import_members_changed(
+            source_path, snapshot, supporting, member=field_name
         )
 
     def _python_binding_snapshot(

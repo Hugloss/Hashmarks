@@ -171,10 +171,20 @@ supporting-range bounds. If the receiver, builtin writer or namespace alias
 cannot be qualified because one of those bounds is exhausted, the member's
 binding observation is unavailable, its completeness is unknown and its observed
 fact count is null. A small returned-fact limit cannot hide that failure. Call
-consumers retain non-exact targets and incomplete reverse observations when
-those mutation facts are unavailable. Ordinary unsupported callable aliases
+consumers retain non-exact targets. Reverse lookups retain unresolved candidates
+or incomplete reference bounds according to the observation still available;
+a complete reference enumeration does not establish exact call identity.
+Ordinary unsupported callable aliases
 still retain their existing unknown facts; they are not treated as mutation
 failures merely because their runtime target is unknown.
+
+An attribute-name proof used by `getattr` retains its underlying reasons when
+the name cannot be qualified. This includes alias, expression and
+supporting-range exhaustion before that value is used as a mutation receiver.
+An ordinary nonmutating getter can remain an observed unknown fact with these
+reasons. Additional reasons also change the fact's derived evidence identity.
+This does not resolve arbitrary runtime attribute names or prove the identity
+of a receiver that the supported source forms cannot establish.
 
 ### Parameters, defaults and local helper calls
 
