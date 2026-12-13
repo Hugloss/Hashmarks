@@ -177,7 +177,12 @@ def _locator(value: object, path: str) -> None:
         row, path, str, (), ("evidence_visibility", "selection_reason", "test_revision")
     )
     _fields(row, path, int, (), ("namespace_overlap",))
-    for key in ("reference_symbols", "task_anchor_terms", "indirect_reference_symbols"):
+    for key in (
+        "reference_symbols",
+        "task_anchor_terms",
+        "indirect_reference_symbols",
+        "indirect_via_paths",
+    ):
         if key in row:
             _strings(row[key], f"{path}.{key}")
     _fields(

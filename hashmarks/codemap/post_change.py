@@ -67,6 +67,41 @@ def _ambiguous_ownership(packet: Mapping[str, object]) -> tuple[object, ...] | N
     )
 
 
+def _field_declaration_digests(packet: Mapping[str, object]) -> list[str]:
+    """Compare only field-bearing rows, independent of global generation and rank."""
+    retrieval = packet.get("retrieval")
+    rows = retrieval.get("results") if isinstance(retrieval, Mapping) else None
+    if not isinstance(rows, list):
+        return []
+    digests = []
+    for row in rows:
+        context = row.get("field_declarations") if isinstance(row, Mapping) else None
+        if not isinstance(context, Mapping):
+            continue
+        # Discovery identity includes the repository-wide fingerprint. Keep
+        # declaration and supporting member revisions and their qualifications.
+        fields = {
+            key: value
+            for key, value in context.items()
+            if key not in {"repository", "discovery_identity"}
+        }
+        repository = context.get("repository")
+        if isinstance(repository, Mapping):
+            fields["repository"] = {
+                key: value
+                for key, value in repository.items()
+                if key
+                not in {"source_identity", "codemap_generation", "identity_generation"}
+            }
+        digests.append(
+            packet_digest(
+                operation_schema("task_evidence"),
+                {"path": row.get("path"), "field_declarations": fields},
+            )
+        )
+    return sorted(digests)
+
+
 def _verification_qualification_digest(
     verification: Mapping[str, object],
 ) -> str | None:
@@ -79,7 +114,14 @@ def _verification_qualification_digest(
     if isinstance(selected, Mapping):
         qualification["selected"] = {
             key: selected[key]
-            for key in ("reference_strength", "direct_reference", "indirect_reference")
+            for key in (
+                "reference_strength",
+                "direct_reference",
+                "indirect_reference",
+                "reference_symbols",
+                "indirect_reference_symbols",
+                "indirect_via_paths",
+            )
             if key in selected
         }
     return packet_digest(operation_schema("verification_relevance"), qualification)
@@ -97,10 +139,13 @@ class PostChangeMixin(ChangeImpactMixin):
             if not isinstance(observation, Mapping):
                 endpoints.append(None)
                 continue
+            # A compact relationship observation can also supply the outer
+            # endpoint when direct discovery is unavailable. Its claims then
+            # appear at both levels, but belong to just one observation.
             summary = {
                 key: deepcopy(value)
                 for key, value in observation.items()
-                if key not in {"evidence", "evidence_refs"}
+                if key not in {"claims", "evidence", "evidence_refs"}
             }
             evidence = observation.get("evidence")
             if isinstance(evidence, Mapping):
@@ -183,6 +228,10 @@ class PostChangeMixin(ChangeImpactMixin):
         ) != _ambiguous_ownership(current)
         if ownership_changed:
             invalidated.append("ownership-ambiguity")
+        if _field_declaration_digests(previous_evidence) != _field_declaration_digests(
+            current
+        ):
+            invalidated.append("field-declarations")
         verification_changed = False
         for key, label, domain, reusable in (
             ("candidate", "task-candidate", "ownership", True),

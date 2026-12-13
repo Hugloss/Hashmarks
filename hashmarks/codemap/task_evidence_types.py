@@ -43,6 +43,7 @@ class TaskCandidate(TypedDict):
     direct_reference: NotRequired[bool]
     indirect_reference: NotRequired[bool]
     indirect_reference_symbols: NotRequired[list[str]]
+    indirect_via_paths: NotRequired[list[str]]
     reference_backed_source_projection: NotRequired[bool]
     exact_identifier_projection: NotRequired[bool]
     qualified_identifier_index_projection: NotRequired[bool]
