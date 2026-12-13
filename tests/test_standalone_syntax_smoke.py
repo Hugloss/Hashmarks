@@ -206,6 +206,7 @@ def test_native_ranges_reject_missing_declarations(missing: int) -> None:
     [
         ("lines", None, "declaration ranges do not match"),
         ("lines", [2, 2], "declaration ranges do not match"),
+        ("lines", [2.0, 4], "declaration ranges do not match"),
         ("source_identity", None, "declaration evidence is missing"),
         ("source_identity", "sha256:invalid", "declaration evidence is missing"),
         ("source_identity", "sha256:" + "c" * 64, "source identity does not match"),
@@ -249,6 +250,9 @@ def test_native_ranges_require_each_target_language(
     ("field", "value"),
     [
         ("syntax_qualified_files", 1),
+        ("indexed_files", True),
+        ("files_without_parse_error", 1.0),
+        ("syntax_unavailable_files", False),
         ("parse_error_files", 1),
         ("declaration_basis", "native-syntax"),
         ("builtin_call_extraction", "native-syntax"),
@@ -323,11 +327,12 @@ def test_syntax_smoke_rejects_missing_javascript_typescript_or_tsx_declaration(
         release_contract._check_standalone_navigation(packet)
 
 
-def test_syntax_smoke_rejects_invalid_declaration_ranges() -> None:
+@pytest.mark.parametrize("lines", [[1, 1], [True, 3], [1, 3.0], [True, 3.0]])
+def test_syntax_smoke_rejects_invalid_declaration_ranges(lines: list[object]) -> None:
     packet = _navigation_packet()
     rows = packet["targets"]
     assert isinstance(rows, list)
-    rows[0]["lines"] = [1, 1]
+    rows[2]["lines"] = lines
 
     with pytest.raises(ValueError, match="declaration ranges do not match"):
         release_contract._check_standalone_navigation(packet)
@@ -351,6 +356,9 @@ def test_syntax_smoke_rejects_duplicate_targets_and_missing_source_identity() ->
         ("syntax_unavailable_files", 1),
         ("parse_error_files", 1),
         ("syntax_qualified_files", 0),
+        ("syntax_qualified_files", True),
+        ("parse_error_files", 0.0),
+        ("indexed_call_edges", False),
         ("declaration_basis", "advisory-outline"),
         ("builtin_call_extraction", "native-syntax"),
         ("relationship_completeness", "complete"),
@@ -437,6 +445,16 @@ def test_syntax_smoke_keeps_additional_qualified_evidence() -> None:
     packet["future_observation"] = {"status": "unknown"}
 
     assert release_contract._check_standalone_navigation(packet) == "sha256:" + "a" * 64
+
+
+@pytest.mark.parametrize("field", ["admitted_files", "indexed_files"])
+def test_syntax_smoke_rejects_float_inventory_counts(field: str) -> None:
+    packet = _navigation_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    coverage[field] = 3.0
+    with pytest.raises(ValueError, match="scoped coverage is missing"):
+        release_contract._check_standalone_navigation(packet)
 
 
 @pytest.mark.parametrize(

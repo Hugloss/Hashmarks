@@ -140,6 +140,22 @@ def test_receipt_rejects_different_selected_source_at_verification(
         release_contract._load_standalone_bundle(selected, bundle)
 
 
+def test_receipt_rejects_resealed_non_integer_declaration_range(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    source = _source_root(tmp_path / "source", "VALUE = 1\n")
+    _native_smoke(monkeypatch, source)
+    bundle = tmp_path / "bundle"
+    receipt = _receipt(source, bundle)
+    syntax = receipt["syntax_smoke"]
+    assert isinstance(syntax, dict)
+    declarations = syntax["native_range_smoke"]["declarations"]
+    declarations["Feature.java::Feature.render"]["lines"] = [2.0, 4]
+    _write_receipt(bundle, receipt)
+    with pytest.raises(ValueError, match="native syntax evidence is missing"):
+        release_contract._load_standalone_bundle(source, bundle)
+
+
 def test_receipt_rejects_tampered_source_proof_with_recomputed_receipt_identity(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

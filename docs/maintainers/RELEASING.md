@@ -70,7 +70,10 @@ containing the MCP SDK:
 JavaScript, TypeScript and TSX fixtures used by CLI qualification. It also checks
 the C#/Java method-range fixtures through `navigation_profile` on the same MCP
 session, reusing the release owner's exact source, range and capability checks.
-Both profiles must report the same implementation identity. Combining the flag
+Both profiles must report the same implementation identity. Declaration
+endpoints and observed file counts require integer JSON values. A boolean
+or floating-point value fails the check even if it compares equal in Python.
+Qualification receipts preserve the same distinction. Combining the flag
 with `--boundary-only` skips daemon-backed checks while retaining these direct
 CodeMap calls, as used on Windows. The base installed-wheel smoke leaves this
 flag off so the optional syntax extra remains optional. CLI and MCP fixtures each

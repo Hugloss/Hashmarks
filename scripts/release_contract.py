@@ -227,10 +227,15 @@ def _sha256(path: Path) -> str:
     return "sha256:" + digest.hexdigest()
 
 
-def _manifest_identity(schema: str, payload: dict[str, object]) -> str:
-    canonical = json.dumps(
+def _canonical_json(payload: object) -> bytes:
+    """Keep JSON number types distinct in both identity and evidence checks."""
+    return json.dumps(
         payload, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode()
+
+
+def _manifest_identity(schema: str, payload: dict[str, object]) -> str:
+    canonical = _canonical_json(payload)
     return "sha256:" + hashlib.sha256(schema.encode() + b"\0" + canonical).hexdigest()
 
 
@@ -502,8 +507,11 @@ def _check_standalone_declarations(
             or re.fullmatch(r"sha256:[0-9a-f]{64}", row["source_identity"]) is None
         ):
             raise ValueError("standalone native syntax declaration evidence is missing")
+        lines = row.get("lines")
+        if not isinstance(lines, list) or any(type(line) is not int for line in lines):
+            raise ValueError("standalone native syntax declaration ranges do not match")
         observed[row["target"]] = row
-    if {target: row.get("lines") for target, row in observed.items()} != targets:
+    if {target: row["lines"] for target, row in observed.items()} != targets:
         raise ValueError("standalone native syntax declaration ranges do not match")
     if packet.get("negative_evidence_admissible") is not False:
         raise ValueError("standalone native syntax navigation uncertainty is missing")
@@ -531,6 +539,16 @@ def _check_standalone_target_capability(row: dict[str, object], language: str) -
         )
 
 
+def _coverage_matches(
+    row: Mapping[str, object], expected: Mapping[str, object]
+) -> bool:
+    # Require explicit nulls and exact count types while allowing extensions.
+    return all(
+        key in row and type(row[key]) is type(value) and row[key] == value
+        for key, value in expected.items()
+    )
+
+
 def _check_standalone_language(
     row: dict[str, object], count: int, *, syntax_qualified: bool = True
 ) -> None:
@@ -549,7 +567,7 @@ def _check_standalone_language(
         "builtin_call_extraction": "not-emitted",
         "relationship_completeness": "not-established",
     }
-    if any(key not in row or row[key] != value for key, value in expected.items()):
+    if not _coverage_matches(row, expected):
         raise ValueError(
             "standalone native syntax coverage or relationship limits differ"
         )
@@ -571,7 +589,7 @@ def _check_standalone_scope_coverage(
     }
     if (
         not isinstance(coverage, dict)
-        or any(coverage.get(key) != value for key, value in expected.items())
+        or not _coverage_matches(coverage, expected)
         or coverage.get("negative_evidence_admissible") is not False
     ):
         raise ValueError("standalone native syntax scoped coverage is missing")
@@ -777,15 +795,14 @@ def _qualification_parts(
     if not isinstance(smoke, dict) or smoke.get("status") != "pass":
         raise ValueError("standalone qualification smoke evidence is missing")
     syntax = value.get("syntax_smoke")
-    if (
-        not isinstance(syntax, dict)
-        or {
-            key: item
-            for key, item in syntax.items()
-            if key != "provider_implementation_identity"
-        }
-        != _standalone_syntax_evidence()
-    ):
+    if not isinstance(syntax, dict):
+        raise ValueError("standalone qualification native syntax evidence is missing")
+    evidence = {
+        key: item
+        for key, item in syntax.items()
+        if key != "provider_implementation_identity"
+    }
+    if _canonical_json(evidence) != _canonical_json(_standalone_syntax_evidence()):
         raise ValueError("standalone qualification native syntax evidence is missing")
     _validate_standalone_source(root, syntax)
 

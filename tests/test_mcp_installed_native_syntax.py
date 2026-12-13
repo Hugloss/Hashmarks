@@ -197,6 +197,7 @@ def test_native_mcp_reuses_release_declaration_coverage_and_source_checks(
     [
         ("source_identity", "sha256:" + "c" * 64, "source identity does not match"),
         ("lines", [2, 2], "declaration ranges do not match"),
+        ("lines", [2, 4.0], "declaration ranges do not match"),
         ("language", "typescript", "target capability qualification differs"),
         (
             "coverage",
