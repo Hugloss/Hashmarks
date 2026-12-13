@@ -159,7 +159,9 @@ def _register_json_mirror_tool(
     server: MCPServer,
     contract: McpToolContract,
     annotations: ToolAnnotations,
-    handler: Callable[..., object],
+    handler: Callable[..., CallToolResult],
+    *,
+    description: str | None = None,
 ) -> None:
     from mcp.types import CallToolResult
 
@@ -168,7 +170,7 @@ def _register_json_mirror_tool(
     handler.__annotations__["return"] = Annotated[CallToolResult, dict[str, object]]
     server.tool(
         name=contract.name,
-        description=contract.description,
+        description=contract.description if description is None else description,
         annotations=annotations,
     )(handler)
 
@@ -277,24 +279,19 @@ def _register_repository_declarations_tool(
 ) -> None:
     contract = tool_contract("repository_declarations")
 
-    @server.tool(
-        name=contract.name,
-        description=contract.description,
-        annotations=annotations,
-    )
     def repository_declarations(
         groups: list[dict[str, Any]],
         previous_observation: dict[str, Any] | None = None,
         result_mode: _RepositoryDeclarationsResultMode = contract.default_response_mode,
         presentation: _Presentation = "none",
         source_selection: dict[str, Any] | None = None,
-    ) -> dict[str, object]:
+    ) -> CallToolResult:
         selectors: dict[str, Any] = (
             {"source_selection": source_selection}
             if source_selection is not None
             else {}
         )
-        return _call_surface(
+        result = _call_surface(
             contract,
             tool_error,
             surface.repository_declarations,
@@ -305,6 +302,9 @@ def _register_repository_declarations_tool(
             presentation=presentation,
             **selectors,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, contract, annotations, repository_declarations)
 
 
 def _set_query_surface_annotation(
@@ -341,14 +341,14 @@ def _register_agent_evidence_tools(
         presentation: _Presentation = "compact",
         member_path: str | None = None,
         previous_snapshot: dict[str, Any] | None = None,
-    ) -> dict[str, object]:
+    ) -> CallToolResult:
         if surface_name not in selected_surfaces:
             error = McpSurfaceError(
                 "repository_intelligence_query surface is unavailable in this "
                 "server projection: " + str(surface_name)
             )
             raise tool_error(error.transport_message())
-        return _call_surface(
+        result = _call_surface(
             intelligence_contract,
             tool_error,
             surface.repository_intelligence_query,
@@ -360,16 +360,19 @@ def _register_agent_evidence_tools(
             member_path=member_path,
             previous_snapshot=previous_snapshot,
         )
+        return _compact_json_tool_result(result)
 
     # MCP derives the public input schema from this annotation. A projected
     # server must advertise the same allowlist enforced by the handler rather
     # than the complete canonical Literal used by an unprojected server.
     _set_query_surface_annotation(repository_intelligence_query, selected_surfaces)
-    server.tool(
-        name=intelligence_contract.name,
+    _register_json_mirror_tool(
+        server,
+        intelligence_contract,
+        annotations,
+        repository_intelligence_query,
         description=query_description,
-        annotations=annotations,
-    )(repository_intelligence_query)
+    )
 
     source_contract = tool_contract("source_observation")
 
@@ -405,17 +408,12 @@ def _register_agent_evidence_tools(
 
     binding_contract = tool_contract("repository_evidence")
 
-    @server.tool(
-        name=binding_contract.name,
-        description=binding_contract.description,
-        annotations=annotations,
-    )
     def repository_evidence(
         request: dict[str, Any],
         result_mode: _RepositoryEvidenceResultMode = binding_contract.default_response_mode,
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             binding_contract,
             tool_error,
             surface.repository_evidence,
@@ -424,24 +422,29 @@ def _register_agent_evidence_tools(
             response_mode=result_mode,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, binding_contract, annotations, repository_evidence
+    )
 
     findings_contract = tool_contract("repository_findings")
 
-    @server.tool(
-        name=findings_contract.name,
-        description=findings_contract.description,
-        annotations=annotations,
-    )
     def repository_findings(
         paths: list[str] | None = None, presentation: _Presentation = "none"
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             findings_contract,
             tool_error,
             surface.repository_findings,
             paths,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, findings_contract, annotations, repository_findings
+    )
 
     locality_contract = tool_contract("structural_locality")
 
@@ -485,11 +488,6 @@ def _register_evidence_comparison_tool(
     """Expose native two-endpoint comparisons with no history or execution state."""
     contract = tool_contract("evidence_comparison")
 
-    @server.tool(
-        name=contract.name,
-        description=contract.description,
-        annotations=annotations,
-    )
     def evidence_comparison(  # noqa: PLR0913 - explicit diagnostic qualification inputs
         before: dict[str, Any],
         after: dict[str, Any],
@@ -500,8 +498,8 @@ def _register_evidence_comparison_tool(
         before_source: dict[str, Any] | None = None,
         after_source: dict[str, Any] | None = None,
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             contract,
             tool_error,
             surface.evidence_comparison,
@@ -516,6 +514,9 @@ def _register_evidence_comparison_tool(
             after_source=after_source,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, contract, annotations, evidence_comparison)
 
 
 def _apply_tool_projection(server: MCPServer, selected_tools: tuple[str, ...]) -> None:
@@ -580,35 +581,30 @@ def build_server(
 
     repository_context_contract = tool_contract("repository_context")
 
-    @server.tool(
-        name=repository_context_contract.name,
-        description=repository_context_contract.description,
-        annotations=annotations,
-    )
     def repository_context(
         max_areas: int = 12, presentation: _Presentation = "none"
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             repository_context_contract,
             ToolError,
             surface.repository_context,
             max_areas=max_areas,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, repository_context_contract, annotations, repository_context
+    )
 
     find_contract = tool_contract("find")
 
-    @server.tool(
-        name=find_contract.name,
-        description=find_contract.description,
-        annotations=annotations,
-    )
     def find(
         query: str,
         limit: int = FIND_DEFAULT_OPTIONS.limit,
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             find_contract,
             ToolError,
             surface.find,
@@ -616,6 +612,9 @@ def build_server(
             limit=limit,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, find_contract, annotations, find)
 
     task_evidence_contract = tool_contract("task_evidence")
 
@@ -652,19 +651,14 @@ def build_server(
 
     change_impact_contract = tool_contract("change_impact")
 
-    @server.tool(
-        name=change_impact_contract.name,
-        description=change_impact_contract.description,
-        annotations=annotations,
-    )
     def change_impact(
         task: str,
         changed_paths: list[str],
         max_depth: int = CHANGE_IMPACT_DEFAULT_REQUEST.options.max_depth,
         changed_line_spans: list[dict[str, object]] | None = None,
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             change_impact_contract,
             ToolError,
             surface.change_impact,
@@ -674,14 +668,14 @@ def build_server(
             changed_line_spans=changed_line_spans,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, change_impact_contract, annotations, change_impact
+    )
 
     correlate_evidence_contract = tool_contract("correlate_evidence")
 
-    @server.tool(
-        name=correlate_evidence_contract.name,
-        description=correlate_evidence_contract.description,
-        annotations=annotations,
-    )
     def correlate_evidence(
         bundles: list[dict[str, Any]],
         path_mappings: list[dict[str, Any]] | None = None,
@@ -689,8 +683,8 @@ def build_server(
         include_relationships: bool = True,
         relationship_limit_per_path: int = 100,
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             correlate_evidence_contract,
             ToolError,
             surface.correlate_evidence,
@@ -701,14 +695,14 @@ def build_server(
             relationship_limit_per_path=relationship_limit_per_path,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, correlate_evidence_contract, annotations, correlate_evidence
+    )
 
     dependency_codemap_contract = tool_contract("dependency_codemap")
 
-    @server.tool(
-        name=dependency_codemap_contract.name,
-        description=dependency_codemap_contract.description,
-        annotations=annotations,
-    )
     def dependency_codemap(
         snapshot: dict[str, object],
         queries: list[dict[str, object]] | None = None,
@@ -717,8 +711,8 @@ def build_server(
             dependency_codemap_contract.default_response_mode
         ),
         presentation: _Presentation = "none",
-    ) -> dict[str, object]:
-        return _call_surface(
+    ) -> CallToolResult:
+        result = _call_surface(
             dependency_codemap_contract,
             ToolError,
             surface.dependency_codemap,
@@ -729,6 +723,11 @@ def build_server(
             response_mode=result_mode,
             presentation=presentation,
         )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(
+        server, dependency_codemap_contract, annotations, dependency_codemap
+    )
 
     _register_repository_declarations_tool(server, surface, annotations, ToolError)
 

@@ -60,7 +60,7 @@ class WorkContextProjection:
     ) -> tuple[list[dict[str, object]], set[str]]:
         mandatory: list[dict[str, object]] = []
         seen: set[str] = set()
-        by_path: dict[str, dict[str, object]] = {}
+        by_anchor: dict[tuple[str, str], dict[str, object]] = {}
         for role in ("edit", "verify", "contract"):
             row = action.get(role)
             if not isinstance(row, dict):
@@ -68,18 +68,24 @@ class WorkContextProjection:
             path = str(row.get("path") or "")
             if not path:
                 continue
-            existing = by_path.get(path)
+            item = self._work_context_anchor(row, role=role)
+            key = path, str(item["symbol"] or "")
+            existing = by_anchor.get(key)
             if existing is not None:
                 covered = existing.setdefault("covered_roles", [str(existing["role"])])
                 if isinstance(covered, list) and role not in covered:
                     covered.append(role)
                 continue
             seen.add(path)
-            item = self._work_context_anchor(row, role=role)
             item["covered_roles"] = [role]
-            by_path[path] = item
+            by_anchor[key] = item
             mandatory.append(item)
         return mandatory, seen
+
+    def _mandatory_work_context_tokens(self, action: Mapping[str, object]) -> int:
+        """Price the same mandatory anchors as the bounded projection."""
+        mandatory, _ = self._mandatory_work_context_items(action)
+        return sum(int(cast("int", item["estimated_tokens"])) for item in mandatory)
 
     def _optional_work_context_items(
         self,
@@ -114,9 +120,12 @@ class WorkContextProjection:
         used = 0
         for item in mandatory:
             cost = int(cast("int | str", item["estimated_tokens"]))
-            if used + cost <= token_budget:
-                selected.append(item)
-                used += cost
+            # A fixed prefix preserves membership as the budget grows. Skipping
+            # one anchor could evict later, cheaper roles at a larger budget.
+            if used + cost > token_budget:
+                break
+            selected.append(item)
+            used += cost
         return selected, used
 
     @staticmethod

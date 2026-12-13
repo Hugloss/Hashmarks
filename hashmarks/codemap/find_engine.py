@@ -339,12 +339,16 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         for raw_row in symbol_rows:
             path = str(raw_row.get("path", ""))
             matches = match_by_path.get(path, 0)
+            bridge = bridge_count.get(path, 0) < 4
+            matched = self._find_symbol_matches_terms(raw_row, ctx.terms)
+            if not bridge and not matched:
+                continue
             row = dict(raw_row)
             row["_relation_boost"] = min(18.0, float(matches) * 2.0)
-            if bridge_count.get(path, 0) < 4:
+            if bridge:
                 bridge_rows.append(row)
                 bridge_count[path] = bridge_count.get(path, 0) + 1
-            if not self._find_symbol_matches_terms(row, ctx.terms):
+            if not matched:
                 continue
             key = (path, str(row.get("qualname", "")), "symbol")
             existing = candidates.get(key)

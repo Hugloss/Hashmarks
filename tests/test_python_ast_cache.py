@@ -179,3 +179,22 @@ def test_python_ast_cache_observes_delete_and_recreate(tmp_path: Path) -> None:
     assert second.source == "VALUE = 2\n"
     assert second.identity != first.identity
     assert source.stat().st_ino != first_inode or second.identity != first.identity
+
+
+def test_qualified_functions_keep_nested_handler_and_match_suites(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "scopes.py"
+    path.write_text(
+        "class Worker:\n"
+        "    def run(self, key):\n"
+        "        try:\n            lookup(key)\n"
+        "        except KeyError:\n            def fallback(): pass\n"
+        "        match key:\n"
+        "            case 1:\n                async def fallback(): pass\n"
+    )
+    functions = read_python_ast(path).function_definitions_by_qualname
+    assert set(functions) == {"Worker.run", "Worker.run.fallback"}
+    first, second = functions["Worker.run.fallback"]
+    assert isinstance(first, ast.FunctionDef)
+    assert isinstance(second, ast.AsyncFunctionDef)
