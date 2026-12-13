@@ -66,6 +66,50 @@ per symbol. The table marks truncated calls, bounded candidate searches and
 incomplete target reference queries. Zero observed calls cannot establish
 absence. Use `structural-locality` on a specific target for full edge details.
 
+### Parser and relationship coverage
+
+Declaration ranges and relationship analysis are separate capabilities. Each
+target reports its indexed `language` and `coverage.call_analysis`. The current
+indexed Python call/caller analysis reports `availability: observed` with
+`completeness: incomplete`; configured traversal bounds and static resolution
+still limit it. Other indexed languages report `availability: unavailable`,
+`completeness: unknown` and `reason: unsupported-language` for this analysis.
+Native JavaScript/TypeScript syntax can therefore supply accurate spans without
+establishing exact callees or callers.
+
+All existing numerical dimensions remain observed counts. The terminal table
+shows `?` for zero Unresolved/External counts when call analysis is unavailable
+or unqualified, and marks those rows. Context, Files and Symbols remain the
+observed indexed subset; their size does not establish a complete call graph.
+Older v1 packets without the new qualification have unknown analysis support.
+
+`coverage.verification_analysis` independently qualifies test association as
+incomplete. Its basis is indexed test callers and bounded impact relationships,
+including supported static imports and fresh retained native file edges when
+available. Existing positive related-test counts and paths remain present,
+including supported ESM imports. CommonJS `require()` edges are not indexed by
+the current ECMAScript import owner. A zero test count cannot prove there are
+no tests, and a positive file association cannot prove behavioral coverage.
+
+Top-level `source_coverage` counts source-visible indexed files in the requested
+literal file/directory scope, **before** the target limit. Explicit selection
+counts only the distinct files containing those targets. It reports the full
+number of files excluded by recorded parser diagnostics and groups them by
+language/reason. Up to eight groups are shown, each reason previewed at 160
+characters; omitted groups and truncated reasons are explicit. Counts exclude
+deny/outline-only members. No parser diagnostics does not imply that every
+indexed file supplies structural syntax.
+
+For example, `native-syntax-unavailable` distinguishes unavailable native syntax
+from `native-syntax-parse-failed` and from a scope with no indexed declarations.
+The Python-package `hashmarks[syntax]` extra supplies the optional native parser.
+A standalone executable needs a build containing that capability; installing
+a Python extra separately does not change the executable. Diagnostics are
+derived from the synchronized index and update when parser capability or source
+changes are reconciled. JSON, MCP and structured/compact/text presentations
+retain the same qualifications and their native evidence identity. None of
+these additions admits negative evidence or executes setup/repair actions.
+
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
 generation. The measurements describe code a reader may need to follow.

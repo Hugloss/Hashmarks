@@ -86,6 +86,7 @@ def _measure(
         ref_limit_per_symbol=DEFAULT_REF_LIMIT,
     )
     root = nodes[0]  # Structural locality orders nodes by depth, starting at zero.
+    language, call_analysis = structure._locality_call_analysis(root["path"])
     verifiers = structure._locality_verification_paths(row, root)
     # A traversal cutoff is a marker in locality detail, never a call site.
     cutoffs = sum(item.get("reason") == "call-limit-reached" for item in unresolved)
@@ -100,6 +101,7 @@ def _measure(
     return (
         {
             "target": root["symbol_id"],
+            "language": language,
             "source_identity": root["symbol_source_identity"],
             "lines": [start, end],
             "span_lines": end - start + 1,
@@ -117,6 +119,12 @@ def _measure(
                 "unresolved_caller_candidates": len(
                     root["unresolved_caller_candidates"]
                 ),
+                "call_analysis": call_analysis,
+                "verification_analysis": {
+                    "completeness": "incomplete",
+                    "basis": "indexed-test-callers-and-bounded-impact",
+                    "negative_evidence_admissible": False,
+                },
             },
             "verification_paths": verifiers[:_VERIFIER_PREVIEW],
             "verification_paths_omitted": max(0, len(verifiers) - _VERIFIER_PREVIEW),
@@ -197,6 +205,10 @@ def _profile(
             "context_lines": union_line_count(list(symbols.values())),
             "verifier_file_count": len(paths),
         },
+        "source_coverage": structure.store.navigation_source_coverage(
+            selection.prefix,
+            paths=tuple(target.split("::", 1)[0] for target in selection.targets),
+        ),
         "targets": rows,
         "negative_evidence_admissible": False,
         "execution_effect": "none",

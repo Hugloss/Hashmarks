@@ -148,7 +148,10 @@ read-only MCP tool accepts `{"path":"src","overlap":true}`.
 resolved direct calls and counts overlapping lines once. Check the unresolved
 calls and limit flags before drawing conclusions. A short function can still
 lead to several files. Omit `--table` for JSON with source identities and
-related test paths. See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
+related test paths. Parser exclusions and call-analysis availability qualify the
+sample; unavailable call counts show `?` in the table. Related-test counts stay
+visible but do not establish complete test coverage.
+See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
 for selection limits and examples in Python.
 
 ## MCP server for coding agents
