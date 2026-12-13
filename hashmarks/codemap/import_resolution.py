@@ -976,11 +976,13 @@ class RepositoryImports:
         self, source_path: str, target: str, *, pythonpath: tuple[str, ...] = ()
     ) -> list[str]:
         """Resolve import evidence by language while preserving exact resolver semantics."""
-        target = target.strip()
-        if not target:
-            return []
         source_row = self.reads.file_row(source_path)
         language = None if source_row is None else str(source_row["language"])
+        # ECMAScript specifiers are authored string values; whitespace can name
+        # a different module or make a request non-relative.
+        target = target if language in {"javascript", "typescript"} else target.strip()
+        if not target:
+            return []
         if language == "python":
             return self._resolve_python_import_paths(
                 source_path, target, pythonpath=pythonpath

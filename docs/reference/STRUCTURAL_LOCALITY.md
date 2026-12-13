@@ -83,6 +83,12 @@ JavaScript/TypeScript file candidates, including in-repository parent segments,
 runtime-to-source suffix variants and directory indexes. Re-exports follow the
 same bounded graph. Multiple indexed candidates remain advisory associations;
 they do not establish an exact runtime module or call target.
+The exact authored module string reaches both forward and reverse resolution.
+Whitespace inside that string is path data: it is not trimmed into a different
+module request. An ECMAScript import edge has no qualified symbol resolver;
+`deps()` therefore reports `resolved_symbols=[]` and
+`symbol_resolution="unresolved"` even when its file candidates are known. A
+matching extension or basename elsewhere cannot establish an imported symbol.
 
 CommonJS file associations consume qualified, value-syntax `require()` module
 observations from the existing source-binding interpreter and the same admitted
@@ -264,6 +270,11 @@ that prefix leaves the owner unresolved. A relative import from a top-level
 script, or above its top-level package, has no qualified repository path.
 The indexed reverse traversal reads relative imports once for each top-level
 package it enters and reuses them across depth levels in that request.
+When admitted JavaScript/TypeScript relative imports can contribute to the
+graph, Python roots use the existing full-graph traversal and its reuse owner.
+This preserves script consumers at any allowed depth. Python-only repositories,
+external-only script imports and denied script sources retain the Python
+shortcut; the guard observes indexed edges without resolving another graph.
 When a header calls the name its declaration will publish, the final file
 binding cannot prove that earlier call's target. Such calls remain unresolved;
 ordinary body recursion and parameter names do not change that boundary.

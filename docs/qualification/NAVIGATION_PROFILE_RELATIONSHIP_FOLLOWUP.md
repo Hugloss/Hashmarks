@@ -195,3 +195,110 @@ all 37 new regression test bytes remain unchanged. An earlier CI whitespace
 check also required normalization of trailing spaces in the retained pytest
 failure log; every failure and assertion remains recorded. The PR links the
 final-head CI result and final source archive identity.
+
+## Continued review on PR #549
+
+The next review starts from commit
+`8d7029c21dc5280c779ddfd6d3596c1e2e18a7c6`, tree
+`34e4c7c116412b0fa9459d439937311e90546b1e`, after the preceding candidate passed
+all seven CI checks. The evidence above remains the record of that iteration.
+The [extension receipt](evidence/navigation-relationship-followup/extension-observations.json)
+binds the changed production and regression bytes for this continuation.
+
+### A module name could acquire an unrelated symbol
+
+Both `require('./owner.cjs')` and an equivalent ESM import could return
+`decoy.py::cjs` under `resolved_symbols` because the module suffix happened to
+match a global symbol name. Missing and external module names could acquire
+similarly unrelated matches. The indexed import row establishes an authored
+module reference; it does not carry qualified ECMAScript symbol identity.
+
+ECMAScript import rows now retain their file associations while returning
+`resolved_symbols=[]` and the existing `symbol_resolution="unresolved"` marker.
+TSX follows the same grammar boundary. Qualified Python imports and non-import
+call candidates retain their existing contract.
+
+### Trimming a module string changed the requested file
+
+Forward resolution and the full file graph both stripped the authored target.
+For example, `require('./owner.js ')` incorrectly associated the consumer with
+`owner.js`. Leading spaces also produced false associations. A real request for
+`'./package '` resolved to `package/index.js` instead of `package /index.js`.
+
+Both existing owners now preserve the exact ECMAScript module string. Negative
+controls distinguish unmatched surrounding whitespace from genuine spaces
+inside file and directory names. The pure JavaScript candidate helper remains
+unchanged; the separate path-boundary work in PR #550 is not duplicated here.
+
+### Python reverse traversal could lose script consumers
+
+A CommonJS or ESM reference to `src/owner.py` appeared in `deps()` and the full
+file graph, but disappeared from `affected()`, `tests()` and navigation
+verification paths. The Python shortcut considered only Python importers even
+when admitted script edges could reach the root at a later traversal depth.
+
+A scalar existence query in the existing store owner observes non-denied,
+indexed JavaScript/TypeScript relative import edges. When such edges exist,
+the relationship owner uses its established full graph and cache. This also
+preserves a script test -> Python consumer -> Python owner chain at the correct
+depth. Outline visibility remains eligible and denied sources remain excluded.
+Python-only, external-only script and denied-script controls retain the indexed
+Python shortcut, including after warm addition and removal of a script import.
+
+The guard is conservative: an unrelated relative script import can also select
+the full graph. There is no second resolver, graph, cache or index, and no
+performance claim. These are authored file associations; importing a Python
+file from script syntax does not prove that a runtime can execute that request.
+
+### Additional qualification and unchanged controls
+
+The same **41 new regression cases** were copied byte-for-byte to the clean
+pre-extension source. That baseline produced **33 failures and 8 passes**;
+the repaired source passed all 41. The
+[failing baseline](evidence/navigation-relationship-followup/extension-baseline-regressions.txt)
+retains every failure. Its source import location, commit/tree and clean tracked
+diff were verified independently of the candidate checkout.
+
+| Check on this extension | Result |
+| --- | --- |
+| New regression cases on pre-extension source | 33 failed, 8 passed |
+| Same cases on candidate | 41 passed |
+| New regressions, earlier CommonJS/visibility cases and Python dependency controls | 82 passed |
+| Relationship, navigation, reverse traversal and import-authority cases | 236 passed |
+| Distinct affected tests across those two batches | 318 passed |
+| Documentation link checks | 2 passed |
+| Distinct local tests across all three batches | 320 passed |
+| Source `compileall` | Passed |
+| Type checking | ty passed; Pyright zero errors and warnings |
+| Ruff, formatting, complexity and file-size checks | Passed; zero debt/excess |
+
+The [binding controls](evidence/navigation-relationship-followup/qualification-controls.json)
+retain a separate **NO_CHANGE** investigation: 53 neutral source cases and four
+cold/warm/shadow/restore transitions matched the existing qualification
+boundaries. It covered dynamic scopes, later shadows, optional and captured
+aliases, literal byte bounds, alias depth and complete-inventory ordering.
+These are investigation observations, not additional pytest cases. The five
+binding/provider owner hashes in that receipt remain unchanged in this extension.
+
+All eleven frozen learning-app profiles were replayed on both versions with
+isolated state and caches and two-CPU affinity. All **43 sampled rows** preserve
+selection order, source identity, spans, dimensions, file metrics, language/call
+qualification, verifier paths/reasons/counts, summaries and overlap measurements.
+All 22 packet evidence identities were recomputed and verified. Only provider
+implementation identities and derived evidence identities changed in all eleven
+profiles, plus overlap cursor prefixes in seven. Freshness generations and
+state/basis remained unchanged. This replay preserves the earlier measured
+CommonJS improvement; the new defects are proven by the neutral regressions.
+
+Reproduce the new cases with:
+
+```bash
+taskset -c 0,1 .venv/bin/python -m pytest -q \
+  tests/test_ecmascript_dependency_qualification.py \
+  tests/test_cross_language_reverse_impact.py
+```
+
+The PR records the final source archive and independent extraction result for
+this extension. Private consumer locators and raw packets remain outside the
+public evidence. This remains source-candidate qualification, with exact
+JavaScript callers, runtime loader identity and behavioural coverage unproven.
