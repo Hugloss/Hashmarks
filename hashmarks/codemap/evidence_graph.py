@@ -299,7 +299,15 @@ class RepositoryRelationships(ReadScopeOwner):
             }
             for row in candidates[:8]
         ]
-        value["resolved_paths"] = resolved_paths
+        # Resolve against the raw namespace before applying disclosure. Hidden
+        # candidates still constrain ambiguity and longest-prefix ownership.
+        members = self.reads.file_rows(resolved_paths)
+        value["resolved_paths"] = [
+            path
+            for path in resolved_paths
+            if (member := members.get(path)) is not None
+            and member["evidence_visibility"] != EvidenceVisibility.DENY.value
+        ]
         value["resolved_symbols"] = resolved_symbols
         if len(candidates) > 8:
             value["resolved_symbols_truncated"] = True

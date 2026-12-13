@@ -84,13 +84,30 @@ runtime-to-source suffix variants and directory indexes. Re-exports follow the
 same bounded graph. Multiple indexed candidates remain advisory associations;
 they do not establish an exact runtime module or call target.
 
+CommonJS file associations consume qualified, value-syntax `require()` module
+observations from the existing source-binding interpreter and the same admitted
+native tree. Supported immutable loader and literal aliases share that
+qualification. Conditional or unknown bindings, dynamic import calls and
+type-only requests add no CommonJS index edge. Binding-bound exhaustion
+withholds the complete CommonJS projection while preserving independently
+qualified static ES imports and declarations. The resulting dependency and
+test-file relationships describe authored references; they prove neither
+execution nor exact JavaScript callers. Native parser and binding-interpreter
+identity participate in indexed artifact freshness.
+
 Denied files do not appear in or connect reverse impact, related-test or
 navigation verification paths. Outline-only metadata remains eligible. Raw
 indexed module candidates still constrain resolution before disclosure is
 filtered, so a hidden competitor cannot make a visible owner appear unique.
 Explicit denied impact/test roots raise `PermissionError`; admitted files
 without an index row still use the existing file-admission owner. Forward
-dependency candidate reporting retains its existing contract.
+dependency `deps().edges[].resolved_paths` applies the same disclosure boundary
+to resolved file locations after resolving the complete indexed namespace. An
+import spelling
+authored in a visible consumer remains visible, but it does not authorize
+disclosing a denied indexed location. Source and outline locations remain
+eligible, and hidden candidates still constrain ambiguity and longest-prefix
+ownership before filtering.
 
 | Column | Meaning |
 | --- | --- |

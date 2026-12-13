@@ -1,0 +1,125 @@
+Verified pristine production source at 38c8a6bc5f5d7bee17caa8d4680e892b313f38c0.
+..F..FFFFFFFFFF..................FFFF                                    [100%]
+=================================== FAILURES ===================================
+___ test_python_dependencies_qualify_locations_after_resolving_imports[deny] ___
+tests/test_dependency_visibility.py:40: in test_python_dependencies_qualify_locations_after_resolving_imports
+    assert edge["resolved_paths"] == ([] if visibility == "deny" else ["hidden.py"])
+E   AssertionError: assert ['hidden.py'] == []
+E     
+E     Left contains one more item: 'hidden.py'
+E     Use -v to get more diff
+_ test_script_dependencies_keep_authored_specifier_without_denied_location[deny] _
+tests/test_dependency_visibility.py:65: in test_script_dependencies_keep_authored_specifier_without_denied_location
+    assert edge["resolved_paths"] == ([] if visibility == "deny" else ["hidden.js"])
+E   AssertionError: assert ['hidden.js'] == []
+E     
+E     Left contains one more item: 'hidden.js'
+E     Use -v to get more diff
+______ test_hidden_module_candidates_cannot_strengthen_forward_resolution ______
+tests/test_dependency_visibility.py:83: in test_hidden_module_candidates_cannot_strengthen_forward_resolution
+    assert {edge["target"]: edge["resolved_paths"] for edge in edges} == {
+E   AssertionError: assert {'pkg.api': [.../private.py']} == {'pkg.api': [....private': []}
+E     
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'pkg.private': ['pkg/private.py']} != {'pkg.private': []}
+E     Use -v to get more diff
+____ test_forward_dependency_visibility_tracks_warm_policy_changes[python] _____
+tests/test_dependency_visibility.py:118: in test_forward_dependency_visibility_tracks_warm_policy_changes
+    assert edge["resolved_paths"] == ([] if visibility == "deny" else [target])
+E   AssertionError: assert ['hidden.py'] == []
+E     
+E     Left contains one more item: 'hidden.py'
+E     Use -v to get more diff
+__ test_forward_dependency_visibility_tracks_warm_policy_changes[javascript] ___
+tests/test_dependency_visibility.py:118: in test_forward_dependency_visibility_tracks_warm_policy_changes
+    assert edge["resolved_paths"] == ([] if visibility == "deny" else [target])
+E   AssertionError: assert ['hidden.js'] == []
+E     
+E     Left contains one more item: 'hidden.js'
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[destructured] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[namespace] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[side-effect] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[loader-alias] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[literal-alias] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_qualified_commonjs_references_agree_across_source_and_relationships[branch-reference] _
+tests/test_ecmascript_commonjs_relationships.py:122: in test_qualified_commonjs_references_agree_across_source_and_relationships
+    assert [
+E   AssertionError: assert [] == [('../src/own.../owner.cjs'])]
+E     
+E     Right contains one more item: ('../src/owner.cjs', 2, 'source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_______ test_commonjs_association_does_not_become_native_compiler_input ________
+tests/test_ecmascript_commonjs_relationships.py:249: in test_commonjs_association_does_not_become_native_compiler_input
+    assert [(row["confidence"], row["resolved_paths"]) for row in edges] == [
+E   AssertionError: assert [('native', ['src/esm.ts'])] == [('native', [.../owner.cjs'])]
+E     
+E     Right contains one more item: ('source-binding', ['src/owner.cjs'])
+E     Use -v to get more diff
+_ test_index_observes_late_require_without_public_binding_projection_clipping __
+tests/test_ecmascript_commonjs_relationships.py:281: in test_index_observes_late_require_without_public_binding_projection_clipping
+    assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
+E   AssertionError: assert [] == ['tests/owner.test.cjs']
+E     
+E     Right contains one more item: 'tests/owner.test.cjs'
+E     Use -v to get more diff
+_______ test_commonjs_projection_reuses_the_already_admitted_native_tree _______
+tests/test_ecmascript_commonjs_relationships.py:307: in test_commonjs_projection_reuses_the_already_admitted_native_tree
+    assert [row.target for row in artifact.edges] == ["./owner"]
+E   AssertionError: assert [] == ['./owner']
+E     
+E     Right contains one more item: './owner'
+E     Use -v to get more diff
+_ test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes __
+tests/test_ecmascript_commonjs_relationships.py:356: in test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes
+    assert result.parsed_artifacts == 2
+E   AssertionError: assert 0 == 2
+E    +  where 0 = SyncResult(generation=1, discovered=2, indexed=2, reused_artifacts=2, parsed_artifacts=0, removed=0, skipped=0, parse_...xical_evidence': 1, 'lexical_occurrences': 4}}, 'deadline_policy': None, 'retry_policy': None}, build_state='COMPLETE').parsed_artifacts
+=========================== short test summary info ============================
+FAILED tests/test_dependency_visibility.py::test_python_dependencies_qualify_locations_after_resolving_imports[deny]
+FAILED tests/test_dependency_visibility.py::test_script_dependencies_keep_authored_specifier_without_denied_location[deny]
+FAILED tests/test_dependency_visibility.py::test_hidden_module_candidates_cannot_strengthen_forward_resolution
+FAILED tests/test_dependency_visibility.py::test_forward_dependency_visibility_tracks_warm_policy_changes[python]
+FAILED tests/test_dependency_visibility.py::test_forward_dependency_visibility_tracks_warm_policy_changes[javascript]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[destructured]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[namespace]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[side-effect]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[loader-alias]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[literal-alias]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[branch-reference]
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_commonjs_association_does_not_become_native_compiler_input
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_index_observes_late_require_without_public_binding_projection_clipping
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_commonjs_projection_reuses_the_already_admitted_native_tree
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes
+15 failed, 22 passed in 1.10s
