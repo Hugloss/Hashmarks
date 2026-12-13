@@ -261,6 +261,24 @@ provenance and originating discovery identity remain attached. Empty syntax
 does not establish absence; provider failure yields unavailable disclosure with
 incomplete coverage. Outline/denied files disclose no field values.
 
+For one imported selector such as `Settings.timeout` in `consumer.py`,
+the retrieval row stays on the named consumer. Its `field_declarations`
+identifies the requested `selector`, the actual `declaration_path`, and the
+current `supporting_source_members` of the import observation. The source
+revision, class location and field lines belong to the declaration file.
+Those lines cannot suppress independent source excerpts in the consumer.
+The existing import resolver qualifies top-level aliases and re-exports
+within eight hops. A fully qualified module selector without an explicit
+file can add this disclosure only on an already retrieved, unique module
+row within the first three results.
+
+The qualified selector must bind one visible, unwrapped class and match a
+directly declared field. Ambiguous, cyclic, rebound, hidden and over-bound
+imports cannot select same-named local fields. A request mixing imported
+and local selectors can return unavailable disclosure. Such a result
+establishes no absence. The field observation leaves the selected edit
+owner, verification surface and retrieval limit unchanged.
+
 The initial profile retains at most three fields from those source groups.
 Tasks applies the same literal-name and partial-term priorities to the field
 slots and uses source order when no field name matches. The explicit file

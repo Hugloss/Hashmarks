@@ -37,6 +37,8 @@ def _loaded_names(tree: ast.Module) -> tuple[dict[int, set[str]], bool]:
 
 def _declared_field_spans(row: Mapping[str, object]) -> list[tuple[int, int]]:
     context = cast("Mapping[str, object]", row.get("field_declarations", {}))
+    if context.get("declaration_path", row["path"]) != row["path"]:
+        return []
     return [
         (cast("int", field["line"]), cast("int", field["end_line"]))
         for group in cast("list[dict[str, object]]", context.get("groups", []))

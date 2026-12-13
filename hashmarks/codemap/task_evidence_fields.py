@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from .model import EvidenceVisibility, symbol_occurrence_parts
@@ -15,6 +16,27 @@ from .static_python_backend_declarations import StaticPythonBackendDeclarations
 if TYPE_CHECKING:
     from .repository_tasks import RepositoryTasks
     from .task_evidence_types import TaskEvidenceDraft
+
+
+@dataclass(frozen=True)
+class _FieldTarget:
+    selector: str
+    path: str
+    class_line: int
+    field: str
+    supporting_paths: tuple[str, ...]
+
+
+def _unavailable_field(selector: str, reason: str) -> dict[str, object]:
+    return {
+        "state": "unavailable",
+        "scope": "qualified-python-class-declared-fields",
+        "selector": selector,
+        "reason": reason,
+        "coverage": "incomplete",
+        "ownership_authority": False,
+        "negative_evidence_admissible": False,
+    }
 
 
 def _field_groups(discovery: Mapping[str, object]) -> list[dict[str, object]]:
@@ -145,8 +167,102 @@ def _select_field_groups(
 
 
 class TaskEvidenceFieldsMixin:
+    def _field_visible(self, path: str) -> bool:
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        return (
+            path.endswith(".py")
+            and self._task_evidence_visibility(path) is EvidenceVisibility.SOURCE
+            and self.files.decide(path).evidence_visibility is EvidenceVisibility.SOURCE
+            and self.index.is_current(path)
+        )
+
+    def _field_selector_origin(
+        self, path: str, selector: str, owner: str
+    ) -> _FieldTarget | None:
+        """Only one qualified class occurrence may identify a declaration group."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        field = selector.rpartition(".")[2]
+        origin = self.imports.python_class_field_origin(path, owner, field)
+        if origin is None:
+            return None
+        member, qualname, supporting = origin
+        row = self.store.symbol_at(member, qualname)
+        if row is None or row.get("kind") != "class":
+            return None
+        return _FieldTarget(selector, member, int(row["start_line"]), field, supporting)
+
+    def _nonlocal_field_owner(self, path: str, selector: str) -> str | None:
+        """Preserve ordinary lexical disclosure unless a qualified binding is needed."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        owner = selector.rpartition(".")[0]
+        member = self.reads.file_row(path)
+        if member and (module := member["module_name"]):
+            owner = owner.removeprefix(f"{module}.")
+        root = owner.split(".")[0]
+        binding = self.imports._python_export_observation(path, root)
+        if binding.declaration is not None:
+            return None
+        if binding.kind == "unknown" and "." not in owner:
+            return None
+        return owner
+
+    def _supporting_field_members(
+        self, target: _FieldTarget, revision: object
+    ) -> list[dict[str, object]] | None:
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        members = []
+        for witness in target.supporting_paths:
+            member, _ = self.source.member(witness, verify_indexed_revision=True)
+            if (
+                member.get("state") != "known-present"
+                or member.get("evidence_visibility") != "source"
+                or member.get("index_state") != "indexed"
+                or (witness == target.path and member["member_revision"] != revision)
+            ):
+                return None
+            members.append(member)
+        return members
+
+    def _qualified_field_context(
+        self, path: str, selector: str, owner: str, *, explicit: bool
+    ) -> dict[str, object] | None:
+        target = self._field_selector_origin(path, selector, owner)
+        if target is None or not self._field_visible(target.path):
+            return (
+                _unavailable_field(selector, "unqualified-class-binding")
+                if explicit
+                else None
+            )
+        context = self._task_evidence_field_declarations(
+            target.path, selector, target=target
+        )
+        if not context:
+            return (
+                _unavailable_field(selector, "field-not-established")
+                if explicit
+                else None
+            )
+        if context["state"] != "observed":
+            return _unavailable_field(selector, str(context["reason"]))
+        members = self._supporting_field_members(target, context["source_revision"])
+        if members is None:
+            return _unavailable_field(selector, "unqualified-import-evidence")
+        return {
+            **context,
+            "scope": "imported-python-class-declared-fields"
+            if target.path != path
+            else "module-qualified-python-class-declared-fields",
+            "declaration_path": target.path,
+            "selector": target.selector,
+            "supporting_source_members": members,
+        }
+
     def _task_evidence_field_declarations(
-        self, path: str, task: str
+        self, path: str, task: str, *, target: _FieldTarget | None = None
     ) -> dict[str, object] | None:
         """Reuse the declaration owner; do not parse or interpret field syntax."""
         if TYPE_CHECKING:
@@ -179,9 +295,22 @@ class TaskEvidenceFieldsMixin:
         groups = _field_groups(discovery)
         if not groups:
             return None
-        retained, selection = self._task_evidence_select_fields(
-            path, task, groups, inputs[0]["member_revision"]
-        )
+        if target is not None:
+            fields = _field_positions(groups)
+            qualified = [
+                (g, i)
+                for g, i, name in fields
+                if name == target.field
+                and cast("Mapping[str, object]", groups[g]["scope"])["class_line"]
+                == target.class_line
+            ]
+            if not qualified:
+                return None
+            retained, selection = _select_field_groups(groups, fields, "", qualified)
+        else:
+            retained, selection = self._task_evidence_select_fields(
+                path, task, groups, inputs[0]["member_revision"]
+            )
         return {
             **qualification,
             "state": "observed",
@@ -202,11 +331,7 @@ class TaskEvidenceFieldsMixin:
         """Use an indexed class spelling only for the same revision as the declaration."""
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
-        query = re.sub(
-            rf"(?<![\w.]){re.escape(path)}(?!\w|\.\w)",
-            " ",
-            self._task_evidence_retrieval_query(task),
-        )
+        query = self._field_query(path, task)
         fields = _field_positions(groups)
         qualified = []
         dotted, bare = _qualified_field_query(query) if "." in query else (set(), query)
@@ -227,6 +352,42 @@ class TaskEvidenceFieldsMixin:
             groups, fields, bare if qualified else query, qualified
         )
 
+    def _field_query(self, path: str, task: str) -> str:
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        return re.sub(
+            rf"(?<![\w.]){re.escape(path)}(?!\w|\.\w)",
+            " ",
+            self._task_evidence_retrieval_query(task),
+        )
+
+    def _explicit_field_context(self, path: str, task: str) -> dict[str, object] | None:
+        if TYPE_CHECKING:
+            self = cast("RepositoryTasks", self)
+        query = self._field_query(path, task)
+        dotted, _ = _qualified_field_query(query)
+        if len(dotted) > 1:
+            # Local lexical requests share the existing provider and its bounds.
+            # Never collapse a mix of files to arbitrary same-name local fields.
+            local = {
+                symbol_occurrence_parts(str(row["qualname"]))[0]
+                for row in self.reads.symbols_for_path(path)
+                if row["kind"] == "class"
+            }
+            member = self.reads.file_row(path)
+            if member and (module := member["module_name"]):
+                local |= {f"{module}.{name}" for name in local}
+            for selector in sorted(dotted):
+                if selector.rpartition(".")[0] not in local:
+                    return _unavailable_field(selector, "mixed-field-scopes")
+        elif dotted:
+            selector = next(iter(dotted))
+            if owner := self._nonlocal_field_owner(path, selector):
+                return self._qualified_field_context(
+                    path, selector, owner, explicit=True
+                )
+        return self._task_evidence_field_declarations(path, task)
+
     def _task_evidence_attach_field_declarations(
         self, packet: TaskEvidenceDraft
     ) -> None:
@@ -234,20 +395,28 @@ class TaskEvidenceFieldsMixin:
             self = cast("RepositoryTasks", self)
         target = packet["explicit_target"]
         path = target["path"]
-        if target["basis"] != "literal-path" or not path or not path.endswith(".py"):
+        scoped: tuple[str, str] | None = None
+        rows = packet["retrieval"]["results"]
+        if target["basis"] != "literal-path":
+            if "." not in packet["task"]:
+                return
+            dotted, _ = _qualified_field_query(
+                self._task_evidence_retrieval_query(packet["task"])
+            )
+            if len(dotted) != 1 or (selector := next(iter(dotted))).count(".") < 2:
+                return
+            module, owner, _ = selector.rsplit(".", 2)
+            paths = self.reads.module_paths(module)
+            path = paths[0] if len(paths) == 1 else None
+            scoped = selector, owner
+            rows = rows[:3]
+        row = next((row for row in rows if row["path"] == path), None)
+        if row is None or not path or not self._field_visible(path):
             return
-        if (
-            not self.index.is_current(path)
-            or self._task_evidence_visibility(path) is not EvidenceVisibility.SOURCE
-            or self.files.decide(path).evidence_visibility
-            is not EvidenceVisibility.SOURCE
-        ):
-            return
-        row = next(
-            (row for row in packet["retrieval"]["results"] if row["path"] == path),
-            None,
+        context = (
+            self._explicit_field_context(path, packet["task"])
+            if scoped is None
+            else self._qualified_field_context(path, *scoped, explicit=False)
         )
-        if row is not None:
-            context = self._task_evidence_field_declarations(path, packet["task"])
-            if context is not None and self.index.is_current(path):
-                row["field_declarations"] = context
+        if context is not None and self.index.is_current(path):
+            row["field_declarations"] = context
