@@ -142,10 +142,11 @@ def test_changed_base_at_the_same_position_requires_reconciliation(
             enclosing: str,
             parent: ast.ClassDef | None,
             member: str,
+            witnesses: set[tuple[str, str]] | None,
         ) -> tuple[str, str] | None:
             monkeypatch.setattr(cm.structure, "_python_class_header_base", original)
             path.write_text(source.replace("left", "next"))
-            return original(member_path, base, enclosing, parent, member)
+            return original(member_path, base, enclosing, parent, member, witnesses)
 
         monkeypatch.setattr(
             cm.structure, "_python_class_header_base", change_before_read

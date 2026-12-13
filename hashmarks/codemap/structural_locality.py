@@ -351,6 +351,7 @@ class RepositoryStructure(ReadScopeOwner):
         member: str,
         *,
         selected: tuple[ast.expr, ...] | None = None,
+        witnesses: set[tuple[str, str]] | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         if selected is None:
             node = self._python_class_node(path, qualname)
@@ -368,7 +369,7 @@ class RepositoryStructure(ReadScopeOwner):
                 incomplete = True
                 continue
             owner = self._python_class_header_base(
-                path, base, enclosing, parent, member
+                path, base, enclosing, parent, member, witnesses
             )
             if owner is None:
                 incomplete = True
@@ -383,6 +384,7 @@ class RepositoryStructure(ReadScopeOwner):
         enclosing: str,
         parent: ast.ClassDef | None,
         member: str,
+        witnesses: set[tuple[str, str]] | None,
     ) -> tuple[str, str] | None:
         snapshot = self._python_snapshot(path)
         if snapshot is None:
@@ -398,7 +400,11 @@ class RepositoryStructure(ReadScopeOwner):
         if observed.kind != "reexport" or len(observed.targets) != 1:
             return None
         symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-            path, observed.targets[0], caller=snapshot, member=member
+            path,
+            observed.targets[0],
+            caller=snapshot,
+            member=member,
+            supporting_bindings=witnesses,
         )
         if unresolved or len(symbols) != 1:
             return None
@@ -411,11 +417,13 @@ class RepositoryStructure(ReadScopeOwner):
         path: str,
         class_qualname: str,
         method: str,
+        witnesses: set[tuple[str, str]],
         seen: frozenset[tuple[str, str]] = frozenset(),
     ) -> tuple[dict[str, object] | None, bool]:
         key = (path, class_qualname)
         if key in seen:
             return None, True
+        witnesses.add(key)
         direct, unresolved = self._python_direct_method_owners(
             path, class_qualname, method
         )
@@ -424,7 +432,9 @@ class RepositoryStructure(ReadScopeOwner):
         if direct:
             return (direct[0], False) if len(direct) == 1 else (None, True)
 
-        bases, unresolved = self._python_class_bases(path, class_qualname, method)
+        bases, unresolved = self._python_class_bases(
+            path, class_qualname, method, witnesses=witnesses
+        )
         if unresolved:
             return None, True
         owners: dict[str, dict[str, object]] = {}
@@ -434,12 +444,18 @@ class RepositoryStructure(ReadScopeOwner):
                 path=base_path,
                 class_qualname=base_qualname,
                 method=method,
+                witnesses=witnesses,
                 seen=seen | {key},
             )
             ambiguous = ambiguous or base_ambiguous
             if owner is not None:
                 owners[_symbol_id(owner)] = owner
-        if ambiguous or len(owners) > 1:
+        # A caller may patch a class reached only through a later base header.
+        if (
+            ambiguous
+            or len(owners) > 1
+            or (not seen and self.imports._python_witnesses_changed(witnesses, method))
+        ):
             return None, True
         owner = next(iter(owners.values())) if owners else None
         return owner, False
@@ -523,6 +539,7 @@ class RepositoryStructure(ReadScopeOwner):
             path=source_path,
             class_qualname=call_target.class_qualname,
             method=call_target.method,
+            witnesses=set(),
         )
         if (
             owner is not None

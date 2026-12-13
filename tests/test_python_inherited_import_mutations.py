@@ -144,3 +144,74 @@ def test_unmodified_imports_do_not_strengthen_uncertain_inherited_owners(
     (tmp_path / "pkg/consumer.py").write_text(prefix + _invocation("self", header))
     with CodeMap(tmp_path) as cm:
         _assert_call(cm, "self", None)
+
+
+@pytest.mark.parametrize("receiver", ["self", "cls"])
+@pytest.mark.parametrize(
+    "site, alias", [("bridge", "Published"), ("facade", "Exported")]
+)
+def test_reexporting_file_can_mutate_the_inherited_member(
+    tmp_path: Path, receiver: str, site: str, alias: str
+) -> None:
+    _package(tmp_path, receiver)
+    package = tmp_path / "pkg"
+    (package / "consumer.py").write_text(
+        "from .facade import Exported as Parent\n" + _invocation(receiver, "Parent")
+    )
+    witness = package / f"{site}.py"
+    original = witness.read_text()
+    with CodeMap(tmp_path) as cm:
+        for write, exact in (
+            (f"{alias}.helper = lambda *args: 7", False),
+            (f"{alias}.other = lambda *args: 7", True),
+            ("import pkg.base as patch\ndel patch.Base.helper", False),
+            ("", True),
+        ):
+            witness.write_text(original + write + "\n")
+            _assert_call(cm, receiver, "pkg/base.py::Base.helper" if exact else None)
+
+
+@pytest.mark.parametrize("receiver", ["self", "cls"])
+@pytest.mark.parametrize("target", ["base.Base", "bridge.Published", "facade.Exported"])
+def test_recursive_inheritance_keeps_caller_writes_until_a_real_override(
+    tmp_path: Path, receiver: str, target: str
+) -> None:
+    _package(tmp_path, receiver)
+    package = tmp_path / "pkg"
+    middle = package / "middle.py"
+    header = "from .facade import Exported as Parent\nclass Middle(Parent):\n"
+    middle.write_text(header + "    pass\n")
+    module, name = target.split(".")
+    consumer = package / "consumer.py"
+    with CodeMap(tmp_path) as cm:
+        for member in ("other", "helper"):
+            consumer.write_text(
+                f"import pkg.{module} as patch\npatch.{name}.{member} = lambda *args: 7\n"
+                "from .middle import Middle\n" + _invocation(receiver, "Middle")
+            )
+            _assert_call(
+                cm, receiver, "pkg/base.py::Base.helper" if member == "other" else None
+            )
+        decorator = "    @classmethod\n" if receiver == "cls" else ""
+        middle.write_text(
+            header + decorator + f"    def helper({receiver}): return 'own'\n"
+        )
+        _assert_call(cm, receiver, "pkg/middle.py::Middle.helper")
+
+
+def test_inherited_mutation_crosses_a_reexport_of_the_intermediate_class(
+    tmp_path: Path,
+) -> None:
+    _package(tmp_path, "self")
+    package = tmp_path / "pkg"
+    (package / "middle.py").write_text(
+        "from .base import Base\nclass Middle(Base): pass\n"
+    )
+    (package / "wrapper.py").write_text(
+        "from .middle import Middle\nfrom .base import Base\nBase.helper = lambda self: 7\n"
+    )
+    (package / "consumer.py").write_text(
+        "from .wrapper import Middle\n" + _invocation("self", "Middle")
+    )
+    with CodeMap(tmp_path) as cm:
+        _assert_call(cm, "self", None)

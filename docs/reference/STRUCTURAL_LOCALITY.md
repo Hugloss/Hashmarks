@@ -348,9 +348,13 @@ when the caller's source writes to a qualified imported class through an alias.
 For inherited lookup through a re-exported base, this includes every admitted
 import witness from the facade to the defining class. The existing canonical
 module qualifier compares relative and absolute spellings before accepting
-that member. A write to a sibling member or an unrelated shadowed parameter
-does not withdraw that member's identity, and a subclass's own method keeps its
-own owner.
+that member. Each re-exporting file can itself write the requested member.
+The lookup retains the caller and all witnessed class spellings across
+intermediate base declarations. A caller patch to `Base.helper` can therefore
+invalidate an inherited call through `Middle(Base)`, including when the caller
+imports `Middle` through a facade. A real override stops that branch before
+looking up the ancestor. Sibling writes and shadowed parameters leave the
+requested member's identity intact.
 The declaration remains readable and the observer does not select a replacement.
 For an instance call, a write to the member on the first parameter of a
 qualified, undecorated `__init__` can shadow the class method on the instance.
