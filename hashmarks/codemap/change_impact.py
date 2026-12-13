@@ -12,10 +12,10 @@ from .change_line_evidence import (
     normalize_changed_line_spans,
     observe_changed_line_spans,
 )
+from .change_relationship_projection import change_impact_roles
 from .decision_session import ReadScope, ReadScopeOwner, diagnostic_producer
 from .model import EvidenceVisibility
 from .project_impact_codec import compact_project_impact
-from .repository_domains import RepositoryDomain, classify_repository_path
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -138,27 +138,6 @@ class _ImpactState:
         default_factory=dict
     )
 
-    @staticmethod
-    def roles(path: str) -> tuple[str, ...]:
-        domains = set(classify_repository_path(path))
-        roles: list[str] = []
-        if RepositoryDomain.TEST in domains:
-            roles.append("verification")
-        if domains & {RepositoryDomain.CONTRACT, RepositoryDomain.OWNERSHIP}:
-            roles.append("contract")
-        if domains & {
-            RepositoryDomain.BUILD,
-            RepositoryDomain.CONFIG,
-            RepositoryDomain.PLAN,
-            RepositoryDomain.SCRIPT,
-        }:
-            roles.append("build_config")
-        if domains & {RepositoryDomain.ARCHITECTURE, RepositoryDomain.DOC}:
-            roles.append("orientation")
-        if RepositoryDomain.SOURCE in domains and RepositoryDomain.TEST not in domains:
-            roles.append("implementation")
-        return tuple(dict.fromkeys(roles)) or ("other",)
-
     def visible(self, path: str) -> bool:
         row = self.reads.file_row(path)
         return (
@@ -174,7 +153,7 @@ class _ImpactState:
         roles = (
             (candidate.force_role,)
             if candidate.force_role is not None
-            else self.roles(path)
+            else change_impact_roles(path)
         )
         for role in roles:
             surface = self.surfaces.get(role)
@@ -571,7 +550,7 @@ class ChangeImpactMixin(ReadScopeOwner):
                     {
                         "path": path,
                         "state": "missing",
-                        "roles": list(state.roles(path)),
+                        "roles": list(change_impact_roles(path)),
                     }
                 )
                 continue
@@ -584,7 +563,7 @@ class ChangeImpactMixin(ReadScopeOwner):
                         if visibility is EvidenceVisibility.DENY
                         else "indexed"
                     ),
-                    "roles": list(state.roles(path)),
+                    "roles": list(change_impact_roles(path)),
                     "evidence_visibility": visibility.value,
                 }
             )

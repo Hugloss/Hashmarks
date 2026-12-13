@@ -12,6 +12,7 @@ from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
 from .model import EvidenceVisibility
+from .python_ast import python_source_byte_lines
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -132,8 +133,9 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
     )
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
+    lines = python_source_byte_lines(raw)
     return {
-        "lines": raw.count(b"\n") + int(bool(raw) and not raw.endswith(b"\n")),
+        "lines": len(lines) - int(not lines[-1]),
         "bytes": len(raw),
     }
 

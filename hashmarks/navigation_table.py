@@ -49,12 +49,19 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
         lines.append(f"{label} (showing {len(groups)} of {result['observed_groups']})")
         for group in groups:
             sites = cast("list[dict[str,object]]", group["sites"])
+            if "shared_terms" in group:
+                basis = f"terms: {json.dumps(group['shared_terms'])}; "
+            elif "key" in group:
+                basis = f"key: {json.dumps(group['key'])}; "
+            else:
+                basis = ""
             locations = ", ".join(
                 f"{site['path']}:{site['line']} {site['name']}" for site in sites
             )
             suffix = f" ({group['syntax']})" if "syntax" in group else ""
             lines.append(
-                f"  {group['site_count']} sites{suffix}  " + json.dumps(locations)[1:-1]
+                f"  {basis}showing {len(sites)} of {group['site_count']} sites{suffix}  "
+                + json.dumps(locations)[1:-1]
             )
     return lines
 
