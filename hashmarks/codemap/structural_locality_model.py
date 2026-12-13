@@ -5,12 +5,18 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
+from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
-from .model import SignatureDisclosure
+from .model import SignatureDisclosure, qualified_symbol_span
+from .parsers import parser_configuration_identity
+
+if TYPE_CHECKING:
+    from .providers import SourceRangeProvider
 
 LOCALITY_SCHEMA = operation_schema("structural_locality")
 LOCALITY_DELTA_SCHEMA = operation_schema("structural_locality_delta")
@@ -39,15 +45,6 @@ class LocalityNode(LocalityNodeFacts):
     symbol_id: str
     symbol_source_identity: str
     symbol_evidence_identity: str
-
-
-@dataclass
-class LocalityReadReuse:
-    """Disposable for one profile in one synchronized read scope."""
-
-    nodes: dict[tuple[str, str, int, int], LocalityNode] = field(default_factory=dict)
-    impacts: dict[str, frozenset[str]] = field(default_factory=dict)
-    files: dict[str, dict[str, object]] = field(default_factory=dict)
 
 
 @dataclass(frozen=True)
@@ -81,23 +78,41 @@ def locality_identity(payload: Mapping[str, object]) -> str:
     return "sha256:" + hashlib.sha256(encoded).hexdigest()
 
 
+def locality_parser_provenance(provider: SourceRangeProvider) -> dict[str, str]:
+    """Report the same parser configuration that qualifies durable index rows."""
+    return {
+        "python_grammar": python_ast_cache.python_ast_signature(),
+        "parser_configuration_identity": parser_configuration_identity(provider),
+    }
+
+
+def locality_measurement_identity(
+    bounds: Mapping[str, object], parser_provenance: Mapping[str, str]
+) -> str:
+    """Qualify existing measurement bounds with their canonical parser owners."""
+    return locality_identity({"bounds": bounds, "parser_provenance": parser_provenance})
+
+
 CallTargetResolver = Callable[
     [Mapping[str, object]],
     tuple[dict[str, object] | None, list[str], bool, bool],
 ]
 
 
+def locality_node_span(row: Mapping[str, object]) -> tuple[int, int] | None:
+    lines = row.get("lines")
+    if not isinstance(lines, (list, tuple)) or len(lines) != 2:
+        return None
+    return qualified_symbol_span(lines[0], lines[1])
+
+
 def union_line_count(rows: Sequence[Mapping[str, object]]) -> int:
     by_path: dict[str, list[tuple[int, int]]] = {}
     for row in rows:
-        lines = row.get("lines")
-        if (
-            not isinstance(lines, Sequence)
-            or isinstance(lines, (str, bytes, bytearray))
-            or len(lines) != 2
-        ):
-            continue
-        by_path.setdefault(str(row["path"]), []).append((int(lines[0]), int(lines[1])))
+        span = locality_node_span(row)
+        if span is None:
+            raise ValueError("invalid locality declaration span")
+        by_path.setdefault(str(row["path"]), []).append(span)
     total = 0
     for spans in by_path.values():
         current_start: int | None = None

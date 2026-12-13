@@ -1,0 +1,15 @@
+{
+  "base_source_commit": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "candidate_status": "workspace span guard installed; mixed-type ordering repair not yet installed",
+  "fixture_source": "TIMEOUT = 1\n\ndef helper(limit=1):\n    value = limit\n    return value\n\ndef entry():\n    return 1\n",
+  "helper_provider_coordinates": [
+    "3",
+    "5"
+  ],
+  "result": {
+    "state": "failed",
+    "exception_type": "TypeError",
+    "message": "'<' not supported between instances of 'str' and 'int'",
+    "owner": "hashmarks.codemap.parsers._unique_symbol_occurrences"
+  }
+}

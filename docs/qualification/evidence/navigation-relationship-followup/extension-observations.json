@@ -1,0 +1,566 @@
+{
+  "schema": "hashmarks.navigation-relationship-followup-extension.v1",
+  "date": "2026-12-13",
+  "baseline": {
+    "baseline_commit": "8d7029c21dc5280c779ddfd6d3596c1e2e18a7c6",
+    "baseline_tree": "34e4c7c116412b0fa9459d439937311e90546b1e",
+    "tracked_source_clean": true,
+    "identical_candidate_regression_sha256": {
+      "tests/test_ecmascript_dependency_qualification.py": "6ae19c3c6792681c1a33fe92352abe3bf5633d04d3d70add617a663198c64279",
+      "tests/test_cross_language_reverse_impact.py": "c492bf8b72b990ade64b1ebf07e5bd57745c7c3f73ba1ff75c7e6295bae2225d"
+    },
+    "imported_source_verified": true,
+    "passed": 8,
+    "failed": 33
+  },
+  "candidate_source_sha256": {
+    "hashmarks/codemap/evidence_graph.py": "cc3b2a4374afc5be5ca610e42f90a47b49774c4a6100b11d8f1e741c7427d9df",
+    "hashmarks/codemap/import_resolution.py": "1a82018c041b07c67c7b935cb1096929639a0b08c7eb03faf606d7a294ae1d1a",
+    "hashmarks/codemap/store_queries.py": "a4f6a440ed6154d0e218154ec0ff280eb7185bb789e01a56a6bc74ffe52e7223",
+    "tests/test_cross_language_reverse_impact.py": "c492bf8b72b990ade64b1ebf07e5bd57745c7c3f73ba1ff75c7e6295bae2225d",
+    "tests/test_ecmascript_dependency_qualification.py": "6ae19c3c6792681c1a33fe92352abe3bf5633d04d3d70add617a663198c64279"
+  },
+  "dependency_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889",
+  "environment": {
+    "python": "3.11.18",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "dependencies": "committed uv.lock; test, typing and MCP groups"
+  },
+  "findings": [
+    {
+      "finding": "ecmascript-module-symbol-identity",
+      "before": "Global basename/extension matches populated resolved_symbols without import identity.",
+      "after": "Module import rows retain file associations with resolved_symbols=[] and symbol_resolution=unresolved."
+    },
+    {
+      "finding": "exact-ecmascript-module-spelling",
+      "before": "Leading/trailing module-string spaces were trimmed into another request in forward resolution and the full graph.",
+      "after": "Both observers preserve the original ECMAScript specifier, including genuine whitespace-bearing directories."
+    },
+    {
+      "finding": "mixed-language-reverse-impact",
+      "before": "Python reverse traversal omitted indexed script consumers at direct and deeper levels.",
+      "after": "An indexed relative-script-import witness selects the existing full graph, preserving depth and visibility; Python-only and external/denied script controls retain the shortcut."
+    }
+  ],
+  "new_regressions": {
+    "total": 41,
+    "baseline_failed": 33,
+    "baseline_passed": 8,
+    "candidate_passed": 41,
+    "identical_test_bytes": true
+  },
+  "validation": [
+    {
+      "label": "cycle4-focused",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_ecmascript_dependency_qualification.py",
+        "tests/test_cross_language_reverse_impact.py",
+        "tests/test_dependency_visibility.py",
+        "tests/test_ecmascript_commonjs_relationships.py",
+        "tests/test_python_dependency_import_targets.py"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 2.957638
+    },
+    {
+      "label": "cycle4-relationships",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_repository_relationships_component.py",
+        "tests/test_repository_imports_component.py",
+        "tests/test_import_resolution_responsibility.py",
+        "tests/test_codemap_relationship_cache.py",
+        "tests/test_ecmascript_relationships.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_profile_presentation.py",
+        "tests/test_navigation_profile_interfaces.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_table.py",
+        "tests/test_navigation_projection_ownership.py",
+        "tests/test_large_repo_reverse_impact.py",
+        "tests/test_import_identity_normalization.py",
+        "tests/test_import_resolution_adversarial_bounds.py",
+        "tests/test_src_layout_import_authority.py"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 5.834666
+    },
+    {
+      "label": "cycle4-typecheck",
+      "command": [
+        "make",
+        "typecheck"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 38.36095
+    },
+    {
+      "label": "cycle4-preflight",
+      "command": [
+        "make",
+        "agent-preflight"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 0.423266
+    },
+    {
+      "label": "cycle4-compileall",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "hashmarks",
+        "scripts",
+        "benchmarks",
+        "tests"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 0.322517
+    },
+    {
+      "label": "cycle4-documentation",
+      "command": [
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_documentation_links.py"
+      ],
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 0.531901
+    }
+  ],
+  "distinct_affected_pytest_cases": 318,
+  "focused_counts": {
+    "cycle4-focused": 82,
+    "cycle4-relationships": 236
+  },
+  "binding_qualification_controls": {
+    "receipt": "qualification-controls.json",
+    "decision": "NO_CHANGE",
+    "cases": 53,
+    "cache_transitions": 4,
+    "unchanged_owner_hashes_verified": true
+  },
+  "frozen_consumer": {
+    "commit": "381cfae99a311515d994c5837f9ee35c1436c1ef",
+    "tree": "5420f02892826d38db5f536252aca7ddadaad4be",
+    "python": "3.12.16",
+    "native_packages": {
+      "tree-sitter-language-pack": "0.13.0",
+      "tree-sitter": "0.27.0"
+    },
+    "source_and_caches_isolated": true,
+    "comparison": {
+      "all_compared_measurements_unchanged": true,
+      "cursor_policy": "Except only the prefix value; compare prefix presence, continuation suffixes and all overlap measurements.",
+      "equal_profile_counts": {
+        "all_remaining_packet_fields": 11,
+        "coverage": 11,
+        "dimensions": 11,
+        "file_metrics": 11,
+        "freshness_state_and_basis": 11,
+        "languages": 11,
+        "overlap_measurements": 11,
+        "selection_and_order": 11,
+        "source_identities": 11,
+        "spans": 11,
+        "summary": 11,
+        "verification_paths_reasons_and_counts": 11
+      },
+      "evidence_identities_verified": 22,
+      "freshness_policy": "Compare state, stale, basis and any extra fields; only generation values are excepted.",
+      "profile_count": 11,
+      "profiles": [
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:fb7928b9b85d1472ec2e7b4c187bcb7efc7c0b8dc758c801565cbc4b76c111a2",
+            "candidate": "sha256:cfa2e40063dacacc53236ff7dd4550411042f3382f0a9f1b50809a152bed553d"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:2881c1594eb34fda09b0f0858cd4d38633f58b0f4c2a8c23eae5b98c9fd725b1",
+            "candidate": "sha256:2881c1594eb34fda09b0f0858cd4d38633f58b0f4c2a8c23eae5b98c9fd725b1"
+          },
+          "ordinal": 1,
+          "raw_packet_identity": {
+            "baseline": "sha256:6509ef6c18320bdf118731703910a2b17f83eaac7029f1df3d3d97df0d81ce9f",
+            "candidate": "sha256:93b753922be853e151689d88f9068070c367d59916f052f2f12a95f857145513"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:46a6e65e732273483032a65f2001d4c5e199e2a3ab7548a3a62502c19cddf2ca",
+            "candidate": "sha256:3b1efd23c8aaa2899c56aca5f60a694fbcca0099de22041854f90ce644789039"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:4667e55088a7f27a5732b264d6bdffe42521cf16f3354491053d7d713f3d7226",
+            "candidate": "sha256:4667e55088a7f27a5732b264d6bdffe42521cf16f3354491053d7d713f3d7226"
+          },
+          "ordinal": 2,
+          "raw_packet_identity": {
+            "baseline": "sha256:d6806491c989bbf8964096cb16d657d689adb4dcb1a1879af77408a22fb96cc4",
+            "candidate": "sha256:b839a9f3bd967a46884a1107da6607b68e14661c6914a3269d51c8f9e2df1469"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:f0488f52efc823254c39b5b5e6b7e54ed097367c348a2eb1c87bddb585e9c5d1",
+            "candidate": "sha256:1c7ca92b3af0f938f2981cad2d2d77c90a140c000f5367c8cbee4be1b1633ec4"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:ef64f1d58f12abd3bb64ccf0a32d02d4edbea6758ff860f8a4285fa5e8f26ab1",
+            "candidate": "sha256:ef64f1d58f12abd3bb64ccf0a32d02d4edbea6758ff860f8a4285fa5e8f26ab1"
+          },
+          "ordinal": 3,
+          "raw_packet_identity": {
+            "baseline": "sha256:a566098b498fe863c7fc523e1d49a6ccf7db757867ca87d786dbfacc7f843394",
+            "candidate": "sha256:cefb64111926c73bfe5083782ae4438421a8f48ad09ea40f3e2ca96077866098"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:f6e378563b8cf2b09105ccdb55896b6fd1ca4b2b2760af7e869683297edf9bc5",
+            "candidate": "sha256:b5ad54a1058b522563aae0713a18ea1912f5439f4f0729945090508edde36fea"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:84c75eee5b24afaf5ec252bfef0e63425dd7f33c684ddaf036aba5259d5bbcf8",
+            "candidate": "sha256:84c75eee5b24afaf5ec252bfef0e63425dd7f33c684ddaf036aba5259d5bbcf8"
+          },
+          "ordinal": 4,
+          "raw_packet_identity": {
+            "baseline": "sha256:9b8ab9dd15809dc0cf789b7c7eb836a1980e9962d626a9f6f7a426834bd03436",
+            "candidate": "sha256:ff4a54c7c01138124385688c76057413d47ba00d59891084596cb5b9aab4df2d"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:2a415e057b4db143840be0d8674bdddf49d15e3578b67e57fb26e4cdeef15d7f",
+            "candidate": "sha256:25fe2d38aa45326b5964a059c831b26510784ee959ad59b048fd258e0049198b"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:7a8aaeb3ab7e5d8d0cb6da1ed1a43f954d34600c334779b8198d8fad8ab1b99f",
+            "candidate": "sha256:7a8aaeb3ab7e5d8d0cb6da1ed1a43f954d34600c334779b8198d8fad8ab1b99f"
+          },
+          "ordinal": 5,
+          "raw_packet_identity": {
+            "baseline": "sha256:4522572d3aab93904f0d9cfe1986fe08ed18134b53476b616d22b16c31d30ecf",
+            "candidate": "sha256:bd4a3dde7ca392c88a866004e74ea491b6feecf9313849f8931793c6cdf2d834"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:ccc66afba0dea985d0646d6c1b9cbaa33dc11592c187c8851822e2e0c0fd135d",
+            "candidate": "sha256:225bf64bcf6129d60d959f9f5ca3785e90bca5805b4694031e18cead88bc7297"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:9cbc8f717fe4e5e8a10b4b61979c7e1400285c4762d66b25a39225895a4fc24f",
+            "candidate": "sha256:9cbc8f717fe4e5e8a10b4b61979c7e1400285c4762d66b25a39225895a4fc24f"
+          },
+          "ordinal": 6,
+          "raw_packet_identity": {
+            "baseline": "sha256:2b96cd6fe1f9ceaa64e4fd47534f7d9cf8eec06094b4832b4b7e8f45e79ffff5",
+            "candidate": "sha256:83f130107b0e6b94481692562162a0e98be02d0254872bf967e0b078d71cf1c7"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:f05dec5c346128599f8eaf096c329368a4506877b360f49172f7032701d0fbb0",
+            "candidate": "sha256:64226e59e1b486d8e258e7feb5aee5d8a4d69021ee07374fd0260f6b31d5bbc4"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:b79f990b02ba2614511fc894d2dd48e831cd91fc57fe4a7af72ac991c976b53f",
+            "candidate": "sha256:b79f990b02ba2614511fc894d2dd48e831cd91fc57fe4a7af72ac991c976b53f"
+          },
+          "ordinal": 7,
+          "raw_packet_identity": {
+            "baseline": "sha256:81e1a16bdff3181ead6ebfbd8b2967b79db4e0760f1fd6c834a4a759e0f39eb3",
+            "candidate": "sha256:b9a16ef8655ae151ad616b135ce1bdf3b87bc23bc2c37bcf89c63e3c65d1f66b"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:deaa2674ff189a064ce823cbaa054e198276a986a406f0d684ee84997a9c0c7d",
+            "candidate": "sha256:f25fabe250c4a5eb0e1b50d9167a9680af3d865a70af1cc4752c461d19b41d13"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:2d43f4d3ca245ffe019d34b352512575a0557b34032e22bba439db92e9014444",
+            "candidate": "sha256:2d43f4d3ca245ffe019d34b352512575a0557b34032e22bba439db92e9014444"
+          },
+          "ordinal": 8,
+          "raw_packet_identity": {
+            "baseline": "sha256:33420ee6329800594e0edfef62c961ea7654bfac369faf68278096729cae7572",
+            "candidate": "sha256:98a709d303db07e68c9795fcd5192d124f25b7e73d5d27b551bc589492650e94"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:04a6875dab8dbb5ab661519bd90886e67a1900429ff951d670ba7f6b49d626a3",
+            "candidate": "sha256:7b880904a686d62b1f375b9391a5d2be1cfd46d70993497960754e4219fa3ab9"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:a4ec720cab66d712857431130993cca4c8acc14ad85db57389dd2245f140cae8",
+            "candidate": "sha256:a4ec720cab66d712857431130993cca4c8acc14ad85db57389dd2245f140cae8"
+          },
+          "ordinal": 9,
+          "raw_packet_identity": {
+            "baseline": "sha256:96a12844c7ea78b511c496148333be03700e59254f946243b56b27da9667abe4",
+            "candidate": "sha256:c459cbc91cab03daa5f7f9b520f554eeccc76e5c56363ecc660fea60b2d6814e"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:c418c3cdcd866c737a0e74a60a9bebba8a6c94643d6fa3787a75562643f2f7bf",
+            "candidate": "sha256:7fdca77ba53e36250e2f7147c2ac4fc72c54c96c4702622673aa76c9fe07d040"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:df28910e659c019abe045136fb96434027e4426d1f34dbb3edaa26d3686d1b77",
+            "candidate": "sha256:df28910e659c019abe045136fb96434027e4426d1f34dbb3edaa26d3686d1b77"
+          },
+          "ordinal": 10,
+          "raw_packet_identity": {
+            "baseline": "sha256:89f2df3dd44620b77959146801a96702053318c6941f117edc38bd7cc48a427d",
+            "candidate": "sha256:6337231790dacc597025bd8577bb8630d04049f22d5e3a62a6620c034c94f4b9"
+          }
+        },
+        {
+          "checks": {
+            "all_remaining_packet_fields": true,
+            "coverage": true,
+            "dimensions": true,
+            "file_metrics": true,
+            "freshness_state_and_basis": true,
+            "languages": true,
+            "overlap_measurements": true,
+            "selection_and_order": true,
+            "source_identities": true,
+            "spans": true,
+            "summary": true,
+            "verification_paths_reasons_and_counts": true
+          },
+          "evidence_identity": {
+            "baseline": "sha256:75e82962e335c151f818fd5929cbb97bd4f89f33df30a43690603530f90da9ef",
+            "candidate": "sha256:c990346bd5338efb1bc412babdade8a450c0c52751b4a1899e987aeee3a792d3"
+          },
+          "measurement_identity": {
+            "baseline": "sha256:1995ad57a001d2dd379cb30b8871e34f00c27b13b27ec5ac813c1bfcaab88e40",
+            "candidate": "sha256:1995ad57a001d2dd379cb30b8871e34f00c27b13b27ec5ac813c1bfcaab88e40"
+          },
+          "ordinal": 11,
+          "raw_packet_identity": {
+            "baseline": "sha256:8fcd2698d9196b512d2ba165892fce515bf9153b3f78085a864e195b1df83372",
+            "candidate": "sha256:29d242c8429677a8f4ce2adde12866c28e1ed1662b159038ef8b1ac0bb957a4e"
+          }
+        }
+      ],
+      "run_metadata_changed_profile_counts": {
+        "evidence_identity": 11,
+        "freshness.generation": 0,
+        "freshness.identity_generation": 0,
+        "overlap.cursor_prefix": 7,
+        "provider_implementation_identity": 11
+      },
+      "run_metadata_value_exceptions": [
+        "evidence_identity",
+        "provider_implementation_identity",
+        "freshness.generation",
+        "freshness.identity_generation",
+        "overlap.cursor_prefix"
+      ],
+      "schema": "hashmarks.dogfood-profile-comparison.v1",
+      "status": "compared",
+      "target_rows_with_repeated_targets_across_profiles": {
+        "baseline": 43,
+        "candidate": 43
+      }
+    }
+  },
+  "limitations": [
+    "Static authored file associations do not establish runtime loading, execution, exact JavaScript callers, or behavioral coverage.",
+    "Mixed repositories with unrelated relative script imports may also use the existing full graph; no new graph/cache/index or performance claim.",
+    "This is source-candidate qualification, not release or standalone packaging qualification."
+  ],
+  "preserved_history": "observations.json and baseline-regressions.txt retain the prior iteration and are not rewritten as evidence for this extension.",
+  "documentation_pytest_cases": 2,
+  "distinct_local_pytest_cases": 320
+}

@@ -54,6 +54,13 @@ try {
         if ($LASTEXITCODE -ne 0) {
             throw "Installed Windows standalone native syntax smoke failed"
         }
+        & $SyntaxPython -I "$PSScriptRoot\mcp_installed_artifact_smoke.py" `
+            --hashmarks $target `
+            --boundary-only `
+            --native-syntax
+        if ($LASTEXITCODE -ne 0) {
+            throw "Installed Windows standalone native MCP syntax smoke failed"
+        }
     }
     [IO.File]::WriteAllText($target, "superseded installation bytes")
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $qualifiedHash) {

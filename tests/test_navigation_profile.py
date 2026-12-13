@@ -11,7 +11,7 @@ from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks.cli import main
-from hashmarks.codemap.navigation_profile import _file_metrics
+from hashmarks.codemap.structural_locality_measurement import locality_file_metrics
 from hashmarks.codemap.structural_locality_model import locality_identity
 
 
@@ -226,7 +226,7 @@ def test_file_metrics_counts_physical_newlines_without_rewriting_bytes(
     path.write_bytes(raw)
     with _codemap(tmp_path) as cm:
         cm.index.sync()
-        metrics = _file_metrics(cm.structure, "settings.py")
+        metrics = locality_file_metrics(cm.structure, "settings.py")
     assert metrics == {"lines": expected_lines, "bytes": len(raw)}
     assert path.read_bytes() == raw
 

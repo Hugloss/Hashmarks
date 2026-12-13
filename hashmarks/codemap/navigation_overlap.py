@@ -13,17 +13,19 @@ from typing import TYPE_CHECKING
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .model import qualified_symbol_span
 from .navigation_overlap_projection import (
     OverlapCursor,
     OverlapGroup,
     OverlapProjection,
     OverlapSite,
 )
+from .parsers import parser_signature
 from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
+from .repository_source import indexed_line_count, indexed_python_line_basis
 from .structural_locality import _body_without_docstring
-from .structural_locality_model import locality_coordinate
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
@@ -38,6 +40,7 @@ _MAX_BODY_NODES = 512
 @dataclass
 class _Observations:
     body_limit_count: int = 0
+    invalid_symbol_span_count: int = 0
     names: dict[tuple[str, str], list[OverlapSite]] = field(
         default_factory=lambda: defaultdict(list)
     )
@@ -169,38 +172,53 @@ def _observe_file(
     facts: _Observations,
     path: str,
     remaining: int,
-) -> int | str:
+) -> tuple[int, str | None]:
+    """Keep consumed source bytes separate from post-read qualification."""
     meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
+    consumed = len(raw) if raw is not None else 0
     if raw is None or meta.get("index_state") != "indexed":
-        return str(meta.get("reason", "unindexed"))
+        return consumed, str(meta.get("reason", "unindexed"))
     row = structure.reads.file_row(path)
     if not row or row.get("parse_error") is not None:
-        return "syntax-unavailable"
+        return consumed, "syntax-unavailable"
     if row["language"] == "python":
         try:
             tree = parse_python_ast(raw, filename=path)
         except (ValueError, SyntaxError, RecursionError):
-            return "parse-failed"
+            return consumed, "parse-failed"
         facts.python(path, tree)
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
+    line_count = indexed_line_count(
+        raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+    )
     for item in structure.reads.symbols_for_path(path):
-        if item["kind"] in {"function", "method", "class"}:
-            facts.name(
-                "symbol",
-                OverlapSite(
-                    path, locality_coordinate(item["start_line"]), str(item["name"])
-                ),
-            )
-    return len(raw)
+        if item["kind"] not in {"function", "method", "class"}:
+            continue
+        span = qualified_symbol_span(
+            item["start_line"], item["end_line"], line_count=line_count
+        )
+        if span is None:
+            facts.invalid_symbol_span_count += 1
+            continue
+        facts.name(
+            "symbol",
+            OverlapSite(path, span[0], str(item["name"])),
+        )
+    return consumed, None
 
 
 def _provider_signatures(
     structure: RepositoryStructure, paths: list[str]
-) -> dict[str, str | None]:
-    grammars = {source_grammar(path) for path in paths}
+) -> dict[str, str]:
+    # Bind the same parser authority as ingestion, including Python's runtime.
+    # A representative path preserves the separate TSX grammar without repeating
+    # signature construction for every member in the bounded sample.
+    grammar_paths = {
+        grammar: path for path in paths if (grammar := source_grammar(path)) is not None
+    }
     return {
-        grammar: structure.index.range_provider.signature(grammar)
-        for grammar in sorted(item for item in grammars if item is not None)
+        grammar: parser_signature(grammar, structure.index.range_provider, path=path)
+        for grammar, path in sorted(grammar_paths.items())
     }
 
 
@@ -224,11 +242,10 @@ def navigation_overlap(
     skipped: Counter[str] = Counter()
     sample = paths[:_MAX_FILES]
     for path in sample:
-        size = _observe_file(structure, facts, path, _MAX_BYTES - used)
-        if isinstance(size, str):
-            skipped[size] += 1
-        else:
-            used += size
+        consumed, reason = _observe_file(structure, facts, path, _MAX_BYTES - used)
+        used += consumed
+        if reason is not None:
+            skipped[reason] += 1
     observation: dict[str, object] = {
         "scope": "target-files" if targets else "scoped-files",
         "bounds": {
@@ -244,6 +261,7 @@ def navigation_overlap(
         "skip_reasons": dict(skipped),
         "more_files": len(paths) > _MAX_FILES,
         "body_limit_count": facts.body_limit_count,
+        "invalid_symbol_span_count": facts.invalid_symbol_span_count,
         "negative_evidence_admissible": False,
     }
     families = {

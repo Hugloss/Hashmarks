@@ -11,8 +11,10 @@ import pytest
 from contract_assertions import assert_object, assert_records, assert_text
 from test_structural_locality import _codemap, _write
 
+from hashmarks import python_ast_cache
 from hashmarks.codemap import CodeMap, navigation_overlap
 from hashmarks.codemap.navigation_overlap_projection import parse_overlap_cursor
+from hashmarks.codemap.providers import TreeSitterRangeProvider
 
 
 def _settings(root: Path, *, files: int = 2, count: int = 13) -> None:
@@ -205,6 +207,58 @@ def test_cursor_rejects_changed_native_provider_signature(
             "signature",
             lambda language: str(original_signature(language)) + ":changed",
         )
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(overlap=True, overlap_cursor=_cursor(first))
+
+
+def test_cursor_rejects_python_runtime_drift_with_unchanged_source_and_groups(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _settings(tmp_path)
+    with CodeMap(
+        tmp_path,
+        state_dir=tmp_path / ".state",
+        artifact_db=tmp_path / ".artifacts.sqlite3",
+        range_provider=TreeSitterRangeProvider(None),
+    ) as cm:
+        first = cm.structure.navigation_profile(overlap=True)
+        before = cm.store.file_row("src/settings0.py")
+        assert before is not None
+        control = cm.structure.navigation_profile(
+            overlap=True, overlap_cursor=_cursor(first)
+        )
+        assert len(assert_records(_family(control, "python_defaults")["groups"])) == 5
+        changed = python_ast_cache.python_ast_signature() + ":different-runtime"
+        monkeypatch.setattr(python_ast_cache, "python_ast_signature", lambda: changed)
+        fresh = cm.structure.navigation_profile(overlap=True)
+        after = cm.store.file_row("src/settings0.py")
+        assert after is not None and before["artifact_key"] != after["artifact_key"]
+        assert first["repository_identity"] == fresh["repository_identity"]
+        assert _family(first, "python_defaults") == _family(fresh, "python_defaults")
+        assert _prefix(first) != _prefix(fresh)
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(overlap=True, overlap_cursor=_cursor(first))
+
+
+def test_cursor_keeps_tsx_parser_identity_distinct_from_typescript(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _settings(tmp_path)
+    _write(tmp_path, "typed.ts", "export function typedValue(): number { return 1; }\n")
+    _write(tmp_path, "view.tsx", "export function Panel() { return <section />; }\n")
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(overlap=True)
+        original_signature = cm.index.range_provider.signature
+
+        def changed_signature(language: str) -> str | None:
+            signature = original_signature(language)
+            return f"{signature}:changed" if language == "tsx" else signature
+
+        monkeypatch.setattr(cm.index.range_provider, "signature", changed_signature)
+        fresh = cm.structure.navigation_profile(overlap=True)
+        assert first["repository_identity"] == fresh["repository_identity"]
+        assert _family(first, "python_defaults") == _family(fresh, "python_defaults")
+        assert _prefix(first) != _prefix(fresh)
         with pytest.raises(ValueError, match="no longer matches"):
             cm.structure.navigation_profile(overlap=True, overlap_cursor=_cursor(first))
 

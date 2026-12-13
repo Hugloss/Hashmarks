@@ -1,0 +1,386 @@
+{
+  "source_commit": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "fixture_source": "def helper(): return 1\n",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "finding": "Workspace INTEGER affinity promotes non-integer provider coordinates to integer navigation evidence. Artifact JSON transport preserves the original type, but the per-workspace symbol projection does not.",
+  "cases": [
+    {
+      "provider_span": [
+        true,
+        true
+      ],
+      "provider_types": [
+        "bool",
+        "bool"
+      ],
+      "phases": [
+        {
+          "phase": "cold",
+          "parsed_artifacts": 1,
+          "reused_artifacts": 1,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "fresh-state",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider_span": [
+        1.0,
+        1.0
+      ],
+      "provider_types": [
+        "float",
+        "float"
+      ],
+      "phases": [
+        {
+          "phase": "cold",
+          "parsed_artifacts": 1,
+          "reused_artifacts": 1,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "fresh-state",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider_span": [
+        "1",
+        "1"
+      ],
+      "provider_types": [
+        "str",
+        "str"
+      ],
+      "phases": [
+        {
+          "phase": "cold",
+          "parsed_artifacts": 1,
+          "reused_artifacts": 1,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "fresh-state",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider_span": [
+        1.5,
+        2.5
+      ],
+      "provider_types": [
+        "float",
+        "float"
+      ],
+      "phases": [
+        {
+          "phase": "cold",
+          "parsed_artifacts": 1,
+          "reused_artifacts": 1,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'a.py::helper'"
+              }
+            },
+            {
+              "path": "b.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'b.py::helper'"
+              }
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'a.py::helper'"
+              }
+            },
+            {
+              "path": "b.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'b.py::helper'"
+              }
+            }
+          ]
+        },
+        {
+          "phase": "fresh-state",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'a.py::helper'"
+              }
+            },
+            {
+              "path": "b.py",
+              "profile_result": {
+                "error": "ValueError",
+                "message": "navigation requires a valid declaration span: 'b.py::helper'"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "provider_span": [
+        1,
+        1
+      ],
+      "provider_types": [
+        "int",
+        "int"
+      ],
+      "phases": [
+        {
+          "phase": "cold",
+          "parsed_artifacts": 1,
+          "reused_artifacts": 1,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "reopened",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        },
+        {
+          "phase": "fresh-state",
+          "parsed_artifacts": 0,
+          "reused_artifacts": 2,
+          "values": [
+            {
+              "path": "a.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            },
+            {
+              "path": "b.py",
+              "profile_result": [
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

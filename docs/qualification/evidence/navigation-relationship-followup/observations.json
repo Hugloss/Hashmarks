@@ -1,0 +1,605 @@
+{
+  "date": "2026-12-13",
+  "baseline_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+  "baseline_tree": "44524780ed3223bc2264f71a8e7d0adc16fac4c1",
+  "candidate_file_sha256": {
+    "hashmarks/codemap/ecmascript_bindings.py": "99c09f31965aed9252717f84e6aa62c5b00e9b745936f8c67a48074ab4b66c39",
+    "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+    "hashmarks/codemap/evidence_graph.py": "706b9c14f42eda60e93dcefde0f4549af91fb99670a5e74db56b05e75325a502",
+    "tests/test_dependency_visibility.py": "c88adccc3261cd31c8e1b51b9f4e7f1829634648bb48216e3419a4b166f8651e",
+    "tests/test_ecmascript_commonjs_relationships.py": "fdc65941028621a3832721ccecb8a1f39d9d5b7638cd3ecb25fc8ca02691d7ef",
+    "tests/test_ecmascript_index_ssot.py": "26b9fe500e8e3d768f346444e7fae313ce8d51a76d584aa651e47aab5be3c9e1",
+    "tests/test_navigation_profile_coverage.py": "89fa6de19548286d7c622ea6ad5dc0e72113ea9a305ec4ef337026d6a93a3e97",
+    "tests/test_polyglot_parser.py": "24ef2f4c8280c085a0723b98226ce4ab71d3f414c5bba86eb0e5ff5a5bd61405"
+  },
+  "ownership": "Existing repository observers; no execution or runtime module authority",
+  "commonjs_neutral_cases": [
+    {
+      "case": "destructured",
+      "source": "const {owner}=require('../src/owner.cjs'); owner();\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [
+          {
+            "path": "tests/owner.test.cjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.cjs",
+            "target_short": "cjs",
+            "line": 1,
+            "confidence": "source-binding",
+            "resolved_paths": [
+              "src/owner.cjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "related_tests": [
+          "tests/owner.test.cjs"
+        ],
+        "navigation_tests": [
+          "tests/owner.test.cjs"
+        ]
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "namespace",
+      "source": "const api=require('../src/owner.cjs'); api.owner();\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [
+          {
+            "path": "tests/owner.test.cjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.cjs",
+            "target_short": "cjs",
+            "line": 1,
+            "confidence": "source-binding",
+            "resolved_paths": [
+              "src/owner.cjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "related_tests": [
+          "tests/owner.test.cjs"
+        ],
+        "navigation_tests": [
+          "tests/owner.test.cjs"
+        ]
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "side_effect",
+      "source": "require('../src/owner.cjs');\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [
+          {
+            "path": "tests/owner.test.cjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.cjs",
+            "target_short": "cjs",
+            "line": 1,
+            "confidence": "source-binding",
+            "resolved_paths": [
+              "src/owner.cjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "related_tests": [
+          "tests/owner.test.cjs"
+        ],
+        "navigation_tests": [
+          "tests/owner.test.cjs"
+        ]
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "loader_alias",
+      "source": "const load=require; const api=load('../src/owner.cjs');\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [
+          {
+            "path": "tests/owner.test.cjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.cjs",
+            "target_short": "cjs",
+            "line": 1,
+            "confidence": "source-binding",
+            "resolved_paths": [
+              "src/owner.cjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "related_tests": [
+          "tests/owner.test.cjs"
+        ],
+        "navigation_tests": [
+          "tests/owner.test.cjs"
+        ]
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "literal_alias",
+      "source": "const source='../src/'+'owner.cjs'; const api=require(source);\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [
+          {
+            "path": "tests/owner.test.cjs",
+            "source": null,
+            "kind": "import",
+            "target": "../src/owner.cjs",
+            "target_short": "cjs",
+            "line": 1,
+            "confidence": "source-binding",
+            "resolved_paths": [
+              "src/owner.cjs"
+            ],
+            "resolved_symbols": []
+          }
+        ],
+        "related_tests": [
+          "tests/owner.test.cjs"
+        ],
+        "navigation_tests": [
+          "tests/owner.test.cjs"
+        ]
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "shadowed_parameter",
+      "source": "function check(require){const api=require('../src/owner.cjs');}\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": null,
+          "qualification": "unknown",
+          "conditions": [],
+          "reasons": [
+            "module-loader-callee-unqualified"
+          ],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "later_shadow",
+      "source": "function check(){const api=require('../src/owner.cjs'); const require=other;}\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": null,
+          "qualification": "unknown",
+          "conditions": [],
+          "reasons": [
+            "module-loader-callee-unqualified"
+          ],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "dynamic_specifier",
+      "source": "const source=process.env.MODULE; const api=require(source);\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": null,
+          "qualification": "unknown",
+          "conditions": [],
+          "reasons": [
+            "module-specifier-unqualified"
+          ],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "dynamic_import",
+      "source": "import('../src/owner.cjs');\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "import-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "optional_require",
+      "source": "require?.('../src/owner.cjs');\n",
+      "binding_availability": "observed",
+      "binding_reason": null,
+      "binding_observations": [
+        {
+          "declaration_kind": "require-call",
+          "module_specifier": "../src/owner.cjs",
+          "qualification": "conditional",
+          "conditions": [
+            "optional-call"
+          ],
+          "reasons": [],
+          "module_resolution": "not-performed"
+        }
+      ],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    },
+    {
+      "case": "recovered_syntax",
+      "source": "const api=require('../src/owner.cjs'); function broken( {\n",
+      "binding_availability": "unavailable",
+      "binding_reason": "native-syntax-parse-failed",
+      "binding_observations": [],
+      "before": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "after": {
+        "import_edges": [],
+        "related_tests": [],
+        "navigation_tests": []
+      },
+      "call_analysis": "unavailable"
+    }
+  ],
+  "regressions": {
+    "test_files": [
+      "tests/test_dependency_visibility.py",
+      "tests/test_ecmascript_commonjs_relationships.py"
+    ],
+    "count": 37,
+    "baseline_failed": 15,
+    "baseline_passed": 22,
+    "candidate_passed": 37,
+    "negative_baseline_retained": "baseline-regressions.txt",
+    "failed_baseline_nodes": [
+      "tests/test_dependency_visibility.py::test_python_dependencies_qualify_locations_after_resolving_imports[deny]",
+      "tests/test_dependency_visibility.py::test_script_dependencies_keep_authored_specifier_without_denied_location[deny]",
+      "tests/test_dependency_visibility.py::test_hidden_module_candidates_cannot_strengthen_forward_resolution",
+      "tests/test_dependency_visibility.py::test_forward_dependency_visibility_tracks_warm_policy_changes[python]",
+      "tests/test_dependency_visibility.py::test_forward_dependency_visibility_tracks_warm_policy_changes[javascript]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[destructured]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[namespace]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[side-effect]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[loader-alias]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[literal-alias]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_qualified_commonjs_references_agree_across_source_and_relationships[branch-reference]",
+      "tests/test_ecmascript_commonjs_relationships.py::test_commonjs_association_does_not_become_native_compiler_input",
+      "tests/test_ecmascript_commonjs_relationships.py::test_index_observes_late_require_without_public_binding_projection_clipping",
+      "tests/test_ecmascript_commonjs_relationships.py::test_commonjs_projection_reuses_the_already_admitted_native_tree",
+      "tests/test_ecmascript_commonjs_relationships.py::test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes"
+    ],
+    "baseline_imported_source_verified": true,
+    "baseline_tracked_source_diff_clean": true
+  },
+  "validation": {
+    "python": "3.11.18",
+    "dependency_resolution": "committed uv.lock; test, typing and mcp groups",
+    "distinct_passed_tests": 580,
+    "batches": [
+      {
+        "label": "focused",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_dependency_visibility.py",
+          "tests/test_ecmascript_commonjs_relationships.py",
+          "tests/test_ecmascript_bindings.py",
+          "tests/test_ecmascript_index_ssot.py",
+          "tests/test_navigation_profile_coverage.py"
+        ],
+        "returncode": 0,
+        "passed_tests": 157,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 2.104632
+      },
+      {
+        "label": "relationships-navigation",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_repository_relationships_component.py",
+          "tests/test_repository_imports_component.py",
+          "tests/test_import_resolution_responsibility.py",
+          "tests/test_codemap_relationship_cache.py",
+          "tests/test_ecmascript_relationships.py",
+          "tests/test_relationship_visibility.py",
+          "tests/test_navigation_profile.py",
+          "tests/test_navigation_profile_selection.py",
+          "tests/test_navigation_profile_presentation.py",
+          "tests/test_navigation_profile_interfaces.py",
+          "tests/test_navigation_coverage.py",
+          "tests/test_navigation_index_coverage.py",
+          "tests/test_navigation_overlap.py",
+          "tests/test_navigation_overlap_continuation.py",
+          "tests/test_navigation_table.py",
+          "tests/test_navigation_projection_ownership.py"
+        ],
+        "returncode": 0,
+        "passed_tests": 182,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 6.431843
+      },
+      {
+        "label": "syntax-consumers",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_source_syntax_consumers.py",
+          "tests/test_source_syntax_reuse.py",
+          "tests/test_source_ecmascript.py",
+          "tests/test_source_bindings_transport.py",
+          "tests/test_tree_sitter_range_provider.py",
+          "tests/test_typescript_syntax_ssot.py",
+          "tests/test_repository_file_admission_convergence.py",
+          "tests/test_backend_changed_line_evidence.py",
+          "tests/test_function_boundary_syntax.py"
+        ],
+        "returncode": 0,
+        "passed_tests": 189,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 9.033445
+      },
+      {
+        "label": "typecheck",
+        "command": [
+          "make",
+          "typecheck"
+        ],
+        "returncode": 0,
+        "passed_tests": null,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 74.925603
+      },
+      {
+        "label": "preflight",
+        "command": [
+          "make",
+          "agent-preflight"
+        ],
+        "returncode": 0,
+        "passed_tests": null,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 0.362311
+      },
+      {
+        "label": "compileall",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "compileall",
+          "-q",
+          "hashmarks",
+          "scripts",
+          "benchmarks",
+          "tests"
+        ],
+        "returncode": 0,
+        "passed_tests": null,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 0.864378
+      },
+      {
+        "label": "ci-integration",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_polyglot_parser.py",
+          "tests/test_documentation_links.py"
+        ],
+        "returncode": 0,
+        "passed_tests": 52,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 1.718583
+      }
+    ]
+  },
+  "ci_integration_followup": {
+    "review_pr": "https://github.com/Hugloss/Hashmarks/pull/549",
+    "observed_head": "d0bc0f42570e772a55ef12be62e4036eaceb991e",
+    "run": "https://github.com/Hugloss/Hashmarks/actions/runs/49128200181",
+    "failures": [
+      {
+        "node": "tests/test_polyglot_parser.py::test_native_node_syntax_keeps_declarations_and_static_module_references",
+        "finding": "Existing expectation omitted the newly qualified CommonJS reference.",
+        "repair": "Require exact target, line and confidence for the two native ES references and one source-binding require reference."
+      },
+      {
+        "node": "tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog",
+        "finding": "New qualification report was missing from the single documentation catalogue.",
+        "repair": "Register the report in the existing docs/README.md catalogue."
+      }
+    ],
+    "production_source_unchanged": true,
+    "new_regression_test_bytes_unchanged": true,
+    "focused_recheck_passed": 52
+  }
+}

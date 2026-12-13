@@ -21,6 +21,7 @@ from .model import (
     LexicalRecord,
     ParsedArtifact,
     SymbolRecord,
+    qualified_symbol_span,
 )
 from .store_queries import WorkspaceMapQueryMixin, _DecodedSymbols
 
@@ -190,15 +191,17 @@ def git_overlay_paths(
 
 
 def _symbol_from(value: dict[str, object]) -> SymbolRecord:
-    lines = value.get("lines") or [1, 1]
-    assert isinstance(lines, list)
+    lines = value.get("lines")
+    if not isinstance(lines, list) or len(lines) != 2:
+        lines = [0, 0]
+    # Cache transport preserves raw coordinates for their qualification owners.
     return SymbolRecord(
         name=str(value["name"]),
         qualname=str(value["qualname"]),
         kind=str(value["kind"]),
         signature=str(value["signature"]),
-        start_line=int(lines[0]),
-        end_line=int(lines[1]),
+        start_line=cast("int", lines[0]),
+        end_line=cast("int", lines[1]),
         signature_tokens=int(cast(int, value.get("signature_tokens", 0))),
         body_tokens=int(cast(int, value.get("body_tokens", 0))),
         parent=None if value.get("parent") is None else str(value["parent"]),
@@ -215,6 +218,18 @@ def _edge_from(value: dict[str, object]) -> EdgeRecord:
         line=None if value.get("line") is None else int(cast(int, value["line"])),
         confidence=str(value.get("confidence", "static")),
     )
+
+
+def _stored_span(start: object, end: object) -> tuple[int, int]:
+    """Prevent SQLite affinity from turning invalid producer values into spans.
+
+    The artifact retains the original coordinates. The workspace projection keeps
+    the symbol with an invalid span for its qualification owner. Both endpoints
+    use zero so range queries cannot treat a partially preserved span as a match.
+    """
+    span = qualified_symbol_span(start, end)
+    # sqlite3 binds INTEGER values as signed 64-bit numbers.
+    return span if span is not None and span[1] <= 2**63 - 1 else (0, 0)
 
 
 class ArtifactStore:
@@ -980,8 +995,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                             s.qualname,
                             s.kind,
                             s.signature,
-                            s.start_line,
-                            s.end_line,
+                            *_stored_span(s.start_line, s.end_line),
                             s.signature_tokens,
                             s.body_tokens,
                             s.parent,

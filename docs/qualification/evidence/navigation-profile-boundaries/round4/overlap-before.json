@@ -1,0 +1,1298 @@
+{
+  "scope": "Line-zero overlap replay with full first/continuation packets and provider/order/limit controls; fractional artifact decoding is a separate finding.",
+  "receipt": {
+    "baseline_revision": "56c5990",
+    "controls": {
+      "changed_limit": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "overlap cursor no longer matches this observation"
+      },
+      "changed_provider_signature": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "overlap cursor no longer matches this observation"
+      },
+      "reordered_targets": {
+        "accepted": false,
+        "error": "ValueError",
+        "message": "overlap cursor no longer matches this observation"
+      },
+      "source_bytes_unchanged": true,
+      "unchanged_cursor": {
+        "accepted": true,
+        "same_evidence_identity": true
+      }
+    },
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "fixture": {
+      "actual_load_invoice_span": [
+        3,
+        5
+      ],
+      "file_count": 6,
+      "provider_span_for_load_invoice": [
+        0,
+        5
+      ],
+      "source": "TIMEOUT = 1\n\ndef load_invoice(limit=1):\n    value = limit\n    return value\n\ndef entry():\n    return 1\n",
+      "source_bytes_per_file": 102,
+      "source_sha256": "8d290a1440102923e7992afd9f89fdbf7d5c3d70f9738c5405a861e87f8157f7",
+      "valid_entry_span": [
+        7,
+        8
+      ]
+    },
+    "package": "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-overlap/baseline-source/hashmarks",
+    "packets": {
+      "initial": {
+        "bounds": {
+          "call_limit_per_symbol": 64,
+          "max_depth": 1,
+          "overlap": true,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3
+        },
+        "coverage": {
+          "admitted_files": 6,
+          "basis": "source-visible-indexed-files",
+          "excluded_files": {},
+          "indexed_files": 6,
+          "languages": [
+            {
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "declaration_basis": "configured-provider-index",
+              "files_without_parse_error": 6,
+              "indexed_call_edges": 0,
+              "indexed_callables": 12,
+              "indexed_files": 6,
+              "indexed_import_edges": 0,
+              "indexed_symbols": 18,
+              "language": "python",
+              "parse_error_files": 0,
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "relationship_completeness": "not-established",
+              "syntax_qualified_files": null,
+              "syntax_unavailable_files": 0,
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+            }
+          ],
+          "negative_evidence_admissible": false,
+          "scope": "target-files",
+          "selection_state": "targets-observed"
+        },
+        "evidence_identity": "sha256:3b6330a9288eb14f4ed38b426b3f3b160d103874da88829f7c71d0b3acd7c1eb",
+        "execution_effect": "none",
+        "freshness": {
+          "basis": "explicit-sync",
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current"
+        },
+        "measurement_configuration_identity": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+        "negative_evidence_admissible": false,
+        "overlap": {
+          "body_limit_count": 0,
+          "bounds": {
+            "bytes": 8388608,
+            "files": 256,
+            "groups_per_family": 8,
+            "python_body_nodes": 512,
+            "sites_per_group": 4
+          },
+          "cursor_prefix": "o1.ZU71kRH0-pyAjrHdisqgYqTbu6adj40aYw4rn30vPeU.",
+          "file_names": {
+            "groups": [
+              {
+                "kind": "file",
+                "next_sites_cursor": "0.0.4",
+                "shared_terms": "settings",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 1,
+                    "name": "settings",
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "line": 1,
+                    "name": "settings",
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "line": 1,
+                    "name": "settings",
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "line": 1,
+                    "name": "settings",
+                    "path": "dir3/settings.py"
+                  }
+                ]
+              }
+            ],
+            "observed_groups": 1
+          },
+          "files_observed": 6,
+          "files_skipped": 0,
+          "more_files": false,
+          "negative_evidence_admissible": false,
+          "python_bodies": {
+            "groups": [
+              {
+                "next_sites_cursor": "2.0.4",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 3,
+                    "name": "load_invoice",
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "line": 3,
+                    "name": "load_invoice",
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "line": 3,
+                    "name": "load_invoice",
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "line": 3,
+                    "name": "load_invoice",
+                    "path": "dir3/settings.py"
+                  }
+                ]
+              }
+            ],
+            "observed_groups": 1
+          },
+          "python_defaults": {
+            "groups": [
+              {
+                "key": "limit",
+                "next_sites_cursor": "3.0.4",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "kind": "parameter",
+                    "line": 3,
+                    "name": "limit",
+                    "owner": "load_invoice",
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "kind": "parameter",
+                    "line": 3,
+                    "name": "limit",
+                    "owner": "load_invoice",
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "kind": "parameter",
+                    "line": 3,
+                    "name": "limit",
+                    "owner": "load_invoice",
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "kind": "parameter",
+                    "line": 3,
+                    "name": "limit",
+                    "owner": "load_invoice",
+                    "path": "dir3/settings.py"
+                  }
+                ],
+                "syntax": "matching-literals"
+              },
+              {
+                "key": "timeout",
+                "next_sites_cursor": "3.1.4",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "kind": "module-assignment",
+                    "line": 1,
+                    "name": "TIMEOUT",
+                    "owner": null,
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "kind": "module-assignment",
+                    "line": 1,
+                    "name": "TIMEOUT",
+                    "owner": null,
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "kind": "module-assignment",
+                    "line": 1,
+                    "name": "TIMEOUT",
+                    "owner": null,
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "kind": "module-assignment",
+                    "line": 1,
+                    "name": "TIMEOUT",
+                    "owner": null,
+                    "path": "dir3/settings.py"
+                  }
+                ],
+                "syntax": "matching-literals"
+              }
+            ],
+            "observed_groups": 2
+          },
+          "scanned_path_range": [
+            "dir0/settings.py",
+            "dir5/settings.py"
+          ],
+          "scope": "target-files",
+          "skip_reasons": {},
+          "symbol_names": {
+            "groups": [
+              {
+                "kind": "symbol",
+                "next_sites_cursor": "1.0.4",
+                "shared_terms": "entry",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir3/settings.py"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "next_sites_cursor": "1.1.4",
+                "shared_terms": "invoice load",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir0/settings.py"
+                  },
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir1/settings.py"
+                  },
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir2/settings.py"
+                  },
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir3/settings.py"
+                  }
+                ]
+              }
+            ],
+            "observed_groups": 2
+          }
+        },
+        "provider": "hashmarks",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:f47db88dc45ae5c46b77bc485c1cf8ea2e8f644f27163116f02ef3b0e13ddd5f",
+        "schema": "hashmarks.navigation-profile.v1",
+        "selection": {
+          "basis": "explicit",
+          "eligible_count": 6,
+          "limit": 6,
+          "omitted_count": 0,
+          "path": null,
+          "selected_count": 6
+        },
+        "summary": {
+          "context_lines": 12,
+          "file_count": 6,
+          "symbol_count": 6,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:88b6ab7da8c7dae2155bc7894ed6eec6d781f09bfc1e51d2ce6093b23349365a",
+            "span_lines": 2,
+            "target": "dir0/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:f673b3926b6390392399523dd31b6ee109ccb4903823be26926ff0daa1fc0f0b",
+            "span_lines": 2,
+            "target": "dir1/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:9cb92dc72ecca97d705d8c88ece6426ce58f73aa99e30fa1ed5b728608f6af7f",
+            "span_lines": 2,
+            "target": "dir2/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:7624a6fd534a8fc70c373a8f455cb7e6060e0e94a71de89faa24723ccbbb6b7d",
+            "span_lines": 2,
+            "target": "dir3/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:e9a1bcafa9a1ecea5c87ed7e999e19783deeb0f51257646501b5d008a3dac88d",
+            "span_lines": 2,
+            "target": "dir4/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:eb82a1215d28234c0ed55c1def38ad94ba406c5d7484e4a958c1bb47286f84b8",
+            "span_lines": 2,
+            "target": "dir5/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          }
+        ]
+      },
+      "invalid_site_continuation": {
+        "bounds": {
+          "call_limit_per_symbol": 64,
+          "max_depth": 1,
+          "overlap": true,
+          "overlap_continuation": {
+            "family": "symbol_names",
+            "group_offset": 1,
+            "site_offset": 4
+          },
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3
+        },
+        "coverage": {
+          "admitted_files": 6,
+          "basis": "source-visible-indexed-files",
+          "excluded_files": {},
+          "indexed_files": 6,
+          "languages": [
+            {
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "declaration_basis": "configured-provider-index",
+              "files_without_parse_error": 6,
+              "indexed_call_edges": 0,
+              "indexed_callables": 12,
+              "indexed_files": 6,
+              "indexed_import_edges": 0,
+              "indexed_symbols": 18,
+              "language": "python",
+              "parse_error_files": 0,
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "relationship_completeness": "not-established",
+              "syntax_qualified_files": null,
+              "syntax_unavailable_files": 0,
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+            }
+          ],
+          "negative_evidence_admissible": false,
+          "scope": "target-files",
+          "selection_state": "targets-observed"
+        },
+        "evidence_identity": "sha256:576677288b744dd21cd834ab56bf59f6db0ad3fe09a4c813dae04fceae2a69db",
+        "execution_effect": "none",
+        "freshness": {
+          "basis": "explicit-sync",
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current"
+        },
+        "measurement_configuration_identity": "sha256:3d15d8579a3f5fb7169d449860e9e70d2b01f0a479962a3580539e5234cd098b",
+        "negative_evidence_admissible": false,
+        "overlap": {
+          "body_limit_count": 0,
+          "bounds": {
+            "bytes": 8388608,
+            "files": 256,
+            "groups_per_family": 8,
+            "python_body_nodes": 512,
+            "sites_per_group": 4
+          },
+          "file_names": {
+            "groups": [],
+            "observed_groups": 1
+          },
+          "files_observed": 6,
+          "files_skipped": 0,
+          "more_files": false,
+          "negative_evidence_admissible": false,
+          "python_bodies": {
+            "groups": [],
+            "observed_groups": 1
+          },
+          "python_defaults": {
+            "groups": [],
+            "observed_groups": 2
+          },
+          "scanned_path_range": [
+            "dir0/settings.py",
+            "dir5/settings.py"
+          ],
+          "scope": "target-files",
+          "skip_reasons": {},
+          "symbol_names": {
+            "groups": [
+              {
+                "kind": "symbol",
+                "shared_terms": "invoice load",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir4/settings.py"
+                  },
+                  {
+                    "line": 0,
+                    "name": "load_invoice",
+                    "path": "dir5/settings.py"
+                  }
+                ]
+              }
+            ],
+            "observed_groups": 2
+          }
+        },
+        "provider": "hashmarks",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:f47db88dc45ae5c46b77bc485c1cf8ea2e8f644f27163116f02ef3b0e13ddd5f",
+        "schema": "hashmarks.navigation-profile.v1",
+        "selection": {
+          "basis": "explicit",
+          "eligible_count": 6,
+          "limit": 6,
+          "omitted_count": 0,
+          "path": null,
+          "selected_count": 6
+        },
+        "summary": {
+          "context_lines": 12,
+          "file_count": 6,
+          "symbol_count": 6,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:88b6ab7da8c7dae2155bc7894ed6eec6d781f09bfc1e51d2ce6093b23349365a",
+            "span_lines": 2,
+            "target": "dir0/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:f673b3926b6390392399523dd31b6ee109ccb4903823be26926ff0daa1fc0f0b",
+            "span_lines": 2,
+            "target": "dir1/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:9cb92dc72ecca97d705d8c88ece6426ce58f73aa99e30fa1ed5b728608f6af7f",
+            "span_lines": 2,
+            "target": "dir2/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:7624a6fd534a8fc70c373a8f455cb7e6060e0e94a71de89faa24723ccbbb6b7d",
+            "span_lines": 2,
+            "target": "dir3/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:e9a1bcafa9a1ecea5c87ed7e999e19783deeb0f51257646501b5d008a3dac88d",
+            "span_lines": 2,
+            "target": "dir4/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:eb82a1215d28234c0ed55c1def38ad94ba406c5d7484e4a958c1bb47286f84b8",
+            "span_lines": 2,
+            "target": "dir5/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          }
+        ]
+      },
+      "valid_site_continuation": {
+        "bounds": {
+          "call_limit_per_symbol": 64,
+          "max_depth": 1,
+          "overlap": true,
+          "overlap_continuation": {
+            "family": "symbol_names",
+            "group_offset": 0,
+            "site_offset": 4
+          },
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3
+        },
+        "coverage": {
+          "admitted_files": 6,
+          "basis": "source-visible-indexed-files",
+          "excluded_files": {},
+          "indexed_files": 6,
+          "languages": [
+            {
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "declaration_basis": "configured-provider-index",
+              "files_without_parse_error": 6,
+              "indexed_call_edges": 0,
+              "indexed_callables": 12,
+              "indexed_files": 6,
+              "indexed_import_edges": 0,
+              "indexed_symbols": 18,
+              "language": "python",
+              "parse_error_files": 0,
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "relationship_completeness": "not-established",
+              "syntax_qualified_files": null,
+              "syntax_unavailable_files": 0,
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+            }
+          ],
+          "negative_evidence_admissible": false,
+          "scope": "target-files",
+          "selection_state": "targets-observed"
+        },
+        "evidence_identity": "sha256:cf0d12a745a2613df2fdcb3a5a1fa3e24044f7517c4696fa3491257effa9f8c6",
+        "execution_effect": "none",
+        "freshness": {
+          "basis": "explicit-sync",
+          "generation": 1,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current"
+        },
+        "measurement_configuration_identity": "sha256:cdeb1a0c3dc95794826b078f4ad41601a1a314654858ab9f9f5adeb1286822b2",
+        "negative_evidence_admissible": false,
+        "overlap": {
+          "body_limit_count": 0,
+          "bounds": {
+            "bytes": 8388608,
+            "files": 256,
+            "groups_per_family": 8,
+            "python_body_nodes": 512,
+            "sites_per_group": 4
+          },
+          "file_names": {
+            "groups": [],
+            "observed_groups": 1
+          },
+          "files_observed": 6,
+          "files_skipped": 0,
+          "more_files": false,
+          "negative_evidence_admissible": false,
+          "python_bodies": {
+            "groups": [],
+            "observed_groups": 1
+          },
+          "python_defaults": {
+            "groups": [],
+            "observed_groups": 2
+          },
+          "scanned_path_range": [
+            "dir0/settings.py",
+            "dir5/settings.py"
+          ],
+          "scope": "target-files",
+          "skip_reasons": {},
+          "symbol_names": {
+            "groups": [
+              {
+                "kind": "symbol",
+                "shared_terms": "entry",
+                "site_count": 6,
+                "sites": [
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir4/settings.py"
+                  },
+                  {
+                    "line": 7,
+                    "name": "entry",
+                    "path": "dir5/settings.py"
+                  }
+                ]
+              }
+            ],
+            "observed_groups": 2
+          }
+        },
+        "provider": "hashmarks",
+        "provider_implementation_identity": "sha256:7e1019a5f83d146f55d9979907705ee189c6f901557dc8a5f5d3530a3e8cfa08",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:f47db88dc45ae5c46b77bc485c1cf8ea2e8f644f27163116f02ef3b0e13ddd5f",
+        "schema": "hashmarks.navigation-profile.v1",
+        "selection": {
+          "basis": "explicit",
+          "eligible_count": 6,
+          "limit": 6,
+          "omitted_count": 0,
+          "path": null,
+          "selected_count": 6
+        },
+        "summary": {
+          "context_lines": 12,
+          "file_count": 6,
+          "symbol_count": 6,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:88b6ab7da8c7dae2155bc7894ed6eec6d781f09bfc1e51d2ce6093b23349365a",
+            "span_lines": 2,
+            "target": "dir0/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:f673b3926b6390392399523dd31b6ee109ccb4903823be26926ff0daa1fc0f0b",
+            "span_lines": 2,
+            "target": "dir1/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:9cb92dc72ecca97d705d8c88ece6426ce58f73aa99e30fa1ed5b728608f6af7f",
+            "span_lines": 2,
+            "target": "dir2/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:7624a6fd534a8fc70c373a8f455cb7e6060e0e94a71de89faa24723ccbbb6b7d",
+            "span_lines": 2,
+            "target": "dir3/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:e9a1bcafa9a1ecea5c87ed7e999e19783deeb0f51257646501b5d008a3dac88d",
+            "span_lines": 2,
+            "target": "dir4/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          },
+          {
+            "coverage": {
+              "call_analysis": "unknown",
+              "call_limit_reached": false,
+              "caller_reference_bound_complete": true,
+              "candidate_search_bounded": false,
+              "unresolved_caller_candidates": 0
+            },
+            "dimensions": {
+              "context_lines": 2,
+              "cross_file_symbol_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "file_count": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "max_navigation_depth": 0,
+              "symbol_count": 1,
+              "target_exact_caller_count": 0,
+              "unresolved_call_count": 0,
+              "verifier_file_count": 0
+            },
+            "exact_test_caller_files": 0,
+            "file": {
+              "bytes": 102,
+              "lines": 8
+            },
+            "language": "python",
+            "lines": [
+              7,
+              8
+            ],
+            "source_identity": "sha256:eb82a1215d28234c0ed55c1def38ad94ba406c5d7484e4a958c1bb47286f84b8",
+            "span_lines": 2,
+            "target": "dir5/settings.py::entry",
+            "verification_path_reasons": [],
+            "verification_paths": [],
+            "verification_paths_omitted": 0
+          }
+        ]
+      }
+    },
+    "source_sha256": {
+      "codemap/navigation_overlap.py": "191fe19e8358b232dad0238628410a757ddafd0121330ad9cd5979257159e07e",
+      "codemap/navigation_overlap_projection.py": "2175aa427f4a147776810c5c6f0c9ccc6a1c16ac104c14edb9f9c9f064be464e",
+      "codemap/navigation_profile.py": "e2c1b26fe1fc1cb5590df612e45c04a9c78385907f39749c7d9938cdee113886",
+      "codemap/structural_locality_model.py": "1018326c5976e8b81f79c126cd10c21cd3f1b44303f04cb44b67a592d2a6463e"
+    }
+  },
+  "probe_source": "\"\"\"Retain mixed overlap packets and unchanged cursor-rejection controls.\"\"\"\n\nfrom __future__ import annotations\n\nimport argparse\nimport hashlib\nimport json\nimport os\nimport sys\nfrom dataclasses import dataclass, replace\nfrom pathlib import Path\nfrom tempfile import TemporaryDirectory\n\nparser = argparse.ArgumentParser()\nparser.add_argument(\"--package-root\")\nparser.add_argument(\"--output\", required=True)\narguments = parser.parse_args()\nif arguments.package_root:\n    sys.path.insert(0, arguments.package_root)\n\nimport hashmarks\nfrom hashmarks import CodeMap\nfrom hashmarks.codemap.providers import ProviderStatus\n\nSOURCE = (\n    \"TIMEOUT = 1\\n\\n\"\n    \"def load_invoice(limit=1):\\n    value = limit\\n    return value\\n\\n\"\n    \"def entry():\\n    return 1\\n\"\n)\n\n\n@dataclass\nclass Provider:\n    revision: int = 1\n\n    def signature(self, language):\n        return f\"round4-overlap-invalid-span:{self.revision}\"\n\n    def status(self):\n        return ProviderStatus(\"round4-overlap-invalid-span\", True)\n\n    def enrich(self, artifact, source, language):\n        return replace(\n            artifact,\n            symbols=tuple(\n                replace(row, start_line=0, end_line=5)\n                if row.name == \"load_invoice\"\n                else row\n                for row in artifact.symbols\n            ),\n        )\n\n\ndef group(packet, terms):\n    return next(\n        (\n            row\n            for row in packet[\"overlap\"][\"symbol_names\"][\"groups\"]\n            if row[\"shared_terms\"] == terms\n        ),\n        None,\n    )\n\n\ndef cursor(packet, terms):\n    row = group(packet, terms)\n    return packet[\"overlap\"][\"cursor_prefix\"] + row[\"next_sites_cursor\"]\n\n\ndef rejection(request):\n    try:\n        request()\n    except (ValueError, PermissionError) as error:\n        return {\"accepted\": False, \"error\": type(error).__name__, \"message\": str(error)}\n    return {\"accepted\": True}\n\n\npackage = Path(hashmarks.__file__).parent\nresult = {\n    \"baseline_revision\": \"56c5990\",\n    \"package\": str(package),\n    \"cpu_affinity\": sorted(os.sched_getaffinity(0)),\n    \"fixture\": {\n        \"file_count\": 6,\n        \"source\": SOURCE,\n        \"source_sha256\": hashlib.sha256(SOURCE.encode()).hexdigest(),\n        \"source_bytes_per_file\": len(SOURCE.encode()),\n        \"provider_span_for_load_invoice\": [0, 5],\n        \"actual_load_invoice_span\": [3, 5],\n        \"valid_entry_span\": [7, 8],\n    },\n    \"source_sha256\": {\n        name: hashlib.sha256((package / name).read_bytes()).hexdigest()\n        for name in (\n            \"codemap/navigation_overlap.py\",\n            \"codemap/navigation_overlap_projection.py\",\n            \"codemap/structural_locality_model.py\",\n            \"codemap/navigation_profile.py\",\n        )\n    },\n}\nwith TemporaryDirectory(prefix=\"hashmarks-round4-overlap-\") as name:\n    base = Path(name)\n    root = base / \"repo\"\n    targets = []\n    for number in range(6):\n        path = f\"dir{number}/settings.py\"\n        destination = root / path\n        destination.parent.mkdir(parents=True, exist_ok=True)\n        destination.write_text(SOURCE)\n        targets.append(path + \"::entry\")\n    provider = Provider()\n    with CodeMap(\n        root,\n        state_dir=base / \"state\",\n        artifact_db=base / \"artifacts.sqlite3\",\n        range_provider=provider,\n    ) as repository:\n        first = repository.structure.navigation_profile(targets, overlap=True)\n        valid_cursor = cursor(first, \"entry\")\n        following = repository.structure.navigation_profile(\n            targets, overlap=True, overlap_cursor=valid_cursor\n        )\n        result[\"packets\"] = {\n            \"initial\": first,\n            \"valid_site_continuation\": following,\n            \"invalid_site_continuation\": (\n                repository.structure.navigation_profile(\n                    targets, overlap=True, overlap_cursor=cursor(first, \"invoice load\")\n                )\n                if group(first, \"invoice load\") is not None\n                else None\n            ),\n        }\n        repeat = repository.structure.navigation_profile(\n            targets, overlap=True, overlap_cursor=valid_cursor\n        )\n        controls = {\n            \"unchanged_cursor\": {\n                \"accepted\": True,\n                \"same_evidence_identity\": repeat[\"evidence_identity\"] == following[\"evidence_identity\"],\n            },\n            \"reordered_targets\": rejection(\n                lambda: repository.structure.navigation_profile(\n                    targets[::-1], overlap=True, overlap_cursor=valid_cursor\n                )\n            ),\n        }\n        automatic = repository.structure.navigation_profile(path=\".\", limit=1, overlap=True)\n        controls[\"changed_limit\"] = rejection(\n            lambda: repository.structure.navigation_profile(\n                path=\".\", limit=2, overlap=True, overlap_cursor=cursor(automatic, \"entry\")\n            )\n        )\n        provider.revision = 2\n        controls[\"changed_provider_signature\"] = rejection(\n            lambda: repository.structure.navigation_profile(\n                targets, overlap=True, overlap_cursor=valid_cursor\n            )\n        )\n        controls[\"source_bytes_unchanged\"] = all(\n            (root / target.split(\"::\")[0]).read_bytes() == SOURCE.encode()\n            for target in targets\n        )\n        result[\"controls\"] = controls\n\ndestination = Path(arguments.output)\ndestination.write_text(json.dumps(result, indent=2, sort_keys=True) + \"\\n\")\ninitial = result[\"packets\"][\"initial\"][\"overlap\"]\nprint(json.dumps({\n    \"receipt\": str(destination),\n    \"invalid_symbol_span_count\": initial.get(\"invalid_symbol_span_count\"),\n    \"initial_symbol_groups\": initial[\"symbol_names\"][\"groups\"],\n    \"controls\": result[\"controls\"],\n}, sort_keys=True))\n"
+}

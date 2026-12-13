@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 
 from .ecmascript_syntax import (
     CALLABLE_SCOPES,
+    WRAPPED_EXPRESSIONS,
     SyntaxProjection,
     SyntaxVisit,
     syntax_range,
@@ -40,6 +41,7 @@ _SCOPE_KINDS = {
     "class_body": "class-body",
     "class_static_block": "class-static",
     "internal_module": "namespace",
+    "module": "namespace",
     "with_statement": "dynamic",
 }
 
@@ -422,6 +424,13 @@ class BindingInventory:
     def _named_declaration(self, visit: SyntaxVisit) -> None:
         node = visit.node
         name_node = node.child_by_field_name("name")
+        if (
+            node.type == "module"
+            and name_node is not None
+            and name_node.type == "string"
+        ):
+            # A quoted external module name introduces no local identifier.
+            return
         name = self.projection.name(name_node)
         if name_node is None or name is None:
             if name_node is not None:
@@ -430,7 +439,7 @@ class BindingInventory:
         scope = self.scope(node)
         owner = (
             scope.parent
-            if node.type in _CLASS_NODES | {"internal_module"}
+            if node.type in _CLASS_NODES | {"internal_module", "module"}
             and scope.parent is not None
             and node.type != "class"
             else scope
@@ -573,6 +582,7 @@ class BindingInventory:
                 "type_alias_declaration",
                 "enum_declaration",
                 "internal_module",
+                "module",
             }:
                 self._named_declaration(visit)
             elif kind in {"catch_clause", "for_in_statement"}:
@@ -598,6 +608,18 @@ class BindingInventory:
             else:
                 self.global_writes.add(name)
 
+    def _direct_eval(self, node: StructuralNode) -> bool:
+        # Parentheses and transparent type wrappers preserve a direct reference.
+        # A sequence expression, property lookup or optional call does not.
+        callee = node.child_by_field_name("function")
+        while callee is not None and callee.type in WRAPPED_EXPRESSIONS:
+            callee = self.projection.wrapped_child(callee)
+        return (
+            self.projection.name(callee) == "eval"
+            and not self.projection.optional(node)
+            and not self.lookup("eval", self.scope(node))[0]
+        )
+
     def _collect_writes(self) -> None:
         for visit in self.visits:
             node = visit.node
@@ -617,11 +639,5 @@ class BindingInventory:
                 target = None
             if target is not None:
                 self._write(target, self.scope(node))
-            if node.type == "call_expression":
-                callee = node.child_by_field_name("function")
-                if (
-                    callee is not None
-                    and self.projection.name(callee) == "eval"
-                    and not self.lookup("eval", self.scope(node))[0]
-                ):
-                    self.scope(node).execution().dynamic = True
+            if node.type == "call_expression" and self._direct_eval(node):
+                self.scope(node).execution().dynamic = True

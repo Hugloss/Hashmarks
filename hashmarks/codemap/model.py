@@ -18,6 +18,17 @@ class SignatureDisclosure(TypedDict):
     signature_truncated: NotRequired[bool]
 
 
+def qualified_symbol_span(
+    start: object, end: object, *, line_count: int | None = None
+) -> tuple[int, int] | None:
+    """Require native, ordered line numbers. Unknown file length supplies no EOF proof."""
+    if type(start) is not int or type(end) is not int or not 1 <= start <= end:
+        return None
+    if line_count is not None and end > line_count:
+        return None
+    return start, end
+
+
 def symbol_occurrence_parts(key: str) -> tuple[str, str | None]:
     qualname, marker, location = key.partition(_OCCURRENCE_MARKER)
     return qualname, location if marker else None

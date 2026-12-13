@@ -13,7 +13,6 @@ from test_structural_locality import _codemap, _write
 from hashmarks import CodeMap
 from hashmarks.cli import main
 from hashmarks.codemap import navigation_overlap
-from hashmarks.codemap.navigation_profile import _physical_line_count
 from hashmarks.codemap.providers import TreeSitterRangeProvider
 from hashmarks.codemap.structural_locality_model import locality_identity
 from hashmarks.evidence_presentation import present_repository_evidence

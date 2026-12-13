@@ -16,7 +16,12 @@ from .ecmascript_binding_scope import (
     LexicalScope,
     node_key,
 )
-from .ecmascript_syntax import CALLABLE_SCOPES, SyntaxVisit, syntax_range
+from .ecmascript_syntax import (
+    CALLABLE_SCOPES,
+    WRAPPED_EXPRESSIONS,
+    SyntaxVisit,
+    syntax_range,
+)
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_DETAILS,
@@ -29,16 +34,6 @@ from .source_binding_contract import (
 
 if TYPE_CHECKING:
     from .providers import StructuralNode, StructuralTree
-
-_WRAPPED_EXPRESSIONS = frozenset(
-    {
-        "parenthesized_expression",
-        "as_expression",
-        "satisfies_expression",
-        "non_null_expression",
-        "type_assertion",
-    }
-)
 
 
 def _qualification(reasons: tuple[str, ...], conditions: tuple[str, ...]) -> str:
@@ -226,8 +221,8 @@ class _Resolver:
             ):
                 raise BindingObservationBound("property-write-depth-bound")
             current = (
-                self._wrapped_child(current)
-                if current.type in _WRAPPED_EXPRESSIONS
+                self.projection.wrapped_child(current)
+                if current.type in WRAPPED_EXPRESSIONS
                 else current.child_by_field_name("object")
             )
         raise BindingObservationBound("property-write-depth-bound")
@@ -469,15 +464,8 @@ class _Resolver:
             conditions=(*left.conditions, *right.conditions),
         )
 
-    @staticmethod
-    def _wrapped_child(node: StructuralNode) -> StructuralNode | None:
-        children = [child for child in node.named_children if child.type != "comment"]
-        if not children:
-            return None
-        return children[-1] if node.type == "type_assertion" else children[0]
-
     def _wrapped(self, node: StructuralNode, context: _Context) -> _Value:
-        child = self._wrapped_child(node)
+        child = self.projection.wrapped_child(node)
         return self.resolve(child, context.nested()).proof(node)
 
     def resolve(self, node: StructuralNode | None, context: _Context) -> _Value:
@@ -495,7 +483,7 @@ class _Resolver:
         return self._other_expression(node, context)
 
     def _other_expression(self, node: StructuralNode, context: _Context) -> _Value:
-        if node.type in _WRAPPED_EXPRESSIONS:
+        if node.type in WRAPPED_EXPRESSIONS:
             return self._wrapped(node, context)
         if node.type in CALLABLE_SCOPES:
             return _Value(
@@ -711,7 +699,7 @@ class _Observations:
         }
         self.rows.append(row)
 
-    def _call(self, visit: SyntaxVisit) -> None:
+    def _call_value(self, visit: SyntaxVisit) -> tuple[StructuralNode | None, _Value]:
         node = visit.node
         callee = node.child_by_field_name(
             "constructor" if node.type == "new_expression" else "function"
@@ -720,12 +708,19 @@ class _Observations:
         value = self.resolver.resolve(callee, _Context(scope, node.start_byte))
         if self.projection.optional(node):
             value = value.proof(conditions=("optional-call",))
+        return callee, value
+
+    def _call(self, visit: SyntaxVisit) -> None:
+        node = visit.node
+        scope = self.inventory.scope(node)
+        callee, value = self._call_value(visit)
         row = self._row("call-site", node, scope, value)
         entries = self._argument_nodes(node)
         row.update(self._call_arguments(entries, scope))
         self.rows.append(row)
         if callee is not None and node.type == "call_expression":
-            self._module_call(visit, callee, value, entries)
+            if module := self._module_call(visit, callee, value, entries):
+                self.rows.append(module)
             self._helper(node, callee, value)
 
     @staticmethod
@@ -778,11 +773,11 @@ class _Observations:
         callee: StructuralNode,
         callee_value: _Value,
         arguments: list[StructuralNode],
-    ) -> None:
+    ) -> dict[str, object] | None:
         dynamic = callee.type == "import"
         require = self._is_require(callee_value)
         if not dynamic and not require and self.projection.name(callee) != "require":
-            return
+            return None
         scope = self.inventory.scope(visit.node)
         argument = arguments[0] if arguments else None
         value = self.resolver.resolve(argument, _Context(scope, visit.node.start_byte))
@@ -803,7 +798,23 @@ class _Observations:
             type_only=visit.context != "value-syntax",
             module_resolution="not-performed",
         )
-        self.rows.append(row)
+        return row
+
+    def module_calls(self) -> list[dict[str, object]]:
+        """Project module requests after qualifying the complete lexical scope."""
+        rows = []
+        for visit in self.inventory.visits:
+            if visit.context != "value-syntax" or visit.node.type != "call_expression":
+                continue
+            callee, value = self._call_value(visit)
+            if callee is None:
+                continue
+            row = self._module_call(
+                visit, callee, value, self._argument_nodes(visit.node)
+            )
+            if row is not None:
+                rows.append({**row, "line": visit.node.start_point[0] + 1})
+        return rows
 
     def _module_declaration(self, visit: SyntaxVisit) -> None:
         syntax = self.projection.fact(visit)
@@ -1076,12 +1087,14 @@ class _Observations:
             return
         callee = visit.node.child_by_field_name("function")
         if callee is not None and callee.type == "import":
-            self._module_call(
+            row = self._module_call(
                 visit,
                 callee,
                 _unknown("type-syntax-value-not-resolved", callee),
                 self._argument_nodes(visit.node),
             )
+            if row is not None:
+                self.rows.append(row)
 
     def _literal_row(self, visit: SyntaxVisit) -> None:
         node = visit.node
@@ -1097,6 +1110,13 @@ def ecmascript_bindings(
     inventory = BindingInventory(tree, raw)
     rows = _Observations(inventory).collect()
     return rows[:limit], len(rows)
+
+
+def ecmascript_module_calls(
+    tree: StructuralTree, raw: bytes
+) -> list[dict[str, object]]:
+    """Observe module calls without clipping or projecting unrelated binding facts."""
+    return _Observations(BindingInventory(tree, raw)).module_calls()
 
 
 def _row_key(row: dict[str, object]) -> tuple[int, int, str]:

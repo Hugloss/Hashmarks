@@ -6,6 +6,7 @@ on:
       - .github/workflows/windows-installer.yml
       - install.ps1
       - scripts/windows_installer_smoke.ps1
+      - scripts/mcp_installed_artifact_smoke.py
       - scripts/release_contract.py
       - scripts/standalone_build.py
       - scripts/hashmarks_entrypoint.py

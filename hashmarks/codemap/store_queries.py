@@ -1188,6 +1188,23 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def has_script_relative_imports(self) -> bool:
+        """Whether admitted script edges can extend a Python-only frontier."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        self._count_read("has_script_relative_imports")
+        with self._lock:
+            return (
+                self._db.execute(
+                    """SELECT 1 FROM edge e JOIN file_map f ON f.path=e.path
+                       WHERE e.kind='import' AND e.target>='.' AND e.target<'/'
+                         AND f.language IN ('javascript','typescript')
+                         AND f.evidence_visibility!='deny'
+                       LIMIT 1"""
+                ).fetchone()
+                is not None
+            )
+
     def python_import_candidates_for_modules(
         self, modules: Iterable[str]
     ) -> dict[str, list[dict]]:

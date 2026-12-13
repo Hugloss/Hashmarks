@@ -276,7 +276,8 @@ jobs:
           test "$(./dist/hashmarks --version)" = "hashmarks version $version"
           ./dist/hashmarks version
           .venv/bin/python -I scripts/mcp_installed_artifact_smoke.py \
-            --hashmarks "$PWD/dist/hashmarks"
+            --hashmarks "$PWD/dist/hashmarks" \
+            --native-syntax
       - name: Install exact standalone through Linux/WSL installer
         run: |
           version="$(uv run --frozen --no-sync python -c 'import hashmarks; print(hashmarks.__version__)')"
@@ -342,7 +343,11 @@ jobs:
           }
           & .venv\Scripts\python.exe -I scripts/mcp_installed_artifact_smoke.py `
             --hashmarks "$PWD\dist\hashmarks.exe" `
-            --boundary-only
+            --boundary-only `
+            --native-syntax
+          if ($LASTEXITCODE -ne 0) {
+            throw "Windows standalone native MCP syntax smoke failed"
+          }
           & scripts\windows_installer_smoke.ps1 `
             -Hashmarks "$PWD\dist\hashmarks.exe" `
             -Version $version

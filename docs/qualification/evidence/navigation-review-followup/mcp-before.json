@@ -1,0 +1,30 @@
+{
+  "source_head": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "probe": "MCP smoke with disjoint native range implementation identity available to session",
+  "result": "accepted",
+  "observed_tool_calls": [
+    [
+      "navigation_profile",
+      {
+        "targets": [
+          "feature.mjs::renderValue",
+          "feature.mjs::Renderer.render",
+          "feature.ts::typedValue",
+          "feature.tsx::Panel"
+        ]
+      }
+    ],
+    [
+      "source_observation",
+      {
+        "paths": [
+          "feature.mjs"
+        ],
+        "result_mode": "ecmascript",
+        "limit": 32
+      }
+    ]
+  ],
+  "native_range_profile_requested": false,
+  "scope_limit": "This shows omitted C#/Java MCP evidence, not a bad native parser or executable."
+}
