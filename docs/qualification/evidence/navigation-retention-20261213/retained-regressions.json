@@ -1,0 +1,400 @@
+{
+  "matrix": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "counts": {
+      "deselected": 0,
+      "failed": 0,
+      "passed": 572,
+      "skipped": 0
+    },
+    "limits": [
+      "Published v0.37.0 is a different earlier source and is not qualified by this current-main run.",
+      "NP-3 complete structural locality remains OPEN; unknown decorator semantics are not a defect to suppress.",
+      "NP-4 historical eight-file locality scope remains limited.",
+      "This run does not qualify a built executable, MCP artifact, Windows environment, arbitrary consumer repo or complete repository suite.",
+      "No product or test source changes are made by this retention audit."
+    ],
+    "new_adjacent_findings": [
+      {
+        "finding": "Rejected vars(builtins) can invent a builtin rewrite and suppress a genuine mutation",
+        "original_probe": "../bindings/before-expanded.json",
+        "prior_cases_remain_passing": true
+      },
+      {
+        "finding": "Inherited initializer replacement loses canonical mutation/witness context",
+        "original_probe": "../bindings/before-expanded.json",
+        "prior_cases_remain_passing": true
+      },
+      {
+        "finding": "Resealed malformed dimension counts remain comparable",
+        "original_probe": "../navigation/delta-dimensions-before.json",
+        "prior_cases_remain_passing": true
+      }
+    ],
+    "per_file_passed": {
+      "tests/test_documentation_links.py": 2,
+      "tests/test_ecmascript_commonjs_relationships.py": 43,
+      "tests/test_locality_parser_provenance.py": 35,
+      "tests/test_navigation_combined_relationships.py": 7,
+      "tests/test_navigation_overlap_byte_budget.py": 8,
+      "tests/test_navigation_overlap_source_bounds.py": 5,
+      "tests/test_navigation_profile.py": 30,
+      "tests/test_navigation_profile_source_bounds.py": 26,
+      "tests/test_navigation_profile_target_qualification.py": 18,
+      "tests/test_navigation_projection_ownership.py": 20,
+      "tests/test_navigation_table.py": 4,
+      "tests/test_python_decorated_function_calls.py": 3,
+      "tests/test_python_getattr_mutation_bounds.py": 43,
+      "tests/test_python_getattr_namespace_mutations.py": 63,
+      "tests/test_python_import_mutation_bounds.py": 36,
+      "tests/test_python_inherited_import_mutations.py": 51,
+      "tests/test_structural_locality_function_imports.py": 62,
+      "tests/test_structural_locality_import_mutations.py": 26,
+      "tests/test_structural_locality_module_import_mutations.py": 26,
+      "tests/test_workspace_symbol_coordinate_preservation.py": 64
+    },
+    "receipt": "receipt.json",
+    "rows": [
+      {
+        "finding": "Function-local from-import identity",
+        "id": "NP-1",
+        "primary_file_passed": 62,
+        "primary_regression_file": "tests/test_structural_locality_function_imports.py",
+        "retained_boundary": "Exact forward/reverse relationships only for qualified preceding unconditional bindings; preserve ambiguity, refresh, visibility and occurrence bounds.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Overlap table explanation",
+        "id": "NP-2",
+        "primary_file_passed": 4,
+        "primary_regression_file": "tests/test_navigation_table.py",
+        "retained_boundary": "Shared terms/settings keys, escaped labels and explicit shown/omitted sites remain visible without changing packet authority.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Single impact-role projection",
+        "id": "NP-3",
+        "primary_file_passed": 20,
+        "primary_regression_file": "tests/test_navigation_projection_ownership.py",
+        "retained_boundary": "Ordered nonexclusive role projection retained. Complete structural-locality qualification remains OPEN: the real path classifier is decorated and must not become an exact runtime callable by assumption.",
+        "status": "Existing regression retained; complete locality remains OPEN"
+      },
+      {
+        "finding": "Shared ownership-summary projection",
+        "id": "NP-4",
+        "primary_file_passed": 20,
+        "primary_regression_file": "tests/test_navigation_projection_ownership.py",
+        "retained_boundary": "Absent/null/partial and arbitrary mapping behavior retained. Historical eight-source-file locality scope is not expanded by this regression run.",
+        "status": "Existing regression retained within original scope"
+      },
+      {
+        "finding": "Physical newline consistency",
+        "id": "NP-5",
+        "primary_file_passed": 30,
+        "primary_regression_file": "tests/test_navigation_profile.py",
+        "retained_boundary": "LF, CRLF and CR physical line counts agree with the existing source-line owner; bytes are not normalized.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Progressive inspection documentation",
+        "id": "NP-6",
+        "primary_file_passed": 2,
+        "primary_regression_file": "tests/test_documentation_links.py",
+        "retained_boundary": "Current STRUCTURAL_LOCALITY.md documents root \u2192 production \u2192 subsystem \u2192 explicit-target inspection, separate bounds and non-sufficiency of related tests. Link checks do not certify every illustrated CLI command.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Caller writes across import spellings",
+        "id": "NP-7",
+        "primary_file_passed": 26,
+        "primary_regression_file": "tests/test_structural_locality_import_mutations.py",
+        "retained_boundary": "Relative/absolute module and member spellings preserve caller-side replacements and unaffected controls.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Mutation in supporting re-export witnesses",
+        "id": "NP-8",
+        "primary_file_passed": 26,
+        "primary_regression_file": "tests/test_structural_locality_import_mutations.py",
+        "retained_boundary": "Already-admitted publishing sources retain leaf mutations; dynamic namespace evidence remains unavailable.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Exhausted mutation proof budgets",
+        "id": "NP-9",
+        "primary_file_passed": 36,
+        "primary_regression_file": "tests/test_python_import_mutation_bounds.py",
+        "retained_boundary": "Aliases at the admitted boundary retain terminal observation; exhausted proofs cannot restore exact call/caller authority or negative evidence.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Module-qualified re-export mutations",
+        "id": "NP-10",
+        "primary_file_passed": 26,
+        "primary_regression_file": "tests/test_structural_locality_module_import_mutations.py",
+        "retained_boundary": "All admitted export witnesses qualify module calls and the requested class-field suffix; sibling fields retain support.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Computed getter name-bound reasons",
+        "id": "NP-11",
+        "primary_file_passed": 43,
+        "primary_regression_file": "tests/test_python_getattr_mutation_bounds.py",
+        "retained_boundary": "Alias/expression/supporting-range exhaustion remains in the getter result and mutation guard; ordinary unknown getters remain observed facts.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Getter namespace mutations",
+        "id": "NP-12",
+        "primary_file_passed": 63,
+        "primary_regression_file": "tests/test_python_getattr_namespace_mutations.py",
+        "retained_boundary": "Literal __dict__ getters compose with writes and bounds, preserve copies/siblings, and qualify competing builtin rewrites before dependent operations.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Inherited imported-base mutation witnesses",
+        "id": "NP-13",
+        "primary_file_passed": 51,
+        "primary_regression_file": "tests/test_python_inherited_import_mutations.py",
+        "retained_boundary": "Caller and publishing-source writes remain qualified through inherited and re-exported bases; real subclass overrides preserve their own owner.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Re-exporting witnesses and recursive superclass lookup",
+        "id": "548-inheritance-followup",
+        "primary_file_passed": 51,
+        "primary_regression_file": "tests/test_python_inherited_import_mutations.py",
+        "retained_boundary": "3984d680 added witness-local mutations, caller writes across an intermediate class, and an intermediate class re-export; direct/self/cls and real-override controls are retained.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Getter rewrites of setattr/delattr/vars",
+        "id": "548-builtin-followup",
+        "primary_file_passed": 63,
+        "primary_regression_file": "tests/test_python_getattr_namespace_mutations.py",
+        "retained_boundary": "4dd65a8c added direct/vars/getter/aliased builtin rewrites, both source orders and unrelated builtin controls; dependent writes cannot borrow rejected builtin authority.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Parser provenance across indexing/reopen/partial sync",
+        "id": "551-parser",
+        "primary_file_passed": 35,
+        "primary_regression_file": "tests/test_locality_parser_provenance.py",
+        "retained_boundary": "Changing native/Python parser authority requalifies durable reverse evidence; unbound/malformed or changed parser identities cannot prove comparison.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Raw coordinates through caches and source reads",
+        "id": "551-coordinates",
+        "primary_file_passed": 64,
+        "primary_regression_file": "tests/test_workspace_symbol_coordinate_preservation.py",
+        "retained_boundary": "Boolean/float/string/invalid integer and malformed spans do not acquire valid locations through workspace or artifact reuse, lookup or resealed delta packets.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Root/callee source-bound measurements",
+        "id": "551-source-bounds",
+        "primary_file_passed": 26,
+        "primary_regression_file": "tests/test_navigation_profile_source_bounds.py",
+        "retained_boundary": "Known EOF, universal Python line endings and native LF coordinates retain their distinct authority; unknown source length supplies no EOF proof.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Raw target qualification",
+        "id": "551-target-qualification",
+        "primary_file_passed": 18,
+        "primary_regression_file": "tests/test_navigation_profile_target_qualification.py",
+        "retained_boundary": "Explicit/automatic root and reached-callee qualification retain malformed/hidden/unavailable evidence boundaries.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Overlap keeps independent valid observations",
+        "id": "551-overlap-spans",
+        "primary_file_passed": 5,
+        "primary_regression_file": "tests/test_navigation_overlap_source_bounds.py",
+        "retained_boundary": "Invalid declaration locations do not remove independently valid file/body/default evidence or produce symbol sites.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Consumed byte budget",
+        "id": "551-overlap-bytes",
+        "primary_file_passed": 8,
+        "primary_regression_file": "tests/test_navigation_overlap_byte_budget.py",
+        "retained_boundary": "Parse/admission exclusions charge consumed bytes; pre-read rejection leaves unconsumed capacity.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Qualified CommonJS relationships and mixed-source composition",
+        "id": "551-CommonJS",
+        "primary_file_passed": 43,
+        "primary_regression_file": "tests/test_ecmascript_commonjs_relationships.py",
+        "retained_boundary": "Current relationship tests preserve lexical scope, shadowing, eval and admission boundaries.",
+        "status": "PASS on frozen current-main baseline"
+      },
+      {
+        "finding": "Combined navigation relationships",
+        "id": "551-composition",
+        "primary_file_passed": 7,
+        "primary_regression_file": "tests/test_navigation_combined_relationships.py",
+        "retained_boundary": "Exact authored import spelling, root-directory and unsupported request syntax controls remain composed under the existing owner.",
+        "status": "PASS on frozen current-main baseline"
+      }
+    ],
+    "status": "PASS: 572 current-main regression cases across20files; no source or test edits"
+  },
+  "receipt": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "baseline_tracked_tree_clean": true,
+    "command": [
+      "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "-rs",
+      "--junitxml=/workspace/scratch/669dfa5a47c1/sweep2-evidence/retention/results.xml",
+      "--basetemp=/workspace/scratch/669dfa5a47c1/sweep2-evidence/retention/pytest",
+      "tests/test_structural_locality_function_imports.py",
+      "tests/test_navigation_table.py",
+      "tests/test_navigation_projection_ownership.py",
+      "tests/test_navigation_profile.py",
+      "tests/test_structural_locality_import_mutations.py",
+      "tests/test_python_import_mutation_bounds.py",
+      "tests/test_structural_locality_module_import_mutations.py",
+      "tests/test_python_getattr_mutation_bounds.py",
+      "tests/test_python_getattr_namespace_mutations.py",
+      "tests/test_python_inherited_import_mutations.py",
+      "tests/test_python_decorated_function_calls.py",
+      "tests/test_documentation_links.py",
+      "tests/test_navigation_profile_target_qualification.py",
+      "tests/test_navigation_profile_source_bounds.py",
+      "tests/test_navigation_overlap_source_bounds.py",
+      "tests/test_navigation_overlap_byte_budget.py",
+      "tests/test_locality_parser_provenance.py",
+      "tests/test_workspace_symbol_coordinate_preservation.py",
+      "tests/test_navigation_combined_relationships.py",
+      "tests/test_ecmascript_commonjs_relationships.py"
+    ],
+    "counts": {
+      "deselected": 0,
+      "failed": 0,
+      "passed": 572,
+      "skipped": 0
+    },
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "cwd": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline",
+    "junit_sha256": "f53213534ff3c3a4a20d26aa0b0ed9887961145a2679bf47d9123f0ce1774fdf",
+    "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline/hashmarks/__init__.py",
+    "per_file_passed": {
+      "tests/test_documentation_links.py": 2,
+      "tests/test_ecmascript_commonjs_relationships.py": 43,
+      "tests/test_locality_parser_provenance.py": 35,
+      "tests/test_navigation_combined_relationships.py": 7,
+      "tests/test_navigation_overlap_byte_budget.py": 8,
+      "tests/test_navigation_overlap_source_bounds.py": 5,
+      "tests/test_navigation_profile.py": 30,
+      "tests/test_navigation_profile_source_bounds.py": 26,
+      "tests/test_navigation_profile_target_qualification.py": 18,
+      "tests/test_navigation_projection_ownership.py": 20,
+      "tests/test_navigation_table.py": 4,
+      "tests/test_python_decorated_function_calls.py": 3,
+      "tests/test_python_getattr_mutation_bounds.py": 43,
+      "tests/test_python_getattr_namespace_mutations.py": 63,
+      "tests/test_python_import_mutation_bounds.py": 36,
+      "tests/test_python_inherited_import_mutations.py": 51,
+      "tests/test_structural_locality_function_imports.py": 62,
+      "tests/test_structural_locality_import_mutations.py": 26,
+      "tests/test_structural_locality_module_import_mutations.py": 26,
+      "tests/test_workspace_symbol_coordinate_preservation.py": 64
+    },
+    "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+    "result_lines": [
+      "........................................................................ [ 12%]",
+      "........................................................................ [ 25%]",
+      "........................................................................ [ 37%]",
+      "........................................................................ [ 50%]",
+      "........................................................................ [ 62%]",
+      "........................................................................ [ 75%]",
+      "........................................................................ [ 88%]",
+      "....................................................................     [100%]",
+      "572 passed in 532.13s (0:08:52)"
+    ],
+    "retained_output_sha256": "f2ea4f347089dec0fd6b94a021b2653188d8e2fd3c0d7d8007751b45e32e21c0",
+    "returncode": 0,
+    "seconds": 535.689,
+    "selected_test_hashes_unchanged_after_run": true,
+    "test_sha256": {
+      "tests/test_documentation_links.py": "53596d83ce453bb069c8dd07b6bf596fb3bf2786a0e5aa9f59832dd9ff58646d",
+      "tests/test_ecmascript_commonjs_relationships.py": "f687c198734079381d2c8dcb91ecdd9071318b8dea308874cf14248bcabdaaac",
+      "tests/test_locality_parser_provenance.py": "f7bacee4396a766cfdd493f93e7483337fe032263effe7e2d7ebc3256afd162b",
+      "tests/test_navigation_combined_relationships.py": "5aef79ab8644437fc66794255f649ef132f1c04ba1561342ffa0f0618b6d1700",
+      "tests/test_navigation_overlap_byte_budget.py": "daae83b4a0cab464308a7bcb3570c4c71843b7524cafc564bbddc70f580d13bd",
+      "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+      "tests/test_navigation_profile.py": "ce67517231e991f361fea675fe77b16992901ef5bf28bc8561a9aa396b6d85d2",
+      "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f",
+      "tests/test_navigation_profile_target_qualification.py": "1d5c80ddeff8ebd114f98400929bfaf5a95cabcb00a5770750a51895761893b0",
+      "tests/test_navigation_projection_ownership.py": "4706f99ab6b90f80a2dac99d5818ebc31984be1fcccc5f3badf0bd37a5f675fb",
+      "tests/test_navigation_table.py": "4d4920eb78ba917e1aa42e8601a66fdadc3815f98ac75eafba9135c9cc5c018e",
+      "tests/test_python_decorated_function_calls.py": "343cd96b9e7f73c2b8834d46a0aab744be5bb663112ab0a6d615f47d23232bb0",
+      "tests/test_python_getattr_mutation_bounds.py": "844702a390615e34b78c5d00ead39bc4d04968cd4462ba687f9944521308ee1c",
+      "tests/test_python_getattr_namespace_mutations.py": "612a998346a7d539a2ebde7f83e554e068ad305ba95cd83c40f8214d26febb86",
+      "tests/test_python_import_mutation_bounds.py": "55d5befd84d7d00f2dd767f8b9ccd20364bb5f01daaef56a8a5120c5f4120417",
+      "tests/test_python_inherited_import_mutations.py": "53931355112901bcef8809c7b3cb87a12a6516810e2ebd059eb3be7b2a8a93b5",
+      "tests/test_structural_locality_function_imports.py": "5226fa1678f3e1c69ce623386f35773c0ecee9471bb1c69c4a945ca0232b5bdc",
+      "tests/test_structural_locality_import_mutations.py": "a9dbd2f454d084389f8a7ff0a3ffdfd0686f58f6d98099a8c0128e11e08789ec",
+      "tests/test_structural_locality_module_import_mutations.py": "fae1aa5640aa7cd58f3b88c1133b2aa3369d56e1177eeb8ac54410c38cea94d1",
+      "tests/test_workspace_symbol_coordinate_preservation.py": "00f0d5ce8bdfe7f5be7ddc52f2f1d1bcb69145f40abb8d8a92b793e5cf78443d"
+    }
+  },
+  "scope": "Exact original 20-file retention replay on c54e293, before later main integration.",
+  "selection": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "scope": "Retained NP1-NP13 regressions and subsequent merged PR548/551 repairs, plus decorated-call uncertainty and current documentation links. No full repository indexing, installed-artifact or cross-repository replay claim.",
+    "selection": [
+      "tests/test_structural_locality_function_imports.py",
+      "tests/test_navigation_table.py",
+      "tests/test_navigation_projection_ownership.py",
+      "tests/test_navigation_profile.py",
+      "tests/test_structural_locality_import_mutations.py",
+      "tests/test_python_import_mutation_bounds.py",
+      "tests/test_structural_locality_module_import_mutations.py",
+      "tests/test_python_getattr_mutation_bounds.py",
+      "tests/test_python_getattr_namespace_mutations.py",
+      "tests/test_python_inherited_import_mutations.py",
+      "tests/test_python_decorated_function_calls.py",
+      "tests/test_documentation_links.py",
+      "tests/test_navigation_profile_target_qualification.py",
+      "tests/test_navigation_profile_source_bounds.py",
+      "tests/test_navigation_overlap_source_bounds.py",
+      "tests/test_navigation_overlap_byte_budget.py",
+      "tests/test_locality_parser_provenance.py",
+      "tests/test_workspace_symbol_coordinate_preservation.py",
+      "tests/test_navigation_combined_relationships.py",
+      "tests/test_ecmascript_commonjs_relationships.py"
+    ],
+    "sha256": {
+      "tests/test_documentation_links.py": "53596d83ce453bb069c8dd07b6bf596fb3bf2786a0e5aa9f59832dd9ff58646d",
+      "tests/test_ecmascript_commonjs_relationships.py": "f687c198734079381d2c8dcb91ecdd9071318b8dea308874cf14248bcabdaaac",
+      "tests/test_locality_parser_provenance.py": "f7bacee4396a766cfdd493f93e7483337fe032263effe7e2d7ebc3256afd162b",
+      "tests/test_navigation_combined_relationships.py": "5aef79ab8644437fc66794255f649ef132f1c04ba1561342ffa0f0618b6d1700",
+      "tests/test_navigation_overlap_byte_budget.py": "daae83b4a0cab464308a7bcb3570c4c71843b7524cafc564bbddc70f580d13bd",
+      "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+      "tests/test_navigation_profile.py": "ce67517231e991f361fea675fe77b16992901ef5bf28bc8561a9aa396b6d85d2",
+      "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f",
+      "tests/test_navigation_profile_target_qualification.py": "1d5c80ddeff8ebd114f98400929bfaf5a95cabcb00a5770750a51895761893b0",
+      "tests/test_navigation_projection_ownership.py": "4706f99ab6b90f80a2dac99d5818ebc31984be1fcccc5f3badf0bd37a5f675fb",
+      "tests/test_navigation_table.py": "4d4920eb78ba917e1aa42e8601a66fdadc3815f98ac75eafba9135c9cc5c018e",
+      "tests/test_python_decorated_function_calls.py": "343cd96b9e7f73c2b8834d46a0aab744be5bb663112ab0a6d615f47d23232bb0",
+      "tests/test_python_getattr_mutation_bounds.py": "844702a390615e34b78c5d00ead39bc4d04968cd4462ba687f9944521308ee1c",
+      "tests/test_python_getattr_namespace_mutations.py": "612a998346a7d539a2ebde7f83e554e068ad305ba95cd83c40f8214d26febb86",
+      "tests/test_python_import_mutation_bounds.py": "55d5befd84d7d00f2dd767f8b9ccd20364bb5f01daaef56a8a5120c5f4120417",
+      "tests/test_python_inherited_import_mutations.py": "53931355112901bcef8809c7b3cb87a12a6516810e2ebd059eb3be7b2a8a93b5",
+      "tests/test_structural_locality_function_imports.py": "5226fa1678f3e1c69ce623386f35773c0ecee9471bb1c69c4a945ca0232b5bdc",
+      "tests/test_structural_locality_import_mutations.py": "a9dbd2f454d084389f8a7ff0a3ffdfd0686f58f6d98099a8c0128e11e08789ec",
+      "tests/test_structural_locality_module_import_mutations.py": "fae1aa5640aa7cd58f3b88c1133b2aa3369d56e1177eeb8ac54410c38cea94d1",
+      "tests/test_workspace_symbol_coordinate_preservation.py": "00f0d5ce8bdfe7f5be7ddc52f2f1d1bcb69145f40abb8d8a92b793e5cf78443d"
+    }
+  }
+}

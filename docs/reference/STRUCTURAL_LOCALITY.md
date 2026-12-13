@@ -464,6 +464,12 @@ An unresolved explicit delegation, conditional initializer, assigned
 initializer or mutation of the class's `__init__` leaves instance calls
 uncertain. An external base alone does not establish a write to an
 independently declared subclass method.
+The initializer walk retains canonical caller and publishing-source witnesses
+through relative imports, facades and intermediate bases. A witnessed write or
+deletion of an inherited `__init__` withdraws instance-call certainty even when
+the base did not originally declare that initializer. A nondelegating local
+initializer stops its ancestor branch; sibling-property writes and qualified
+class receivers keep their independent member evidence.
 The unshadowed builtin `object` contributes no instance writes.
 A direct `Base.__init__(self)`
 must match a declared base and the initializer's instance parameter. It
@@ -519,6 +525,16 @@ omitted verifier list in the second packet yields `after-verifier-inventory`.
 The affected additions and removals are empty and its count delta is withheld.
 Other measurements remain available for diagnosis. Consumer projections
 may describe an observed change only when the endpoints are comparable.
+
+Dimension maps must be nonempty and contain matching string-named counter
+fields. Each endpoint counter must be a genuine nonnegative integer; booleans,
+numeric strings and floats do not qualify. An invalid or missing counter
+withholds its difference while independently qualified differences remain
+available for diagnosis, including valid negative differences and matching
+additional fields. Symbol and verifier counts retain their inventory owner's
+qualification reasons; malformed remaining counters or map/key shapes add
+`dimensions`. Retained diagnostics do not establish an observed change when
+the endpoints are incomparable.
 
 Changed parser provenance makes the endpoints incomparable. Missing, malformed
 or unbound parser provenance also fails qualification, including older v1

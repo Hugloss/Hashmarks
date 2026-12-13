@@ -166,6 +166,14 @@ proof can authorize another object's namespace mutation. A rewrite through
 `getattr(builtins, "__dict__")` also competes with dependent calls to
 `setattr`, `delattr` and `vars`, regardless of source order. Those calls
 require the same builtin proof as their direct and aliased spellings.
+The bounded observer qualifies direct competing writes first, then retains
+builtin-callee provenance through its self-rewrite, `vars` namespace and
+remaining-writer phases. A rejected namespace call cannot re-enter through a separate
+lexical-only symbolic fallback. Writes from one admitted namespace operation
+stay together when it names both its own builtin and another property.
+Remaining cross-operation staging defects and their exact examples are retained
+in the [retention sweep](../qualification/NAVIGATION_PROFILE_RETENTION_SWEEP.md#four-cross-operation-cases-remain-open);
+the bounded phases do not establish complete interacting-write semantics.
 A known string key
 names the affected property. A computed key or whole-namespace update can invalidate
 all properties on the observed receiver. Reading the mapping or mutating a
