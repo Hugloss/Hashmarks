@@ -190,6 +190,10 @@ OPERATION_CONTRACTS = (
         ),
     ),
     OperationContract(
+        "navigation_profile",
+        (("default", "hashmarks.navigation-profile.v1"),),
+    ),
+    OperationContract(
         "structural_locality_delta",
         (
             ("default", "hashmarks.structural-locality-delta.v1"),

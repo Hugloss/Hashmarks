@@ -16,6 +16,7 @@ from .codemap.evidence_correlation import (
 )
 from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
+from .codemap.navigation_profile import MAX_NAVIGATION_TARGETS
 from .codemap.repository_declaration_contract import (
     MAX_PACKET_BYTES,
     MAX_REQUEST_BYTES,
@@ -109,11 +110,16 @@ def _surface_value_error(exc: ValueError) -> McpSurfaceError:
 
 
 def _bounded_text(
-    value: str, *, name: str, maximum: int, allow_empty: bool = False
+    value: str,
+    *,
+    name: str,
+    maximum: int,
+    allow_empty: bool = False,
+    strip: bool = True,
 ) -> str:
     if not isinstance(value, str):
         raise McpSurfaceError(f"{name} must be a string")
-    text = value.strip()
+    text = value.strip() if strip else value
     if not text and not allow_empty:
         raise McpSurfaceError(f"{name} must not be empty")
     if len(text) > maximum:
@@ -1008,6 +1014,47 @@ class HashmarksMcpSurface:
                 )
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
+
+        return self._read(project)
+
+    def navigation_profile(
+        self,
+        targets: list[str] | None = None,
+        *,
+        path: str | None = None,
+        limit: int | None = None,
+        overlap: bool = False,
+    ) -> dict[str, object]:
+        if targets is not None:
+            if (
+                not isinstance(targets, list)
+                or not 1 <= len(targets) <= MAX_NAVIGATION_TARGETS
+            ):
+                raise McpSurfaceError(
+                    f"targets must be a list of 1 to {MAX_NAVIGATION_TARGETS} symbols"
+                )
+            targets = [
+                _bounded_text(
+                    target, name="target", maximum=_MAX_QUERY_CHARS, strip=False
+                )
+                for target in targets
+            ]
+        if path is not None:
+            path = _bounded_text(path, name="path", maximum=4_096, strip=False)
+        if limit is not None:
+            limit = _bounded_int(
+                limit, name="limit", minimum=1, maximum=MAX_NAVIGATION_TARGETS
+            )
+
+        def project() -> dict[str, object]:
+            try:
+                return self._map.structure.navigation_profile(
+                    targets, path=path, limit=limit, overlap=overlap
+                )
+            except ValueError as exc:
+                raise _surface_value_error(exc) from exc
+            except (KeyError, FileNotFoundError, PermissionError) as exc:
+                raise McpSurfaceError(str(exc)) from exc
 
         return self._read(project)
 

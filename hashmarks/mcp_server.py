@@ -95,6 +95,18 @@ class _StrictSdkInteger:
         return core_schema.int_schema(strict=True)
 
 
+class _StrictSdkBoolean:
+    """A wider source scan must be requested with an actual boolean."""
+
+    @classmethod
+    def __get_pydantic_core_schema__(
+        cls, _source_type: object, _handler: object
+    ) -> object:
+        from pydantic_core import core_schema
+
+        return core_schema.bool_schema(strict=True)
+
+
 _SourceInteger = Annotated[int, _StrictSdkInteger]
 
 
@@ -479,6 +491,36 @@ def _register_agent_evidence_tools(
     )
 
 
+def _register_navigation_profile_tool(
+    server: MCPServer,
+    surface: HashmarksMcpSurface,
+    annotations: ToolAnnotations,
+    tool_error: type[Exception],
+) -> None:
+    contract = tool_contract("navigation_profile")
+
+    def navigation_profile(
+        targets: list[str] | None = None,
+        path: str | None = None,
+        limit: _SourceInteger | None = None,
+        overlap: Annotated[bool, _StrictSdkBoolean] = False,
+        presentation: _Presentation = "none",
+    ) -> CallToolResult:
+        result = _call_surface(
+            contract,
+            tool_error,
+            surface.navigation_profile,
+            targets,
+            overlap=overlap,
+            path=path,
+            limit=limit,
+            presentation=presentation,
+        )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, contract, annotations, navigation_profile)
+
+
 def _register_evidence_comparison_tool(
     server: MCPServer,
     surface: HashmarksMcpSurface,
@@ -740,6 +782,7 @@ def build_server(
         ToolError,
         query_surfaces=selected_query_surfaces,
     )
+    _register_navigation_profile_tool(server, surface, annotations, ToolError)
     _register_evidence_comparison_tool(server, surface, annotations, ToolError)
 
     _apply_tool_projection(server, selected_tools)

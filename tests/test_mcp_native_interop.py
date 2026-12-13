@@ -7,7 +7,7 @@ import sys
 from typing import TYPE_CHECKING
 
 import pytest
-from contract_assertions import assert_object
+from contract_assertions import assert_object, assert_records
 
 from hashmarks._version import __version__
 from hashmarks.codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
@@ -194,7 +194,8 @@ def test_mcp_native_server_can_expose_one_explicit_tool_projection(
 
 
 @pytest.mark.parametrize(
-    "selected_tool", ("repository_declarations", "structural_locality")
+    "selected_tool",
+    ("repository_declarations", "structural_locality", "navigation_profile"),
 )
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
 def test_mcp_native_specialist_projection_preserves_advertised_intent(
@@ -219,6 +220,61 @@ def test_mcp_native_specialist_projection_preserves_advertised_intent(
         assert f"{selected_tool}: {first}." in server.instructions
         assert "task_evidence:" not in server.instructions
         assert "find:" not in server.instructions
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_mcp_navigation_profile_preserves_selection_and_native_response(
+    tmp_path: Path,
+) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import CallToolResult
+
+    from hashmarks.mcp_server import build_server
+
+    repo = _repo(tmp_path)
+    (repo / "src/helpers.py").write_text(
+        "".join(f"def helper{i}(): return {i}\n" for i in range(6)),
+        encoding="utf-8",
+    )
+    tool = "navigation_profile"
+    server = build_server(repo, state_dir=tmp_path / "state", tool_names=(tool,))
+
+    async def request(arguments: dict[str, object]) -> list[dict[str, object]]:
+        result = await server.call_tool(tool, arguments)
+        assert isinstance(result, CallToolResult) and not result.is_error
+        packet = assert_object(result.structured_content)
+        assert json.loads(_text_content(result.content[0])) == packet
+        assert packet["schema"] == operation_modes(tool)["default"]
+        if arguments.get("overlap"):
+            assert assert_object(packet["overlap"])["files_observed"] == 2
+        else:
+            assert "overlap" not in packet
+        return assert_records(packet["targets"])
+
+    async def exercise() -> None:
+        assert len(await request({})) == 5
+        scoped = await request({"path": "src/helpers.py", "limit": 1})
+        assert [row["target"] for row in scoped] == ["src/helpers.py::helper0"]
+        # A distinct literal prefix must never select the adjacent directory.
+        assert await request({"path": "src "}) == []
+        targets = ["src/feature.py::flare041", "src/helpers.py::helper5"]
+        explicit = await request({"targets": targets, "overlap": True})
+        assert [row["target"] for row in explicit] == targets
+        for overlap in (1, "yes"):
+            with pytest.raises(ToolError, match="valid boolean"):
+                await server.call_tool(tool, {"overlap": overlap})
+        for limit in (True, 1.0, "1"):
+            with pytest.raises(ToolError, match="valid integer"):
+                await server.call_tool(tool, {"limit": limit})
+        with pytest.raises(ToolError, match="invalid-request"):
+            await server.call_tool(tool, {"targets": targets, "limit": 1})
+        with pytest.raises(ToolError, match="invalid-request"):
+            await server.call_tool(tool, {"targets": ["src/helpers.py::missing"]})
 
     try:
         asyncio.run(exercise())

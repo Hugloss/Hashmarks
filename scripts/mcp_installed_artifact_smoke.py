@@ -27,6 +27,7 @@ _EXPECTED_TOOLS = [
     "repository_evidence",
     "repository_findings",
     "structural_locality",
+    "navigation_profile",
     "evidence_comparison",
 ]
 

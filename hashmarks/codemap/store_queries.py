@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from collections import OrderedDict
 from dataclasses import dataclass, field
+from string import whitespace
 from typing import TYPE_CHECKING, cast
 
 if TYPE_CHECKING:
@@ -808,6 +809,76 @@ class WorkspaceMapQueryMixin:
                 (limit,),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def navigation_files(self, prefix: str, *, limit: int) -> list[str]:
+        """Read a deterministic prefix of visible parsed files for overlap evidence."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT path FROM file_map f
+                   WHERE f.evidence_visibility='source' AND f.parse_error IS NULL
+                     AND (:root='' OR path=:root OR (path>=:lower AND path<:upper))
+                     AND (f.language='python' OR EXISTS (
+                       SELECT 1 FROM symbol s WHERE s.path=f.path
+                       AND s.kind IN ('function','method','class')))
+                   ORDER BY path LIMIT :bound""",
+                {
+                    "root": prefix,
+                    "lower": prefix + "/",
+                    "upper": prefix + "0",
+                    "bound": limit,
+                },
+            ).fetchall()
+        return [str(row[0]) for row in rows]
+
+    def navigation_targets(
+        self, prefix: str, *, limit: int
+    ) -> tuple[int, list[tuple[str, str]]]:
+        """Count eligible indexed callables and return the largest spans in scope."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        if type(limit) is not int or limit < 1:
+            raise ValueError("limit must be >= 1")
+        # Match the exact file or the same binary descendant range as paths_under.
+        scope = (
+            "AND (s.path=:prefix OR (s.path>=:lower AND s.path<:upper))"
+            if prefix
+            else ""
+        )
+        # SQLite trim() needs the full str.strip() set used by target lookup.
+        # Filter before COUNT and LIMIT so an alias cannot displace a valid row.
+        spaces = (
+            whitespace + "\x1c\x1d\x1e\x1f\x85\xa0\u1680"
+            "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
+            "\u2028\u2029\u202f\u205f\u3000"
+        )
+        self._count_read("navigation_targets")
+        with self._lock:
+            rows = self._db.execute(
+                f"""SELECT s.path,s.qualname,COUNT(*) OVER () AS eligible
+                FROM symbol s JOIN file_map f ON f.path=s.path
+                WHERE f.evidence_visibility='source' AND f.parse_error IS NULL
+                  AND s.kind IN ('function','method')
+                  AND s.start_line>=1 AND s.end_line>=s.start_line
+                  AND s.path!='' AND s.path=trim(s.path,:space)
+                  AND instr(s.path,'::')=0 AND instr(s.path,:backslash)=0
+                  AND s.qualname!='' AND s.qualname=trim(s.qualname,:space)
+                  {scope}
+                ORDER BY (s.end_line-s.start_line) DESC,s.path,s.start_line,s.qualname
+                LIMIT :bound""",
+                {
+                    "prefix": prefix,
+                    "lower": prefix + "/",
+                    "upper": prefix + "0",
+                    "space": spaces,
+                    "backslash": "\\",
+                    "bound": limit,
+                },
+            ).fetchall()
+        return (int(rows[0]["eligible"]) if rows else 0), [
+            (str(row["path"]), str(row["qualname"])) for row in rows
+        ]
 
     def lexical_declaration_candidates(
         self,

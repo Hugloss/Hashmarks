@@ -104,7 +104,7 @@ The default receipt is `dist/chatgpt-secure-mcp-tunnel-handoff.json`. It binds:
 - for source-managed handoffs, the actual imported Hashmarks source root and canonical repository content identity;
 - the exact stdio `mcp_command_argv` and shell-safe `mcp_command`;
 - the negotiated MCP protocol/server identity/version and server instructions, with CLI and MCP versions required to agree;
-- the complete current fourteen-tool read-only catalog and annotations;
+- the complete read-only tool catalog and annotations;
 - explicit authority that Secure MCP Tunnel, ChatGPT configuration, and credentials remain external.
 
 To hand that already-qualified stdio command to OpenAI's tunnel client, create/select a tunnel in the OpenAI Platform first, then keep the runtime API key outside Hashmarks and run the OpenAI-owned client. For example:
@@ -146,7 +146,7 @@ first intent sentence of each selected tool's existing canonical catalog
 description in server-level discovery instructions. All selected tools use
 the same registry in canonical order; there is no separate privileged
 shortlist of tools that receive discoverability hints. It does not synthesize new
-routing rules, recommend withheld tools, or change the full 14-tool server
+routing rules, recommend withheld tools, or change the full server
 instructions. This enables independent EvalShot discovery comparisons while
 holding the selected tool inventory and repository-evidence semantics explicit.
 The changed instructions affect the projection identity for newly generated
@@ -171,6 +171,7 @@ Hashmarks intentionally exposes a small read-only repository-intelligence tool c
 | `source_observation` | exact revision-bound literals, original byte-range receipts, or native JavaScript/TypeScript syntax in explicit source members |
 | `evidence_comparison` | caller-supplied structural-locality, binding, or external diagnostic endpoint comparison, preserving native uncertainty and completeness |
 | `structural_locality` | static structural locality, exact callers and unresolved candidates for one symbol |
+| `navigation_profile` | compare one-hop navigation around explicit symbols or the longest indexed functions in a scope |
 | `repository_evidence` | exact evidence bindings, explicit changed-path coverage, or supplied verification membership with native source qualification |
 | `repository_findings` | existing bounded import, cache, and concurrency repository findings |
 
@@ -378,6 +379,7 @@ identities before combining facts from different requests.
 | `task_evidence` | `{"view":"first_look"}` | Owner locator and proof scope, ambiguity, freshness, verifier relevance and retrieval bounds |
 | `task_evidence` | `{"result_mode":"default","view":"source","token_budget":512}` | The admitted source or its smaller representation, source budget, and any pending range |
 | `structural_locality` | `{"target":"src/worker.py::Worker.run","max_depth":1,"view":"calls"}` | Direct indexed calls, exact and unresolved caller observations, and limits |
+| `navigation_profile` | `{"path":"src","limit":5,"overlap":true}` or `{"targets":["src/worker.py::Worker.run","src/jobs.py::publish"]}` | [Selected spans, distinct context lines and bounded call evidence](../reference/STRUCTURAL_LOCALITY.md#navigation-profiles) |
 | `post_change` | `{"view":"changes"}` | Invalidations, reused roles, bounded path changes, replacement locators and a same-server comparison reference when available |
 
 Supply the task string to each task request. The Python equivalents in
