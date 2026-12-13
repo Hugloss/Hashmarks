@@ -388,6 +388,25 @@ only the supplied packet. For an exact symbol in Python,
 return a size report without a body. Existing `source_observation` requests
 expose explicit line context or byte ranges in MCP.
 
+The `source_observation` text is one compact JSON record, including for
+`result_mode="bindings"`. Its decoded value equals the structured response.
+Printable Unicode stays readable. Line separators and other nonprinting
+characters stay escaped inside the record.
+
+For a task such as `Inspect Settings.timeout in consumer.py`,
+`view="first_look"` shows matching declared fields when the producer can
+locate them. `requested_path` identifies the retrieval row. Use each shown
+field's `path`, class line and field line to locate the declaration, which
+may be in a different file. This reports source syntax only. The task owner
+and field location are independent. If the import is unresolved, an
+unavailable disclosure supplies no field absence evidence.
+
+The field view uses the initial packet's selection and omission counts.
+Group omissions and field omissions within retained groups are separate.
+Overlay each `shown` row on the optional `shared` qualifiers. An annotation
+or default record exceeding 512 encoded UTF-8 bytes retains its syntax
+state and `details_omitted=true`. Inspect the native packet for that detail.
+
 Repeated locator collections display up to three rows with omitted counts.
 The selected relevance locator is separate from the candidate rows omitted
 from the first look. `display_qualified` requires current freshness and the
@@ -443,11 +462,25 @@ session, retain the original v5 packet before editing. A new read after
 editing cannot replace the original observation.
 
 For multiple edits, pass `view="changes"` to `post_change`. The text reports
-all role invalidations and reuse labels, the first three path changes in
-producer order, and any additional path count in `path_changes_omitted`.
+all role invalidations and reuse labels. It shows up to three paths, retaining
+one example of each observed addition, removal and modification before filling
+remaining slots with other edits, then other paths. Displayed paths stay in
+producer order. `path_changes_omitted` counts undisplayed rows and
+`omitted_path_states` breaks that count down by observed state.
 Replacement locators include owner proof scope and verification qualifiers.
+When `verification-qualification` changes, direct and indirect symbols and
+intermediate paths have separate bounded lists and omission counts.
+`field-declarations` signals a change to the observed field disclosure,
+even when the consumer's own file revision is unchanged.
 The host retains the complete native v2 delta in `structuredContent`, including
 source bodies, full plan details and every path change.
+
+The focused relationship summary retains both count scopes and each
+producer's freshness, collection state and truncation when supplied.
+`details_ref` points into the native delta. An unchanged pair of identical
+endpoint summaries can use `before.value_ref` to point at the displayed
+`after` summary. A null endpoint remains unavailable. Comparing these
+summaries does not compare the underlying claim sets.
 
 The focused text also returns `source_evidence_identity` for the exact v5
 packet generated during that comparison. For the next reported edit, pass

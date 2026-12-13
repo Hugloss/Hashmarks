@@ -9,6 +9,7 @@ from typing import Any
 from contract_assertions import assert_records
 
 from hashmarks.codemap import CodeMap
+from hashmarks.evidence_inspection import post_change_view
 from hashmarks.evidence_presentation import present_repository_evidence
 
 _SYMBOL = "scip-python python example 0.1.0 `src.engine`/normalize_widget()."
@@ -198,6 +199,58 @@ def test_post_change_reports_semantic_freshness_without_comparing_claim_sets(
     assert '"freshness":"stale"' in projection["text"]
 
 
+def test_stale_task_summary_does_not_repeat_the_claims_it_omitted(
+    tmp_path: Path,
+) -> None:
+    _repository(tmp_path)
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        cm.native.import_scip(_index(tmp_path, count=65))
+        before = cm.tasks.evidence(_TASK)
+        path = "src/engine.py"
+        unchanged = cm.changes.task_delta(_TASK, [path], previous_evidence=before)
+        (tmp_path / path).write_text(
+            "def normalize_widget(value: str) -> str:\n    return value.strip().lower()\n"
+        )
+        delta, current = cm.changes.task_delta_observation(
+            _TASK, [path], previous_evidence=before
+        )
+    relationships: Any = current.get("semantic_relationships")
+    assert len(relationships["claims"]) == 8
+    assert relationships["claims"] == relationships["evidence"]["claims"]
+    native: Any = delta.get("semantic_relationships")
+    assert "claims" not in native["after"]
+    assert "claims" not in native["after"]["evidence"]
+    assert native["after"]["claims_omitted_from_summary"] == 8
+    assert native["after"]["evidence"]["omitted_from_presentation"] == 56
+    assert native["after"]["evidence"]["qualifications"][0]["freshness"] == "stale"
+    original = json.dumps(delta, sort_keys=True)
+    display: Any = post_change_view(delta)["semantic_relationships"]
+    assert display["changed"] is True
+    assert display["claim_set_comparison"] == "not-performed"
+    assert display["negative_evidence_admissible"] is False
+    for endpoint, freshness in (("before", "current"), ("after", "stale")):
+        shown = display[endpoint]
+        assert shown["claims_omitted_from_summary"] == 8
+        assert shown["evidence"]["omitted_from_presentation"] == 56
+        assert shown["evidence"]["qualifications"][0]["freshness"] == freshness
+        assert shown["evidence"]["qualifications"][0]["truncated"] is True
+        assert (
+            shown["evidence"]["observation_identity"]
+            == native[endpoint]["evidence"]["observation_identity"]
+        )
+        assert (
+            shown["observed_relationship_count_scope"]
+            == native[endpoint]["observed_relationship_count_scope"]
+        )
+    assert json.dumps(delta, sort_keys=True) == original
+    assert len(json.dumps(display)) < len(json.dumps(native)) * 0.6
+    noop: Any = post_change_view(unchanged)["semantic_relationships"]
+    assert noop["changed"] is False
+    assert noop["before"] == {"value_ref": "/semantic_relationships/after"}
+    assert noop["after"]["evidence"]["qualifications"][0]["freshness"] == "current"
+
+
 def test_post_change_zero_scip_observation_becomes_unavailable_not_absent(
     tmp_path: Path,
 ) -> None:
@@ -221,6 +274,12 @@ def test_post_change_zero_scip_observation_becomes_unavailable_not_absent(
     )
     assert evidence["after"] is None
     assert evidence["negative_evidence_admissible"] is False
+    focused: Any = post_change_view(delta)["semantic_relationships"]
+    assert (
+        focused["before"]["observation_state"] == "definition-observed-no-direct-claims"
+    )
+    assert focused["after"] is None
+    assert focused["negative_evidence_admissible"] is False
     projection: Any = present_repository_evidence(delta, format="text")
     assert "after: unavailable in task projection (unknown)" in projection["text"]
 

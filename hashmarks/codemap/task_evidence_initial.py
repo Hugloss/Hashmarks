@@ -480,38 +480,40 @@ def _project_verification(
         }
 
 
-def _project_field_declarations(
-    rows: list[dict[str, Any]], omissions: dict[str, Any]
-) -> None:
-    for index, row in enumerate(rows):
-        context = row.get("field_declarations")
-        if not isinstance(context, dict) or "initial_field_selection" not in context:
-            continue
-        selected = context["initial_field_selection"]["fields"]
-        observed_fields = sum(
-            len(group["value"]["fields"]) for group in context["groups"]
-        )
-        if len(selected) == observed_fields:
-            continue
-        retained = []
-        for group_index, group in enumerate(context["groups"]):
-            fields = group["value"]["fields"]
-            chosen = [
-                field
-                for field_index, field in enumerate(fields)
-                if [group_index, field_index] in selected
-            ]
+def initial_field_context(
+    context: dict[str, Any], *, index: int, omissions: dict[str, Any] | None = None
+) -> dict[str, Any]:
+    """Apply the producer's field positions once, including for a focused v5 read."""
+    if (
+        "initial_field_projection" in context
+        or "initial_field_selection" not in context
+    ):
+        return context
+    selected = context["initial_field_selection"]["fields"]
+    observed_fields = sum(len(group["value"]["fields"]) for group in context["groups"])
+    if len(selected) == observed_fields:
+        return context
+    retained = []
+    for group_index, group in enumerate(context["groups"]):
+        fields = group["value"]["fields"]
+        chosen = [
+            field
+            for field_index, field in enumerate(fields)
+            if [group_index, field_index] in selected
+        ]
+        if omissions is not None:
             ref = f"/retrieval/results/{index}/field_declarations/groups/{group_index}/value/fields"
             omissions["collections"][ref] = {
                 "observed_in_source_packet": len(fields),
                 "returned": len(chosen),
                 "omitted": len(fields) - len(chosen),
             }
-            if chosen:
-                group["value"]["fields"] = chosen
-                retained.append(group)
-        context["groups"] = retained
-        context["initial_field_projection"] = {
+        if chosen:
+            retained.append({**group, "value": {**group["value"], "fields": chosen}})
+    return {
+        **context,
+        "groups": retained,
+        "initial_field_projection": {
             "coverage": "projection-only",
             "returned_groups": len(retained),
             "returned_fields": len(selected),
@@ -519,7 +521,19 @@ def _project_field_declarations(
             "omitted_fields": observed_fields - len(selected),
             "source_group_indexes": sorted({group for group, _ in selected}),
             "source_field_indexes": selected,
-        }
+        },
+    }
+
+
+def _project_field_declarations(
+    rows: list[dict[str, Any]], omissions: dict[str, Any]
+) -> None:
+    for index, row in enumerate(rows):
+        context = row.get("field_declarations")
+        if isinstance(context, dict):
+            row["field_declarations"] = initial_field_context(
+                context, index=index, omissions=omissions
+            )
 
 
 def initial_task_evidence(packet: Mapping[str, Any]) -> InitialTaskEvidenceProjection:
