@@ -6,6 +6,7 @@ import re
 from collections.abc import Mapping, Sequence
 
 from hashmarks.operation_contract import operation_response
+from hashmarks.paths import normalize_relative_path
 
 from .structural_locality_model import (
     LOCALITY_DELTA_SCHEMA,
@@ -131,15 +132,70 @@ def _delta_incomparability_reasons(
     return issues
 
 
-def _delta_nodes(packet: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
-    rows = packet.get("nodes", [])
-    if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes, bytearray)):
-        return {}
-    return {
-        str(row.get("symbol_id")): row
-        for row in rows
-        if isinstance(row, Mapping) and row.get("symbol_id")
-    }
+def _counted_inventory(
+    packet: Mapping[str, object], entries: object, count_key: str
+) -> set[str] | None:
+    """Only an explicit, duplicate-free list can witness zero or more members."""
+    dimensions = packet.get("dimensions")
+    if not isinstance(dimensions, Mapping) or not isinstance(entries, list):
+        return None
+    count = dimensions.get(count_key)
+    if type(count) is not int or count != len(entries):
+        return None
+    members: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, str) or not entry.strip() or entry in members:
+            return None
+        members.add(entry)
+    return members
+
+
+def _symbol_inventory(packet: Mapping[str, object]) -> set[str] | None:
+    rows = packet.get("nodes")
+    if not isinstance(rows, list) or not rows:
+        return None
+    ids = [row.get("symbol_id") if isinstance(row, Mapping) else None for row in rows]
+    return _counted_inventory(packet, ids, "symbol_count")
+
+
+def _verifier_inventory(packet: Mapping[str, object]) -> set[str] | None:
+    paths = _counted_inventory(
+        packet, packet.get("verification_paths"), "verifier_file_count"
+    )
+    if paths is None:
+        return None
+    if "verification_path_reasons" in packet:
+        reasons = packet["verification_path_reasons"]
+        if not isinstance(reasons, list) or len(reasons) != len(paths):
+            return None
+    try:
+        if any(
+            normalize_relative_path(path, allow_root=False) != path for path in paths
+        ):
+            return None
+    except ValueError:
+        return None
+    return paths
+
+
+def _inventory_changes(
+    before: set[str] | None,
+    after: set[str] | None,
+    *,
+    name: str,
+    count_key: str,
+    dimensions: dict[str, int],
+    issues: list[str],
+) -> tuple[list[str], list[str]]:
+    if before is None:
+        issues.append(f"before-{name}-inventory")
+    if after is None:
+        issues.append(f"after-{name}-inventory")
+    if before is None or after is None:
+        # Withhold the unsupported count as well as additions and removals.
+        dimensions.pop(count_key, None)
+        return [], []
+    return sorted(after - before), sorted(before - after)
 
 
 def _integer_dimension_delta(
@@ -189,13 +245,6 @@ def _native_relation_evidence(
     return {str(value) for value in producers}, keys, True
 
 
-def _string_set(packet: Mapping[str, object], key: str) -> set[str]:
-    values = packet.get(key, [])
-    if not isinstance(values, Sequence) or isinstance(values, (str, bytes, bytearray)):
-        return set()
-    return {str(value) for value in values if value}
-
-
 def _native_relationship_delta(
     before: Mapping[str, object],
     after: Mapping[str, object],
@@ -231,14 +280,27 @@ def structural_locality_delta(
 ) -> dict[str, object]:
     """Compare two structural-locality packets without interpreting the tradeoff."""
     issues = _delta_incomparability_reasons(before, after)
-    before_nodes, after_nodes = _delta_nodes(before), _delta_nodes(after)
     dimension_delta, dimensions_valid = _integer_dimension_delta(
         before.get("dimensions"), after.get("dimensions")
     )
     if not dimensions_valid:
         issues.append("dimensions")
-    before_verifiers = _string_set(before, "verification_paths")
-    after_verifiers = _string_set(after, "verification_paths")
+    introduced, removed = _inventory_changes(
+        _symbol_inventory(before),
+        _symbol_inventory(after),
+        name="symbol",
+        count_key="symbol_count",
+        dimensions=dimension_delta,
+        issues=issues,
+    )
+    verifiers_added, verifiers_removed = _inventory_changes(
+        _verifier_inventory(before),
+        _verifier_inventory(after),
+        name="verifier",
+        count_key="verifier_file_count",
+        dimensions=dimension_delta,
+        issues=issues,
+    )
     native_delta = _native_relationship_delta(before, after, issues)
     # No comparable producer at either endpoint means no absence claim.
     semantic = {
@@ -253,11 +315,11 @@ def structural_locality_delta(
         ),
         "comparable": not issues,
         "incomparability_reasons": sorted(set(issues)),
-        "introduced_symbol_ids": sorted(set(after_nodes) - set(before_nodes)),
-        "removed_symbol_ids": sorted(set(before_nodes) - set(after_nodes)),
+        "introduced_symbol_ids": introduced,
+        "removed_symbol_ids": removed,
         "dimension_delta": dimension_delta,
-        "verification_paths_added": sorted(after_verifiers - before_verifiers),
-        "verification_paths_removed": sorted(before_verifiers - after_verifiers),
+        "verification_paths_added": verifiers_added,
+        "verification_paths_removed": verifiers_removed,
         **native_delta,
         "claims": {
             "architectural_improvement": False,

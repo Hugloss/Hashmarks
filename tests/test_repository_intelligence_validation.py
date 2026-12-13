@@ -2,9 +2,11 @@ from __future__ import annotations
 
 from copy import deepcopy
 
+import pytest
 from contract_assertions import assert_array, assert_object
 
 from hashmarks import (
+    CodeMap,
     native_producer_implementation_identity,
     validate_repository_intelligence_evidence,
 )
@@ -160,6 +162,118 @@ def test_public_validator_requires_executable_shape_only_for_available_verificat
     )
     assert invalid["valid"] is False
     assert "invalid-verification-argv" in assert_array(invalid["reasons"])
+
+
+@pytest.fixture(scope="module")
+def produced_plans(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> dict[str, dict[str, object]]:
+    root = tmp_path_factory.mktemp("verification-plans")
+    (root / "tests").mkdir()
+    path = "tests/test_widget.py"
+    (root / path).write_text("def test_widget(): pass\n", encoding="utf-8")
+    (root / "tests/widget_test.go").write_text("package tests\n", encoding="utf-8")
+    (root / "go.mod").write_text("module example.org/widget\n", encoding="utf-8")
+    (root / "widget.py").write_text("x = 1\n", encoding="utf-8")
+    with CodeMap(root) as cm:
+        cm.index.sync()
+        return {
+            "node": dict(cm.verification.plan(path, symbol="test_widget")),
+            "file": dict(cm.verification.plan(path)),
+            "package": dict(cm.verification.plan("tests/widget_test.go")),
+            "unavailable": dict(cm.verification.plan("widget.py")),
+        }
+
+
+def test_verification_plan_accepts_current_and_legacy_projections(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    optional = {
+        "command_intent_authority",
+        "execution_authority",
+        "verification_target",
+    }
+    for kind, packet in produced_plans.items():
+        assert packet["available"] is (kind != "unavailable")
+        legacy = {key: value for key, value in packet.items() if key not in optional}
+        for projection in (packet, legacy):
+            checked = validate_repository_intelligence_evidence(projection)
+            assert checked["valid"] is True
+            assert (
+                assert_object(checked["normalized"])["available"] is packet["available"]
+            )
+            assert checked["execution_authority"] == "external"
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("execution_authority", "hashmarks"),
+        ("execution_authority", None),
+        ("execution_authority", True),
+        ("command_intent_authority", "required"),
+        ("command_intent_authority", None),
+        ("command_intent_authority", ["advisory-only"]),
+    ],
+)
+def test_verification_plan_rejects_conflicting_authority_when_supplied(
+    produced_plans: dict[str, dict[str, object]],
+    field: str,
+    value: object,
+) -> None:
+    for packet in produced_plans.values():
+        checked = validate_repository_intelligence_evidence({**packet, field: value})
+        assert checked["valid"] is False
+        assert field.replace("_", "-") + "-mismatch" in assert_array(checked["reasons"])
+        assert checked["normalized"] is None
+        assert checked["execution_authority"] == "external"
+
+
+@pytest.mark.parametrize(
+    "target",
+    [
+        None,
+        [],
+        {},
+        {"path": "tests/test_widget.py"},
+        {"test_symbol": "test_widget"},
+        {"path": "tests/other.py", "test_symbol": "test_widget"},
+        {"path": "tests/test_widget.py", "test_symbol": "test_other"},
+        {"path": "tests/test_widget.py", "test_symbol": None},
+        {"path": "tests/test_widget.py", "test_symbol": "test_widget", "argv": []},
+    ],
+)
+def test_verification_plan_rejects_malformed_or_conflicting_target(
+    produced_plans: dict[str, dict[str, object]],
+    target: object,
+) -> None:
+    packet = {**produced_plans["node"], "verification_target": target}
+    checked = validate_repository_intelligence_evidence(packet)
+    assert checked["valid"] is False
+    assert "invalid-verification-target" in assert_array(checked["reasons"])
+    assert checked["normalized"] is None
+
+
+def test_verification_target_cannot_add_a_symbol_or_strengthen_an_unavailable_plan(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    for kind in ("file", "package", "unavailable"):
+        plan = produced_plans[kind]
+        target = {
+            "path": plan["path"],
+            "test_symbol": "test_other" if kind != "unavailable" else None,
+        }
+        checked = validate_repository_intelligence_evidence(
+            {**plan, "verification_target": target}
+        )
+        assert checked["valid"] is False
+    for invalid in ("", " ", True, 7):
+        plan = produced_plans["node"]
+        target = {"path": plan["path"], "test_symbol": invalid}
+        checked = validate_repository_intelligence_evidence(
+            {**plan, "test_symbol": invalid, "verification_target": target}
+        )
+        assert checked["valid"] is False
 
 
 def test_public_validator_checks_snapshot_and_delta_observer_authority() -> None:
