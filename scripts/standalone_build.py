@@ -16,8 +16,13 @@ PYINSTALLER_ARGS = (
     "hashmarks",
     "--collect-all",
     "hashmarks",
+    # Grammar bindings are imported dynamically by the native syntax provider.
+    "--collect-all",
+    "tree_sitter_language_pack",
     "--recursive-copy-metadata",
     "hashmarks",
+    "--recursive-copy-metadata",
+    "tree-sitter-language-pack",
     "scripts/hashmarks_entrypoint.py",
 )
 

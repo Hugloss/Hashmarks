@@ -10,8 +10,11 @@ from itertools import combinations, islice
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
+from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .navigation_overlap_projection import OverlapCursor, project_overlap
+from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
 from .structural_locality import _body_without_docstring
@@ -108,16 +111,12 @@ def _group(sites: list[_Site], **facts: str) -> dict[str, object]:
         "site_count": len(sites),
         "sites": [
             {"path": path, "line": line, "name": name}
-            for path, line, name in [*first.values(), *rest][:_MAX_SITES]
+            for path, line, name in [*first.values(), *rest]
         ],
     }
 
 
-def _preview(groups: list[dict[str, object]]) -> dict[str, object]:
-    return {"observed_groups": len(groups), "groups": groups[:_MAX_GROUPS]}
-
-
-def _names(facts: _Observations, family: str) -> dict[str, object]:
+def _names(facts: _Observations, family: str) -> list[dict[str, object]]:
     groups = []
     seen = set()
     for (kind, terms), sites in sorted(facts.names.items()):
@@ -127,10 +126,10 @@ def _names(facts: _Observations, family: str) -> dict[str, object]:
         if identity not in seen:
             groups.append(_group(sites, kind=kind, shared_terms=terms))
             seen.add(identity)
-    return _preview(groups)
+    return groups
 
 
-def _defaults(facts: _Observations) -> dict[str, object]:
+def _defaults(facts: _Observations) -> list[dict[str, object]]:
     groups = []
     for key, occurrences in sorted(facts.defaults.items()):
         sites = [site for site, _ in occurrences]
@@ -145,7 +144,7 @@ def _defaults(facts: _Observations) -> dict[str, object]:
                 syntax="expression-present" if None in literals else state,
             )
         )
-    return _preview(groups)
+    return groups
 
 
 def _observe_file(
@@ -176,8 +175,23 @@ def _observe_file(
     return len(raw)
 
 
+def _provider_signatures(
+    structure: RepositoryStructure, paths: list[str]
+) -> dict[str, str | None]:
+    grammars = {source_grammar(path) for path in paths}
+    return {
+        grammar: structure.index.range_provider.signature(grammar)
+        for grammar in sorted(item for item in grammars if item is not None)
+    }
+
+
 def navigation_overlap(
-    structure: RepositoryStructure, prefix: str, targets: tuple[str, ...]
+    structure: RepositoryStructure,
+    prefix: str,
+    targets: tuple[str, ...],
+    *,
+    cursor: OverlapCursor | None = None,
+    repository_identity: str,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     paths = (
@@ -193,7 +207,7 @@ def navigation_overlap(
             skipped += 1
         else:
             used += size
-    return {
+    observation = {
         "scope": "target-files" if targets else "scoped-files",
         "bounds": {
             "files": _MAX_FILES,
@@ -207,14 +221,32 @@ def navigation_overlap(
         "more_files": len(paths) > _MAX_FILES,
         "body_limit_count": facts.body_limit_count,
         "negative_evidence_admissible": False,
+    }
+    families = {
         "file_names": _names(facts, "file"),
         "symbol_names": _names(facts, "symbol"),
-        "python_bodies": _preview(
-            [
-                _group(sites)
-                for sites in facts.bodies.values()
-                if len({site[0] for site in sites}) > 1
-            ]
-        ),
+        "python_bodies": [
+            _group(sites)
+            for sites in facts.bodies.values()
+            if len({site[0] for site in sites}) > 1
+        ],
         "python_defaults": _defaults(facts),
+    }
+    return {
+        **observation,
+        **project_overlap(
+            families,
+            {
+                "repository_identity": repository_identity,
+                "provider_implementation_identity": native_producer_implementation_identity(),
+                "syntax_provider_signatures": _provider_signatures(
+                    structure, paths[:_MAX_FILES]
+                ),
+                "selection": {"prefix": prefix, "targets": targets},
+                "observation": observation,
+            },
+            cursor,
+            group_limit=_MAX_GROUPS,
+            site_limit=_MAX_SITES,
+        ),
     }

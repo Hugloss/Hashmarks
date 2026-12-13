@@ -603,7 +603,11 @@ def _navigation_profile_code(args: Namespace) -> int:
     value = _call_codemap(
         args,
         lambda codemap: codemap.structure.navigation_profile(
-            args.targets or None, path=args.path, limit=args.limit, overlap=args.overlap
+            args.targets or None,
+            path=args.path,
+            limit=args.limit,
+            overlap=args.overlap,
+            overlap_cursor=args.overlap_cursor,
         ),
     )
     if args.table:
@@ -1154,6 +1158,10 @@ def _add_navigation_profile_cli(
         "--overlap",
         action="store_true",
         help="also compare names, Python bodies and default settings across scoped files",
+    )
+    profile.add_argument(
+        "--overlap-cursor",
+        help="inspect a returned overlap continuation using the same scope and --overlap",
     )
     display = profile.add_mutually_exclusive_group()
     display.add_argument(

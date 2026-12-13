@@ -59,6 +59,56 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
     return lines
 
 
+def _coverage_rows(packet: dict[str, object]) -> list[str]:
+    if "coverage" not in packet:
+        return []
+    coverage = cast("dict[str, object]", packet["coverage"])
+    lines = [
+        f"Coverage: {coverage['indexed_files']} source-visible indexed files "
+        f"({coverage['scope']})."
+    ]
+    for language in cast("list[dict[str, object]]", coverage["languages"]):
+        qualified = language["syntax_qualified_files"]
+        syntax = (
+            "syntax qualification not established"
+            if qualified is None
+            else f"{qualified} syntax-qualified"
+        )
+        name = json.dumps(language["language"])[1:-1]
+        lines.append(
+            f"  {name}: {language['indexed_files']} files; {syntax}; "
+            f"{language['syntax_unavailable_files']} syntax unavailable; "
+            f"{language['parse_error_files']} parse errors; "
+            f"built-in calls: {language['builtin_call_extraction']}."
+        )
+    lines.append(
+        "Index coverage does not establish complete call or test relationships."
+    )
+    return lines
+
+
+def _overlap_continuation_rows(packet: dict[str, object]) -> list[str]:
+    detail = cast("dict[str, object]", packet.get("overlap", {}))
+    bounds = cast("dict[str, object]", packet["bounds"])
+    lines = (
+        ["Overlap continuation: only the requested family or site page is shown."]
+        if "overlap_continuation" in bounds
+        else []
+    )
+    for family in ("file_names", "symbol_names", "python_bodies", "python_defaults"):
+        result = cast("dict[str, object]", detail.get(family, {}))
+        groups = cast("list[dict[str, object]]", result.get("groups", []))
+        if result.get("next_cursor") or any(
+            group.get("next_sites_cursor") for group in groups
+        ):
+            lines.append(
+                "More overlap groups or sites are available. Omit --table for cursors; "
+                "pass --overlap-cursor with the same scope and --overlap."
+            )
+            break
+    return lines
+
+
 def navigation_table(packet: dict[str, object]) -> str:
     """Summarize selected targets without adding a score or extrapolating totals."""
     selection = cast("dict[str, object]", packet["selection"])
@@ -69,7 +119,9 @@ def navigation_table(packet: dict[str, object]) -> str:
         return "\n".join(
             [
                 "No eligible indexed functions or methods observed in this scope.",
+                *_coverage_rows(packet),
                 *_overlap_rows(packet),
+                *_overlap_continuation_rows(packet),
             ]
         )
     files = "file" if summary["file_count"] == 1 else "files"
@@ -78,11 +130,13 @@ def navigation_table(packet: dict[str, object]) -> str:
         [
             f"{selection['selected_count']} of {selection['eligible_count']} targets "
             f"({selection['basis']}, one hop, {freshness['state']})",
+            *_coverage_rows(packet),
             "FileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target",
             *(_row(row) for row in rows),
             f"Selected targets span {summary['context_lines']} distinct {lines} "
             f"in {summary['file_count']} {files} including resolved direct calls.",
             "External includes unindexed calls. The Tests column counts related files.",
             *_overlap_rows(packet),
+            *_overlap_continuation_rows(packet),
         ]
     )

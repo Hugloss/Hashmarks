@@ -25,7 +25,11 @@ def test_standalone_build_owns_packager_version_and_exact_argv() -> None:
         "hashmarks",
         "--collect-all",
         "hashmarks",
+        "--collect-all",
+        "tree_sitter_language_pack",
         "--recursive-copy-metadata",
         "hashmarks",
+        "--recursive-copy-metadata",
+        "tree-sitter-language-pack",
         "scripts/hashmarks_entrypoint.py",
     )

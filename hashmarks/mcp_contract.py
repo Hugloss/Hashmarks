@@ -325,9 +325,9 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "navigation_profile",
         (
-            "Profile direct calls and spans for 1–16 path::qualname targets or the longest "
-            "functions (optional path and limit, default 5). Set overlap=true for shared "
-            "names, Python bodies and default settings."
+            "Profile spans, calls and analysis coverage for exact path::qualname targets "
+            "or longest functions (path/limit). Use overlap=true for shared names/syntax "
+            "and overlap_cursor with the same scope for more sites."
         ),
         "navigation_profile",
     ),

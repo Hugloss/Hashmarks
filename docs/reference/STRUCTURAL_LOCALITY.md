@@ -46,7 +46,7 @@ Python method. A request can use either of two selection methods.
   comparing different samples.
 
 The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
-freshness, measurement bounds, selection, target rows and a summary. The
+freshness, measurement bounds, selection, scoped index coverage, target rows and a summary. The
 terminal table displays a subset. Its columns have these meanings.
 
 | Column | Meaning |
@@ -65,6 +65,40 @@ Every target uses one hop, up to 64 outgoing calls and up to 256 references
 per symbol. The table marks truncated calls, bounded candidate searches and
 incomplete target reference queries. Zero observed calls cannot establish
 absence. Use `structural-locality` on a specific target for full edge details.
+
+### Understand missing analysis
+
+`coverage` describes all source-visible indexed files in the requested scope,
+including files with a recorded parse failure or no eligible callable. It is
+independent of the target limit. Explicit targets count their containing files
+once. These counts come from the same synchronized generation as the target
+rows; they do not prove that every filesystem member was discovered or indexed.
+Outline-only and denied members contribute no paths, error messages or counts.
+
+The selection state distinguishes `targets-observed`,
+`no-eligible-callables-observed` and
+`no-source-visible-indexed-files-observed`. The last state is an index
+observation, not proof of an empty or missing directory. Per-language counts
+separate `syntax_unavailable_files` from `parse_error_files` and report indexed
+declarations, callables, call edges and import edges. Raw parser errors and
+source values are not included.
+
+Capability fields distinguish declaration extraction from call and verification
+evidence. Python uses its AST for declarations and calls. Native ECMAScript
+syntax supplies declarations and imports; the built-in parser does not emit
+call edges. Go and Rust advisory outlines and other optional native ranges do
+not establish whole-file syntax qualification. Their
+`syntax_qualified_files` value is `null`, rather than treating a missing parser
+error as success. Custom-provider call edges remain visible in the indexed
+counts, but their parser provenance is `configured-provider-index` and their
+syntax qualification remains `null`. Reference evidence is bounded indexed
+edge-name candidates; that label does not claim exact binding. All relationship
+completeness remains `not-established`.
+
+The table includes these coverage limits even when no target is selected.
+An unavailable syntax provider and zero observed declarations therefore remain
+distinguishable. `negative_evidence_admissible` remains `false`: neither zero
+calls nor zero related test files establishes absence or test coverage.
 
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
@@ -104,7 +138,37 @@ entry points can identify files to compare even if their helper names differ.
 The scan reads up to 256 files in path order and up to 8 MiB of source.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
 The response reports limits, skipped file and body counts and up to eight
-groups per family with four locations each. Narrow the path for more detail.
+groups per family with four locations each. JSON includes `next_cursor` on
+each family and `next_sites_cursor` on each group when that bounded observation
+contains more groups or locations. Pass a returned cursor with the same scope
+and `overlap` enabled to inspect the next page.
+
+```python
+with CodeMap(".") as repository:
+    first = repository.structure.navigation_profile(path="src", overlap=True)
+    cursor = first["overlap"]["python_defaults"]["next_cursor"]
+    if cursor is not None:
+        following = repository.structure.navigation_profile(
+            path="src", overlap=True, overlap_cursor=cursor
+        )
+```
+
+The CLI accepts `--overlap-cursor TOKEN`; MCP accepts `"overlap_cursor": "TOKEN"`.
+Use JSON to retrieve the tokens. A continuation projects just the requested
+family, or one group's site page, while retaining every family's observed
+group count. Page offsets, shown counts and counts omitted from the current
+page describe the projection. Groups with repeated same-line occurrences preserve those
+occurrences when paging through their sites.
+
+Each continuation reobserves the same bounded input. The cursor binds the
+repository fingerprint, provider implementation, scope, scan bounds and visible
+group observations. A changed input or scope rejects the cursor: request a new
+first page instead of combining incompatible observations. Cursors carry no
+source text, default values or body hashes. They create no server-side state
+and do not increase the file, byte or body-node limits. Narrow the path when
+those observation limits are reached; pagination only retrieves facts already
+inside that bounded observation.
+
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
 

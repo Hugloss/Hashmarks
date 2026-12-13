@@ -249,8 +249,8 @@ jobs:
           version: "0.12.15"
           enable-cache: false
       - run: uv python install 3.14
-      - name: Materialize locked Hashmarks + MCP runtime
-        run: uv sync --frozen --extra mcp --python 3.14
+      - name: Materialize locked Hashmarks, MCP and syntax runtime
+        run: uv sync --frozen --extra mcp --extra syntax --python 3.14
       - name: Build self-contained executable
         run: uv run --frozen --no-sync python scripts/standalone_build.py
       - name: Smoke standalone CLI and MCP
@@ -320,8 +320,8 @@ jobs:
           version: "0.12.15"
           enable-cache: false
       - run: uv python install 3.14
-      - name: Materialize locked Hashmarks + MCP runtime
-        run: uv sync --frozen --extra mcp --python 3.14
+      - name: Materialize locked Hashmarks, MCP and syntax runtime
+        run: uv sync --frozen --extra mcp --extra syntax --python 3.14
       - name: Build self-contained executable
         shell: pwsh
         run: uv run --frozen --no-sync python scripts\standalone_build.py
