@@ -117,6 +117,7 @@ class _ImpactState:
     reads: DecisionScope
     changed: tuple[str, ...]
     per_surface_limit: int
+    excluded: set[str] = field(default_factory=set)
     surfaces: dict[str, list[dict[str, object]]] = field(
         default_factory=lambda: {
             role: []
@@ -333,6 +334,14 @@ class ChangeImpactMixin(ReadScopeOwner):
             self = cast("RepositoryChanges", self)
         state = _ImpactState(self.reads, normalized, impact_limit_per_surface)
         for changed in normalized:
+            # A caller-reported path is still accounted for when it cannot be
+            # used as a relationship or project root, even without an index row.
+            if (
+                self.source.files.decide(changed).evidence_visibility
+                is EvidenceVisibility.DENY
+            ):
+                state.excluded.add(changed)
+                continue
             root_projects = {
                 str(row.get("project_id") or "")
                 for row in self.native._fresh_projects_for_path(changed)[:1]
@@ -544,29 +553,20 @@ class ChangeImpactMixin(ReadScopeOwner):
     ) -> list[dict[str, object]]:
         evidence: list[dict[str, object]] = []
         for path in state.changed:
-            row = state.reads.file_row(path)
-            if row is None:
-                evidence.append(
-                    {
-                        "path": path,
-                        "state": "missing",
-                        "roles": list(change_impact_roles(path)),
-                    }
+            visibility = EvidenceVisibility.DENY if path in state.excluded else None
+            if visibility is None and (row := state.reads.file_row(path)) is not None:
+                visibility = EvidenceVisibility(str(row["evidence_visibility"]))
+            item: dict[str, object] = {
+                "path": path,
+                "state": "missing",
+                "roles": list(change_impact_roles(path)),
+            }
+            if visibility is not None:
+                item["state"] = (
+                    "excluded" if visibility is EvidenceVisibility.DENY else "indexed"
                 )
-                continue
-            visibility = EvidenceVisibility(str(row["evidence_visibility"]))
-            evidence.append(
-                {
-                    "path": path,
-                    "state": (
-                        "excluded"
-                        if visibility is EvidenceVisibility.DENY
-                        else "indexed"
-                    ),
-                    "roles": list(change_impact_roles(path)),
-                    "evidence_visibility": visibility.value,
-                }
-            )
+                item["evidence_visibility"] = visibility.value
+            evidence.append(item)
         return evidence
 
     @staticmethod

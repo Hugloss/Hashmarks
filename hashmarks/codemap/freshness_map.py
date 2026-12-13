@@ -75,13 +75,14 @@ class EvidenceFreshnessMapMixin(ReadScopeOwner):
     ) -> list[dict[str, object]]:
         if TYPE_CHECKING:
             self = cast("RepositoryChanges", self)
-        paths = [
-            str(row.get("path") or "")
-            for row in changed_rows
-            if isinstance(row, Mapping) and row.get("path")
-        ]
         revisions: list[dict[str, object]] = []
-        for path in paths:
+        for changed in changed_rows:
+            if not isinstance(changed, Mapping) or not changed.get("path"):
+                continue
+            path = str(changed["path"])
+            if changed.get("state") == "excluded":
+                revisions.append({"path": path, "revision": None, "state": "excluded"})
+                continue
             file_row = self.reads.file_row(path)
             revisions.append(
                 {

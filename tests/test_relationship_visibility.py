@@ -235,3 +235,51 @@ def test_warm_impact_converges_when_visibility_is_denied_and_restored(
         assert cm.relationships.tests(owner)["tests"] == []
         policy.write_text("")
         assert cm.relationships.tests(owner)["tests"] == [test]
+
+
+@pytest.mark.parametrize("rule", ['visibility="deny"', "index=false"])
+def test_reported_denied_root_does_not_break_other_changes_or_reveal_its_revision(
+    tmp_path: Path, rule: str
+) -> None:
+    from hashlib import sha256
+
+    hidden = "def private_marker(): return 42\n"
+    files = {
+        "hidden.py": hidden,
+        "visible.py": "def public_fn(): return 1\n",
+        "test_visible.py": "from visible import public_fn\n",
+        "test_secret.py": "from hidden import private_marker\n",
+        ".hashmarks-context.toml": f'[[rule]]\npattern="hidden.py"\n{rule}\n',
+    }
+    paths = ["hidden.py", "visible.py"]
+    with _codemap(tmp_path, files) as cm:
+        cm.index.sync()
+        impact = cm.changes.task_impact("find public_fn", paths)
+        brief = cm.changes.brief("find public_fn", paths)
+        freshness = cm.changes.freshness_map("find public_fn", paths)
+        with pytest.raises(PermissionError):
+            cm.relationships.tests("hidden.py")
+    assert assert_object(impact["changed_evidence"])["states"] == {
+        "excluded": 1,
+        "indexed": 1,
+        "missing": 0,
+    }
+    assert "test_visible.py" in str(impact["surfaces"])
+    assert "test_secret.py" not in str(impact["surfaces"])
+    excluded, visible = assert_records(brief["changed"])
+    assert excluded["state"] == "excluded" and excluded["revision"] is None
+    assert "symbols" not in excluded
+    assert visible["symbols"] == ["public_fn"] and visible["revision"]
+    fact = next(
+        entry
+        for entry in assert_records(freshness["entries"])
+        if entry["kind"] == "impact"
+    )
+    assert assert_records(fact["changed_revisions"])[0] == {
+        "path": "hidden.py",
+        "state": "excluded",
+        "revision": None,
+    }
+    for packet in (impact, brief, freshness):
+        assert "private_marker" not in str(packet)
+        assert sha256(hidden.encode()).hexdigest() not in str(packet)
