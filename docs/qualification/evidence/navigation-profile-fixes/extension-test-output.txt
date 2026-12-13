@@ -1,0 +1,1050 @@
+=== np1/import-mutations-red.txt ===
+..F.F...F.F...FFFF..FF....                                               [100%]
+=================================== FAILURES ===================================
+_ test_from_import_call_preserves_caller_member_writes_across_spellings[from .impl import build-import pkg.impl as impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_from_import_call_preserve2')
+local = False, module_import = 'import pkg.impl as impl'
+from_import = 'from .impl import build'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        [
+            "from .impl import build",
+            "from pkg.impl import build",
+            "from .exports import exported as build",
+        ],
+    )
+    def test_from_import_call_preserves_caller_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                consumer.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    + _caller(from_import, local=local)
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c4a7cd0>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_from_import_call_preserves_caller_member_writes_across_spellings[from pkg.impl import build-from . import impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_from_import_call_preserve4')
+local = False, module_import = 'from . import impl'
+from_import = 'from pkg.impl import build'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        [
+            "from .impl import build",
+            "from pkg.impl import build",
+            "from .exports import exported as build",
+        ],
+    )
+    def test_from_import_call_preserves_caller_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                consumer.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    + _caller(from_import, local=local)
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c30e350>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_from_import_call_preserves_caller_member_writes_across_spellings[from .exports import exported as build-from . import impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_from_import_call_preserve8')
+local = False, module_import = 'from . import impl'
+from_import = 'from .exports import exported as build'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        [
+            "from .impl import build",
+            "from pkg.impl import build",
+            "from .exports import exported as build",
+        ],
+    )
+    def test_from_import_call_preserves_caller_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                consumer.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    + _caller(from_import, local=local)
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c38a850>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_from_import_call_preserves_caller_member_writes_across_spellings[from .exports import exported as build-import pkg.impl as impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_from_import_call_preserve10')
+local = False, module_import = 'import pkg.impl as impl'
+from_import = 'from .exports import exported as build'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        [
+            "from .impl import build",
+            "from pkg.impl import build",
+            "from .exports import exported as build",
+        ],
+    )
+    def test_from_import_call_preserves_caller_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                consumer.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    + _caller(from_import, local=local)
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:64:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c3a6410>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_preserves_its_member_writes_across_spellings[from .impl import build as exported-import pkg.impl as impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_preserve2')
+local = False, module_import = 'import pkg.impl as impl'
+from_import = 'from .impl import build as exported'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        ["from .impl import build as exported", "from pkg.impl import build as exported"],
+    )
+    def test_reexport_witness_preserves_its_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    f"{from_import}\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:89:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c3a6d90>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_preserves_its_member_writes_across_spellings[from .impl import build as exported-import pkg.impl as impl-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_preserve3')
+local = True, module_import = 'import pkg.impl as impl'
+from_import = 'from .impl import build as exported'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        ["from .impl import build as exported", "from pkg.impl import build as exported"],
+    )
+    def test_reexport_witness_preserves_its_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    f"{from_import}\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:89:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c3a6850>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_preserves_its_member_writes_across_spellings[from pkg.impl import build as exported-from . import impl-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_preserve4')
+local = False, module_import = 'from . import impl'
+from_import = 'from pkg.impl import build as exported'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        ["from .impl import build as exported", "from pkg.impl import build as exported"],
+    )
+    def test_reexport_witness_preserves_its_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    f"{from_import}\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:89:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c352690>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_preserves_its_member_writes_across_spellings[from pkg.impl import build as exported-from . import impl-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_preserve5')
+local = True, module_import = 'from . import impl'
+from_import = 'from pkg.impl import build as exported'
+
+    @pytest.mark.parametrize("local", [False, True])
+    @pytest.mark.parametrize(
+        "module_import", ["from . import impl", "import pkg.impl as impl"]
+    )
+    @pytest.mark.parametrize(
+        "from_import",
+        ["from .impl import build as exported", "from pkg.impl import build as exported"],
+    )
+    def test_reexport_witness_preserves_its_member_writes_across_spellings(
+        tmp_path: Path, local: bool, module_import: str, from_import: str
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    f"{module_import}\nimpl.{member} = lambda: 'replacement'\n"
+                    f"{from_import}\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:89:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c3c01d0>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade[False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_cannot_m0')
+local = False
+
+    @pytest.mark.parametrize("local", [False, True])
+    def test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade(
+        tmp_path: Path, local: bool
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/bridge.py").write_text("from .impl import build as exported\n")
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    "from . import impl\n"
+                    f"impl.{member} = lambda: 'replacement'\n"
+                    "from .bridge import exported\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:109:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c4c20d0>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+_ test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade[True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-56/test_reexport_witness_cannot_m1')
+local = True
+
+    @pytest.mark.parametrize("local", [False, True])
+    def test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade(
+        tmp_path: Path, local: bool
+    ) -> None:
+        _package(tmp_path)
+        (tmp_path / "pkg/bridge.py").write_text("from .impl import build as exported\n")
+        (tmp_path / "pkg/consumer.py").write_text(
+            _caller("from .exports import exported as build", local=local)
+        )
+        facade = tmp_path / "pkg/exports.py"
+        with CodeMap(tmp_path) as cm:
+            for member in ("build", "other"):
+                facade.write_text(
+                    "from . import impl\n"
+                    f"impl.{member} = lambda: 'replacement'\n"
+                    "from .bridge import exported\n"
+                )
+>               _assert_call_identity(cm, changed=member == "build")
+
+tests/test_structural_locality_import_mutations.py:109:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f066c4c1f10>, changed = True
+
+    def _assert_call_identity(cm: CodeMap, *, changed: bool) -> None:
+        forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+        reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None if changed else "pkg/impl.py::build"]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_structural_locality_import_mutations.py:30: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_structural_locality_import_mutations.py::test_from_import_call_preserves_caller_member_writes_across_spellings[from .impl import build-import pkg.impl as impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_from_import_call_preserves_caller_member_writes_across_spellings[from pkg.impl import build-from . import impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_from_import_call_preserves_caller_member_writes_across_spellings[from .exports import exported as build-from . import impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_from_import_call_preserves_caller_member_writes_across_spellings[from .exports import exported as build-import pkg.impl as impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_preserves_its_member_writes_across_spellings[from .impl import build as exported-import pkg.impl as impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_preserves_its_member_writes_across_spellings[from .impl import build as exported-import pkg.impl as impl-True]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_preserves_its_member_writes_across_spellings[from pkg.impl import build as exported-from . import impl-False]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_preserves_its_member_writes_across_spellings[from pkg.impl import build as exported-from . import impl-True]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade[False]
+FAILED tests/test_structural_locality_import_mutations.py::test_reexport_witness_cannot_mutate_a_leaf_hidden_behind_another_facade[True]
+10 failed, 16 passed in 0.90s
+
+
+=== mutation-bounds/red.txt ===
+....FFFF....FFFFFFFFF                                                    [100%]
+=================================== FAILURES ===================================
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-receiver] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres4')
+kind = 'receiver', depth = 9, member = 'build'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-writer] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres5')
+kind = 'writer', depth = 9, member = 'build'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-namespace_builtin] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres6')
+kind = 'namespace_builtin', depth = 9, member = 'build'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-namespace_value] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres7')
+kind = 'namespace_value', depth = 9, member = 'build'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-receiver] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres12')
+kind = 'receiver', depth = 9, member = 'other'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-writer] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres13')
+kind = 'writer', depth = 9, member = 'other'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-namespace_builtin] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres14')
+kind = 'namespace_builtin', depth = 9, member = 'other'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_ test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-namespace_value] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_alias_bound_pres15')
+kind = 'namespace_value', depth = 9, member = 'other'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    @pytest.mark.parametrize("depth", [8, 9])
+    @pytest.mark.parametrize("member", ["build", "other"])
+    def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
+        tmp_path: Path, kind: str, depth: int, member: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, depth, member))
+        with CodeMap(tmp_path) as cm:
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        exact = depth == 8 and member == "other"
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == ["pkg/impl.py::build" if exact else None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:61: AssertionError
+_________ test_bounded_mutation_alias_facts_are_unavailable[receiver] __________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_bounded_mutation_alias_fa0')
+kind = 'receiver'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    def test_bounded_mutation_alias_facts_are_unavailable(
+        tmp_path: Path, kind: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, 9))
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/consumer.py", limit=1)
+>       assert observed["availability"] == "unavailable"
+E       AssertionError: assert 'observed' == 'unavailable'
+E
+E         - unavailable
+E         + observed
+
+tests/test_python_import_mutation_bounds.py:82: AssertionError
+__________ test_bounded_mutation_alias_facts_are_unavailable[writer] ___________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_bounded_mutation_alias_fa1')
+kind = 'writer'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    def test_bounded_mutation_alias_facts_are_unavailable(
+        tmp_path: Path, kind: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, 9))
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/consumer.py", limit=1)
+>       assert observed["availability"] == "unavailable"
+E       AssertionError: assert 'observed' == 'unavailable'
+E
+E         - unavailable
+E         + observed
+
+tests/test_python_import_mutation_bounds.py:82: AssertionError
+_____ test_bounded_mutation_alias_facts_are_unavailable[namespace_builtin] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_bounded_mutation_alias_fa2')
+kind = 'namespace_builtin'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    def test_bounded_mutation_alias_facts_are_unavailable(
+        tmp_path: Path, kind: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, 9))
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/consumer.py", limit=1)
+>       assert observed["availability"] == "unavailable"
+E       AssertionError: assert 'observed' == 'unavailable'
+E
+E         - unavailable
+E         + observed
+
+tests/test_python_import_mutation_bounds.py:82: AssertionError
+______ test_bounded_mutation_alias_facts_are_unavailable[namespace_value] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_bounded_mutation_alias_fa3')
+kind = 'namespace_value'
+
+    @pytest.mark.parametrize(
+        "kind", ["receiver", "writer", "namespace_builtin", "namespace_value"]
+    )
+    def test_bounded_mutation_alias_facts_are_unavailable(
+        tmp_path: Path, kind: str
+    ) -> None:
+        _package(tmp_path, _consumer(kind, 9))
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/consumer.py", limit=1)
+>       assert observed["availability"] == "unavailable"
+E       AssertionError: assert 'observed' == 'unavailable'
+E
+E         - unavailable
+E         + observed
+
+tests/test_python_import_mutation_bounds.py:82: AssertionError
+____ test_mutation_bound_recovers_when_current_source_returns_inside_limit _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-58/test_mutation_bound_recovers_w0')
+
+    def test_mutation_bound_recovers_when_current_source_returns_inside_limit(
+        tmp_path: Path,
+    ) -> None:
+        consumer = _package(tmp_path, _consumer("receiver", 9, "other"))
+        with CodeMap(tmp_path) as cm:
+            limited = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+            consumer.write_text(_consumer("receiver", 8, "other"))
+            restored = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+        limited_owner = assert_records(limited["nodes"])[0]
+        restored_owner = assert_records(restored["nodes"])[0]
+>       assert limited_owner["exact_callers"] == []
+E       AssertionError: assert [{'path': 'pk...static-name'}] == []
+E
+E         Left contains one more item: {'path': 'pkg/consumer.py', 'source': 'invoke', 'line': 14, 'confidence': 'static-name'}
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:100: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-receiver]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-writer]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-namespace_builtin]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[build-9-namespace_value]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-receiver]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-writer]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-namespace_builtin]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_alias_bound_preserves_forward_and_reverse_authority[other-9-namespace_value]
+FAILED tests/test_python_import_mutation_bounds.py::test_bounded_mutation_alias_facts_are_unavailable[receiver]
+FAILED tests/test_python_import_mutation_bounds.py::test_bounded_mutation_alias_facts_are_unavailable[writer]
+FAILED tests/test_python_import_mutation_bounds.py::test_bounded_mutation_alias_facts_are_unavailable[namespace_builtin]
+FAILED tests/test_python_import_mutation_bounds.py::test_bounded_mutation_alias_facts_are_unavailable[namespace_value]
+FAILED tests/test_python_import_mutation_bounds.py::test_mutation_bound_recovers_when_current_source_returns_inside_limit
+13 failed, 8 passed in 0.57s
+
+
+=== mutation-bounds/namespace-red.txt ===
+......FFFF.....                                                          [100%]
+=================================== FAILURES ===================================
+_ test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[8-True-globals] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-65/test_module_namespace_alias_bo6')
+builtin = 'globals', value_alias = True, depth = 8
+
+    @pytest.mark.parametrize("builtin", ["globals", "locals"])
+    @pytest.mark.parametrize("value_alias", [False, True])
+    @pytest.mark.parametrize("depth", [7, 8, 9])
+    def test_module_namespace_alias_bounds_cannot_hide_declaration_replacement(
+        tmp_path: Path, builtin: str, value_alias: bool, depth: int
+    ) -> None:
+        _package(tmp_path, "def invoke():\n    from .impl import build\n    return build()\n")
+        origin = f"{builtin}()" if value_alias else builtin
+        receiver = f"alias_{depth - 1}" + ("" if value_alias else "()")
+        (tmp_path / "pkg/impl.py").write_text(
+            "def build(): return 'original'\n"
+            + _namespace_aliases(origin, depth)
+            + f"{receiver}['build'] = lambda: 'replacement'\n"
+        )
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/impl.py", limit=1)
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:130: AssertionError
+_ test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[8-True-locals] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-65/test_module_namespace_alias_bo7')
+builtin = 'locals', value_alias = True, depth = 8
+
+    @pytest.mark.parametrize("builtin", ["globals", "locals"])
+    @pytest.mark.parametrize("value_alias", [False, True])
+    @pytest.mark.parametrize("depth", [7, 8, 9])
+    def test_module_namespace_alias_bounds_cannot_hide_declaration_replacement(
+        tmp_path: Path, builtin: str, value_alias: bool, depth: int
+    ) -> None:
+        _package(tmp_path, "def invoke():\n    from .impl import build\n    return build()\n")
+        origin = f"{builtin}()" if value_alias else builtin
+        receiver = f"alias_{depth - 1}" + ("" if value_alias else "()")
+        (tmp_path / "pkg/impl.py").write_text(
+            "def build(): return 'original'\n"
+            + _namespace_aliases(origin, depth)
+            + f"{receiver}['build'] = lambda: 'replacement'\n"
+        )
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/impl.py", limit=1)
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:130: AssertionError
+_ test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[9-False-globals] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-65/test_module_namespace_alias_bo8')
+builtin = 'globals', value_alias = False, depth = 9
+
+    @pytest.mark.parametrize("builtin", ["globals", "locals"])
+    @pytest.mark.parametrize("value_alias", [False, True])
+    @pytest.mark.parametrize("depth", [7, 8, 9])
+    def test_module_namespace_alias_bounds_cannot_hide_declaration_replacement(
+        tmp_path: Path, builtin: str, value_alias: bool, depth: int
+    ) -> None:
+        _package(tmp_path, "def invoke():\n    from .impl import build\n    return build()\n")
+        origin = f"{builtin}()" if value_alias else builtin
+        receiver = f"alias_{depth - 1}" + ("" if value_alias else "()")
+        (tmp_path / "pkg/impl.py").write_text(
+            "def build(): return 'original'\n"
+            + _namespace_aliases(origin, depth)
+            + f"{receiver}['build'] = lambda: 'replacement'\n"
+        )
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/impl.py", limit=1)
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:130: AssertionError
+_ test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[9-False-locals] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-65/test_module_namespace_alias_bo9')
+builtin = 'locals', value_alias = False, depth = 9
+
+    @pytest.mark.parametrize("builtin", ["globals", "locals"])
+    @pytest.mark.parametrize("value_alias", [False, True])
+    @pytest.mark.parametrize("depth", [7, 8, 9])
+    def test_module_namespace_alias_bounds_cannot_hide_declaration_replacement(
+        tmp_path: Path, builtin: str, value_alias: bool, depth: int
+    ) -> None:
+        _package(tmp_path, "def invoke():\n    from .impl import build\n    return build()\n")
+        origin = f"{builtin}()" if value_alias else builtin
+        receiver = f"alias_{depth - 1}" + ("" if value_alias else "()")
+        (tmp_path / "pkg/impl.py").write_text(
+            "def build(): return 'original'\n"
+            + _namespace_aliases(origin, depth)
+            + f"{receiver}['build'] = lambda: 'replacement'\n"
+        )
+        with CodeMap(tmp_path) as cm:
+            observed = cm.source.bindings("pkg/impl.py", limit=1)
+            forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
+            reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == "build"
+        ] == [None]
+E       AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E         At index 0 diff: 'pkg/impl.py::build' != None
+E         Use -v to get more diff
+
+tests/test_python_import_mutation_bounds.py:130: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_python_import_mutation_bounds.py::test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[8-True-globals]
+FAILED tests/test_python_import_mutation_bounds.py::test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[8-True-locals]
+FAILED tests/test_python_import_mutation_bounds.py::test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[9-False-globals]
+FAILED tests/test_python_import_mutation_bounds.py::test_module_namespace_alias_bounds_cannot_hide_declaration_replacement[9-False-locals]
+4 failed, 11 passed, 21 deselected in 0.52s
+
+
+=== primary.txt ===
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 61%]
+........................................................................ [ 81%]
+................................................................         [100%]
+352 passed, 3 deselected in 18.60s
+
+
+=== bindings_and_consumers.txt ===
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+..........s............................................................. [ 94%]
+................................ssss                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_verification_python_bindings.py:90: PEP695 requires the native Python grammar
+SKIPPED [4] tests/test_python_declaration_signatures.py:32: Native PEP 695 grammar required
+607 passed, 5 skipped in 23.85s
+
+
+=== architecture_docs.txt ===
+........................................................................ [ 78%]
+....................                                                     [100%]
+92 passed in 27.79s
+
+
+=== agent-preflight.txt ===
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1095 files left unchanged
+1095 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}
+
+
+=== typecheck.txt ===
+All checks passed!
+0 errors, 0 warnings, 0 informations

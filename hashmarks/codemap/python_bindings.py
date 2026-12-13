@@ -122,6 +122,16 @@ class _Value:
         return None
 
 
+def _require_complete_mutation(value: _Value) -> None:
+    for reason in value.reasons:
+        if reason in {
+            "alias-depth-bound",
+            "expression-depth-bound",
+            "supporting-range-bound",
+        }:
+            raise BindingObservationBound(f"mutation-{reason}")
+
+
 def _import_target(binding: PythonBinding) -> dict[str, object]:
     alias = cast(ast.alias, binding.node)
     imported = binding.imported
@@ -210,7 +220,9 @@ class PythonBindings:
         self._write_depths: tuple[int, ...] = ()
         self._symbolic_mutations: dict[_SymbolicKey, ast.AST] = {}
         self._custom_builtins = self._has_custom_builtins()
-        self.syntax.qualify_dynamic_namespace_writes(self.builtin_path)
+        self.syntax.qualify_dynamic_namespace_writes(
+            self.builtin_path, namespace_builtin_path=self._mutation_builtin_path
+        )
         self._observe_property_writes()
 
     def range(self, node: ast.AST) -> dict[str, int]:
@@ -521,11 +533,20 @@ class PythonBindings:
             for root, _ in self._symbolic_mutations
         )
 
-    def builtin_path(self, node: ast.expr) -> tuple[str, ...] | None:
+    def builtin_path(
+        self, node: ast.expr, *, mutation: bool = False
+    ) -> tuple[str, ...] | None:
         """Observe a source-local builtin lookup, including qualified aliases."""
-        if self._custom_builtins or not isinstance(node, (ast.Name, ast.Attribute)):
+        eligible = not self._custom_builtins and isinstance(
+            node, (ast.Name, ast.Attribute)
+        )
+        if not (eligible or mutation):
             return None
         value = self.resolve(node, self.syntax.owners[node])
+        if mutation:
+            _require_complete_mutation(value)
+            if not eligible:
+                return None
         origin = value.qualified_absolute_import
         if origin and origin[0] == "builtins":
             return origin[1]
@@ -544,6 +565,9 @@ class PythonBindings:
 
     def imported_member_writes(self) -> frozenset[tuple[int, tuple[str, ...]]]:
         return frozenset(self._property_mutations)
+
+    def _mutation_builtin_path(self, node: ast.expr) -> tuple[str, ...] | None:
+        return self.builtin_path(node, mutation=True)
 
     def module_name_writes(self) -> frozenset[str] | None:
         """A module write can invalidate a lookup without changing import syntax."""
@@ -568,7 +592,7 @@ class PythonBindings:
         # arbitrary local aliases, so their spelling alone cannot exclude them.
         if isinstance(call.func, ast.Attribute) and call.func.attr not in _WRITER_NAMES:
             return False
-        return self.builtin_path(call.func) in _ATTRIBUTE_WRITERS
+        return self._mutation_builtin_path(call.func) in _ATTRIBUTE_WRITERS
 
     def passes_instance(
         self, method: ast.FunctionDef | ast.AsyncFunctionDef, argument: ast.expr
@@ -713,7 +737,7 @@ class PythonBindings:
             isinstance(target, ast.Call)
             and len(target.args) == 1
             and not target.keywords
-            and self.builtin_path(target.func) == ("vars",)
+            and self._mutation_builtin_path(target.func) == ("vars",)
         ):
             return target.args[0]
         if isinstance(target, ast.Name) and depth < MAX_ALIAS_DEPTH:
@@ -822,6 +846,9 @@ class PythonBindings:
                 elif isinstance(base.declaration, ast.ClassDef):
                     self.class_member_writes.add((base.declaration, name))
             source_key = self._symbolic_mutation_base(target, scope)
+            # A bounded receiver is not evidence that an imported member was
+            # untouched, even when the symbolic fallback found no source key.
+            _require_complete_mutation(base)
             if source_key is None:
                 continue
             if (
