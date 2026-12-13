@@ -91,6 +91,20 @@ including supported ESM imports. CommonJS `require()` edges are not indexed by
 the current ECMAScript import owner. A zero test count cannot prove there are
 no tests, and a positive file association cannot prove behavioral coverage.
 
+Reverse impact and related-test traversal reuse the import owner's indexed
+JavaScript/TypeScript file candidates, including in-repository parent segments,
+runtime-to-source suffix variants and directory indexes. Re-exports follow the
+same bounded graph. Multiple indexed candidates remain advisory associations;
+they do not establish an exact runtime module or call target.
+
+Denied files do not appear in or connect reverse impact, related-test or
+navigation verification paths. Outline-only metadata remains eligible. Raw
+indexed module candidates still constrain resolution before disclosure is
+filtered, so a hidden competitor cannot make a visible owner appear unique.
+Explicit denied impact/test roots raise `PermissionError`; admitted files
+without an index row still use the existing file-admission owner. Forward
+dependency candidate reporting retains its existing contract.
+
 Top-level `source_coverage` counts source-visible indexed files in the requested
 literal file/directory scope, **before** the target limit. Explicit selection
 counts only the distinct files containing those targets. It reports the full
