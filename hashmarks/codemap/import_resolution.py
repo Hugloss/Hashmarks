@@ -371,10 +371,10 @@ class RepositoryImports:
             supporting_bindings=supporting_bindings,
         )
 
-    def _python_function_import_symbol_evidence(
+    def _python_imported_call_symbol_evidence(
         self, source_path: str, target: str, snapshot: PythonAstSnapshot
     ) -> tuple[list[tuple[str, str]], bool]:
-        """Keep every imported/re-exported witness free of source-visible writes."""
+        """Qualify caller-side writes for either module or function from-imports."""
         supporting: set[tuple[str, str]] = set()
         symbols, unresolved = self._resolve_import_symbol_evidence(
             source_path, target, supporting_bindings=supporting
@@ -384,12 +384,29 @@ class RepositoryImports:
         module, _, member = self._python_relative_module_candidate(
             source_path, target
         ).rpartition(".")
+        members = {(module, member)} | self._python_binding_members(supporting)
+        if self._python_import_members_changed(source_path, snapshot, members):
+            return [], True
+        return symbols, False
+
+    def _python_binding_members(
+        self, supporting: set[tuple[str, str]]
+    ) -> set[tuple[str, str]]:
+        """Name only the module members admitted by the bounded import walk."""
         rows = self.reads.file_rows(path for path, _name in supporting)
-        members = {(module, member)} | {
+        return {
             (str(rows.get(path, {}).get("module_name") or ""), name)
             for path, name in supporting
         }
-        if any(
+
+    def _python_import_members_changed(
+        self,
+        source_path: str,
+        snapshot: PythonAstSnapshot | None,
+        members: set[tuple[str, str]],
+    ) -> bool:
+        """Compare canonical witnesses with writes in this source's import spelling."""
+        return snapshot is None or any(
             not module
             or python_import_member_changed(
                 snapshot,
@@ -400,9 +417,7 @@ class RepositoryImports:
                 ),
             )
             for module, member in members
-        ):
-            return [], True
-        return symbols, False
+        )
 
     def _python_module_call_evidence(
         self,
@@ -601,11 +616,16 @@ class RepositoryImports:
             or len(walk.symbol_leaves) > 1
             or (bool(paths) and not walk.symbol_leaves)
         )
-        # A unique declaration still depends on each name under which the
-        # provider and any intervening modules published it.
+        # A unique declaration depends on every publishing name. Each already
+        # admitted source may also write a member supplied by another witness.
         if not unresolved and walk.symbol_leaves:
+            members = self._python_binding_members(walk.visited)
             unresolved = any(
-                self._python_binding_snapshot(path, exported_name) is None
+                self._python_import_members_changed(
+                    path,
+                    self._python_binding_snapshot(path, exported_name),
+                    members,
+                )
                 for path, exported_name in walk.visited
             )
         return sorted(walk.symbol_leaves), unresolved

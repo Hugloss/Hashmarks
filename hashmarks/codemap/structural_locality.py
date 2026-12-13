@@ -296,8 +296,8 @@ class RepositoryStructure(ReadScopeOwner):
                 direct_callable=observed.unwrapped_declaration,
             )
         if kind == "reexport" and len(targets) == 1:
-            symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-                source_path, targets[0]
+            symbols, unresolved = self.imports._python_imported_call_symbol_evidence(
+                source_path, targets[0], snapshot
             )
             return self._python_imported_symbol_binding(symbols, unresolved, candidates)
         return None, candidate_ids, False
@@ -318,7 +318,7 @@ class RepositoryStructure(ReadScopeOwner):
         ):
             return _binding_result([], candidates, unresolved=False)
         if imported := python_function_from_import(snapshot, source, short, line):
-            symbols, unresolved = self.imports._python_function_import_symbol_evidence(
+            symbols, unresolved = self.imports._python_imported_call_symbol_evidence(
                 source_path, imported, snapshot
             )
             return self._python_imported_symbol_binding(symbols, unresolved, candidates)

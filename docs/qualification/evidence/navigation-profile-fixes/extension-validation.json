@@ -1,0 +1,2605 @@
+{
+  "baseline_commit": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+  "candidate_source_sha256": {
+    "hashmarks/codemap/import_resolution.py": "cba6bbd2a44b8985aaf1d30d013b790b33d16d63a7071226202f9697de6f149e",
+    "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+    "hashmarks/codemap/python_bindings.py": "c0937e9c3801b0eee700c6908a36d9d449e3a1231262ced94d53f1aab689e956",
+    "hashmarks/codemap/structural_locality.py": "513458ca2f80f5389ae2795941bc8b01d83d82cdc7c3d58bcef176a57033b3b0",
+    "tests/test_python_import_mutation_bounds.py": "55d5befd84d7d00f2dd767f8b9ccd20364bb5f01daaef56a8a5120c5f4120417",
+    "tests/test_structural_locality_import_mutations.py": "a9dbd2f454d084389f8a7ff0a3ffdfd0686f58f6d98099a8c0128e11e08789ec"
+  },
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "decorator_control": {
+    "candidate_identity_retained": true,
+    "decorated_module_and_local_imports_exact": false,
+    "plain_call_exact": true,
+    "reason": "Existing unwrapped-declaration qualification remains conservative; source-level lookup of the whole file exposes decorator syntax.",
+    "result": "NO_CHANGE"
+  },
+  "existing_tests_unchanged_from_baseline": true,
+  "findings": {
+    "NP-7": "Module-level from-import calls could ignore source-visible replacements across relative/absolute spellings or a re-export.",
+    "NP-8": "Supporting re-export sources could hide a replacement under another spelling or an intermediate facade.",
+    "NP-9": "Exhausted mutation aliases could drop writes and restore false exact call authority; includes receiver/writer/vars and globals/locals namespace forms."
+  },
+  "fixture_observation_scope": "Compact projections with exact input bytes, hashes, call edges, caller summaries, qualification fields and full-packet hashes. These are not full packet dumps or execution traces.",
+  "fixture_observations": {
+    "local_facade_global_namespace": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "4e84ff5426adbd2b1872a0484f36ab627ba1cf4acbbea0a56eeff7feb11f86bb",
+        "repository_identity": "sha256:4a271c1318561835583e03d04b9079d012d50fde23a0d8ab002eb915a78c6267",
+        "reverse_packet_sha256": "72164e938a8239be5151b94ae94ffc2beb59512d01af23fca3364dadce11f7ce",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "3fe8001dd7b81ef8f732fb6ceb73dbf0eedc987c67c371194fc70e654df5ba37",
+        "repository_identity": "sha256:4a271c1318561835583e03d04b9079d012d50fde23a0d8ab002eb915a78c6267",
+        "reverse_packet_sha256": "885a36206e7fdfcc04ed2e263dd41c1759d1b11bf9092f435f3722a2b755d7ab",
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "38855c82ece11181b65714bbd2773efb43d7d6006363e5d68f04baadf0fd2766",
+          "source": "def invoke():\n    from .exports import exported as build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "e55aa09f0a2c63926f88650a59f7b7e733f727520aec973f708f952f9df9f669",
+          "source": "from .impl import build as exported\nglobals()['exported'] = lambda: 'replacement'\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_facade_mixed_absolute": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "d2817983d4ab32b15336edbfa55741afb53a9b79e27ece3213883a66829d11b7",
+        "repository_identity": "sha256:f80c74ed9f356ac8a416b32e9220e5e8bcfb6630874ee458ad350c62f837d5b9",
+        "reverse_packet_sha256": "463738d4c620cd0366eee10cc17062bb24a59a2d16e2838948958025659876fd",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "edd4e00bbf0aaf7e88bc496a2102c82caefdea104e2039a84de613bb828ac3b1",
+        "repository_identity": "sha256:f80c74ed9f356ac8a416b32e9220e5e8bcfb6630874ee458ad350c62f837d5b9",
+        "reverse_packet_sha256": "eb9440b28d6dafa427724a0ea7cf4dd4ea0b7087bbf6a35b03b20ae33481a198",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "38855c82ece11181b65714bbd2773efb43d7d6006363e5d68f04baadf0fd2766",
+          "source": "def invoke():\n    from .exports import exported as build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "76d4efe7ff1b19024c3f1ad74c71a03849e70113fdff7607bd96bb557225c40f",
+          "source": "from . import impl\nimpl.build = lambda: 'replacement'\nfrom pkg.impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_facade_mixed_relative": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "b328bab74082f61e3c91f1e4420486f9accdff06b99cb28dbbf9622d34ad852b",
+        "repository_identity": "sha256:05fc8607620c328ea73887fb2f2d5cb9f11f7f226b92e5de00b64168ff90529f",
+        "reverse_packet_sha256": "56d66dbdfd075f020cfeca87104461fbf2f180a45bb4a1f93a2fd01423b44143",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "296ed9efd76082b765538abb23ca9b7c0e83d668853c8f9257fecd4a7653f768",
+        "repository_identity": "sha256:05fc8607620c328ea73887fb2f2d5cb9f11f7f226b92e5de00b64168ff90529f",
+        "reverse_packet_sha256": "345dfc87a2183cdab46f9e900182ac2bf9c048b51481b4b574685c50f2553404",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "38855c82ece11181b65714bbd2773efb43d7d6006363e5d68f04baadf0fd2766",
+          "source": "def invoke():\n    from .exports import exported as build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "78e21ed469eb5ab37a62069cfa6a56829c8f66e8a8638a1cb252d80198fd2492",
+          "source": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\nfrom .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_facade_mixed_sibling": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "05878ce893b92ba7d4cc67ba4cb1cab08311ba688b7f4085733b3f73dd89f626",
+        "repository_identity": "sha256:4bd10c13f82635c66b667318046bab714ddd2431094e37e43caad1f44f856a1a",
+        "reverse_packet_sha256": "cb604f48c66674e41151a7a929eb8f4eed30da6f1e09b152a1c8eba7d31ec0a5",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "b3e90ee50b8cabf15ffb926e9f814deab0f844e155058ca35592db70fd9e7600",
+        "repository_identity": "sha256:4bd10c13f82635c66b667318046bab714ddd2431094e37e43caad1f44f856a1a",
+        "reverse_packet_sha256": "8644322aec513818cb9ac196ad2017545cd45098bb4c7cab91ca5da51fe5b14a",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "38855c82ece11181b65714bbd2773efb43d7d6006363e5d68f04baadf0fd2766",
+          "source": "def invoke():\n    from .exports import exported as build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "a470dded166e2228bf04ac8fe2c55abf3318fe8c46fc2b5a8cf7e883678f49f1",
+          "source": "import pkg.impl as impl\nimpl.other = lambda: 'replacement'\nfrom .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_facade_same_relative": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "6bcd36d403c6f4f2dfa860575049fecf0a95e873b3c1f8f9f63ca2bb0a3d617a",
+        "repository_identity": "sha256:5193a6f30478b2470846d989127b14f8996580c9bd005ccecfebcb2a04ab45d7",
+        "reverse_packet_sha256": "6ab25d3756a1aedce27a49d46ce4d9fa854fe6ea4f212ba87f5de30f1bab9df7",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "74d6cc527e5ce2452dc95c4a80b8e9186de85ab7481fbad0951db186c7d38645",
+        "repository_identity": "sha256:5193a6f30478b2470846d989127b14f8996580c9bd005ccecfebcb2a04ab45d7",
+        "reverse_packet_sha256": "5179f5284dc05b9f6fde7b5d499c7348be7de1488ff389d61925ded73e9a64e6",
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "38855c82ece11181b65714bbd2773efb43d7d6006363e5d68f04baadf0fd2766",
+          "source": "def invoke():\n    from .exports import exported as build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "fc433b501b639207ffe123075c404b5534367b3b5e074d2f5c26b30d58bce4e0",
+          "source": "from . import impl\nimpl.build = lambda: 'replacement'\nfrom .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_leaf_global_namespace": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "1e1dac2f9a2077920c3c30d410f270e9fba6ab88b1c311c800419cb3fef890fa",
+        "repository_identity": "sha256:1a064d94798cb0a1e8ae967cea7f7e730917fbe97703c0e176edfb28c45c6139",
+        "reverse_packet_sha256": "249455502f121751675ab0cb251a03640303ceed3de716141716145b2ab573cd",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 4,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 3,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "7c40ae6e1483fa7e5401426ee25df62fe10870152fbd99c80443b0850d1ff8ed",
+        "repository_identity": "sha256:1a064d94798cb0a1e8ae967cea7f7e730917fbe97703c0e176edfb28c45c6139",
+        "reverse_packet_sha256": "f2c2338c9b8298ade94ec8a0f70a594801eea5bbd5dd92a06a2917f893035db8",
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "bc33cb62d00dcb772385c5bad6a70df128035bafdad6c42f3bbebb2c145bdb0f",
+          "source": "def invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "5ac66a59d70708e070a0d8b25735a5eaef3b11ee005cd22b4aa4620551ba1561",
+          "source": "def build():\n    return 'original'\nglobals()['build'] = lambda: 'replacement'\n"
+        }
+      }
+    },
+    "local_member_alias_depth_1": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 6,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "b93f0f884b087633e64ae501efa05799746516aef669c5505442980dcec50589",
+        "repository_identity": "sha256:029b381e472694b4c6a739d65c6957c91553b57b76a7092711456786bb786af8",
+        "reverse_packet_sha256": "b9a9a3db140f7266cde2695f44b8b8a3c043bf606bb4079db326137129b91ee1",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 10,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 6,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "24cd3b978fd193cb809f32c62a4b206c4fd97b029ac374799f10cff2968060df",
+        "repository_identity": "sha256:029b381e472694b4c6a739d65c6957c91553b57b76a7092711456786bb786af8",
+        "reverse_packet_sha256": "377dbbf225b10846e566b5cf2c4b598e1acc45f602707e59703fa9cb2530ce34",
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "0a9d22baa58e9966b550997dae5cd3781084cb88edaded112ac97e8997656b24",
+          "source": "import pkg.impl as original\nalias_0 = original\nalias_0.build = lambda: 'replacement'\ndef invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_member_alias_depth_10": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 15,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "56d0e9201af9db66a86acb78f811590c7f1ddbe6ec9ad2724376d4fb9154c209",
+        "repository_identity": "sha256:9bdecc2956b18dcf7884e8f5ebd8c432cd8faabc0eb913bee99557008382ed3e",
+        "reverse_packet_sha256": "3694982f5c39e366f6aa119c17900e65f68b6427150156884ae51359a7daf20b",
+        "source_binding_qualification": {
+          "availability": "unavailable",
+          "completeness": "unknown",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": null,
+          "reason": "source-binding-observation-bound"
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 15,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "67da2b092ff744030ca7969aa409b4b8088d29db46cb676e9f8022355ed532cd",
+        "repository_identity": "sha256:9bdecc2956b18dcf7884e8f5ebd8c432cd8faabc0eb913bee99557008382ed3e",
+        "reverse_packet_sha256": "4e10566707f9ca9b14d8391683d8b87dcad55f622588ec51a0259c272f4d4a45",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 15,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "72ad25c1e6c143a00e532bacce52a9c5506fa9f0ab699a49a15912c2b4717785",
+          "source": "import pkg.impl as original\nalias_0 = original\nalias_1 = alias_0\nalias_2 = alias_1\nalias_3 = alias_2\nalias_4 = alias_3\nalias_5 = alias_4\nalias_6 = alias_5\nalias_7 = alias_6\nalias_8 = alias_7\nalias_9 = alias_8\nalias_9.build = lambda: 'replacement'\ndef invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_member_alias_depth_7": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 12,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "ee85dcbd2255fe81a076d05b7e1be23d5bd9125792b7cc3317c0b9a9a475f1b1",
+        "repository_identity": "sha256:b6a352ec9e91bf9c234fdf4df0a61aab57555ad386c63d957260cd5f23527989",
+        "reverse_packet_sha256": "a36442a3c627ef83bb5ae649b828ed9791c2982531023275631ff6bba3b223e3",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 22,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 12,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "e8066e4f82f54846c07e419fda1dc1f1e1fa06227292722d5a74a6ff12fc57d3",
+        "repository_identity": "sha256:b6a352ec9e91bf9c234fdf4df0a61aab57555ad386c63d957260cd5f23527989",
+        "reverse_packet_sha256": "4e2e952f550efba82be46d1d92966a3d72aa6e601ba95239d2b50a0f83afa4d2",
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "c94ad36ae9ce8e8fc0d77f8dcf53e30b75c6ba3dc8971d3967a1b454e20a43c3",
+          "source": "import pkg.impl as original\nalias_0 = original\nalias_1 = alias_0\nalias_2 = alias_1\nalias_3 = alias_2\nalias_4 = alias_3\nalias_5 = alias_4\nalias_6 = alias_5\nalias_6.build = lambda: 'replacement'\ndef invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_member_alias_depth_8": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 13,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "06af5a9a1f31122a203a61fcc3345ca60f67005a97f7620ad035c6eb8c0ec759",
+        "repository_identity": "sha256:8e6e657cc2d4769423e3ed03f06665d503d1658afef310df8ad3b59d1676368d",
+        "reverse_packet_sha256": "26fe0606a25fe4eec4b59217680a31e4c835237c7388e787c8a2db92a23b8721",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 24,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 13,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "511819d7781f854a52a17871aa685bd362f0a0f7eb7f74e5b9b7896141e11963",
+        "repository_identity": "sha256:8e6e657cc2d4769423e3ed03f06665d503d1658afef310df8ad3b59d1676368d",
+        "reverse_packet_sha256": "665e4026541ae806e0a2902e8f65036240600913335d179ec7cbc3994be91e51",
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "9fa47c646a969752566b4735a2250f5d8b0ade63ee286caed5d6f5d040572f15",
+          "source": "import pkg.impl as original\nalias_0 = original\nalias_1 = alias_0\nalias_2 = alias_1\nalias_3 = alias_2\nalias_4 = alias_3\nalias_5 = alias_4\nalias_6 = alias_5\nalias_7 = alias_6\nalias_7.build = lambda: 'replacement'\ndef invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "local_member_alias_depth_9": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 14,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "f8479e6a753017b5f18e18d13c6bd46cab3c40393e1da518e581898a95418ac6",
+        "repository_identity": "sha256:571d84b8e4aece7762749e2ec25a981512c796ad7ac47ab06dad2b0c5a917aea",
+        "reverse_packet_sha256": "271e719ed157dbf92f0740f84e31939a5c64c5fc5566e71bdd259e6a13b5af66",
+        "source_binding_qualification": {
+          "availability": "unavailable",
+          "completeness": "unknown",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": null,
+          "reason": "source-binding-observation-bound"
+        },
+        "summary": {
+          "caller_complete": false,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 14,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "fff4efb4f73cca70caa6bf9475e2b8e44bef4cff4109d62be2dcceaa187989d6",
+        "repository_identity": "sha256:571d84b8e4aece7762749e2ec25a981512c796ad7ac47ab06dad2b0c5a917aea",
+        "reverse_packet_sha256": "8efca815a28b5e9f5201cf6deb9fcbfb1c8a7156d0e7de73d4b2369d9ac5aa2f",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 14,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "3c6d8d203f407ce3bf4e5ede36b84be42cd7c74f21f8bd7e26478b93edb90069",
+          "source": "import pkg.impl as original\nalias_0 = original\nalias_1 = alias_0\nalias_2 = alias_1\nalias_3 = alias_2\nalias_4 = alias_3\nalias_5 = alias_4\nalias_6 = alias_5\nalias_7 = alias_6\nalias_8 = alias_7\nalias_8.build = lambda: 'replacement'\ndef invoke():\n    from .impl import build\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "module_direct_mixed_absolute": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "5a44c15a0123f071b7d5c962eb81cb33f7a833ca86926ac5d3ef7b0a05986d51",
+        "repository_identity": "sha256:bf92cbcf05650993abbd2593e00cf3e2f61807549fe61ee19df53fedbd82cecc",
+        "reverse_packet_sha256": "5a726c19c1605ccb4a538d604a0fda5e2668b99d87b6da0dc3ba664cd8f567f0",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 8,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "a8a1429ad747b85b370c9aaa2e494e70e2ef71f9067a9a2e5c03aaf0431833f4",
+        "repository_identity": "sha256:bf92cbcf05650993abbd2593e00cf3e2f61807549fe61ee19df53fedbd82cecc",
+        "reverse_packet_sha256": "97a8f9465761d7c484edbd04675e296761cb464a02c486a02e054e76ad5b8006",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "c2020887e6f96dee7cc3da6f03f7c0bffa9dffc5a3416cce130b9f201fc03b0e",
+          "source": "from . import impl\nimpl.build = lambda: 'replacement'\nfrom pkg.impl import build\ndef invoke():\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "module_direct_mixed_relative": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "49a026def70725d773329c4664ade7447b14cae9ae0a90eb76b2da26120b97f5",
+        "repository_identity": "sha256:2c16422205134abd329963084957c599ebda119641c4d280e36122fb516039ce",
+        "reverse_packet_sha256": "461485442fa3a6cd04a5aa430923d49653bbb7e81ccbd53b3ee54d15d3c3c630",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 8,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "fe5bfc0fd419c3b6f003a64d085ae220b27659afbc80490fe8aea7828d3f61b8",
+        "repository_identity": "sha256:2c16422205134abd329963084957c599ebda119641c4d280e36122fb516039ce",
+        "reverse_packet_sha256": "6efeb10ce67d1fedf8114cce2666b26d052b4866bbb386bad4685041dbf7b85d",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "6847ededc4750499e4efab75bebeffef4504ac09a9cbb7e08f0b2a7afa047365",
+          "source": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\nfrom .impl import build\ndef invoke():\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "module_direct_same_absolute": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "6f7757888dfcfb1bd794a8b34fbbbe5391adcdf7555eaefa83dda24eb78d7a6a",
+        "repository_identity": "sha256:79d4ebf2910dec287d9edfd37fade0072ba50b253c71768f84bb578f4d1b4321",
+        "reverse_packet_sha256": "4da890e96044fa2116cc79871fb2343fbd3b03177db285b39c1f006c408cac79",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 8,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "e773b92c856dead465e30b8b42942ad8c440b37b0377e50edc0ee29116be39da",
+        "repository_identity": "sha256:79d4ebf2910dec287d9edfd37fade0072ba50b253c71768f84bb578f4d1b4321",
+        "reverse_packet_sha256": "e462cd5c450fe63d16aa0ce9f478453f88c212bca5cd1b878401f40dbcd242d9",
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "543906500fe60e1e64332a3ced49ca75f46f61621d211a0f52488b8fe281a4a1",
+          "source": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\nfrom pkg.impl import build\ndef invoke():\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "module_reexport_leaf_write": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": null,
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "aa903220770e866dd4e900ea5771b6b153972e065b67c90c521d60f33100b61e",
+        "repository_identity": "sha256:618d74187e8657f084290468f0bfc941bf8cc00ff175c983c562e598fe1c0e6b",
+        "reverse_packet_sha256": "f5455bb2706f81d133514af526c9f4d7c69daeae829d4e7456ff4175dc67a58d",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 8,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [],
+          "resolved": [
+            null
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "351cd1ce7024118fea00eb71fa032907aa1661ef2d3706bd42edd279f6c8514f",
+        "repository_identity": "sha256:618d74187e8657f084290468f0bfc941bf8cc00ff175c983c562e598fe1c0e6b",
+        "reverse_packet_sha256": "56be2d149d5cb8b323990594c4ea6ac2be06974fe87036474399e0fa5566a052",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "2d842c878bf5fecf899f9989bf21524acefe1152fc53d5e680c9a31ae37dfa6b",
+          "source": "from . import impl\nimpl.build = lambda: 'replacement'\nfrom .exports import exported as build\ndef invoke():\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    },
+    "module_reexport_sibling_write": {
+      "after": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "93bedd1bf9f858542aa0e3a3bc7b0436a38bc9c922429b9275379f8bf9fe5d8a",
+        "repository_identity": "sha256:7ba44f91f5fb4ffbea30c974f4db9cecb427440393e7c5c708b691505bb96c63",
+        "reverse_packet_sha256": "c80ce87f3515e7a71b6b1f2821a795413605b9b966b2520e9f54615d0bc78a1a",
+        "source_binding_qualification": {
+          "availability": "observed",
+          "completeness": "incomplete",
+          "negative_evidence": "not-admissible",
+          "observed_fact_count": 8,
+          "reason": null
+        },
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "before": {
+        "forward_edges": [
+          {
+            "candidate_search": {
+              "completeness": "complete",
+              "negative_evidence_admissible": true,
+              "truncation": "complete",
+              "uniqueness_admissible": true
+            },
+            "candidate_symbol_ids": [
+              "pkg/impl.py::build"
+            ],
+            "confidence": "static-name",
+            "line": 5,
+            "path": "pkg/consumer.py",
+            "resolved_symbol_id": "pkg/impl.py::build",
+            "source_symbol_id": "pkg/consumer.py::invoke",
+            "target_text": "build"
+          }
+        ],
+        "forward_packet_sha256": "471057789c5a8e15f9ec5735b887a6f45d70f212f2bc01eb724860ccc40cf900",
+        "repository_identity": "sha256:7ba44f91f5fb4ffbea30c974f4db9cecb427440393e7c5c708b691505bb96c63",
+        "reverse_packet_sha256": "debace6c710b08621e350ac3407aacd290ff2a4cad72d5e33db3b29a1590251c",
+        "summary": {
+          "caller_complete": true,
+          "callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "resolved": [
+            "pkg/impl.py::build"
+          ]
+        }
+      },
+      "sources": {
+        "pkg/__init__.py": {
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "source": ""
+        },
+        "pkg/consumer.py": {
+          "sha256": "f9360bfeb5a5236d3ebdca202ef0f33f39736466e26c624f03ab5c52b0e21557",
+          "source": "from . import impl\nimpl.other = lambda: 'replacement'\nfrom .exports import exported as build\ndef invoke():\n    return build()\n"
+        },
+        "pkg/exports.py": {
+          "sha256": "917dda5d5bcb715a32e10e69efd03ec9ef8c401eecad87d153e8ed65d7c1f12b",
+          "source": "from .impl import build as exported\n"
+        },
+        "pkg/impl.py": {
+          "sha256": "56d2229e3b71acb0992fabc20792a779809f208a6f0ac31fe6385c8cc23564f7",
+          "source": "def build():\n    return 'original'\n"
+        }
+      }
+    }
+  },
+  "independent_control_observations": {
+    "global-namespace-bound-review-after.json": {
+      "cases": [
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 7,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 8,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "unavailable",
+          "binding_completeness": "unknown",
+          "depth": 9,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 7,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 8,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "unavailable",
+          "binding_completeness": "unknown",
+          "depth": 9,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "globals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8['build']=lambda: 'replacement'\n"
+          }
+        }
+      ],
+      "failed": 0,
+      "passed": 6,
+      "scope": "Independent boundary review for a visible globals namespace write in a direct imported provider; each case must abstain from an exact call to the original declaration.",
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "cba6bbd2a44b8985aaf1d30d013b790b33d16d63a7071226202f9697de6f149e",
+        "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+        "hashmarks/codemap/python_bindings.py": "c0937e9c3801b0eee700c6908a36d9d449e3a1231262ced94d53f1aab689e956",
+        "hashmarks/codemap/structural_locality.py": "513458ca2f80f5389ae2795941bc8b01d83d82cdc7c3d58bcef176a57033b3b0"
+      }
+    },
+    "import-normalization-review.json": {
+      "cases": [
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\nfrom ..impl import build\ndef invoke():\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-module"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "import pkg.impl as impl\nimpl.other = lambda: 'replacement'\nfrom ..impl import build\ndef invoke():\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-module"
+        },
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "from .. import impl\nimpl.build = lambda: 'replacement'\nfrom pkg.impl import build\ndef invoke():\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-module"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "from .. import impl\nimpl.other = lambda: 'replacement'\nfrom pkg.impl import build\ndef invoke():\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-module"
+        },
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\ndef invoke():\n    from ..impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-local"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "import pkg.impl as impl\nimpl.other = lambda: 'replacement'\ndef invoke():\n    from ..impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-local"
+        },
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "from .. import impl\nimpl.build = lambda: 'replacement'\ndef invoke():\n    from pkg.impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-local"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 5,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "from .. import impl\nimpl.other = lambda: 'replacement'\ndef invoke():\n    from pkg.impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "caller-local"
+        },
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "def invoke():\n    from ..facade import exported as build\n    return build()\n",
+            "pkg/facade/__init__.py": "import pkg.impl as impl\nimpl.build = lambda: 'replacement'\nfrom ..impl import build as exported\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "facade-init"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": false,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "def invoke():\n    from ..facade import exported as build\n    return build()\n",
+            "pkg/facade/__init__.py": "import pkg.impl as impl\nimpl.other = lambda: 'replacement'\nfrom ..impl import build as exported\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "facade-init"
+        },
+        {
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "mutated_member": "build",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "def invoke():\n    from ..facade import exported as build\n    return build()\n",
+            "pkg/facade/__init__.py": "from .. import impl\nimpl.build = lambda: 'replacement'\nfrom pkg.impl import build as exported\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "facade-init"
+        },
+        {
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/deep/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "mutated_member": "other",
+          "passed": true,
+          "relative_write": true,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/deep/__init__.py": "",
+            "pkg/deep/consumer.py": "def invoke():\n    from ..facade import exported as build\n    return build()\n",
+            "pkg/facade/__init__.py": "from .. import impl\nimpl.other = lambda: 'replacement'\nfrom pkg.impl import build as exported\n",
+            "pkg/impl.py": "def build():\n    return 'original'\n"
+          },
+          "where": "facade-init"
+        }
+      ],
+      "failed": 0,
+      "passed": 12,
+      "scope": "Independent review controls for caller/module and admitted package-initializer witnesses using level-two relative import spellings. Candidate behavior only; original red regressions retained separately by the author.",
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "cba6bbd2a44b8985aaf1d30d013b790b33d16d63a7071226202f9697de6f149e",
+        "hashmarks/codemap/structural_locality.py": "513458ca2f80f5389ae2795941bc8b01d83d82cdc7c3d58bcef176a57033b3b0"
+      }
+    },
+    "local-namespace-bound-review-after.json": {
+      "cases": [
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 7,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 8,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "unavailable",
+          "binding_completeness": "unknown",
+          "depth": 9,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 7,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "observed",
+          "binding_completeness": "incomplete",
+          "depth": 8,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "binding_availability": "unavailable",
+          "binding_completeness": "unknown",
+          "depth": 9,
+          "exact_callers": [],
+          "expected_resolved": [
+            null
+          ],
+          "origin": "locals()",
+          "passed": true,
+          "resolved": [
+            null
+          ],
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def build():\n    return 'original'\na0=locals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8['build']=lambda: 'replacement'\n"
+          }
+        }
+      ],
+      "failed": 0,
+      "passed": 6,
+      "scope": "Independent boundary review for a visible locals namespace write in a direct imported provider; each case must abstain from an exact call to the original declaration.",
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "cba6bbd2a44b8985aaf1d30d013b790b33d16d63a7071226202f9697de6f149e",
+        "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+        "hashmarks/codemap/python_bindings.py": "c0937e9c3801b0eee700c6908a36d9d449e3a1231262ced94d53f1aab689e956",
+        "hashmarks/codemap/structural_locality.py": "513458ca2f80f5389ae2795941bc8b01d83d82cdc7c3d58bcef176a57033b3b0"
+      }
+    },
+    "review-global-namespace-bound.json": [
+      {
+        "binding_availability": "observed",
+        "depth": 7,
+        "origin": "globals",
+        "resolved": [
+          null
+        ],
+        "source": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6()['build']=lambda: 'replacement'\n"
+      },
+      {
+        "binding_availability": "observed",
+        "depth": 8,
+        "origin": "globals",
+        "resolved": [
+          null
+        ],
+        "source": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7()['build']=lambda: 'replacement'\n"
+      },
+      {
+        "binding_availability": "observed",
+        "depth": 9,
+        "origin": "globals",
+        "resolved": [
+          "pkg/impl.py::build"
+        ],
+        "source": "def build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8()['build']=lambda: 'replacement'\n"
+      },
+      {
+        "binding_availability": "observed",
+        "depth": 7,
+        "origin": "globals()",
+        "resolved": [
+          null
+        ],
+        "source": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na6['build']=lambda: 'replacement'\n"
+      },
+      {
+        "binding_availability": "observed",
+        "depth": 8,
+        "origin": "globals()",
+        "resolved": [
+          "pkg/impl.py::build"
+        ],
+        "source": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7['build']=lambda: 'replacement'\n"
+      },
+      {
+        "binding_availability": "unavailable",
+        "depth": 9,
+        "origin": "globals()",
+        "resolved": [
+          null
+        ],
+        "source": "def build():\n    return 'original'\na0=globals()\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na8=a7\na8['build']=lambda: 'replacement'\n"
+      }
+    ],
+    "shadowed-namespace-review.json": {
+      "cases": [
+        {
+          "alias_depth": 8,
+          "binding_availability": "observed",
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "passed": true,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "shadowed_builtin": "globals",
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def globals():\n    return {}\ndef build():\n    return 'original'\na0=globals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7()['build']=lambda: 'replacement'\n"
+          }
+        },
+        {
+          "alias_depth": 8,
+          "binding_availability": "observed",
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 3,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_resolved": [
+            "pkg/impl.py::build"
+          ],
+          "passed": true,
+          "resolved": [
+            "pkg/impl.py::build"
+          ],
+          "shadowed_builtin": "locals",
+          "sources": {
+            "pkg/__init__.py": "",
+            "pkg/consumer.py": "def invoke():\n    from .impl import build\n    return build()\n",
+            "pkg/impl.py": "def locals():\n    return {}\ndef build():\n    return 'original'\na0=locals\na1=a0\na2=a1\na3=a2\na4=a3\na5=a4\na6=a5\na7=a6\na7()['build']=lambda: 'replacement'\n"
+          }
+        }
+      ],
+      "failed": 0,
+      "passed": 2,
+      "scope": "Two complete alias-depth-eight shadow controls; this does not assert completeness beyond the configured alias bound.",
+      "source_sha256": {
+        "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+        "hashmarks/codemap/python_bindings.py": "c0937e9c3801b0eee700c6908a36d9d449e3a1231262ced94d53f1aab689e956"
+      }
+    }
+  },
+  "independent_review": {
+    "authority_assessment": [
+      "Caller and publishing-witness namespace checks retain the existing bounded import walk; visibility, ambiguity, freshness and unavailable-source flags remain controlling.",
+      "Canonical members are compared with source-relative writes without adding dependency traversal or runtime execution assumptions.",
+      "Mutation-bound exceptions withdraw binding observation authority and caller completeness through existing unavailable paths.",
+      "Decorated classifier uncertainty remains OPEN; NP-4 structural qualification remains confined to admitted source scope."
+    ],
+    "limitations": [
+      "Read-only source review and bounded fixtures are not a full repository proof. Parent owns broader integration and native CI.",
+      "No further mutation-owner audit beyond the reported paths; ordinary unsupported/dynamic unknown values preserve existing behavior."
+    ],
+    "observations": {
+      "global-namespace-bound-review-after.json": {
+        "failed": 0,
+        "passed": 6
+      },
+      "global-namespace-bound-review-before.json": {
+        "failed": 2,
+        "passed": 4
+      },
+      "import-normalization-review.json": {
+        "failed": 0,
+        "passed": 12
+      },
+      "local-namespace-bound-review-after.json": {
+        "failed": 0,
+        "passed": 6
+      },
+      "shadowed-namespace-review.json": {
+        "failed": 0,
+        "passed": 2
+      }
+    },
+    "original_tests": {
+      "tests/test_navigation_projection_ownership.py": {
+        "sha256": "4706f99ab6b90f80a2dac99d5818ebc31984be1fcccc5f3badf0bd37a5f675fb",
+        "unchanged_from_aedde3a3": true
+      },
+      "tests/test_structural_locality_function_imports.py": {
+        "sha256": "4724fd6056fa7198b088ad2a0a9a2763cbb510bea5f985be8f81cefc7ed4c107",
+        "unchanged_from_aedde3a3": true
+      }
+    },
+    "preservation_result": ".................................................................        [100%]\n65 passed in 1.20s",
+    "preservation_test_command": [
+      "taskset",
+      "-c",
+      "0,1",
+      ".venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "tests/test_structural_locality_function_imports.py",
+      "tests/test_navigation_projection_ownership.py"
+    ],
+    "projection_audit": "NO_CHANGE; bounded differential and historical evidence integrity receipt under projection_audit in this document.",
+    "repository_files_edited_by_reviewer": [],
+    "review_findings_resolved": [
+      "Original namespace callback/alias-owner boundary dropped globals builtin and namespace-value mutation evidence. Independent six-case replay changed from 4 passes / 2 falseexact failures to 6 passes / 0 failures.",
+      "Terminal syntax remains observable after eight alias links; the ninth alias withdrawal uses existing BindingObservationBound. Checked builtin recognition is scoped to namespace-container writes so the broad existing exec probe retains its prior contract."
+    ],
+    "review_result": "PASS_WITHIN_STATED_SCOPE",
+    "reviewed_production_sha256": {
+      "hashmarks/codemap/import_resolution.py": "cba6bbd2a44b8985aaf1d30d013b790b33d16d63a7071226202f9697de6f149e",
+      "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+      "hashmarks/codemap/python_bindings.py": "c0937e9c3801b0eee700c6908a36d9d449e3a1231262ced94d53f1aab689e956",
+      "hashmarks/codemap/structural_locality.py": "513458ca2f80f5389ae2795941bc8b01d83d82cdc7c3d58bcef176a57033b3b0"
+    }
+  },
+  "initial_head_native_ci": {
+    "checks": [
+      {
+        "completed_at": "2026-12-13T13:28:11Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151084568591,
+        "name": "Qualification convergence",
+        "started_at": "2026-12-13T13:28:09Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151084568591"
+      },
+      {
+        "completed_at": "2026-12-13T13:27:42Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083514074,
+        "name": "Native full pytest shard 0 / 4",
+        "started_at": "2026-12-13T13:24:49Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083514074"
+      },
+      {
+        "completed_at": "2026-12-13T13:27:04Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083514030,
+        "name": "Native full pytest shard 3 / 4",
+        "started_at": "2026-12-13T13:24:49Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083514030"
+      },
+      {
+        "completed_at": "2026-12-13T13:27:39Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083514014,
+        "name": "Native full pytest shard 1 / 4",
+        "started_at": "2026-12-13T13:24:49Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083514014"
+      },
+      {
+        "completed_at": "2026-12-13T13:28:07Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083513986,
+        "name": "Native full pytest shard 2 / 4",
+        "started_at": "2026-12-13T13:24:49Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083513986"
+      },
+      {
+        "completed_at": "2026-12-13T13:24:47Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083336293,
+        "name": "Relevant pytest and full-suite admission",
+        "started_at": "2026-12-13T13:24:17Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083336293"
+      },
+      {
+        "completed_at": "2026-12-13T13:25:17Z",
+        "conclusion": "success",
+        "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+        "id": 151083336009,
+        "name": "Locked static checks and installed artifact smoke",
+        "started_at": "2026-12-13T13:24:17Z",
+        "status": "completed",
+        "url": "https://github.com/Hugloss/Hashmarks/actions/runs/49115058719/job/151083336009"
+      }
+    ],
+    "head_sha": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+    "observed_pr": 542,
+    "scope": "Native CI results for the initial PR head, before the extension. These results do not certify a later commit.",
+    "source_url": "https://api.github.com/repos/Hugloss/Hashmarks/commits/aedde3a3c9dcaa1309b05087e1aa53c597d37cd2/check-runs"
+  },
+  "limits": [
+    "The completed native CI record belongs to aedde3a3, not to the subsequent extension commit.",
+    "Local candidate checks retain the same 3 AF_UNIX exclusions; the native full-suite checks on the initial head passed.",
+    "5 version-dependent syntax cases are skipped by the live Python 3.11 binding-consumer ring: four require Python 3.12 and one type-parameter-default case requires Python 3.13. Archive replay includes their files on Python 3.12; the existing unavailable-grammar fallback runs on Python 3.11 and skips on Python 3.12.",
+    "NP-3 complete structural-locality qualification remains OPEN for the decorated classifier; NP-4 completeness remains bounded to its original admitted source subset.",
+    "Whole-source mutation qualification is conservative; a possible later write does not prove a previously captured runtime binding changed.",
+    "No claim that all dynamic Python behavior or dependency internals have been resolved."
+  ],
+  "local_exclusions": [
+    "--deselect",
+    "tests/test_task_change_impact.py::test_service_task_change_impact",
+    "--deselect",
+    "tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip",
+    "--deselect",
+    "tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map"
+  ],
+  "main_base_commit": "7c4778049d34c082aa0bfcdb203511910e181eeb",
+  "new_regression_cases": {
+    "extension_total": 62,
+    "import_and_reexport_writes": 26,
+    "mutation_and_namespace_bounds": 36,
+    "total_in_pr": 140
+  },
+  "phase": "Follow-up extension of PR542",
+  "projection_audit": {
+    "baseline_projection_source_matches_frozen_v0_37_0": {
+      "hashmarks/codemap/change_impact.py": true,
+      "hashmarks/codemap/change_relationship_projection.py": true,
+      "hashmarks/codemap/cross_repository_evidence.py": true,
+      "hashmarks/codemap/freshness_map.py": true
+    },
+    "limitations": [
+      "NP-3 decorated classifier call remains unresolved; structural-locality qualification stays OPEN.",
+      "The retained four public packet observations concern the original nine-file fixture. This audit verifies their stored hashes and equality, not a fresh full-repository packet replay.",
+      "NP-4 structural completeness remains limited to the admitted eight-source-file fixture."
+    ],
+    "ownership_baseline_implementations": 2,
+    "ownership_controls": 545,
+    "ownership_mapping_controls_unchanged": true,
+    "ownership_mismatches": [],
+    "packet_fields_removed": [],
+    "packet_integrity": {
+      "cross_repository": {
+        "after": {
+          "computed_sha256": "49742970d51923cb76ef7aa5d2b6a796c7333b2c38439f3af0d78fdd80e4874d",
+          "matches_recorded": true,
+          "recorded_sha256": "49742970d51923cb76ef7aa5d2b6a796c7333b2c38439f3af0d78fdd80e4874d"
+        },
+        "before": {
+          "computed_sha256": "49742970d51923cb76ef7aa5d2b6a796c7333b2c38439f3af0d78fdd80e4874d",
+          "matches_recorded": true,
+          "recorded_sha256": "49742970d51923cb76ef7aa5d2b6a796c7333b2c38439f3af0d78fdd80e4874d"
+        },
+        "full_packet_equal": true
+      },
+      "freshness": {
+        "after": {
+          "computed_sha256": "cdfa6ee06690cf03bc77a83e34767d2d343b0a3f61d13aba4321978cad5dea61",
+          "matches_recorded": true,
+          "recorded_sha256": "cdfa6ee06690cf03bc77a83e34767d2d343b0a3f61d13aba4321978cad5dea61"
+        },
+        "before": {
+          "computed_sha256": "cdfa6ee06690cf03bc77a83e34767d2d343b0a3f61d13aba4321978cad5dea61",
+          "matches_recorded": true,
+          "recorded_sha256": "cdfa6ee06690cf03bc77a83e34767d2d343b0a3f61d13aba4321978cad5dea61"
+        },
+        "full_packet_equal": true
+      },
+      "relationship_impact": {
+        "after": {
+          "computed_sha256": "e862b805bdd9602743927c297316b22d83351b2f4a3a346a54438333409dc270",
+          "matches_recorded": true,
+          "recorded_sha256": "e862b805bdd9602743927c297316b22d83351b2f4a3a346a54438333409dc270"
+        },
+        "before": {
+          "computed_sha256": "e862b805bdd9602743927c297316b22d83351b2f4a3a346a54438333409dc270",
+          "matches_recorded": true,
+          "recorded_sha256": "e862b805bdd9602743927c297316b22d83351b2f4a3a346a54438333409dc270"
+        },
+        "full_packet_equal": true
+      },
+      "task_impact": {
+        "after": {
+          "computed_sha256": "a575819c14ad6472e3d119cea741c82cdf6ee1de683386fd3a08773fb08f738a",
+          "matches_recorded": true,
+          "recorded_sha256": "a575819c14ad6472e3d119cea741c82cdf6ee1de683386fd3a08773fb08f738a"
+        },
+        "before": {
+          "computed_sha256": "a575819c14ad6472e3d119cea741c82cdf6ee1de683386fd3a08773fb08f738a",
+          "matches_recorded": true,
+          "recorded_sha256": "a575819c14ad6472e3d119cea741c82cdf6ee1de683386fd3a08773fb08f738a"
+        },
+        "full_packet_equal": true
+      }
+    },
+    "role_baseline_implementations": 2,
+    "role_controls": 1459,
+    "role_mismatches": [],
+    "scope": "All 1,459 tracked path spellings at aedde3a3, plus 540 ownership mapping controls and 5 missing/nonmapping controls. This is a bounded differential check of unchanged pure projection contracts, not a new public input contract or repository-wide qualification.",
+    "structural_qualification": {
+      "NP-3": {
+        "reason": "One unresolved classify_repository_path call remains in each baseline role mapper and the shared candidate mapper; complete search bounds do not authorize resolution.",
+        "status": "OPEN"
+      },
+      "NP-4": {
+        "reason": "Zero unresolved outgoing repository calls before and after; identical depth and expanded bounds. External/unindexed calls and unknown global caller completeness remain qualified.",
+        "status": "complete-within-admitted-source-scope"
+      }
+    },
+    "verdict": "NO_CHANGE"
+  },
+  "raw_log_sha256": {
+    "agent-preflight.txt": "a384ffd81e480606432735451354a770973dde240650076dc070d12991b4666d",
+    "architecture_docs.txt": "7aadd2f15d093394ed73c2902ffa9205e91abe425b03e8625df339997bfee355",
+    "bindings_and_consumers.txt": "029248a14f2f3c659ab8334e4ac45a9deb796023411a680e785d06ff5d857b72",
+    "mutation-bounds/namespace-red.txt": "964bafda0e3a1172dad139ae41f3fb8e1dc6949bb7edaeef6a3fa05262e8f647",
+    "mutation-bounds/red.txt": "e4aadbf0b85905485607e542b0d761232811143ce59a1cae60c400803261c9ca",
+    "np1/import-mutations-red.txt": "84df596e85e19371ffc0b951b12b69a7a07f3c896ac911cf628c2c383305ec83",
+    "primary.txt": "9f0db77283978bb68e86d99b914b565baa741d9e9c3f8eb2f3a3e7a2e24f6fe6",
+    "typecheck.txt": "13e0e42521a7025e22a8b1fb2b5c21ebcebd9fbf20dd3fad23e31b5bb875dc6a"
+  },
+  "red_stages": {
+    "globals_locals_followup": {
+      "deselected": 21,
+      "failed": 4,
+      "passed": 11
+    },
+    "namespace_writes": {
+      "failed": 10,
+      "passed": 16
+    },
+    "receiver_writer_namespace_aliases": {
+      "failed": 13,
+      "passed": 8
+    }
+  },
+  "retained_log_normalization": "Trailing whitespace and extra EOF blank lines removed from extension-test-output.txt; failure tracebacks and outcomes retained.",
+  "runtime": "CPython 3.11.18 for live candidate checks; archive replay is recorded in PR metadata",
+  "self_profile": "extension-self-profile.json; observed before adding the extension report/evidence, with the candidate production hashes above",
+  "static_checks": {
+    "agent_preflight": "PASS; canonical Ruff 0.16.8, zero complexity findings and no oversized production files",
+    "pyright": "0 errors, 0 warnings",
+    "source_compileall": "PASS",
+    "ty": "PASS"
+  },
+  "test_checks": {
+    "architecture_docs": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_product_boundary.py",
+        "tests/test_semantic_ownership_architecture.py",
+        "tests/test_efficiency_architecture.py",
+        "tests/test_import_resolution_responsibility.py",
+        "tests/test_responsibility_naming.py",
+        "tests/test_component_architecture_contract.py",
+        "tests/test_refactoring_policy_boundary.py",
+        "tests/test_documentation_links.py",
+        "tests/test_source_hygiene.py"
+      ],
+      "result_lines": [
+        "........................................................................ [ 78%]",
+        "....................                                                     [100%]",
+        "92 passed in 27.79s"
+      ],
+      "returncode": 0,
+      "seconds": 28.139
+    },
+    "bindings_and_consumers": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "-rs",
+        "tests/test_python_namespace_mutations.py",
+        "tests/test_python_source_bindings.py",
+        "tests/test_python_binding_consumer_evidence.py",
+        "tests/test_python_call_retention.py",
+        "tests/test_python_unresolved_origins.py",
+        "tests/test_python_conditional_call_bindings.py",
+        "tests/test_python_class_header_bases.py",
+        "tests/test_python_class_member_writes.py",
+        "tests/test_python_decorated_class_calls.py",
+        "tests/test_python_decorated_function_calls.py",
+        "tests/test_python_initializer_member_calls.py",
+        "tests/test_python_method_call_targets.py",
+        "tests/test_python_method_receiver_decorators.py",
+        "tests/test_python_nested_helper_call_sites.py",
+        "tests/test_python_occurrence_call_sources.py",
+        "tests/test_python_export_authority.py",
+        "tests/test_import_resolution_adversarial_bounds.py",
+        "tests/test_reexport_binding_authority.py",
+        "tests/test_task_evidence_imported_fields.py",
+        "tests/test_verification_python_bindings.py",
+        "tests/test_source_bindings.py",
+        "tests/test_source_bindings_transport.py",
+        "tests/test_negative_evidence_structural_locality_symbol_bounds.py",
+        "tests/test_structural_locality_presentation_collections.py",
+        "tests/test_python_annotation_type_relationships.py",
+        "tests/test_python_declaration_signatures.py"
+      ],
+      "result_lines": [
+        "........................................................................ [ 70%]",
+        "........................................................................ [ 82%]",
+        "..........s............................................................. [ 94%]",
+        "................................ssss                                     [100%]",
+        "=========================== short test summary info ============================",
+        "SKIPPED [1] tests/test_verification_python_bindings.py:90: PEP695 requires the native Python grammar",
+        "SKIPPED [4] tests/test_python_declaration_signatures.py:32: Native PEP 695 grammar required",
+        "607 passed, 5 skipped in 23.85s"
+      ],
+      "returncode": 0,
+      "seconds": 24.876
+    },
+    "primary": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_structural_locality.py",
+        "tests/test_structural_locality_import_call_scope.py",
+        "tests/test_structural_locality_direct_call_scope.py",
+        "tests/test_structural_locality_module_calls.py",
+        "tests/test_structural_locality_bound_scope.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_task_change_impact.py",
+        "tests/test_codemap_derived_graph.py",
+        "tests/test_cross_repository_evidence_packet.py",
+        "tests/test_evidence_freshness_map.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_navigation_table.py",
+        "tests/test_navigation_projection_ownership.py",
+        "--deselect",
+        "tests/test_task_change_impact.py::test_service_task_change_impact",
+        "--deselect",
+        "tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip",
+        "--deselect",
+        "tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map",
+        "tests/test_structural_locality_import_mutations.py",
+        "tests/test_python_import_mutation_bounds.py"
+      ],
+      "result_lines": [
+        "........................................................................ [ 20%]",
+        "........................................................................ [ 40%]",
+        "........................................................................ [ 61%]",
+        "........................................................................ [ 81%]",
+        "................................................................         [100%]",
+        "352 passed, 3 deselected in 18.60s"
+      ],
+      "returncode": 0,
+      "seconds": 19.182
+    }
+  }
+}
