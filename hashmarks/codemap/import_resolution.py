@@ -402,17 +402,26 @@ class RepositoryImports:
             start_depth=0 if field_name is None else 1,
         )
 
-    def _field_binding_current(self, path: str, name: str, field_name: str) -> bool:
-        """Check each witnessed export for rebinding or mutation of this field."""
+    def _python_binding_snapshot(
+        self, path: str, name: str
+    ) -> PythonAstSnapshot | None:
+        """A syntactic export does not survive competing namespace writes."""
         try:
             snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
+            return None
+        if python_local_call_bindings(snapshot).module_name_changed(name):
+            return None
+        return snapshot
+
+    def _field_binding_current(self, path: str, name: str, field_name: str) -> bool:
+        """Check each witnessed export for rebinding or mutation of this field."""
+        snapshot = self._python_binding_snapshot(path, name)
+        if snapshot is None:
             return False
         binding = self._python_export_observation(path, name)
-        local = python_local_call_bindings(snapshot)
-        if local.module_name_changed(name):
-            return False
         if isinstance(binding.declaration, ast.ClassDef):
+            local = python_local_call_bindings(snapshot)
             return (
                 binding.unwrapped_declaration
                 and not local.class_member_may_be_changed(
@@ -441,11 +450,8 @@ class RepositoryImports:
         if receiver:
             root = receiver.split(".")[0]
             binding = self._python_export_observation(path, root)
-            try:
-                snapshot = read_python_ast(self.workspace / path)
-            except (OSError, UnicodeError, SyntaxError, ValueError):
-                return None
-            if python_local_call_bindings(snapshot).module_name_changed(root):
+            snapshot = self._python_binding_snapshot(path, root)
+            if snapshot is None:
                 return None
             symbols, unresolved = self._python_module_call_evidence(
                 path,
@@ -542,13 +548,21 @@ class RepositoryImports:
             walk.visit(path, name, start_depth)
         if supporting_bindings is not None:
             supporting_bindings.update(walk.visited)
-        return sorted(walk.symbol_leaves), (
+        unresolved = (
             walk.unresolved
             or walk.symbol_unresolved
             or len(paths) > 20
             or len(walk.symbol_leaves) > 1
             or (bool(paths) and not walk.symbol_leaves)
         )
+        # A unique declaration still depends on each name under which the
+        # provider and any intervening modules published it.
+        if not unresolved and walk.symbol_leaves:
+            unresolved = any(
+                self._python_binding_snapshot(path, exported_name) is None
+                for path, exported_name in walk.visited
+            )
+        return sorted(walk.symbol_leaves), unresolved
 
     def _python_from_target_paths(self, path: str, target: str) -> list[str]:
         """Resolve the containing module exactly before looking up its imported member."""

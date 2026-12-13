@@ -177,11 +177,21 @@ def _binding_nodes(node: ast.AST) -> Iterator[ast.AST]:
         yield from _binding_nodes(child)
 
 
+def _class_namespace_statements(node: ast.AST) -> Iterator[ast.stmt]:
+    """Visit suites that execute in this class, stopping at nested scopes."""
+    for child in ast.iter_child_nodes(node):
+        if isinstance(child, ast.stmt):
+            yield child
+        if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            continue
+        if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+            yield from _class_namespace_statements(child)
+
+
 def _class_global_names(node: ast.ClassDef) -> frozenset[str]:
     return frozenset(
         name
-        for statement in node.body
-        for child in _binding_nodes(statement)
+        for child in _class_namespace_statements(node)
         if isinstance(child, ast.Global)
         for name in child.names
     )
@@ -189,6 +199,13 @@ def _class_global_names(node: ast.ClassDef) -> frozenset[str]:
 
 def _class_global_writes(node: ast.ClassDef) -> Iterator[str]:
     names = _class_global_names(node)
+    if not names:
+        # Without a global declaration only a nested class can publish
+        # global writes. Its own declarations still take effect immediately.
+        for child in _class_namespace_statements(node):
+            if isinstance(child, ast.ClassDef):
+                yield from _class_global_writes(child)
+        return
     for statement in node.body:
         yield from _binding_writes(statement, names, annotation_targets_bind=False)
 
@@ -196,9 +213,6 @@ def _class_global_writes(node: ast.ClassDef) -> Iterator[str]:
 def _node_binding_writes(node: ast.AST) -> Iterator[str]:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         yield node.name
-    if isinstance(node, ast.Name):
-        if isinstance(node.ctx, (ast.Store, ast.Del)):
-            yield node.id
     if isinstance(node, (ast.Import, ast.ImportFrom)):
         yield from (alias.asname or alias.name.split(".")[0] for alias in node.names)
     if isinstance(
@@ -218,13 +232,24 @@ def _binding_writes(
 ) -> Iterator[str]:
     # Nested bodies are local; definition headers and walrus expressions can
     # still bind the containing scope. Comprehension iteration targets are local.
+    if isinstance(node, ast.Name):
+        if isinstance(node.ctx, (ast.Store, ast.Del)) and (
+            names is None or node.id in names
+        ):
+            yield node.id
+        return
+    if isinstance(node, ast.Constant) or not node._fields:
+        return
     if isinstance(node, ast.ClassDef) and include_class_globals:
         # Class construction executes its body now. Explicit global writes
         # escape that namespace, including writes by immediately nested classes.
         yield from _class_global_writes(node)
-    yield from (
-        name for name in _node_binding_writes(node) if names is None or name in names
-    )
+    if isinstance(node, (ast.stmt, ast.ExceptHandler, ast.pattern)):
+        yield from (
+            name
+            for name in _node_binding_writes(node)
+            if names is None or name in names
+        )
     for child in _binding_write_children(node, annotation_targets_bind):
         yield from _binding_writes(
             child,

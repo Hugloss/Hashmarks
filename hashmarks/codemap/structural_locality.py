@@ -262,7 +262,7 @@ class RepositoryStructure(ReadScopeOwner):
 
     def _python_snapshot(self, path: str) -> PythonAstSnapshot | None:
         try:
-            return read_python_ast(self.workspace / path, errors="replace")
+            return read_python_ast(self.workspace / path)
         except (OSError, SyntaxError, UnicodeError, ValueError):
             return None
 
@@ -722,7 +722,7 @@ class RepositoryStructure(ReadScopeOwner):
         candidates = evidence.rows
         candidate_ids = sorted(_symbol_id(row) for row in candidates)
         source_qualname = str(edge.get("source") or "")
-        source_row = self.store.file_row(source_path)
+        source_row = self.reads.file_row(source_path)
         language = "" if source_row is None else str(source_row["language"] or "")
         snapshot = self._python_snapshot(source_path) if language == "python" else None
         unshadowed = snapshot is not None and not python_expression_call_binds(
