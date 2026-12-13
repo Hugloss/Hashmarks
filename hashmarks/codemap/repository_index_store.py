@@ -21,6 +21,7 @@ from .model import (
     LexicalRecord,
     ParsedArtifact,
     SymbolRecord,
+    qualified_symbol_span,
 )
 from .store_queries import WorkspaceMapQueryMixin, _DecodedSymbols
 
@@ -190,8 +191,9 @@ def git_overlay_paths(
 
 
 def _symbol_from(value: dict[str, object]) -> SymbolRecord:
-    lines = value.get("lines") or [1, 1]
-    assert isinstance(lines, list)
+    lines = value.get("lines")
+    if not isinstance(lines, list) or len(lines) != 2:
+        lines = [0, 0]
     # Cache transport preserves raw coordinates for their qualification owners.
     return SymbolRecord(
         name=str(value["name"]),
@@ -225,7 +227,9 @@ def _stored_span(start: object, end: object) -> tuple[int, int]:
     the symbol with an invalid span for its qualification owner. Both endpoints
     use zero so range queries cannot treat a partially preserved span as a match.
     """
-    return (start, end) if type(start) is int and type(end) is int else (0, 0)
+    span = qualified_symbol_span(start, end)
+    # sqlite3 binds INTEGER values as signed 64-bit numbers.
+    return span if span is not None and span[1] <= 2**63 - 1 else (0, 0)
 
 
 class ArtifactStore:

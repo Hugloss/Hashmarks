@@ -73,8 +73,10 @@ identity continues to identify source bytes only.
 Parser qualification is conservative across the configured grammar set because
 reverse references and verification relationships can cross target languages.
 A change to a configured parser can therefore invalidate comparison even when
-the selected target's language is unchanged. No repository path enumeration or
-new parser registry is introduced by this qualification.
+the selected target's language is unchanged. The durable index binds the same
+configuration. When that binding changes or an existing map lacks it, a partial
+sync reconciles the full scope before publishing the new identity. Subsequent
+syncs with the same configuration can remain path-bounded.
 
 ### Parser and relationship coverage
 
@@ -110,12 +112,12 @@ or coerce its coordinates to manufacture a valid measurement. Source-visibility
 checks retain priority over parse and span qualification.
 Artifact reuse preserves the provider's serialized coordinates; a cache read
 must not round invalid evidence into an admissible declaration span.
-If either coordinate is not an integer, the workspace projection stores the
-whole span as the existing invalid `[0, 0]` sentinel before SQLite can convert
-booleans, floats or numeric strings into integers. Symbol names remain available,
-and the raw artifact retains the original values and types. Artifact-key domain
-v4 retires older workspace projections that could have silently converted these
-values.
+The workspace projection stores the entire span as the invalid `[0, 0]` sentinel
+if either coordinate lacks native integer type, falls outside SQLite's positive
+integer range, or the end precedes the start. The name remains available for
+lookup. The raw artifact retains the original values and types. Artifact-key
+domain v5 retires earlier projections that could coerce coordinates or match
+a positive line with a partially invalid range.
 
 Available revision-matched source bytes also bound the declaration's end line,
 including measured callees. This check uses Python universal-newline coordinates
@@ -123,6 +125,13 @@ for parsed Python and physical LF coordinates for other indexed languages.
 Unavailable source bytes leave the file length unknown and do not supply an EOF
 proof; they are never treated as an empty file. FileLen retains its existing
 universal-newline display independently of the indexed coordinate basis.
+
+Structural locality applies the same coordinate checks before measuring the
+root or any reached callee. Each traversal reuses the measured file bounds.
+Named source reads also reject invalid spans. A caller-supplied locality
+packet with malformed node coordinates cannot qualify for comparison even
+when its evidence digest matches. The delta compares supplied packets and
+cannot reconstruct file lengths without source bytes.
 
 Reverse impact and related-test traversal reuse the import owner's indexed
 JavaScript/TypeScript file candidates, including in-repository parent segments,

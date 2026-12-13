@@ -6,6 +6,7 @@ import hashlib
 import json
 from contextlib import closing
 from dataclasses import dataclass, replace
+from functools import partial
 from pathlib import Path
 from typing import cast
 from unittest.mock import patch
@@ -13,10 +14,17 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_object, assert_records
 
-from hashmarks.codemap import CodeMap, parsers, repository_index_store
+from hashmarks.codemap import (
+    CodeMap,
+    parsers,
+    repository_index_store,
+    structural_locality_measurement,
+)
 from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.codemap.repository_index_store import ArtifactStore
+from hashmarks.codemap.structural_locality_delta import structural_locality_delta
+from hashmarks.codemap.structural_locality_model import locality_identity
 
 _SOURCE = (
     b"TIMEOUT = 1\n\n"
@@ -188,7 +196,7 @@ def test_overlap_retains_names_only_at_qualified_workspace_locations(
 
 
 def _previous_artifact_key(
-    file_digest: str, language: str, grammar: str, parser: str
+    file_digest: str, language: str, grammar: str, parser: str, *, version: int = 3
 ) -> str:
     payload = json.dumps(
         {
@@ -201,7 +209,8 @@ def _previous_artifact_key(
         sort_keys=True,
         separators=(",", ":"),
     ).encode()
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v3\0" + payload).hexdigest()
+    domain = f"hashmarks.codemap-artifact.v{version}\0".encode()
+    return hashlib.sha256(domain + payload).hexdigest()
 
 
 @pytest.mark.parametrize("span", [(True, 5), (3.0, 5.0), ("3", "5")])
@@ -254,3 +263,104 @@ def test_native_integer_coordinates_remain_reusable_and_measurable(
                 ]
             )
             assert [row["lines"] for row in rows] == [[3, 5], [3, 5]]
+
+
+@pytest.mark.parametrize("span", [(0, 5), (-1, 5), (5, 3), (1, 2**64), (-(2**64), 1)])
+def test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings(
+    tmp_path: Path, span: tuple[int, int]
+) -> None:
+    _write_pair(tmp_path)
+    for state in ("state", "state", "fresh-state"):
+        with _codemap(tmp_path, span, state) as cm:
+            cm.index.sync()
+            _assert_unmeasurable(cm)
+            assert cm.source.read("a.py::entry")["lines"] == [7, 8]
+            assert (
+                assert_object(cm.structure.locality("a.py::entry")["dimensions"])[
+                    "context_lines"
+                ]
+                == 2
+            )
+
+
+@pytest.mark.parametrize("span", [(3.0, 5.0), (0, 5), (5, 3), (1, 100)])
+def test_locality_and_named_source_reject_unmeasurable_declarations(
+    tmp_path: Path, span: tuple[object, object]
+) -> None:
+    _write_pair(tmp_path)
+    (tmp_path / "repo" / "caller.py").write_text(
+        "from a import helper\ndef middle(): return helper()\ndef run(): return middle()\n"
+    )
+    with _codemap(tmp_path, span) as cm:
+        cm.index.sync()
+        for target in ("a.py::helper", "caller.py::middle", "caller.py::run"):
+            with pytest.raises(ValueError, match="declaration span"):
+                cm.structure.locality(target, refresh=False)
+        with pytest.raises(ValueError, match="declaration span"):
+            cm.source.read("a.py::helper")
+        with pytest.raises(ValueError, match="declaration span"):
+            cm.source.slice("a.py", 1, 1, qualname="helper")
+        with patch.object(
+            structural_locality_measurement,
+            "locality_file_metrics",
+            wraps=structural_locality_measurement.locality_file_metrics,
+        ) as reads:
+            bounded = cm.structure.locality("caller.py::run", max_depth=1)
+        assert assert_object(bounded["dimensions"])["context_lines"] == 2
+        assert [call.args[1] for call in reads.call_args_list] == ["caller.py"]
+
+
+def test_upgrade_retires_partial_integer_ranges_from_v4(tmp_path: Path) -> None:
+    _write_pair(tmp_path)
+    span = (0, 5)
+    with (
+        patch.object(
+            parsers, "_artifact_key", partial(_previous_artifact_key, version=4)
+        ),
+        patch.object(
+            repository_index_store, "_stored_span", lambda start, end: (start, end)
+        ),
+        _codemap(tmp_path, span) as previous,
+    ):
+        previous.index.sync()
+        assert previous.store.symbols_containing_line("a.py", 2)
+    with _codemap(tmp_path, span) as upgraded:
+        upgraded.index.sync()
+        _assert_unmeasurable(upgraded)
+
+
+@pytest.mark.parametrize("lines", [[0, 0], [1, False], [3.0, 5.0], [5, 3], [3]])
+def test_resealed_invalid_locality_span_cannot_be_compared(
+    tmp_path: Path, lines: list[object]
+) -> None:
+    _write_pair(tmp_path)
+    with _codemap(tmp_path, (3, 5)) as cm:
+        before = cm.structure.locality("a.py::helper")
+        (tmp_path / "repo" / "a.py").write_bytes(_SOURCE + b"# edit\n")
+        after = cm.structure.locality("a.py::helper")
+    assert structural_locality_delta(before, after)["comparable"] is True
+    assert_records(after["nodes"])[0]["lines"] = lines
+    after["evidence_identity"] = locality_identity(
+        {key: value for key, value in after.items() if key != "evidence_identity"}
+    )
+    delta = structural_locality_delta(before, after)
+    assert delta["comparable"] is False
+    assert delta["incomparability_reasons"] == ["after-declaration-spans"]
+
+
+@pytest.mark.parametrize("lines", [None, [], [3], [3, 5, 6], "35"])
+def test_missing_or_malformed_artifact_range_cannot_supply_a_location(
+    lines: object,
+) -> None:
+    symbol = (
+        parsers.parse_source(_SOURCE, file_digest="fixture-digest", language="python")
+        .symbols[0]
+        .as_dict()
+    )
+    if lines is None:
+        del symbol["lines"]
+    else:
+        symbol["lines"] = lines
+    decoded = repository_index_store._symbol_from(symbol)
+    assert decoded.name == symbol["name"]
+    assert (decoded.start_line, decoded.end_line) == (0, 0)

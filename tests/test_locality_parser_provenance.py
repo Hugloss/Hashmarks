@@ -11,6 +11,7 @@ import pytest
 from contract_assertions import assert_array, assert_object
 
 from hashmarks import python_ast_cache
+from hashmarks.client import RepositoryObservation
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 from hashmarks.codemap.structural_locality_delta import structural_locality_delta
@@ -19,6 +20,7 @@ from hashmarks.codemap.structural_locality_model import (
     locality_measurement_identity,
     locality_parser_provenance,
 )
+from hashmarks.observation import ObservationState
 
 if TYPE_CHECKING:
     from hashmarks.codemap.model import ParsedArtifact
@@ -71,6 +73,50 @@ def test_profile_and_locality_share_canonical_parser_provenance(tmp_path: Path) 
     assert len(json.dumps(expected)) < 512
 
 
+@pytest.mark.parametrize("partial", [False, True])
+@pytest.mark.parametrize("enable", [False, True])
+def test_reopen_requalifies_reverse_edges_when_native_parser_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, partial: bool, enable: bool
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    owner = "owner.py::run"
+    caller = "tests/owner.test.ts"
+    (tmp_path / "tests").mkdir()
+    (tmp_path / "owner.py").write_text("def run(): return 1\n")
+    (tmp_path / caller).write_text("import '../owner.py';\n")
+    note = tmp_path / "comment.py"
+
+    def observe() -> RepositoryObservation:
+        # A clean identity generation witnesses bytes, not parser configuration.
+        return RepositoryObservation(
+            ObservationState.CLEAN, 2 if note.exists() else 1, (), True, 0
+        )
+
+    native = TreeSitterRangeProvider.auto()
+    with _codemap(tmp_path, None if enable else native) as cm:
+        monkeypatch.setattr(cm._observation_source, "observe", observe)
+        first = cm.structure.locality(owner)
+        assert first["verification_paths"] == ([] if enable else [caller])
+
+    with _codemap(tmp_path, native if enable else None) as cm:
+        monkeypatch.setattr(cm._observation_source, "observe", observe)
+        if partial:
+            cm.index.sync(["owner.py"])
+        before = cm.structure.locality(owner, refresh=False)
+        assert first["parser_provenance"] != before["parser_provenance"]
+        assert before["verification_paths"] == ([caller] if enable else [])
+        assert not cm.index.needs_reconcile(caller)
+        assert cm.index.sync(["owner.py"]).discovered == 1
+        note.write_text("# unrelated change\n")
+        cm.index.sync()
+        after = cm.structure.locality(owner, refresh=False)
+    delta = structural_locality_delta(before, after)
+    assert delta["comparable"] is True
+    assert (
+        delta["verification_paths_added"] == delta["verification_paths_removed"] == []
+    )
+
+
 def test_python_grammar_qualifies_non_python_target_and_reverse_evidence(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -107,6 +153,26 @@ def test_python_grammar_qualifies_non_python_target_and_reverse_evidence(
     assert "parser-configuration-changed" in assert_array(
         delta["incomparability_reasons"]
     )
+
+
+def test_member_write_under_another_parser_cannot_inherit_prior_scope(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    (tmp_path / "owner.py").write_text("def run(): return 1\n")
+    caller = "owner.test.ts"
+    (tmp_path / caller).write_text("import './owner.py';\n")
+    native = TreeSitterRangeProvider.auto()
+    with _codemap(tmp_path, native) as cm:
+        cm.index.sync()
+        assert cm.relationships.tests("owner.py")["tests"] == [caller]
+    with _codemap(tmp_path) as cm:
+        cm.index.reconcile_path(caller)
+        assert not cm.index.needs_reconcile(caller)
+    with _codemap(tmp_path, native) as cm:
+        cm.index.sync(["owner.py"])
+        assert not cm.index.needs_reconcile(caller)
+        assert cm.relationships.tests("owner.py")["tests"] == [caller]
 
 
 class _ConfiguredProvider:

@@ -12,6 +12,7 @@ from .structural_locality_model import (
     LOCALITY_SCHEMA,
     locality_identity,
     locality_measurement_identity,
+    locality_node_span,
 )
 
 
@@ -62,6 +63,18 @@ def _packet_identity_valid(packet: Mapping[str, object]) -> bool:
     return identity == locality_identity(semantic)
 
 
+def _declaration_spans_valid(packet: Mapping[str, object]) -> bool:
+    nodes = packet.get("nodes")
+    return (
+        isinstance(nodes, list)
+        and bool(nodes)
+        and all(
+            isinstance(node, Mapping) and locality_node_span(node) is not None
+            for node in nodes
+        )
+    )
+
+
 def _delta_incomparability_reasons(
     before: Mapping[str, object], after: Mapping[str, object]
 ) -> list[str]:
@@ -81,6 +94,8 @@ def _delta_incomparability_reasons(
         ),
         ("before-evidence-identity", _packet_identity_valid(before)),
         ("after-evidence-identity", _packet_identity_valid(after)),
+        ("before-declaration-spans", _declaration_spans_valid(before)),
+        ("after-declaration-spans", _declaration_spans_valid(after)),
         ("target", before.get("target") == after.get("target")),
         (
             "measurement-configuration",

@@ -5,17 +5,15 @@ from __future__ import annotations
 import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
 
 from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
-from .model import SignatureDisclosure
-from .parsers import parser_signature
-from .providers import source_grammar
-from .source_languages import SOURCE_LANGUAGES
+from .model import SignatureDisclosure, qualified_symbol_span
+from .parsers import parser_configuration_identity
 
 if TYPE_CHECKING:
     from .providers import SourceRangeProvider
@@ -49,15 +47,6 @@ class LocalityNode(LocalityNodeFacts):
     symbol_evidence_identity: str
 
 
-@dataclass
-class LocalityReadReuse:
-    """Disposable for one profile in one synchronized read scope."""
-
-    nodes: dict[tuple[str, str, int, int], LocalityNode] = field(default_factory=dict)
-    impacts: dict[str, frozenset[str]] = field(default_factory=dict)
-    files: dict[str, dict[str, object]] = field(default_factory=dict)
-
-
 @dataclass(frozen=True)
 class LocalityVerification:
     impact: frozenset[str]
@@ -82,30 +71,6 @@ def locality_coordinate(value: object) -> int:
     return int(value)
 
 
-def locality_line_count(
-    raw: bytes, *, line_basis: Literal["python-universal", "physical-lf"]
-) -> int:
-    """Count source lines in the indexed coordinates, excluding a final empty row."""
-    breaks = raw.count(b"\n")
-    endings = (b"\n",)
-    if line_basis == "python-universal":
-        breaks += raw.count(b"\r") - raw.count(b"\r\n")
-        endings = (b"\n", b"\r")
-    return breaks + int(bool(raw) and not raw.endswith(endings))
-
-
-def locality_span_valid(
-    start: object, end: object, *, line_count: int | None = None
-) -> bool:
-    """Keep raw integral spans within a known bound; None carries no EOF proof."""
-    return (
-        type(start) is int
-        and type(end) is int
-        and 1 <= start <= end
-        and (line_count is None or end <= line_count)
-    )
-
-
 def locality_identity(payload: Mapping[str, object]) -> str:
     encoded = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
@@ -114,24 +79,10 @@ def locality_identity(payload: Mapping[str, object]) -> str:
 
 
 def locality_parser_provenance(provider: SourceRangeProvider) -> dict[str, str]:
-    """Bind the finite configured grammar surface, including reverse evidence.
-
-    A target's language does not bound its callers or resolution candidates.
-    Conservatively qualify every grammar from the existing source-language owner;
-    an unrelated configured parser change also invalidates comparison. Hash the
-    signatures so custom provider details and their size do not reach packets.
-    """
-    grammars = {"text"}
-    for suffix in SOURCE_LANGUAGES:
-        grammar = source_grammar("member" + suffix)
-        if grammar is not None:
-            grammars.add(grammar)
-    signatures = {
-        grammar: parser_signature(grammar, provider) for grammar in sorted(grammars)
-    }
+    """Report the same parser configuration that qualifies durable index rows."""
     return {
         "python_grammar": python_ast_cache.python_ast_signature(),
-        "parser_configuration_identity": locality_identity(signatures),
+        "parser_configuration_identity": parser_configuration_identity(provider),
     }
 
 
@@ -148,17 +99,20 @@ CallTargetResolver = Callable[
 ]
 
 
+def locality_node_span(row: Mapping[str, object]) -> tuple[int, int] | None:
+    lines = row.get("lines")
+    if not isinstance(lines, (list, tuple)) or len(lines) != 2:
+        return None
+    return qualified_symbol_span(lines[0], lines[1])
+
+
 def union_line_count(rows: Sequence[Mapping[str, object]]) -> int:
     by_path: dict[str, list[tuple[int, int]]] = {}
     for row in rows:
-        lines = row.get("lines")
-        if (
-            not isinstance(lines, Sequence)
-            or isinstance(lines, (str, bytes, bytearray))
-            or len(lines) != 2
-        ):
-            continue
-        by_path.setdefault(str(row["path"]), []).append((int(lines[0]), int(lines[1])))
+        span = locality_node_span(row)
+        if span is None:
+            raise ValueError("invalid locality declaration span")
+        by_path.setdefault(str(row["path"]), []).append(span)
     total = 0
     for spans in by_path.values():
         current_start: int | None = None

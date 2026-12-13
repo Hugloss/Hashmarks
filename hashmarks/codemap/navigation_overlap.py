@@ -8,11 +8,12 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import combinations, islice
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING
 
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .model import qualified_symbol_span
 from .navigation_overlap_projection import (
     OverlapCursor,
     OverlapGroup,
@@ -23,9 +24,8 @@ from .parsers import parser_signature
 from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
-from .repository_source import indexed_python_line_basis
+from .repository_source import indexed_line_count, indexed_python_line_basis
 from .structural_locality import _body_without_docstring
-from .structural_locality_model import locality_line_count, locality_span_valid
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
@@ -188,20 +188,21 @@ def _observe_file(
             return consumed, "parse-failed"
         facts.python(path, tree)
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
-    line_count = locality_line_count(
+    line_count = indexed_line_count(
         raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
     )
     for item in structure.reads.symbols_for_path(path):
         if item["kind"] not in {"function", "method", "class"}:
             continue
-        if not locality_span_valid(
+        span = qualified_symbol_span(
             item["start_line"], item["end_line"], line_count=line_count
-        ):
+        )
+        if span is None:
             facts.invalid_symbol_span_count += 1
             continue
         facts.name(
             "symbol",
-            OverlapSite(path, cast("int", item["start_line"]), str(item["name"])),
+            OverlapSite(path, span[0], str(item["name"])),
         )
     return consumed, None
 

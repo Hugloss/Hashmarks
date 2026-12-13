@@ -19,7 +19,7 @@ from . import repository_file_discovery
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
 from .model import EvidenceVisibility, ParsedArtifact, SyncResult
-from .parsers import artifact_key_for, parse_source
+from .parsers import artifact_key_for, parse_source, parser_configuration_identity
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
 from .repository_file_discovery import _AdmittedRepositoryFile
 from .repository_index_store import (
@@ -280,6 +280,9 @@ class RepositoryIndex(IndexWatchMixin):
             "schema": _ANALYSIS_SCOPE_CONFORMANCE_SCHEMA,
             "pruned_segments": sorted(repository_file_discovery._PRUNE_DIRS),
             "source_languages": dict(sorted(SOURCE_LANGUAGES.items())),
+            "parser_configuration_identity": parser_configuration_identity(
+                self.range_provider
+            ),
             "policy_fingerprint": self.files.policy_fingerprint(),
             "internal_state_path": self.files.internal_state_path or "",
         }
@@ -299,7 +302,9 @@ class RepositoryIndex(IndexWatchMixin):
         conformance: _AnalysisScopeConformance,
     ) -> bool:
         persisted = self.store.meta("analysis_scope_conformance_identity", "")
-        if not persisted or persisted == conformance.identity:
+        if not persisted:
+            return self.store.has_files()
+        if persisted == conformance.identity:
             return False
         try:
             previous = json.loads(
@@ -1193,10 +1198,6 @@ class RepositoryIndex(IndexWatchMixin):
         if self.files.refresh_policy():
             paths = None
         conformance = self._analysis_scope_conformance()
-        if paths is not None and self._persisted_analysis_scope_requires_full_discovery(
-            conformance
-        ):
-            paths = None
         started = time.perf_counter()
         warnings: list[str] = []
         # One BEGIN IMMEDIATE owns both cross-process writer admission and the
@@ -1204,6 +1205,13 @@ class RepositoryIndex(IndexWatchMixin):
         # complete generation until rows + generation + COMPLETE commit together.
         with self.store.publication_transaction():
             self._require_expected_generation(expected_generation)
+            # Compare with the scope held by this writer. A different parser
+            # can invalidate reverse evidence outside the requested paths.
+            if (
+                paths is not None
+                and self._persisted_analysis_scope_requires_full_discovery(conformance)
+            ):
+                paths = None
             removed = self._reconcile_persisted_analysis_scope(conformance)
             identity_generation_before = getattr(
                 self._observation_source.observe(), "generation", None
@@ -1446,6 +1454,16 @@ class RepositoryIndex(IndexWatchMixin):
                     changed = True
             if not changed:
                 return generation
+            # A bounded member write cannot certify the other rows. If its
+            # scope differs, neither the old nor the new scope covers the map.
+            previous = self.store.meta("analysis_scope_conformance_identity", "")
+            if previous and previous != self._analysis_scope_conformance().identity:
+                self.store.set_meta_many(
+                    {
+                        "analysis_scope_conformance_identity": "",
+                        "analysis_scope_conformance_payload": "",
+                    }
+                )
             self.store.bump_generation()
             self.store.set_meta(
                 "workspace_fingerprint", self._workspace_fingerprint_from_store()
@@ -1499,7 +1517,6 @@ class RepositoryIndex(IndexWatchMixin):
         ):
             self.sync()
             return self._observation_source.observe()
-        self._reconcile_persisted_analysis_scope(conformance)
         if not self.store.has_files():
             self.sync()
             return self._observation_source.observe()
