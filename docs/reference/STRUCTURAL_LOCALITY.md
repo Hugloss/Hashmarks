@@ -84,12 +84,24 @@ from an otherwise valid target. Invalid evidence fails the profile before its
 metrics are accepted; navigation does not drop the declaration or coerce its
 coordinates to manufacture a valid measurement. Source-visibility checks retain
 priority over parse and span qualification.
+Artifact reuse preserves the provider's serialized coordinates; a cache read
+must not round invalid evidence into an admissible declaration span.
+
+Available revision-matched source bytes also bound the declaration's end line,
+including measured callees. This check uses Python universal-newline coordinates
+for parsed Python and physical LF coordinates for other indexed languages.
+Unavailable source bytes leave the file length unknown and do not supply an EOF
+proof; they are never treated as an empty file. FileLen retains its existing
+universal-newline display independently of the indexed coordinate basis.
 
 Reverse impact and related-test traversal reuse the import owner's indexed
 JavaScript/TypeScript file candidates, including in-repository parent segments,
 runtime-to-source suffix variants and directory indexes. Re-exports follow the
 same bounded graph. Multiple indexed candidates remain advisory associations;
 they do not establish an exact runtime module or call target.
+The filesystem fallback withholds specifiers containing query, fragment or
+percent-encoding markers. Their authored syntax remains observable, but resolving
+URL components is outside that fallback's authority.
 
 Denied files do not appear in or connect reverse impact, related-test or
 navigation verification paths. Outline-only metadata remains eligible. Raw
@@ -174,6 +186,12 @@ This produces a new sample and can change the groups. Increasing the target
 limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+Indexed symbol-name sites require positive ordered raw integer spans within the
+observed source's coordinate extent. Invalid spans contribute to
+`invalid_symbol_span_count` instead of becoming inspection locations. Independently
+valid file names, Python bodies and defaults from the same file remain observable;
+symbol rejection does not classify the entire file as skipped.
 
 ### Continue a bounded overlap preview
 

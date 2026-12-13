@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Sequence
 from dataclasses import dataclass
 from heapq import nsmallest
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks._version import __version__
 from hashmarks.operation_contract import operation_schema
@@ -15,6 +15,7 @@ from hashmarks.producer_identity import native_producer_implementation_identity
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
+from .repository_source import indexed_python_line_basis
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -23,6 +24,8 @@ from .structural_locality_model import (
     LocalityReadReuse,
     locality_dimensions,
     locality_identity,
+    locality_line_count,
+    locality_span_valid,
     locality_target_parts,
     union_line_count,
 )
@@ -78,7 +81,11 @@ def _selection(
 
 
 def _validate_measurement(
-    structure: RepositoryStructure, target: str, start: object, end: object
+    structure: RepositoryStructure,
+    target: str,
+    start: object,
+    end: object,
+    reuse: LocalityReadReuse,
 ) -> None:
     """Use current indexed qualification before turning a declaration into metrics."""
     path, _ = locality_target_parts(target)
@@ -90,8 +97,15 @@ def _validate_measurement(
         raise PermissionError(f"navigation requires source visibility: {target!r}")
     if row is None or row["parse_error"] is not None:
         raise ValueError(f"navigation requires parsed source: {target!r}")
-    if not isinstance(start, int) or not isinstance(end, int) or not 1 <= start <= end:
+    if not locality_span_valid(start, end):
         raise ValueError(f"navigation requires a valid declaration span: {target!r}")
+    if path not in reuse.files:
+        reuse.files[path] = _file_metrics(
+            structure, path, line_basis=indexed_python_line_basis(row) or "physical-lf"
+        )
+    line_count = cast("int | None", reuse.files[path].get("_line_bound"))
+    if not locality_span_valid(start, end, line_count=line_count):
+        raise ValueError(f"navigation declaration span exceeds source: {target!r}")
 
 
 def _qualified_graph(
@@ -105,7 +119,7 @@ def _qualified_graph(
     row = structure._exact_locality_target(target)
     if row["evidence_visibility"] != EvidenceVisibility.SOURCE.value:
         raise PermissionError(f"navigation requires source visibility: {target}")
-    _validate_measurement(structure, target, row["start_line"], row["end_line"])
+    _validate_measurement(structure, target, row["start_line"], row["end_line"], reuse)
     graph = structure._locality_graph(
         row,
         max_depth=1,
@@ -117,7 +131,11 @@ def _qualified_graph(
     for node in graph[0][1:]:
         callee = structure._exact_locality_target(node["symbol_id"])
         _validate_measurement(
-            structure, node["symbol_id"], callee["start_line"], callee["end_line"]
+            structure,
+            node["symbol_id"],
+            callee["start_line"],
+            callee["end_line"],
+            reuse,
         )
     return graph
 
@@ -178,22 +196,27 @@ def _measure(
 
 def _physical_line_count(raw: bytes) -> int:
     """Universal newlines, without splitting or decoding the source."""
-    breaks = raw.count(b"\n")
-    if b"\r" in raw:
-        breaks += raw.count(b"\r") - raw.count(b"\r\n")
-    return breaks + int(bool(raw) and not raw.endswith((b"\n", b"\r")))
+    return locality_line_count(raw, line_basis="python-universal")
 
 
-def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object]:
+def _file_metrics(
+    structure: RepositoryStructure,
+    path: str,
+    *,
+    line_basis: Literal["python-universal", "physical-lf"] | None = None,
+) -> dict[str, object]:
     meta, raw = structure.source.member(
         path, include_bytes=True, max_bytes=structure.index.max_index_bytes
     )
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
-    return {
+    metrics: dict[str, object] = {
         "lines": _physical_line_count(raw),
         "bytes": len(raw),
     }
+    if line_basis is not None:
+        metrics["_line_bound"] = locality_line_count(raw, line_basis=line_basis)
+    return metrics
 
 
 def _profile(
@@ -210,9 +233,11 @@ def _profile(
     for target in targets:
         row, nodes, verifiers = _measure(structure, target, reuse)
         path = nodes[0]["path"]
-        if path not in reuse.files:
-            reuse.files[path] = _file_metrics(structure, path)
-        row["file"] = reuse.files[path]
+        row["file"] = {
+            key: value
+            for key, value in reuse.files[path].items()
+            if key != "_line_bound"
+        }
         rows.append(row)
         symbols.update((node["symbol_id"], node) for node in nodes)
         paths.update(verifiers)

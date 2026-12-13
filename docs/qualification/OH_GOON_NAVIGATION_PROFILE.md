@@ -7,6 +7,75 @@
 > current findings record. The source candidate below continues that record;
 > it does not change the already published v0.37.0 artifacts.
 
+## Continued implementation: source extents and import spellings
+
+Further controls against PR #550 at
+`56c59905a395cee1f5d8e44ba5dde00539b0e554` found four remaining observer gaps.
+That baseline had passed both normal CI and Windows qualification. The controls
+below extend the same PR; they are supplemental fixtures discovered during the
+repair, not additional failures attributed to the frozen Oh-Goon checkout.
+
+| Finding | Baseline observation | Candidate repair |
+| --- | --- | --- |
+| H12 — spans beyond observed source | A one-line helper with a configured-provider span `[1, 100]` yielded 100 context lines. A valid caller included it and yielded 101. A `[5, 8]` span yielded four lines although its source slice was empty. | Check raw root and callee spans against available revision-matched source bytes, using the existing source-coordinate convention and request-local file reuse. Reject impossible spans before accepting their measurements. |
+| H13 — invalid overlap inspection sites | Six declarations with line-zero spans were excluded from automatic target selection but appeared as symbol-name overlap sites, including on a continuation page. | Qualify symbol inspection spans before projecting names. Count rejected symbol spans while retaining independently observed file names, Python bodies and defaults. |
+| H14 — URL components treated as filesystem paths | An import of `../src/owner.mjs?variant/../decoy.mjs` associated its test with `decoy.mjs`; native Node loaded `owner.mjs`. Fragment and percent-encoded specimens also nominated incorrect files. | Withhold query, fragment and percent-bearing specifiers from the filesystem candidate fallback before normalization. Preserve the authored syntax fact and unresolved association instead of inventing URL resolution. |
+| H15 — cached coordinates strengthened by decoding | Two identical source files received different qualification: the first retained provider coordinates `[3.5, 5.5]`, while cache reuse rounded the second to `[3, 5]`. Reopening retained the difference; a fresh index using that cache accepted both rounded spans. | Preserve serialized symbol coordinates when reading an artifact. Retire the earlier artifact identity so existing indexes cannot retain measurements derived through the rounding decoder. |
+
+H12 closes a gap beyond the earlier positive-integer/order check. The configured
+provider supplies the malformed coordinates in the counterexamples; this does
+not establish that native parsers emit them. Python coordinates use universal
+newlines, while native non-Python coordinates use physical LF rows. The displayed
+FileLen keeps its existing physical-line convention. When the canonical source
+read is unavailable, its length remains unknown; indexed spans do not acquire an
+EOF proof from that unavailable observation.
+
+H13 keeps symbol rejection separate from file-read failure. A malformed indexed
+symbol does not erase valid syntax observations from the same source. Overlap
+continuations remain bound to the same observation, provider and scope, and do
+not increase file, byte or body limits. Omitted symbols do not establish absence.
+
+The H14 controls include a native Node execution witness for the five incorrect
+positive associations. Node's [ESM URL contract](https://nodejs.org/api/esm.html#urls)
+also distinguishes URL components and percent encoding from filesystem paths.
+Node is one runtime control, not a new authority for Hashmarks' advisory
+directory-index candidates: a directory import rejected by Node remains a
+preserved advisory control. Ordinary relative imports, escaped specifiers already
+withheld by the syntax owner, and unresolved simple query suffixes are also
+retained. The exact problematic spellings were not found in the frozen consumer's
+searched frontend source.
+
+H15 emerged from the combined H12–H14 regression run: 512 cases passed and one
+fractional-overlap case failed because only one of two invalid symbols was
+counted. The stored artifact still contained fractional coordinates; its decoder
+changed them before the navigation qualification owner could inspect them.
+The repair keeps cache transport separate from span qualification. The existing
+artifact-key version is advanced, so an upgrade requires one fresh index pass;
+the SQLite schema and cache ownership remain unchanged.
+
+The [continuation validation record](evidence/navigation-profile-boundaries/round4/validation.json)
+binds the changed source and regression files, baseline failures, controls and
+validation scope. Its 49 new regression cases yield 27 failures and 22 passes on
+the unchanged previous head; two failures additionally exercise the new callee
+source-observation contract. These are case counts, not a count of defects.
+The final combined source ring passes 617 cases, including parser/cache, locality,
+profile, overlap, visibility, interface, standalone-contract and documentation
+checks. Canonical Ruff, zero-debt checks, compilation, Ty and Pyright pass.
+
+Final native replay removes the five false frontend associations and retains
+four relationship controls. All six malformed-span root/callee/automatic probes
+fail safely. The six-file overlap replay excludes and counts its six invalid
+symbols on both pages while retaining every valid site and the cursor controls.
+An actual old-source-to-candidate same-state upgrade repairs both cached
+fractional spans, followed by a warm reopen with zero parses and two reuses.
+
+This continuation uses the source-candidate validation tier. Source archive and
+cross-PR integration receipts are recorded on PR #550 after export, keeping the
+archive hash outside the content it hashes. Earlier H7–H11 observations and
+standalone artifact receipts below remain historical evidence for their recorded
+source hashes. The broad Oh-Goon measurements are not presented as a fresh replay
+of this continuation.
+
 ## Implementation follow-up: source and qualification boundaries
 
 Adversarial controls against integrated baseline

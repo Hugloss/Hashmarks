@@ -192,13 +192,14 @@ def git_overlay_paths(
 def _symbol_from(value: dict[str, object]) -> SymbolRecord:
     lines = value.get("lines") or [1, 1]
     assert isinstance(lines, list)
+    # Cache transport preserves raw coordinates for their qualification owners.
     return SymbolRecord(
         name=str(value["name"]),
         qualname=str(value["qualname"]),
         kind=str(value["kind"]),
         signature=str(value["signature"]),
-        start_line=int(lines[0]),
-        end_line=int(lines[1]),
+        start_line=cast("int", lines[0]),
+        end_line=cast("int", lines[1]),
         signature_tokens=int(cast(int, value.get("signature_tokens", 0))),
         body_tokens=int(cast(int, value.get("body_tokens", 0))),
         parent=None if value.get("parent") is None else str(value["parent"]),

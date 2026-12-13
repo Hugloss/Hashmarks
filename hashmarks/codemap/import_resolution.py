@@ -894,6 +894,9 @@ class RepositoryImports:
         """Return lexical JS/TS import candidates without repository reads."""
         if target not in {".", ".."} and not target.startswith(("./", "../")):
             return []
+        # URL components and escapes are not qualified filesystem paths.
+        if any(marker in target for marker in "?#%"):
+            return []
         base = (Path(source_path).parent / target).as_posix()
         normalized = posixpath.normpath(base)
         if (

@@ -8,7 +8,7 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import combinations, islice
 from pathlib import PurePosixPath
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
@@ -22,8 +22,9 @@ from .navigation_overlap_projection import (
 from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
+from .repository_source import indexed_python_line_basis
 from .structural_locality import _body_without_docstring
-from .structural_locality_model import locality_coordinate
+from .structural_locality_model import locality_line_count, locality_span_valid
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
@@ -38,6 +39,7 @@ _MAX_BODY_NODES = 512
 @dataclass
 class _Observations:
     body_limit_count: int = 0
+    invalid_symbol_span_count: int = 0
     names: dict[tuple[str, str], list[OverlapSite]] = field(
         default_factory=lambda: defaultdict(list)
     )
@@ -185,14 +187,21 @@ def _observe_file(
             return consumed, "parse-failed"
         facts.python(path, tree)
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
+    line_count = locality_line_count(
+        raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+    )
     for item in structure.reads.symbols_for_path(path):
-        if item["kind"] in {"function", "method", "class"}:
-            facts.name(
-                "symbol",
-                OverlapSite(
-                    path, locality_coordinate(item["start_line"]), str(item["name"])
-                ),
-            )
+        if item["kind"] not in {"function", "method", "class"}:
+            continue
+        if not locality_span_valid(
+            item["start_line"], item["end_line"], line_count=line_count
+        ):
+            facts.invalid_symbol_span_count += 1
+            continue
+        facts.name(
+            "symbol",
+            OverlapSite(path, cast("int", item["start_line"]), str(item["name"])),
+        )
     return consumed, None
 
 
@@ -245,6 +254,7 @@ def navigation_overlap(
         "skip_reasons": dict(skipped),
         "more_files": len(paths) > _MAX_FILES,
         "body_limit_count": facts.body_limit_count,
+        "invalid_symbol_span_count": facts.invalid_symbol_span_count,
         "negative_evidence_admissible": False,
     }
     families = {

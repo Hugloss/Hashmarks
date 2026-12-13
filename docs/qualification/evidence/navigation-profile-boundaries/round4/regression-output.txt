@@ -1,0 +1,1092 @@
+Exact previous-head baseline, final four regression modules
+===========================================================
+IMMUTABLE_BASELINE_IMPORT=/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/round4-overlap/baseline-source/hashmarks/__init__.py
+FFFFFFFF............FFFF..FFFFFFFFFF......FFFF..F                        [100%]
+=================================== FAILURES ===================================
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[False-False-span0] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span0')
+span = (1, 100), automatic = False, callee = False
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[False-False-span1] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span1')
+span = (5, 8), automatic = False, callee = False
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[False-True-span0] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span2')
+span = (1, 100), automatic = True, callee = False
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[False-True-span1] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span3')
+span = (5, 8), automatic = True, callee = False
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[True-False-span0] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span4')
+span = (1, 100), automatic = False, callee = True
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[True-False-span1] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span5')
+span = (5, 8), automatic = False, callee = True
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[True-True-span0] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span6')
+span = (1, 100), automatic = True, callee = True
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+_ test_known_source_rejects_spans_beyond_eof_before_measurement[True-True-span1] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_known_source_rejects_span7')
+span = (5, 8), automatic = True, callee = True
+
+    @pytest.mark.parametrize("span", [(1, 100), (5, 8)])
+    @pytest.mark.parametrize("automatic", [False, True])
+    @pytest.mark.parametrize("callee", [False, True])
+    def test_known_source_rejects_spans_beyond_eof_before_measurement(
+        tmp_path: Path, span: tuple[int, int], automatic: bool, callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        target = "left.py::run" if callee else "callee.py::helper"
+        with _codemap(tmp_path, SpanProvider(span)) as cm:
+            with patch.object(
+                cm.structure,
+                "_locality_verification",
+                wraps=cm.structure._locality_verification,
+            ) as verification:
+>               with pytest.raises(ValueError, match="declaration span exceeds source"):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:81: Failed
+__ test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound[js] __
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_native_cr_only_span_canno0')
+native_syntax = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fd654769370>
+suffix = 'js'
+
+    @pytest.mark.parametrize("suffix", ["js", "ts"])
+    def test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound(
+        tmp_path: Path, native_syntax: TreeSitterRangeProvider, suffix: str
+    ) -> None:
+        path = f"sample.{suffix}"
+        (tmp_path / path).write_bytes(b"export function helper() {\r  return 1;\r}\r")
+        with _codemap(tmp_path, SpanProvider((2, 2), native_syntax)) as cm:
+>           with pytest.raises(ValueError, match="declaration span exceeds source"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:138: Failed
+__ test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound[ts] __
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_native_cr_only_span_canno1')
+native_syntax = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fd654769260>
+suffix = 'ts'
+
+    @pytest.mark.parametrize("suffix", ["js", "ts"])
+    def test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound(
+        tmp_path: Path, native_syntax: TreeSitterRangeProvider, suffix: str
+    ) -> None:
+        path = f"sample.{suffix}"
+        (tmp_path / path).write_bytes(b"export function helper() {\r  return 1;\r}\r")
+        with _codemap(tmp_path, SpanProvider((2, 2), native_syntax)) as cm:
+>           with pytest.raises(ValueError, match="declaration span exceeds source"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_navigation_profile_source_bounds.py:138: Failed
+_ test_shared_callee_reuses_known_or_unknown_revision_qualified_source[False-False] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_shared_callee_reuses_know0')
+unavailable = False, select_callee = False
+
+    @pytest.mark.parametrize("unavailable", [False, True])
+    @pytest.mark.parametrize("select_callee", [False, True])
+    def test_shared_callee_reuses_known_or_unknown_revision_qualified_source(
+        tmp_path: Path, unavailable: bool, select_callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        targets = ["left.py::run", "right.py::run"]
+        if select_callee:
+            targets.append("callee.py::helper")
+        with _codemap(tmp_path, SpanProvider((5, 8) if unavailable else None)) as cm:
+            original = cm.source.member
+
+            def member(
+                relpath: str,
+                *,
+                include_bytes: bool = False,
+                max_bytes: int | None = None,
+                verify_indexed_revision: bool = False,
+            ) -> tuple[dict[str, object], bytes | None]:
+                if unavailable and relpath == "callee.py":
+                    return {
+                        "path": relpath,
+                        "state": "unknown",
+                        "index_state": "indexed",
+                        "reason": "member-revision-mismatch",
+                    }, None
+                return original(
+                    relpath,
+                    include_bytes=include_bytes,
+                    max_bytes=max_bytes,
+                    verify_indexed_revision=verify_indexed_revision,
+                )
+
+            with patch.object(cm.source, "member", side_effect=member) as observed:
+                packet = cm.structure.navigation_profile(targets)
+>           assert Counter(call.args[0] for call in observed.call_args_list) == {
+                "left.py": 1,
+                "right.py": 1,
+                "callee.py": 1,
+            }
+E           AssertionError: assert Counter({'lef...right.py': 1}) == {'left.py': 1...callee.py': 1}
+E
+E             Omitting 2 identical items, use -vv to show
+E             Right contains 1 more item:
+E             {'callee.py': 1}
+E             Use -v to get more diff
+
+tests/test_navigation_profile_source_bounds.py:177: AssertionError
+_ test_shared_callee_reuses_known_or_unknown_revision_qualified_source[False-True] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_shared_callee_reuses_know1')
+unavailable = True, select_callee = False
+
+    @pytest.mark.parametrize("unavailable", [False, True])
+    @pytest.mark.parametrize("select_callee", [False, True])
+    def test_shared_callee_reuses_known_or_unknown_revision_qualified_source(
+        tmp_path: Path, unavailable: bool, select_callee: bool
+    ) -> None:
+        _shared_callee(tmp_path)
+        targets = ["left.py::run", "right.py::run"]
+        if select_callee:
+            targets.append("callee.py::helper")
+        with _codemap(tmp_path, SpanProvider((5, 8) if unavailable else None)) as cm:
+            original = cm.source.member
+
+            def member(
+                relpath: str,
+                *,
+                include_bytes: bool = False,
+                max_bytes: int | None = None,
+                verify_indexed_revision: bool = False,
+            ) -> tuple[dict[str, object], bytes | None]:
+                if unavailable and relpath == "callee.py":
+                    return {
+                        "path": relpath,
+                        "state": "unknown",
+                        "index_state": "indexed",
+                        "reason": "member-revision-mismatch",
+                    }, None
+                return original(
+                    relpath,
+                    include_bytes=include_bytes,
+                    max_bytes=max_bytes,
+                    verify_indexed_revision=verify_indexed_revision,
+                )
+
+            with patch.object(cm.source, "member", side_effect=member) as observed:
+                packet = cm.structure.navigation_profile(targets)
+>           assert Counter(call.args[0] for call in observed.call_args_list) == {
+                "left.py": 1,
+                "right.py": 1,
+                "callee.py": 1,
+            }
+E           AssertionError: assert Counter({'lef...right.py': 1}) == {'left.py': 1...callee.py': 1}
+E
+E             Omitting 2 identical items, use -vv to show
+E             Right contains 1 more item:
+E             {'callee.py': 1}
+E             Use -v to get more diff
+
+tests/test_navigation_profile_source_bounds.py:177: AssertionError
+___ test_invalid_symbol_spans_do_not_remove_valid_source_observations[span0] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_invalid_symbol_spans_do_n0')
+span = (0, 5)
+
+    @pytest.mark.parametrize("span", [(0, 5), (3, 1), (3.5, 5.5), (3, 99)])
+    def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        repository, targets = _repository(tmp_path, SpanProvider(span), count=2)
+        with repository as cm:
+            packet = cm.structure.navigation_profile(targets, overlap=True)
+        overlap = assert_object(packet["overlap"])
+        groups = _groups(overlap, "symbol_names")
+>       assert [group["shared_terms"] for group in groups] == ["entry"]
+E       AssertionError: assert ['entry', 'invoice load'] == ['entry']
+E
+E         Left contains one more item: 'invoice load'
+E         Use -v to get more diff
+
+tests/test_navigation_overlap_source_bounds.py:81: AssertionError
+___ test_invalid_symbol_spans_do_not_remove_valid_source_observations[span1] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_invalid_symbol_spans_do_n1')
+span = (3, 1)
+
+    @pytest.mark.parametrize("span", [(0, 5), (3, 1), (3.5, 5.5), (3, 99)])
+    def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        repository, targets = _repository(tmp_path, SpanProvider(span), count=2)
+        with repository as cm:
+            packet = cm.structure.navigation_profile(targets, overlap=True)
+        overlap = assert_object(packet["overlap"])
+        groups = _groups(overlap, "symbol_names")
+>       assert [group["shared_terms"] for group in groups] == ["entry"]
+E       AssertionError: assert ['entry', 'invoice load'] == ['entry']
+E
+E         Left contains one more item: 'invoice load'
+E         Use -v to get more diff
+
+tests/test_navigation_overlap_source_bounds.py:81: AssertionError
+___ test_invalid_symbol_spans_do_not_remove_valid_source_observations[span2] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_invalid_symbol_spans_do_n2')
+span = (3.5, 5.5)
+
+    @pytest.mark.parametrize("span", [(0, 5), (3, 1), (3.5, 5.5), (3, 99)])
+    def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        repository, targets = _repository(tmp_path, SpanProvider(span), count=2)
+        with repository as cm:
+            packet = cm.structure.navigation_profile(targets, overlap=True)
+        overlap = assert_object(packet["overlap"])
+        groups = _groups(overlap, "symbol_names")
+>       assert [group["shared_terms"] for group in groups] == ["entry"]
+E       AssertionError: assert ['entry', 'invoice load'] == ['entry']
+E
+E         Left contains one more item: 'invoice load'
+E         Use -v to get more diff
+
+tests/test_navigation_overlap_source_bounds.py:81: AssertionError
+___ test_invalid_symbol_spans_do_not_remove_valid_source_observations[span3] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_invalid_symbol_spans_do_n3')
+span = (3, 99)
+
+    @pytest.mark.parametrize("span", [(0, 5), (3, 1), (3.5, 5.5), (3, 99)])
+    def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        repository, targets = _repository(tmp_path, SpanProvider(span), count=2)
+        with repository as cm:
+            packet = cm.structure.navigation_profile(targets, overlap=True)
+        overlap = assert_object(packet["overlap"])
+        groups = _groups(overlap, "symbol_names")
+>       assert [group["shared_terms"] for group in groups] == ["entry"]
+E       AssertionError: assert ['entry', 'invoice load'] == ['entry']
+E
+E         Left contains one more item: 'invoice load'
+E         Use -v to get more diff
+
+tests/test_navigation_overlap_source_bounds.py:81: AssertionError
+_ test_symbol_site_pages_keep_invalid_span_accounting_and_qualified_locations __
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_symbol_site_pages_keep_in0')
+
+    def test_symbol_site_pages_keep_invalid_span_accounting_and_qualified_locations(
+        tmp_path: Path,
+    ) -> None:
+        provider = SpanProvider((0, 5))
+        repository, targets = _repository(tmp_path, provider, count=6)
+        with repository as cm:
+            first = cm.structure.navigation_profile(targets, overlap=True)
+            overlap = assert_object(first["overlap"])
+            groups = _groups(overlap, "symbol_names")
+>           assert [group["shared_terms"] for group in groups] == ["entry"]
+E           AssertionError: assert ['entry', 'invoice load'] == ['entry']
+E
+E             Left contains one more item: 'invoice load'
+E             Use -v to get more diff
+
+tests/test_navigation_overlap_source_bounds.py:108: AssertionError
+________ test_url_components_do_not_become_filesystem_candidates[query] ________
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4be00>
+specifier = '../src/owner.mjs?variant/../decoy.mjs', owner = 'src/owner.mjs'
+decoy = 'src/decoy.mjs', importer = 'tests/owner.test.mjs'
+
+    @pytest.mark.parametrize(
+        ("specifier", "owner", "decoy", "importer"),
+        [
+            (
+                "../src/owner.mjs?variant/../decoy.mjs",
+                "src/owner.mjs",
+                "src/decoy.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/owner.tsx#variant/../decoy.tsx",
+                "src/owner.tsx",
+                "src/decoy.tsx",
+                "tests/owner.test.tsx",
+            ),
+            (
+                "../src/%6fwner.ts",
+                "src/owner.ts",
+                "src/%6fwner.ts",
+                "tests/owner.test.ts",
+            ),
+            (
+                "./%2e%2e/src/owner.mjs",
+                "src/owner.mjs",
+                "tests/%2e%2e/src/owner.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/sub%2Fowner.mjs",
+                "src/owner.mjs",
+                "src/sub%2Fowner.mjs",
+                "tests/owner.test.mjs",
+            ),
+        ],
+        ids=["query", "fragment-tsx", "percent-name-ts", "encoded-parent", "separator"],
+    )
+    def test_url_components_do_not_become_filesystem_candidates(
+        repository: CodeMap, specifier: str, owner: str, decoy: str, importer: str
+    ) -> None:
+        for path in (owner, decoy):
+            _owner(repository, path)
+        _write(repository, importer, f'import {{owner}} from "{specifier}";\nowner();\n')
+        packet = repository.structure.navigation_profile(
+            [f"{owner}::owner", f"{decoy}::owner"]
+        )
+        syntax = repository.source.ecmascript(importer)
+        modules = [
+            fact
+            for fact in assert_records(syntax["facts"])
+            if fact["kind"] == "module-declaration"
+        ]
+        assert len(modules) == 1
+        assert modules[0]["module_specifier"] == specifier
+        assert modules[0]["declaration_kind"] == "import"
+        assert modules[0]["type_only"] is False
+        (edge,) = assert_records(repository.relationships.deps(importer)["edges"])
+        assert edge["kind"] == "import"
+        assert edge["target"] == specifier
+        assert edge["confidence"] == "native"
+>       assert edge["resolved_paths"] == []
+E       AssertionError: assert ['src/decoy.mjs'] == []
+E
+E         Left contains one more item: 'src/decoy.mjs'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_url_boundaries.py:107: AssertionError
+____ test_url_components_do_not_become_filesystem_candidates[fragment-tsx] _____
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7fd654658050>
+specifier = '../src/owner.tsx#variant/../decoy.tsx', owner = 'src/owner.tsx'
+decoy = 'src/decoy.tsx', importer = 'tests/owner.test.tsx'
+
+    @pytest.mark.parametrize(
+        ("specifier", "owner", "decoy", "importer"),
+        [
+            (
+                "../src/owner.mjs?variant/../decoy.mjs",
+                "src/owner.mjs",
+                "src/decoy.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/owner.tsx#variant/../decoy.tsx",
+                "src/owner.tsx",
+                "src/decoy.tsx",
+                "tests/owner.test.tsx",
+            ),
+            (
+                "../src/%6fwner.ts",
+                "src/owner.ts",
+                "src/%6fwner.ts",
+                "tests/owner.test.ts",
+            ),
+            (
+                "./%2e%2e/src/owner.mjs",
+                "src/owner.mjs",
+                "tests/%2e%2e/src/owner.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/sub%2Fowner.mjs",
+                "src/owner.mjs",
+                "src/sub%2Fowner.mjs",
+                "tests/owner.test.mjs",
+            ),
+        ],
+        ids=["query", "fragment-tsx", "percent-name-ts", "encoded-parent", "separator"],
+    )
+    def test_url_components_do_not_become_filesystem_candidates(
+        repository: CodeMap, specifier: str, owner: str, decoy: str, importer: str
+    ) -> None:
+        for path in (owner, decoy):
+            _owner(repository, path)
+        _write(repository, importer, f'import {{owner}} from "{specifier}";\nowner();\n')
+        packet = repository.structure.navigation_profile(
+            [f"{owner}::owner", f"{decoy}::owner"]
+        )
+        syntax = repository.source.ecmascript(importer)
+        modules = [
+            fact
+            for fact in assert_records(syntax["facts"])
+            if fact["kind"] == "module-declaration"
+        ]
+        assert len(modules) == 1
+        assert modules[0]["module_specifier"] == specifier
+        assert modules[0]["declaration_kind"] == "import"
+        assert modules[0]["type_only"] is False
+        (edge,) = assert_records(repository.relationships.deps(importer)["edges"])
+        assert edge["kind"] == "import"
+        assert edge["target"] == specifier
+        assert edge["confidence"] == "native"
+>       assert edge["resolved_paths"] == []
+E       AssertionError: assert ['src/decoy.tsx'] == []
+E
+E         Left contains one more item: 'src/decoy.tsx'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_url_boundaries.py:107: AssertionError
+___ test_url_components_do_not_become_filesystem_candidates[percent-name-ts] ___
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4be00>
+specifier = '../src/%6fwner.ts', owner = 'src/owner.ts'
+decoy = 'src/%6fwner.ts', importer = 'tests/owner.test.ts'
+
+    @pytest.mark.parametrize(
+        ("specifier", "owner", "decoy", "importer"),
+        [
+            (
+                "../src/owner.mjs?variant/../decoy.mjs",
+                "src/owner.mjs",
+                "src/decoy.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/owner.tsx#variant/../decoy.tsx",
+                "src/owner.tsx",
+                "src/decoy.tsx",
+                "tests/owner.test.tsx",
+            ),
+            (
+                "../src/%6fwner.ts",
+                "src/owner.ts",
+                "src/%6fwner.ts",
+                "tests/owner.test.ts",
+            ),
+            (
+                "./%2e%2e/src/owner.mjs",
+                "src/owner.mjs",
+                "tests/%2e%2e/src/owner.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/sub%2Fowner.mjs",
+                "src/owner.mjs",
+                "src/sub%2Fowner.mjs",
+                "tests/owner.test.mjs",
+            ),
+        ],
+        ids=["query", "fragment-tsx", "percent-name-ts", "encoded-parent", "separator"],
+    )
+    def test_url_components_do_not_become_filesystem_candidates(
+        repository: CodeMap, specifier: str, owner: str, decoy: str, importer: str
+    ) -> None:
+        for path in (owner, decoy):
+            _owner(repository, path)
+        _write(repository, importer, f'import {{owner}} from "{specifier}";\nowner();\n')
+        packet = repository.structure.navigation_profile(
+            [f"{owner}::owner", f"{decoy}::owner"]
+        )
+        syntax = repository.source.ecmascript(importer)
+        modules = [
+            fact
+            for fact in assert_records(syntax["facts"])
+            if fact["kind"] == "module-declaration"
+        ]
+        assert len(modules) == 1
+        assert modules[0]["module_specifier"] == specifier
+        assert modules[0]["declaration_kind"] == "import"
+        assert modules[0]["type_only"] is False
+        (edge,) = assert_records(repository.relationships.deps(importer)["edges"])
+        assert edge["kind"] == "import"
+        assert edge["target"] == specifier
+        assert edge["confidence"] == "native"
+>       assert edge["resolved_paths"] == []
+E       AssertionError: assert ['src/%6fwner.ts'] == []
+E
+E         Left contains one more item: 'src/%6fwner.ts'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_url_boundaries.py:107: AssertionError
+___ test_url_components_do_not_become_filesystem_candidates[encoded-parent] ____
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4bcb0>
+specifier = './%2e%2e/src/owner.mjs', owner = 'src/owner.mjs'
+decoy = 'tests/%2e%2e/src/owner.mjs', importer = 'tests/owner.test.mjs'
+
+    @pytest.mark.parametrize(
+        ("specifier", "owner", "decoy", "importer"),
+        [
+            (
+                "../src/owner.mjs?variant/../decoy.mjs",
+                "src/owner.mjs",
+                "src/decoy.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/owner.tsx#variant/../decoy.tsx",
+                "src/owner.tsx",
+                "src/decoy.tsx",
+                "tests/owner.test.tsx",
+            ),
+            (
+                "../src/%6fwner.ts",
+                "src/owner.ts",
+                "src/%6fwner.ts",
+                "tests/owner.test.ts",
+            ),
+            (
+                "./%2e%2e/src/owner.mjs",
+                "src/owner.mjs",
+                "tests/%2e%2e/src/owner.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/sub%2Fowner.mjs",
+                "src/owner.mjs",
+                "src/sub%2Fowner.mjs",
+                "tests/owner.test.mjs",
+            ),
+        ],
+        ids=["query", "fragment-tsx", "percent-name-ts", "encoded-parent", "separator"],
+    )
+    def test_url_components_do_not_become_filesystem_candidates(
+        repository: CodeMap, specifier: str, owner: str, decoy: str, importer: str
+    ) -> None:
+        for path in (owner, decoy):
+            _owner(repository, path)
+        _write(repository, importer, f'import {{owner}} from "{specifier}";\nowner();\n')
+        packet = repository.structure.navigation_profile(
+            [f"{owner}::owner", f"{decoy}::owner"]
+        )
+        syntax = repository.source.ecmascript(importer)
+        modules = [
+            fact
+            for fact in assert_records(syntax["facts"])
+            if fact["kind"] == "module-declaration"
+        ]
+        assert len(modules) == 1
+        assert modules[0]["module_specifier"] == specifier
+        assert modules[0]["declaration_kind"] == "import"
+        assert modules[0]["type_only"] is False
+        (edge,) = assert_records(repository.relationships.deps(importer)["edges"])
+        assert edge["kind"] == "import"
+        assert edge["target"] == specifier
+        assert edge["confidence"] == "native"
+>       assert edge["resolved_paths"] == []
+E       AssertionError: assert ['tests/%2e%2e/src/owner.mjs'] == []
+E
+E         Left contains one more item: 'tests/%2e%2e/src/owner.mjs'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_url_boundaries.py:107: AssertionError
+______ test_url_components_do_not_become_filesystem_candidates[separator] ______
+
+repository = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4ba10>
+specifier = '../src/sub%2Fowner.mjs', owner = 'src/owner.mjs'
+decoy = 'src/sub%2Fowner.mjs', importer = 'tests/owner.test.mjs'
+
+    @pytest.mark.parametrize(
+        ("specifier", "owner", "decoy", "importer"),
+        [
+            (
+                "../src/owner.mjs?variant/../decoy.mjs",
+                "src/owner.mjs",
+                "src/decoy.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/owner.tsx#variant/../decoy.tsx",
+                "src/owner.tsx",
+                "src/decoy.tsx",
+                "tests/owner.test.tsx",
+            ),
+            (
+                "../src/%6fwner.ts",
+                "src/owner.ts",
+                "src/%6fwner.ts",
+                "tests/owner.test.ts",
+            ),
+            (
+                "./%2e%2e/src/owner.mjs",
+                "src/owner.mjs",
+                "tests/%2e%2e/src/owner.mjs",
+                "tests/owner.test.mjs",
+            ),
+            (
+                "../src/sub%2Fowner.mjs",
+                "src/owner.mjs",
+                "src/sub%2Fowner.mjs",
+                "tests/owner.test.mjs",
+            ),
+        ],
+        ids=["query", "fragment-tsx", "percent-name-ts", "encoded-parent", "separator"],
+    )
+    def test_url_components_do_not_become_filesystem_candidates(
+        repository: CodeMap, specifier: str, owner: str, decoy: str, importer: str
+    ) -> None:
+        for path in (owner, decoy):
+            _owner(repository, path)
+        _write(repository, importer, f'import {{owner}} from "{specifier}";\nowner();\n')
+        packet = repository.structure.navigation_profile(
+            [f"{owner}::owner", f"{decoy}::owner"]
+        )
+        syntax = repository.source.ecmascript(importer)
+        modules = [
+            fact
+            for fact in assert_records(syntax["facts"])
+            if fact["kind"] == "module-declaration"
+        ]
+        assert len(modules) == 1
+        assert modules[0]["module_specifier"] == specifier
+        assert modules[0]["declaration_kind"] == "import"
+        assert modules[0]["type_only"] is False
+        (edge,) = assert_records(repository.relationships.deps(importer)["edges"])
+        assert edge["kind"] == "import"
+        assert edge["target"] == specifier
+        assert edge["confidence"] == "native"
+>       assert edge["resolved_paths"] == []
+E       AssertionError: assert ['src/sub%2Fowner.mjs'] == []
+E
+E         Left contains one more item: 'src/sub%2Fowner.mjs'
+E         Use -v to get more diff
+
+tests/test_ecmascript_import_url_boundaries.py:107: AssertionError
+____ test_artifact_round_trip_preserves_serialized_coordinate_values[span1] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_artifact_round_trip_prese1')
+span = (3.5, 5.5)
+
+    @pytest.mark.parametrize("span", [(3, 5), (3.5, 5.5)])
+    def test_artifact_round_trip_preserves_serialized_coordinate_values(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        artifact = parsers.parse_source(
+            _SOURCE,
+            file_digest="fixture-digest",
+            language="python",
+            range_provider=SpanProvider(span),
+        )
+        path = tmp_path / "artifacts.sqlite3"
+        with closing(ArtifactStore(path)) as store:
+            store.put(artifact)
+        with closing(ArtifactStore(path)) as reopened:
+            decoded = reopened.get(artifact.artifact_key)
+>       assert decoded == artifact
+E       AssertionError: assert ParsedArtifac...se_error=None) == ParsedArtifac...se_error=None)
+E
+E         Omitting 9 identical items, use -vv to show
+E         Differing attributes:
+E         ['symbols']
+E
+E         Drill down into differing attribute symbols:
+E           symbols: (SymbolRecord(name='TIMEOUT', qualname='TIMEOUT', kind='binding', signature='TIMEOUT = 1', start_line=1, end_line=1, signature_tokens=3, body_tokens=3, parent=None, start_byte_column=None, end_byte_column=None), SymbolRecord(name='load_invoice', qualname='load_invoice', kind='function', signature='def load_invoice(limit=1)', start_line=3, end_line=5, signature_tokens=7, body_tokens=16, parent=None, start_byte_column=None, end_byte_column=None...
+E
+E         ...Full output truncated (3 lines hidden), use '-vv' to show
+
+tests/test_artifact_symbol_coordinate_preservation.py:97: AssertionError
+_ test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[cold] __
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_fractional_spans_stay_inv0')
+phase = 'cold'
+
+    @pytest.mark.parametrize("phase", ["cold", "reopened", "fresh-state"])
+    def test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen(
+        tmp_path: Path, phase: str
+    ) -> None:
+        _write_pair(tmp_path)
+        provider = SpanProvider()
+        with _codemap(tmp_path, provider) as cm:
+            first = cm.index.sync()
+            assert first.parsed_artifacts == first.reused_artifacts == 1
+            if phase == "cold":
+>               _reject_fractional_profiles(cm)
+
+tests/test_artifact_symbol_coordinate_preservation.py:110:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4b620>
+
+    def _reject_fractional_profiles(cm: CodeMap) -> None:
+        for path in ("a.py", "b.py"):
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_artifact_symbol_coordinate_preservation.py:76: Failed
+_ test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[reopened] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_fractional_spans_stay_inv1')
+phase = 'reopened'
+
+    @pytest.mark.parametrize("phase", ["cold", "reopened", "fresh-state"])
+    def test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen(
+        tmp_path: Path, phase: str
+    ) -> None:
+        _write_pair(tmp_path)
+        provider = SpanProvider()
+        with _codemap(tmp_path, provider) as cm:
+            first = cm.index.sync()
+            assert first.parsed_artifacts == first.reused_artifacts == 1
+            if phase == "cold":
+                _reject_fractional_profiles(cm)
+                return
+        state = "fresh-state" if phase == "fresh-state" else "state"
+        with _codemap(tmp_path, provider, state=state) as reopened:
+            sync = reopened.index.sync()
+            assert sync.parsed_artifacts == 0
+            assert sync.reused_artifacts == 2
+>           _reject_fractional_profiles(reopened)
+
+tests/test_artifact_symbol_coordinate_preservation.py:117:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4b8c0>
+
+    def _reject_fractional_profiles(cm: CodeMap) -> None:
+        for path in ("a.py", "b.py"):
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_artifact_symbol_coordinate_preservation.py:76: Failed
+_ test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[fresh-state] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_fractional_spans_stay_inv2')
+phase = 'fresh-state'
+
+    @pytest.mark.parametrize("phase", ["cold", "reopened", "fresh-state"])
+    def test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen(
+        tmp_path: Path, phase: str
+    ) -> None:
+        _write_pair(tmp_path)
+        provider = SpanProvider()
+        with _codemap(tmp_path, provider) as cm:
+            first = cm.index.sync()
+            assert first.parsed_artifacts == first.reused_artifacts == 1
+            if phase == "cold":
+                _reject_fractional_profiles(cm)
+                return
+        state = "fresh-state" if phase == "fresh-state" else "state"
+        with _codemap(tmp_path, provider, state=state) as reopened:
+            sync = reopened.index.sync()
+            assert sync.parsed_artifacts == 0
+            assert sync.reused_artifacts == 2
+>           _reject_fractional_profiles(reopened)
+
+tests/test_artifact_symbol_coordinate_preservation.py:117:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7fd654a4b380>
+
+    def _reject_fractional_profiles(cm: CodeMap) -> None:
+        for path in ("a.py", "b.py"):
+>           with pytest.raises(ValueError, match="valid declaration span"):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE ValueError
+
+tests/test_artifact_symbol_coordinate_preservation.py:76: Failed
+________ test_upgrade_rebuilds_previously_coerced_workspace_coordinates ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-159/test_upgrade_rebuilds_previous0')
+
+    def test_upgrade_rebuilds_previously_coerced_workspace_coordinates(
+        tmp_path: Path,
+    ) -> None:
+        _write_pair(tmp_path)
+        provider = SpanProvider()
+        decode = repository_index_store._symbol_from
+
+        def legacy_decode(value: dict[str, object]) -> SymbolRecord:
+            lines = cast("list[int | float]", value["lines"])
+            return decode({**value, "lines": [int(line) for line in lines]})
+
+        with (
+            patch.object(parsers, "_artifact_key", _legacy_artifact_key),
+            patch.object(repository_index_store, "_symbol_from", legacy_decode),
+            _codemap(tmp_path, provider) as previous,
+        ):
+            previous.index.sync()
+            (row,) = assert_records(
+                previous.structure.navigation_profile(["b.py::load_invoice"])["targets"]
+            )
+            assert row["lines"] == [3, 5]
+        with _codemap(tmp_path, provider) as upgraded:
+            sync = upgraded.index.sync()
+>           assert sync.parsed_artifacts == sync.reused_artifacts == 1
+E           AssertionError: assert 0 == 2
+E            +  where 0 = SyncResult(generation=1, discovered=2, indexed=2, reused_artifacts=2, parsed_artifacts=0, removed=0, skipped=0, parse_...ical_evidence': 2, 'lexical_occurrences': 26}}, 'deadline_policy': None, 'retry_policy': None}, build_state='COMPLETE').parsed_artifacts
+E            +  and   2 = SyncResult(generation=1, discovered=2, indexed=2, reused_artifacts=2, parsed_artifacts=0, removed=0, skipped=0, parse_...ical_evidence': 2, 'lexical_occurrences': 26}}, 'deadline_policy': None, 'retry_policy': None}, build_state='COMPLETE').reused_artifacts
+
+tests/test_artifact_symbol_coordinate_preservation.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[False-False-span0]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[False-False-span1]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[False-True-span0]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[False-True-span1]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[True-False-span0]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[True-False-span1]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[True-True-span0]
+FAILED tests/test_navigation_profile_source_bounds.py::test_known_source_rejects_spans_beyond_eof_before_measurement[True-True-span1]
+FAILED tests/test_navigation_profile_source_bounds.py::test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound[js]
+FAILED tests/test_navigation_profile_source_bounds.py::test_native_cr_only_span_cannot_use_universal_file_length_as_its_bound[ts]
+FAILED tests/test_navigation_profile_source_bounds.py::test_shared_callee_reuses_known_or_unknown_revision_qualified_source[False-False]
+FAILED tests/test_navigation_profile_source_bounds.py::test_shared_callee_reuses_known_or_unknown_revision_qualified_source[False-True]
+FAILED tests/test_navigation_overlap_source_bounds.py::test_invalid_symbol_spans_do_not_remove_valid_source_observations[span0]
+FAILED tests/test_navigation_overlap_source_bounds.py::test_invalid_symbol_spans_do_not_remove_valid_source_observations[span1]
+FAILED tests/test_navigation_overlap_source_bounds.py::test_invalid_symbol_spans_do_not_remove_valid_source_observations[span2]
+FAILED tests/test_navigation_overlap_source_bounds.py::test_invalid_symbol_spans_do_not_remove_valid_source_observations[span3]
+FAILED tests/test_navigation_overlap_source_bounds.py::test_symbol_site_pages_keep_invalid_span_accounting_and_qualified_locations
+FAILED tests/test_ecmascript_import_url_boundaries.py::test_url_components_do_not_become_filesystem_candidates[query]
+FAILED tests/test_ecmascript_import_url_boundaries.py::test_url_components_do_not_become_filesystem_candidates[fragment-tsx]
+FAILED tests/test_ecmascript_import_url_boundaries.py::test_url_components_do_not_become_filesystem_candidates[percent-name-ts]
+FAILED tests/test_ecmascript_import_url_boundaries.py::test_url_components_do_not_become_filesystem_candidates[encoded-parent]
+FAILED tests/test_ecmascript_import_url_boundaries.py::test_url_components_do_not_become_filesystem_candidates[separator]
+FAILED tests/test_artifact_symbol_coordinate_preservation.py::test_artifact_round_trip_preserves_serialized_coordinate_values[span1]
+FAILED tests/test_artifact_symbol_coordinate_preservation.py::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[cold]
+FAILED tests/test_artifact_symbol_coordinate_preservation.py::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[reopened]
+FAILED tests/test_artifact_symbol_coordinate_preservation.py::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[fresh-state]
+FAILED tests/test_artifact_symbol_coordinate_preservation.py::test_upgrade_rebuilds_previously_coerced_workspace_coordinates
+27 failed, 22 passed in 3.89s
+
+Retained intermediate H12-H14 combined run: artifact coercion discovered
+========================================================================
+............................F........................................... [ 14%]
+........................................................................ [ 28%]
+........................................................................ [ 42%]
+........................................................................ [ 56%]
+........................................................................ [ 70%]
+........................................................................ [ 84%]
+........................................................................ [ 98%]
+.........                                                                [100%]
+=================================== FAILURES ===================================
+___ test_invalid_symbol_spans_do_not_remove_valid_source_observations[span2] ___
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-150/test_invalid_symbol_spans_do_n2')
+span = (3.5, 5.5)
+
+    @pytest.mark.parametrize("span", [(0, 5), (3, 1), (3.5, 5.5), (3, 99)])
+    def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
+        tmp_path: Path, span: tuple[int | float, int | float]
+    ) -> None:
+        repository, targets = _repository(tmp_path, SpanProvider(span), count=2)
+        with repository as cm:
+            packet = cm.structure.navigation_profile(targets, overlap=True)
+        overlap = assert_object(packet["overlap"])
+        groups = _groups(overlap, "symbol_names")
+        assert [group["shared_terms"] for group in groups] == ["entry"]
+        (symbols,) = groups
+        assert symbols["shared_terms"] == "entry"
+        assert [site["line"] for site in assert_records(symbols["sites"])] == [7, 7]
+>       assert overlap["invalid_symbol_span_count"] == 2
+E       assert 1 == 2
+
+tests/test_navigation_overlap_source_bounds.py:85: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_navigation_overlap_source_bounds.py::test_invalid_symbol_spans_do_not_remove_valid_source_observations[span2]
+1 failed, 512 passed in 9.69s
+
+Retained initial Ty diagnostic in a new regression assertion
+============================================================
+error[unsupported-operator]: Unsupported `>` operation
+   --> tests/test_navigation_overlap_source_bounds.py:131:20
+    |
+131 |             assert assert_object(next_overlap[family])["observed_groups"] > 0
+    |                    ------------------------------------------------------^^^-
+    |                    |                                                        |
+    |                    |                                                        Has type `Literal[0]`
+    |                    Has type `object`
+
+Found 1 diagnostic
+
+Retained initial Pyright diagnostic in a new regression assertion
+=================================================================
+/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/tests/test_navigation_overlap_source_bounds.py
+  /workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/tests/test_navigation_overlap_source_bounds.py:131:20 - error: Operator ">" not supported for types "object" and "Literal[0]" (reportOperatorIssue)
+1 error, 0 warnings, 0 informations
+
+Final combined source ring
+==========================
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 46%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 81%]
+........................................................................ [ 93%]
+.........................................                                [100%]
+617 passed in 13.64s
+
+Final canonical preflight
+=========================
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1 file reformatted, 1113 files left unchanged
+1114 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}
+
+Final Ty
+========
+All checks passed!
+
+Final Pyright
+=============
+0 errors, 0 warnings, 0 informations
+
+Final compileall, exit 0
+========================
