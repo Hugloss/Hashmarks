@@ -9,14 +9,12 @@ import pytest
 from scripts.agent_evaluation import metrics_agent_trace as trace_metrics
 
 
-def _trace(
-    path: Path, mode: str, *, task_id: str = "task-1", tokens: int = 100
-) -> Path:
+def _trace(path: Path, mode: str) -> Path:
     path.write_text(
         json.dumps(
             {
                 "schema": trace_metrics.TRACE_SCHEMA,
-                "task_id": task_id,
+                "task_id": "task-1",
                 "task_revision": "task-v1",
                 "repository_identity": "sha256:repo",
                 "mode": mode,
@@ -24,7 +22,7 @@ def _trace(
                 "model_identity": "model-1",
                 "model_config_identity": "sha256:model-config",
                 "model_input_tokens_source": "runner",
-                "model_input_tokens": tokens,
+                "model_input_tokens": 100,
                 "success": True,
                 "patch_correct": True,
                 "events": [
@@ -87,34 +85,21 @@ def test_trace_rejects_malformed_evidence(
         trace_metrics.load_trace(path)
 
 
-def test_compare_binds_complete_pair_and_exact_token_reduction(tmp_path: Path) -> None:
-    baseline = _trace(tmp_path / "baseline.json", "baseline", tokens=100)
-    hashmarks = _trace(tmp_path / "hashmarks.json", "hashmarks", tokens=60)
+def test_reader_preserves_unqualified_historical_trace(tmp_path: Path) -> None:
+    path = _trace(tmp_path / "trace.json", "hashmarks")
+    value = json.loads(path.read_text())
+    value["events"] = [
+        {
+            "kind": "file_read",
+            "path": "src/owner.py",
+            "returned_paths": ["src/owner.py"],
+            "evidence_paths": ["src/owner.py"],
+            "estimated_tokens": 80,
+        }
+    ]
+    value.pop("model_input_tokens")
+    value.pop("success")
+    value.pop("patch_correct")
+    path.write_text(json.dumps(value))
 
-    report = trace_metrics.compare([baseline, hashmarks], require_complete_pairs=True)
-
-    assert report["pairs"][0]["claim_eligible"] is True
-    assert report["summary"]["token_reduction_claim_eligible"] is True
-    assert report["summary"]["average_model_input_token_reduction"] == 0.4
-
-
-def test_compare_reports_pair_identity_drift_as_ineligible(tmp_path: Path) -> None:
-    baseline = _trace(tmp_path / "baseline.json", "baseline")
-    hashmarks = _trace(tmp_path / "hashmarks.json", "hashmarks")
-    value = json.loads(hashmarks.read_text())
-    value["repository_identity"] = "sha256:other"
-    hashmarks.write_text(json.dumps(value))
-
-    report = trace_metrics.compare([baseline, hashmarks])
-
-    assert report["pairs"][0]["claim_eligible"] is False
-    assert "paired_repository_identity_mismatch" in report["pairs"][0]["claim_blockers"]
-
-
-def test_compare_rejects_duplicate_and_unpaired_traces(tmp_path: Path) -> None:
-    baseline = _trace(tmp_path / "baseline.json", "baseline")
-    duplicate = _trace(tmp_path / "duplicate.json", "baseline")
-    with pytest.raises(ValueError, match="duplicate task/mode traces"):
-        trace_metrics.compare([baseline, duplicate])
-    with pytest.raises(ValueError, match="unpaired task traces"):
-        trace_metrics.compare([baseline], require_complete_pairs=True)
+    assert trace_metrics.load_trace(path) == value

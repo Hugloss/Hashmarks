@@ -627,120 +627,6 @@ def test_selective_scout_targets_only_observed_ambiguity(tmp_path: Path) -> None
     ]
 
 
-def test_codex_agent_economics_preflight_reports_missing_binary() -> None:
-    from scripts.agent_evaluation.codex_agent_economics import preflight
-
-    value = preflight("definitely-not-a-real-codex-binary-hashmarks")
-    assert value["available"] is False
-    assert value["reason"] == "executable-not-found"
-
-
-def test_codex_agent_economics_exec_contract_with_fake_codex(tmp_path: Path) -> None:
-    from scripts.agent_evaluation.codex_agent_economics import CodexRunConfig, _run_one
-
-    fake = tmp_path / "codex"
-    fake.write_text(
-        """#!/usr/bin/env python3\nimport json, pathlib, sys\nargs=sys.argv[1:]\nif args==["--version"]:\n print("codex-cli fake-1.0"); raise SystemExit(0)\nout=pathlib.Path(args[args.index("--output-last-message")+1]); out.parent.mkdir(parents=True,exist_ok=True)\nprompt=sys.stdin.read(); tid=prompt.split("Task id: ",1)[1].splitlines()[0]\nvalue={"task_id":tid,"first_edit_target":"src/example.py","verification_target":"tests/test_example.py","confidence":"high","notes":"fake"}\nout.write_text(json.dumps(value))\nprint(json.dumps({"type":"thread.started","thread_id":"fake-thread"}))\nprint(json.dumps({"type":"turn.completed","usage":{"input_tokens":101,"cached_input_tokens":50,"output_tokens":23,"reasoning_output_tokens":7,"total_tokens":124}}))\n""",
-        encoding="utf-8",
-    )
-    fake.chmod(0o755)
-    ws = tmp_path / "repo"
-    ws.mkdir()
-    (ws / "src").mkdir()
-    (ws / "src/example.py").write_text("x=1\n")
-    (ws / "tests").mkdir()
-    (ws / "tests/test_example.py").write_text("def test_x(): pass\n")
-    task = {"id": "t1", "query": "fix example"}
-    value = _run_one(
-        CodexRunConfig(
-            codex=str(fake),
-            model="fake-model",
-            effort="low",
-            sandbox="read-only",
-            bridge=Path("unused"),
-            timeout_s=30,
-        ),
-        "native",
-        task,
-        ws,
-        tmp_path / "run",
-    )
-    assert value["returncode"] == 0
-    assert assert_object(value["final"])["task_id"] == "t1"
-    assert assert_object(value["usage"])["input_tokens"] == 101
-    assert assert_object(value["usage"])["total_tokens"] == 124
-    assert "--output-schema" in assert_array(value["command"])
-    assert "--output-last-message" in assert_array(value["command"])
-    assert "-C" in assert_array(value["command"])
-
-
-def test_codex_selective_scout_rejects_path_outside_worker_visible_candidates(
-    tmp_path: Path,
-) -> None:
-    from scripts.agent_evaluation.codex_agent_economics import CodexRunConfig
-    from scripts.agent_evaluation.codex_selective_scout_economics import _run_scout
-
-    fake = tmp_path / "codex"
-    fake.write_text(
-        """#!/usr/bin/env python3\nimport json, pathlib, sys\nargs=sys.argv[1:]; out=pathlib.Path(args[args.index("--output-last-message")+1]); out.parent.mkdir(parents=True,exist_ok=True); prompt=sys.stdin.read(); tid=prompt.split("Task id: ",1)[1].splitlines()[0]; out.write_text(json.dumps({"task_id":tid,"recommended_path":"secret/not-a-candidate.py","confidence":"high","reason":"bad"})); print(json.dumps({"type":"turn.completed","usage":{"input_tokens":10,"output_tokens":5,"total_tokens":15}}))\n"""
-    )
-    fake.chmod(0o755)
-    ws = tmp_path / "repo"
-    ws.mkdir()
-    (ws / "a.py").write_text("x=1\n")
-    pkt: dict[str, object] = {
-        "ambiguity": {
-            "alternatives": [
-                {"role": "implementation", "path": "a.py", "canonical_rank": 1}
-            ]
-        }
-    }
-    result = _run_scout(
-        CodexRunConfig(
-            codex=str(fake),
-            model=None,
-            effort=None,
-            sandbox="read-only",
-            bridge=Path("unused"),
-            timeout_s=30,
-        ),
-        {"id": "x", "query": "fix x"},
-        ws,
-        pkt,
-        tmp_path / "run",
-    )
-    assert result["returncode"] == 0
-    assert assert_object(result["final"])["recommended_path"] is None
-    assert (
-        assert_object(result["final"])["reason"]
-        == "rejected-non-candidate-scout-output"
-    )
-    assert assert_object(result["usage"])["total_tokens"] == 15
-
-
-def test_codex_selective_scout_prompt_is_answer_blind() -> None:
-    from scripts.agent_evaluation.codex_selective_scout_economics import _scout_prompt
-
-    pkt: dict[str, object] = {
-        "ambiguity": {
-            "alternatives": [
-                {"role": "authority", "path": "AGENTS.md", "canonical_rank": 4},
-                {
-                    "role": "verification",
-                    "path": "tests/test_x.py",
-                    "canonical_rank": 1,
-                },
-            ]
-        }
-    }
-    prompt = _scout_prompt(
-        {"id": "x", "query": "find authority"}, Path("/tmp/repo"), pkt
-    )
-    assert "expected_files" not in prompt
-    assert "AGENTS.md" in prompt and "tests/test_x.py" in prompt
-    assert "hidden answers" in prompt.lower()
-
-
 def test_codex_rollout_usage_recovers_thread_and_token_counts(tmp_path: Path) -> None:
     from scripts.agent_evaluation.codex_rollout_usage import recover
 
@@ -775,24 +661,6 @@ def test_codex_rollout_usage_recovers_thread_and_token_counts(tmp_path: Path) ->
     assert assert_object(value["usage"])["input_tokens"] == 120
 
 
-def test_codex_economics_matrix_plan_is_fail_closed_without_codex(
-    tmp_path: Path,
-) -> None:
-    from scripts.agent_evaluation.codex_economics_matrix import parse_variant, plan
-
-    variants = [
-        parse_variant("cheap-native:cheap-model:low:native"),
-        parse_variant("cheap-hm:cheap-model:low:hashmarks"),
-        parse_variant("cheap-scout:cheap-model:low:selective-real"),
-        parse_variant("strong-native:strong-model:medium:native"),
-    ]
-    value = plan(variants, tmp_path, "definitely-no-codex-here", None)
-    assert assert_object(value["preflight"])["available"] is False
-    assert value["execution_units"] == 18 + 18 + 21 + 18
-    assert len(assert_array(value["variants"])) == 4
-    assert assert_records(value["variants"])[2]["strategy"] == "selective-real"
-
-
 def test_agent_suite_parser_owns_normal_workload_defaults() -> None:
     suite = importlib.import_module("scripts.agent_evaluation.metrics_agent_suite")
     args = suite._parser().parse_args(
@@ -806,29 +674,4 @@ def test_agent_suite_parser_owns_normal_workload_defaults() -> None:
     assert args.max_fallback_rate == 1.0
     assert args.max_average_find_ms is None
     assert args.max_average_context_ms is None
-    assert args.output is None
-
-
-def test_codex_agent_economics_parser_owns_normal_root_default() -> None:
-    module = importlib.import_module("scripts.agent_evaluation.codex_agent_economics")
-    args = module._parser().parse_args([])
-
-    assert args.root == Path(".hashmarks/benchmarks/codex-agent-economics")
-    assert args.codex_bin == "codex"
-    assert args.sandbox == "read-only"
-    assert args.timeout == 900
-    assert args.preflight is False
-    assert args.output is None
-
-
-def test_codex_selective_scout_parser_owns_normal_root_default() -> None:
-    module = importlib.import_module(
-        "scripts.agent_evaluation.codex_selective_scout_economics"
-    )
-    args = module._parser().parse_args([])
-
-    assert args.root == Path(".hashmarks/benchmarks/codex-selective-scout")
-    assert args.codex_bin == "codex"
-    assert args.sandbox == "read-only"
-    assert args.timeout == 900
     assert args.output is None

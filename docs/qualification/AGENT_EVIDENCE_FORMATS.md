@@ -1,8 +1,8 @@
 # Evidence format qualification
 
-This experiment exports frozen evidence and aggregates external grades. It
-launches no agents, issues no winner, and cannot establish comprehension gains
-from byte savings alone. Model execution and grading remain external.
+Hashmarks exports frozen evidence and measures response fidelity in model-free
+transport tests. EvalShot owns execution, grading and comparisons. Byte savings
+alone cannot establish comprehension gains.
 
 ## Two distinct study axes
 
@@ -40,8 +40,8 @@ uv run --frozen -m scripts.agent_evaluation.agent_evidence_format_study emit \
 Every emitted trial now contains `exported_response_utf8_bytes`, computed over
 the **frozen export encoding**: the exact string for `encoding-only`, or a
 canonical minified JSON representation of the complete
-`production-response` object. It is deterministically recomputed on
-summarization when present and cannot be altered without rejection.
+`production-response` object. The transport audit recomputes
+this count when present and rejects changed values.
 Only an absent field receives legacy treatment. A supplied null, boolean,
 non-integer, negative count, or mismatching count is rejected.
 
@@ -65,8 +65,11 @@ This is **experimental payload identity**, never repository evidence authority,
 a signed receipt, a host attestation, or evidence of model comprehension.
 Changing a payload after emission invalidates that trial identity.
 
-External harnesses may supply `--captures host-captures.json` when summarizing
-grades. The JSON array contains one record per received variant and model:
+The model-free CLI and MCP tests call
+`agent_evidence_format_study.audit_captures(captures, trials=trials, models=models)`
+to compare a supplied serialization with the frozen response. The model name
+labels the capture source and can identify a test fixture. The input list
+contains one record per observed variant and model, for example
 
 ```json
 {
@@ -90,16 +93,10 @@ credited as evidence for the claimed encoding. The audit retains the SHA-256
 digest of each *exact captured UTF-8 text*, independently of the semantic
 content comparison, so host text reformatting remains visible to reviewers.
 
-Results distinguish **all externally graded complete pairs** (`arms`) from
-`capture_equivalent_arms`, whose *every* variant in the pair has an equivalent
-host capture. Missing or differing captures remain explicit. Without
-`--captures`, the capture audit and equivalent-pair count are null, **not
-zero verified pairs**. The audit's authority is
-`consumer-supplied-capture-content-only`: Hashmarks cannot independently
-authenticate the execution host, verify the model actually saw the bytes, or
-grade the answer. The external harness must persist its own native trace,
-host delivery evidence and answer oracle. Treat any equivalence result as a
-reproducibility check, not a causal explanation or a format winner.
+The audit returns expected and observed capture counts, missing captures,
+content mismatches, projection mismatches and byte measurements. It accepts
+no grades. Its authority is `consumer-supplied-capture-content-only`.
+The external harness must establish model request inclusion independently.
 
 ## Fixed MCP exposure for format comparisons
 
@@ -125,55 +122,30 @@ For a projection-bound case, each consumer-supplied host capture also provides:
 }
 ```
 
-These fields are added to the `model_visible_response` capture envelope
-documented above. A pair enters `capture_equivalent_arms` only if *every*
-variant has both content-equivalent response bytes (according to the study
-axis) **and** an exactly matching observed tool catalog, contract identity,
-and projection identity. Unknown, reordered, omitted or extra observed tools
-cannot masquerade as a controlled format experiment. Content and catalog
-failures are reported separately: `content_mismatches` versus
-`projection_catalog_mismatches`. Missing projection reports leave the
-format pair unqualified; an unprojected legacy manifest reports a null
-projection-equivalent count, not false proof of verified tool exposure.
-
-This is **not** tool-exposure ablation: format comparisons must hold one MCP
-projection constant across every case and arm. Actual ablation with different
-tool catalogs is a distinct experiment in the external harness, which owns
-runtime model execution, assignment, trajectory evidence and correctness.
-Consumer-reported catalogs are not authenticated MCP transcripts. Hashmarks
-checks internal consistency with the frozen experiment, not whether the host
-honestly reported what the model saw.
+The audit compares content and catalog observations independently. Reordered,
+omitted or extra observed tools and mismatched contract or projection identities
+appear in `projection_catalog_mismatches`. With no frozen projection,
+`projection_equivalent_captures` remains null. A tool-catalog ablation requires
+a separate external experiment.
 
 ## External execution and grades
 
-Use EvalShot or another external harness to run held-out prompts against
-at least two models. Preserve the exported trial, actual serialized MCP/host
-response delivered to the model, answer trace, and grading evidence. The export
-alone is not a measurement of what a host ultimately exposes.
+Give EvalShot the frozen trials and an independently defined task and oracle.
+The consumer must bind each grade and usage measurement to the actual attempt
+and its exact frozen `trial_identity`. Include the prompt, selected response,
+study axis and optional MCP projection when checking that digest. Keep missing
+attempts visible and preserve unknown measurements. Preserve the actual host
+capture, model request evidence, answer trace and independent verdict separately.
 
-Each grade names `case_id`, `model`, and `variant`. `status` is `completed`
-(default), `failure`, or `nonresponse`. Completed responses require boolean
-`correct`; failures and nonresponses count as incorrect. `tokens` and
-`unsupported_claims` are nonnegative integers or null/missing when unknown.
-Booleans are not integer metrics. Unknown metrics remain unknown rather than
-becoming zero. Other costs, tool calls, redundant reads, and wall time remain in
-the external harness report.
-
-Summarization requires the emitted trial manifest and explicit expected models,
-so an entirely missing case or model cannot disappear from the denominator:
-
-```bash
-uv run --frozen -m scripts.agent_evaluation.agent_evidence_format_study summarize \
-  --input external-grades.json --trials production-trials.jsonl \
-  --model model-a --model model-b \
-  --captures host-captures.json --output production-comparison.json
-```
-
-The summary reports expected and complete pairs, names every excluded pair and
-missing variant, and aggregates the complete paired subset. Every supplied grade
-is validated, including excluded pairs. Duplicate or unexpected grades fail.
-Partial metric sums are labelled observed sums with unknown-run counts; the
-authoritative total stays null when any paired measurement is unknown.
+Hashmarks retired `summarize` and `summarize_grades`. The
+[historical implementation](https://github.com/Hugloss/Hashmarks/blob/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation/agent_evidence_format_study.py#L488-L534)
+produced `hashmarks.agent-evidence-format-study.v1`. It counted expected
+case/model combinations and included only groups with every variant in its
+arm summaries. Its optional capture subset required equivalent captures for
+every variant. It joined grades by case, model and variant, so old grades
+could attach to a changed prompt despite a different trial identity. Preserve
+those reports under their original identities. There is no automatic conversion
+to a new experimental result.
 
 Use ambiguous owners, possible moves, shifted diagnostics, partial and stale
 observations, qualified negative evidence, dependency version changes, body-only

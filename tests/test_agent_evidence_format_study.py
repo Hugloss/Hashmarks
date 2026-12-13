@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import copy
 import json
+from pathlib import Path
 
 import pytest
 from contract_assertions import (
@@ -15,9 +16,10 @@ from contract_assertions import (
 from hashmarks.codemap.repository_intelligence_query import repository_query_response
 from hashmarks.mcp_contract import mcp_projection_summary
 from scripts.agent_evaluation.agent_evidence_format_study import (
+    audit_captures,
     emit_trials,
     exported_response_utf8_bytes,
-    summarize_grades,
+    main,
     trial_identity,
 )
 
@@ -82,87 +84,42 @@ def test_encoding_only_keeps_identical_facts_and_qualifications() -> None:
         )
 
 
-def _grades(trials: list[dict[str, object]]) -> list[dict[str, object]]:
-    return [
-        {
-            "case_id": row["case_id"],
-            "model": "model-x",
-            "variant": row["variant"],
-            "correct": index != 0,
-            "unsupported_claims": int(index == 0),
-            "tokens": 100 - 10 * index,
-        }
-        for index, row in enumerate(trials)
-    ]
-
-
-def test_summary_accounts_for_wholly_missing_expected_pairs_and_names_exclusions() -> (
-    None
-):
-    trials = emit_trials(_manifest())
-    second = copy.deepcopy(trials)
-    for row in second:
-        row["case_id"] = "missing-case"
-        row["trial_identity"] = trial_identity(row)
-    result = summarize_grades(
-        _grades(trials), trials=trials + second, models=["model-x", "model-y"]
-    )
-    assert result["expected_pairs"] == 4
-    assert result["complete_pairs"] == 1
-    assert result["incomplete_pairs_excluded"] == 3
-    assert {row["case_id"] for row in assert_records(result["excluded_pairs"])} == {
-        "missing-case",
-        "candidate-not-move",
-    }
-    assert assert_records(result["arms"])[0]["correct"] == 0
-    assert assert_records(result["arms"])[1]["correct"] == 1
-
-
-def test_failure_nonresponse_and_missing_metrics_are_not_success_or_zero() -> None:
-    trials = emit_trials(_manifest())
-    grades = _grades(trials)
-    grades[0] = {**grades[0], "status": "failure", "correct": True, "tokens": None}
-    grades[1] = {
-        **grades[1],
-        "status": "nonresponse",
-        "correct": True,
-        "unsupported_claims": None,
-    }
-    result = summarize_grades(grades, trials=trials, models=["model-x"])
-    assert (
-        assert_records(result["arms"])[0]["correct"] == 0
-        and assert_records(result["arms"])[0]["failures"] == 1
-    )
-    assert assert_records(result["arms"])[0]["total_tokens"] is None
-    assert assert_records(result["arms"])[0]["total_tokens_unknown_runs"] == 1
-    assert (
-        assert_records(result["arms"])[1]["correct"] == 0
-        and assert_records(result["arms"])[1]["nonresponses"] == 1
-    )
-    assert assert_records(result["arms"])[1]["unsupported_claims"] is None
-
-
-def test_every_grade_is_validated_even_when_pair_is_incomplete() -> None:
-    trials = emit_trials(_manifest())
-    for key in ("tokens", "unsupported_claims"):
-        grade = _grades(trials)[0]
-        grade[key] = True
-        with pytest.raises(ValueError, match="metrics"):
-            summarize_grades([grade], trials=trials, models=["model-x"])
-    with pytest.raises(ValueError, match="unexpected"):
-        summarize_grades(
-            [{**_grades(trials)[0], "case_id": "unexpected"}],
-            trials=trials,
-            models=["model-x"],
-        )
-    with pytest.raises(ValueError, match="duplicate grade"):
-        summarize_grades([_grades(trials)[0]] * 2, trials=trials, models=["model-x"])
+def test_export_requires_unique_cases_and_production_operation() -> None:
     with pytest.raises(ValueError, match="unique"):
         emit_trials({"cases": assert_records(_manifest()["cases"]) * 2})
     with pytest.raises(ValueError, match="operation and result_mode"):
         manifest = _manifest()
         assert_records(manifest["cases"])[0].pop("operation")
         emit_trials(manifest)
+
+
+def test_format_cli_emits_frozen_trials_and_refuses_legacy_grades(
+    tmp_path: Path,
+) -> None:
+    source = tmp_path / "input.json"
+    target = tmp_path / "trials.jsonl"
+    source.write_text(json.dumps(_manifest()))
+    args = ["--input", str(source), "--output", str(target)]
+    assert main(["emit", *args]) == 0
+    frozen = target.read_bytes()
+    assert [json.loads(row) for row in frozen.splitlines()] == emit_trials(_manifest())
+    source.write_text('[{"case_id":"candidate-not-move","correct":true}]')
+    with pytest.raises(SystemExit) as exc:
+        main(["summarize", *args])
+    assert exc.value.code == 2
+    assert target.read_bytes() == frozen
+
+
+def test_changed_prompt_binds_new_trials_and_rejects_stale_captures() -> None:
+    manifest = _manifest()
+    original = emit_trials(manifest)
+    assert_records(manifest["cases"])[0]["prompt"] = "Which move is unconfirmed?"
+    changed = emit_trials(manifest)
+    assert {row["trial_identity"] for row in original}.isdisjoint(
+        row["trial_identity"] for row in changed
+    )
+    with pytest.raises(ValueError, match="trial identity mismatch"):
+        audit_captures([_host_capture(original[0])], trials=changed, models=["model-x"])
 
 
 def _host_capture(
@@ -196,7 +153,7 @@ def test_exported_trials_are_reproducibly_bound_without_leaking_oracles() -> Non
         "delta_identity"
     ] = "tampered"
     with pytest.raises(ValueError, match="trial identity mismatch"):
-        summarize_grades([], trials=mutated, models=["model-x"])
+        audit_captures([], trials=mutated, models=["model-x"])
 
 
 @pytest.mark.parametrize("axis", ["production-response", "encoding-only"])
@@ -204,34 +161,21 @@ def test_capture_equivalence_requires_same_frozen_trial_and_actual_content(
     axis: str,
 ) -> None:
     trials = emit_trials(_manifest(), axis=axis)
-    grades = _grades(trials)
     captures = [_host_capture(t) for t in trials]
-    qualified = summarize_grades(
-        grades, trials=trials, models=["model-x"], captures=captures
-    )
-    assert qualified["capture_equivalent_complete_pairs"] == 1
-    assert assert_object(qualified["capture_audit"])["observed_captures"] == len(trials)
-    assert (
-        assert_object(qualified["capture_audit"])["host_authenticity_proven"] is False
-    )
-    assert assert_object(qualified["capture_audit"])["content_mismatches"] == []
+    qualified = audit_captures(trials=trials, models=["model-x"], captures=captures)
+    assert qualified["content_equivalent_captures"] == len(trials)
+    assert qualified["observed_captures"] == len(trials)
+    assert qualified["host_authenticity_proven"] is False
+    assert qualified["content_mismatches"] == []
     assert all(
         assert_text(item["model_visible_sha256"]).startswith("sha256:")
-        for item in assert_records(
-            assert_object(qualified["capture_audit"])["capture_digests"]
-        )
+        for item in assert_records(qualified["capture_digests"])
     )
-    assert qualified["capture_equivalent_arms"] == qualified["arms"]
 
     contaminated = copy.deepcopy(captures)
     contaminated[0]["model_visible_response"] = "wrong payload"
-    rejected = summarize_grades(
-        grades, trials=trials, models=["model-x"], captures=contaminated
-    )
-    assert rejected["complete_pairs"] == 1
-    assert rejected["capture_equivalent_complete_pairs"] == 0
-    assert assert_records(rejected["capture_equivalent_arms"])[0]["paired_runs"] == 0
-    assert assert_object(rejected["capture_audit"])["content_mismatches"] == [
+    rejected = audit_captures(trials=trials, models=["model-x"], captures=contaminated)
+    assert rejected["content_mismatches"] == [
         {
             "case_id": trials[0]["case_id"],
             "model": "model-x",
@@ -242,23 +186,14 @@ def test_capture_equivalence_requires_same_frozen_trial_and_actual_content(
 
 def test_missing_host_captures_do_not_turn_into_measured_absence() -> None:
     trials = emit_trials(_manifest())
-    baseline = summarize_grades(_grades(trials), trials=trials, models=["model-x"])
-    assert baseline["capture_audit"] is None
-    assert baseline["capture_equivalent_complete_pairs"] is None
-    captures = [_host_capture(t) for t in trials[1:]]
-    observed = summarize_grades(
-        _grades(trials), trials=trials, models=["model-x", "model-y"], captures=captures
+    observed = audit_captures(
+        [_host_capture(t) for t in trials[1:]],
+        trials=trials,
+        models=["model-x", "model-y"],
     )
-    assert observed["expected_pairs"] == 2
-    assert observed["complete_pairs"] == 1
-    assert observed["capture_equivalent_complete_pairs"] == 0
-    assert (
-        len(assert_array(assert_object(observed["capture_audit"])["missing_captures"]))
-        == len(trials) + 1
-    )
-    assert observed["capture_unqualified_complete_pairs"] == [
-        {"case_id": trials[0]["case_id"], "model": "model-x"}
-    ]
+    assert observed["expected_captures"] == 2 * len(trials)
+    assert observed["observed_captures"] == len(trials) - 1
+    assert len(assert_array(observed["missing_captures"])) == len(trials) + 1
 
 
 def test_captures_fail_on_forged_trial_duplicates_and_unexpected_models() -> None:
@@ -273,8 +208,7 @@ def test_captures_fail_on_forged_trial_duplicates_and_unexpected_models() -> Non
     ]
     for captures, message in cases:
         with pytest.raises(ValueError, match=message):
-            summarize_grades(
-                _grades(trials),
+            audit_captures(
                 trials=trials,
                 models=["model-x"],
                 captures=captures,
@@ -289,10 +223,8 @@ def test_encoding_capture_checks_exact_text_not_only_equivalent_json() -> None:
         json.loads(assert_text(formatted_json))
     )
     assert captures[1]["model_visible_response"] != formatted_json
-    summary = summarize_grades(
-        _grades(trials), trials=trials, models=["model-x"], captures=captures
-    )
-    assert summary["capture_equivalent_complete_pairs"] == 0
+    summary = audit_captures(trials=trials, models=["model-x"], captures=captures)
+    assert summary["content_equivalent_captures"] == len(trials) - 1
 
 
 def _projection(names: tuple[str, ...] = ("find",)) -> dict[str, object]:
@@ -342,34 +274,17 @@ def test_model_visible_tool_catalog_qualifies_only_matching_projection(
     axis: str,
 ) -> None:
     trials = _projected_trials(axis)
-    grades = _grades(trials)
     captures = [_projected_capture(trial) for trial in trials]
-    result = summarize_grades(
-        grades, trials=trials, models=["model-x"], captures=captures
-    )
-    assert result["capture_equivalent_complete_pairs"] == 1
-    assert assert_object(result["capture_audit"])[
-        "projection_equivalent_captures"
-    ] == len(trials)
-    assert assert_object(result["capture_audit"])["projection_catalog_mismatches"] == []
-    assert result["capture_equivalent_arms"] == result["arms"]
+    result = audit_captures(trials=trials, models=["model-x"], captures=captures)
+    assert result["projection_equivalent_captures"] == len(trials)
+    assert result["projection_catalog_mismatches"] == []
     altered = copy.deepcopy(captures)
     altered[0]["observed_tools"] = ["find", "task_evidence", "structural_locality"]
-    rejected = summarize_grades(
-        grades, trials=trials, models=["model-x"], captures=altered
-    )
-    assert rejected["capture_equivalent_complete_pairs"] == 0
-    assert assert_object(rejected["capture_audit"])[
-        "content_equivalent_captures"
-    ] == len(trials)
-    assert assert_object(rejected["capture_audit"])["content_mismatches"] == []
-    assert (
-        assert_object(rejected["capture_audit"])["projection_equivalent_captures"]
-        == len(trials) - 1
-    )
-    assert assert_object(rejected["capture_audit"])[
-        "projection_catalog_mismatches"
-    ] == [
+    rejected = audit_captures(trials=trials, models=["model-x"], captures=altered)
+    assert rejected["content_equivalent_captures"] == len(trials)
+    assert rejected["content_mismatches"] == []
+    assert rejected["projection_equivalent_captures"] == len(trials) - 1
+    assert rejected["projection_catalog_mismatches"] == [
         {
             "case_id": trials[0]["case_id"],
             "model": "model-x",
@@ -378,9 +293,8 @@ def test_model_visible_tool_catalog_qualifies_only_matching_projection(
     ]
 
 
-def test_missing_or_foreign_host_projection_never_qualifies_pair() -> None:
+def test_missing_or_foreign_host_projection_reports_mismatch() -> None:
     trials = _projected_trials()
-    grades = _grades(trials)
     for update in (
         {"observed_tools": None},
         {"observed_contract_identity": "sha256:" + "b" * 64},
@@ -395,15 +309,12 @@ def test_missing_or_foreign_host_projection_never_qualifies_pair() -> None:
     ):
         captures = [_projected_capture(trial) for trial in trials]
         captures[0].update(update)
-        result = summarize_grades(
-            grades, trials=trials, models=["model-x"], captures=captures
-        )
-        assert result["capture_equivalent_complete_pairs"] == 0
-        assert assert_object(result["capture_audit"])["projection_catalog_mismatches"]
+        result = audit_captures(trials=trials, models=["model-x"], captures=captures)
+        assert result["projection_catalog_mismatches"]
     with pytest.raises(ValueError, match="observed_tools"):
         captures = [_projected_capture(trial) for trial in trials]
         captures[0]["observed_tools"] = "find"
-        summarize_grades(grades, trials=trials, models=["model-x"], captures=captures)
+        audit_captures(trials=trials, models=["model-x"], captures=captures)
 
 
 def test_projection_manifest_rejects_unknown_tools_reordering_and_forgery() -> None:
@@ -430,43 +341,39 @@ def test_projection_manifest_rejects_unknown_tools_reordering_and_forgery() -> N
         emit_trials(manifest)
 
 
-def test_mixed_projection_or_changed_trial_identity_rejected_before_grading() -> None:
+def test_mixed_projection_or_changed_trial_identity_rejected_before_capture_audit() -> (
+    None
+):
     trials = _projected_trials()
     tampered = copy.deepcopy(trials)
     assert_object(tampered[0]["mcp_projection"])["instructions"] = "overridden"
     tampered[0]["trial_identity"] = trial_identity(tampered[0])
     with pytest.raises(ValueError, match="canonical"):
-        summarize_grades([], trials=tampered, models=["model-x"])
+        audit_captures([], trials=tampered, models=["model-x"])
     mixed = copy.deepcopy(trials)
     mixed[0].pop("mcp_projection")
     mixed[0]["trial_identity"] = trial_identity(mixed[0])
     with pytest.raises(ValueError, match="one fixed MCP tool projection"):
-        summarize_grades([], trials=mixed, models=["model-x"])
+        audit_captures([], trials=mixed, models=["model-x"])
     different = copy.deepcopy(trials)
     different[0]["mcp_projection"] = _projection(("find",))
     different[0]["trial_identity"] = trial_identity(different[0])
     with pytest.raises(ValueError, match="one fixed MCP tool projection"):
-        summarize_grades([], trials=different, models=["model-x"])
+        audit_captures([], trials=different, models=["model-x"])
 
 
 def test_legacy_trial_without_projection_keeps_unqualified_catalog_authority() -> None:
     trials = emit_trials(_manifest())
-    result = summarize_grades(
-        _grades(trials),
+    result = audit_captures(
         trials=trials,
         models=["model-x"],
         captures=[_host_capture(trial) for trial in trials],
     )
-    assert result["capture_equivalent_complete_pairs"] == 1
-    assert (
-        assert_object(result["capture_audit"])["projection_equivalent_captures"] is None
-    )
-    assert assert_object(result["capture_audit"])["projection_catalog_mismatches"] == []
+    assert result["projection_equivalent_captures"] is None
+    assert result["projection_catalog_mismatches"] == []
     assert all(
         item["projection_equivalent"] is None
-        for item in assert_records(
-            assert_object(result["capture_audit"])["capture_digests"]
-        )
+        for item in assert_records(result["capture_digests"])
     )
 
 
@@ -491,10 +398,8 @@ def test_exported_sizes_and_captured_model_bytes_are_distinct_authorities() -> N
                 "model_visible_response": visible,
             }
         )
-    report = summarize_grades(
-        _grades(trials), trials=trials, models=["model-x"], captures=captures
-    )
-    rows = assert_records(assert_object(report["capture_audit"])["capture_digests"])
+    report = audit_captures(trials=trials, models=["model-x"], captures=captures)
+    rows = assert_records(report["capture_digests"])
     assert len(rows) == len(trials)
     for trial, captured, row in zip(trials, captures, rows, strict=True):
         assert row["model_visible_utf8_bytes"] == len(
@@ -504,9 +409,7 @@ def test_exported_sizes_and_captured_model_bytes_are_distinct_authorities() -> N
             row["exported_response_utf8_bytes"] == trial["exported_response_utf8_bytes"]
         )
         assert row["content_equivalent"] is True
-    assert assert_object(report["capture_audit"])["authority"] == (
-        "consumer-supplied-capture-content-only"
-    )
+    assert report["authority"] == ("consumer-supplied-capture-content-only")
 
 
 def test_forged_exported_byte_measurement_rejected() -> None:
@@ -516,7 +419,7 @@ def test_forged_exported_byte_measurement_rejected() -> None:
         assert_integer(corrupted[0]["exported_response_utf8_bytes"]) + 1
     )
     with pytest.raises(ValueError, match="byte size mismatch"):
-        summarize_grades(_grades(corrupted), trials=corrupted, models=["model-x"])
+        audit_captures([], trials=corrupted, models=["model-x"])
 
 
 @pytest.mark.parametrize("invalid", [None, True, False, 1.0, -1, "12"])
@@ -524,19 +427,16 @@ def test_supplied_byte_counts_are_checked_even_when_null(invalid: object) -> Non
     trials = emit_trials(_manifest())
     trials[0]["exported_response_utf8_bytes"] = invalid
     with pytest.raises(ValueError, match="byte size mismatch"):
-        summarize_grades(_grades(trials), trials=trials, models=["model-x"])
+        audit_captures([], trials=trials, models=["model-x"])
 
 
 def test_legacy_omitted_byte_count_remains_accepted() -> None:
     trials = emit_trials(_manifest())
     for trial in trials:
         trial.pop("exported_response_utf8_bytes")
-    assert (
-        summarize_grades(_grades(trials), trials=trials, models=["model-x"])[
-            "complete_pairs"
-        ]
-        == 1
-    )
+    assert audit_captures([], trials=trials, models=["model-x"])[
+        "expected_captures"
+    ] == len(trials)
 
 
 @pytest.mark.parametrize(

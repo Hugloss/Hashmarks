@@ -2,7 +2,7 @@
 
 This directory contains **development and measurement infrastructure**, not Hashmarks product runtime.
 
-The tools here may launch or model external coding agents, benchmark worker behavior, grade retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package.
+The tools here model worker behavior in deterministic fixtures, read retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package. Native-agent execution uses EvalShot's existing benchmark entry point.
 
 Key rules:
 
@@ -31,3 +31,23 @@ Native-agent campaigns, independent scoring, and benchmark reports are owned by
 and thin Make aliases. Reusable Skills and review guidance remain
 agentsCookbook-owned. Historical evaluation receipts retain their source pins
 and versioned schema identifiers.
+
+The separate Codex economics runners, context bridge, selective scout and model
+matrix have been retired. Use `make benchmark-check`, `make benchmark` and
+`make benchmark-report` for EvalShot's configured experiment. The
+[retirement and retained-tool inventory](../../benchmarks/agent_evaluation/README.md#retired-native-codex-experiments)
+records the preserved model-free fixtures and historical receipt readers.
+The [report migration notes](../../benchmarks/agent_evaluation/README.md#retired-agent-reports-and-eligibility-checks)
+identify the two incompatible v1 experiment reports, their denominators and
+the last source revision for trace, experiment, regret and format scoring.
+Preserve existing receipts without regrading. Use the
+[frozen format exporter](../../docs/qualification/AGENT_EVIDENCE_FORMATS.md)
+for new evidence inputs. EvalShot owns attempt identity, grading and comparisons.
+
+The legacy synthetic work-trace emitter/scorer, full-edit executor/batch wrapper,
+and internal-agent execution ledger/grader are also retired. Their source pins,
+schemas and reproduced verification limitations are recorded in the same
+inventory. Proposed file locations, executed edits and independently verified
+results remain distinct claims. The corpus generators and model-free
+hard-decision/simulated-worker checks remain here; current agent execution and
+grading use EvalShot's existing harness and independent oracles.
