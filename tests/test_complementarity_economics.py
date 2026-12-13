@@ -1,6 +1,4 @@
 from scripts.agent_evaluation.economics import (
-    complementarity_comparison,
-    summarize_complementarity_lane,
     verification_surface,
     verification_surface_equivalent,
 )
@@ -34,53 +32,3 @@ def test_verification_surface_requires_same_runner_and_surface() -> None:
         ["tsc", "--noEmit", "-p", "tsconfig.json"],
         ["tsc", "--noEmit", "--project", "tsconfig.json"],
     )
-
-
-def test_complementarity_summary_requires_preserved_success_and_lower_cost() -> None:
-    native = summarize_complementarity_lane(
-        "native",
-        [
-            {
-                "verified_solution": True,
-                "decision_visible_bytes": 1000,
-                "repository_evidence_bytes": 1000,
-                "decision_interactions": 4,
-                "search_calls": 1,
-                "read_calls": 2,
-            },
-            {
-                "verified_solution": True,
-                "decision_visible_bytes": 800,
-                "repository_evidence_bytes": 800,
-                "decision_interactions": 3,
-                "search_calls": 1,
-                "read_calls": 1,
-            },
-        ],
-    )
-    assisted = summarize_complementarity_lane(
-        "hashmarks",
-        [
-            {
-                "verified_solution": True,
-                "decision_visible_bytes": 500,
-                "repository_evidence_bytes": 100,
-                "decision_interactions": 2,
-                "search_calls": 0,
-                "read_calls": 1,
-            },
-            {
-                "verified_solution": True,
-                "decision_visible_bytes": 500,
-                "repository_evidence_bytes": 100,
-                "decision_interactions": 2,
-                "search_calls": 0,
-                "read_calls": 1,
-            },
-        ],
-    )
-    comparison = complementarity_comparison(native, assisted)
-    assert native["decision_visible_bytes_per_verified_solution"] == 900
-    assert assisted["decision_visible_bytes_per_verified_solution"] == 500
-    assert comparison["supports_complementarity_claim"] is True
-    assert comparison["verified_rate_delta_pp"] == 0

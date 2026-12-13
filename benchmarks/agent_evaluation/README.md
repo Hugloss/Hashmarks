@@ -265,24 +265,60 @@ repository-evidence qualification. Removing the legacy execution/scoring path
 does not discard these observer fixtures or introduce another fixture generator
 in EvalShot.
 
+#### Retired agent reports and eligibility checks
+
+Use EvalShot's configured benchmark for new agent trials and reports. Hashmarks
+has retired the Make targets `metrics-agent-trace`, `metrics-agent-experiment`,
+`metrics-agent-experiment-set`, `metrics-agent-regret` and
+`metrics-agent-regret-suite`, along with the format study's `summarize`
+operation. Their last callable source is
+[Hashmarks `661fa55077a9870ee0ca97cea30d2dbd074afc02`](https://github.com/Hugloss/Hashmarks/tree/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation).
+Keep original receipts, source revisions, producer names, denominators and
+failed or missing attempts together. These formats have no automatic conversion
+to EvalShot results or direct replacement for their eligibility decisions.
+
+Two different producers at that revision emitted
+`hashmarks.agent-experiment-report.v1`. Identify the producer before reading
+a historical report. The schema string alone cannot distinguish the layouts.
+
+| Historical producer and consumer | Report shape and denominator | Limitation |
+| --- | --- | --- |
+| [`experiment.assemble_experiment_report`](https://github.com/Hugloss/Hashmarks/blob/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation/experiment.py#L180-L235), consumed by the certificate functions and tests | `manifest_identity`, `coverage`, `lanes`, `rows` and `pareto_dominance`. Coverage counted lane × task entries. Each lane divided verified solutions by its run count and total cost by verified solutions. | One task grade applied to every lane. A failure-only trace could inherit a passing grade and rank first on cost. Certificate verification trusted supplied trace identities and accepted an empty bundle set. |
+| [`metrics_agent_experiment.run_experiment`](https://github.com/Hugloss/Hashmarks/blob/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation/metrics_agent_experiment.py#L306-L355), consumed by the experiment CLI and `metrics_agent_experiment_set` | `manifest_sha256`, `experiment_id`, `tasks` and `comparison`. The trace report paired one baseline and one Hashmarks run per task. The token comparison divided summed assisted input by summed baseline input and subtracted that fraction from one. | External verdicts and usage were matched by task, mode and run. Checking raw evidence hashes did not bind the token count in the separate usage record. |
+
+The historical `hashmarks.agent-trace-report.v3` required complete, eligible
+pairs for aggregate token savings. The `hashmarks.agent-experiment-set-report.v2`
+aggregated eligible experiments. Its public breadth check counted experiments,
+repositories and distinct repository/task/revision tuples separately from
+replication groups. In the three-experiment, 30-task fixture, changing only
+usage records from 6,000 to one assisted input token per run changed the
+reported reduction from 40% to 99.99% with the same manifests and raw bytes.
+The old public check passed both. New measurements need per-attempt grades and
+usage backed by the exact evidence for that attempt.
+
+Other retired calculations at the same pin include the following.
+
+- `economics` lane and complementarity summaries derived verified rates and
+  cost per verified solution from supplied flags. They had no independent
+  verification authority.
+- `metrics_agent_regret` and `metrics_agent_regret_suite` used required paths
+  per task. Comparisons required discovery in both modes. Opportunity totals
+  included complete runs only and could overlap. The old discovery list treated
+  equivalent `grep` and `hashmarks_grep` results differently. Repeated path
+  fields in a single 80-token read could yield 160 duplicate tokens.
+- [Evidence-format summaries](../../docs/qualification/AGENT_EVIDENCE_FORMATS.md#external-execution-and-grades)
+  counted complete case/model groups across all variants. An older prompt's
+  grades could attach to new trials with the same labels.
+
 #### Retained evidence consumers
 
-This bounded change also preserves existing evidence consumers. Do not rewrite
-historical receipts, owner metadata, schema names or identities to look like
-EvalShot output. Their producer and experimental scope remain part of the
-evidence, including failed and incomplete attempts.
-
-| Retained family | Current modules | Later consolidation scope |
-| --- | --- | --- |
-| Trace normalization and journaling | `normalize_agent_trace`, `agent_runner_journal` | Preserve input schemas, explicit tool mappings and original trace provenance before changing ownership. |
-| Trace and experiment comparison | `metrics_agent_trace`, `metrics_agent_experiment`, `metrics_agent_experiment_set` | Inventory external verdict/usage bindings, complete-pair rules and frozen scenario coverage before migrating active reporting. |
-| Retrieval regret | `metrics_agent_regret`, `metrics_agent_regret_suite` | Preserve evidence-grounded discovery/read measurements and their denominators; these are not a measure of internal agent confusion. |
-| Historical native-run evidence | `context_economics_csv`, `codex_rollout_usage` | Continue reading existing report/log schemas without relaunching the retired experiments or upgrading old path scores into behavioral correctness. |
-
-These retained readers are separate from the removed native launchers. Their
-future ownership consolidation must inspect actual contracts and consumers;
-the common directory name does not make model-free retrieval, observer quality,
-backend evidence exports or simulated regression checks duplicate agent runners.
+| Consumer | Scope |
+| --- | --- |
+| `import_harness_run` | `experiment.ExperimentLane` and `import_native_run` read native JSONL and emit ungraded `hashmarks.agent-experiment-bundle.v1` records. The native digest and decoded events use the same bytes. |
+| `agent_runner_journal`, `normalize_agent_trace`, `metrics_agent_trace.load_trace` | Preserve explicit tool mappings and historical v2 navigation events. `make metrics-agent-trace-normalize RUNNER_LOG=…` normalizes supplied logs without comparing outcomes. |
+| `score_agent_start` and `score_agent_post_edit_delta` | `economics.verification_surface` projects verification commands in model-free repository fixtures. |
+| `agent_evidence_format_study emit` and `audit_captures` | Freeze evidence variants and compare supplied response content, byte lengths and MCP projections in transport checks. |
+| `context_economics_csv`, `codex_rollout_usage` | Project historical Codex economics v1 reports and rollout logs. Old path scores and descriptive CSV reductions retain their original scope. They provide no new repair verdict or qualified performance claim. |
 
 ### Evidence and historical identity
 

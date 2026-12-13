@@ -116,6 +116,11 @@ def test_benchmark_make_aliases_delegate_all_launch_authority() -> None:
         "codex-selective-scout-economics:",
         "codex-economics-matrix-plan:",
         "scripts.agent_evaluation.codex_",
+        "metrics-agent-trace:",
+        "metrics-agent-experiment:",
+        "metrics-agent-experiment-set:",
+        "metrics-agent-regret:",
+        "metrics-agent-regret-suite:",
     )
     for token in stale_launch_owners:
         assert token not in text

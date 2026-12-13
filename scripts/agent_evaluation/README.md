@@ -2,7 +2,7 @@
 
 This directory contains **development and measurement infrastructure**, not Hashmarks product runtime.
 
-The tools here model worker behavior in deterministic fixtures, grade retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package. Native-agent execution uses EvalShot's existing benchmark entry point.
+The tools here model worker behavior in deterministic fixtures, read retained traces, compare retrieval strategies, or measure evidence economics. They exist to evaluate Hashmarks repository intelligence. They do **not** define product authority and are not installed as part of the `hashmarks` Python package. Native-agent execution uses EvalShot's existing benchmark entry point.
 
 Key rules:
 
@@ -36,9 +36,13 @@ The separate Codex economics runners, context bridge, selective scout and model
 matrix have been retired. Use `make benchmark-check`, `make benchmark` and
 `make benchmark-report` for EvalShot's configured experiment. The
 [retirement and retained-tool inventory](../../benchmarks/agent_evaluation/README.md#retired-native-codex-experiments)
-records the preserved model-free fixtures, historical receipt readers and the
-remaining trace/experiment/regret consolidation work. Current EvalShot protocols
-do not establish parity with those retired experiments.
+records the preserved model-free fixtures and historical receipt readers.
+The [report migration notes](../../benchmarks/agent_evaluation/README.md#retired-agent-reports-and-eligibility-checks)
+identify the two incompatible v1 experiment reports, their denominators and
+the last source revision for trace, experiment, regret and format scoring.
+Preserve existing receipts without regrading. Use the
+[frozen format exporter](../../docs/qualification/AGENT_EVIDENCE_FORMATS.md)
+for new evidence inputs. EvalShot owns attempt identity, grading and comparisons.
 
 The legacy synthetic work-trace emitter/scorer, full-edit executor/batch wrapper,
 and internal-agent execution ledger/grader are also retired. Their source pins,

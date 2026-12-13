@@ -20,7 +20,7 @@ EVALSHOT ?= ../EvalShot
 RUFF_DEBT_PREVIOUS_BASELINE ?=
 RUFF_AUTOFIX_SELECT ?= E4,E7,E9,I,T201
 
-.PHONY: help benchmark benchmark-check benchmark-report evaluation-help lock lock-check init setup bootstrap check start stop doctor compile map map-status map-watch agent-runner-journal-help hygiene ruff-available format format-check agent-finish agent-preflight lint ruff ruff-check ruff-format-check source-hygiene typecheck ty-check pyright-check precommit hooks-install lint-debt lint-debt-summary lint-debt-json test test-native test-fast test-diagnostic test-diagnostic-capabilities test-diagnostic-batch test-diagnostic-shard test-profile test-shard-plan test-shard dev-check dev-check-batch dev-check-tests artifact-check mcp-opencode-check mcp-claude-check mcp-codex-check mcp-pi-check mcp-chatgpt-handoff mcp-host-status mcp-concurrency-stress release-prepare release-check metrics metrics-fast metrics-scale metrics-500k metrics-derived-authority metrics-agent metrics-agent-corpus metrics-fresh-multi-repo metrics-blind-worker-ab metrics-worker-behavior-ab metrics-worker-inspection-ab metrics-worker-multistep-ab metrics-worker-failed-verification-ab metrics-agent-economics metrics-bm25-economics metrics-bm25-constrained metrics-agent-suite metrics-agent-trace metrics-agent-experiment metrics-agent-experiment-set metrics-agent-trace-normalize metrics-agent-regret metrics-agent-regret-suite metrics-compare clean-metrics
+.PHONY: help benchmark benchmark-check benchmark-report evaluation-help lock lock-check init setup bootstrap check start stop doctor compile map map-status map-watch agent-runner-journal-help hygiene ruff-available format format-check agent-finish agent-preflight lint ruff ruff-check ruff-format-check source-hygiene typecheck ty-check pyright-check precommit hooks-install lint-debt lint-debt-summary lint-debt-json test test-native test-fast test-diagnostic test-diagnostic-capabilities test-diagnostic-batch test-diagnostic-shard test-profile test-shard-plan test-shard dev-check dev-check-batch dev-check-tests artifact-check mcp-opencode-check mcp-claude-check mcp-codex-check mcp-pi-check mcp-chatgpt-handoff mcp-host-status mcp-concurrency-stress release-prepare release-check metrics metrics-fast metrics-scale metrics-500k metrics-derived-authority metrics-agent metrics-agent-corpus metrics-fresh-multi-repo metrics-blind-worker-ab metrics-worker-behavior-ab metrics-worker-inspection-ab metrics-worker-multistep-ab metrics-worker-failed-verification-ab metrics-agent-economics metrics-bm25-economics metrics-bm25-constrained metrics-agent-suite metrics-agent-trace-normalize metrics-compare clean-metrics
 
 help:
 	@printf '%s\n' \
@@ -117,11 +117,8 @@ evaluation-help:
 	  '  make splunk-csv-dogfood  Stream masked Splunk CSV into bounded evidence' \
 	  '  make metrics-bm25-economics' \
 	  '  make metrics-agent-suite HASHMARKS_TARGET=/external/hashmarks-source OH_GOON=/external/oh-goon-source' \
-	  '  make metrics-agent-trace' \
-	  '  make metrics-agent-experiment' \
-	  '  make metrics-agent-experiment-set' \
-	  '  make metrics-agent-regret' \
-	  '  make metrics-agent-regret-suite'
+	  '  make metrics-agent-trace-normalize RUNNER_LOG=/path/to/runner-log.json' \
+	  '  make benchmark-report  Delegate new agent comparisons to EvalShot'
 
 lock:
 	@$(UV) lock
@@ -560,30 +557,9 @@ metrics-agent-suite:
 	  --max-average-find-ms 60 --max-average-context-ms 80 \
 	  --output .hashmarks/metrics/agent-suite-latest.json
 
-metrics-agent-trace: bootstrap
-	@test -n "$(TRACE_FILES)" || (echo "TRACE_FILES is required" >&2; exit 2)
-	@$(UV_RUN) --offline python -m scripts.agent_evaluation.metrics_agent_trace $(TRACE_FILES) $(foreach v,$(TRACE_VERDICTS),--verdict $(v)) $(foreach u,$(TRACE_USAGES),--usage $(u)) --strict --output .hashmarks/metrics/agent-trace-latest.json
-
-metrics-agent-experiment: bootstrap
-	@test -n "$(EXPERIMENT)" || (echo "EXPERIMENT is required" >&2; exit 2)
-	@$(UV_RUN) --offline python -m scripts.agent_evaluation.metrics_agent_experiment "$(EXPERIMENT)" --strict-raw-evidence --output .hashmarks/metrics/agent-experiment-latest.json
-
-metrics-agent-experiment-set: bootstrap
-	@test -n "$(EXPERIMENT_SET)" || (echo "EXPERIMENT_SET is required" >&2; exit 2)
-	@$(UV_RUN) --offline python -m scripts.agent_evaluation.metrics_agent_experiment_set "$(EXPERIMENT_SET)" --output .hashmarks/metrics/agent-experiment-set-latest.json
-
 metrics-agent-trace-normalize: bootstrap
 	@test -n "$(RUNNER_LOG)" || (echo "RUNNER_LOG is required" >&2; exit 2)
 	@$(UV_RUN) --offline python -m scripts.agent_evaluation.normalize_agent_trace "$(RUNNER_LOG)" --output .hashmarks/metrics/agent-trace-normalized-latest.json
-
-metrics-agent-regret: bootstrap
-	@test -n "$(TRACE)" || (echo "TRACE is required" >&2; exit 2)
-	@test -n "$(EVIDENCE)" || (echo "EVIDENCE is required" >&2; exit 2)
-	@$(UV_RUN) --offline python -m scripts.agent_evaluation.metrics_agent_regret "$(TRACE)" "$(EVIDENCE)" --output .hashmarks/metrics/agent-regret-latest.json
-
-metrics-agent-regret-suite: bootstrap
-	@test -n "$(REGRET_SUITE)" || (echo "REGRET_SUITE is required" >&2; exit 2)
-	@$(UV_RUN) --offline python -m scripts.agent_evaluation.metrics_agent_regret_suite "$(REGRET_SUITE)" --output .hashmarks/metrics/agent-regret-suite-latest.json
 
 metrics-compare:
 	@test -n "$(BASE)" || (echo "BASE is required, e.g. make metrics-compare BASE=.hashmarks/metrics/baseline-old.json" >&2; exit 2)

@@ -27,8 +27,8 @@ from native_evidence_support import (
 from hashmarks.codemap import CodeMap
 from hashmarks.evidence_presentation import FORMATS
 from scripts.agent_evaluation.agent_evidence_format_study import (
+    audit_captures,
     emit_trials,
-    summarize_grades,
 )
 
 if TYPE_CHECKING:
@@ -200,12 +200,10 @@ def test_real_cli_unicode_delta_has_independently_measured_export_and_host_bytes
     }
     trials = emit_trials(manifest)
     capture = _transport_capture(trials[0], stdout.decode("utf-8"))
-    report: Any = summarize_grades(
-        [], trials=trials, models=["transport-fixture"], captures=[capture]
+    report = audit_captures(
+        trials=trials, models=["transport-fixture"], captures=[capture]
     )
-    (measurement,) = assert_records(
-        assert_object(report["capture_audit"])["capture_digests"]
-    )
+    (measurement,) = assert_records(report["capture_digests"])
     expected_export = json.dumps(
         packet, sort_keys=True, ensure_ascii=False, separators=(",", ":")
     ).encode("utf-8")
@@ -214,8 +212,8 @@ def test_real_cli_unicode_delta_has_independently_measured_export_and_host_bytes
     assert measurement["model_visible_utf8_bytes"] == len(stdout)
     assert measurement["exported_response_utf8_bytes"] == len(expected_export)
     assert measurement["content_equivalent"] is True
-    assert assert_object(report["capture_audit"])["host_authenticity_proven"] is False
-    assert report["complete_pairs"] == 0
+    assert report["host_authenticity_proven"] is False
+    assert "complete_pairs" not in report
     _assert_consumer_encodings(packet, trials, expected_export)
     _assert_study_encodings(manifest)
 
@@ -226,26 +224,22 @@ def _assert_consumer_encodings(
     for escaped in (False, True):
         text = json.dumps(packet, ensure_ascii=escaped, indent=2) + "\n"
         encoded_capture = _transport_capture(trials[0], text)
-        encoded_report: Any = summarize_grades(
-            [], trials=trials, models=["transport-fixture"], captures=[encoded_capture]
+        encoded_report = audit_captures(
+            trials=trials, models=["transport-fixture"], captures=[encoded_capture]
         )
-        (observed,) = assert_records(
-            assert_object(encoded_report["capture_audit"])["capture_digests"]
-        )
+        (observed,) = assert_records(encoded_report["capture_digests"])
         assert observed["model_visible_utf8_bytes"] == len(text.encode("utf-8"))
         assert observed["content_equivalent"] is True
         assert observed["exported_response_utf8_bytes"] == len(expected_export)
     changed_capture = _transport_capture(
         trials[0], json.dumps({**packet, "schema": "altered-schema"})
     )
-    altered: Any = summarize_grades(
-        [], trials=trials, models=["transport-fixture"], captures=[changed_capture]
+    altered = audit_captures(
+        trials=trials, models=["transport-fixture"], captures=[changed_capture]
     )
-    assert assert_object(altered["capture_audit"])["content_equivalent_captures"] == 0
-    missing: Any = summarize_grades(
-        [], trials=trials, models=["transport-fixture"], captures=[]
-    )
-    assert assert_object(missing["capture_audit"])["observed_captures"] == 0
+    assert altered["content_equivalent_captures"] == 0
+    missing = audit_captures(trials=trials, models=["transport-fixture"], captures=[])
+    assert missing["observed_captures"] == 0
 
 
 def _assert_study_encodings(manifest: dict[str, object]) -> None:
@@ -1041,22 +1035,15 @@ def test_real_mcp_unicode_delta_text_content_matches_frozen_format_trials(
                     ]
                     assert json.loads(text) == trial["tool_response"]
                     captures.append(_transport_capture(trial, text))
-        report: Any = summarize_grades(
-            [], trials=trials, models=["transport-fixture"], captures=captures
+        report = audit_captures(
+            trials=trials, models=["transport-fixture"], captures=captures
         )
-        assert (
-            assert_object(report["capture_audit"])["content_equivalent_captures"] == 4
-        )
-        assert (
-            assert_object(report["capture_audit"])["authority"]
-            == "consumer-supplied-capture-content-only"
-        )
-        assert (
-            assert_object(report["capture_audit"])["host_authenticity_proven"] is False
-        )
+        assert report["content_equivalent_captures"] == 4
+        assert report["authority"] == "consumer-supplied-capture-content-only"
+        assert report["host_authenticity_proven"] is False
         for capture, measurement in zip(
             captures,
-            assert_records(assert_object(report["capture_audit"])["capture_digests"]),
+            assert_records(report["capture_digests"]),
             strict=True,
         ):
             assert measurement["model_visible_utf8_bytes"] == len(
