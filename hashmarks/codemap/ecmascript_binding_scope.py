@@ -608,16 +608,16 @@ class BindingInventory:
             else:
                 self.global_writes.add(name)
 
-    def _direct_eval(self, node: StructuralNode) -> bool:
+    def _potential_direct_eval(self, node: StructuralNode) -> bool:
         # Parentheses and transparent type wrappers preserve a direct reference.
         # A sequence expression, property lookup or optional call does not.
+        # A local binding named eval can still hold the intrinsic evaluator;
+        # lexical lookup alone cannot prove that the call is not direct eval.
         callee = node.child_by_field_name("function")
         while callee is not None and callee.type in WRAPPED_EXPRESSIONS:
             callee = self.projection.wrapped_child(callee)
-        return (
-            self.projection.name(callee) == "eval"
-            and not self.projection.optional(node)
-            and not self.lookup("eval", self.scope(node))[0]
+        return self.projection.name(callee) == "eval" and not self.projection.optional(
+            node
         )
 
     def _collect_writes(self) -> None:
@@ -639,5 +639,5 @@ class BindingInventory:
                 target = None
             if target is not None:
                 self._write(target, self.scope(node))
-            if node.type == "call_expression" and self._direct_eval(node):
+            if node.type == "call_expression" and self._potential_direct_eval(node):
                 self.scope(node).execution().dynamic = True

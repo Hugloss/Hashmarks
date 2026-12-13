@@ -1,0 +1,1296 @@
+{
+  "base": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "status": "source owners frozen after third normalization; one native-watcher qualification blocked by host AF_UNIX permission",
+  "changed_source_sha256": {
+    "hashmarks/codemap/model.py": "740cc9d13caa56c05b8ea23b8e672a3f66fc9e52714839db2a6e0571cc3527be",
+    "hashmarks/codemap/parsers.py": "c58fb241c9a13170175163d9ac80f5557baf24715bd09f76a795797da71d0834",
+    "hashmarks/codemap/repository_index_store.py": "0b4b7996ade8ff1b0f5050addc5c33fb188eb861756831af3ce410a1b795fd66",
+    "hashmarks/codemap/repository_source.py": "1f134487aa900b8e5648e6f02039627fda81e955b4c9365c64040c2b7383f3cd",
+    "hashmarks/codemap/scoped_source_literals.py": "7f4842507e8ae9651595d709836e3fdeb29c052ddfae42ecc76eebcf9b437ed5",
+    "hashmarks/codemap/store_queries.py": "4b2af74e15205c1bc3f65fd255273e57161b3378326ab191be8b3bd672ead45e",
+    "tests/test_source_symbol_column_qualification.py": "c36f6a2bc760d6e11680219e4db8d277b532eff7cb5d83e4fe0602d6674364a6"
+  },
+  "evidence_sha256": {
+    "hashmarks-resweep-byte-columns-before.json": "2776b2534c28c1e89a2b091599ce3d53c0e1db314adc2b31bf03b1e0ee3fb313",
+    "hashmarks-resweep-source-literal-before.json": "017370ec486cdb1d74669bddb0d34b105760a97425d0d0c91f8c1529d0e7244f",
+    "hashmarks-resweep-source-literal-unindexed-control.json": "3d45273b8d2c24673e91f100b33db8b4cf370205d56c542e6a84b73221735fbb",
+    "hashmarks-resweep-source-boundary-controls.json": "d31d1568907b0d5ec278792ff1e2902765c0305e260d62b50714b6559450d9a0",
+    "hashmarks-source-column-after.json": "16256df50fad2c9f9a0a936865ff417c12669985e77a2ee870eb90290f2eb283",
+    "hashmarks-source-socket-capability.json": "84d39000862f6c17ef5c1062f3375cf8785dce69415b03a0fed97dab2d9f22d3",
+    "source_column_resweep_probe.py": "dcc8e31e158b7822d16c432dbf3c33e6fe59094bf14e228cb8a522d818d96766"
+  },
+  "effective_unique_counts": {
+    "environment-blocked": 1,
+    "passed": 241,
+    "skipped": 2
+  },
+  "unique_nodes": 244,
+  "batches": [
+    {
+      "label": "new-column-regressions",
+      "junit_file": "hashmarks-source-column-tests.xml",
+      "counts": {
+        "passed": 40
+      },
+      "seconds": 25.867,
+      "nodes": [
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns0]",
+          "outcome": "passed",
+          "seconds": 0.071
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns1]",
+          "outcome": "passed",
+          "seconds": 0.022
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns2]",
+          "outcome": "passed",
+          "seconds": 0.021
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns3]",
+          "outcome": "passed",
+          "seconds": 0.017
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns4]",
+          "outcome": "passed",
+          "seconds": 0.02
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns5]",
+          "outcome": "passed",
+          "seconds": 0.021
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns6]",
+          "outcome": "passed",
+          "seconds": 0.027
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns7]",
+          "outcome": "passed",
+          "seconds": 0.016
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns8]",
+          "outcome": "passed",
+          "seconds": 0.02
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns9]",
+          "outcome": "passed",
+          "seconds": 0.037
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns10]",
+          "outcome": "passed",
+          "seconds": 0.02
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns11]",
+          "outcome": "passed",
+          "seconds": 0.02
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns12]",
+          "outcome": "passed",
+          "seconds": 0.036
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns13]",
+          "outcome": "passed",
+          "seconds": 0.022
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns14]",
+          "outcome": "passed",
+          "seconds": 0.03
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns0]",
+          "outcome": "passed",
+          "seconds": 0.911
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns1]",
+          "outcome": "passed",
+          "seconds": 0.449
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns2]",
+          "outcome": "passed",
+          "seconds": 0.503
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns3]",
+          "outcome": "passed",
+          "seconds": 0.689
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns4]",
+          "outcome": "passed",
+          "seconds": 1.057
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns5]",
+          "outcome": "passed",
+          "seconds": 0.538
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns6]",
+          "outcome": "passed",
+          "seconds": 1.409
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns7]",
+          "outcome": "passed",
+          "seconds": 0.766
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns8]",
+          "outcome": "passed",
+          "seconds": 1.329
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns9]",
+          "outcome": "passed",
+          "seconds": 0.622
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns10]",
+          "outcome": "passed",
+          "seconds": 0.612
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns11]",
+          "outcome": "passed",
+          "seconds": 0.534
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns12]",
+          "outcome": "passed",
+          "seconds": 0.926
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_beyond_eof_lines_cannot_claim_literal_ownership",
+          "outcome": "passed",
+          "seconds": 0.18
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns0]",
+          "outcome": "passed",
+          "seconds": 1.255
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns1]",
+          "outcome": "passed",
+          "seconds": 1.835
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\n]",
+          "outcome": "passed",
+          "seconds": 0.126
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.117
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r]",
+          "outcome": "passed",
+          "seconds": 0.167
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns0]",
+          "outcome": "passed",
+          "seconds": 0.285
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns1]",
+          "outcome": "passed",
+          "seconds": 0.176
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns0]",
+          "outcome": "passed",
+          "seconds": 0.846
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns1]",
+          "outcome": "passed",
+          "seconds": 0.759
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns0]",
+          "outcome": "passed",
+          "seconds": 0.342
+        },
+        {
+          "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns1]",
+          "outcome": "passed",
+          "seconds": 0.221
+        }
+      ]
+    },
+    {
+      "label": "existing-source-retention",
+      "junit_file": "hashmarks-source-retention-tests.xml",
+      "counts": {
+        "failed-then-corrected": 1,
+        "passed": 187,
+        "skipped": 2
+      },
+      "seconds": 87.629,
+      "nodes": [
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span0]",
+          "outcome": "passed",
+          "seconds": 0.022
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span1]",
+          "outcome": "passed",
+          "seconds": 0.019
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span2]",
+          "outcome": "passed",
+          "seconds": 0.023
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span3]",
+          "outcome": "passed",
+          "seconds": 0.02
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span4]",
+          "outcome": "passed",
+          "seconds": 0.019
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span5]",
+          "outcome": "passed",
+          "seconds": 0.015
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_mixed_coordinate_types_retain_deterministic_occurrence_identity",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span0]",
+          "outcome": "passed",
+          "seconds": 0.459
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span1]",
+          "outcome": "passed",
+          "seconds": 0.23
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span2]",
+          "outcome": "passed",
+          "seconds": 0.293
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span3]",
+          "outcome": "passed",
+          "seconds": 0.21
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span4]",
+          "outcome": "passed",
+          "seconds": 0.235
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span0]",
+          "outcome": "passed",
+          "seconds": 0.319
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span1]",
+          "outcome": "passed",
+          "seconds": 0.503
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span2]",
+          "outcome": "passed",
+          "seconds": 0.526
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span3]",
+          "outcome": "passed",
+          "seconds": 0.359
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span4]",
+          "outcome": "passed",
+          "seconds": 1.133
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span0]",
+          "outcome": "passed",
+          "seconds": 1.357
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span1]",
+          "outcome": "passed",
+          "seconds": 1.118
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span2]",
+          "outcome": "passed",
+          "seconds": 1.979
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span3]",
+          "outcome": "passed",
+          "seconds": 1.17
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span4]",
+          "outcome": "passed",
+          "seconds": 1.128
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span0]",
+          "outcome": "passed",
+          "seconds": 0.349
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span1]",
+          "outcome": "passed",
+          "seconds": 0.315
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span2]",
+          "outcome": "passed",
+          "seconds": 0.413
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span3]",
+          "outcome": "passed",
+          "seconds": 0.806
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span4]",
+          "outcome": "passed",
+          "seconds": 0.402
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span0]",
+          "outcome": "passed",
+          "seconds": 0.681
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span1]",
+          "outcome": "passed",
+          "seconds": 0.768
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span2]",
+          "outcome": "passed",
+          "seconds": 0.613
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span3]",
+          "outcome": "passed",
+          "seconds": 0.501
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span4]",
+          "outcome": "passed",
+          "seconds": 0.55
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span0]",
+          "outcome": "passed",
+          "seconds": 0.676
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span1]",
+          "outcome": "passed",
+          "seconds": 0.133
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span2]",
+          "outcome": "passed",
+          "seconds": 0.334
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span3]",
+          "outcome": "passed",
+          "seconds": 0.461
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span4]",
+          "outcome": "passed",
+          "seconds": 0.378
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span0]",
+          "outcome": "passed",
+          "seconds": 1.694
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span1]",
+          "outcome": "passed",
+          "seconds": 1.61
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span2]",
+          "outcome": "passed",
+          "seconds": 1.971
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span0]",
+          "outcome": "passed",
+          "seconds": 0.57
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span1]",
+          "outcome": "passed",
+          "seconds": 2.225
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span2]",
+          "outcome": "passed",
+          "seconds": 1.49
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_native_integer_coordinates_remain_reusable_and_measurable",
+          "outcome": "passed",
+          "seconds": 0.839
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span0]",
+          "outcome": "passed",
+          "seconds": 3.147
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span1]",
+          "outcome": "passed",
+          "seconds": 2.677
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span2]",
+          "outcome": "passed",
+          "seconds": 1.357
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span3]",
+          "outcome": "passed",
+          "seconds": 1.455
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span4]",
+          "outcome": "passed",
+          "seconds": 1.863
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span0]",
+          "outcome": "passed",
+          "seconds": 0.642
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span1]",
+          "outcome": "passed",
+          "seconds": 0.857
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span2]",
+          "outcome": "passed",
+          "seconds": 0.757
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span3]",
+          "outcome": "passed",
+          "seconds": 0.639
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_retires_partial_integer_ranges_from_v4",
+          "outcome": "passed",
+          "seconds": 0.56
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines0]",
+          "outcome": "passed",
+          "seconds": 0.65
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines1]",
+          "outcome": "passed",
+          "seconds": 0.867
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines2]",
+          "outcome": "passed",
+          "seconds": 0.221
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines3]",
+          "outcome": "passed",
+          "seconds": 0.549
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines4]",
+          "outcome": "passed",
+          "seconds": 0.492
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[None]",
+          "outcome": "passed",
+          "seconds": 0.004
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines1]",
+          "outcome": "passed",
+          "seconds": 0.028
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines2]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines3]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[35]",
+          "outcome": "passed",
+          "seconds": 0.025
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_artifact_round_trip_preserves_serialized_coordinate_values[span0]",
+          "outcome": "passed",
+          "seconds": 0.036
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_artifact_round_trip_preserves_serialized_coordinate_values[span1]",
+          "outcome": "passed",
+          "seconds": 0.042
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[cold]",
+          "outcome": "passed",
+          "seconds": 1.505
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[reopened]",
+          "outcome": "passed",
+          "seconds": 1.151
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[fresh-state]",
+          "outcome": "passed",
+          "seconds": 1.206
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_native_integer_spans_retain_cold_and_warm_artifact_reuse[py]",
+          "outcome": "passed",
+          "seconds": 0.507
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_native_integer_spans_retain_cold_and_warm_artifact_reuse[ts]",
+          "outcome": "passed",
+          "seconds": 0.501
+        },
+        {
+          "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_upgrade_rebuilds_previously_coerced_workspace_coordinates",
+          "outcome": "passed",
+          "seconds": 0.537
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_long_assignment_signatures_identify_source_only_prefix_across_queries",
+          "outcome": "passed",
+          "seconds": 0.131
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[399]",
+          "outcome": "passed",
+          "seconds": 0.084
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[400]",
+          "outcome": "passed",
+          "seconds": 0.135
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[401]",
+          "outcome": "passed",
+          "seconds": 0.184
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[511]",
+          "outcome": "passed",
+          "seconds": 0.2
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[512]",
+          "outcome": "passed",
+          "seconds": 0.196
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[513]",
+          "outcome": "passed",
+          "seconds": 0.127
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[514]",
+          "outcome": "passed",
+          "seconds": 0.096
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[515]",
+          "outcome": "passed",
+          "seconds": 0.08
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[516]",
+          "outcome": "passed",
+          "seconds": 0.078
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[517]",
+          "outcome": "passed",
+          "seconds": 0.079
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_unpacked_module_names_restore_source_choices_and_importing_test",
+          "outcome": "passed",
+          "seconds": 0.236
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_unpacking_indexes_only_lexical_names_and_retains_the_shared_statement",
+          "outcome": "passed",
+          "seconds": 0.207
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_shared_line_type_alias_discloses_only_its_statement",
+          "outcome": "skipped",
+          "seconds": 0.0,
+          "detail": "Type aliases require the native Python 3.12 grammar"
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_sibling_assignment_does_not_consume_symbol_budget",
+          "outcome": "passed",
+          "seconds": 0.147
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\n]",
+          "outcome": "passed",
+          "seconds": 0.125
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.246
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\r]",
+          "outcome": "passed",
+          "seconds": 0.263
+        },
+        {
+          "nodeid": "tests.test_python_statement_source::test_occurrence_columns_survive_artifact_reuse_and_refresh",
+          "outcome": "passed",
+          "seconds": 0.468
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[f]",
+          "outcome": "passed",
+          "seconds": 0.163
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[Rf]",
+          "outcome": "passed",
+          "seconds": 0.162
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[Fr]",
+          "outcome": "passed",
+          "seconds": 0.13
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_template_string_text_and_replacement_fields_keep_separate_kinds",
+          "outcome": "skipped",
+          "seconds": 0.0,
+          "detail": "Native template-string tokens required"
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[member]",
+          "outcome": "passed",
+          "seconds": 0.882
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[scope]",
+          "outcome": "passed",
+          "seconds": 0.608
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[literals]",
+          "outcome": "failed-then-corrected",
+          "seconds": 0.315,
+          "detail": "Scoped multi-literal caller passed text to the raw-byte geometry helper. Corrected to pass the same captured raw bytes; exact node passed in subsequent batch."
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_mixed_newlines_keep_raw_locations_and_python_token_kinds[mixed.py]",
+          "outcome": "passed",
+          "seconds": 0.19
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_mixed_newlines_keep_raw_locations_and_python_token_kinds[mixed.PY]",
+          "outcome": "passed",
+          "seconds": 0.146
+        },
+        {
+          "nodeid": "tests.test_source_literal_owners::test_new_index_publication_cannot_relabel_captured_member",
+          "outcome": "passed",
+          "seconds": 0.29
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_source_ast_reuse_is_exact_nested_and_signature_bound",
+          "outcome": "passed",
+          "seconds": 0.017
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_python_source_tree_eviction_does_not_change_meaning[count]",
+          "outcome": "passed",
+          "seconds": 0.002
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_python_source_tree_eviction_does_not_change_meaning[bytes]",
+          "outcome": "passed",
+          "seconds": 0.016
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_python_source_reuse_ends_for_inherited_contexts",
+          "outcome": "passed",
+          "seconds": 0.0
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_python_source_syntax_errors_keep_each_callers_filename",
+          "outcome": "passed",
+          "seconds": 0.0
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_canonical_python_parser_rejects_invalid_utf8_without_replacement",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_existing_read_scope_shares_python_ingestion_and_binding_syntax",
+          "outcome": "passed",
+          "seconds": 0.212
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_native_python_grammar_identity_invalidates_structural_artifacts",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_python_grammar_change_during_ingestion_withdraws_structure",
+          "outcome": "passed",
+          "seconds": 0.007
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_bom_source_reuse_is_exact_and_returns_original_byte_positions",
+          "outcome": "passed",
+          "seconds": 0.015
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_bom_occurrences_use_original_columns_and_exclude_the_mark_from_tokens",
+          "outcome": "passed",
+          "seconds": 0.109
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_malformed_name_cannot_classify_an_interior_mark",
+          "outcome": "passed",
+          "seconds": 0.337
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_bom_index_bindings_and_source_reads_share_exact_member_bytes",
+          "outcome": "passed",
+          "seconds": 0.495
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_bom_accepts_native_utf8_coding_cookie[# coding: utf-8\\n]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_bom_accepts_native_utf8_coding_cookie[#!/usr/bin/python\\r\\n# coding=UTF_8\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.001
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf# coding: latin-1\\nx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+          "outcome": "passed",
+          "seconds": 0.081
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf#!/usr/bin/python\\n# coding: ascii\\nx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+          "outcome": "passed",
+          "seconds": 0.093
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf\\xef\\xbb\\xbfx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+          "outcome": "passed",
+          "seconds": 0.091
+        },
+        {
+          "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbfx = '\\xff'\\n-UnicodeDecodeError-invalid-utf8]",
+          "outcome": "passed",
+          "seconds": 0.09
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_advisory_python_symbol_body_uses_the_providers_lf_rows[\\n]",
+          "outcome": "passed",
+          "seconds": 0.085
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_advisory_python_symbol_body_uses_the_providers_lf_rows[\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.095
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_context_uses_a_fresh_native_definition_at_its_reported_line",
+          "outcome": "passed",
+          "seconds": 0.115
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_retained_python_qualname_cannot_read_a_replacement_method",
+          "outcome": "passed",
+          "seconds": 0.124
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[rename]",
+          "outcome": "passed",
+          "seconds": 0.204
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[delete]",
+          "outcome": "passed",
+          "seconds": 0.192
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[symlink]",
+          "outcome": "passed",
+          "seconds": 0.231
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_requeries_the_bounded_window_after_a_stale_member_disappears",
+          "outcome": "passed",
+          "seconds": 0.137
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_same_file_source_drops_a_renamed_occurrence_before_selecting_the_body",
+          "outcome": "passed",
+          "seconds": 0.106
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_refreshes_the_overflow_probe_before_reporting_truncation",
+          "outcome": "passed",
+          "seconds": 0.122
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_stale_source_choices_refresh_one_bounded_exact_member_window",
+          "outcome": "passed",
+          "seconds": 0.278
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_ambiguous_source_rejects_repeated_drift_in_an_already_refreshed_member",
+          "outcome": "passed",
+          "seconds": 0.087
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_direct_symbol_slice_rejects_a_publication_between_lookup_and_read",
+          "outcome": "passed",
+          "seconds": 0.15
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-source]",
+          "outcome": "passed",
+          "seconds": 0.104
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-slice]",
+          "outcome": "passed",
+          "seconds": 0.253
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-grep]",
+          "outcome": "passed",
+          "seconds": 0.164
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-source]",
+          "outcome": "passed",
+          "seconds": 0.118
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-slice]",
+          "outcome": "passed",
+          "seconds": 0.093
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-grep]",
+          "outcome": "passed",
+          "seconds": 0.077
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-source]",
+          "outcome": "passed",
+          "seconds": 0.103
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-slice]",
+          "outcome": "passed",
+          "seconds": 0.078
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-grep]",
+          "outcome": "passed",
+          "seconds": 0.072
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_body_uses_physical_lines_and_preserves_unicode_contents[\\n]",
+          "outcome": "passed",
+          "seconds": 0.091
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_source_body_uses_physical_lines_and_preserves_unicode_contents[\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.087
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\n]",
+          "outcome": "passed",
+          "seconds": 0.186
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\r\\n]",
+          "outcome": "passed",
+          "seconds": 0.24
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\r]",
+          "outcome": "passed",
+          "seconds": 0.202
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_bare_cr_task_source_range_uses_python_symbol_coordinates",
+          "outcome": "passed",
+          "seconds": 0.198
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case0]",
+          "outcome": "passed",
+          "seconds": 0.115
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case1]",
+          "outcome": "passed",
+          "seconds": 0.116
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case2]",
+          "outcome": "passed",
+          "seconds": 0.172
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case3]",
+          "outcome": "passed",
+          "seconds": 0.223
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case4]",
+          "outcome": "passed",
+          "seconds": 0.266
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case5]",
+          "outcome": "passed",
+          "seconds": 0.305
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case6]",
+          "outcome": "passed",
+          "seconds": 0.355
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case0]",
+          "outcome": "passed",
+          "seconds": 0.736
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case1]",
+          "outcome": "passed",
+          "seconds": 0.482
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case2]",
+          "outcome": "passed",
+          "seconds": 0.272
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case3]",
+          "outcome": "passed",
+          "seconds": 0.291
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case4]",
+          "outcome": "passed",
+          "seconds": 0.295
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case5]",
+          "outcome": "passed",
+          "seconds": 0.254
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case6]",
+          "outcome": "passed",
+          "seconds": 0.267
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case0]",
+          "outcome": "passed",
+          "seconds": 0.274
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case1]",
+          "outcome": "passed",
+          "seconds": 0.384
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case2]",
+          "outcome": "passed",
+          "seconds": 0.384
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case3]",
+          "outcome": "passed",
+          "seconds": 0.228
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case4]",
+          "outcome": "passed",
+          "seconds": 0.432
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case5]",
+          "outcome": "passed",
+          "seconds": 0.285
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case6]",
+          "outcome": "passed",
+          "seconds": 0.284
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case0]",
+          "outcome": "passed",
+          "seconds": 0.174
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case1]",
+          "outcome": "passed",
+          "seconds": 0.215
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case2]",
+          "outcome": "passed",
+          "seconds": 0.174
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case3]",
+          "outcome": "passed",
+          "seconds": 0.097
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case4]",
+          "outcome": "passed",
+          "seconds": 0.276
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case5]",
+          "outcome": "passed",
+          "seconds": 0.341
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case6]",
+          "outcome": "passed",
+          "seconds": 0.598
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case0]",
+          "outcome": "passed",
+          "seconds": 0.467
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case1]",
+          "outcome": "passed",
+          "seconds": 0.211
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case2]",
+          "outcome": "passed",
+          "seconds": 0.201
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case3]",
+          "outcome": "passed",
+          "seconds": 0.34
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case4]",
+          "outcome": "passed",
+          "seconds": 0.22
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case5]",
+          "outcome": "passed",
+          "seconds": 0.369
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case6]",
+          "outcome": "passed",
+          "seconds": 0.432
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case0]",
+          "outcome": "passed",
+          "seconds": 0.312
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case1]",
+          "outcome": "passed",
+          "seconds": 0.238
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case2]",
+          "outcome": "passed",
+          "seconds": 0.154
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case3]",
+          "outcome": "passed",
+          "seconds": 0.125
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case4]",
+          "outcome": "passed",
+          "seconds": 0.119
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case5]",
+          "outcome": "passed",
+          "seconds": 0.149
+        },
+        {
+          "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case6]",
+          "outcome": "passed",
+          "seconds": 0.135
+        }
+      ]
+    },
+    {
+      "label": "scoped-caller-correction",
+      "junit_file": "hashmarks-source-scoped-correction-tests.xml",
+      "counts": {
+        "environment-blocked": 1,
+        "passed": 14
+      },
+      "seconds": 68.391,
+      "nodes": [
+        {
+          "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[literals]",
+          "outcome": "passed",
+          "seconds": 0.32
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[1]",
+          "outcome": "passed",
+          "seconds": 0.266
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[2]",
+          "outcome": "passed",
+          "seconds": 0.19
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[5]",
+          "outcome": "passed",
+          "seconds": 0.12
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[100]",
+          "outcome": "passed",
+          "seconds": 0.317
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_changes_reconcile_and_reopen_without_old_locations[uv]",
+          "outcome": "passed",
+          "seconds": 0.279
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_changes_reconcile_and_reopen_without_old_locations[maven]",
+          "outcome": "passed",
+          "seconds": 0.277
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_rename_delete_and_reopen_preserve_missing_scope[uv]",
+          "outcome": "passed",
+          "seconds": 0.24
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_rename_delete_and_reopen_preserve_missing_scope[maven]",
+          "outcome": "passed",
+          "seconds": 0.24
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[.env-REJECTED_SENTINEL=needle\\n-repository-evidence-denied]",
+          "outcome": "passed",
+          "seconds": 0.139
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[missing.py-None-member-not-present]",
+          "outcome": "passed",
+          "seconds": 0.146
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[encoded.py-\\xffREJECTED_SENTINEL needle\\n-invalid-utf8]",
+          "outcome": "passed",
+          "seconds": 0.109
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[binary.py-\\x00REJECTED_SENTINEL needle\\n-null-byte-text]",
+          "outcome": "passed",
+          "seconds": 0.105
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[large.py-REJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\n-source-size-bound]",
+          "outcome": "passed",
+          "seconds": 0.175
+        },
+        {
+          "nodeid": "tests.test_scoped_source_literal_workflows::test_real_identity_watcher_qualifies_absence_then_invalidates_immediate_edit",
+          "outcome": "environment-blocked",
+          "seconds": 62.659,
+          "detail": "Daemon start failed before Source calls. Independent AF_UNIX socket probe raises PermissionError errno 1 (Operation not permitted)."
+        }
+      ]
+    }
+  ],
+  "publication_note": "Raw watcher pytest trace and XML retain a harness environment excerpt locally; publish this sanitized receipt instead. The source_column_resweep_probe.py digest identifies the local-only producer harness; it is not included in this PR. Neutral fixture bytes, public API packets, and the checked-in regression tests provide the reviewable reproduction surface.",
+  "local_only_artifacts": [
+    "source_column_resweep_probe.py"
+  ]
+}

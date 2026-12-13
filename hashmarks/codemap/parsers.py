@@ -109,8 +109,8 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    # Retire workspace rows with coerced, non-positive or reversed coordinates.
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v5\0" + payload).hexdigest()
+    # Retire workspace rows with coerced, invalid or lost source coordinates.
+    return hashlib.sha256(b"hashmarks.codemap-artifact.v6\0" + payload).hexdigest()
 
 
 def _symbol(

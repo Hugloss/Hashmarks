@@ -12,7 +12,11 @@ from hashmarks.codemap import CodeMap, ecmascript_binding_scope
 from hashmarks.codemap.ecmascript_syntax import module_declarations
 from hashmarks.codemap.model import EdgeRecord
 from hashmarks.codemap.parsers import parse_source
-from hashmarks.codemap.providers import StructuralTree, TreeSitterRangeProvider
+from hashmarks.codemap.providers import (
+    StructuralNode,
+    StructuralTree,
+    TreeSitterRangeProvider,
+)
 from hashmarks.codemap.source_binding_contract import BINDING_INTERPRETER_SIGNATURE
 
 
@@ -195,7 +199,17 @@ def test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations(
         ("cjs", "function check(t) { eval(t); CALL }"),
         ("cjs", "function check(t) { (eval)(t); CALL }"),
         ("cjs", "function check(t) { ((/* direct */ eval))(t); CALL }"),
+        ("cjs", "function check(eval) { eval(text); CALL }"),
+        ("cjs", "function check(eval) { (eval)(text); CALL }"),
+        ("cjs", "function check(eval=globalThis.eval) { eval(text); CALL }"),
+        ("cjs", "function check() { const eval=globalThis.eval; eval(text); CALL }"),
+        ("cjs", "function check() { let eval=globalThis.eval; eval(text); CALL }"),
+        (
+            "cjs",
+            "function outer(eval) { return function check() { eval(text); CALL }; }",
+        ),
         ("ts", "function check(t: string) { (eval as Function)(t); CALL }"),
+        ("ts", "function check(eval: Function) { (eval as Function)(text); CALL }"),
         ("ts", "namespace require { export const tag=1; } CALL"),
         ("ts", "module require { export const tag=1; } CALL"),
         ("tsx", "module require { export const tag=1; } CALL"),
@@ -227,10 +241,13 @@ def test_dynamic_scope_and_named_modules_withhold_commonjs_relationships(
     ("suffix", "scope"),
     [
         ("cjs", "function other(t) { (eval)(t); } CALL"),
-        ("cjs", "function check(eval) { (eval)(text); CALL }"),
+        ("cjs", "function other(eval) { (eval)(text); } CALL"),
         ("cjs", "(0, eval)(text); CALL"),
+        ("cjs", "function check(eval) { (0, eval)(text); CALL }"),
         ("cjs", "eval?.(text); CALL"),
         ("cjs", "(eval)?.(text); CALL"),
+        ("cjs", "function check(eval) { eval?.(text); CALL }"),
+        ("cjs", "globalThis.eval(text); CALL"),
         ("ts", "module Other { export var require=other; } CALL"),
         ("ts", "declare module 'require' { export const tag: number; } CALL"),
     ],
@@ -429,3 +446,88 @@ def test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes(
         result = cm.index.sync()
         assert (result.parsed_artifacts, result.reused_artifacts) == (0, 2)
         assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
+
+
+def test_reopening_v7_eval_artifacts_retires_relationships_without_source_changes(
+    tmp_path: Path, native: TreeSitterRangeProvider, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class V7BindingProvider(TreeSitterRangeProvider):
+        def signature(self, language: str) -> str | None:
+            signature = super().signature(language)
+            return (
+                None
+                if signature is None
+                else signature.replace(
+                    BINDING_INTERPRETER_SIGNATURE,
+                    "hashmarks.source-binding-interpreter.v7",
+                )
+            )
+
+    potential_direct_eval = (
+        ecmascript_binding_scope.BindingInventory._potential_direct_eval
+    )
+
+    def v7_direct_eval(
+        inventory: ecmascript_binding_scope.BindingInventory, node: StructuralNode
+    ) -> bool:
+        return (
+            potential_direct_eval(inventory, node)
+            and not inventory.lookup("eval", inventory.scope(node))[0]
+        )
+
+    _owner(tmp_path)
+    path = "tests/owner.test.cjs"
+    _write(
+        tmp_path,
+        path,
+        "function check(eval) {\n"
+        "  eval(\"var require = () => 'shadow-loader'\");\n"
+        "  return require('../src/owner.cjs');\n"
+        "}\nmodule.exports = check(globalThis.eval);\n",
+    )
+    old = V7BindingProvider(
+        native._parser_factory,
+        version=native.version,
+        binding_version=native._binding_version,
+    )
+    with monkeypatch.context() as legacy:
+        legacy.setattr(
+            ecmascript_binding_scope.BindingInventory,
+            "_potential_direct_eval",
+            v7_direct_eval,
+        )
+        with _codemap(tmp_path, old) as cm:
+            cm.index.sync()
+            previous = cm.store.file_row(path)
+            assert previous is not None
+            before = dict(previous)
+            (edge,) = assert_records(cm.relationships.deps(path)["edges"])
+            assert edge["confidence"] == "source-binding"
+            assert edge["resolved_paths"] == ["src/owner.cjs"]
+            assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
+            packet = cm.structure.navigation_profile(["src/owner.cjs::owner"])
+            assert assert_records(packet["targets"])[0]["verification_paths"] == [path]
+    with _codemap(tmp_path, native) as cm:
+        result = cm.index.sync()
+        current = cm.store.file_row(path)
+        assert current is not None
+        after = dict(current)
+        assert result.parsed_artifacts == 2
+        assert after["file_digest"] == before["file_digest"]
+        assert after["artifact_key"] != before["artifact_key"]
+        (request,) = [
+            row
+            for row in assert_records(cm.source.bindings(path)["facts"])
+            if row["kind"] == "module-declaration"
+        ]
+        assert request["qualification"] == "unknown"
+        assert request["reasons"] == ["module-loader-callee-unqualified"]
+        assert cm.relationships.deps(path)["edges"] == []
+        assert cm.relationships.tests("src/owner.cjs")["tests"] == []
+        _assert_navigation(cm, [])
+    with _codemap(tmp_path, native) as cm:
+        result = cm.index.sync()
+        assert (result.parsed_artifacts, result.reused_artifacts) == (0, 2)
+        assert cm.relationships.deps(path)["edges"] == []
+        assert cm.relationships.tests("src/owner.cjs")["tests"] == []
+        _assert_navigation(cm, [])

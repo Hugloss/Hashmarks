@@ -1,0 +1,277 @@
+{
+  "base": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "candidate_stage": "initial column guard before UTF-8/unsynced-upgrade followup",
+  "oversized_lines": [
+    {
+      "span": [
+        1,
+        18446744073709551616
+      ],
+      "stored_span": [
+        0,
+        0
+      ],
+      "read": {
+        "error": "ValueError",
+        "message": "invalid declaration span: owner.py::value"
+      }
+    },
+    {
+      "span": [
+        -18446744073709551616,
+        1
+      ],
+      "stored_span": [
+        0,
+        0
+      ],
+      "read": {
+        "error": "ValueError",
+        "message": "invalid declaration span: owner.py::value"
+      }
+    }
+  ],
+  "utf8": [
+    {
+      "source": "value = \"界\"; other = 2\n",
+      "columns": [
+        0,
+        13
+      ],
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 13,
+          "estimated_tokens": 4,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = \"界\"",
+          "content": "value = \"界\""
+        }
+      }
+    },
+    {
+      "source": "value = \"界\"; other = 2\n",
+      "columns": [
+        10,
+        13
+      ],
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 10,
+          "end_byte_column": 13,
+          "estimated_tokens": 2,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = \"界\"",
+          "content": "��\""
+        }
+      }
+    },
+    {
+      "source": "value = \"界\"; other = 2\n",
+      "columns": [
+        0,
+        10
+      ],
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 10,
+          "estimated_tokens": 3,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = \"界\"",
+          "content": "value = \"�"
+        }
+      }
+    }
+  ],
+  "unsynced_upgrade": {
+    "before_named_read": {
+      "schema": "hashmarks.source-observation.v1",
+      "member": {
+        "path": "b.py",
+        "state": "known-present",
+        "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "evidence_visibility": "source",
+        "index_state": "indexed"
+      },
+      "generation": 1,
+      "identity_generation": null,
+      "freshness": "unknown",
+      "observation_scope": "exact-admitted-repository-member",
+      "limits": {
+        "max_bytes": 1048576,
+        "results": 50
+      },
+      "long_line_threshold": 2000,
+      "availability": "observed",
+      "completeness": "complete",
+      "source_shape": {
+        "bytes": 21,
+        "physical_lines": 1,
+        "lf_terminators": 1,
+        "crlf_terminators": 0,
+        "final_lf": true,
+        "utf8_bom": false,
+        "maximum_physical_line_bytes": 20,
+        "long_line_threshold_bytes": 2000,
+        "long_line_count": 0,
+        "basis": "stable-canonical-member-bytes"
+      },
+      "literal_query": ";",
+      "requested_lines": [],
+      "line_anchors": [],
+      "line_coverage": "not-requested",
+      "occurrences": [
+        {
+          "occurrence_kind": "unknown",
+          "kind_basis": "unknown",
+          "path": "b.py",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "line": 1,
+          "column": 10,
+          "column_unit": "unicode-codepoint",
+          "literal": ";",
+          "enclosing_symbol": "value",
+          "symbol_basis": "indexed-containing-range",
+          "evidence_identity": "sha256:4632c3fd8cd8565ccfc325aaab73332b2ef635e374cdb0bb2fcd6c120413b01a"
+        }
+      ],
+      "observed_match_count": 1,
+      "truncation": "complete",
+      "negative_evidence": "not-admissible",
+      "authority": "repository-evidence-only",
+      "execution_effect": "none",
+      "content": {
+        "schema": "hashmarks.source-content.v1",
+        "source_member": {
+          "path": "b.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "state": "observed",
+        "kind": "text",
+        "byte_count": 21,
+        "media_type": null,
+        "media_type_basis": "not-established",
+        "integrity": "not-validated",
+        "lfs": null,
+        "reason": null,
+        "evidence_identity": "sha256:d460e31ac9d7b132a5a303dc386cdda24620cb61cc356fe43a8c64cc5c7a00fe"
+      },
+      "observation_identity": "sha256:e951698daa6e681669d8829ee86f828629785252aeb5be881b038c679ac4e9d9"
+    },
+    "named_read": {
+      "error": "ValueError",
+      "message": "invalid declaration byte columns: b.py::value"
+    },
+    "after_named_read": {
+      "schema": "hashmarks.source-observation.v1",
+      "member": {
+        "path": "b.py",
+        "state": "known-present",
+        "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "evidence_visibility": "source",
+        "index_state": "indexed"
+      },
+      "generation": 2,
+      "identity_generation": null,
+      "freshness": "unknown",
+      "observation_scope": "exact-admitted-repository-member",
+      "limits": {
+        "max_bytes": 1048576,
+        "results": 50
+      },
+      "long_line_threshold": 2000,
+      "availability": "observed",
+      "completeness": "complete",
+      "source_shape": {
+        "bytes": 21,
+        "physical_lines": 1,
+        "lf_terminators": 1,
+        "crlf_terminators": 0,
+        "final_lf": true,
+        "utf8_bom": false,
+        "maximum_physical_line_bytes": 20,
+        "long_line_threshold_bytes": 2000,
+        "long_line_count": 0,
+        "basis": "stable-canonical-member-bytes"
+      },
+      "literal_query": ";",
+      "requested_lines": [],
+      "line_anchors": [],
+      "line_coverage": "not-requested",
+      "occurrences": [
+        {
+          "occurrence_kind": "unknown",
+          "kind_basis": "unknown",
+          "path": "b.py",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "line": 1,
+          "column": 10,
+          "column_unit": "unicode-codepoint",
+          "literal": ";",
+          "enclosing_symbol": null,
+          "symbol_basis": "unknown",
+          "evidence_identity": "sha256:b51b9eaebcc7ab647ff363ed4c20beec58417d91dd0fd2a9dcea8061d12fa0d8"
+        }
+      ],
+      "observed_match_count": 1,
+      "truncation": "complete",
+      "negative_evidence": "not-admissible",
+      "authority": "repository-evidence-only",
+      "execution_effect": "none",
+      "content": {
+        "schema": "hashmarks.source-content.v1",
+        "source_member": {
+          "path": "b.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "state": "observed",
+        "kind": "text",
+        "byte_count": 21,
+        "media_type": null,
+        "media_type_basis": "not-established",
+        "integrity": "not-validated",
+        "lfs": null,
+        "reason": null,
+        "evidence_identity": "sha256:d460e31ac9d7b132a5a303dc386cdda24620cb61cc356fe43a8c64cc5c7a00fe"
+      },
+      "observation_identity": "sha256:9af0c9fef94d0a9e570ce8433353cab4d56563544d79371a26e862e11351d404"
+    }
+  }
+}
