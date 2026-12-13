@@ -29,7 +29,7 @@ def tasks(index: RepositoryIndex) -> Iterator[RepositoryTasks]:
     cache = ContextCache(index.workspace.parent / "task-context-cache")
     try:
         context = RepositoryContext(
-            ownership.source, ownership.search, ownership.structure.relationships, cache
+            ownership.source, ownership.search, ownership.structure, cache
         )
         yield RepositoryTasks(
             ownership.search,

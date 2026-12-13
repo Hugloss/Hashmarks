@@ -239,3 +239,55 @@ def test_module_rebindings_do_not_override_function_local_imports(
     assert edge["resolved_symbol_id"] == (target if exact else None)
     callers = assert_records(assert_records(reverse["nodes"])[0]["exact_callers"])
     assert [row["source"] for row in callers] == (["run"] if exact else [])
+
+
+@pytest.mark.parametrize(
+    ("provider_write", "facade_write", "qualified"),
+    [
+        ("del globals()['dispatch']", "", False),
+        ("", "namespace = globals\nnamespace()['execute'] = other", False),
+        ("", "import service as svc\nsvc.dispatch = other", False),
+        ("copy = globals().copy()\ncopy['dispatch'] = other", "", True),
+        ("", "def change(globals): globals()['execute'] = other", True),
+    ],
+)
+def test_imported_calls_require_unmodified_provider_and_reexport_names(
+    tmp_path: Path, provider_write: str, facade_write: str, qualified: bool
+) -> None:
+    (tmp_path / "service.py").write_text(f"def dispatch(): pass\n{provider_write}\n")
+    (tmp_path / "api.py").write_text(
+        f"from service import dispatch as execute\n{facade_write}\n"
+    )
+    (tmp_path / "main.py").write_text(
+        "from api import execute as act\nimport api\n"
+        "def process_order(): return act(), api.execute()\n"
+    )
+    target = "service.py::dispatch"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        forward = cm.structure.locality("main.py::process_order", max_depth=1)
+        reverse = cm.structure.locality(target, max_depth=0)
+        dependencies = cm.relationships.deps("main.py")
+        packet = cm.context.build("process_order", limit=1, disclosure="evidence")
+
+    expected = target if qualified else None
+    assert {
+        edge["target_text"]: edge["resolved_symbol_id"]
+        for edge in assert_records(forward["edges"])
+    } == {"act": expected, "api.execute": expected}
+    callers = assert_records(assert_records(reverse["nodes"])[0]["exact_callers"])
+    assert [row["source"] for row in callers] == (
+        ["process_order"] if qualified else []
+    )
+    imported = next(
+        edge
+        for edge in assert_records(dependencies["edges"])
+        if edge["kind"] == "import" and edge["target"] == "api.execute"
+    )
+    assert imported["resolved_paths"] == ["api.py"]
+    assert imported["symbol_resolution"] == (
+        "qualified-import" if qualified else "unresolved"
+    )
+    assert [item.path for item in packet.items] == (
+        ["main.py", "service.py"] if qualified else ["main.py"]
+    )

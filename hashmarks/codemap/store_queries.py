@@ -645,12 +645,18 @@ class WorkspaceMapQueryMixin:
         self._count_read("symbols_for_paths_complete")
         placeholders = ",".join("?" for _ in unique)
         with self._lock:
-            rows = self._db.execute(
+            cursor = self._db.execute(
                 f"""SELECT s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
                 WHERE s.path IN ({placeholders}) ORDER BY s.path,s.start_line""",
                 tuple(unique),
-            ).fetchall()
-        return [{"row_type": "symbol", **dict(row)} for row in rows]
+            )
+            columns = tuple(field[0] for field in cursor.description)
+            cursor.row_factory = None
+            rows = cursor.fetchall()
+        return [
+            {"row_type": "symbol", **dict(zip(columns, row, strict=True))}
+            for row in rows
+        ]
 
     def symbols_for_paths_many(
         self,

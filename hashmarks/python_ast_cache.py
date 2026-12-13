@@ -204,8 +204,11 @@ class PythonAstSnapshot:
                 scope = (*scope, node.name)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     definitions.setdefault(".".join(scope), []).append(node)
+            # Definitions occur only in statement suites, including handlers
+            # and match cases. Expressions cannot introduce a def or class.
             for child in ast.iter_child_nodes(node):
-                visit(child, scope)
+                if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+                    visit(child, scope)
 
         visit(self.tree, ())
         return MappingProxyType(

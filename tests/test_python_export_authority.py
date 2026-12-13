@@ -47,6 +47,20 @@ def test_static_string_names_rejects_runtime_or_mixed_values() -> None:
             [],
             False,
         ),
+        (
+            "class Outer:\n    try:\n        pass\n    except ValueError:\n"
+            "        class Inner:\n            match key:\n                case 1:\n"
+            "                    global Public\n                    Public = value",
+            "ambiguous",
+            [],
+            False,
+        ),
+        (
+            "class Outer:\n    def later(self):\n        global Public\n        Public = value",
+            "unknown",
+            [],
+            False,
+        ),
         ("class Other(metaclass=(Public := factory)): pass", "ambiguous", [], False),
         (
             "from .first import Public\nfrom .second import Public",

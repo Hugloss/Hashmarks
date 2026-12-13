@@ -95,12 +95,14 @@ def _print_operation(
     *,
     mode: str | None = None,
     presentation: str = "none",
+    compact: bool = False,
 ) -> None:
     native = validate_operation_response(operation, value, mode=mode)
     _print(
         presentation_response(operation, native, format=presentation, result_mode=mode),
-        compact=presentation in {"compact", "text"},
-        printable_unicode=_python_source_output(operation, native),
+        compact=compact or presentation in {"compact", "text"},
+        printable_unicode=(operation == "context" and compact)
+        or _python_source_output(operation, native),
     )
 
 
@@ -649,7 +651,7 @@ def _context_code(args: Namespace) -> int:
             disclosure=args.level,
         ),
     )
-    _print_operation("context", value.as_dict())
+    _print_operation("context", value.as_dict(), compact=args.compact)
     return 0
 
 
@@ -1171,6 +1173,11 @@ def _add_context_cli(
         choices=("orient", "outline", "evidence", "source"),
         default=REPOSITORY_CONTEXT_DEFAULTS.disclosure.value,
         help="progressive disclosure level; source preserves the pre-0.10.12 behavior",
+    )
+    context_code.add_argument(
+        "--compact",
+        action="store_true",
+        help="emit the same context JSON on a single line without indentation",
     )
     context_code.set_defaults(func=_context_code, automatic_update_check=True)
 

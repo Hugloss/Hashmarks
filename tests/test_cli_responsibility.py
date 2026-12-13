@@ -186,3 +186,45 @@ def test_repository_context_defaults_have_one_owner() -> None:
     assert "default=4000" not in context_registration
     assert "default=30" not in context_registration
     assert 'default="source"' not in context_registration
+
+
+@pytest.mark.parametrize("encoding", ["utf-8", "ascii"])
+def test_context_compact_preserves_the_full_packet(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, encoding: str
+) -> None:
+    import io
+    import json
+    import sys
+
+    from hashmarks import CodeMap, cli, repository_cli
+
+    (tmp_path / "engine.py").write_text(
+        "def transform(value):\n    return value + '  å  語\u2028🌍'\n",
+        encoding="utf-8",
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        packet = cm.context.build("transform")
+    # Render one frozen observation so freshness warnings and cache state match.
+    monkeypatch.setattr(repository_cli, "_call_codemap", lambda *_args: packet)
+    args = ["--workspace", str(tmp_path), "context", "transform"]
+
+    def render(argv: list[str]) -> bytes:
+        output = io.BytesIO()
+        with monkeypatch.context() as capture:
+            capture.setattr(
+                sys,
+                "stdout",
+                io.TextIOWrapper(output, encoding=encoding, write_through=True),
+            )
+            assert cli.main(argv) == 0
+            return output.getvalue()
+
+    pretty = render(args)
+    compact = render([*args, "--compact"])
+    assert json.loads(pretty) == json.loads(compact) == packet.as_dict()
+    assert len(pretty.splitlines()) > 1
+    assert len(compact.decode().splitlines()) == 1
+    assert b"\\u2028" in compact
+    assert compact.isascii() is (encoding == "ascii")
+    assert len(compact) < len(pretty)

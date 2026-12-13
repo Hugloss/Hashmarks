@@ -177,7 +177,9 @@ def _base_origins(
     return MappingProxyType(origins), frozenset(object_bases)
 
 
-@lru_cache(maxsize=32)
+# Keep the same bounded working set as the export syntax used for each
+# import witness. The caller still revalidates the file before reusing a tree.
+@lru_cache(maxsize=256)
 def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     """Retain compact qualified call-site evidence for this exact source snapshot."""
     try:

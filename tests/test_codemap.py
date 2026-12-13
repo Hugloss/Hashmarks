@@ -1911,8 +1911,9 @@ def test_context_singleflight_returns_only_shared_immutable_result(
     )
 
 
+@pytest.mark.parametrize("level", ["source", "evidence"])
 def test_source_singleflight_requires_positive_freshness(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, level: str
 ) -> None:
     import threading
     import time
@@ -1947,7 +1948,7 @@ def test_source_singleflight_requires_positive_freshness(
             barrier.wait()
             results.append(
                 codemap.context.build(
-                    "AuthService login", token_budget=500, disclosure="source"
+                    "AuthService login", token_budget=500, disclosure=level
                 )
             )
 
@@ -1957,7 +1958,7 @@ def test_source_singleflight_requires_positive_freshness(
         for thread in threads:
             thread.join()
 
-    assert calls == 3
+    assert calls == len(results) == 3
     assert all(pack.stale is None for pack in results)
     assert all(not pack.shared_flight for pack in results)
 
