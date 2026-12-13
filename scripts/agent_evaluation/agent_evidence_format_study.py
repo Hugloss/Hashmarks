@@ -61,19 +61,22 @@ def _canonical_projection(value: object) -> dict[str, object]:
     return canonical
 
 
-def trial_identity(trial: dict[str, Any]) -> str:
-    """Digest the frozen study trial, not a repository or verifier authority."""
-    payload = {name: trial[name] for name in _TRIAL_FIELDS}
-    if "mcp_projection" in trial:
-        payload["mcp_projection"] = trial["mcp_projection"]
-    raw = json.dumps(
-        payload,
+def _canonical_json(value: object) -> bytes:
+    return json.dumps(
+        value,
         sort_keys=True,
         ensure_ascii=False,
         separators=(",", ":"),
         allow_nan=False,
     ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(raw).hexdigest()
+
+
+def trial_identity(trial: dict[str, Any]) -> str:
+    """Digest the frozen study trial, not a repository or verifier authority."""
+    payload = {name: trial[name] for name in _TRIAL_FIELDS}
+    if "mcp_projection" in trial:
+        payload["mcp_projection"] = trial["mcp_projection"]
+    return "sha256:" + hashlib.sha256(_canonical_json(payload)).hexdigest()
 
 
 def _case(case: object, seen: set[str]) -> tuple[str, str, dict[str, Any]]:
@@ -136,18 +139,9 @@ def _encoding_arms(packet: dict[str, Any]) -> dict[str, object]:
 
 def exported_response_utf8_bytes(response: object) -> int:
     """Size of the frozen export encoding, not verified model-visible tokens."""
-    serialized = (
-        response
-        if isinstance(response, str)
-        else json.dumps(
-            response,
-            sort_keys=True,
-            ensure_ascii=False,
-            separators=(",", ":"),
-            allow_nan=False,
-        )
-    )
-    return len(serialized.encode("utf-8"))
+    if isinstance(response, str):
+        return len(response.encode("utf-8"))
+    return len(_canonical_json(response))
 
 
 def emit_trials(
@@ -262,15 +256,23 @@ def _validate_trials(trials: list[dict[str, Any]], models: list[str]) -> None:
         raise ValueError("trial manifest must contain every arm per case")
 
 
+def _unique_capture_fields(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    value = dict(pairs)
+    if len(value) != len(pairs):
+        raise ValueError("ambiguous response with duplicate keys")
+    return value
+
+
 def _capture_equivalent(trial: dict[str, Any], visible: str) -> bool:
     """Content comparison, never proof of what the external model actually saw."""
     if trial["study_axis"] == "encoding-only":
         return visible == trial["tool_response"]
     try:
-        parsed = json.loads(visible)
-    except (ValueError, TypeError):
+        parsed = json.loads(visible, object_pairs_hook=_unique_capture_fields)
+        # Python container equality conflates booleans with integer counters.
+        return _canonical_json(parsed) == _canonical_json(trial["tool_response"])
+    except (ValueError, TypeError, RecursionError):
         return False
-    return parsed == trial["tool_response"]
 
 
 def _validate_host_capture(
