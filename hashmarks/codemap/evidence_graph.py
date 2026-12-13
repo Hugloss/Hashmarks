@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-from pathlib import Path
 from typing import TYPE_CHECKING
 
 from hashmarks.operation_contract import operation_response, operation_schema
@@ -53,45 +52,37 @@ class RepositoryRelationships(ReadScopeOwner):
     def reads(self) -> DecisionScope:
         return self._reads
 
-    @staticmethod
     def _script_file_graph_targets(
-        source: str,
-        target: str,
-        language: str,
-        known_paths: set[str],
+        self, source: str, target: str, language: str, known_paths: set[str]
     ) -> set[str]:
-        if language not in {"javascript", "typescript"} or not target.startswith("."):
+        """Project the import owner's candidates onto this admitted graph snapshot."""
+        if language not in {"javascript", "typescript"}:
             return set()
-        base = (Path(source).parent / target).as_posix()
-        try:
-            normalized = normalize_relative_path(base, allow_root=False)
-        except ValueError:
-            return set()
-        candidates = [
-            normalized,
-            *(normalized + suffix for suffix in (".ts", ".tsx", ".js", ".jsx")),
-            *(
-                normalized.rstrip("/") + suffix
-                for suffix in ("/index.ts", "/index.tsx", "/index.js", "/index.jsx")
-            ),
-        ]
-        return {candidate for candidate in candidates if candidate in known_paths}
+        return known_paths.intersection(
+            self.imports._js_import_path_candidates(source, target)
+        )
 
     def _file_graph(
         self, *, native_edges: Sequence[Mapping[str, object]]
     ) -> dict[str, set[str]]:
         rows = {row["path"]: row for row in self.store.all_file_rows()}
-        graph: dict[str, set[str]] = {path: set() for path in rows}
+        graph: dict[str, set[str]] = {
+            path: set()
+            for path, row in rows.items()
+            if row["evidence_visibility"] != EvidenceVisibility.DENY.value
+        }
         module_paths: dict[str, list[str]] = {}
         for path, row in rows.items():
             if row["language"] == "python" and row["module_name"]:
                 module_paths.setdefault(row["module_name"], []).append(path)
-        known_paths = set(graph)
+        # Denied owners remain resolution barriers: filtering candidates first
+        # could invent unique ownership or fall back to a shorter module name.
+        known_paths = set(rows)
 
         for edge in self.store.all_edges("import"):
             source = str(edge["path"])
             target = str(edge["target"] or "").strip()
-            if not target or source not in rows:
+            if not target or source not in graph:
                 continue
             language = rows[source]["language"]
             if language == "python":
@@ -106,7 +97,7 @@ class RepositoryRelationships(ReadScopeOwner):
                 targets = self._script_file_graph_targets(
                     source, target, language, known_paths
                 )
-            graph.setdefault(source, set()).update(targets)
+            graph[source].update(target for target in targets if target in graph)
 
         for edge in native_edges:
             source = str(edge["source"])
@@ -120,11 +111,26 @@ class RepositoryRelationships(ReadScopeOwner):
     ) -> dict[str, set[str]]:
         prefixes = {p for _, target in imports for p in python_module_prefixes(target)}
         resolved = self.store.module_paths_many(prefixes)
+        pairs = {
+            (source, owner)
+            for source, target in imports
+            if (
+                owner := unique_python_module_owner(
+                    python_module_prefixes(target), resolved.get
+                )
+            )
+            is not None
+        }
+        visible = {
+            path
+            for path, row in self.reads.file_rows(
+                path for pair in pairs for path in pair
+            ).items()
+            if row["evidence_visibility"] != EvidenceVisibility.DENY.value
+        }
         reverse: dict[str, set[str]] = {}
-        for source, target in imports:
-            if owner := unique_python_module_owner(
-                python_module_prefixes(target), resolved.get
-            ):
+        for source, owner in pairs:
+            if source in visible and owner in visible:
                 reverse.setdefault(owner, set()).add(source)
         return reverse
 
@@ -253,7 +259,11 @@ class RepositoryRelationships(ReadScopeOwner):
             rel = normalize_relative_path(query, allow_root=False)
         except ValueError:
             rel = ""
-        if rel and self.reads.file_row(rel) is not None:
+        if rel and (row := self.reads.file_row(rel)) is not None:
+            if row["evidence_visibility"] == EvidenceVisibility.DENY.value:
+                raise PermissionError(
+                    f"repository evidence denied by context policy: {rel}"
+                )
             return {rel}
         return {
             str(row["path"])
@@ -404,14 +414,17 @@ class RepositoryRelationships(ReadScopeOwner):
             rel_query = normalize_relative_path(query, allow_root=False)
         except ValueError:
             rel_query = None
-        candidate = None if rel_query is None else self.workspace / rel_query
-        if (
-            rel_query is not None
-            and candidate is not None
-            and candidate.is_file()
-            and not candidate.is_symlink()
-        ):
-            return {rel_query}
+        if rel_query is not None:
+            decision = self.source.files.decide(rel_query)
+            if (
+                not decision.index
+                or decision.evidence_visibility is EvidenceVisibility.DENY
+            ):
+                raise PermissionError(
+                    f"repository evidence denied by context policy: {rel_query}"
+                )
+            if self.source.files.visible_file(rel_query) is not None:
+                return {rel_query}
         raise KeyError(f"path or symbol not found: {query}")
 
     def _affected_levels(

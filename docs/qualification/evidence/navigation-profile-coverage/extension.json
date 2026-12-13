@@ -1,0 +1,538 @@
+{
+  "date": "2026-12-13",
+  "baseline_commit": "8b7b5203d37d3bf6334d37d325ef0a0ad1436b07",
+  "scope": "neutral ECMAScript file relationships; static association, not behavioral coverage",
+  "forward_dependency_outputs_unchanged": true,
+  "regression_tests": {
+    "files": [
+      "tests/test_ecmascript_relationships.py",
+      "tests/test_relationship_visibility.py"
+    ],
+    "previous_head": {
+      "failed": 23,
+      "passed": 7
+    },
+    "extended_candidate": {
+      "failed": 0,
+      "passed": 30
+    },
+    "cpu_affinity": [
+      0,
+      1
+    ]
+  },
+  "cases": [
+    {
+      "case": "colocated",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "src/owner.test.js": "import {owner} from './owner.js';\n"
+      },
+      "before": {
+        "deps": {
+          "src/owner.test.js": [
+            {
+              "target": "./owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "src/owner.test.js"
+            ],
+            "tests": [
+              "src/owner.test.js"
+            ],
+            "navigation_tests": [
+              "src/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "src/owner.test.js": [
+            {
+              "target": "./owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "src/owner.test.js"
+            ],
+            "tests": [
+              "src/owner.test.js"
+            ],
+            "navigation_tests": [
+              "src/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "parent",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "tests/owner.test.js": "import {owner} from '../src/owner.js';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "tests/owner.test.js"
+            ],
+            "tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "multi_parent",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "tests/unit/owner.test.js": "import {owner} from '../../src/owner.js';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/unit/owner.test.js": [
+            {
+              "target": "../../src/owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/unit/owner.test.js": [
+            {
+              "target": "../../src/owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "tests/unit/owner.test.js"
+            ],
+            "tests": [
+              "tests/unit/owner.test.js"
+            ],
+            "navigation_tests": [
+              "tests/unit/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "reexport",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "src/api/barrel.js": "export {owner} from '../owner.js';\n",
+        "tests/owner.test.js": "import {owner} from '../src/api/barrel.js';\n"
+      },
+      "before": {
+        "deps": {
+          "src/api/barrel.js": [
+            {
+              "target": "../owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ],
+          "tests/owner.test.js": [
+            {
+              "target": "../src/api/barrel.js",
+              "resolved_paths": [
+                "src/api/barrel.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "src/api/barrel.js": [
+            {
+              "target": "../owner.js",
+              "resolved_paths": [
+                "src/owner.js"
+              ]
+            }
+          ],
+          "tests/owner.test.js": [
+            {
+              "target": "../src/api/barrel.js",
+              "resolved_paths": [
+                "src/api/barrel.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "src/api/barrel.js",
+              "tests/owner.test.js"
+            ],
+            "tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "escape",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "tests/owner.test.js": "import {owner} from '../../src/owner.js';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../../src/owner.js",
+              "resolved_paths": []
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../../src/owner.js",
+              "resolved_paths": []
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "extensionless_ambiguity",
+      "sources": {
+        "src/owner.js": "export function owner(){ return 1; }\n",
+        "src/owner.ts": "export function owner(){ return 2; }\n",
+        "tests/owner.test.js": "import {owner} from '../src/owner';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner.ts",
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          },
+          "src/owner.ts": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.js": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner.ts",
+                "src/owner.js"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.js": {
+            "affected": [
+              "tests/owner.test.js"
+            ],
+            "tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          },
+          "src/owner.ts": {
+            "affected": [
+              "tests/owner.test.js"
+            ],
+            "tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.js"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "runtime_js_source_ts",
+      "sources": {
+        "src/owner.ts": "export function owner(){ return 1; }\n",
+        "tests/owner.test.ts": "import {owner} from '../src/owner.js';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.ts": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.ts": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.ts": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.ts": {
+            "affected": [
+              "tests/owner.test.ts"
+            ],
+            "tests": [
+              "tests/owner.test.ts"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.ts"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "runtime_mjs_source_mts",
+      "sources": {
+        "src/owner.mts": "export function owner(){ return 1; }\n",
+        "tests/owner.test.mts": "import {owner} from '../src/owner.mjs';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.mts": [
+            {
+              "target": "../src/owner.mjs",
+              "resolved_paths": [
+                "src/owner.mts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.mts": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.mts": [
+            {
+              "target": "../src/owner.mjs",
+              "resolved_paths": [
+                "src/owner.mts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner.mts": {
+            "affected": [
+              "tests/owner.test.mts"
+            ],
+            "tests": [
+              "tests/owner.test.mts"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.mts"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    },
+    {
+      "case": "directory_index",
+      "sources": {
+        "src/owner/index.ts": "export function owner(){ return 1; }\n",
+        "tests/owner.test.ts": "import {owner} from '../src/owner';\n"
+      },
+      "before": {
+        "deps": {
+          "tests/owner.test.ts": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner/index.ts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner/index.ts": {
+            "affected": [],
+            "tests": [],
+            "navigation_tests": [],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      },
+      "after": {
+        "deps": {
+          "tests/owner.test.ts": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner/index.ts"
+              ]
+            }
+          ]
+        },
+        "owners": {
+          "src/owner/index.ts": {
+            "affected": [
+              "tests/owner.test.ts"
+            ],
+            "tests": [
+              "tests/owner.test.ts"
+            ],
+            "navigation_tests": [
+              "tests/owner.test.ts"
+            ],
+            "navigation_negative_evidence_admissible": false
+          }
+        }
+      }
+    }
+  ]
+}
