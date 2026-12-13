@@ -118,3 +118,27 @@ def test_normalize_rejects_invalid_authority_and_event_values(
 
     with pytest.raises(ValueError, match=message):
         normalizer.normalize(path)
+
+
+def test_normalized_trace_hashes_the_same_capture_it_validated(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import hashlib
+
+    path = tmp_path / "raw.json"
+    frozen = (json.dumps(_raw(), indent=2) + "\r\n").encode()
+    path.write_bytes(frozen)
+    validate = normalizer._validate_events
+
+    def replace_after_validation(value: dict, tool_map: dict, source: Path) -> None:
+        validate(value, tool_map, source)
+        _write(source, {**value, "run_id": "replacement"})
+
+    monkeypatch.setattr(normalizer, "_validate_events", replace_after_validation)
+    trace = normalizer.normalize(path)
+    assert trace["run_id"] == "run-1"
+    assert normalizer.load_raw(path)["run_id"] == "replacement"
+    assert (
+        trace["raw_runner_log_sha256"] == "sha256:" + hashlib.sha256(frozen).hexdigest()
+    )

@@ -451,3 +451,22 @@ def test_exported_size_matches_literal_utf8_bytes(
     response: object, expected: bytes
 ) -> None:
     assert exported_response_utf8_bytes(response) == len(expected)
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    ['"supported": 1', '"supported": false, "supported": true'],
+)
+def test_capture_rejects_type_drift_and_duplicate_nested_keys(
+    replacement: str,
+) -> None:
+    trials = emit_trials(_manifest())
+    capture = _host_capture(trials[1])
+    visible = assert_text(capture["model_visible_response"])
+    assert '"supported": true' in visible
+    capture["model_visible_response"] = visible.replace(
+        '"supported": true', replacement
+    )
+    audit = audit_captures([capture], trials=trials, models=["model-x"])
+    assert audit["content_equivalent_captures"] == 0
+    assert assert_records(audit["capture_digests"])[0]["content_equivalent"] is False

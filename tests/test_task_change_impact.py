@@ -941,3 +941,68 @@ def test_stylesheet_changed_evidence_is_accounted_as_source(
         assert_object(assert_array(impact["changed"])[0])["roles"]
     )
     assert assert_object(impact["changed_evidence"])["complete"] is True
+
+
+def test_multi_root_impact_uses_nearest_observed_reverse_route_before_cap(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "tests").mkdir()
+    for path, source in {
+        "a.py": "def shared(): return 42",
+        "b.py": "from a import shared\ndef bb(): return shared()",
+        "c.py": "from a import shared\ndef cc(): return shared()",
+        "tests/test_b.py": "from b import bb\ndef test_b(): assert bb()==42",
+        "tests/test_a.py": "from c import cc\ndef test_a(): assert cc()==42",
+    }.items():
+        (tmp_path / path).write_text(source + "\n", encoding="utf-8")
+    expected = [
+        {"path": "tests/test_b.py", "via": "reverse-impact", "depth": 1},
+        {"path": "tests/test_a.py", "via": "reverse-impact", "depth": 2},
+    ]
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        for limit in (4, 1):
+            for changed in (["a.py", "b.py"], ["b.py", "a.py"]):
+                packet = codemap.changes.task_impact(
+                    "check changed paths",
+                    changed,
+                    options=ChangeImpactOptions(impact_limit_per_surface=limit),
+                )
+                assert [
+                    row["path"] for row in assert_records(packet["changed"])
+                ] == changed
+                assert packet["completeness"] == "not-claimed"
+                assert (
+                    assert_object(packet["surfaces"])["verification"]
+                    == expected[:limit]
+                )
+
+
+def test_owner_chain_preserves_independent_observed_reverse_depth(
+    tmp_path: Path,
+) -> None:
+    task = _repo(tmp_path)
+    (tmp_path / "extra.py").write_text("EXTRA = 1\n", encoding="utf-8")
+    path = tmp_path / "tests/test_behavior.py"
+    path.write_text(
+        "from extra import EXTRA\n" + path.read_text(encoding="utf-8"), encoding="utf-8"
+    )
+    engine = "src/case/engine.py"
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        for changed in ([engine], [engine, "extra.py"], ["extra.py", engine]):
+            packet = codemap.changes.task_impact(
+                task,
+                changed,
+                options=ChangeImpactOptions(max_depth=1),
+            )
+            (row,) = assert_records(assert_object(packet["surfaces"])["verification"])
+            assert row["via"] == "task-owner-path"
+            assert row["depth"] == 2
+            assert row["relation"] == "imports"
+            assert row["selected"] is True
+            assert assert_object(row["verify"])["runner"] == "pytest"
+            if "extra.py" in changed:
+                assert row["reverse_depth"] == 1
+            else:
+                assert "reverse_depth" not in row

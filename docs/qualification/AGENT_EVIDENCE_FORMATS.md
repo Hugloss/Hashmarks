@@ -84,9 +84,10 @@ contains one record per observed variant and model, for example
 The model-visible text is recorded by the **consumer harness**, not generated
 by Hashmarks. Missing, duplicated, mismatched or unexpected capture identities
 cannot silently become verified evidence. A capture may be at most 1 MiB in UTF-8.
-For `production-response`, the model-visible text must parse as JSON with
-content equivalent to the exported native response; this is not byte-for-byte
-rendering identity, and host formatting can still affect tokens. For
+For `production-response`, the supplied text must parse as unambiguous JSON.
+The audit compares canonical JSON values, preserving types and rejecting
+duplicate keys at every level. For example, changing `true` to `1` fails
+equivalence. Whitespace, escaping and key order may vary. For
 `encoding-only`, the entire visible text must match the selected encoding
 exactly (including whitespace and field order). A different string cannot be
 credited as evidence for the claimed encoding. The audit retains the SHA-256

@@ -322,6 +322,19 @@ Other retired calculations at the same pin include the following.
 
 ### Evidence and historical identity
 
+New trace projections decode and hash one capture of the raw runner log.
+A later file replacement cannot supply the digest for earlier events.
+
+For historical Codex logs, recovery requires one thread ID and a unique
+matching rollout. A native `session_meta` header identifies its own session
+through `payload.id`. A parent reference or a recent modification time carries
+no identity. For older logs without a session header, the exact
+`rollout-<thread_id>.jsonl` basename can identify a candidate. Missing or
+conflicting identities leave the counters unknown. In CSV projections, an
+omitted or null elapsed time stays blank and excludes that pair from time
+reductions only. A recorded zero remains a measurement. These rules apply to
+new projections and leave original reports and historical grades unchanged.
+
 Current backend-navigation exports name `external-EvalShot` as the experiment
 owner. That metadata participates in `export_identity`, so new exports receive
 new identities. Retain historical exports and receipts with their original

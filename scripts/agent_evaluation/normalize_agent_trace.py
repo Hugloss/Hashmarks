@@ -40,10 +40,6 @@ PASSTHROUGH_FIELDS = (
 )
 
 
-def _sha256(path: Path) -> str:
-    return "sha256:" + hashlib.sha256(path.read_bytes()).hexdigest()
-
-
 def normalization_policy_identity(tool_map: dict[str, Any]) -> str:
     payload = {"schema": POLICY_SCHEMA, "tool_map": tool_map}
     raw = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
@@ -181,7 +177,11 @@ def _validate_events(
 
 
 def load_raw(path: Path) -> dict[str, Any]:
-    value = json.loads(path.read_text(encoding="utf-8"))
+    return _parse_raw(path.read_bytes(), path)
+
+
+def _parse_raw(data: bytes, path: Path) -> dict[str, Any]:
+    value = json.loads(data.decode("utf-8"))
     _validate_header(value, path)
     tool_map = _validated_tool_map(value, path)
     _validate_events(value, tool_map, path)
@@ -189,7 +189,8 @@ def load_raw(path: Path) -> dict[str, Any]:
 
 
 def normalize(path: Path) -> dict[str, Any]:
-    raw = load_raw(path)
+    data = path.read_bytes()
+    raw = _parse_raw(data, path)
     tool_map = raw["tool_map"]
     normalized_events: list[dict[str, Any]] = []
     ignored = 0
@@ -217,7 +218,7 @@ def normalize(path: Path) -> dict[str, Any]:
         "model_identity": raw["model_identity"],
         "model_config_identity": raw["model_config_identity"],
         "runner_identity": raw["runner_identity"],
-        "raw_runner_log_sha256": _sha256(path),
+        "raw_runner_log_sha256": "sha256:" + hashlib.sha256(data).hexdigest(),
         "normalization_policy_identity": raw["normalization_policy_identity"],
         "normalization": {
             "schema": POLICY_SCHEMA,

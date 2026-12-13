@@ -675,3 +675,84 @@ def test_agent_suite_parser_owns_normal_workload_defaults() -> None:
     assert args.max_average_find_ms is None
     assert args.max_average_context_ms is None
     assert args.output is None
+
+
+def _write_rollout(path: Path, thread_id: str, tokens: int, parent: str = "") -> None:
+    header = {
+        "type": "session_meta",
+        "payload": {"id": thread_id, "parent_thread_id": parent},
+    }
+    usage = {
+        "type": "event_msg",
+        "payload": {"type": "token_count", "total_tokens": tokens},
+    }
+    path.write_text(
+        json.dumps(header) + "\n" + json.dumps(usage) + "\n", encoding="utf-8"
+    )
+
+
+def test_rollout_binds_the_session_instead_of_mentions_or_recency(
+    tmp_path: Path,
+) -> None:
+    import os
+
+    from scripts.agent_evaluation.codex_rollout_usage import recover
+
+    events = tmp_path / "events.jsonl"
+    events.write_text(json.dumps({"type": "thread.started", "thread_id": "thread-123"}))
+    sessions = tmp_path / "sessions"
+    sessions.mkdir()
+    parent = sessions / "archived.jsonl"
+    _write_rollout(parent, "thread-123", 150)
+    os.utime(parent, (100, 100))
+    _write_rollout(
+        sessions / "rollout-thread-1234.jsonl", "thread-1234", 900, parent="thread-123"
+    )
+
+    result = recover(events, sessions)
+    assert result["rollout"] == str(parent)
+    assert assert_object(result["usage"])["total_tokens"] == 150
+    parent.unlink()
+    assert recover(events, sessions)["recovered"] is False
+
+
+def test_rollout_preserves_ambiguous_and_mismatched_session_identity(
+    tmp_path: Path,
+) -> None:
+    from scripts.agent_evaluation.codex_rollout_usage import recover
+
+    events = tmp_path / "events.jsonl"
+    events.write_text(json.dumps({"type": "thread.started", "thread_id": "thread-123"}))
+    sessions = tmp_path / "sessions"
+    sessions.mkdir()
+    exact = sessions / "rollout-thread-123.jsonl"
+    _write_rollout(exact, "unrelated", 900)
+    assert recover(events, sessions)["recovered"] is False
+    _write_rollout(exact, "thread-123", 150)
+    _write_rollout(sessions / "duplicate.jsonl", "thread-123", 200)
+    result = recover(events, sessions)
+    assert result["recovered"] is False
+    assert result["rollout"] is None
+    assert all(value is None for value in assert_object(result["usage"]).values())
+
+
+def test_rollout_never_selects_among_contradictory_identifiers(tmp_path: Path) -> None:
+    from scripts.agent_evaluation.codex_rollout_usage import recover
+
+    events = tmp_path / "events.jsonl"
+    start = json.dumps({"type": "thread.started", "thread_id": "parent"})
+    events.write_text(start, encoding="utf-8")
+    sessions = tmp_path / "sessions"
+    sessions.mkdir()
+    rollout = sessions / "rollout-parent.jsonl"
+    rollout.write_text(
+        '{"type":"session_meta","payload":{"id":"child","id":"parent"}}\n'
+        '{"type":"event_msg","payload":{"type":"token_count","total_tokens":900}}\n',
+        encoding="utf-8",
+    )
+    assert recover(events, sessions)["recovered"] is False
+    _write_rollout(rollout, "parent", 150)
+    events.write_text(
+        start + '\n{"type":"thread.started","thread_id":"other"}\n', encoding="utf-8"
+    )
+    assert recover(events, sessions)["recovered"] is False
