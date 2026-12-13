@@ -832,6 +832,39 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [str(row[0]) for row in rows]
 
+    def navigation_file_coverage(
+        self, prefix: str, *, paths: Sequence[str] = ()
+    ) -> list[dict[str, object]]:
+        """Count visible indexed members before callable eligibility or limits."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope = ""
+        if paths:
+            scope = "AND path IN (SELECT value FROM json_each(:paths))"
+        elif prefix:
+            scope = "AND (path=:root OR (path>=:lower AND path<:upper))"
+        self._count_read("navigation_file_coverage")
+        with self._lock:
+            rows = self._db.execute(
+                f"""SELECT language,
+                   CASE WHEN parse_error IS NULL THEN NULL
+                     WHEN parse_error IN (
+                       'native-syntax-unavailable', 'native-syntax-node-bound',
+                       'native-syntax-parse-failed', 'native-syntax-provider-changed')
+                     THEN parse_error ELSE 'parse-error' END AS reason,
+                   COUNT(*) AS file_count
+                   FROM file_map
+                   WHERE evidence_visibility='source' {scope}
+                   GROUP BY language,reason ORDER BY language,reason""",
+                {
+                    "paths": json.dumps(sorted(set(paths))),
+                    "root": prefix,
+                    "lower": prefix + "/",
+                    "upper": prefix + "0",
+                },
+            ).fetchall()
+        return [dict(row) for row in rows]
+
     def navigation_targets(
         self, prefix: str, *, limit: int
     ) -> tuple[int, list[tuple[str, str]]]:

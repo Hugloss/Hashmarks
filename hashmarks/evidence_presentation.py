@@ -777,6 +777,7 @@ def _navigation_profile(
         ctx,
         (
             ("selection", "qualification", "record"),
+            ("coverage", "qualification", "record"),
             ("summary", "evidence_measurement", "record"),
             ("targets", "repository_structure", "records"),
             ("overlap", "repository_structure", "record"),

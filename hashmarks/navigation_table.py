@@ -9,6 +9,10 @@ from typing import cast
 def _row(target: dict[str, object]) -> str:
     dimensions = cast("dict[str, int]", target["dimensions"])
     coverage = cast("dict[str, object]", target["coverage"])
+    call_relations = cast(
+        "dict[str, object]", coverage.get("indexed_call_relations", {})
+    )
+    calls_unavailable = bool(call_relations) and call_relations["state"] != "available"
     limits = []
     if coverage["call_limit_reached"]:
         limits.append("calls")
@@ -22,11 +26,30 @@ def _row(target: dict[str, object]) -> str:
     return (
         f"{file_lines if file_lines is not None else '?':>7} {target['span_lines']:>6} {dimensions['context_lines']:>8} "
         f"{dimensions['file_count']:>6} {dimensions['symbol_count']:>8} "
-        f"{dimensions['unresolved_call_count']:>10} "
-        f"{dimensions['external_or_unindexed_call_count']:>8} "
+        f"{'?' if calls_unavailable else dimensions['unresolved_call_count']:>10} "
+        f"{'?' if calls_unavailable else dimensions['external_or_unindexed_call_count']:>8} "
         f"{dimensions['verifier_file_count']:>6}  {name}"
         + (f"  [limited: {', '.join(limits)}]" if limits else "")
+        + ("  [unavailable: indexed calls/callers]" if calls_unavailable else "")
     )
+
+
+def _coverage_rows(packet: dict[str, object]) -> list[str]:
+    coverage = cast("dict[str, object]", packet.get("coverage", {}))
+    if not coverage:
+        return []
+    lines = [
+        f"Indexed scope: {coverage['file_count']} source-visible files; "
+        f"{coverage['files_with_parse_error']} excluded by parse errors or unavailable syntax."
+    ]
+    for group in cast("list[dict[str, object]]", coverage["groups"]):
+        if group["reason"] is not None:
+            label = json.dumps(f"{group['language']}: {group['reason']}")[1:-1]
+            lines.append(f"  {group['file_count']} files: {label}")
+    lines.append(
+        "Coverage counts indexed files only; unindexed files are outside this scope."
+    )
+    return lines
 
 
 def _overlap_rows(packet: dict[str, object]) -> list[str]:
@@ -69,6 +92,7 @@ def navigation_table(packet: dict[str, object]) -> str:
         return "\n".join(
             [
                 "No eligible indexed functions or methods observed in this scope.",
+                *_coverage_rows(packet),
                 *_overlap_rows(packet),
             ]
         )
@@ -78,11 +102,13 @@ def navigation_table(packet: dict[str, object]) -> str:
         [
             f"{selection['selected_count']} of {selection['eligible_count']} targets "
             f"({selection['basis']}, one hop, {freshness['state']})",
+            *_coverage_rows(packet),
             "FileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target",
             *(_row(row) for row in rows),
             f"Selected targets span {summary['context_lines']} distinct {lines} "
             f"in {summary['file_count']} {files} including resolved direct calls.",
             "External includes unindexed calls. The Tests column counts related files.",
+            "? marks unavailable indexed call evidence. Zero related tests does not establish absence.",
             *_overlap_rows(packet),
         ]
     )
