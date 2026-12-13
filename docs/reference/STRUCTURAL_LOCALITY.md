@@ -51,7 +51,7 @@ terminal table displays a subset. Its columns have these meanings.
 
 | Column | Meaning |
 | --- | --- |
-| FileLen | Physical file lines using LF, CRLF or CR boundaries, counting the last unterminated line. Source bytes and identities are unchanged. JSON also includes byte size. An unavailable read shows `?`. |
+| FileLen | Physical file lines, counting the last unterminated line. JSON also includes byte size. An unavailable read shows `?`. |
 | Span | Inclusive indexed lines from the start to the end of the target declaration. Some providers record only a declaration line. |
 | Context | Union of the target and resolved direct callee spans, counted once per file. |
 | Files, Symbols | Distinct files and declarations in that context. |
@@ -90,8 +90,7 @@ file evidence: zero paths do not prove that tests are absent or assertions
 uncovered. Neither a parser failure nor an empty profile proves absence.
 
 The [retained dogfood fix evidence](../qualification/evidence/navigation-profile-fixes-v037.json)
-records both syntax configurations on the frozen Oh-Goon checkout, the original
-module/local/rebound import controls, and the CR-only line-count control.
+records both syntax configurations on the frozen Oh-Goon checkout.
 
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
@@ -212,13 +211,6 @@ function bindings. Another class's same-named method or an unrelated nested body
 cannot shadow that import. Actual argument, assignment, function, class and
 closure bindings preserve unresolved identity; duplicate declarations in the
 same qualified scope also remain unresolved.
-An unconditional function-local `from` import can qualify a later bare call in
-that function, including an `as` alias or a relative import through a qualified
-re-export. It uses the same bounded repository import resolver as module-level
-imports. Reverse caller discovery nominates local aliases and rechecks each call
-site. Imports after or on the call line, conditional imports, competing local
-bindings, captured imports in nested bodies, and unresolved re-export chains
-retain uncertainty. This qualification also applies to the navigation profile.
 Python outlines identify functions declared in a class as methods and functions
 declared inside another function as functions, retaining their lexical qualified names.
 A bare call can refer to a module function even when a nested helper or class

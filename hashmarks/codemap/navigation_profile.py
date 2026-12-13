@@ -154,9 +154,7 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
     return {
-        # Bytes splitting recognizes universal newlines without treating Unicode
-        # separators or form feeds as lines or normalizing the observed source.
-        "lines": len(raw.splitlines()),
+        "lines": raw.count(b"\n") + int(bool(raw) and not raw.endswith(b"\n")),
         "bytes": len(raw),
     }
 

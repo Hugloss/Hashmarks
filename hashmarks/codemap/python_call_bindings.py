@@ -45,7 +45,6 @@ class PythonLocalCallBindings:
     method_descriptors: Mapping[int, str]
     nested_calls: Mapping[tuple[_Position, int, str], int]
     function_module_imports: Mapping[tuple[_Position, str], _Position]
-    function_from_import_calls: Mapping[tuple[_Position, int, str], str] | None
     receiver_calls: frozenset[tuple[_Position, int, str]]
     class_member_writes: frozenset[tuple[int, str | None]] | None
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
@@ -70,18 +69,6 @@ class PythonLocalCallBindings:
     def module_name_changed(self, name: str) -> bool:
         """Whether a lookup at module scope has competing or unavailable evidence."""
         return self.module_name_writes is None or name in self.module_name_writes
-
-    def from_import_alias_targets(self, name: str) -> list[tuple[str, str]]:
-        """Nominate at most seventeen qualified local aliases for reverse calls."""
-        return sorted(
-            {
-                (alias, target)
-                for (_, _, alias), target in (
-                    self.function_from_import_calls or {}
-                ).items()
-                if target.rsplit(".", 1)[-1] == name
-            }
-        )[:17]
 
     @cached_property
     def relative_write_levels(self) -> frozenset[int]:
@@ -248,23 +235,6 @@ def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBi
     )
 
 
-def _observe_plain_call(
-    bindings: PythonBindings,
-    callee: ast.Name,
-    nested_calls: dict[tuple[_Position, int, str], int],
-    from_import_calls: dict[tuple[_Position, int, str], str],
-) -> None:
-    scope = bindings.syntax.owners[callee]
-    if not isinstance(scope.node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-        return
-    key = _position(scope.node), python_reference_line(callee), callee.id
-    if imported := bindings.direct_from_import(callee):
-        from_import_calls[key] = imported
-    declaration = bindings.direct_nested_declaration(callee)
-    if declaration is not None:
-        nested_calls[key] = declaration.lineno
-
-
 def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
@@ -273,7 +243,6 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
             MappingProxyType({}),
             MappingProxyType({}),
             MappingProxyType({}),
-            None,
             frozenset(),
             None,
             None,
@@ -285,7 +254,6 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
         )
     descriptors: dict[int, str] = {}
     nested_calls: dict[tuple[_Position, int, str], int] = {}
-    from_import_calls: dict[tuple[_Position, int, str], str] = {}
     receiver_calls: set[tuple[_Position, int, str]] = set()
     for node in bindings.syntax.nodes:
         if (
@@ -302,7 +270,14 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
         ):
             receiver_calls.add((_position(receiver[0]), receiver[1], receiver[2]))
         elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
-            _observe_plain_call(bindings, node.func, nested_calls, from_import_calls)
+            declaration = bindings.direct_nested_declaration(node.func)
+            if declaration is not None:
+                scope = bindings.syntax.owners[node]
+                nested_calls[
+                    _position(scope.node),
+                    python_reference_line(node.func),
+                    node.func.id,
+                ] = declaration.lineno
     return PythonLocalCallBindings(
         MappingProxyType(descriptors),
         MappingProxyType(nested_calls),
@@ -315,7 +290,6 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
                 and bindings.syntax.lookup(binding.name, scope) is binding
             }
         ),
-        MappingProxyType(from_import_calls),
         frozenset(receiver_calls),
         frozenset((cls.lineno, name) for cls, name in bindings.class_member_writes),
         bindings.imported_member_writes(),
@@ -530,14 +504,3 @@ def python_function_module_import(
         ),
         None,
     )
-
-
-def python_function_from_import(
-    snapshot: PythonAstSnapshot, source: str, name: str, line: int
-) -> str | None:
-    """Recover a qualified local call without retaining the source tree."""
-    callers = python_source_functions(snapshot.function_definitions_by_qualname, source)
-    if len(callers) != 1:
-        return None
-    calls = python_local_call_bindings(snapshot).function_from_import_calls
-    return (calls or {}).get((_position(callers[0]), line, name))

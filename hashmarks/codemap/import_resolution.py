@@ -316,24 +316,18 @@ class RepositoryImports:
         ):
             return [], False
         try:
-            snapshot = read_python_ast(self.workspace / path)
+            tree = read_python_ast(self.workspace / path).tree
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], False
-        bindings = python_local_call_bindings(snapshot)
-        local = bindings.from_import_alias_targets(name)
-        candidates = [*python_import_alias_targets(snapshot.tree, name), *local]
-        complete = (
-            len(candidates) <= 16 and bindings.function_from_import_calls is not None
-        )
+        candidates = python_import_alias_targets(tree, name)
+        complete = len(candidates) <= 16
         aliases = []
         for alias, imported in candidates[:16]:
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
                 complete = False
             if symbols == [target] and not unresolved:
-                if (alias, imported) in local or self._python_export_binding(
-                    path, alias
-                ) == ("reexport", [imported]):
+                if self._python_export_binding(path, alias) == ("reexport", [imported]):
                     aliases.append(alias)
         return sorted(set(aliases)), complete
 
@@ -363,23 +357,6 @@ class RepositoryImports:
         return self._python_member_symbol_evidence(
             paths, name, unresolved=len(paths) != 1
         )
-
-    def _python_from_import_call_evidence(
-        self, source_path: str, target: str, snapshot: PythonAstSnapshot
-    ) -> tuple[list[tuple[str, str]], bool]:
-        """Keep equivalent relative and absolute member writes from proving a call."""
-        qualified = self._python_relative_module_candidate(source_path, target)
-        module, _, member = qualified.rpartition(".")
-        if not module or python_import_member_changed(
-            snapshot,
-            module,
-            member,
-            relative_package=lambda level: self._python_relative_module_candidate(
-                source_path, "." * level
-            ),
-        ):
-            return [], True
-        return self._resolve_import_symbol_evidence(source_path, target)
 
     def _python_module_call_evidence(
         self,

@@ -13,7 +13,6 @@ from contract_assertions import assert_records
 from hashmarks import CodeMap, python_ast_cache
 from hashmarks.codemap import python_binding_scope
 from hashmarks.codemap.python_call_bindings import (
-    python_function_from_import,
     python_function_module_import,
     python_initializer_effect,
     python_local_call_bindings,
@@ -89,34 +88,6 @@ def test_reparsed_call_inputs_keep_same_line_bases_and_imports_distinct(
     assert python_function_module_import(new, "entry", "a", 6) is imports.names[0]
     assert python_function_module_import(new, "entry", "b", 6) is imports.names[1]
     assert python_nested_call_site(new, "entry", "helper", 7) == ("entry", 6)
-
-
-def test_local_from_import_facts_do_not_retain_their_aliases(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = tmp_path / "module.py"
-    path.write_text(
-        "def entry():\n"
-        "    from sources import first as a, second as b\n"
-        "    return a(), b()\n"
-    )
-    snapshot = read_python_ast(path)
-    declarations = [
-        node for node in ast.walk(snapshot.tree) if isinstance(node, ast.alias)
-    ]
-    references = [weakref.ref(node) for node in (snapshot.tree, *declarations)]
-    facts = python_local_call_bindings(snapshot)
-    del snapshot, declarations
-    clear_ast_cache()
-    gc.collect()
-    assert all(handle() is None for handle in references)
-    current = read_python_ast(path)
-    assert python_local_call_bindings(current) is facts
-    assert python_function_from_import(current, "entry", "a", 3) == "sources.first"
-    assert python_function_from_import(current, "entry", "b", 3) == "sources.second"
-    with monkeypatch.context() as bound:
-        bound.setattr(python_binding_scope, "MAX_BINDING_NODES", 2)
-        assert python_function_from_import(current, "entry", "a", 3) is None
 
 
 def test_same_coordinates_cannot_reuse_facts_across_inputs(
