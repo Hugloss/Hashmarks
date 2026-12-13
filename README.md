@@ -121,12 +121,35 @@ Useful repository-intelligence commands:
 hashmarks --workspace . outline path/to/file.py
 hashmarks --workspace . refs SymbolName
 hashmarks --workspace . tests SymbolName
+hashmarks --workspace . navigation-profile --overlap --table
 hashmarks --workspace . structural-locality path/to/file.py::qualified_symbol
 hashmarks --workspace . map status
 hashmarks --workspace . map findings
 ```
 
 Hashmarks has no required third-party runtime dependencies. Its CodeMap is derived local state and can be rebuilt from repository bytes and supported repository metadata.
+
+### How much code surrounds a function?
+
+Run `hashmarks navigation-profile --path src --table` to see the five longest
+indexed functions and methods under `src`. To compare specific entry points
+instead, pass their names together.
+
+```bash
+hashmarks navigation-profile src/orders.py::total src/tax.py::estimate --table
+```
+
+Add `--overlap` to see files and symbols with words in common, matching
+Python function bodies and repeated default settings. Inspect the sites
+before deciding whether the code should share an implementation. The
+read-only MCP tool accepts `{"path":"src","overlap":true}`.
+
+**FileLen** counts physical lines in the file. **Span** counts lines in the declaration. **Context** adds the code in its
+resolved direct calls and counts overlapping lines once. Check the unresolved
+calls and limit flags before drawing conclusions. A short function can still
+lead to several files. Omit `--table` for JSON with source identities and
+related test paths. See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
+for selection limits and examples in Python.
 
 ## MCP server for coding agents
 
@@ -156,6 +179,7 @@ Hashmarks exposes one local, read-only **stdio MCP server** with a focused repos
 | `repository_evidence` | exact evidence bindings and caller-supplied changed-path coverage |
 | `repository_findings` | bounded repository import, cache and concurrency findings |
 | `structural_locality` | static calls, callers and related verifier paths for an exact symbol |
+| `navigation_profile` | one-hop context, files, unresolved calls and related tests for a folder or selected symbols |
 | `evidence_comparison` | caller-supplied structural, binding or diagnostic endpoint comparison |
 
 You normally **do not start Hashmarks MCP by hand**. Put the MCP configuration in the **target project** you want the agent to analyze. The agent host starts `hashmarks --workspace . mcp` as a stdio child process.
@@ -480,6 +504,7 @@ Run `hashmarks --help` for the complete command surface.
 | `affected PATH` | Reverse change impact from repository relationships |
 | `tests QUERY` | Structurally related verification surfaces |
 | `structural-locality PATH::QUALNAME` | Fresh bounded structural-locality facts for one exact symbol |
+| `navigation-profile [PATH::QUALNAME ...]` | Compare selected symbols or use `--path src --limit 5` for the longest indexed functions. Add `--table` for a terminal summary. |
 | `structural-locality-delta --before A --after B` | Compare two locality packets without deciding whether the tradeoff is good |
 | `task-evidence TASK` | Project bounded retrieval, explicit-target, ownership, verification, freshness, and related repository evidence |
 | `change-impact TASK --changed PATH` | Recompute impact and verification relevance from changed paths |

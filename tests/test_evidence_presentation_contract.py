@@ -297,6 +297,11 @@ def native_packets(
             ),
             ("repository_findings", "default", codemap.ownership.findings()),
             (
+                "navigation_profile",
+                "default",
+                codemap.structure.navigation_profile(["src/owner.py::widget"]),
+            ),
+            (
                 "structural_locality",
                 "default",
                 locality,
@@ -604,7 +609,7 @@ def test_actual_sdk_advertises_all_format_selectors(tmp_path: Path) -> None:
     try:
         tools = asyncio.run(server.list_tools())
         manifest: dict[str, object] = contract_from_tool_models("test", tuple(tools))
-        assert len(assert_array(manifest["tools"])) == 14
+        assert len(assert_array(manifest["tools"])) == 15
         for tool, contract in zip(tools, MCP_TOOL_CONTRACTS, strict=True):
             field = assert_object(
                 assert_object(tool.input_schema["properties"])["presentation"]
@@ -710,6 +715,7 @@ def test_sdk_calls_all_tools_with_native_defaults_and_optional_formats(
         "repository_evidence": {"request": {}},
         "repository_findings": {},
         "structural_locality": {"target": "src/owner.py::widget"},
+        "navigation_profile": {"targets": ["src/owner.py::widget"]},
         "evidence_comparison": {"before": {}, "after": {}},
     }
 

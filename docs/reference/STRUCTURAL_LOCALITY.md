@@ -8,6 +8,106 @@ hashmarks --workspace . structural-locality path/to/file.py::qualified_symbol
 
 The projection is repository evidence, not refactor policy. It is intended for external coding agents, review systems, and tools that need to compare the cost of understanding a structural edit without allowing Hashmarks to decide whether the edit is desirable.
 
+## Navigation profiles
+
+Use one read to compare the code around several entry points. The CLI
+synchronizes CodeMap once. The result belongs to one generation, even when
+the same callee appears under several targets.
+
+```bash
+hashmarks navigation-profile --table
+hashmarks navigation-profile --path src --limit 3 --table
+hashmarks navigation-profile src/orders.py::total src/tax.py::estimate
+```
+
+```python
+from hashmarks import CodeMap
+
+with CodeMap(".") as repository:
+    sample = repository.structure.navigation_profile(path="src", limit=3)
+    selected = repository.structure.navigation_profile(
+        ["src/orders.py::total", "src/tax.py::estimate"]
+    )
+```
+
+The read-only MCP tool `navigation_profile` takes the same arguments as the
+Python method. A request can use either of two selection methods.
+
+- **Automatic.** Omit targets for the five longest indexed functions and
+  methods. Set `limit` from 1 to 16. A literal repository-relative `path`
+  scopes the selection to a file or directory. Calls can cross that boundary.
+  The selection includes tests when they fall within the scope. It considers
+  source-visible members without a recorded parse error and addressable
+  declarations with valid line spans. Equal spans sort by path, start line
+  and qualified name. The result counts eligible and omitted declarations.
+- **Explicit.** Provide 1 to 16 distinct `path::qualname` symbols in the
+  desired order. Omit `path` and `limit`. Invalid or unavailable targets
+  fail the request. Use the same explicit targets across revisions to avoid
+  comparing different samples.
+
+The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
+freshness, measurement bounds, selection, target rows and a summary. The
+terminal table displays a subset. Its columns have these meanings.
+
+| Column | Meaning |
+| --- | --- |
+| FileLen | Physical file lines, counting the last unterminated line. JSON also includes byte size. An unavailable read shows `?`. |
+| Span | Inclusive indexed lines from the start to the end of the target declaration. Some providers record only a declaration line. |
+| Context | Union of the target and resolved direct callee spans, counted once per file. |
+| Files, Symbols | Distinct files and declarations in that context. |
+| Unresolved | Observed call sites with unresolved repository bindings. A limit marker contributes no call. |
+| External | External or unindexed calls. These and unresolved sites add no callee lines. |
+| Tests | Number of structurally related verification files. The JSON previews up to three paths and counts the rest. Inspect the assertions to determine coverage. |
+
+`summary` counts overlapping spans, shared declarations and related test
+paths once across the selected targets. It describes the selected sample.
+Every target uses one hop, up to 64 outgoing calls and up to 256 references
+per symbol. The table marks truncated calls, bounded candidate searches and
+incomplete target reference queries. Zero observed calls cannot establish
+absence. Use `structural-locality` on a specific target for full edge details.
+
+**Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
+existing call resolution and related verification evidence from a synchronized
+generation. The measurements describe code a reader may need to follow.
+Measuring a person's or model's success, judging whether to split a function
+and executing tests remain with the consumer.
+
+### Find overlap across files
+
+```bash
+hashmarks navigation-profile --path src --overlap --table
+```
+
+Set `overlap=True` in Python or `"overlap": true` over MCP. The default profile
+skips this scan. With automatic selection, the scan uses the source-visible
+parsed files under the requested path, including settings-only Python files.
+The target limit still controls the detailed one-hop rows. With explicit
+targets the scan covers the files containing those targets. For example, two
+entry points can identify files to compare even if their helper names differ.
+
+- **Names.** File stems and indexed class, function and method names accumulate
+  groups separately. Two common terms can match `loadInvoice` with
+  `load_invoice_batch`. Each name contributes up to six sorted terms.
+  Single-term names use case-insensitive spelling, with a five-character
+  minimum and double-underscore names excluded.
+- **Python bodies.** Groups share statement syntax after removing leading
+  docstrings, formatting and location information. The comparison covers
+  at least two statements and at most 512 syntax nodes per body. A shared
+  body can still use different globals, imports, decorators or parameters.
+- **Python defaults.** Function parameter defaults, annotated module or
+  class fields and uppercase assignments group by case-folded name.
+  The output distinguishes matching constants, different constants and
+  unevaluated expressions. It withholds default values and body hashes.
+  Check the actual consumer before consolidating settings. A batch command
+  and an interactive endpoint can intentionally use different limits.
+
+The scan reads up to 256 files in path order and up to 8 MiB of source.
+Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
+The response reports limits, skipped file and body counts and up to eight
+groups per family with four locations each. Narrow the path for more detail.
+A match supplies inspection locations. It cannot prove behavioral equivalence
+or establish how difficult a task is for a particular reader.
+
 ## What the packet owns
 
 A `hashmarks.structural-locality.v1` packet binds:
@@ -463,7 +563,7 @@ supplied_observations=[...])` method accepts the caller-supplied LSP
 `textDocument/hover` request/response pair under
 `hashmarks.lsp-relationship-capture.v1`. No LSP server is launched, no
 repository discovery is performed on behalf of the agent, and the existing
-fourteen MCP tools and operation defaults are unchanged.
+MCP tool and operation defaults are unchanged.
 
 The capture supplies the same request ID, explicit file URI/cursor, producer,
 configuration, declared `hoverProvider` capability, collection state, source

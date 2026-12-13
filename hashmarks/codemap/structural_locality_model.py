@@ -4,14 +4,18 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 
 from hashmarks.operation_contract import operation_schema
+from hashmarks.paths import normalize_relative_path
 
 from .model import SignatureDisclosure
 
 LOCALITY_SCHEMA = operation_schema("structural_locality")
 LOCALITY_DELTA_SCHEMA = operation_schema("structural_locality_delta")
+DEFAULT_CALL_LIMIT = 64
+DEFAULT_REF_LIMIT = 256
+VERIFICATION_MAX_DEPTH = 3
 
 
 class LocalityNodeFacts(SignatureDisclosure):
@@ -54,3 +58,84 @@ CallTargetResolver = Callable[
     [Mapping[str, object]],
     tuple[dict[str, object] | None, list[str], bool, bool],
 ]
+
+
+def union_line_count(rows: Sequence[Mapping[str, object]]) -> int:
+    by_path: dict[str, list[tuple[int, int]]] = {}
+    for row in rows:
+        lines = row.get("lines")
+        if (
+            not isinstance(lines, Sequence)
+            or isinstance(lines, (str, bytes, bytearray))
+            or len(lines) != 2
+        ):
+            continue
+        by_path.setdefault(str(row["path"]), []).append((int(lines[0]), int(lines[1])))
+    total = 0
+    for spans in by_path.values():
+        current_start: int | None = None
+        current_end: int | None = None
+        for start, end in sorted(spans):
+            if current_start is None:
+                current_start, current_end = start, end
+                continue
+            assert current_end is not None
+            if start <= current_end + 1:
+                current_end = max(current_end, end)
+                continue
+            total += current_end - current_start + 1
+            current_start, current_end = start, end
+        if current_start is not None and current_end is not None:
+            total += current_end - current_start + 1
+    return total
+
+
+def locality_dimensions(
+    ordered_nodes: Sequence[LocalityNode],
+    target_node: LocalityNode,
+    *,
+    unresolved_count: int,
+    external_count: int,
+    verifier_count: int,
+) -> dict[str, int]:
+    """Project the same per-target measurements for detail and profile views."""
+    return {
+        "symbol_count": len(ordered_nodes),
+        "file_count": len({str(row["path"]) for row in ordered_nodes}),
+        "max_navigation_depth": max(
+            (row["navigation_depth"] for row in ordered_nodes), default=0
+        ),
+        "forwarding_only_symbol_count": sum(
+            1 for row in ordered_nodes if row["forwarding_only"] is True
+        ),
+        "forwarding_unknown_symbol_count": sum(
+            1 for row in ordered_nodes if row["forwarding_only"] is None
+        ),
+        "context_lines": union_line_count(ordered_nodes),
+        "verifier_file_count": verifier_count,
+        "cross_file_symbol_count": sum(
+            1 for row in ordered_nodes if str(row["path"]) != str(target_node["path"])
+        ),
+        "unresolved_call_count": unresolved_count,
+        "external_or_unindexed_call_count": external_count,
+        "target_exact_caller_count": target_node["exact_caller_count"],
+    }
+
+
+def locality_target_parts(target: str, *, strict: bool = False) -> tuple[str, str]:
+    if "::" not in target:
+        raise ValueError("structural locality requires an exact path::qualname target")
+    raw_path, qualname = target.split("::", 1)
+    path = normalize_relative_path(raw_path.strip(), allow_root=False)
+    if strict and (
+        raw_path != raw_path.strip()
+        or path != path.strip()
+        or qualname != qualname.strip()
+    ):
+        raise ValueError(
+            "navigation target components cannot have surrounding whitespace"
+        )
+    qualname = qualname.strip()
+    if not qualname:
+        raise ValueError("target path and qualname must be non-empty")
+    return path, qualname

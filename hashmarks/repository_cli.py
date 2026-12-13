@@ -599,6 +599,22 @@ def _tests_code(args: Namespace) -> int:
     return 0
 
 
+def _navigation_profile_code(args: Namespace) -> int:
+    value = _call_codemap(
+        args,
+        lambda codemap: codemap.structure.navigation_profile(
+            args.targets or None, path=args.path, limit=args.limit, overlap=args.overlap
+        ),
+    )
+    if args.table:
+        from .navigation_table import navigation_table
+
+        log_command_output(logger, navigation_table(value))
+    else:
+        _print_operation("navigation_profile", value, presentation=args.presentation)
+    return 0
+
+
 def _structural_locality_code(args: Namespace) -> int:
     supplied = _supplied_relationship_observations(args)
     value = _call_codemap(
@@ -1111,6 +1127,47 @@ def _add_graph_cli(
     tests_code.set_defaults(func=_tests_code, automatic_update_check=True)
 
     _add_structural_locality_cli(sub, add_common_arguments=add_common_arguments)
+    _add_navigation_profile_cli(sub, add_common_arguments=add_common_arguments)
+
+
+def _add_navigation_profile_cli(
+    sub: _SubParsersAction[ArgumentParser], *, add_common_arguments: Callable[..., None]
+) -> None:
+    profile = sub.add_parser(
+        "navigation-profile",
+        help="measure one-hop navigation around the longest indexed functions or exact symbols",
+    )
+    add_common_arguments(profile, inherited=True)
+    profile.add_argument(
+        "targets",
+        nargs="*",
+        metavar="PATH::QUALNAME",
+        help="exact targets instead of automatic selection",
+    )
+    profile.add_argument(
+        "--path", help="scope automatic selection to a file or directory"
+    )
+    profile.add_argument(
+        "--limit", type=int, help="maximum automatic selections (default 5, up to 16)"
+    )
+    profile.add_argument(
+        "--overlap",
+        action="store_true",
+        help="also compare names, Python bodies and default settings across scoped files",
+    )
+    display = profile.add_mutually_exclusive_group()
+    display.add_argument(
+        "--presentation",
+        choices=FORMATS,
+        default="none",
+        help="evidence projection alongside JSON",
+    )
+    display.add_argument(
+        "--table",
+        action="store_true",
+        help="show a short human-readable table instead of JSON",
+    )
+    profile.set_defaults(func=_navigation_profile_code, automatic_update_check=True)
 
 
 def _add_structural_locality_cli(

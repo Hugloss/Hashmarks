@@ -323,6 +323,15 @@ MCP_TOOL_CONTRACTS = (
         "structural_locality",
     ),
     McpToolContract(
+        "navigation_profile",
+        (
+            "Profile direct calls and spans for 1–16 path::qualname targets or the longest "
+            "functions (optional path and limit, default 5). Set overlap=true for shared "
+            "names, Python bodies and default settings."
+        ),
+        "navigation_profile",
+    ),
+    McpToolContract(
         "evidence_comparison",
         (
             "Compare structural, binding, diagnostic, or qualified relationship endpoints. "
