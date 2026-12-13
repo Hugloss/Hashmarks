@@ -1,4 +1,4 @@
-"""Export frozen trials and summarize externally graded evidence-format studies.
+"""Export frozen evidence and check transport fidelity for model-free fixtures.
 
 Model execution, host serialization capture and grading belong to the external
 harness. Byte counts alone do not establish comprehension or agent benefit.
@@ -223,9 +223,7 @@ def _validate_exported_size(trial: dict[str, Any]) -> None:
         raise ValueError("trial exported response byte size mismatch")
 
 
-def _expected_trials(
-    trials: list[dict[str, Any]], models: list[str]
-) -> dict[str, set[str]]:
+def _validate_trials(trials: list[dict[str, Any]], models: list[str]) -> None:
     if (
         not trials
         or not models
@@ -254,7 +252,7 @@ def _expected_trials(
         axes.add(axis)
         expected[case].add(variant)
     if len(axes) != 1:
-        raise ValueError("summarize one study axis at a time")
+        raise ValueError("audit one study axis at a time")
     if len(projections) != 1:
         raise ValueError("format comparisons require one fixed MCP tool projection")
     required = set(
@@ -262,55 +260,6 @@ def _expected_trials(
     )
     if any(variants != required for variants in expected.values()):
         raise ValueError("trial manifest must contain every arm per case")
-    return dict(expected)
-
-
-def _validate_grade(grade: dict[str, Any]) -> dict[str, Any]:
-    if not isinstance(grade, dict):
-        raise ValueError("each grade must be an object")
-    if not all(
-        isinstance(grade.get(key), str) and grade[key]
-        for key in ("case_id", "model", "variant")
-    ):
-        raise ValueError("grades require case_id, model and variant")
-    status = grade.get("status", "completed")
-    if not isinstance(status, str) or status not in {
-        "completed",
-        "failure",
-        "nonresponse",
-    }:
-        raise ValueError("unknown grade status")
-    if status == "completed" and not isinstance(grade.get("correct"), bool):
-        raise ValueError("completed grades require boolean correct")
-    for key in ("unsupported_claims", "tokens"):
-        value = grade.get(key)
-        if value is not None and (type(value) is not int or value < 0):
-            raise ValueError("metrics must be nonnegative integers or unknown")
-    return {
-        **grade,
-        "status": status,
-        "correct": grade.get("correct") is True if status == "completed" else False,
-    }
-
-
-def _arm(variant: str, complete: list[dict[str, dict[str, Any]]]) -> dict[str, object]:
-    rows = [pair[variant] for pair in complete]
-    result: dict[str, object] = {
-        "variant": variant,
-        "paired_runs": len(rows),
-        "correct": sum(row["correct"] for row in rows),
-        "failures": sum(row["status"] == "failure" for row in rows),
-        "nonresponses": sum(row["status"] == "nonresponse" for row in rows),
-    }
-    for key, label in (
-        ("tokens", "total_tokens"),
-        ("unsupported_claims", "unsupported_claims"),
-    ):
-        known = [row[key] for row in rows if row.get(key) is not None]
-        result[label] = sum(known) if len(known) == len(rows) else None
-        result[label + "_observed_sum"] = sum(known)
-        result[label + "_unknown_runs"] = len(rows) - len(known)
-    return result
 
 
 def _capture_equivalent(trial: dict[str, Any], visible: str) -> bool:
@@ -380,15 +329,16 @@ def _projection_equivalent(
     )
 
 
-def _capture_audit(
+def audit_captures(
     captures: list[dict[str, Any]],
     *,
     trials: list[dict[str, Any]],
     models: list[str],
-) -> tuple[dict[str, object], set[tuple[str, str, str]]]:
+) -> dict[str, object]:
     """Bind caller-supplied host captures to frozen trials; no host authentication."""
+    _validate_trials(trials, models)
     trial_by_key = {(row["case_id"], row["variant"]): row for row in trials}
-    observations: dict[tuple[str, str, str], bool] = {}
+    observations: set[tuple[str, str, str]] = set()
     mismatches: list[dict[str, str]] = []
     projection_mismatches: list[dict[str, str]] = []
     content_count = 0
@@ -400,7 +350,7 @@ def _capture_audit(
             raise ValueError("duplicate host capture")
         content_equivalent = _capture_equivalent(trial, visible)
         projection_equivalent = _projection_equivalent(trial, capture)
-        observations[key] = content_equivalent and projection_equivalent is not False
+        observations.add(key)
         content_count += int(content_equivalent)
         projection_count += int(projection_equivalent is True)
         if projection_equivalent is False:
@@ -424,159 +374,43 @@ def _capture_audit(
         )
         if not content_equivalent:
             mismatches.append({"case_id": key[0], "model": key[1], "variant": key[2]})
-    verified = {key for key, valid in observations.items() if valid}
-    return (
-        {
-            "authority": "consumer-supplied-capture-content-only",
-            "host_authenticity_proven": False,
-            "expected_captures": len(trials) * len(models),
-            "observed_captures": len(observations),
-            "content_equivalent_captures": content_count,
-            "projection_equivalent_captures": (
-                projection_count if "mcp_projection" in trials[0] else None
-            ),
-            "capture_digests": capture_digests,
-            "content_mismatches": mismatches,
-            "projection_catalog_mismatches": projection_mismatches,
-            "missing_captures": [
-                {"case_id": row["case_id"], "model": model, "variant": row["variant"]}
-                for row in trials
-                for model in models
-                if (row["case_id"], model, row["variant"]) not in observations
-            ],
-        },
-        verified,
-    )
-
-
-def _capture_subset(
-    captures: list[dict[str, Any]] | None,
-    trials: list[dict[str, Any]],
-    models: list[str],
-    pairs: dict[tuple[str, str], dict[str, dict[str, Any]]],
-    expected: dict[str, set[str]],
-    complete_keys: list[tuple[str, str]],
-) -> dict[str, object]:
-    if captures is None:
-        return {
-            "capture_audit": None,
-            "capture_equivalent_complete_pairs": None,
-            "capture_equivalent_arms": None,
-            "capture_unqualified_complete_pairs": None,
-        }
-    report, equivalent = _capture_audit(captures, trials=trials, models=models)
-    captured_pairs: list[dict[str, dict[str, Any]]] = []
-    unqualified: list[dict[str, str]] = []
-    for case, model in complete_keys:
-        if all((case, model, variant) in equivalent for variant in expected[case]):
-            captured_pairs.append(pairs[case, model])
-        else:
-            unqualified.append({"case_id": case, "model": model})
-    variants = [
-        row["variant"] for row in trials if row["case_id"] == next(iter(expected))
-    ]
     return {
-        "capture_audit": report,
-        "capture_equivalent_complete_pairs": len(captured_pairs),
-        "capture_equivalent_arms": [
-            _arm(variant, captured_pairs) for variant in variants
+        "authority": "consumer-supplied-capture-content-only",
+        "host_authenticity_proven": False,
+        "expected_captures": len(trials) * len(models),
+        "observed_captures": len(observations),
+        "content_equivalent_captures": content_count,
+        "projection_equivalent_captures": (
+            projection_count if "mcp_projection" in trials[0] else None
+        ),
+        "capture_digests": capture_digests,
+        "content_mismatches": mismatches,
+        "projection_catalog_mismatches": projection_mismatches,
+        "missing_captures": [
+            {"case_id": row["case_id"], "model": model, "variant": row["variant"]}
+            for row in trials
+            for model in models
+            if (row["case_id"], model, row["variant"]) not in observations
         ],
-        "capture_unqualified_complete_pairs": unqualified,
-    }
-
-
-def summarize_grades(
-    grades: list[dict[str, Any]],
-    *,
-    trials: list[dict[str, Any]],
-    models: list[str],
-    captures: list[dict[str, Any]] | None = None,
-) -> dict[str, object]:
-    """Account for every expected case/model, including completely missing runs."""
-    expected = _expected_trials(trials, models)
-    pairs: dict[tuple[str, str], dict[str, dict[str, Any]]] = defaultdict(dict)
-    for raw in grades:
-        grade = _validate_grade(raw)
-        case, model, variant = grade["case_id"], grade["model"], grade["variant"]
-        if case not in expected or model not in models or variant not in expected[case]:
-            raise ValueError("unexpected case, model or trial variant")
-        if variant in pairs[case, model]:
-            raise ValueError("duplicate grade for model, case and variant")
-        pairs[case, model][variant] = grade
-    complete, complete_keys, excluded = [], [], []
-    for case, variants in expected.items():
-        for model in models:
-            pair = pairs[case, model]
-            missing = sorted(variants - pair.keys())
-            if missing:
-                excluded.append(
-                    {"case_id": case, "model": model, "missing_variants": missing}
-                )
-            else:
-                complete.append(pair)
-                complete_keys.append((case, model))
-    variants = [
-        row["variant"] for row in trials if row["case_id"] == next(iter(expected))
-    ]
-    capture_fields = _capture_subset(
-        captures, trials, models, pairs, expected, complete_keys
-    )
-    return {
-        "schema": "hashmarks.agent-evidence-format-study.v1",
-        "study_axis": trials[0]["study_axis"],
-        "expected_pairs": len(expected) * len(models),
-        "complete_pairs": len(complete),
-        "incomplete_pairs_excluded": len(excluded),
-        "excluded_pairs": excluded,
-        "arms": [_arm(variant, complete) for variant in variants],
-        **capture_fields,
-        "ranking_authority": "external-consumer",
     }
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("operation", choices=("emit", "summarize"))
+    parser.add_argument(
+        "operation",
+        choices=("emit",),
+        help="Export frozen observations. Use EvalShot for grading.",
+    )
     parser.add_argument("--input", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--axis", choices=AXES, default="production-response")
-    parser.add_argument("--trials", type=Path)
-    parser.add_argument("--captures", type=Path)
-    parser.add_argument("--model", action="append", default=[])
     args = parser.parse_args(argv)
     value = json.loads(args.input.read_text(encoding="utf-8"))
-    if args.operation == "emit":
-        serialized = "".join(
-            json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n"
-            for row in emit_trials(value, axis=args.axis)
-        )
-    else:
-        if not isinstance(value, list) or args.trials is None:
-            raise ValueError(
-                "summarize requires grades array, --trials and expected --model values"
-            )
-        trials = [
-            json.loads(line)
-            for line in args.trials.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        ]
-        captures = (
-            json.loads(args.captures.read_text(encoding="utf-8"))
-            if args.captures is not None
-            else None
-        )
-        if captures is not None and not isinstance(captures, list):
-            raise ValueError("--captures must contain a JSON array")
-        serialized = (
-            json.dumps(
-                summarize_grades(
-                    value, trials=trials, models=args.model, captures=captures
-                ),
-                sort_keys=True,
-                indent=2,
-            )
-            + "\n"
-        )
+    serialized = "".join(
+        json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n"
+        for row in emit_trials(value, axis=args.axis)
+    )
     args.output.write_text(serialized, encoding="utf-8")
     return 0
 
