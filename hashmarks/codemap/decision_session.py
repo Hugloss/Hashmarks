@@ -43,6 +43,10 @@ class ReadScope:
 
     generation: int
     observation: RepositoryObservation | None
+    # Bounds observed while binding exact member bytes, shared only in this read.
+    indexed_line_counts: dict[tuple[str, str], int] = field(
+        default_factory=dict, init=False, repr=False
+    )
 
 
 _P = ParamSpec("_P")

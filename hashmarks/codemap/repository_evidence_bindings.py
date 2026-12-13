@@ -21,7 +21,7 @@ from .repository_observation import (
     packet_digest,
     repository_observer_packet,
 )
-from .repository_source import indexed_python_line_basis
+from .repository_source import indexed_line_count, indexed_python_line_basis
 
 if TYPE_CHECKING:
     from .decision_session import DecisionScope
@@ -33,6 +33,18 @@ _MAX_EVIDENCE_PER_BINDING = 256
 _MAX_DEPENDENCIES_PER_BINDING = 512
 _MAX_UNIQUE_PATHS = 2048
 _MAX_RELATIONSHIPS_PER_PATH = 1000
+
+
+def python_symbol_lines(
+    raw: bytes, physical: Sequence[bytes], start_line: int, selected: bytes
+) -> tuple[int, int]:
+    """Map a nonempty LF span to the native Python rows in the same byte capture."""
+    start_byte = sum(map(len, islice(physical, start_line - 1)))
+    extra = raw.count(b"\r", 0, start_byte) - raw.count(b"\r\n", 0, start_byte)
+    first = start_line + extra
+    return first, first + indexed_line_count(
+        selected, line_basis="python-universal"
+    ) - 1
 
 
 def _binding_coordinate(value: object) -> int:
@@ -161,11 +173,31 @@ class RepositoryBindings(
         if basis is None or span.scope == "python-symbol-lines":
             return selected, None
         if native and b"\r" in raw and raw.count(b"\r") != raw.count(b"\r\n"):
-            start_byte = sum(map(len, islice(lines, span.start_line - 1)))
-            extra = raw.count(b"\r", 0, start_byte) - raw.count(b"\r\n", 0, start_byte)
-            first = span.start_line + extra
-            return selected, [first, first + len(selected.splitlines()) - 1]
+            return selected, list(
+                python_symbol_lines(raw, lines, span.start_line, selected)
+            )
         return selected, [span.start_line, span.end_line]
+
+    def _indexed_span_basis(
+        self, path: str, member: Mapping[str, object], raw: bytes
+    ) -> Literal["python-universal", "physical-lf"] | None:
+        """Share the indexed extent of these exact bytes with line correlation."""
+        row = self.reads.file_row(path)
+        revision = member.get("member_revision")
+        if (
+            row is None
+            or not isinstance(revision, str)
+            or row.get("file_digest") != revision
+        ):
+            return None
+        basis = indexed_python_line_basis(row)
+        scope = self.reads.scope
+        key = (path, revision)
+        if scope is not None and key not in scope.indexed_line_counts:
+            scope.indexed_line_counts[key] = indexed_line_count(
+                raw, line_basis=basis or "physical-lf"
+            )
+        return basis
 
     def _observe_span(self, span: EvidenceSpan) -> dict[str, object]:
         member, raw = self.source.member(span.path, include_bytes=True)
@@ -201,13 +233,7 @@ class RepositoryBindings(
                 "reason": "member-not-utf8-text",
             }
 
-        row = self.reads.file_row(span.path)
-        basis = (
-            indexed_python_line_basis(row)
-            if row is not None
-            and row.get("file_digest") == member.get("member_revision")
-            else None
-        )
+        basis = self._indexed_span_basis(span.path, member, raw)
         if span.scope == "python-symbol-lines":
             if basis is None:
                 return {

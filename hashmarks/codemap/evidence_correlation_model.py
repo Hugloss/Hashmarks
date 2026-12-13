@@ -16,9 +16,18 @@ class CorrelationValues:
         """A member match alone cannot establish that the claimed line exists."""
         resolution = cast(Mapping[str, object], anchor["resolution"])
         claims = cast(Mapping[str, object], anchor["claims"])
-        if resolution.get("state") != "resolved-unique" or claims.get("line") is None:
+        if resolution.get("state") != "resolved-unique":
             return None
         rows = binding.get("evidence")
+        if claims.get("line") is None:
+            if (
+                resolution.get("symbol")
+                and isinstance(rows, list)
+                and len(rows) == 1
+                and rows[0].get("locator_state") == "outside-member"
+            ):
+                return "unresolved", "invalid-indexed-symbol-span"
+            return None
         if isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], Mapping):
             locator = rows[0].get("locator_state")
             if locator == "known-present":

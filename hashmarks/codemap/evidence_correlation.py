@@ -24,6 +24,7 @@ from .evidence_correlation_replay import (
     validate_correlation_packet,
     validate_previous_correlation_size,
 )
+from .model import qualified_symbol_span
 from .providers import source_grammar
 from .repository_evidence_binding_validation import python_symbol_line_interval
 from .repository_observation import packet_digest
@@ -990,6 +991,17 @@ class RepositoryCorrelation(
         resolution = resolution_cache.get(resolution_key)
         if resolution is None:
             resolution = self._resolve_anchor(claims, mappings=mappings)
+            if any(
+                qualified_symbol_span(row["start_line"], row["end_line"]) is None
+                for row in resolution.candidates
+            ):
+                resolution = _Resolution(
+                    "unresolved",
+                    "invalid-indexed-symbol-span",
+                    resolution.path_origin,
+                    resolution.repository_path,
+                    candidate_completeness="unknown",
+                )
             resolution_cache[resolution_key] = resolution
         references = self._repository_references(claims, resolution)
         binding_id = _binding_id(references)
@@ -1262,17 +1274,48 @@ class RepositoryCorrelation(
                     anchor["resolution"] = self._resolution_packet(positions[key])
                 self._attach_anchor_evidence(anchor, binding)
 
-    @staticmethod
+    def _invalid_line_candidates(
+        self, resolution: Mapping[str, object], binding: Mapping[str, object]
+    ) -> bool:
+        """The line binding already read these exact bytes in this generation."""
+        candidates = cast(list[dict[str, object]], resolution["candidates"])
+        rows = cast(list[dict[str, object]], binding["evidence"])
+        if not candidates or len(rows) != 1 or rows[0]["scope"] != "lines":
+            return False
+        row = rows[0]
+        scope = self.reads.scope
+        if scope is None or row.get("locator_state") != "known-present":
+            return False
+        bound = scope.indexed_line_counts.get(
+            (str(row["path"]), str(row.get("member_revision")))
+        )
+        return any(
+            qualified_symbol_span(
+                candidate["start_line"], candidate["end_line"], line_count=bound
+            )
+            is None
+            for candidate in candidates
+        )
+
     def _attach_anchor_evidence(
+        self,
         anchor: dict[str, object],
         binding: Mapping[str, object],
     ) -> None:
         binding_id = str(anchor["repository_evidence_binding_id"])
-        if qualification := RepositoryCorrelation._unqualified_line(anchor, binding):
-            resolution = cast(dict[str, object], anchor["resolution"])
+        resolution = cast(dict[str, object], anchor["resolution"])
+        qualification = self._unqualified_line(anchor, binding)
+        if qualification is None and self._invalid_line_candidates(resolution, binding):
+            qualification = ("unresolved", "invalid-indexed-symbol-span")
+        if qualification:
             resolution["state"], resolution["reason"] = qualification
             resolution.pop("symbol", None)
-            resolution["candidates"] = []
+            if qualification[1] == "invalid-indexed-symbol-span":
+                resolution["candidate_completeness"] = "unknown"
+            # Without a claimed line, the rejected candidate still identifies the
+            # original span binding on replay. It cannot be the resolved symbol.
+            if cast(Mapping[str, object], anchor["claims"]).get("line") is not None:
+                resolution["candidates"] = []
         anchor["source_equivalence"] = RepositoryCorrelation._equivalence(
             anchor, binding
         )
