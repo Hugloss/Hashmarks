@@ -227,6 +227,17 @@ def test_mcp_native_specialist_projection_preserves_advertised_intent(
         close_sdk_server(server)
 
 
+def _assert_navigation_coverage(packet: dict[str, object]) -> None:
+    assert assert_object(packet["source_coverage"])["parser_excluded_file_count"] == 0
+    for target in assert_records(packet["targets"]):
+        coverage = assert_object(target["coverage"])
+        assert assert_object(coverage["call_analysis"])["availability"] == "observed"
+        assert (
+            assert_object(coverage["verification_analysis"])["completeness"]
+            == "incomplete"
+        )
+
+
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
 def test_mcp_navigation_profile_preserves_selection_and_native_response(
     tmp_path: Path,
@@ -250,6 +261,7 @@ def test_mcp_navigation_profile_preserves_selection_and_native_response(
         packet = assert_object(result.structured_content)
         assert json.loads(_text_content(result.content[0])) == packet
         assert packet["schema"] == operation_modes(tool)["default"]
+        _assert_navigation_coverage(packet)
         if arguments.get("overlap"):
             assert assert_object(packet["overlap"])["files_observed"] == 2
         else:

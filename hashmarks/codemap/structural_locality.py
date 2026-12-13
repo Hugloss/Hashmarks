@@ -1513,6 +1513,18 @@ class RepositoryStructure(ReadScopeOwner):
             "warnings": list(warnings),
         }
 
+    def _locality_call_analysis(self, path: str) -> tuple[str, dict[str, object]]:
+        """Qualify indexed call/caller analysis independently of syntax ranges."""
+        row = self.reads.file_row(path)
+        language = str(row["language"]) if row is not None else "unknown"
+        supported = language == "python"
+        return language, {
+            "availability": "observed" if supported else "unavailable",
+            "completeness": "incomplete" if supported else "unknown",
+            "basis": "indexed-python-calls" if supported else None,
+            "reason": None if supported else "unsupported-language",
+        }
+
     def _locality_verification_paths(
         self, target: Mapping[str, object], node: Mapping[str, object]
     ) -> list[str]:

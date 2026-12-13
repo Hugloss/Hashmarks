@@ -72,6 +72,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/BACKEND_E2E_REMAINING_PLAN.md`](qualification/BACKEND_E2E_REMAINING_PLAN.md) — deferred broad backend research backlog and retained checkpoints; these scores do not block stabilization.
 - [`qualification/REPOSITORY_QUALITY.md`](qualification/REPOSITORY_QUALITY.md) — repository-quality qualification semantics.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md) — Hashmarks 0.37.0 navigation profiles of its own code, with findings on call resolution, overlap and physical line counts.
+- [`qualification/NAVIGATION_PROFILE_COVERAGE.md`](qualification/NAVIGATION_PROFILE_COVERAGE.md) — parser and relationship coverage repair, preserved consumer measurements, and focused regression evidence.
 - [`qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md`](qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md) — commands to replay the self-profile, reconstruct the fixtures and verify the retained evidence.
 - [`qualification/TEST_RUNTIME_ECONOMICS.md`](qualification/TEST_RUNTIME_ECONOMICS.md) — test-proof scope and runtime-economics guidance.
 

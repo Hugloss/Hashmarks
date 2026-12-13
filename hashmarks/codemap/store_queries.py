@@ -22,6 +22,10 @@ MAX_REFERENCE_QUERY_ROWS = 1025
 _MAX_SYMBOL_ROWS = 8192
 _MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
 
+# Parser diagnostics are a bounded projection of fully counted indexed groups.
+_NAVIGATION_PARSER_EXCLUSION_GROUP_LIMIT = 8
+_NAVIGATION_PARSER_EXCLUSION_REASON_LIMIT = 160
+
 
 @dataclass(slots=True)
 class _DecodedSymbols:
@@ -831,6 +835,71 @@ class WorkspaceMapQueryMixin:
                 },
             ).fetchall()
         return [str(row[0]) for row in rows]
+
+    def navigation_source_coverage(
+        self, prefix: str, *, paths: Sequence[str] = ()
+    ) -> dict[str, object]:
+        """Count scoped source-visible files before bounding parser diagnostics."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope = (
+            "path IN (SELECT value FROM json_each(:paths))"
+            if paths
+            else "(:root='' OR path=:root OR (path>=:lower AND path<:upper))"
+        )
+        self._count_read("navigation_source_coverage")
+        with self._lock:
+            rows = self._db.execute(
+                f"""WITH scoped AS (
+                    SELECT language,parse_error FROM file_map
+                    WHERE evidence_visibility='source' AND {scope}
+                ), exclusions AS (
+                    SELECT language,parse_error AS reason,COUNT(*) AS file_count
+                    FROM scoped WHERE parse_error IS NOT NULL
+                    GROUP BY language,parse_error
+                ), totals AS (
+                    SELECT COUNT(*) AS source_visible_file_count,
+                           COUNT(parse_error) AS parser_excluded_file_count
+                    FROM scoped
+                ), limited AS (
+                    SELECT language,reason,file_count,COUNT(*) OVER () AS group_count
+                    FROM exclusions ORDER BY language,reason LIMIT :bound
+                )
+                SELECT totals.*,limited.* FROM totals LEFT JOIN limited ON 1=1
+                ORDER BY language,reason""",
+                {
+                    "root": prefix,
+                    "lower": prefix + "/",
+                    "upper": prefix + "0",
+                    "paths": json.dumps(tuple(paths)),
+                    "bound": _NAVIGATION_PARSER_EXCLUSION_GROUP_LIMIT,
+                },
+            ).fetchall()
+        groups = [
+            {
+                "language": str(row["language"]),
+                "reason": str(row["reason"])[
+                    :_NAVIGATION_PARSER_EXCLUSION_REASON_LIMIT
+                ],
+                "reason_truncated": len(str(row["reason"]))
+                > _NAVIGATION_PARSER_EXCLUSION_REASON_LIMIT,
+                "file_count": int(row["file_count"]),
+            }
+            for row in rows
+            if row["reason"] is not None
+        ]
+        totals = rows[0]
+        return {
+            "scope": "explicit-target-files" if paths else "path",
+            "source_visible_file_count": int(totals["source_visible_file_count"]),
+            "parser_excluded_file_count": int(totals["parser_excluded_file_count"]),
+            "parser_exclusions": groups,
+            "parser_exclusion_groups_omitted": max(
+                0, int(totals["group_count"] or 0) - len(groups)
+            ),
+            "parser_exclusion_group_limit": _NAVIGATION_PARSER_EXCLUSION_GROUP_LIMIT,
+            "parser_exclusion_reason_limit": _NAVIGATION_PARSER_EXCLUSION_REASON_LIMIT,
+        }
 
     def navigation_targets(
         self, prefix: str, *, limit: int
