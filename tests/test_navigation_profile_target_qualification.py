@@ -192,6 +192,12 @@ def test_fractional_spans_cannot_be_measured_as_integral_lines(
     provider = QualificationProvider(name="helper", span=(1.5, 2.5))
     target = "owner.py::run" if callee else "callee.py::helper"
     with _codemap(tmp_path, provider) as cm:
+        if automatic and not callee:
+            packet = cm.structure.navigation_profile(path="callee.py", limit=1)
+            assert packet["targets"] == []
+            assert assert_object(packet["selection"])["eligible_count"] == 0
+            assert packet["negative_evidence_admissible"] is False
+            return
         with pytest.raises(ValueError, match="valid declaration span"):
             if automatic:
                 cm.structure.navigation_profile(path=target.split("::")[0], limit=1)

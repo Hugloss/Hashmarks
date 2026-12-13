@@ -67,10 +67,14 @@ containing the MCP SDK:
 ```
 
 `--native-syntax` calls `navigation_profile` and `source_observation` on the same
-JavaScript, TypeScript and TSX fixtures used by CLI qualification. Combining it
+JavaScript, TypeScript and TSX fixtures used by CLI qualification. It also checks
+the C#/Java method-range fixtures through `navigation_profile` on the same MCP
+session, reusing the release owner's exact source, range and capability checks.
+Both profiles must report the same implementation identity. Combining the flag
 with `--boundary-only` skips daemon-backed checks while retaining these direct
 CodeMap calls, as used on Windows. The base installed-wheel smoke leaves this
-flag off so the optional syntax extra remains optional.
+flag off so the optional syntax extra remains optional. CLI and MCP fixtures each
+exercise five grammars; neither attests that all advertised parsers are packaged.
 
 Wheel and sdist users can still opt into native parsing with the `syntax` extra.
 

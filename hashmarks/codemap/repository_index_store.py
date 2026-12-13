@@ -218,6 +218,16 @@ def _edge_from(value: dict[str, object]) -> EdgeRecord:
     )
 
 
+def _stored_span(start: object, end: object) -> tuple[int, int]:
+    """Prevent SQLite affinity from turning invalid producer values into spans.
+
+    The artifact retains the original coordinates. The workspace projection keeps
+    the symbol with an invalid span for its qualification owner. Both endpoints
+    use zero so range queries cannot treat a partially preserved span as a match.
+    """
+    return (start, end) if type(start) is int and type(end) is int else (0, 0)
+
+
 class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
@@ -981,8 +991,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                             s.qualname,
                             s.kind,
                             s.signature,
-                            s.start_line,
-                            s.end_line,
+                            *_stored_span(s.start_line, s.end_line),
                             s.signature_tokens,
                             s.body_tokens,
                             s.parent,

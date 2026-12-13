@@ -59,7 +59,9 @@ def _fixture(root: Path) -> Path:
 @dataclass(frozen=True)
 class _NativeSyntaxContract:
     targets: list[str]
+    range_targets: list[str]
     check_navigation: Callable[[dict[str, object]], str]
+    check_native_ranges: Callable[[dict[str, object]], str]
     check_source: Callable[[dict[str, object]], None]
 
 
@@ -67,14 +69,18 @@ def _native_syntax_fixture(repo: Path) -> _NativeSyntaxContract:
     # Keep the release owner authoritative without adding source imports to the
     # isolated host's module path. This loads only trusted qualification machinery.
     owner = runpy.run_path(str(Path(__file__).with_name("release_contract.py")))
-    for filename, source in cast(
-        "dict[str, str]", owner["_STANDALONE_SYNTAX_FILES"]
-    ).items():
-        (repo / filename).write_text(source, encoding="utf-8", newline="\n")
+    for fixture in ("_STANDALONE_SYNTAX_FILES", "_STANDALONE_NATIVE_RANGE_FILES"):
+        for filename, source in cast("dict[str, str]", owner[fixture]).items():
+            (repo / filename).write_text(source, encoding="utf-8", newline="\n")
     return _NativeSyntaxContract(
         list(cast("dict[str, object]", owner["_STANDALONE_SYNTAX_TARGETS"])),
+        list(cast("dict[str, object]", owner["_STANDALONE_NATIVE_RANGE_DECLARATIONS"])),
         cast(
             "Callable[[dict[str, object]], str]", owner["_check_standalone_navigation"]
+        ),
+        cast(
+            "Callable[[dict[str, object]], str]",
+            owner["_check_standalone_native_ranges"],
         ),
         cast(
             "Callable[[dict[str, object]], None]", owner["_check_standalone_ecmascript"]
@@ -94,7 +100,7 @@ async def _native_call(
 async def _exercise_native_syntax(
     session: ClientSession, contract: _NativeSyntaxContract
 ) -> None:
-    contract.check_navigation(
+    implementation_identity = contract.check_navigation(
         await _native_call(session, "navigation_profile", {"targets": contract.targets})
     )
     contract.check_source(
@@ -104,6 +110,13 @@ async def _exercise_native_syntax(
             {"paths": ["feature.mjs"], "result_mode": "ecmascript", "limit": 32},
         )
     )
+    range_identity = contract.check_native_ranges(
+        await _native_call(
+            session, "navigation_profile", {"targets": contract.range_targets}
+        )
+    )
+    if range_identity != implementation_identity:
+        raise ValueError("installed MCP native range implementation identity changed")
 
 
 async def _check_protocol_catalog(session: ClientSession) -> None:

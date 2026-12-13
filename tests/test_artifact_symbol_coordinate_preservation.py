@@ -11,7 +11,7 @@ from typing import cast
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_records
+from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap, parsers, repository_index_store
 from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
@@ -75,8 +75,11 @@ def _reject_fractional_profiles(cm: CodeMap) -> None:
     for path in ("a.py", "b.py"):
         with pytest.raises(ValueError, match="valid declaration span"):
             cm.structure.navigation_profile([f"{path}::load_invoice"])
-        with pytest.raises(ValueError, match="valid declaration span"):
-            cm.structure.navigation_profile(path=path, limit=1)
+        packet = cm.structure.navigation_profile(path=path, limit=1)
+        assert assert_object(packet["selection"])["eligible_count"] == 1
+        (row,) = assert_records(packet["targets"])
+        assert row["target"] == f"{path}::entry"
+        assert packet["negative_evidence_admissible"] is False
 
 
 @pytest.mark.parametrize("span", [(3, 5), (3.5, 5.5)])

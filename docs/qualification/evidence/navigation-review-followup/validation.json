@@ -1,0 +1,102 @@
+{
+  "base_commit": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "compileall": {
+    "command": "taskset -c 0,1 .venv/bin/python -m compileall -q hashmarks scripts tests",
+    "exit_code": 0
+  },
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "dependencies": "Committed uv.lock; frozen materialization",
+  "distinct_passed": 368,
+  "initial_coordinate_validation": {
+    "failed": 25,
+    "included_in_distinct_final_total": false,
+    "mixed_type_ordering_failures": 9,
+    "new_test_expectation_errors": 16,
+    "passed": 75,
+    "retained_details": "initial-coordinate-validation.json"
+  },
+  "input_ci": {
+    "status": "eight checks passed on base commit",
+    "suite_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49139400279",
+    "windows_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49139400274"
+  },
+  "intermediate_release_mcp_ring": {
+    "included_in_distinct_final_total": false,
+    "passed": 156,
+    "scope": "before final mixed-type ordering repair"
+  },
+  "limits": [
+    "Full repository pytest is left to automatic PR CI.",
+    "No local Windows execution.",
+    "No consumer replay is claimed for this follow-up.",
+    "Five exact executable and MCP grammar fixtures do not prove all fourteen packaged parsers.",
+    "No package version, dependency lock or packaging transform change.",
+    "No performance, size optimization or binary reproducibility claim."
+  ],
+  "preflight": {
+    "command": "taskset -c 0,1 make agent-preflight UV='uv --offline'",
+    "complexity_findings": 0,
+    "production_file_limit": 1600,
+    "ruff_version": "0.16.8",
+    "status": "pass"
+  },
+  "relationship_review": {
+    "existing_tests_passed": 71,
+    "included_in_distinct_final_total": false,
+    "result": "NO_CHANGE"
+  },
+  "rings": [
+    {
+      "files": {
+        "tests.test_artifact_symbol_coordinate_preservation": 8,
+        "tests.test_navigation_overlap_source_bounds": 5,
+        "tests.test_navigation_profile_source_bounds": 26,
+        "tests.test_navigation_profile_target_qualification": 18,
+        "tests.test_workspace_symbol_coordinate_preservation": 44
+      },
+      "name": "coordinate_and_cache",
+      "passed": 101
+    },
+    {
+      "files": {
+        "tests.test_component_architecture_contract": 16,
+        "tests.test_navigation_profile_selection": 7,
+        "tests.test_polyglot_parser": 50,
+        "tests.test_product_boundary": 12,
+        "tests.test_python_occurrence_call_sources": 4,
+        "tests.test_python_parent_occurrences": 4,
+        "tests.test_repository_index_component": 8,
+        "tests.test_store_queries": 10
+      },
+      "name": "index_and_integration",
+      "passed": 111
+    },
+    {
+      "files": {
+        "tests.test_mcp_installed_native_syntax": 26,
+        "tests.test_release_contract": 37,
+        "tests.test_standalone_build": 10,
+        "tests.test_standalone_source_binding": 7,
+        "tests.test_standalone_syntax_smoke": 76
+      },
+      "name": "release_and_mcp",
+      "passed": 156
+    }
+  ],
+  "source_interpreter": "CPython 3.11.18",
+  "source_sha256": {
+    "hashmarks/codemap/parsers.py": "d3e7af92d8e896c637ec7cf836b006be09673eae6ce8ac94793aebd28e2ddd1f",
+    "hashmarks/codemap/repository_index_store.py": "fd9e31574755cbe7489776877eedcef04f8829fbd97b9c06159070592d8695c3",
+    "scripts/mcp_installed_artifact_smoke.py": "66fc793141d5c34d61f5f17ebac85f2a11f678b93b8e002a760dc510c8b3156e",
+    "tests/test_mcp_installed_native_syntax.py": "df79d93cdda0839af6a4aca11f6dd8206f094434a9492a1531dab00afe0e05cd",
+    "tests/test_workspace_symbol_coordinate_preservation.py": "5175a995928d2a08cc1fb711b0809224ef8f525ec74f925dfc6c9c6c8dd71e22"
+  },
+  "typecheck": {
+    "command": "taskset -c 0,1 make typecheck UV='uv --offline'",
+    "pyright": "0 errors, 0 warnings, 0 informations",
+    "ty": "pass"
+  }
+}

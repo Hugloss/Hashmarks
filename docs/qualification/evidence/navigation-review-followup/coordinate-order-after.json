@@ -1,0 +1,52 @@
+{
+  "base_source_commit": "75bba2ce79af84e3659413a998dc9fb99e6a7dd7",
+  "owner_identities": {
+    "hashmarks/codemap/parsers.py": "sha256:d3e7af92d8e896c637ec7cf836b006be09673eae6ce8ac94793aebd28e2ddd1f",
+    "hashmarks/codemap/repository_index_store.py": "sha256:fd9e31574755cbe7489776877eedcef04f8829fbd97b9c06159070592d8695c3"
+  },
+  "fixture_source": "TIMEOUT = 1\n\ndef helper(limit=1):\n    value = limit\n    return value\n\ndef entry():\n    return 1\n",
+  "helper_provider_coordinates": [
+    "3",
+    "5"
+  ],
+  "result": {
+    "state": "indexed",
+    "parsed_artifacts": 1,
+    "indexed_symbols": [
+      {
+        "name": "helper",
+        "qualname": "helper",
+        "span": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "TIMEOUT",
+        "qualname": "TIMEOUT",
+        "span": [
+          1,
+          1
+        ]
+      },
+      {
+        "name": "entry",
+        "qualname": "entry",
+        "span": [
+          7,
+          8
+        ]
+      }
+    ],
+    "automatic_targets": [
+      "a.py::entry"
+    ],
+    "automatic_eligible_count": 1,
+    "negative_evidence_admissible": false,
+    "explicit_helper": {
+      "state": "rejected",
+      "exception_type": "ValueError",
+      "message": "navigation requires a valid declaration span: 'a.py::helper'"
+    }
+  }
+}

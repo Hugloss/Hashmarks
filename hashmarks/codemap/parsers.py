@@ -89,7 +89,7 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         separators=(",", ":"),
     ).encode("utf-8")
     # Retire workspace rows whose cached declaration coordinates were coerced.
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v3\0" + payload).hexdigest()
+    return hashlib.sha256(b"hashmarks.codemap-artifact.v4\0" + payload).hexdigest()
 
 
 def _symbol(
@@ -245,11 +245,13 @@ def _unique_symbol_occurrences(
     """
     used: set[str] = set()
     out: list[SymbolRecord] = []
+    # Invalid producer coordinates remain raw evidence; they cannot order source
+    # declarations or be compared across unrelated Python value types.
     for row in sorted(
         symbols,
         key=lambda value: (
-            value.start_line,
-            value.end_line,
+            value.start_line if type(value.start_line) is int else 0,
+            value.end_line if type(value.end_line) is int else 0,
             value.qualname,
             value.kind,
         ),

@@ -102,12 +102,20 @@ for unsupported zero call counts and preserves positive associations.
 
 Every measured declaration requires parsed source and raw indexed line
 coordinates that are positive, ordered integers. This includes callees reached
-from an otherwise valid target. Invalid evidence fails the profile before its
-metrics are accepted; navigation does not drop the declaration or coerce its
-coordinates to manufacture a valid measurement. Source-visibility checks retain
-priority over parse and span qualification.
+from an otherwise valid target. An invalid explicit target or reached callee
+fails the profile before its metrics are accepted. Automatic discovery excludes
+ineligible spans before counting and limiting its targets; an empty selection
+does not establish negative evidence. Navigation does not drop a reached callee
+or coerce its coordinates to manufacture a valid measurement. Source-visibility
+checks retain priority over parse and span qualification.
 Artifact reuse preserves the provider's serialized coordinates; a cache read
 must not round invalid evidence into an admissible declaration span.
+If either coordinate is not an integer, the workspace projection stores the
+whole span as the existing invalid `[0, 0]` sentinel before SQLite can convert
+booleans, floats or numeric strings into integers. Symbol names remain available,
+and the raw artifact retains the original values and types. Artifact-key domain
+v4 retires older workspace projections that could have silently converted these
+values.
 
 Available revision-matched source bytes also bound the declaration's end line,
 including measured callees. This check uses Python universal-newline coordinates

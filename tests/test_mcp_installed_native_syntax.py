@@ -13,7 +13,11 @@ from types import SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
-from test_standalone_syntax_smoke import _ecmascript_packet, _navigation_packet
+from test_standalone_syntax_smoke import (
+    _ecmascript_packet,
+    _native_range_packet,
+    _navigation_packet,
+)
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -31,6 +35,7 @@ class _Session:
         self.errors: set[str] = set()
         self.packets: dict[str, dict[str, object] | None] = {
             "navigation_profile": _navigation_packet(),
+            "native_ranges": _native_range_packet(),
             "source_observation": _ecmascript_packet(),
         }
 
@@ -64,9 +69,15 @@ class _Session:
                 is_error=True,
                 content=[SimpleNamespace(text="query must not be empty")],
             )
+        operation = name
+        if name == "navigation_profile" and any(
+            target.startswith("Feature.")
+            for target in cast("list[str]", arguments["targets"])
+        ):
+            operation = "native_ranges"
         return SimpleNamespace(
-            is_error=name in self.errors,
-            structured_content=self.packets[name],
+            is_error=operation in self.errors,
+            structured_content=self.packets[operation],
             content=[],
         )
 
@@ -91,6 +102,8 @@ def test_boundary_smoke_preserves_optional_syntax_and_runs_requested_native_tool
             "HASHMARKS_NO_UPDATE_CHECK": "1",
         }
         assert (repo / "feature.mjs").is_file() is native_syntax
+        assert (repo / "Feature.cs").is_file() is native_syntax
+        assert (repo / "Feature.java").is_file() is native_syntax
         yield object(), object()
 
     monkeypatch.setattr(smoke, "stdio_client", transport)
@@ -104,7 +117,11 @@ def test_boundary_smoke_preserves_optional_syntax_and_runs_requested_native_tool
             native_syntax=native_syntax,
         )
     )
-    expected = ["navigation_profile", "source_observation"] if native_syntax else []
+    expected = (
+        ["navigation_profile", "source_observation", "navigation_profile"]
+        if native_syntax
+        else []
+    )
     assert [name for name, _ in session.calls] == [*expected, "find"]
     if native_syntax:
         assert session.calls[1][1] == {
@@ -112,9 +129,14 @@ def test_boundary_smoke_preserves_optional_syntax_and_runs_requested_native_tool
             "result_mode": "ecmascript",
             "limit": 32,
         }
+        assert session.calls[2][1] == {
+            "targets": ["Feature.cs::Feature.Render", "Feature.java::Feature.render"]
+        }
 
 
-@pytest.mark.parametrize("operation", ["navigation_profile", "source_observation"])
+@pytest.mark.parametrize(
+    "operation", ["navigation_profile", "source_observation", "native_ranges"]
+)
 @pytest.mark.parametrize("failure", ["error", "missing-structured-content"])
 def test_native_mcp_transport_must_return_successful_structured_evidence(
     tmp_path: Path, operation: str, failure: str
@@ -125,7 +147,8 @@ def test_native_mcp_transport_must_return_successful_structured_evidence(
     else:
         session.packets[operation] = None
     contract = smoke._native_syntax_fixture(smoke._fixture(tmp_path))
-    with pytest.raises(ValueError, match=operation + " did not return evidence"):
+    tool = "navigation_profile" if operation == "native_ranges" else operation
+    with pytest.raises(ValueError, match=tool + " did not return evidence"):
         asyncio.run(
             smoke._exercise_native_syntax(cast("ClientSession", session), contract)
         )
@@ -136,6 +159,8 @@ def test_native_mcp_transport_must_return_successful_structured_evidence(
     [
         ("navigation_profile", "targets", [], "declarations are missing"),
         ("navigation_profile", "coverage", {}, "coverage is missing"),
+        ("native_ranges", "targets", [], "declarations are missing"),
+        ("native_ranges", "coverage", {}, "coverage is missing"),
         (
             "navigation_profile",
             "negative_evidence_admissible",
@@ -161,6 +186,53 @@ def test_native_mcp_reuses_release_declaration_coverage_and_source_checks(
     packet[field] = value
     contract = smoke._native_syntax_fixture(smoke._fixture(tmp_path))
     with pytest.raises(ValueError, match=message):
+        asyncio.run(
+            smoke._exercise_native_syntax(cast("ClientSession", session), contract)
+        )
+
+
+@pytest.mark.parametrize("target_index", [0, 1])
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("source_identity", "sha256:" + "c" * 64, "source identity does not match"),
+        ("lines", [2, 2], "declaration ranges do not match"),
+        ("language", "typescript", "target capability qualification differs"),
+        (
+            "coverage",
+            {"call_analysis": "available"},
+            "target capability qualification differs",
+        ),
+    ],
+)
+def test_native_mcp_checks_each_range_declaration(
+    tmp_path: Path, target_index: int, field: str, value: object, message: str
+) -> None:
+    session = _Session()
+    packet = session.packets["native_ranges"]
+    assert packet is not None
+    rows = cast("list[dict[str, object]]", packet["targets"])
+    rows[target_index][field] = value
+    contract = smoke._native_syntax_fixture(smoke._fixture(tmp_path))
+
+    with pytest.raises(ValueError, match=message):
+        asyncio.run(
+            smoke._exercise_native_syntax(cast("ClientSession", session), contract)
+        )
+
+
+def test_native_mcp_rejects_different_implementations_between_profiles(
+    tmp_path: Path,
+) -> None:
+    session = _Session()
+    packet = session.packets["native_ranges"]
+    assert packet is not None
+    packet["provider_implementation_identity"] = "sha256:" + "c" * 64
+    contract = smoke._native_syntax_fixture(smoke._fixture(tmp_path))
+
+    with pytest.raises(
+        ValueError, match="native range implementation identity changed"
+    ):
         asyncio.run(
             smoke._exercise_native_syntax(cast("ClientSession", session), contract)
         )

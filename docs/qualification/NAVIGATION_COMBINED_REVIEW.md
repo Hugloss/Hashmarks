@@ -90,3 +90,10 @@ that every advertised grammar survives packaging, nor do they establish complete
 semantic coverage or runtime module identity.
 
 The combined review leaves the version unchanged and does not publish a release.
+
+## Continued review
+
+The [next repair batch](NAVIGATION_REVIEW_FOLLOWUP.md) starts from integration
+commit `75bba2ce79af84e3659413a998dc9fb99e6a7dd7`. It preserves this report as the
+record of the combination and addresses subsequent workspace-coordinate and
+native MCP qualification findings on the same PR.
