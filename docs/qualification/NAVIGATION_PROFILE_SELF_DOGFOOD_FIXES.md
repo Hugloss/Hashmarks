@@ -15,7 +15,99 @@ production or test modifications.
 The changes are proposed for review. NP-3's complete structural-locality
 qualification remains open, as described below.
 
-## Changes and responsibility decisions
+## Follow-up: mutation qualification
+
+Continuing the same PR uncovered three further correctness defects. The original
+implementation at `aedde3a3c9dcaa1309b05087e1aa53c597d37cd2` remains the frozen
+baseline for this follow-up; its earlier evidence is retained below.
+
+| Finding | Observed defect | Repair |
+| --- | --- | --- |
+| NP-7 | A module-level `from` import could still resolve exactly after a source-visible replacement when the write and import used relative/absolute spellings or a re-export. | Module and function imports share the existing caller-side mutation qualification, using canonical module/member identities. |
+| NP-8 | A supporting facade could replace the leaf behind a re-export without that write qualifying the eventual call. | The bounded member owner checks its already-admitted publishing sources against the witnessed members, with each source's own relative-package context. |
+| NP-9 | Exhausted mutation aliases could disappear from the observation and incorrectly restore an exact call or caller relationship. | Explicitly exhausted receiver, writer and namespace proofs use the existing unavailable-facts path. Terminal syntax remains observable after eight aliases; following a ninth alias is refused. |
+
+For example, the relative import below refers to the same module as the preceding
+absolute import. The initial candidate incorrectly reported the authored
+`pkg/impl.py::build` as the exact target of `invoke`:
+
+```python
+import pkg.impl as impl
+
+impl.build = lambda: "replacement"
+from .impl import build
+
+
+def invoke():
+    return build()
+```
+
+The repaired observation leaves the target non-exact. It does not infer a new
+runtime target for the replacement. Unrelated sibling writes and writes through
+a same-spelled receiver parameter retain their qualified controls.
+
+The bound regressions cover module aliases, builtin writer aliases, `vars`,
+namespace-value aliases, and module-level `globals`/`locals` operations. The
+initial repair exposed another boundary error in namespace-owner observation;
+its failing reproduction is retained too. An eight-alias namespace still
+examines its terminal call, dictionary, list or ordinary factory. An exhausted
+potential-mutation proof yields unavailable source bindings, unknown
+completeness, a null observed-fact count, and non-admissible negative evidence.
+Ordinary unsupported callable aliases retain their existing unknown rows.
+
+These are OBSERVER correctness repairs within the existing import and Python
+binding owners. No parser, resolver, schema, cache, numeric limit or external
+dependency traversal is added. Whole-source mutation qualification remains
+conservative: a possible later write does not prove that a previously captured
+runtime binding changed.
+
+### Follow-up evidence and validation
+
+The [extension manifest](evidence/navigation-profile-fixes/extension-validation.json)
+contains exact fixture bytes, before/after call projections, source hashes,
+commands, independent review and the initial head's native CI record. The
+[test output](evidence/navigation-profile-fixes/extension-test-output.txt)
+retains all three failing regression stages and the combined successful runs.
+
+| Check | Result |
+| --- | --- |
+| New import/re-export regressions before repair | 10 failed, 16 passed |
+| New mutation-bound regressions before repair | 13 failed, 8 passed |
+| Subsequent namespace-bound reproduction before its repair | 4 failed, 11 passed; 21 other cases deselected |
+| Combined candidate behavior ring | 352 passed; the same 3 local Unix-socket nodes explicitly deselected |
+| Python binding, namespace, field, transport and verification consumers | 607 passed; 5 version-dependent grammar cases skipped on Python 3.11 |
+| Architecture and documentation ring | 92 passed |
+| Canonical preflight, source compilation, ty and Pyright | Passed |
+
+The extension adds **62 regression cases** (26 import/witness cases and 36
+mutation/namespace-bound cases), bringing this PR to **140 new cases**. Every
+previously tracked test file is unchanged by the extension. The final source
+archive replay and its Python 3.12 grammar checks are recorded in the PR
+description after packaging this note. Four of the five grammar cases require
+Python 3.12; the type-parameter-default case requires Python 3.13. The existing
+unavailable-grammar fallback runs on Python 3.11 and is skipped on Python 3.12.
+
+All 16 original import-write fixtures now give their expected results. Seven
+previous false exact resolutions withdraw; the unaffected and already-uncertain
+controls retain their intended meaning. The
+[new self-profile](evidence/navigation-profile-fixes/extension-self-profile.json)
+still follows the public facade into its implementation: 30 context lines,
+two symbols, two files and zero external/unindexed outgoing calls. It was
+captured before adding this extension note and evidence.
+
+The independent projection audit compared all 1,459 tracked path spellings and
+545 ownership controls against both original implementations, with zero
+differences and no mapping-input changes. Its result is **NO_CHANGE**. The
+decorated-callable control also supports retaining the current uncertainty;
+NP-3's structural-locality qualification remains **OPEN**.
+
+All seven native CI checks on the initial head completed successfully, including
+the four full pytest shards and qualification convergence. That result belongs
+to the initial commit only; checks for the extended head appear on the PR.
+The overlapping coverage, continuation and standalone packaging proposals in
+PRs #543, #544 and #545 remain outside this extension.
+
+## Initial changes and responsibility decisions
 
 | Finding | Implemented change | Classification and retained boundary |
 | --- | --- | --- |

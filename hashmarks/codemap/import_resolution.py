@@ -385,20 +385,43 @@ class RepositoryImports:
         )
         # A caller can patch the selected function through a different alias
         # of its defining module, even when it imports via a facade.
-        if supporting and not unresolved:
-            rows = self.reads.file_rows(path for path, _ in supporting)
-            for path, exported in supporting:
-                module = str(rows.get(path, {}).get("module_name") or "")
-                if not module or python_import_member_changed(
-                    caller,
-                    module,
-                    f"{exported}.{member}" if member else exported,
-                    relative_package=lambda level: (
-                        self._python_relative_module_candidate(source_path, "." * level)
-                    ),
-                ):
-                    return [], True
+        if (
+            supporting
+            and not unresolved
+            and self._python_import_members_changed(
+                source_path, caller, supporting, member=member
+            )
+        ):
+            return [], True
         return symbols, unresolved
+
+    def _python_import_members_changed(
+        self,
+        source_path: str,
+        snapshot: PythonAstSnapshot | None,
+        supporting: set[tuple[str, str]],
+        *,
+        member: str | None = None,
+    ) -> bool:
+        """Check writes to any witness, relative to the source making the write."""
+        if snapshot is None:
+            return True
+        writes = python_local_call_bindings(snapshot).imported_member_writes
+        if not writes:
+            return writes is None
+        rows = self.reads.file_rows(path for path, _ in supporting)
+        for path, exported in supporting:
+            module = str(rows.get(path, {}).get("module_name") or "")
+            if not module or python_import_member_changed(
+                snapshot,
+                module,
+                f"{exported}.{member}" if member else exported,
+                relative_package=lambda level: self._python_relative_module_candidate(
+                    source_path, "." * level
+                ),
+            ):
+                return True
+        return False
 
     def _python_module_call_evidence(
         self,
@@ -597,11 +620,15 @@ class RepositoryImports:
             or len(walk.symbol_leaves) > 1
             or (bool(paths) and not walk.symbol_leaves)
         )
-        # A unique declaration still depends on each name under which the
-        # provider and any intervening modules published it.
+        # A facade can change the defining member even when it imports
+        # through a second facade under another spelling.
         if not unresolved and walk.symbol_leaves:
             unresolved = any(
-                self._python_binding_snapshot(path, exported_name) is None
+                self._python_import_members_changed(
+                    path,
+                    self._python_binding_snapshot(path, exported_name),
+                    walk.visited,
+                )
                 for path, exported_name in walk.visited
             )
         return sorted(walk.symbol_leaves), unresolved
