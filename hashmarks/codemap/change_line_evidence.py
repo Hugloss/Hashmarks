@@ -7,6 +7,7 @@ correspondence, never that an edit occurred, call path executed, or test covers 
 from __future__ import annotations
 
 import ast
+from bisect import bisect_left
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, TypedDict
 
@@ -15,6 +16,9 @@ from hashmarks.python_ast_cache import read_python_ast
 
 from .change_decorator_evidence import observe_python_decorator_associations
 from .function_boundary_syntax import observe_function_boundaries
+from .model import qualified_symbol_span
+from .repository_evidence_bindings import python_symbol_lines
+from .repository_source import indexed_line_count, indexed_python_line_basis
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -148,10 +152,23 @@ def _unavailable(
 
 
 def _direct_symbol(
-    row: Mapping[str, object], span: ChangedLineSpan
+    row: Mapping[str, object],
+    span: ChangedLineSpan,
+    indexed: tuple[int, int],
+    line_ends: Sequence[int],
 ) -> dict[str, object]:
     start, end = row["start_line"], row["end_line"]
     assert isinstance(start, int) and isinstance(end, int)
+    first, last = max(start, indexed[0]), min(end, indexed[1])
+    overlap = {"start_line": first, "end_line": last}
+    physical = (
+        {
+            key: span["start_line"] + bisect_left(line_ends, line)
+            for key, line in overlap.items()
+        }
+        if line_ends
+        else overlap
+    )
     subject = f"{span['path']}::{row['qualname']}"
     return {
         "subject": subject,
@@ -161,13 +178,66 @@ def _direct_symbol(
         "kind": row["kind"],
         "start_line": start,
         "end_line": end,
-        "overlap": {
-            "start_line": max(start, span["start_line"]),
-            "end_line": min(end, span["end_line"]),
-        },
+        "overlap": physical,
+        **({"indexed_overlap": overlap} if line_ends else {}),
         "relationship_detail": {"target": subject, "result_mode": "relationships"},
         "basis": "direct-indexed-symbol-range-intersection",
         "semantic_impact": "not-asserted",
+    }
+
+
+def _symbol_intersections(
+    source: RepositorySource,
+    span: ChangedLineSpan,
+    raw: bytes,
+    physical: Sequence[bytes],
+    file_row: Mapping[str, object],
+) -> tuple[list[dict[str, Any]], dict[str, object]]:
+    basis = indexed_python_line_basis(file_row) or "physical-lf"
+    line_count = indexed_line_count(raw, line_basis=basis)
+    start, end = span["start_line"], span["end_line"]
+    indexed = (start, end)
+    line_ends: list[int] = []
+    coordinates: dict[str, object] = {}
+    if line_count != len(physical):
+        selected = physical[start - 1 : end]
+        indexed = python_symbol_lines(raw, physical, start, b"".join(selected))
+        # One LF row may contain several Python rows. Map the bounded
+        # intersection back to physical coordinates without guessing an owner.
+        cursor = indexed[0] - 1
+        for line in selected:
+            cursor += indexed_line_count(line, line_basis=basis)
+            line_ends.append(cursor)
+        coordinates = {
+            "line_basis": "physical-lf",
+            "symbol_line_basis": basis,
+            "python_symbol_lines": list(indexed),
+        }
+    observed = source.store.symbols_overlapping_lines(
+        span["path"],
+        *indexed,
+        limit=MAX_OVERLAPPING_SYMBOLS + 1,
+    )
+    retained = observed[:MAX_OVERLAPPING_SYMBOLS]
+    qualified = [
+        row
+        for row in retained
+        if qualified_symbol_span(
+            row["start_line"], row["end_line"], line_count=line_count
+        )
+        is not None
+    ]
+    coverage = "complete-index-range-query"
+    if len(qualified) != len(retained):
+        coverage = "unknown"
+    if len(observed) > MAX_OVERLAPPING_SYMBOLS:
+        coverage = "bounded"
+    return qualified, {
+        **coordinates,
+        "symbol_coverage": coverage,
+        "symbol_observed_count": len(observed),
+        "symbol_retained_count": len(qualified),
+        "symbols": [_direct_symbol(row, span, indexed, line_ends) for row in qualified],
     }
 
 
@@ -193,19 +263,22 @@ def observe_changed_line_spans(
         except UnicodeDecodeError:
             rows.append(_unavailable(span, member, "not-utf8-text"))
             continue
-        line_count = len(source._physical_lines(raw))
-        if span["end_line"] > line_count:
+        physical = source._physical_lines(raw)
+        if span["end_line"] > len(physical):
             rows.append(_unavailable(span, member, "span-outside-current-source"))
             continue
-        candidates = source.store.symbols_overlapping_lines(
-            path,
-            span["start_line"],
-            span["end_line"],
-            limit=MAX_OVERLAPPING_SYMBOLS + 1,
+        file_row = source.reads.file_row(path)
+        if file_row is None or file_row.get("file_digest") != member["member_revision"]:
+            rows.append(
+                _unavailable(span, member, "indexed-member-revision-unqualified")
+            )
+            continue
+        candidates, intersections = _symbol_intersections(
+            source, span, raw, physical, file_row
         )
         tree, syntax_reason = _current_python_tree(source, path, raw)
         function_boundaries = _function_boundary_observation(
-            tree, syntax_reason, candidates[:MAX_OVERLAPPING_SYMBOLS], span
+            tree, syntax_reason, candidates, span
         )
         decorator_evidence = observe_python_decorator_associations(
             source.store,
@@ -224,7 +297,6 @@ def observe_changed_line_spans(
         ):
             rows.append(_unavailable(span, after, "source-changed-during-observation"))
             continue
-        truncated = len(candidates) > MAX_OVERLAPPING_SYMBOLS
         rows.append(
             {
                 **span,
@@ -232,15 +304,7 @@ def observe_changed_line_spans(
                 "member_state": "known-present",
                 "member_revision": member["member_revision"],
                 "evidence_visibility": member["evidence_visibility"],
-                "symbol_coverage": "bounded"
-                if truncated
-                else "complete-index-range-query",
-                "symbol_observed_count": len(candidates),
-                "symbol_retained_count": min(len(candidates), MAX_OVERLAPPING_SYMBOLS),
-                "symbols": [
-                    _direct_symbol(candidate, span)
-                    for candidate in candidates[:MAX_OVERLAPPING_SYMBOLS]
-                ],
+                **intersections,
                 "negative_evidence_admissible": False,
                 **(
                     {"function_boundary_syntax": function_boundaries}

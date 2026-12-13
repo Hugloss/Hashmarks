@@ -195,22 +195,37 @@ relationship authorities. For example:
 ```
 
 A caller may provide at most 16 distinct spans, each of at most 128 lines.
-Bounds and path membership are checked before repository refresh. Hashmarks
-reads the current admitted source, checks the indexed member revision, and
-queries only bounded symbol rows whose physical source ranges intersect that
-span. It returns at most 32 direct indexed symbols per span with an explicit
-overflow indication and exact `path::qualname` detail arguments for the
-existing `structural_locality(result_mode="relationships")` tool.
+Hashmarks checks bounds and path membership before repository refresh. It
+binds the current admitted bytes to the indexed revision before intersecting
+each requested span with indexed declarations.
 
-`changed_line_evidence` is a **source/index correspondence observation**,
-not proof the caller edited those exact bytes, that the function behavior
-changed, that direct calls actually executed, or that a test covers the
-change. The original `surfaces` continue to own owner/verifier relevance.
-A missing, denied, stale, non-UTF-8 or out-of-range source produces
-`state: unresolved` and `symbol_coverage: unknown`, without disclosing
-source text or inventing absence. Full and compact transport carry the same
-native evidence; bounded presentation has separate omission accounting.
-The default result is byte-structure-compatible when no spans are supplied.
+The request and each symbol's `overlap` use **physical LF lines**. CRLF counts
+as one terminator. A standalone CR stays inside that physical line. Native
+Python syntax also recognizes standalone CR as a line break. When the two
+numbering systems differ, the observation includes
+`line_basis="physical-lf"`, `symbol_line_basis="python-universal"` and
+`python_symbol_lines`, the inclusive indexed range for the request. Each
+symbol retains its indexed declaration `start_line` and `end_line` plus an
+`indexed_overlap` in the same coordinates. A single physical line can
+intersect several functions. The result retains those intersections within
+the usual bound without claiming a unique owner. Function-boundary and
+decorator syntax stay unresolved for Python members containing standalone CR.
+
+The query reads up to 32 direct symbols and one overflow row. The additional
+row signals `symbol_coverage="bounded"`. A malformed declaration or one
+beyond the indexed member length cannot supply an intersection or a
+function-boundary observation. In the absence of overflow, such a row makes
+symbol coverage unknown. Other qualified declarations remain visible.
+Use the exact `path::qualname` detail arguments to inspect a returned symbol
+through `structural_locality(result_mode="relationships")`.
+
+`changed_line_evidence` describes source and index correspondence. It
+cannot prove an edit took place, runtime behavior changed or a test covers
+the change. The original `surfaces` continue to own owner and verifier
+relevance. Missing, denied, stale, non-UTF-8 or out-of-range source yields
+`state="unresolved"` and `symbol_coverage="unknown"`. Full and compact
+transport carry the same native evidence. Bounded presentation has separate
+omission accounting. Omitting spans preserves the existing response shape.
 
 CLI equivalent: `hashmarks change-impact "task" --changed src/backend.py
 --changed-line-span src/backend.py:20:24`. This reads evidence only; edit

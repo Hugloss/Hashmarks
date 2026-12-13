@@ -535,7 +535,7 @@ class RepositorySource(
         return kinds
 
     def _literal_symbol_ranges(
-        self, member: Mapping[str, object], text: str
+        self, member: Mapping[str, object], raw: bytes
     ) -> list[_SourceSymbolRange]:
         revision = member.get("member_revision")
         if member.get("index_state") != "indexed" or not isinstance(revision, str):
@@ -543,19 +543,26 @@ class RepositorySource(
         path = str(member["path"])
         # With a bare CR, Python's line coordinates can diverge from those
         # of a fallback provider. Only native Python ranges qualify there.
-        require_parsed = source_grammar(path) == "python" and text.count(
-            "\r"
-        ) != text.count("\r\n")
+        python = source_grammar(path) == "python"
+        require_parsed = python and raw.count(b"\r") != raw.count(b"\r\n")
+        line_count = indexed_line_count(
+            raw, line_basis="python-universal" if require_parsed else "physical-lf"
+        )
         ranges = []
         for row in self.store.source_symbol_ranges(
             path, revision, require_parsed=require_parsed
         ):
+            span = qualified_symbol_span(
+                row["start_line"], row["end_line"], line_count=line_count
+            )
+            if span is None:
+                continue
             left, right = _symbol_columns(row) or (0, sys.maxsize)
             ranges.append(
                 _SourceSymbolRange(
                     str(row.get("qualname") or row.get("name") or ""),
-                    (row["start_line"], left),
-                    (row["end_line"], right),
+                    (span[0], left),
+                    (span[1], right),
                 )
             )
         return ranges
@@ -776,7 +783,7 @@ class RepositorySource(
             literal,
             member=member,
             limit=limit,
-            ranges=self._literal_symbol_ranges(member, text),
+            ranges=self._literal_symbol_ranges(member, raw),
             token_kinds=self._python_source_token_kinds(text, str(member["path"])),
         )
         context_lines = cast("dict[str, int]", packet["limits"]).get("context_lines", 0)

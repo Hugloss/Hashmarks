@@ -111,7 +111,7 @@ class ScopedSourceLiteralsMixin:
         except UnicodeDecodeError:
             record.update(availability="unsupported", reason="invalid-utf8")
             return record, empty, len(raw)
-        ranges = self._literal_symbol_ranges(member, text)
+        ranges = self._literal_symbol_ranges(member, raw)
         token_kinds = self._python_source_token_kinds(text, path)
         counts: dict[str, int] = {}
         for literal in state.literals:

@@ -111,6 +111,116 @@ def test_direct_changed_lines_preserve_owner_and_verifier_surfaces(
     assert "/changed_line_evidence" in json.dumps(presentation)
 
 
+@pytest.mark.parametrize(
+    ("boundary", "physical_line"),
+    [(b"\n", 3), (b"\r\n", 3), (b"\r", 2)],
+)
+def test_changed_lines_use_exact_python_coordinates(
+    tmp_path: Path, boundary: bytes, physical_line: int
+) -> None:
+    raw = b"# comment" + boundary + b"def first(): return 1\ndef second(): return 2\n"
+    path = "module.py"
+    (tmp_path / path).write_bytes(raw)
+    with CodeMap(tmp_path) as cm:
+        impact = cm.changes.task_impact(
+            TASK,
+            [path],
+            options=_options(path=path, start=physical_line, end=physical_line),
+        )
+    row = _changed_observation(impact)
+    (symbol,) = assert_records(row["symbols"])
+    assert symbol["name"] == "second"
+    assert symbol["start_line"] == symbol["end_line"] == 3
+    assert symbol["overlap"] == {"start_line": physical_line, "end_line": physical_line}
+    assert row["negative_evidence_admissible"] is False
+    if boundary == b"\r":
+        assert row["line_basis"] == "physical-lf"
+        assert row["symbol_line_basis"] == "python-universal"
+        assert row["python_symbol_lines"] == [3, 3]
+        assert symbol["indexed_overlap"] == {"start_line": 3, "end_line": 3}
+
+
+def test_one_physical_span_keeps_each_intersecting_python_symbol(
+    tmp_path: Path,
+) -> None:
+    # First and second occupy the same LF line. The final bare CR ends
+    # third's body without creating an additional syntax row.
+    path = "module.py"
+    (tmp_path / path).write_bytes(
+        b"# preface\rdef first(): return 1\rdef second(): return 2\r\n"
+        b"@route('/widget')\ndef third():\r    return 3\r"
+    )
+    with CodeMap(tmp_path) as cm:
+        first = cm.changes.task_impact(
+            TASK, [path], options=_options(path=path, start=1, end=1)
+        )
+        full = cm.changes.task_impact(
+            TASK, [path], options=_options(path=path, start=1, end=3)
+        )
+    single = _changed_observation(first)
+    assert single["symbol_coverage"] == "complete-index-range-query"
+    assert single["python_symbol_lines"] == [1, 3]
+    assert [row["name"] for row in assert_records(single["symbols"])] == [
+        "first",
+        "second",
+    ]
+    row = _changed_observation(full)
+    assert row["python_symbol_lines"] == [1, 6]
+    assert row["negative_evidence_admissible"] is False
+    assert assert_object(row["function_boundary_syntax"])["state"] == "unresolved"
+    assert assert_object(row["decorator_associations"])["state"] == "unresolved"
+    symbols = {symbol["name"]: symbol for symbol in assert_records(row["symbols"])}
+    for name, physical, start, end in (
+        ("first", 1, 2, 2),
+        ("second", 1, 3, 3),
+        ("third", 3, 5, 6),
+    ):
+        assert symbols[name]["overlap"] == {
+            "start_line": physical,
+            "end_line": physical,
+        }
+        assert symbols[name]["indexed_overlap"] == {
+            "start_line": start,
+            "end_line": end,
+        }
+
+
+def test_changed_intersections_clip_both_ends_before_mapping_back(
+    tmp_path: Path,
+) -> None:
+    path = "module.py"
+    (tmp_path / path).write_bytes(
+        b"# header\rdef first():\n    return 1\r\n\ndef second():\n    return 2\r"
+    )
+    with CodeMap(tmp_path) as cm:
+        impact = cm.changes.task_impact(
+            TASK, [path], options=_options(path=path, start=2, end=4)
+        )
+    row = _changed_observation(impact)
+    assert row["python_symbol_lines"] == [3, 5]
+    first, second = assert_records(row["symbols"])
+    assert first["overlap"] == {"start_line": 2, "end_line": 2}
+    assert first["indexed_overlap"] == {"start_line": 3, "end_line": 3}
+    assert second["overlap"] == {"start_line": 4, "end_line": 4}
+    assert second["indexed_overlap"] == {"start_line": 5, "end_line": 5}
+
+
+def test_mixed_newline_overlap_preserves_the_unfiltered_budget(tmp_path: Path) -> None:
+    path = "module.py"
+    (tmp_path / path).write_bytes(
+        b"\r".join(f"def f{i}(): return {i}".encode() for i in range(40))
+    )
+    with CodeMap(tmp_path) as cm:
+        impact = cm.changes.task_impact(
+            TASK, [path], options=_options(path=path, start=1, end=1)
+        )
+    row = _changed_observation(impact)
+    assert row["symbol_coverage"] == "bounded"
+    assert row["symbol_observed_count"] == 33
+    assert row["symbol_retained_count"] == len(assert_records(row["symbols"])) == 32
+    assert row["negative_evidence_admissible"] is False
+
+
 def test_changed_lines_are_not_implicit_at_file_scope(tmp_path: Path) -> None:
     _repo(tmp_path)
     with CodeMap(tmp_path) as cm:
