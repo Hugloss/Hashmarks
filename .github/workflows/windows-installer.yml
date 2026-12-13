@@ -6,6 +6,7 @@ on:
       - .github/workflows/windows-installer.yml
       - install.ps1
       - scripts/windows_installer_smoke.ps1
+      - scripts/release_contract.py
       - scripts/standalone_build.py
       - scripts/hashmarks_entrypoint.py
       - pyproject.toml
@@ -46,4 +47,5 @@ jobs:
           }
           & scripts\windows_installer_smoke.ps1 `
             -Hashmarks "$PWD\dist\hashmarks.exe" `
+            -SyntaxPython "$PWD\.venv\Scripts\python.exe" `
             -Version $version

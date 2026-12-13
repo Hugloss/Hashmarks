@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
 from heapq import nsmallest
@@ -14,7 +13,8 @@ from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
 from .model import EvidenceVisibility
-from .providers import ECMASCRIPT_GRAMMARS
+from .navigation_coverage import navigation_coverage, target_capability
+from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -77,66 +77,6 @@ def _selection(
     return _Selection(canonical, "", len(canonical))
 
 
-def _capabilities(language: str, admitted: int) -> dict[str, str]:
-    """Describe the indexed edge kinds, independent of observed hit counts."""
-    if not admitted:
-        return {
-            "declarations": "unavailable",
-            "calls": "unavailable",
-            "references": "unknown",
-            "verifiers": "unknown",
-        }
-    if language == "python":
-        return {
-            "declarations": "indexed",
-            "calls": "bounded-static",
-            "references": "bounded-static",
-            "verifiers": "bounded-impact-and-callers",
-        }
-    return {
-        "declarations": "indexed",
-        "calls": "unavailable",
-        "references": "module-imports"
-        if language in ECMASCRIPT_GRAMMARS
-        else "unknown",
-        "verifiers": "bounded-file-impact",
-    }
-
-
-def _scope(structure: RepositoryStructure, selection: _Selection) -> dict[str, object]:
-    paths = tuple(sorted({target.split("::", 1)[0] for target in selection.targets}))
-    inventory = structure.store.navigation_inventory(selection.prefix, paths)
-    admitted: Counter[str] = Counter()
-    excluded: Counter[str] = Counter()
-    skipped: Counter[str] = Counter()
-    for language, state, count in inventory:
-        if state == "indexed":
-            admitted[language] = count
-        else:
-            excluded[state] += count
-            if language and state != "no-indexed-declarations":
-                skipped[language] += count
-    status = "observed" if inventory else "no-indexed-files"
-    if not inventory and selection.prefix:
-        decision = structure.files.decide(selection.prefix)
-        if decision.evidence_visibility is EvidenceVisibility.DENY:
-            status = "policy-denied"
-    return {
-        "status": status,
-        "indexed_files": admitted.total() + excluded.total(),
-        "admitted_files": admitted.total(),
-        "excluded_files": dict(excluded),
-        "languages": {
-            language: {
-                "files": admitted[language],
-                "syntax_excluded": skipped[language],
-                **_capabilities(language, admitted[language]),
-            }
-            for language in sorted(admitted.keys() | skipped.keys())
-        },
-    }
-
-
 def _measure(
     structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
 ) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
@@ -165,15 +105,18 @@ def _measure(
         external_count=len(external),
         verifier_count=len(verifiers),
     )
+    language, call_analysis = target_capability(structure, root["path"])
     start, end = root["lines"]
     return (
         {
             "target": root["symbol_id"],
+            "language": language,
             "source_identity": root["symbol_source_identity"],
             "lines": [start, end],
             "span_lines": end - start + 1,
             "dimensions": dimensions,
             "coverage": {
+                "call_analysis": call_analysis,
                 "call_limit_reached": bool(cutoffs),
                 "candidate_search_bounded": any(
                     cast("dict[str, object]", edge["candidate_search"])["completeness"]
@@ -218,7 +161,10 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
 
 
 def _profile(
-    structure: RepositoryStructure, selection: _Selection, overlap: bool
+    structure: RepositoryStructure,
+    selection: _Selection,
+    overlap: bool,
+    cursor: OverlapCursor | None,
 ) -> dict[str, object]:
     eligible, targets = selection.choose(structure)
     rows = []
@@ -240,7 +186,7 @@ def _profile(
         raise RuntimeError(
             "navigation profile requires a published repository fingerprint"
         )
-    bounds = {
+    bounds: dict[str, object] = {
         "max_depth": 1,
         "call_limit_per_symbol": DEFAULT_CALL_LIMIT,
         "ref_limit_per_symbol": DEFAULT_REF_LIMIT,
@@ -248,6 +194,8 @@ def _profile(
         "verification_preview_per_target": _VERIFIER_PREVIEW,
         "overlap": overlap,
     }
+    if cursor is not None:
+        bounds["overlap_continuation"] = cursor.offsets()
     freshness = structure.reads.freshness_fields()
     packet = {
         "schema": operation_schema("navigation_profile"),
@@ -262,7 +210,9 @@ def _profile(
             "state": "stale" if freshness["stale"] else "current",
             "basis": "explicit-sync",
         },
-        "scope": _scope(structure, selection),
+        "coverage": navigation_coverage(
+            structure, selection.prefix, selection.targets, selected_count=len(rows)
+        ),
         "selection": {
             "basis": "explicit" if selection.targets else "longest-indexed-callables",
             "path": None if selection.targets else selection.prefix or ".",
@@ -285,7 +235,12 @@ def _profile(
         from .navigation_overlap import navigation_overlap
 
         packet["overlap"] = navigation_overlap(
-            structure, selection.prefix, selection.targets
+            structure,
+            selection.prefix,
+            selection.targets,
+            selection_limit=selection.limit,
+            repository_identity="sha256:" + fingerprint,
+            cursor=cursor,
         )
     return {**packet, "evidence_identity": locality_identity(packet)}
 
@@ -297,12 +252,16 @@ def navigation_profile(
     path: str | None,
     limit: int | None,
     overlap: bool,
+    overlap_cursor: str | None = None,
 ) -> dict[str, object]:
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
     selection = _selection(targets, path, limit)
+    cursor = parse_overlap_cursor(overlap_cursor)
+    if cursor is not None and not overlap:
+        raise ValueError("overlap_cursor requires overlap=True")
     publication = structure.index.sync()
     return structure.reads.observe(
-        lambda _scope: _profile(structure, selection, overlap),
+        lambda _scope: _profile(structure, selection, overlap, cursor),
         expected_generation=publication.generation,
     )

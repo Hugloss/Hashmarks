@@ -36,9 +36,10 @@ PR CI checks a changed normal release request against the package, runtime, READ
 - candidate-relevant native pytest membership, with full-suite admission when required.
 
 `.github/workflows/windows-installer.yml` adds the `Native Windows installer` check
-for pull requests changing the Windows installer or its smoke, the canonical
-standalone builder or entrypoint, package metadata or lockfile, or that workflow.
-It builds the native executable, checks native syntax, and exercises
+for pull requests changing the Windows installer or its smoke, the native
+qualification contract, the standalone builder or entrypoint, package metadata
+or lockfile, or that workflow. It checks native syntax on the installed
+executable and exercises
 fresh installation, changed-byte replacement, identical reinstallation while a
 read handle denies deletion, and preservation of installed bytes when a candidate
 has an incompatible version or checksum. This scoped check does not run the full
@@ -46,10 +47,12 @@ standalone MCP qualification or publication aggregation rehearsal.
 
 Every standalone build materializes the locked `mcp` and `syntax` extras.
 `scripts/standalone_build.py` collects CodeMap's grammar extensions and parser
-version metadata. It runs the resulting executable against a fresh repository
-and requires `navigation-profile` to return the exact JavaScript, TypeScript and
-TSX function declarations. An empty or partial profile fails the build even
-when the command succeeds. This smoke checks declaration discovery only.
+version metadata. To run the same syntax smoke on a local executable, use
+
+```bash
+python3 scripts/release_contract.py standalone-syntax-smoke --artifact dist/hashmarks
+```
+
 Wheel and sdist users can still opt into native parsing with the `syntax` extra.
 
 ## Full qualification
@@ -62,10 +65,19 @@ the wider release surfaces:
 - the standalone Windows x86_64 executable and the public PowerShell installer;
 - CLI and MCP startup from each native standalone;
 - install/upgrade behavior and version identity;
-- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, and reported version;
+- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, reported version and native syntax evidence;
 - a publication aggregation rehearsal that downloads the independently qualified Python, Linux/WSL, and Windows workflow artifacts, reconstructs the final publication manifest, materializes the exact public bundle, and verifies its manifest-derived asset membership.
 
 WSL intentionally uses the Linux executable and installer. It is not a third mirrored build.
+
+The installers must preserve the executable bytes. During native qualification,
+`scripts/release_contract.py` runs each candidate on a fresh fixture. It checks
+exact JavaScript, TypeScript and TSX declaration ranges, including a class method,
+and observes a JavaScript import and call site through Source. Navigation must
+retain the relationship limits and keep negative evidence inadmissible. An empty
+or partial profile fails even when the executable exits successfully.
+Publication requires the resulting v2 receipt. Version-only v1 receipts cannot
+qualify a new release.
 
 ## Automatic publication
 

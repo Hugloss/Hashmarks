@@ -292,6 +292,7 @@ jobs:
           HASHMARKS_INSTALL_DIR="$target" \
           HASHMARKS_VERSION="$version" \
             sh install.sh
+          cmp dist/hashmarks "$target/hashmarks"
           test "$("$target/hashmarks" --version)" = "hashmarks version $version"
       - name: Bind native Linux/WSL standalone qualification
         run: |

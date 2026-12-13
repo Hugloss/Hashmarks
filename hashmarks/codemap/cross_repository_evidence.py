@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING, cast
 
 from .change_impact import ChangeImpactOptions
 from .decision_session import ReadScopeOwner, diagnostic_producer
-from .freshness_map import FreshnessMapOptions, ownership_projection
+from .freshness_map import FreshnessMapOptions, project_ownership_summary
 from .project_impact_codec import expand_project_impact
 from .repository_observation import packet_digest
 
@@ -233,7 +233,7 @@ class RepositoryCrossRepository(ReadScopeOwner):
                 task, action, limit
             )
 
-            ownership = ownership_projection(action)
+            ownership = project_ownership_summary(action)
             unresolved = self._cross_unresolved_evidence(
                 impact.get("project_impact"),
                 expanded,

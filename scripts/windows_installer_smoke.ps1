@@ -1,5 +1,6 @@
 param(
     [Parameter(Mandatory = $true)][string]$Hashmarks,
+    [string]$SyntaxPython,
     [Parameter(Mandatory = $true)][string]$Version
 )
 
@@ -44,6 +45,16 @@ try {
     Assert-InstalledVersion
 
     $qualifiedHash = (Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+    if ($qualifiedHash -ne (Get-FileHash -LiteralPath $Hashmarks -Algorithm SHA256).Hash) {
+        throw "Windows installer changed the standalone bytes"
+    }
+    # The installer-only PR check has no later native qualification step.
+    if ($SyntaxPython) {
+        & $SyntaxPython "$PSScriptRoot\release_contract.py" standalone-syntax-smoke --artifact $target
+        if ($LASTEXITCODE -ne 0) {
+            throw "Installed Windows standalone native syntax smoke failed"
+        }
+    }
     [IO.File]::WriteAllText($target, "superseded installation bytes")
     if ((Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash -eq $qualifiedHash) {
         throw "changed-byte upgrade fixture did not change the installed bytes"

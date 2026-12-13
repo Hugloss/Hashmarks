@@ -54,20 +54,29 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
-Read `scope` before interpreting a zero. The inventory counts CodeMap records
+### Parser and relationship coverage
+
+Read `coverage` before interpreting a zero. The inventory counts source-visible CodeMap records
 under the requested path or in the explicit target files before target and
 overlap limits. It admits source-visible, parsed Python files (including
 settings-only files) and other parsed files with indexed declarations.
 `excluded_files` groups the rest by reason. An unavailable grammar, a failed
-parse, a syntax node bound and a visibility restriction are distinct. A
-policy-denied path can have no index record. Pruned or unreadable files outside
+parse and a syntax node bound have separate, fixed reason codes. Raw parser
+messages can contain source text and are withheld. Denied and outline-only
+members contribute no counts. A policy-denied request path can be identified
+without disclosing whether a member exists. Pruned or unreadable files outside
 the index are unknown. No empty result proves repository absence.
 
 Language capabilities describe the admitted index. Python calls and references
 are bounded static observations. JavaScript and TypeScript declarations and
 module imports do not establish call edges or exact test callers. A complete
-reference query can still have limited language support. `syntax_excluded`
-counts files whose syntax could not be used, even in a mixed scope.
+reference query can still have limited language support. Each language lists
+its declaration basis, syntax qualifications, indexed edges and bounded
+verification basis. Files without a recorded parse error may be path-only.
+Configured providers keep their own provenance. Per-target `language` and
+`coverage.call_analysis` distinguish bounded Python observations, unavailable
+call analysis and unknown provider capabilities. The table displays `?`
+for unsupported zero call counts and preserves positive associations.
 
 | Column | Meaning |
 | --- | --- |
@@ -138,12 +147,42 @@ Non-Python files with indexed functions, methods or classes contribute names. Ea
 The response reports the first and last paths sampled, skip reasons, body
 limits and up to eight groups per family with four locations each. The table
 shows shared terms, setting keys and the number of sites omitted by each
-preview. The range includes skipped paths. The endpoint is not a continuation
-cursor. For omitted sites or groups narrow the directory or pass up to 16
-explicit targets from the files to compare. This produces a new sample and
-can change the groups. Increasing the target limit does not widen the scan.
+preview. The range includes skipped paths. For files beyond the scan, narrow
+the directory or pass up to 16 explicit targets from the files to compare.
+This produces a new sample and can change the groups. Increasing the target
+limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+### Continue a bounded overlap preview
+
+To see more groups or sites from the **same** sample, append the returned
+`next_cursor` (family) or `next_sites_cursor` (group) suffix to the shared
+`overlap.cursor_prefix` without a separator. Treat both parts as opaque.
+The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
+`overlap_cursor` with overlap enabled. Keep the path and limit or the exact
+target list unchanged.
+
+```python
+with CodeMap(".") as repository:
+    first = repository.structure.navigation_profile(path="src", overlap=True)
+    sample = first["overlap"]
+    defaults = sample["python_defaults"]
+    if "next_cursor" in defaults:
+        page = repository.structure.navigation_profile(
+            path="src",
+            overlap=True,
+            overlap_cursor=sample["cursor_prefix"] + defaults["next_cursor"],
+        )
+```
+
+Each request reobserves the bounded sample. A change to the repository,
+policy, provider, scope or observed groups can invalidate the cursor. In
+that case start again without a cursor. Only the requested family or group
+has preview rows on a continuation. Other families retain their totals.
+`bounds.overlap_continuation` gives zero-based offsets. No cursor extends
+the file, byte or body bounds. An omitted cursor means only that this page
+has no further continuation of that kind.
 
 ## What the packet owns
 

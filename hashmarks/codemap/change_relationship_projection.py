@@ -32,6 +32,7 @@ _CHANGE_IMPACT_SURFACES = (
 
 
 def change_impact_roles(path: str) -> tuple[str, ...]:
+    """Project canonical path domains into the ordered change-impact surfaces."""
     domains = set(classify_repository_path(path))
     roles: list[str] = []
     if RepositoryDomain.TEST in domains:

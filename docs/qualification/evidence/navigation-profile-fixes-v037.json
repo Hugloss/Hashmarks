@@ -1,0 +1,595 @@
+{
+  "purpose": "Qualification of navigation-profile indexed scope and capability disclosure on Oh-Goon",
+  "base_revision": "7c4778049d34c082aa0bfcdb203511910e181eeb",
+  "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
+  "changed_package_file_sha256": {
+    "hashmarks/codemap/navigation_profile.py": "e1eb0517436a6a13c8cac79347ff5d73940f6b3c8ee38da3f9c8344d34d5466f",
+    "hashmarks/codemap/store_queries.py": "b62e105fcfea4bae9b06e1de2a66e5a2986686c2c867a24543430223f647705b",
+    "hashmarks/evidence_presentation.py": "7024dc0ec29a5eb2bc1624c6f2339a63de9d41ff3f4a346ed859f3107b8fc30f",
+    "hashmarks/navigation_table.py": "f033a2aa87660e168f09bd4553f8f6479395fea5a61e7e0d57d717daeff84111"
+  },
+  "environment": {
+    "python": "3.12.16",
+    "dependencies": {
+      "tree-sitter": "0.26.0",
+      "tree-sitter-language-pack": "0.13.0",
+      "pytest": "9.1.1"
+    }
+  },
+  "oh_goon": {
+    "revision": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+    "tree": "f87fd00c90d8fc46f36bdd5d463eb3d726a79650",
+    "clean_before_and_after": true,
+    "profiles": {
+      "absent-native": {
+        "provider_configuration": {
+          "available": false,
+          "version": null
+        },
+        "request": {
+          "path": "frontend/src",
+          "limit": 8,
+          "overlap": false
+        },
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "state_reuse_mode": "direct-existing-replay-state",
+        "started_at": "2026-12-13T13:28:03.720945+00:00",
+        "wall_seconds_informational_only": 1.331125,
+        "packet": {
+          "schema": "hashmarks.navigation-profile.v1",
+          "provider": "hashmarks",
+          "provider_version": "0.37.0",
+          "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
+          "repository_identity": "sha256:de376e89659acf2674d4bd213300411bccc285e968df7741110481a4a8ecc4b5",
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "bounds": {
+            "max_depth": 1,
+            "call_limit_per_symbol": 64,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3,
+            "overlap": false
+          },
+          "freshness": {
+            "generation": 2,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current",
+            "basis": "explicit-sync"
+          },
+          "selection": {
+            "basis": "longest-indexed-callables",
+            "path": "frontend/src",
+            "limit": 8,
+            "eligible_count": 0,
+            "selected_count": 0,
+            "omitted_count": 0
+          },
+          "coverage": {
+            "basis": "source-visible-indexed-files",
+            "scope": "selection-path",
+            "file_count": 342,
+            "files_with_parse_error": 315,
+            "groups": [
+              {
+                "language": "css",
+                "reason": null,
+                "file_count": 24
+              },
+              {
+                "language": "text",
+                "reason": null,
+                "file_count": 3
+              },
+              {
+                "language": "typescript",
+                "reason": "native-syntax-unavailable",
+                "file_count": 315
+              }
+            ],
+            "repository_wide_completeness": "not-claimed"
+          },
+          "summary": {
+            "symbol_count": 0,
+            "file_count": 0,
+            "context_lines": 0,
+            "verifier_file_count": 0
+          },
+          "targets": [],
+          "negative_evidence_admissible": false,
+          "execution_effect": "none",
+          "evidence_identity": "sha256:0b49a7e8113363c10cfad2746b9082f938c369702f9244ad9d4c168595bed1cb"
+        },
+        "table": "No eligible indexed functions or methods observed in this scope.\nIndexed scope: 342 source-visible files; 315 excluded by parse errors or unavailable syntax.\n  315 files: typescript: native-syntax-unavailable\nCoverage counts indexed files only; unindexed files are outside this scope.\n"
+      },
+      "configured-native": {
+        "provider_configuration": {
+          "available": true,
+          "version": "0.13.0"
+        },
+        "request": {
+          "path": "frontend/src",
+          "limit": 8,
+          "overlap": false
+        },
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "state_reuse_mode": "direct-existing-replay-state",
+        "started_at": "2026-12-13T13:28:05.069579+00:00",
+        "wall_seconds_informational_only": 2.109745,
+        "packet": {
+          "schema": "hashmarks.navigation-profile.v1",
+          "provider": "hashmarks",
+          "provider_version": "0.37.0",
+          "provider_implementation_identity": "sha256:a5f0e553cf4f78eb67f8eba2a983536737a6d91bce1818bdd9f6a18f41bea2d1",
+          "repository_identity": "sha256:de376e89659acf2674d4bd213300411bccc285e968df7741110481a4a8ecc4b5",
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "bounds": {
+            "max_depth": 1,
+            "call_limit_per_symbol": 64,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3,
+            "overlap": false
+          },
+          "freshness": {
+            "generation": 2,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current",
+            "basis": "explicit-sync"
+          },
+          "selection": {
+            "basis": "longest-indexed-callables",
+            "path": "frontend/src",
+            "limit": 8,
+            "eligible_count": 932,
+            "selected_count": 8,
+            "omitted_count": 924
+          },
+          "coverage": {
+            "basis": "source-visible-indexed-files",
+            "scope": "selection-path",
+            "file_count": 342,
+            "files_with_parse_error": 0,
+            "groups": [
+              {
+                "language": "css",
+                "reason": null,
+                "file_count": 24
+              },
+              {
+                "language": "text",
+                "reason": null,
+                "file_count": 3
+              },
+              {
+                "language": "typescript",
+                "reason": null,
+                "file_count": 315
+              }
+            ],
+            "repository_wide_completeness": "not-claimed"
+          },
+          "summary": {
+            "symbol_count": 8,
+            "file_count": 8,
+            "context_lines": 2151,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "target": "frontend/src/features/league/components/SharedPlanPanel.tsx::SharedPlanPanel",
+              "source_identity": "sha256:b3a1cd7fff2715d6869667c0516569483c49c5aced256763f31971e41c588d58",
+              "lines": [
+                50,
+                515
+              ],
+              "span_lines": 466,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 466,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 596,
+                "bytes": 42158
+              }
+            },
+            {
+              "target": "frontend/src/app/createApiClient.ts::createApiClient",
+              "source_identity": "sha256:1635a3d0f6bff6810319578299f3a20fd73ca9d956bfeadc315b6dd1dcb3b175",
+              "lines": [
+                12,
+                395
+              ],
+              "span_lines": 384,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 384,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 395,
+                "bytes": 20070
+              }
+            },
+            {
+              "target": "frontend/src/app/pages/RunsPage.tsx::RunsPage",
+              "source_identity": "sha256:35df7a52da713e71062c33bf1695e7247d8c7fd691b97c86c1d7e71bef4c687a",
+              "lines": [
+                51,
+                342
+              ],
+              "span_lines": 292,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 292,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 366,
+                "bytes": 16502
+              }
+            },
+            {
+              "target": "frontend/src/app/FleetRunProvider.tsx::FleetRunProvider",
+              "source_identity": "sha256:44625f0db23c41db71c86188ce1a597b0f9e84cfbe854f73c0d20c00a67480e3",
+              "lines": [
+                69,
+                349
+              ],
+              "span_lines": 281,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 281,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 384,
+                "bytes": 18180
+              }
+            },
+            {
+              "target": "frontend/src/features/game-tape/components/GameTapeFlow.tsx::GameTapeFlow",
+              "source_identity": "sha256:996a653ff1d24d4bbb4dcfd86b6d01c7ff3f0e44b9db7d7eaba6c42ed3e078b3",
+              "lines": [
+                23,
+                221
+              ],
+              "span_lines": 199,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 199,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 355,
+                "bytes": 34970
+              }
+            },
+            {
+              "target": "frontend/src/features/game-tape/components/GameTape.tsx::GameTapeRun",
+              "source_identity": "sha256:1993eb8934b326f3b9bc6e92fe32db3a2b58b32bfde1429b1ffd41d961e4d031",
+              "lines": [
+                78,
+                258
+              ],
+              "span_lines": 181,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 181,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 349,
+                "bytes": 22256
+              }
+            },
+            {
+              "target": "frontend/src/features/league/components/SavedPlanManager.tsx::SavedPlanManager",
+              "source_identity": "sha256:cfa067faeeb3424e10eef7a660dbfd476bab5b368d91d2d7eaca1f7b7b1aaa8a",
+              "lines": [
+                15,
+                193
+              ],
+              "span_lines": 179,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 179,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 207,
+                "bytes": 11636
+              }
+            },
+            {
+              "target": "frontend/src/features/history/components/PlanTrustReceipt.tsx::PlanTrustReceipt",
+              "source_identity": "sha256:c1b498f9024b1918178b3111f8b3b12cd3dbb3e3aa87882aed2f77e57ae12338",
+              "lines": [
+                15,
+                183
+              ],
+              "span_lines": 169,
+              "dimensions": {
+                "symbol_count": 1,
+                "file_count": 1,
+                "max_navigation_depth": 0,
+                "forwarding_only_symbol_count": 0,
+                "forwarding_unknown_symbol_count": 1,
+                "context_lines": 169,
+                "verifier_file_count": 0,
+                "cross_file_symbol_count": 0,
+                "unresolved_call_count": 0,
+                "external_or_unindexed_call_count": 0,
+                "target_exact_caller_count": 0
+              },
+              "coverage": {
+                "language": "typescript",
+                "indexed_call_relations": {
+                  "state": "unsupported",
+                  "basis": "no-qualified-indexed-call-provider"
+                },
+                "forwarding_provider": "unsupported-language",
+                "verification": {
+                  "basis": "bounded-related-file-evidence",
+                  "negative_evidence_admissible": false
+                },
+                "call_limit_reached": false,
+                "candidate_search_bounded": false,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": 0
+              },
+              "verification_paths": [],
+              "verification_paths_omitted": 0,
+              "file": {
+                "lines": 183,
+                "bytes": 17800
+              }
+            }
+          ],
+          "negative_evidence_admissible": false,
+          "execution_effect": "none",
+          "evidence_identity": "sha256:2a541a9fdcb58ea4a42406e98d77ecedf55ab68da11be1251853e92f3843c386"
+        },
+        "table": "8 of 932 targets (longest-indexed-callables, one hop, current)\nIndexed scope: 342 source-visible files; 0 excluded by parse errors or unavailable syntax.\nCoverage counts indexed files only; unindexed files are outside this scope.\nFileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target\n    596    466      466      1        1          ?        ?      0  frontend/src/features/league/components/SharedPlanPanel.tsx::SharedPlanPanel  [unavailable: indexed calls/callers]\n    395    384      384      1        1          ?        ?      0  frontend/src/app/createApiClient.ts::createApiClient  [unavailable: indexed calls/callers]\n    366    292      292      1        1          ?        ?      0  frontend/src/app/pages/RunsPage.tsx::RunsPage  [unavailable: indexed calls/callers]\n    384    281      281      1        1          ?        ?      0  frontend/src/app/FleetRunProvider.tsx::FleetRunProvider  [unavailable: indexed calls/callers]\n    355    199      199      1        1          ?        ?      0  frontend/src/features/game-tape/components/GameTapeFlow.tsx::GameTapeFlow  [unavailable: indexed calls/callers]\n    349    181      181      1        1          ?        ?      0  frontend/src/features/game-tape/components/GameTape.tsx::GameTapeRun  [unavailable: indexed calls/callers]\n    207    179      179      1        1          ?        ?      0  frontend/src/features/league/components/SavedPlanManager.tsx::SavedPlanManager  [unavailable: indexed calls/callers]\n    183    169      169      1        1          ?        ?      0  frontend/src/features/history/components/PlanTrustReceipt.tsx::PlanTrustReceipt  [unavailable: indexed calls/callers]\nSelected targets span 2151 distinct lines in 8 files including resolved direct calls.\nExternal includes unindexed calls. The Tests column counts related files.\n? marks unavailable indexed call evidence. Zero related tests does not establish absence.\n"
+      }
+    }
+  },
+  "validation": {
+    "focused_pytest_passed": 120,
+    "new_regression_cases": 11,
+    "agent_preflight": "passed",
+    "ty": "passed",
+    "pyright": "passed",
+    "integration_with_pr_542": {
+      "head_revision": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+      "application": "clean three-way application in an isolated worktree; no unmerged paths",
+      "combined_pytest_passed": 178,
+      "combined_pytest_files": [
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_evidence_presentation_contract.py",
+        "tests/test_mcp_contract.py",
+        "tests/test_documentation_links.py",
+        "tests/test_publication_docs.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_navigation_table.py"
+      ],
+      "combined_source_import_verified": true,
+      "changed_surface_ruff": "passed",
+      "whitespace_check": "passed"
+    }
+  },
+  "coordination": {
+    "related_pull_request": "https://github.com/Hugloss/Hashmarks/pull/542",
+    "related_head": "aedde3a3c9dcaa1309b05087e1aa53c597d37cd2",
+    "shared_findings_owned_there": [
+      "qualified function-local imports",
+      "physical file lines using universal newlines"
+    ]
+  },
+  "limitations": [
+    "Source execution of the coverage candidate, not a rebuilt release artifact.",
+    "Coverage counts source-visible indexed files only.",
+    "JavaScript/TypeScript indexed call relationships remain unsupported by navigation profiles.",
+    "Related verification paths are bounded evidence; empty results do not prove absence.",
+    "One invocation per frontend configuration; timings are informational, not a benchmark."
+  ],
+  "reproduction": [
+    "Use the locked project environment: uv sync --frozen --extra mcp --group test.",
+    "Use a clean checkout of oh-goon/oh-goon at the revision above. Open CodeMap(workspace, state_dir=separate_state, range_provider=TreeSitterRangeProvider()) for the absent-native mode, and TreeSitterRangeProvider.auto() for configured-native mode. Call structure.navigation_profile(path=\"frontend/src\", limit=8, overlap=False).",
+    "Restrict each observation to the same two available CPU cores. Retain the native packet and navigation_table(packet); compare coverage and capability fields, not elapsed times.",
+    "Run tests/test_navigation_profile_coverage.py for unavailable/empty/settings-only scopes, literal scope and visibility boundaries, unsupported TypeScript call evidence, and empty structured/compact/text presentation."
+  ]
+}

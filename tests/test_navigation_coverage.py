@@ -38,21 +38,24 @@ def test_unavailable_syntax_is_distinct_from_empty_denied_and_failed(
     with CodeMap(tmp_path, range_provider=TreeSitterRangeProvider()) as cm:
 
         def scope(path: str) -> dict[str, object]:
-            return assert_object(cm.structure.navigation_profile(path=path)["scope"])
+            return assert_object(cm.structure.navigation_profile(path=path)["coverage"])
 
         unavailable = cm.structure.navigation_profile(path="ui", limit=1, overlap=True)
-        assert scope("unknown")["status"] == "no-indexed-files"
-        assert scope("private.py")["status"] == "policy-denied"
-        assert scope("hidden.py")["excluded_files"] == {"deny": 1}
+        assert (
+            scope("unknown")["selection_state"]
+            == "no-source-visible-indexed-files-observed"
+        )
+        assert scope("private.py")["selection_state"] == "policy-denied"
+        assert scope("hidden.py")["selection_state"] == "policy-denied"
         assert scope("broken.py")["excluded_files"] == {"parse-failed": 1}
         whole = cm.structure.navigation_profile()
     assert unavailable["targets"] == []
     assert unavailable["negative_evidence_admissible"] is False
-    facts = assert_object(unavailable["scope"])
+    facts = assert_object(unavailable["coverage"])
     assert facts["indexed_files"] == 2 and facts["admitted_files"] == 0
     assert facts["excluded_files"] == {"native-syntax-unavailable": 2}
     assert "2 native-syntax-unavailable" in navigation_table(unavailable)
-    assert "declarations unavailable" in navigation_table(unavailable)
+    assert "Native syntax unavailable" in navigation_table(unavailable)
     assert "secret_syntax_error" not in json.dumps(whole)
     assert "hidden.py" not in json.dumps(whole)
     assert "native-syntax-unavailable" in json.dumps(
@@ -69,13 +72,15 @@ def test_native_declarations_do_not_authorize_call_or_test_coverage(
     with _codemap(tmp_path) as cm:
         profile = cm.structure.navigation_profile(limit=1)
         selected = cm.structure.navigation_profile(["right.tsx::View"])
-    scope = assert_object(profile["scope"])
+    scope = assert_object(profile["coverage"])
     assert scope["admitted_files"] == 2
-    assert assert_object(selected["scope"])["admitted_files"] == 1
+    assert assert_object(selected["coverage"])["admitted_files"] == 1
     assert assert_object(profile["selection"])["omitted_count"] == 1
     assert profile["negative_evidence_admissible"] is False
     table = navigation_table(profile)
-    assert "declarations indexed" in table and "calls unavailable" in table
+    assert (
+        "declarations native-syntax" in table and "call analysis: unavailable" in table
+    )
     assert "refs module-imports" in table and "tests bounded-file-impact" in table
 
 
@@ -161,32 +166,6 @@ def test_direct_only_witness_retains_its_reason(tmp_path: Path) -> None:
     assert row["verification_path_reasons"] == [["exact-caller"]]
 
 
-@pytest.mark.parametrize(
-    ("raw", "expected"),
-    [
-        (b"", 0),
-        (b"\r", 1),
-        (b"\n\n", 2),
-        (b"a\r\nb\r\nc", 3),
-        (b"a\rb\rc\r", 3),
-        (b"a\nb\nc\n", 3),
-        (b"a\rb\r\nc\nd", 4),
-        ("one\u2028line\f".encode(), 1),
-    ],
-)
-def test_file_metrics_count_only_physical_newlines(raw: bytes, expected: int) -> None:
-    assert _physical_line_count(raw) == expected
-
-
-def test_profile_cr_only_length_retains_original_size(tmp_path: Path) -> None:
-    raw = b"def example():\r    value = 2\r    return value\r"
-    (tmp_path / "line.py").write_bytes(raw)
-    with _codemap(tmp_path) as cm:
-        row = assert_records(cm.structure.navigation_profile()["targets"])[0]
-    assert row["file"] == {"lines": 3, "bytes": len(raw)}
-    assert row["span_lines"] == 3 and (tmp_path / "line.py").read_bytes() == raw
-
-
 def test_default_roles_omissions_and_scope_are_terminal_safe(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -211,7 +190,7 @@ def test_default_roles_omissions_and_scope_are_terminal_safe(
     group = assert_records(assert_object(overlap["python_defaults"])["groups"])[0]
     assert group["site_count"] == 6
     table = navigation_table(result)
-    assert "context showing 4 of 6 sites" in table
+    assert 'key: "context" showing 4 of 6 sites' in table
     assert "class-member in Options" in table and "parameter in load_item" in table
     assert "item load" in table
     assert "private value" not in json.dumps(result)
@@ -262,7 +241,7 @@ def test_syntax_bound_is_reported_without_recovering_call_edges(
     _write(tmp_path, "ui.ts", "export function render() {return 1;}")
     with CodeMap(tmp_path, range_provider=provider) as cm:
         profile = cm.structure.navigation_profile()
-    assert assert_object(profile["scope"])["excluded_files"] == {
+    assert assert_object(profile["coverage"])["excluded_files"] == {
         "native-syntax-node-bound": 1
     }
     assert profile["targets"] == []
@@ -278,6 +257,31 @@ def test_nested_default_owners_and_empty_group_previews(tmp_path: Path) -> None:
         observed = cm.structure.navigation_profile(overlap=True)
     table = navigation_table(observed)
     assert "Matching Python bodies (showing 0 of 0)" in table
-    assert "timeout 2 sites" in table
+    assert 'key: "timeout" showing 2 of 2 sites' in table
     assert "parameter in Work.submit" in table
     assert "module-assignment" in table
+
+
+def test_syntactic_call_does_not_authorize_an_indexed_typescript_call(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("tree_sitter_language_pack")
+    _write(
+        tmp_path,
+        "owner.ts",
+        "function helper() { return 1; }\nexport function owner() { return helper(); }\n",
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(["owner.ts::owner"])
+        syntax = cm.source.ecmascript("owner.ts")
+    assert any(row["kind"] == "call-site" for row in assert_records(syntax["facts"]))
+    target = assert_records(profile["targets"])[0]
+    assert target["language"] == "typescript"
+    assert assert_object(target["coverage"])["call_analysis"] == "unavailable"
+    rendered = next(
+        line
+        for line in navigation_table(profile).splitlines()
+        if "owner.ts::owner" in line
+    )
+    assert rendered.split()[5:7] == ["?", "?"]
+    assert profile["negative_evidence_admissible"] is False

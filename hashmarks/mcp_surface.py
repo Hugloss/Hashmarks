@@ -1024,6 +1024,7 @@ class HashmarksMcpSurface:
         path: str | None = None,
         limit: int | None = None,
         overlap: bool = False,
+        overlap_cursor: str | None = None,
     ) -> dict[str, object]:
         if targets is not None:
             if (
@@ -1049,7 +1050,11 @@ class HashmarksMcpSurface:
         def project() -> dict[str, object]:
             try:
                 return self._map.structure.navigation_profile(
-                    targets, path=path, limit=limit, overlap=overlap
+                    targets,
+                    path=path,
+                    limit=limit,
+                    overlap=overlap,
+                    overlap_cursor=overlap_cursor,
                 )
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc

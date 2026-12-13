@@ -1,0 +1,271 @@
+{
+  "artifact_replay": "Final deterministic source tree/ZIP identity and independent extracted-source test result are recorded in the PR description, after packaging these evidence files.",
+  "base_commit": "be5e5b7f7444492bec6b0c5d6c38e167aade8e74",
+  "baseline_test_freeze": {
+    "commit": "be5e5b7f7444492bec6b0c5d6c38e167aade8e74",
+    "files": {
+      "tests/test_codemap_derived_graph.py": "5746545b8fff019deaf1ee4e89630c38acd263384730a49c5b2b17e784e691fc",
+      "tests/test_cross_repository_evidence_packet.py": "3d1ef5622d727da6ba1b626d9b5563a5da4c3f3d82ec3c13916ef5fb0f453778",
+      "tests/test_evidence_freshness_map.py": "7ff46fbec6ed015d941a0872dac4902b352b50596895c0b89aae701241fc38da",
+      "tests/test_navigation_overlap.py": "10730af9cae0d2ad4ca2118636b89cfa07c2084e0e03860b315c96599353f18b",
+      "tests/test_navigation_profile.py": "56e1fb52726949f40176fe14d9df92cd7588e592dc2b581eb728f522f0f1c7e6",
+      "tests/test_navigation_profile_selection.py": "ce65a8df9cd017baa6a242d96f0b201151c578b2bddf32da8bfe85de6c38cc14",
+      "tests/test_structural_locality.py": "2ea921bab4614f2b6fa1741230fac3340c437b43af5c760cf223effaa4b7e458",
+      "tests/test_structural_locality_bound_scope.py": "04a093e2c0b4d43a421754ed471401d76a6bca0d7a191852e4755f610d8dca25",
+      "tests/test_structural_locality_direct_call_scope.py": "88c4daa3b4deaf7f4729d33075c86bc5cd8b4aaab0f989927bec963ed1aa4c7b",
+      "tests/test_structural_locality_import_call_scope.py": "9b068dd3e8486fcd53c0117907eb5895303fb475d833b08c01ead7f8ca34e136",
+      "tests/test_structural_locality_module_calls.py": "dd86751b97e7c1942d0994c924947893387ab7bc3dd9277df9b75e8032941fd4",
+      "tests/test_task_change_impact.py": "1075bb7d0dbcc2bd49dae121e09c017ff56ead8ed07c320090bb3d8b049a7f3c"
+    }
+  },
+  "candidate_source_sha256": {
+    "hashmarks/codemap/change_impact.py": "8c79d2e738e4b892128be2248c2e5ce8843a611a83474f8a83db57c17066a73d",
+    "hashmarks/codemap/change_relationship_projection.py": "78518dde05d484cf805d902939ef71b4f135d43964c47583d5c031ea14243735",
+    "hashmarks/codemap/cross_repository_evidence.py": "19ca7ef34cca57f3347245bb72b91d7130f83cd61ccd4ac0173c53d533112255",
+    "hashmarks/codemap/freshness_map.py": "b33e6046d8d122f2aa4175fffc65337b434288ca90069f489b4344c9c1e958bc",
+    "hashmarks/codemap/import_resolution.py": "63bbd062194589f3b9fcb4aec72bc223821355f274d5d76dd1d4bdaf3f4c189c",
+    "hashmarks/codemap/navigation_profile.py": "d277236dacfbd94217b0af22453e5b8c4fdbfd34dc379ffc8464aea90ee5eea5",
+    "hashmarks/codemap/python_call_bindings.py": "d9a9c6527e9fadcd4b2fda56fe3dce92e8436161db4b984a58cc17739bab6213",
+    "hashmarks/codemap/structural_locality.py": "cedc959a454315b93ea7173a8b0cde153d07ffc25c8c7aa8fcdf6de5e79e92bf",
+    "hashmarks/navigation_table.py": "3731e9c9e2a4c9a91a845ff4ffcdf4d9b452059895635fb0fe41eb915a192372",
+    "tests/test_navigation_profile.py": "661cc9836ab994043643f973225ff4e8bc889d79c58bc01f3c0cde3b4e6d4cdf",
+    "tests/test_navigation_projection_ownership.py": "4706f99ab6b90f80a2dac99d5818ebc31984be1fcccc5f3badf0bd37a5f675fb",
+    "tests/test_navigation_table.py": "0bb74d78389203c756066ac90b628d3be13929e46992cadb80b1153a7b492b43",
+    "tests/test_structural_locality_function_imports.py": "4724fd6056fa7198b088ad2a0a9a2763cbb510bea5f985be8f81cefc7ed4c107"
+  },
+  "date": "2026-12-13",
+  "findings_pr": "https://github.com/Hugloss/Hashmarks/pull/541",
+  "incoming_changes_since_baseline": "Documentation only: findings PRs #540 and #541. Production and test bytes unchanged.",
+  "limits": [
+    "Focused rings are not a complete native suite or release certification.",
+    "NP-3 structural-locality qualification remains OPEN: the lru_cache-decorated classifier remains an uncertain callable before and after.",
+    "NP-4 locality is complete only within the admitted eight-source-file subset; no repository-wide caller-absence claim.",
+    "Self-profile was observed before the incoming documentation and this qualification report were added; candidate production/test hashes bind the measured implementation."
+  ],
+  "new_regression_red_evidence": {
+    "candidate_safety_repairs": [
+      "source-visible member writes",
+      "alias occurrence bound before deduplication",
+      "unavailable local binding facts",
+      "writes to supporting re-export bindings"
+    ],
+    "original_local_import_cases": {
+      "failed": 11,
+      "passed": 19
+    },
+    "original_table_and_newline_cases": {
+      "failed": 6,
+      "passed": 7
+    }
+  },
+  "pull_request_base_commit": "7c4778049d34c082aa0bfcdb203511910e181eeb",
+  "raw_log_sha256": {
+    "agent-preflight.txt": "94a8f31d12e111b5ace1c2f212e40aacf9be8ec52071d83c016dbbe9b332d7b3",
+    "architecture-docs-tests.txt": "8ce299d1494817d673c2b61d204e3316b43d99e4eaf878cddda0821b574c10b0",
+    "baseline-tests.txt": "f0143c316b3ff052d501862069422272583b388e650b4a5d6becf46026f84167",
+    "candidate-tests.txt": "5d15da9390f965d73ce85c8b18df89193950a26c544780981dc6d09fcb2783a2",
+    "import-authority-tests.txt": "15469faecca1eb5b27ae86fa97309a5228ed0b77f3c27e754098f140c9fa3cd0",
+    "typecheck-isolated-environment.txt": "01ecbc311af391b93c3ac30fc130297739237dce31d17cd67668f0352eab6b99",
+    "typecheck.txt": "116b71bc0692f39dd47fa7c4d124bf3e276b114fbbb73e00fc1f956908ed9b18"
+  },
+  "refactor_contracts": {
+    "classification": {
+      "NP-3": "REFACTOR INTERNALLY",
+      "NP-4": "REFACTOR INTERNALLY"
+    },
+    "evidence": {
+      "bounded_public_packet_comparison": "projection-observations.json",
+      "frozen_source_and_tests": "validation.json: baseline_test_freeze, candidate_source_sha256; projection-locality.json: inputs",
+      "new_and_frozen_tests": "validation-output.txt; validation.json: test_runs and unchanged_baseline_test_files",
+      "rule_count_and_body_preservation": "projection-locality.json: rule_bodies",
+      "same_producer_locality": "projection-locality.json: comparison"
+    },
+    "independent_review": "navigation_review inspected the four production changes and new regression tests, found no concrete semantic or dependency concern; bounded read-only review.",
+    "locality_status": {
+      "NP-3": {
+        "reason": "One unresolved classify_repository_path call remains in each baseline role mapper and the shared candidate mapper; complete search bounds do not authorize resolution.",
+        "status": "OPEN"
+      },
+      "NP-4": {
+        "reason": "Zero unresolved outgoing repository calls before and after; identical depth and expanded bounds. External/unindexed calls and unknown global caller completeness remain qualified.",
+        "status": "complete-within-admitted-source-scope"
+      }
+    },
+    "preserved_contracts": [
+      "Public API signatures and serialized schema fields",
+      "Impact role order and nonexclusive classification",
+      "Missing, null, ambiguous and partial ownership facts",
+      "Unknown and stale evidence states",
+      "Full deterministic public packet bytes and identities on the admitted nine-file fixture"
+    ],
+    "remaining_uncertainty_basis": {
+      "interpretation": "Expected conservative callable-binding uncertainty, observed unchanged before and after the consolidation. No package-specific decorator exception added.",
+      "observer_rule": "PythonExportBinding.unwrapped_declaration requires no decorator_list; _python_imported_symbol_binding preserves that qualification.",
+      "source_fact": "Decorated by functools.lru_cache.",
+      "status": "NP-3 structural-locality qualification remains OPEN.",
+      "target": "hashmarks/codemap/repository_domains.py::classify_repository_path"
+    },
+    "retained_responsibilities": [
+      "ChangeImpact keeps visibility, changed-path exclusion, owner-path prioritization and verification attachment.",
+      "ChangeRelationship projection keeps graph provenance, graph depth and projection bounds.",
+      "FreshnessMap retains freshness and identity composition; CrossRepository retains cross-repository packet composition."
+    ],
+    "semantic_owners": {
+      "four_field_ownership_summary": "hashmarks/codemap/freshness_map.py::project_ownership_summary",
+      "ordered_impact_roles": "hashmarks/codemap/change_relationship_projection.py::change_impact_roles"
+    }
+  },
+  "retained_log_normalization": "Trailing whitespace and extra EOF blank lines removed from validation-output.txt; failure tracebacks and result contents retained.",
+  "runtime": {
+    "behavior_and_architecture": "CPython 3.12.16",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "dependency_authority": "committed uv.lock; frozen uv materialization",
+    "typecheck": "CPython 3.11.18"
+  },
+  "static_checks": {
+    "agent_preflight": "PASS; canonical Ruff 0.16.8, zero complexity findings and oversized production files",
+    "initial_isolated_typecheck": "ty passed; Pyright missing watchdog because its configured .venv did not contain typing dependencies; resolved by normal make typecheck materialization, without source changes",
+    "source_compileall": "PASS",
+    "typecheck": "PASS; ty and Pyright; normal .venv setup"
+  },
+  "table_render": {
+    "input_packet_ref": "https://github.com/Hugloss/Hashmarks/blob/3518c03db630ef1c14819d96965a418427ccf4e7/docs/qualification/evidence/navigation-profile-0.37.0/production.json",
+    "input_packet_sha256": "f051b734f57901a62ac8752e437eca0451e83d01a7f66b602a3145a2f21f590b",
+    "native_evidence_identity": "sha256:378976b6b4401bd4bc28ab96d75f9c0326925c1d5ba1170e5f05c61feac58a9e",
+    "native_packet_unchanged_after_render": true,
+    "output_file": "production-table-after.txt"
+  },
+  "test_runs": {
+    "architecture_docs": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_product_boundary.py",
+        "tests/test_semantic_ownership_architecture.py",
+        "tests/test_efficiency_architecture.py",
+        "tests/test_import_resolution_responsibility.py",
+        "tests/test_responsibility_naming.py",
+        "tests/test_component_architecture_contract.py",
+        "tests/test_refactoring_policy_boundary.py",
+        "tests/test_documentation_links.py",
+        "tests/test_source_hygiene.py"
+      ],
+      "passed": 92
+    },
+    "baseline": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_structural_locality.py",
+        "tests/test_structural_locality_import_call_scope.py",
+        "tests/test_structural_locality_direct_call_scope.py",
+        "tests/test_structural_locality_module_calls.py",
+        "tests/test_structural_locality_bound_scope.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_task_change_impact.py",
+        "tests/test_codemap_derived_graph.py",
+        "tests/test_cross_repository_evidence_packet.py",
+        "tests/test_evidence_freshness_map.py"
+      ],
+      "failed": 3,
+      "failure_cause": "AF_UNIX socket creation raises PermissionError [Errno 1] on unchanged base",
+      "passed": 212
+    },
+    "candidate": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_structural_locality.py",
+        "tests/test_structural_locality_import_call_scope.py",
+        "tests/test_structural_locality_direct_call_scope.py",
+        "tests/test_structural_locality_module_calls.py",
+        "tests/test_structural_locality_bound_scope.py",
+        "tests/test_navigation_profile.py",
+        "tests/test_navigation_profile_selection.py",
+        "tests/test_navigation_overlap.py",
+        "tests/test_task_change_impact.py",
+        "tests/test_codemap_derived_graph.py",
+        "tests/test_cross_repository_evidence_packet.py",
+        "tests/test_evidence_freshness_map.py",
+        "tests/test_structural_locality_function_imports.py",
+        "tests/test_navigation_table.py",
+        "tests/test_navigation_projection_ownership.py",
+        "--deselect",
+        "tests/test_task_change_impact.py::test_service_task_change_impact",
+        "--deselect",
+        "tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip",
+        "--deselect",
+        "tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map"
+      ],
+      "deselected": 3,
+      "passed": 290
+    },
+    "environment_blocked_nodes": [
+      "tests/test_task_change_impact.py::test_service_task_change_impact",
+      "tests/test_cross_repository_evidence_packet.py::test_cross_repository_packet_service_roundtrip",
+      "tests/test_evidence_freshness_map.py::test_service_exposes_freshness_map"
+    ],
+    "import_authority": {
+      "command": [
+        "taskset",
+        "-c",
+        "0,1",
+        ".venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_python_binding_consumer_evidence.py",
+        "tests/test_python_conditional_call_bindings.py",
+        "tests/test_python_export_authority.py",
+        "tests/test_reexport_binding_authority.py",
+        "tests/test_import_resolution_adversarial_bounds.py",
+        "tests/test_verification_python_bindings.py",
+        "tests/test_structural_locality_presentation_collections.py",
+        "tests/test_negative_evidence_structural_locality_symbol_bounds.py"
+      ],
+      "passed": 178,
+      "skip_reason": "Existing version-conditional PEP 695 test for Python <3.12 is skipped on Python 3.12",
+      "skipped": 1
+    },
+    "new_regression_cases": {
+      "local_imports": 45,
+      "newline_metrics": 10,
+      "projection_semantics": 20,
+      "table_projection": 3,
+      "total": 78
+    }
+  },
+  "unchanged_baseline_test_files": [
+    "tests/test_structural_locality.py",
+    "tests/test_structural_locality_import_call_scope.py",
+    "tests/test_structural_locality_direct_call_scope.py",
+    "tests/test_structural_locality_module_calls.py",
+    "tests/test_structural_locality_bound_scope.py",
+    "tests/test_navigation_profile_selection.py",
+    "tests/test_navigation_overlap.py",
+    "tests/test_task_change_impact.py",
+    "tests/test_codemap_derived_graph.py",
+    "tests/test_cross_repository_evidence_packet.py",
+    "tests/test_evidence_freshness_map.py"
+  ]
+}
