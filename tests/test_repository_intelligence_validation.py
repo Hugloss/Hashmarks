@@ -213,3 +213,32 @@ def test_public_validator_rejects_nonportable_payload() -> None:
     assert checked["valid"] is False
     assert "nonportable-evidence-payload" in assert_array(checked["reasons"])
     assert checked["normalized"] is None
+
+
+def test_impact_reverse_depth_must_be_observed_separately_and_in_bounds() -> None:
+    row: dict[str, object] = {
+        "path": "tests/test_owner.py",
+        "via": "task-owner-path",
+        "depth": 2,
+        "relation": "imports",
+        "reverse_depth": 1,
+    }
+    packet = {
+        "schema": "hashmarks.task-change-impact.v1",
+        "generation": 1,
+        "authority": "advisory",
+        "owner": "external",
+        "completeness": "not-claimed",
+        "bounds": {"depth": 1},
+        "surfaces": {"verification": [row]},
+    }
+    assert validate_repository_intelligence_evidence(packet)["valid"] is True
+    for invalid in (None, 0, -1, True, 2, "1"):
+        row["reverse_depth"] = invalid
+        checked = validate_repository_intelligence_evidence(packet)
+        assert checked["valid"] is False
+        assert "invalid-impact-reverse-depth" in assert_array(checked["reasons"])
+    row.update(via="task-selected-verification", reverse_depth=1)
+    assert validate_repository_intelligence_evidence(packet)["valid"] is False
+    del row["reverse_depth"]
+    assert validate_repository_intelligence_evidence(packet)["valid"] is True

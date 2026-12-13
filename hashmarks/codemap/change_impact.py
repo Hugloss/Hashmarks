@@ -103,6 +103,13 @@ class _ImpactCandidate:
     verification: dict[str, object] | None = None
 
     def attach_route(self, row: dict[str, object]) -> None:
+        previous = row.get("via")
+        if previous == "reverse-impact" and self.reason == "task-owner-path":
+            row["reverse_depth"] = row["depth"]
+        elif previous is not None and (
+            self.reason != previous or self.depth >= cast(int, row["depth"])
+        ):
+            return
         row.update(via=self.reason, depth=self.depth)
         if self.relation:
             row["relation"] = self.relation
@@ -163,17 +170,15 @@ class _ImpactState:
             key = (role, path)
             row = self.by_role_path.get(key)
             if row is None:
-                if len(surface) >= self.per_surface_limit:
+                if (
+                    candidate.reason != "reverse-impact"
+                    and len(surface) >= self.per_surface_limit
+                ):
                     continue
                 row = dict[str, object](path=path)
-                candidate.attach_route(row)
                 self.by_role_path[key] = row
                 surface.append(row)
-            elif (
-                row["via"] == "reverse-impact" and candidate.reason == "task-owner-path"
-            ):
-                # The observed owner chain also identifies the relation for this row.
-                candidate.attach_route(row)
+            candidate.attach_route(row)
             if candidate.verification:
                 row["verify"] = candidate.verification
                 row["selected"] = True
@@ -203,6 +208,15 @@ class _ImpactState:
             if key[0] and key[1]:
                 self.project_edges[key] = dict(row)
 
+    def _bound_reverse_surface(self, role: str) -> None:
+        # Merge one bounded root at a time. A later, nearer observation can
+        # displace an earlier row without retaining every root's candidates.
+        surface = self.surfaces[role]
+        surface.sort(key=lambda row: (cast(int, row["depth"]), str(row["path"])))
+        for omitted in surface[self.per_surface_limit :]:
+            del self.by_role_path[role, str(omitted["path"])]
+        del surface[self.per_surface_limit :]
+
     def merge_reverse_impact(self, impact: dict[str, Any]) -> None:
         self.impacted_projects.update(
             str(value) for value in impact.get("affected_projects", [])
@@ -214,16 +228,21 @@ class _ImpactState:
             if role not in self.surfaces or not isinstance(rows, list):
                 continue
             for row in rows:
-                if isinstance(row, dict):
+                if (
+                    isinstance(row, dict)
+                    and type(row.get("depth")) is int
+                    and row["depth"] > 0
+                ):
                     self.add(
                         _ImpactCandidate(
                             str(row.get("path") or ""),
-                            int(row.get("depth") or 1),
+                            row["depth"],
                             "reverse-impact",
                             relation=str(row.get("relation") or "") or None,
                             force_role=role,
                         )
                     )
+            self._bound_reverse_surface(role)
 
     def project_impact(self, encoding: str) -> dict[str, object] | None:
         if not self.project_depths:

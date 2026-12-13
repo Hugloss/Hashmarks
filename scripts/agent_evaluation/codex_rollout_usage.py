@@ -20,19 +20,38 @@ FIELDS = (
 )
 
 
+def _unique_record(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    record = dict(pairs)
+    if len(record) != len(pairs):
+        raise ValueError("ambiguous rollout record")
+    return record
+
+
+def _records(path: Path) -> Iterator[dict[str, Any]]:
+    with path.open(encoding="utf-8") as handle:
+        for line in handle:
+            if not line.strip():
+                continue
+            value = json.loads(line, object_pairs_hook=_unique_record)
+            if isinstance(value, dict):
+                yield value
+
+
 def thread_id_from_events(path: Path) -> str | None:
-    for line in path.read_text(errors="replace").splitlines():
-        try:
-            o = json.loads(line)
-        except Exception:
-            continue
-        if (
-            isinstance(o, dict)
-            and o.get("type") == "thread.started"
-            and isinstance(o.get("thread_id"), str)
-        ):
-            return o["thread_id"]
-    return None
+    thread_id = None
+    try:
+        for event in _records(path):
+            if event.get("type") != "thread.started":
+                continue
+            current = event.get("thread_id")
+            if not isinstance(current, str) or not current.strip():
+                return None
+            if thread_id is not None and current != thread_id:
+                return None
+            thread_id = current
+    except (ValueError, RecursionError):
+        return None
+    return thread_id
 
 
 def _walk(v: object) -> Iterator[dict[str, object]]:
@@ -45,52 +64,70 @@ def _walk(v: object) -> Iterator[dict[str, object]]:
             yield from _walk(x)
 
 
-def usage_from_rollout(path: Path) -> dict[str, int | None]:
+def _matches_session(path: Path, header: dict[str, Any], thread_id: str) -> bool:
+    if header.get("type") == "session_meta":
+        payload = header.get("payload")
+        return isinstance(payload, dict) and payload.get("id") == thread_id
+    # Some archived token logs lack session metadata. Only their exact
+    # historical basename identifies a thread, never a substring or mtime.
+    return path.name == f"rollout-{thread_id}.jsonl"
+
+
+def usage_from_rollout(
+    path: Path, *, thread_id: str | None = None
+) -> dict[str, int | None] | None:
     best: dict[str, int | None] = dict.fromkeys(FIELDS)
-    for line in path.read_text(errors="replace").splitlines():
-        try:
-            o = json.loads(line)
-        except Exception:
-            continue
-        for d in _walk(o):
-            for k in FIELDS:
-                v = d.get(k)
-                previous = best[k]
-                if isinstance(v, int) and v >= 0 and (previous is None or v > previous):
-                    best[k] = v
-    return best
+    observed = False
+    for event in _records(path):
+        if thread_id is not None and (
+            not observed or event.get("type") == "session_meta"
+        ):
+            if not _matches_session(path, event, thread_id):
+                return None
+        observed = True
+        for data in _walk(event):
+            for key in FIELDS:
+                count = data.get(key)
+                previous = best[key]
+                if (
+                    type(count) is int
+                    and count >= 0
+                    and (previous is None or count > previous)
+                ):
+                    best[key] = count
+    return best if observed else None
 
 
 def find_rollout(sessions_root: Path, thread_id: str) -> Path | None:
-    matches = []
-    for p in sessions_root.rglob("*.jsonl"):
-        if thread_id in p.name:
-            matches.append(p)
-            continue
+    match = None
+    for path in sessions_root.rglob("*.jsonl"):
         try:
-            head = p.open(errors="replace").read(8192)
-            if thread_id in head:
-                matches.append(p)
-        except OSError:
-            pass
-    return max(matches, key=lambda p: p.stat().st_mtime) if matches else None
+            header = next(_records(path), None)
+        except (OSError, ValueError, RecursionError):
+            continue
+        if header is None or not _matches_session(path, header, thread_id):
+            continue
+        if match is not None:
+            return None
+        match = path
+    return match
 
 
 def recover(events: Path, sessions_root: Path) -> dict[str, object]:
     tid = thread_id_from_events(events)
-    if not tid:
-        return {
-            "thread_id": None,
-            "rollout": None,
-            "usage": dict.fromkeys(FIELDS),
-            "recovered": False,
-        }
-    r = find_rollout(sessions_root, tid)
+    path = find_rollout(sessions_root, tid) if tid else None
+    usage = None
+    if path is not None:
+        try:
+            # Recheck the selected file's identity on the same stream as usage.
+            usage = usage_from_rollout(path, thread_id=tid)
+        except (OSError, ValueError, RecursionError):
+            usage = None
     return {
         "thread_id": tid,
-        "rollout": str(r) if r else None,
-        "usage": usage_from_rollout(r) if r else dict.fromkeys(FIELDS),
-        "recovered": r is not None,
+        "rollout": str(path) if usage is not None else None,
+        "usage": usage if usage is not None else dict.fromkeys(FIELDS),
+        "recovered": usage is not None,
     }
 
 

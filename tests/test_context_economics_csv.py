@@ -149,3 +149,41 @@ def test_context_economics_csv_rejects_boolean_measurement(
     assert_object(task["usage"])[counter] = True
     with pytest.raises(ValueError, match="measurements must be numeric"):
         _run(tmp_path, monkeypatch, _report(native=lane))
+
+
+@pytest.mark.parametrize("timing", ["omitted", "null", "zero"])
+def test_elapsed_time_uses_only_observed_pairs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timing: str
+) -> None:
+    lane = _lane(500, 0)
+    task = assert_records(lane["tasks"])[0]
+    if timing == "omitted":
+        del task["elapsed_ms"]
+    elif timing == "null":
+        task["elapsed_ms"] = None
+    raw, summary = _run(tmp_path, monkeypatch, _report(hashmarks=lane))
+    with raw.open(encoding="utf-8", newline="") as handle:
+        observed = {row["condition"]: row for row in csv.DictReader(handle)}
+    with summary.open(encoding="utf-8", newline="") as handle:
+        metrics = {row["metric"]: row for row in csv.DictReader(handle)}
+    assert metrics["input_tokens"]["paired_tasks"] == "1"
+    elapsed = metrics["elapsed_ms"]
+    if timing == "zero":
+        assert observed["hashmarks"]["elapsed_ms"] == "0.0"
+        assert elapsed["paired_tasks"] == "1"
+        assert elapsed["mean_reduction_pct"] == "100.0"
+    else:
+        assert observed["hashmarks"]["elapsed_ms"] == ""
+        assert elapsed["paired_tasks"] == "0"
+        assert elapsed["mean_reduction_pct"] == ""
+        assert elapsed["median_reduction_pct"] == ""
+
+
+@pytest.mark.parametrize("timing", [False, -1, float("inf"), float("nan")])
+def test_invalid_elapsed_time_cannot_produce_a_reduction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, timing: object
+) -> None:
+    lane = _lane(500, 5)
+    assert_records(lane["tasks"])[0]["elapsed_ms"] = timing
+    with pytest.raises(ValueError):
+        _run(tmp_path, monkeypatch, _report(hashmarks=lane))

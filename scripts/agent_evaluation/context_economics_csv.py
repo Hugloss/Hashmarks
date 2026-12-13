@@ -99,7 +99,7 @@ class _ProjectionContext:
             "correct_verification": bool(task.get("correct_verification")),
             "joint_success": bool(task.get("correct_first_edit"))
             and bool(task.get("correct_verification")),
-            "elapsed_ms": float(task.get("elapsed_ms") or 0),
+            "elapsed_ms": _elapsed_ms(task.get("elapsed_ms")),
             "input_tokens": usage.get("input_tokens"),
             "cached_input_tokens": usage.get("cached_input_tokens"),
             "output_tokens": usage.get("output_tokens"),
@@ -169,6 +169,15 @@ def _number(value: object) -> float:
     if not isinstance(value, (int, float, str)) or isinstance(value, bool):
         raise ValueError("economics measurements must be numeric")
     return float(value)
+
+
+def _elapsed_ms(value: object) -> float | None:
+    if value is None:
+        return None
+    elapsed = _number(value)
+    if not math.isfinite(elapsed) or elapsed < 0:
+        raise ValueError("elapsed_ms must be finite and nonnegative")
+    return elapsed
 
 
 def _summary(rows: list[dict[str, object]]) -> list[dict[str, object]]:
