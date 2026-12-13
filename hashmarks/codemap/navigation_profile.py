@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass
+from heapq import nsmallest
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -12,11 +14,13 @@ from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
 from .model import EvidenceVisibility
+from .providers import ECMASCRIPT_GRAMMARS
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
     VERIFICATION_MAX_DEPTH,
     LocalityNode,
+    LocalityReadReuse,
     locality_dimensions,
     locality_identity,
     locality_target_parts,
@@ -73,9 +77,69 @@ def _selection(
     return _Selection(canonical, "", len(canonical))
 
 
+def _capabilities(language: str, admitted: int) -> dict[str, str]:
+    """Describe the indexed edge kinds, independent of observed hit counts."""
+    if not admitted:
+        return {
+            "declarations": "unavailable",
+            "calls": "unavailable",
+            "references": "unknown",
+            "verifiers": "unknown",
+        }
+    if language == "python":
+        return {
+            "declarations": "indexed",
+            "calls": "bounded-static",
+            "references": "bounded-static",
+            "verifiers": "bounded-impact-and-callers",
+        }
+    return {
+        "declarations": "indexed",
+        "calls": "unavailable",
+        "references": "module-imports"
+        if language in ECMASCRIPT_GRAMMARS
+        else "unknown",
+        "verifiers": "bounded-file-impact",
+    }
+
+
+def _scope(structure: RepositoryStructure, selection: _Selection) -> dict[str, object]:
+    paths = tuple(sorted({target.split("::", 1)[0] for target in selection.targets}))
+    inventory = structure.store.navigation_inventory(selection.prefix, paths)
+    admitted: Counter[str] = Counter()
+    excluded: Counter[str] = Counter()
+    skipped: Counter[str] = Counter()
+    for language, state, count in inventory:
+        if state == "indexed":
+            admitted[language] = count
+        else:
+            excluded[state] += count
+            if language and state != "no-indexed-declarations":
+                skipped[language] += count
+    status = "observed" if inventory else "no-indexed-files"
+    if not inventory and selection.prefix:
+        decision = structure.files.decide(selection.prefix)
+        if decision.evidence_visibility is EvidenceVisibility.DENY:
+            status = "policy-denied"
+    return {
+        "status": status,
+        "indexed_files": admitted.total() + excluded.total(),
+        "admitted_files": admitted.total(),
+        "excluded_files": dict(excluded),
+        "languages": {
+            language: {
+                "files": admitted[language],
+                "syntax_excluded": skipped[language],
+                **_capabilities(language, admitted[language]),
+            }
+            for language in sorted(admitted.keys() | skipped.keys())
+        },
+    }
+
+
 def _measure(
-    structure: RepositoryStructure, target: str
-) -> tuple[dict[str, object], list[LocalityNode], list[str]]:
+    structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
+) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
     row = structure._exact_locality_target(target)
     if row["evidence_visibility"] != EvidenceVisibility.SOURCE.value:
         raise PermissionError(f"navigation requires source visibility: {target}")
@@ -84,9 +148,14 @@ def _measure(
         max_depth=1,
         call_limit_per_symbol=DEFAULT_CALL_LIMIT,
         ref_limit_per_symbol=DEFAULT_REF_LIMIT,
+        reuse=reuse,
     )
     root = nodes[0]  # Structural locality orders nodes by depth, starting at zero.
-    verifiers = structure._locality_verification_paths(row, root)
+    verification = structure._locality_verification(root, reuse)
+    verifiers = verification.impact | verification.callers
+    preview = nsmallest(
+        _VERIFIER_PREVIEW, verifiers, key=lambda p: (p not in verification.callers, p)
+    )
     # A traversal cutoff is a marker in locality detail, never a call site.
     cutoffs = sum(item.get("reason") == "call-limit-reached" for item in unresolved)
     dimensions = locality_dimensions(
@@ -118,12 +187,22 @@ def _measure(
                     root["unresolved_caller_candidates"]
                 ),
             },
-            "verification_paths": verifiers[:_VERIFIER_PREVIEW],
+            "verification_paths": preview,
+            "verification_path_reasons": verification.reasons(preview),
+            "exact_test_caller_files": len(verification.callers),
             "verification_paths_omitted": max(0, len(verifiers) - _VERIFIER_PREVIEW),
         },
         nodes,
         verifiers,
     )
+
+
+def _physical_line_count(raw: bytes) -> int:
+    """Universal newlines, without splitting or decoding the source."""
+    breaks = raw.count(b"\n")
+    if b"\r" in raw:
+        breaks += raw.count(b"\r") - raw.count(b"\r\n")
+    return breaks + int(bool(raw) and not raw.endswith((b"\n", b"\r")))
 
 
 def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object]:
@@ -133,7 +212,7 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
     return {
-        "lines": raw.count(b"\n") + int(bool(raw) and not raw.endswith(b"\n")),
+        "lines": _physical_line_count(raw),
         "bytes": len(raw),
     }
 
@@ -145,13 +224,13 @@ def _profile(
     rows = []
     symbols: dict[str, LocalityNode] = {}
     paths: set[str] = set()
-    files: dict[str, dict[str, object]] = {}
+    reuse = LocalityReadReuse()
     for target in targets:
-        row, nodes, verifiers = _measure(structure, target)
+        row, nodes, verifiers = _measure(structure, target, reuse)
         path = nodes[0]["path"]
-        if path not in files:
-            files[path] = _file_metrics(structure, path)
-        row["file"] = files[path]
+        if path not in reuse.files:
+            reuse.files[path] = _file_metrics(structure, path)
+        row["file"] = reuse.files[path]
         rows.append(row)
         symbols.update((node["symbol_id"], node) for node in nodes)
         paths.update(verifiers)
@@ -183,6 +262,7 @@ def _profile(
             "state": "stale" if freshness["stale"] else "current",
             "basis": "explicit-sync",
         },
+        "scope": _scope(structure, selection),
         "selection": {
             "basis": "explicit" if selection.targets else "longest-indexed-callables",
             "path": None if selection.targets else selection.prefix or ".",

@@ -38,11 +38,19 @@ PR CI checks a changed normal release request against the package, runtime, READ
 `.github/workflows/windows-installer.yml` adds the `Native Windows installer` check
 for pull requests changing the Windows installer or its smoke, the canonical
 standalone builder or entrypoint, package metadata or lockfile, or that workflow.
-It builds the native executable with the existing standalone owner and exercises
+It builds the native executable, checks native syntax, and exercises
 fresh installation, changed-byte replacement, identical reinstallation while a
 read handle denies deletion, and preservation of installed bytes when a candidate
 has an incompatible version or checksum. This scoped check does not run the full
 standalone MCP qualification or publication aggregation rehearsal.
+
+Every standalone build materializes the locked `mcp` and `syntax` extras.
+`scripts/standalone_build.py` collects CodeMap's grammar extensions and parser
+version metadata. It runs the resulting executable against a fresh repository
+and requires `navigation-profile` to return the exact JavaScript, TypeScript and
+TSX function declarations. An empty or partial profile fails the build even
+when the command succeeds. This smoke checks declaration discovery only.
+Wheel and sdist users can still opt into native parsing with the `syntax` extra.
 
 ## Full qualification
 

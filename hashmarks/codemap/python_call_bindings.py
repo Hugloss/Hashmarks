@@ -21,6 +21,7 @@ from .python_exports import (
     PythonExportBinding,
     python_class_member_binding,
     python_class_node,
+    python_import_target,
     python_reference_line,
     python_source_functions,
 )
@@ -44,7 +45,7 @@ def _position(node: ast.AST) -> _Position:
 class PythonLocalCallBindings:
     method_descriptors: Mapping[int, str]
     nested_calls: Mapping[tuple[_Position, int, str], int]
-    function_module_imports: Mapping[tuple[_Position, str], _Position]
+    function_imports: Mapping[tuple[_Position, str], _Position]
     receiver_calls: frozenset[tuple[_Position, int, str]]
     class_member_writes: frozenset[tuple[int, str | None]] | None
     imported_member_writes: frozenset[tuple[int, tuple[str, ...]]] | None
@@ -286,7 +287,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
                 (_position(scope.node), binding.name): _position(binding.node)
                 for scope in bindings.syntax.function_scopes.values()
                 for binding in scope.bindings.values()
-                if isinstance(binding.imported, ast.Import)
+                if binding.imported is not None
                 and bindings.syntax.lookup(binding.name, scope) is binding
             }
         ),
@@ -479,28 +480,31 @@ def python_nested_call_site(
     return (source, start) if start is not None else None
 
 
-def python_function_module_import(
+def python_function_import(
     snapshot: PythonAstSnapshot, source: str, name: str, line: int
-) -> ast.alias | None:
-    """Observe a uniquely bound explicit module import in this function before the call."""
+) -> PythonExportBinding:
+    """Observe a unique, unconditional import in this function before the call."""
     callers = python_source_functions(snapshot.function_definitions_by_qualname, source)
     if len(callers) != 1 or not any(
-        isinstance(node, ast.Import) for node in callers[0].body
+        isinstance(node, (ast.Import, ast.ImportFrom)) for node in callers[0].body
     ):
-        return None
-    position = python_local_call_bindings(snapshot).function_module_imports.get(
+        return PythonExportBinding("unknown")
+    position = python_local_call_bindings(snapshot).function_imports.get(
         (_position(callers[0]), name)
     )
     if position is None:
-        return None
-    return next(
-        (
-            alias
-            for node in callers[0].body
-            if isinstance(node, ast.Import)
-            for alias in node.names
-            if _position(alias) == position
-            and (alias.end_lineno or alias.lineno) < line
-        ),
-        None,
-    )
+        return PythonExportBinding("unknown")
+    for node in callers[0].body:
+        # The compact edge carries no column to order same-line reads.
+        if (
+            not isinstance(node, (ast.Import, ast.ImportFrom))
+            or (node.end_lineno or node.lineno) >= line
+        ):
+            continue
+        for alias in node.names:
+            if _position(alias) == position:
+                if isinstance(node, ast.Import):
+                    return PythonExportBinding("module", module_import=alias)
+                target = python_import_target(node, alias.name)
+                return PythonExportBinding("reexport", (target,))
+    return PythonExportBinding("unknown")

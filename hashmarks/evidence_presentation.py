@@ -777,6 +777,7 @@ def _navigation_profile(
         ctx,
         (
             ("selection", "qualification", "record"),
+            ("scope", "qualification", "record"),
             ("summary", "evidence_measurement", "record"),
             ("targets", "repository_structure", "records"),
             ("overlap", "repository_structure", "record"),
@@ -825,6 +826,7 @@ def _locality(
         ctx,
         (
             ("verification_paths", "verification", "values"),
+            ("verification_path_reasons", "verification", "values"),
             ("dimensions", "evidence_measurement", "record"),
         ),
     )
