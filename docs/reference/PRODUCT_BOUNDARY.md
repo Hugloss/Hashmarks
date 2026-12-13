@@ -395,6 +395,15 @@ native-tool, process-launch, sandbox or certification authority. Consumers
 resolve executable bytes and construct commands themselves. Keep old fields
 until their consumers explicitly migrate; do not silently reinterpret them.
 
+`validate_repository_intelligence_evidence` accepts historical
+`hashmarks.verification-plan.v1` packets that omit the target or authority
+fields. A supplied `verification_target` requires an available plan and
+must contain exactly the same path and test symbol as the plan, with a null
+symbol for a file or package. Supplied `command_intent_authority` and
+`execution_authority` must be `advisory-only` and `external`, respectively.
+This checks consistency within the packet without deriving a target from argv
+or authorizing execution.
+
 `task_decision_brief.safe` and `task_action_brief.status` are historical
 evidence-budget/readability labels. Their `status_scope` is always
 `evidence-role-coverage`: even `safe-fresh` does **not** say that an edit,
