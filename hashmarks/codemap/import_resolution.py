@@ -892,19 +892,22 @@ class RepositoryImports:
     @staticmethod
     def _js_import_path_candidates(source_path: str, target: str) -> list[str]:
         """Return lexical JS/TS import candidates without repository reads."""
-        if not target.startswith("."):
+        if target not in {".", ".."} and not target.startswith(("./", "../")):
+            return []
+        # URL components and escapes are not qualified filesystem paths.
+        if any(marker in target for marker in "?#%"):
             return []
         base = (Path(source_path).parent / target).as_posix()
         normalized = posixpath.normpath(base)
         if (
             posixpath.isabs(normalized)
-            or normalized in {"", ".", ".."}
+            or normalized in {"", ".."}
             or normalized.startswith("../")
         ):
             return []
         if normalized.startswith("./"):
             normalized = normalized[2:]
-        candidates = [normalized]
+        candidates = [] if normalized == "." else [normalized]
         explicit_suffix = Path(normalized).suffix.lower()
         source_variant_suffixes = {
             ".js": (".ts", ".tsx"),
@@ -920,9 +923,10 @@ class RepositoryImports:
         candidates.extend(
             normalized + suffix
             for suffix in (".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs")
+            if normalized != "."
         )
         candidates.extend(
-            normalized.rstrip("/") + suffix
+            posixpath.normpath(normalized.rstrip("/") + suffix)
             for suffix in (
                 "/index.ts",
                 "/index.tsx",
@@ -976,11 +980,13 @@ class RepositoryImports:
         self, source_path: str, target: str, *, pythonpath: tuple[str, ...] = ()
     ) -> list[str]:
         """Resolve import evidence by language while preserving exact resolver semantics."""
-        target = target.strip()
-        if not target:
-            return []
         source_row = self.reads.file_row(source_path)
         language = None if source_row is None else str(source_row["language"])
+        # ECMAScript specifiers are authored string values; whitespace can name
+        # a different module or make a request non-relative.
+        target = target if language in {"javascript", "typescript"} else target.strip()
+        if not target:
+            return []
         if language == "python":
             return self._resolve_python_import_paths(
                 source_path, target, pythonpath=pythonpath

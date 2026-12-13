@@ -1,0 +1,305 @@
+{
+  "baseline_packet_and_results": {
+    "baseline": {
+      "bounds": {
+        "call_limit_per_symbol": 64,
+        "max_depth": 1,
+        "overlap": false,
+        "ref_limit_per_symbol": 256,
+        "verification_max_depth": 3,
+        "verification_preview_per_target": 3
+      },
+      "coverage": {
+        "admitted_files": 3,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {},
+        "indexed_files": 3,
+        "languages": [
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "native-syntax",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 2,
+            "indexed_files": 1,
+            "indexed_import_edges": 1,
+            "indexed_symbols": 3,
+            "language": "javascript",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 1,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "native-syntax",
+            "files_without_parse_error": 2,
+            "indexed_call_edges": 0,
+            "indexed_callables": 2,
+            "indexed_files": 2,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "typescript",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 2,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "target-files",
+        "selection_state": "targets-observed"
+      },
+      "evidence_identity": "sha256:80ea46330e4cb1579095c424a5cda2891c58f76c109691e4034998039747c0d6",
+      "execution_effect": "none",
+      "freshness": {
+        "basis": "explicit-sync",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "state": "current"
+      },
+      "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+      "negative_evidence_admissible": false,
+      "provider": "hashmarks",
+      "provider_implementation_identity": "sha256:1029340a70c9ca2e6f2afbe3ecf9d34a1d036db0fc98bde0bbd6b2a268eedad6",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:c5dfd92f092d11cd5a9f28c54bc3503d87528f843e30e923cef3055a94f28315",
+      "schema": "hashmarks.navigation-profile.v1",
+      "selection": {
+        "basis": "explicit",
+        "eligible_count": 4,
+        "limit": 4,
+        "omitted_count": 0,
+        "path": null,
+        "selected_count": 4
+      },
+      "summary": {
+        "context_lines": 12,
+        "file_count": 3,
+        "symbol_count": 4,
+        "verifier_file_count": 0
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 189,
+            "lines": 9
+          },
+          "language": "javascript",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:154e980cd11e304aeae6b0a60b467ebd711ac769f63f23e505908caef97c12a8",
+          "span_lines": 3,
+          "target": "feature.mjs::renderValue",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 189,
+            "lines": 9
+          },
+          "language": "javascript",
+          "lines": [
+            6,
+            8
+          ],
+          "source_identity": "sha256:4724f53e05899dc88976539f66653898756a266899157be4b4011dfdec39a4e2",
+          "span_lines": 3,
+          "target": "feature.mjs::Renderer.render",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 74,
+            "lines": 3
+          },
+          "language": "typescript",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:56e942a80b775259f68837938e094ca338c89b41b77a408402cfa9e2817212b3",
+          "span_lines": 3,
+          "target": "feature.ts::typedValue",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 63,
+            "lines": 3
+          },
+          "language": "typescript",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:a6241d003a8945bae8a8de43de0170be106820902a2fd744768676b35e1a9915",
+          "span_lines": 3,
+          "target": "feature.tsx::Panel",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        }
+      ]
+    },
+    "results": [
+      {
+        "case": "missing-target-coverage",
+        "accepted": true
+      },
+      {
+        "case": "overstated-call-analysis",
+        "accepted": true
+      },
+      {
+        "case": "missing-target-language",
+        "accepted": true
+      },
+      {
+        "case": "wrong-target-language",
+        "accepted": true
+      },
+      {
+        "case": "contradictory-admission",
+        "accepted": true
+      },
+      {
+        "case": "invented-exclusion",
+        "accepted": true
+      }
+    ]
+  },
+  "candidate_results": [
+    {
+      "case": "missing-target-coverage",
+      "accepted": false,
+      "reason": "standalone native syntax target capability qualification differs"
+    },
+    {
+      "case": "overstated-call-analysis",
+      "accepted": false,
+      "reason": "standalone native syntax target capability qualification differs"
+    },
+    {
+      "case": "missing-target-language",
+      "accepted": false,
+      "reason": "standalone native syntax target capability qualification differs"
+    },
+    {
+      "case": "wrong-target-language",
+      "accepted": false,
+      "reason": "standalone native syntax target capability qualification differs"
+    },
+    {
+      "case": "contradictory-admission",
+      "accepted": false,
+      "reason": "standalone native syntax scoped coverage is missing"
+    },
+    {
+      "case": "invented-exclusion",
+      "accepted": false,
+      "reason": "standalone native syntax scoped coverage is missing"
+    }
+  ],
+  "unmodified_real_packet_accepted": true,
+  "candidate_gate_sha256": "5c55a9c4f591d9cc52bb7aa90db49235d853f0fc2bed71e5be351c050162f58d"
+}

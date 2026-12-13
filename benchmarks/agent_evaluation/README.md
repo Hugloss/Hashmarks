@@ -188,6 +188,138 @@ benchmark subject. The host owns model/provider/authentication and normal
 configuration. EvalShot observes and binds the actual executable, source,
 workspace, configuration, and exposure before measured work.
 
+### Retired native Codex experiments
+
+The separate `codex_agent_economics`, `codex_selective_scout_economics`,
+`codex_economics_matrix` and `codex_context_bridge` modules and their Make
+entry points have been retired. Native-agent launch, preflight, model/strategy
+selection, scout delegation, run directories and scoring belong to EvalShot.
+Use the three thin aliases above; configure the experiment in EvalShot instead
+of introducing replacement launch defaults in Hashmarks.
+
+The retired `current`/`selective` bridge, ambiguity-only real-scout protocol and
+model matrix remain recoverable from
+[their pinned source](https://github.com/Hugloss/Hashmarks/tree/7c4778049d34c082aa0bfcdb203511910e181eeb/scripts/agent_evaluation).
+Current EvalShot campaigns have their own protocol identities. This retirement
+establishes no experiment parity, measured agent improvement or behavioral
+verification result. The old runner graded selected edit/test paths; it did not
+execute a candidate patch, and one hardcoded verifier path per fixture was not
+proof of task-specific assertion coverage.
+
+The shared model-free fixture owners remain unchanged:
+`metrics_fresh_multi_repo` retains six localization tasks in each of
+`python-orders`, `typescript-dashboard` and `release-contracts`;
+`metrics_blind_worker_ab` retains their public questions and historical-note
+decoys. All 18 scenarios remain available to the retrieval and simulated-worker
+checks. They are localization fixtures, not a new behavioral benchmark. Reusing
+them in an EvalShot experiment requires an independently reviewed task/oracle
+contract and a new protocol identity.
+
+#### Legacy work traces and repair execution
+
+The following additional implementations have been retired. Their last callable
+source is pinned at
+[Hashmarks `de6f132b7f4b577ae4454608d25145bed94b4091`](https://github.com/Hugloss/Hashmarks/tree/de6f132b7f4b577ae4454608d25145bed94b4091/scripts/agent_evaluation).
+Use EvalShot's existing runtime adapters, bounded process execution, task
+admission, independent oracles and reporting for new agent experiments. No
+replacement executor or compatibility scorer is maintained in Hashmarks.
+
+| Retired family | Modules | Historical schemas |
+| --- | --- | --- |
+| Synthetic work traces and aggregate scoring | `emit_process_work_traces`, `score_agent_work` | `hashmarks.agent-work-trace.v1`, `hashmarks.agent-work-score.v1` |
+| Full-edit execution and category batches | `full_edit_verify_benchmark`, `run_full_edit_batch` | `hashmarks.full-edit-verify-comparison.v1`, `hashmarks.full-edit-verify-category.v1` |
+| Internal-agent execution and grading | `internal_agent_ledger`, `grade_internal_agent_runs` | `hashmarks.internal-agent-ledger.v1`, `hashmarks.internal-agent-evidence-efficiency.v1` |
+
+Review reproduced two false verification claims in the work scorer: a passing
+verification followed by another unverified edit to the same file, and a passing
+verification followed by a failed verification, both produced
+`verified_solution=true` and `work_score=100`. The scorer retained passed paths
+without binding them to the final source state or invalidating them after later
+events. An empty trace received a work score of 30. Those aggregate scores must
+not be interpreted as measured agent competence. The paired emitter also wrote
+an `edit_attempt` event for a selected packet path without modifying the file;
+its output therefore did not establish that an edit occurred.
+
+The full-edit executor launched source-selected Python and pytest without time
+or output bounds, mutated fixtures and used the secret expected owner for
+recovery after a failed verification. Its protocol disclosed that gold-driven
+recovery. A resulting green test was evidence about the controlled intervention,
+not an observed agent repair. The internal ledger likewise owned editing and
+pytest execution, while its grader trusted the caller's final `verified` flag
+without requiring a corresponding successful verification event or rechecking
+the sealed identity. That flag did not establish independent verification.
+
+Preserve old receipt bytes and the schemas above. These findings do not authorize
+silently regrading historical runs, converting a path selection into an executed
+edit, or treating self-reported verification as a qualified EvalShot result.
+Current localization and behavioral experiments need their own declared task,
+oracle and execution identities; the retired protocols have no automatic parity
+with them.
+
+The independent fixture owners remain available: `generate_full_edit_corpus`
+retains vocabulary mismatch, duplicate-symbol and dead-code decoys, cross-layer
+and configuration ownership, and non-obvious verification cases.
+`generate_hard_agent_corpus`, `score_hard_agent_decisions`,
+`sanitized_agent_swarm` and `process_swarm_real_repo_v2` retain their model-free
+repository-evidence qualification. Removing the legacy execution/scoring path
+does not discard these observer fixtures or introduce another fixture generator
+in EvalShot.
+
+#### Retired agent reports and eligibility checks
+
+Use EvalShot's configured benchmark for new agent trials and reports. Hashmarks
+has retired the Make targets `metrics-agent-trace`, `metrics-agent-experiment`,
+`metrics-agent-experiment-set`, `metrics-agent-regret` and
+`metrics-agent-regret-suite`, along with the format study's `summarize`
+operation. Their last callable source is
+[Hashmarks `661fa55077a9870ee0ca97cea30d2dbd074afc02`](https://github.com/Hugloss/Hashmarks/tree/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation).
+Keep original receipts, source revisions, producer names, denominators and
+failed or missing attempts together. These formats have no automatic conversion
+to EvalShot results or direct replacement for their eligibility decisions.
+
+Two different producers at that revision emitted
+`hashmarks.agent-experiment-report.v1`. Identify the producer before reading
+a historical report. The schema string alone cannot distinguish the layouts.
+
+| Historical producer and consumer | Report shape and denominator | Limitation |
+| --- | --- | --- |
+| [`experiment.assemble_experiment_report`](https://github.com/Hugloss/Hashmarks/blob/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation/experiment.py#L180-L235), consumed by the certificate functions and tests | `manifest_identity`, `coverage`, `lanes`, `rows` and `pareto_dominance`. Coverage counted lane × task entries. Each lane divided verified solutions by its run count and total cost by verified solutions. | One task grade applied to every lane. A failure-only trace could inherit a passing grade and rank first on cost. Certificate verification trusted supplied trace identities and accepted an empty bundle set. |
+| [`metrics_agent_experiment.run_experiment`](https://github.com/Hugloss/Hashmarks/blob/661fa55077a9870ee0ca97cea30d2dbd074afc02/scripts/agent_evaluation/metrics_agent_experiment.py#L306-L355), consumed by the experiment CLI and `metrics_agent_experiment_set` | `manifest_sha256`, `experiment_id`, `tasks` and `comparison`. The trace report paired one baseline and one Hashmarks run per task. The token comparison divided summed assisted input by summed baseline input and subtracted that fraction from one. | External verdicts and usage were matched by task, mode and run. Checking raw evidence hashes did not bind the token count in the separate usage record. |
+
+The historical `hashmarks.agent-trace-report.v3` required complete, eligible
+pairs for aggregate token savings. The `hashmarks.agent-experiment-set-report.v2`
+aggregated eligible experiments. Its public breadth check counted experiments,
+repositories and distinct repository/task/revision tuples separately from
+replication groups. In the three-experiment, 30-task fixture, changing only
+usage records from 6,000 to one assisted input token per run changed the
+reported reduction from 40% to 99.99% with the same manifests and raw bytes.
+The old public check passed both. New measurements need per-attempt grades and
+usage backed by the exact evidence for that attempt.
+
+Other retired calculations at the same pin include the following.
+
+- `economics` lane and complementarity summaries derived verified rates and
+  cost per verified solution from supplied flags. They had no independent
+  verification authority.
+- `metrics_agent_regret` and `metrics_agent_regret_suite` used required paths
+  per task. Comparisons required discovery in both modes. Opportunity totals
+  included complete runs only and could overlap. The old discovery list treated
+  equivalent `grep` and `hashmarks_grep` results differently. Repeated path
+  fields in a single 80-token read could yield 160 duplicate tokens.
+- [Evidence-format summaries](../../docs/qualification/AGENT_EVIDENCE_FORMATS.md#external-execution-and-grades)
+  counted complete case/model groups across all variants. An older prompt's
+  grades could attach to new trials with the same labels.
+
+#### Retained evidence consumers
+
+| Consumer | Scope |
+| --- | --- |
+| `import_harness_run` | `experiment.ExperimentLane` and `import_native_run` read native JSONL and emit ungraded `hashmarks.agent-experiment-bundle.v1` records. The native digest and decoded events use the same bytes. |
+| `agent_runner_journal`, `normalize_agent_trace`, `metrics_agent_trace.load_trace` | Preserve explicit tool mappings and historical v2 navigation events. `make metrics-agent-trace-normalize RUNNER_LOG=…` normalizes supplied logs without comparing outcomes. |
+| `score_agent_start` and `score_agent_post_edit_delta` | `economics.verification_surface` projects verification commands in model-free repository fixtures. |
+| `agent_evidence_format_study emit` and `audit_captures` | Freeze evidence variants and compare supplied response content, byte lengths and MCP projections in transport checks. |
+| `context_economics_csv`, `codex_rollout_usage` | Project historical Codex economics v1 reports and rollout logs. Old path scores and descriptive CSV reductions retain their original scope. They provide no new repair verdict or qualified performance claim. |
+
 ### Evidence and historical identity
 
 Current backend-navigation exports name `external-EvalShot` as the experiment

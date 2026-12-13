@@ -317,6 +317,23 @@ including supported aliases. Each row retains its `declaration_kind`, `source`,
 Unsupported specifiers or shadowed loaders stay unknown. Type-only imports do
 not become runtime call or reference facts.
 
+The ECMAScript CodeMap index consumes a narrow projection of qualified,
+value-syntax `require-call` module observations from this same interpreter.
+Those import edges carry `confidence="source-binding"`, separate from native
+static ES declarations and their compiler-resolution inputs.
+It reuses the admitted native tree and complete bounded lexical scope. Only
+observations with `qualification="qualified"` and no retained conditions or
+reasons are projected. Conditional and unknown observations, type-only
+requests and dynamic `import-call` observations are withheld. A qualified
+reference can occur in an authored conditional branch;
+its qualification does not prove that the branch or loader executes. Indexed
+file candidates remain advisory relationships with no runtime module identity
+or exact call-target authority. If binding qualification exceeds its bound,
+no partial CommonJS projection is retained; independently qualified static ES
+imports and declarations remain available. The binding interpreter signature
+is part of the ECMAScript index artifact identity, so an interpreter change
+cannot silently reuse older dependency edges for unchanged source bytes.
+
 `literal-expression` identifies native string occurrences and supported string
 expressions. Unsupported interpolated strings remain unknown. Python suppresses
 the native AST's internal f-string text fragments so they cannot masquerade as

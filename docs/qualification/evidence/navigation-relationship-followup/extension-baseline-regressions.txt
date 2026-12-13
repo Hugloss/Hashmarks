@@ -1,0 +1,266 @@
+FFFFFFFFFFFF..FFFF..FFFFFFFFF.FFFFFF...FF                                [100%]
+=================================== FAILURES ===================================
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.cjs-expected0-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.cjs-expected0-esm] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.js-expected1-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...: 'def js()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'js', 'signature': 'def js()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.js-expected1-esm] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...: 'def js()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'js', 'signature': 'def js()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner-expected2-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:56: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["symbol_resolution"] == "unresolved"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'symbol_resolution'
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner-expected2-esm] _
+tests/test_ecmascript_dependency_qualification.py:56: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["symbol_resolution"] == "unresolved"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'symbol_resolution'
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./missing.js-expected3-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...: 'def js()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'js', 'signature': 'def js()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[./missing.js-expected3-esm] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...: 'def js()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'js', 'signature': 'def js()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[owner-expected4-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...ion owner()'}] == []
+E
+E     Left contains 3 more items, first extra item: {'path': 'decoy.py', 'qualname': 'owner', 'signature': 'def owner()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[owner-expected4-esm] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...ion owner()'}] == []
+E
+E     Left contains 3 more items, first extra item: {'path': 'decoy.py', 'qualname': 'owner', 'signature': 'def owner()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[external.owner-expected5-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...ion owner()'}] == []
+E
+E     Left contains 3 more items, first extra item: {'path': 'decoy.py', 'qualname': 'owner', 'signature': 'def owner()'}
+E     Use -v to get more diff
+_ test_module_imports_cannot_gain_unrelated_short_name_symbols[external.owner-expected5-esm] _
+tests/test_ecmascript_dependency_qualification.py:55: in test_module_imports_cannot_gain_unrelated_short_name_symbols
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...ion owner()'}] == []
+E
+E     Left contains 3 more items, first extra item: {'path': 'decoy.py', 'qualname': 'owner', 'signature': 'def owner()'}
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[ ./owner.js-expected1-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['owner.js'] == []
+E
+E     Left contains one more item: 'owner.js'
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[ ./owner.js-expected1-esm] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['owner.js'] == []
+E
+E     Left contains one more item: 'owner.js'
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./owner.js -expected2-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['owner.js'] == []
+E
+E     Left contains one more item: 'owner.js'
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./owner.js -expected2-esm] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['owner.js'] == []
+E
+E     Left contains one more item: 'owner.js'
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./package -expected4-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['package/index.js'] == ['package /index.js']
+E
+E     At index 0 diff: 'package/index.js' != 'package /index.js'
+E     Use -v to get more diff
+_ test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./package -expected4-esm] _
+tests/test_ecmascript_dependency_qualification.py:92: in test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity
+    assert edge["resolved_paths"] == expected
+E   AssertionError: assert ['package/index.js'] == ['package /index.js']
+E
+E     At index 0 diff: 'package/index.js' != 'package /index.js'
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[source-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[source-esm] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[outline-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[outline-esm] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[deny-commonjs] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+_ test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[deny-esm] _
+tests/test_ecmascript_dependency_qualification.py:124: in test_module_symbol_uncertainty_preserves_file_disclosure_boundaries
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de... 'def cjs()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'cjs', 'signature': 'def cjs()'}
+E     Use -v to get more diff
+___________ test_tsx_module_imports_keep_symbol_identity_unresolved ____________
+tests/test_ecmascript_dependency_qualification.py:140: in test_tsx_module_imports_keep_symbol_identity_unresolved
+    assert edge["resolved_symbols"] == []
+E   AssertionError: assert [{'path': 'de...: 'def js()'}] == []
+E
+E     Left contains one more item: {'path': 'decoy.py', 'qualname': 'js', 'signature': 'def js()'}
+E     Use -v to get more diff
+_ test_script_references_to_python_members_survive_reverse_queries[source-commonjs] _
+tests/test_cross_language_reverse_impact.py:80: in test_script_references_to_python_members_survive_reverse_queries
+    assert impact["affected_files"] == [test_path]
+E   AssertionError: assert [] == ['tests/owner.test.cjs']
+E
+E     Right contains one more item: 'tests/owner.test.cjs'
+E     Use -v to get more diff
+_ test_script_references_to_python_members_survive_reverse_queries[source-esm] _
+tests/test_cross_language_reverse_impact.py:80: in test_script_references_to_python_members_survive_reverse_queries
+    assert impact["affected_files"] == [test_path]
+E   AssertionError: assert [] == ['src/owner.test.ts']
+E
+E     Right contains one more item: 'src/owner.test.ts'
+E     Use -v to get more diff
+_ test_script_references_to_python_members_survive_reverse_queries[outline-commonjs] _
+tests/test_cross_language_reverse_impact.py:80: in test_script_references_to_python_members_survive_reverse_queries
+    assert impact["affected_files"] == [test_path]
+E   AssertionError: assert [] == ['tests/owner.test.cjs']
+E
+E     Right contains one more item: 'tests/owner.test.cjs'
+E     Use -v to get more diff
+_ test_script_references_to_python_members_survive_reverse_queries[outline-esm] _
+tests/test_cross_language_reverse_impact.py:80: in test_script_references_to_python_members_survive_reverse_queries
+    assert impact["affected_files"] == [test_path]
+E   AssertionError: assert [] == ['src/owner.test.ts']
+E
+E     Right contains one more item: 'src/owner.test.ts'
+E     Use -v to get more diff
+_ test_script_reference_reaches_python_owner_through_python_consumer[commonjs] _
+tests/test_cross_language_reverse_impact.py:104: in test_script_reference_reaches_python_owner_through_python_consumer
+    assert impact["levels"] == [["src/consumer.py"], [test_path]]
+E   AssertionError: assert [['src/consumer.py']] == [['src/consum...er.test.cjs']]
+E
+E     Right contains one more item: ['tests/owner.test.cjs']
+E     Use -v to get more diff
+___ test_script_reference_reaches_python_owner_through_python_consumer[esm] ____
+tests/test_cross_language_reverse_impact.py:104: in test_script_reference_reaches_python_owner_through_python_consumer
+    assert impact["levels"] == [["src/consumer.py"], [test_path]]
+E   AssertionError: assert [['src/consumer.py']] == [['src/consum...ner.test.ts']]
+E
+E     Right contains one more item: ['tests/owner.test.ts']
+E     Use -v to get more diff
+___ test_warm_script_import_changes_requalify_the_python_shortcut[commonjs] ____
+tests/test_cross_language_reverse_impact.py:172: in test_warm_script_import_changes_requalify_the_python_shortcut
+    assert cm.relationships.tests("src/owner.py")["tests"] == expected
+E   AssertionError: assert ['tests/test_owner.py'] == ['tests/owner...est_owner.py']
+E
+E     At index 0 diff: 'tests/test_owner.py' != 'tests/owner.test.cjs'
+E     Right contains one more item: 'tests/test_owner.py'
+E     Use -v to get more diff
+______ test_warm_script_import_changes_requalify_the_python_shortcut[esm] ______
+tests/test_cross_language_reverse_impact.py:172: in test_warm_script_import_changes_requalify_the_python_shortcut
+    assert cm.relationships.tests("src/owner.py")["tests"] == expected
+E   AssertionError: assert ['tests/test_owner.py'] == ['tests/owner...est_owner.py']
+E
+E     At index 0 diff: 'tests/test_owner.py' != 'tests/owner.test.ts'
+E     Right contains one more item: 'tests/test_owner.py'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.cjs-expected0-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.cjs-expected0-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.js-expected1-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner.js-expected1-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner-expected2-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./owner-expected2-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./missing.js-expected3-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[./missing.js-expected3-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[owner-expected4-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[owner-expected4-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[external.owner-expected5-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_imports_cannot_gain_unrelated_short_name_symbols[external.owner-expected5-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[ ./owner.js-expected1-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[ ./owner.js-expected1-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./owner.js -expected2-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./owner.js -expected2-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./package -expected4-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_specifier_whitespace_is_part_of_forward_and_reverse_identity[./package -expected4-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[source-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[source-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[outline-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[outline-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[deny-commonjs]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_module_symbol_uncertainty_preserves_file_disclosure_boundaries[deny-esm]
+FAILED tests/test_ecmascript_dependency_qualification.py::test_tsx_module_imports_keep_symbol_identity_unresolved
+FAILED tests/test_cross_language_reverse_impact.py::test_script_references_to_python_members_survive_reverse_queries[source-commonjs]
+FAILED tests/test_cross_language_reverse_impact.py::test_script_references_to_python_members_survive_reverse_queries[source-esm]
+FAILED tests/test_cross_language_reverse_impact.py::test_script_references_to_python_members_survive_reverse_queries[outline-commonjs]
+FAILED tests/test_cross_language_reverse_impact.py::test_script_references_to_python_members_survive_reverse_queries[outline-esm]
+FAILED tests/test_cross_language_reverse_impact.py::test_script_reference_reaches_python_owner_through_python_consumer[commonjs]
+FAILED tests/test_cross_language_reverse_impact.py::test_script_reference_reaches_python_owner_through_python_consumer[esm]
+FAILED tests/test_cross_language_reverse_impact.py::test_warm_script_import_changes_requalify_the_python_shortcut[commonjs]
+FAILED tests/test_cross_language_reverse_impact.py::test_warm_script_import_changes_requalify_the_python_shortcut[esm]
+33 failed, 8 passed in 2.16s

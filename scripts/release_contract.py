@@ -511,9 +511,24 @@ def _check_standalone_declarations(
 
 
 def _check_standalone_navigation(packet: dict[str, object]) -> str:
-    _check_standalone_declarations(packet, _STANDALONE_SYNTAX_TARGETS)
+    rows = _check_standalone_declarations(packet, _STANDALONE_SYNTAX_TARGETS)
+    for target, row in rows.items():
+        language = "javascript" if target.startswith("feature.mjs::") else "typescript"
+        _check_standalone_target_capability(row, language)
     _check_standalone_navigation_coverage(packet)
     return _native_implementation_identity(packet)
+
+
+def _check_standalone_target_capability(row: dict[str, object], language: str) -> None:
+    coverage = row.get("coverage")
+    if (
+        row.get("language") != language
+        or not isinstance(coverage, dict)
+        or coverage.get("call_analysis") != "unavailable"
+    ):
+        raise ValueError(
+            "standalone native syntax target capability qualification differs"
+        )
 
 
 def _check_standalone_language(
@@ -548,10 +563,15 @@ def _check_standalone_scope_coverage(
     packet: dict[str, object], counts: dict[str, int], *, syntax_qualified: bool = True
 ) -> None:
     coverage = packet.get("coverage")
+    expected = {
+        "scope": "target-files",
+        "indexed_files": sum(counts.values()),
+        "admitted_files": sum(counts.values()),
+        "excluded_files": {},
+    }
     if (
         not isinstance(coverage, dict)
-        or coverage.get("scope") != "target-files"
-        or coverage.get("indexed_files") != sum(counts.values())
+        or any(coverage.get(key) != value for key, value in expected.items())
         or coverage.get("negative_evidence_admissible") is not False
     ):
         raise ValueError("standalone native syntax scoped coverage is missing")
@@ -579,12 +599,8 @@ def _check_standalone_native_ranges(packet: dict[str, object]) -> str:
         expected = _STANDALONE_NATIVE_RANGE_DECLARATIONS[target]
         if row["source_identity"] != expected["source_identity"]:
             raise ValueError("standalone native range source identity does not match")
-        coverage = row.get("coverage")
-        if (
-            not isinstance(coverage, dict)
-            or coverage.get("call_analysis") != "unavailable"
-        ):
-            raise ValueError("standalone native range call analysis limits differ")
+        language = "csharp" if target.startswith("Feature.cs::") else "java"
+        _check_standalone_target_capability(row, language)
     _check_standalone_scope_coverage(
         packet, {"csharp": 1, "java": 1}, syntax_qualified=False
     )

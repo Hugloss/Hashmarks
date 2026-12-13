@@ -39,13 +39,23 @@ def _navigation_packet() -> dict[str, object]:
     return {
         "provider_implementation_identity": "sha256:" + "a" * 64,
         "targets": [
-            {"target": target, "lines": lines, "source_identity": "sha256:" + "b" * 64}
+            {
+                "target": target,
+                "lines": lines,
+                "source_identity": "sha256:" + "b" * 64,
+                "language": "javascript"
+                if target.startswith("feature.mjs::")
+                else "typescript",
+                "coverage": {"call_analysis": "unavailable"},
+            }
             for target, lines in declarations
         ],
         "negative_evidence_admissible": False,
         "coverage": {
             "scope": "target-files",
             "indexed_files": 3,
+            "admitted_files": 3,
+            "excluded_files": {},
             "negative_evidence_admissible": False,
             "languages": [
                 {
@@ -74,6 +84,7 @@ def _native_range_packet() -> dict[str, object]:
                 "target": target,
                 "lines": list(row["lines"]),
                 "source_identity": row["source_identity"],
+                "language": "csharp" if target.startswith("Feature.cs::") else "java",
                 "coverage": {"call_analysis": "unavailable"},
             }
             for target, row in release_contract._STANDALONE_NATIVE_RANGE_DECLARATIONS.items()
@@ -82,6 +93,8 @@ def _native_range_packet() -> dict[str, object]:
         "coverage": {
             "scope": "target-files",
             "indexed_files": 2,
+            "admitted_files": 2,
+            "excluded_files": {},
             "negative_evidence_admissible": False,
             "languages": [
                 {
@@ -196,7 +209,11 @@ def test_native_ranges_reject_missing_declarations(missing: int) -> None:
         ("source_identity", None, "declaration evidence is missing"),
         ("source_identity", "sha256:invalid", "declaration evidence is missing"),
         ("source_identity", "sha256:" + "c" * 64, "source identity does not match"),
-        ("coverage", {"call_analysis": "available"}, "call analysis limits differ"),
+        (
+            "coverage",
+            {"call_analysis": "available"},
+            "target capability qualification differs",
+        ),
     ],
 )
 def test_native_ranges_reject_wrong_declaration_evidence(
@@ -208,6 +225,23 @@ def test_native_ranges_reject_wrong_declaration_evidence(
     rows[0][field] = value
 
     with pytest.raises(ValueError, match=message):
+        release_contract._check_standalone_native_ranges(packet)
+
+
+@pytest.mark.parametrize("target_index", [0, 1])
+@pytest.mark.parametrize("language", [None, "typescript"])
+def test_native_ranges_require_each_target_language(
+    target_index: int, language: str | None
+) -> None:
+    packet = _native_range_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    if language is None:
+        rows[target_index].pop("language")
+    else:
+        rows[target_index]["language"] = language
+
+    with pytest.raises(ValueError, match="target capability qualification differs"):
         release_contract._check_standalone_native_ranges(packet)
 
 
@@ -332,6 +366,77 @@ def test_syntax_smoke_rejects_unqualified_or_overstated_navigation_coverage(
 
     with pytest.raises(ValueError, match="coverage or relationship limits differ"):
         release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize("target_index", range(4))
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("language", None),
+        ("language", "python"),
+        ("coverage", None),
+        ("coverage", {}),
+        ("coverage", {"call_analysis": "bounded-static"}),
+        ("coverage", {"call_analysis": "unknown"}),
+    ],
+)
+def test_syntax_smoke_rejects_missing_or_overstated_target_capability(
+    target_index: int,
+    field: str,
+    value: object,
+) -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    if value is None:
+        rows[target_index].pop(field)
+    else:
+        rows[target_index][field] = value
+
+    with pytest.raises(ValueError, match="target capability qualification differs"):
+        release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("admitted_files", None),
+        ("admitted_files", 0),
+        ("excluded_files", None),
+        ("excluded_files", {"native-syntax-unavailable": 3}),
+    ],
+)
+@pytest.mark.parametrize("native_ranges", [False, True])
+def test_syntax_smoke_rejects_inconsistent_admitted_inventory(
+    field: str,
+    value: object,
+    native_ranges: bool,
+) -> None:
+    packet = _native_range_packet() if native_ranges else _navigation_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    if value is None:
+        coverage.pop(field)
+    else:
+        coverage[field] = value
+
+    with pytest.raises(ValueError, match="scoped coverage is missing"):
+        if native_ranges:
+            release_contract._check_standalone_native_ranges(packet)
+        else:
+            release_contract._check_standalone_navigation(packet)
+
+
+def test_syntax_smoke_keeps_additional_qualified_evidence() -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    for row in rows:
+        row["coverage"]["caller_reference_bound_complete"] = True
+        row["verification_path_reasons"] = []
+    packet["future_observation"] = {"status": "unknown"}
+
+    assert release_contract._check_standalone_navigation(packet) == "sha256:" + "a" * 64
 
 
 @pytest.mark.parametrize(

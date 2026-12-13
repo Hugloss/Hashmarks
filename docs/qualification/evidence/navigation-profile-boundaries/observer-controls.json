@@ -1,0 +1,2443 @@
+{
+  "frontend": {
+    "before": {
+      "command": [
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-followup/.venv/bin/python",
+        "/workspace/scratch/78f17a3e3b18/probe_frontend_relationship_boundaries.py"
+      ],
+      "python": "3.14.10",
+      "producer_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+      "producer_source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "313108144d44a02043e57e8494c8b84336c97a260729d05fd15d0936bf4fc26e",
+        "hashmarks/codemap/evidence_graph.py": "bf361420ad0dd52053b3643cecf3c7d44a6d7594ee66f27fffdf6bfd37d71837",
+        "hashmarks/codemap/providers.py": "aafa7294a65c7d93e9ba4a098e3e654ca0652fab523c95d87aaf0e799e5e4d08",
+        "hashmarks/codemap/ecmascript_syntax.py": "1db234cfaf34cad67985d1edc287671a87664eeb89ad513c4a25006a692cd6af",
+        "hashmarks/codemap/navigation_profile.py": "efab54f52811fe93b740147b992d68375228bb917fe693f330eba66427c44d7d"
+      },
+      "consumer_commit": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "node_control_command": [
+        "node",
+        "--input-type=module",
+        "--eval",
+        "for (const value of ['.owner', './.owner.ts']) { try { console.log(JSON.stringify({specifier:value,resolved:import.meta.resolve(value)})); } catch(error) { console.log(JSON.stringify({specifier:value,error:error.code})); } }"
+      ],
+      "node_version": "v24.24.0",
+      "node_control_stdout": "{\"specifier\":\".owner\",\"error\":\"ERR_INVALID_MODULE_SPECIFIER\"}\n{\"specifier\":\"./.owner.ts\",\"resolved\":\"file:///workspace/scratch/78f17a3e3b18/frontend-relationship-boundaries/dotprefix-bare/repo/tests/.owner.ts\"}\n",
+      "cases": [
+        {
+          "case": "esm-parent-runtime-ts",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 37
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 48
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:5d591c32886bc932c1110ae3624093098f1b51e8f4caee36eacc61caac6b0d69"
+            }
+          ]
+        },
+        {
+          "case": "esm-type-only",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 25,
+                  "end_byte": 42
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": true,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 43
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 71
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:b8426b790d55413cee06fb979d7935e3dccb527e01cb50c7d3f2c24c38156c36"
+            }
+          ]
+        },
+        {
+          "case": "esm-shadowed-binding",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 37
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 99
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:9075fbc3d9fe606174ca90c341ac8797dd0d1d67321b05c161d6e73db0945fe5"
+            }
+          ]
+        },
+        {
+          "case": "directory-nested",
+          "resolved_imports": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner/index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 34
+                },
+                "text": "'../src/owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 35
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 45
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:0681926dd15aca49340d9769a2b764384a186f5f456d428c25e3014a5da1c351"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-parent",
+          "resolved_imports": [
+            {
+              "target": "../",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 25
+                },
+                "text": "'../'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 26
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 36
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:20d0059ddf05cd5735645c930058a0ca2b5763fbf04408cffb845ef5887808aa"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-dot",
+          "resolved_imports": [
+            {
+              "target": "./",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 24
+                },
+                "text": "'./'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "./",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 25
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 35
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:050c7da697de182fb5848efdecd04fcdb809fdfc6e51527e07ae56082c0da1a4"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-explicit",
+          "resolved_imports": [
+            {
+              "target": "../index.ts",
+              "resolved_paths": [
+                "index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 33
+                },
+                "text": "'../index.ts'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../index.ts",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 34
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 44
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:a80babdc98e60a31e96a3399424f8006f9b6ba41236b40b30d69d4480f8f02eb"
+            }
+          ]
+        },
+        {
+          "case": "dotprefix-bare",
+          "resolved_imports": [
+            {
+              "target": ".owner",
+              "resolved_paths": [
+                "tests/.owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 28
+                },
+                "text": "'.owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": ".owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 29
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 39
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:6257d22090d3b2a0ffe57a7cee156e0532fa8be8917df0ff232bf7d09e4031dd"
+            }
+          ]
+        },
+        {
+          "case": "bare-control",
+          "resolved_imports": [
+            {
+              "target": "owner",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 27
+                },
+                "text": "'owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 28
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 38
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:f1d94b4d09da41974fe63ab180f588afe2be136dcd1e1cb006cb22bb532da1de"
+            }
+          ]
+        },
+        {
+          "case": "escape-control",
+          "resolved_imports": [
+            {
+              "target": "../../owner",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 33
+                },
+                "text": "'../../owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../../owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 34
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 44
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:d81566d02e059b54ad6adddfc27d87c8620aa1b03753e7492f0e3844d382f61c"
+            }
+          ]
+        },
+        {
+          "case": "known-commonjs",
+          "resolved_imports": [],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": []
+        },
+        {
+          "case": "runtime-cjs-source-cts",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.cjs",
+              "resolved_paths": [
+                "src/owner.cts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.cts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 38
+                },
+                "text": "'../src/owner.cjs'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.cjs",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 39
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 49
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:899be80a6ec35f42923d4d8d2819bdd09e501838f7f70470725e2f9aebcf8088"
+            }
+          ]
+        }
+      ],
+      "scope": "Neutral two-file fixtures. No consumer application execution, compiler enrichment or whole-repository replay."
+    },
+    "after": {
+      "command": [
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/.venv/bin/python",
+        "/workspace/scratch/78f17a3e3b18/probe_frontend_relationship_boundaries.py",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+        "/workspace/scratch/78f17a3e3b18/frontend-relationship-boundaries-candidate"
+      ],
+      "cwd": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+      "loaded_producer_module": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/hashmarks/__init__.py",
+      "python": "3.14.10",
+      "producer_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+      "producer_source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "d34400afa23b88b4974351e56e3f1ad2ba546177b8b5bb085973e885ba16eb01",
+        "hashmarks/codemap/evidence_graph.py": "bf361420ad0dd52053b3643cecf3c7d44a6d7594ee66f27fffdf6bfd37d71837",
+        "hashmarks/codemap/providers.py": "aafa7294a65c7d93e9ba4a098e3e654ca0652fab523c95d87aaf0e799e5e4d08",
+        "hashmarks/codemap/ecmascript_syntax.py": "1db234cfaf34cad67985d1edc287671a87664eeb89ad513c4a25006a692cd6af",
+        "hashmarks/codemap/navigation_profile.py": "efab54f52811fe93b740147b992d68375228bb917fe693f330eba66427c44d7d"
+      },
+      "consumer_commit": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "node_control_command": [
+        "node",
+        "--input-type=module",
+        "--eval",
+        "for (const value of ['.owner', './.owner.ts']) { try { console.log(JSON.stringify({specifier:value,resolved:import.meta.resolve(value)})); } catch(error) { console.log(JSON.stringify({specifier:value,error:error.code})); } }"
+      ],
+      "node_version": "v24.24.0",
+      "node_control_stdout": "{\"specifier\":\".owner\",\"error\":\"ERR_INVALID_MODULE_SPECIFIER\"}\n{\"specifier\":\"./.owner.ts\",\"resolved\":\"file:///workspace/scratch/78f17a3e3b18/frontend-relationship-boundaries-candidate/dotprefix-bare/repo/tests/.owner.ts\"}\n",
+      "cases": [
+        {
+          "case": "esm-parent-runtime-ts",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 37
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 48
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:5d591c32886bc932c1110ae3624093098f1b51e8f4caee36eacc61caac6b0d69"
+            }
+          ]
+        },
+        {
+          "case": "esm-type-only",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 25,
+                  "end_byte": 42
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": true,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 43
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 71
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:b8426b790d55413cee06fb979d7935e3dccb527e01cb50c7d3f2c24c38156c36"
+            }
+          ]
+        },
+        {
+          "case": "esm-shadowed-binding",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.js",
+              "resolved_paths": [
+                "src/owner.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 37
+                },
+                "text": "'../src/owner.js'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.js",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 38
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 99
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:9075fbc3d9fe606174ca90c341ac8797dd0d1d67321b05c161d6e73db0945fe5"
+            }
+          ]
+        },
+        {
+          "case": "directory-nested",
+          "resolved_imports": [
+            {
+              "target": "../src/owner",
+              "resolved_paths": [
+                "src/owner/index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 34
+                },
+                "text": "'../src/owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 35
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 45
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:0681926dd15aca49340d9769a2b764384a186f5f456d428c25e3014a5da1c351"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-parent",
+          "resolved_imports": [
+            {
+              "target": "../",
+              "resolved_paths": [
+                "index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 25
+                },
+                "text": "'../'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 26
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 36
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:20d0059ddf05cd5735645c930058a0ca2b5763fbf04408cffb845ef5887808aa"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-dot",
+          "resolved_imports": [
+            {
+              "target": "./",
+              "resolved_paths": [
+                "index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 24
+                },
+                "text": "'./'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "./",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 25
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 35
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:050c7da697de182fb5848efdecd04fcdb809fdfc6e51527e07ae56082c0da1a4"
+            }
+          ]
+        },
+        {
+          "case": "directory-root-explicit",
+          "resolved_imports": [
+            {
+              "target": "../index.ts",
+              "resolved_paths": [
+                "index.ts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.ts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 33
+                },
+                "text": "'../index.ts'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../index.ts",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 34
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 44
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:a80babdc98e60a31e96a3399424f8006f9b6ba41236b40b30d69d4480f8f02eb"
+            }
+          ]
+        },
+        {
+          "case": "dotprefix-bare",
+          "resolved_imports": [
+            {
+              "target": ".owner",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 28
+                },
+                "text": "'.owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": ".owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 29
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 39
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:6257d22090d3b2a0ffe57a7cee156e0532fa8be8917df0ff232bf7d09e4031dd"
+            }
+          ]
+        },
+        {
+          "case": "bare-control",
+          "resolved_imports": [
+            {
+              "target": "owner",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 27
+                },
+                "text": "'owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 28
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 38
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:f1d94b4d09da41974fe63ab180f588afe2be136dcd1e1cb006cb22bb532da1de"
+            }
+          ]
+        },
+        {
+          "case": "escape-control",
+          "resolved_imports": [
+            {
+              "target": "../../owner",
+              "resolved_paths": []
+            }
+          ],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 33
+                },
+                "text": "'../../owner'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../../owner",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 34
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 44
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:d81566d02e059b54ad6adddfc27d87c8620aa1b03753e7492f0e3844d382f61c"
+            }
+          ]
+        },
+        {
+          "case": "known-commonjs",
+          "resolved_imports": [],
+          "verification_paths": [],
+          "verification_path_reasons": [],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": []
+        },
+        {
+          "case": "runtime-cjs-source-cts",
+          "resolved_imports": [
+            {
+              "target": "../src/owner.cjs",
+              "resolved_paths": [
+                "src/owner.cts"
+              ]
+            }
+          ],
+          "verification_paths": [
+            "tests/owner.test.cts"
+          ],
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "call_analysis": "unavailable",
+          "exact_test_caller_files": 0,
+          "negative_evidence_admissible": false,
+          "module_facts": [
+            {
+              "kind": "module-declaration",
+              "declaration_kind": "import",
+              "source": {
+                "syntax_type": "string",
+                "range": {
+                  "start_byte": 20,
+                  "end_byte": 38
+                },
+                "text": "'../src/owner.cjs'",
+                "text_truncated": false,
+                "name": null
+              },
+              "module_specifier": "../src/owner.cjs",
+              "type_only": false,
+              "line": 1,
+              "syntax_type": "import_statement",
+              "range": {
+                "start_byte": 0,
+                "end_byte": 39
+              },
+              "scope": {
+                "syntax_type": "program",
+                "range": {
+                  "start_byte": 0,
+                  "end_byte": 49
+                }
+              },
+              "syntax_context": "value-syntax",
+              "parent_syntax_type": "program",
+              "evidence_identity": "sha256:899be80a6ec35f42923d4d8d2819bdd09e501838f7f70470725e2f9aebcf8088"
+            }
+          ]
+        }
+      ],
+      "scope": "Neutral two-file fixtures. No consumer application execution, compiler enrichment or whole-repository replay."
+    },
+    "comparison": {
+      "baseline_receipt": "/workspace/scratch/78f17a3e3b18/frontend-relationship-boundaries/receipt.json",
+      "candidate_receipt": "/workspace/scratch/78f17a3e3b18/frontend-relationship-boundaries-candidate/receipt.json",
+      "candidate_module": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup/hashmarks/__init__.py",
+      "candidate_cwd": "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+      "cases": 12,
+      "changed_cases": [
+        {
+          "case": "directory-root-parent",
+          "before": {
+            "resolved_imports": [
+              {
+                "target": "../",
+                "resolved_paths": []
+              }
+            ],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          },
+          "after": {
+            "resolved_imports": [
+              {
+                "target": "../",
+                "resolved_paths": [
+                  "index.ts"
+                ]
+              }
+            ],
+            "verification_paths": [
+              "tests/owner.test.ts"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          }
+        },
+        {
+          "case": "directory-root-dot",
+          "before": {
+            "resolved_imports": [
+              {
+                "target": "./",
+                "resolved_paths": []
+              }
+            ],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          },
+          "after": {
+            "resolved_imports": [
+              {
+                "target": "./",
+                "resolved_paths": [
+                  "index.ts"
+                ]
+              }
+            ],
+            "verification_paths": [
+              "owner.test.ts"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          }
+        },
+        {
+          "case": "dotprefix-bare",
+          "before": {
+            "resolved_imports": [
+              {
+                "target": ".owner",
+                "resolved_paths": [
+                  "tests/.owner.ts"
+                ]
+              }
+            ],
+            "verification_paths": [
+              "tests/owner.test.ts"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ]
+            ],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          },
+          "after": {
+            "resolved_imports": [
+              {
+                "target": ".owner",
+                "resolved_paths": []
+              }
+            ],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "call_analysis": "unavailable",
+            "exact_test_caller_files": 0,
+            "negative_evidence_admissible": false
+          }
+        }
+      ],
+      "unchanged_controls": 9,
+      "baseline_regressions": "6 failed, 7 passed",
+      "candidate_regression_ring": "37 passed",
+      "runtime_authority": "Advisory file associations only; call analysis unavailable, exact callers zero, negative evidence inadmissible in all cases."
+    }
+  },
+  "target_qualification": {
+    "baseline": {
+      "argv": [
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification/probe.py",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-followup",
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification"
+      ],
+      "observations": {
+        "control": {
+          "automatic": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 1,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": ".",
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": 3,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "unknown",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 3,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  3
+                ],
+                "span_lines": 3,
+                "target": "sample.py::run"
+              }
+            ]
+          },
+          "explicit": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "target-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "explicit",
+              "eligible_count": 1,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": null,
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": 3,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "unknown",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 3,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  3
+                ],
+                "span_lines": 3,
+                "target": "sample.py::run"
+              }
+            ]
+          },
+          "source_sha256": "2c0dace3fdd5d55c065323bc94645f9cdda3e34b750c71698b87cd489b6531dc"
+        },
+        "inverted": {
+          "automatic": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "no-eligible-callables-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 0,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": ".",
+              "selected_count": 0
+            },
+            "summary": {
+              "context_lines": 0,
+              "file_count": 0,
+              "symbol_count": 0,
+              "verifier_file_count": 0
+            },
+            "targets": []
+          },
+          "explicit": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "target-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "explicit",
+              "eligible_count": 1,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": null,
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": -1,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "unknown",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": -1,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 1,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  3,
+                  1
+                ],
+                "span_lines": -1,
+                "target": "sample.py::run"
+              }
+            ]
+          },
+          "source_sha256": "2c0dace3fdd5d55c065323bc94645f9cdda3e34b750c71698b87cd489b6531dc"
+        },
+        "mixed-native": {
+          "canonical_duplicates": {
+            "exception": "ValueError",
+            "message": "duplicate navigation target"
+          },
+          "coverage_equal": true,
+          "limit-1": {
+            "coverage": {
+              "admitted_files": 3,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {
+                "parse-failed": 1
+              },
+              "indexed_files": 4,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "python-ast",
+                  "excluded": {
+                    "parse-failed": 1
+                  },
+                  "files_without_parse_error": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 2,
+                  "indexed_files": 3,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 2,
+                  "language": "python",
+                  "parse_error_files": 1,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": 2,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                },
+                {
+                  "builtin_call_extraction": "not-emitted",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "native-syntax",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "typescript",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": 1,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 3,
+              "limit": 1,
+              "omitted_count": 2,
+              "path": ".",
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": 1,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 1,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  1
+                ],
+                "span_lines": 1,
+                "target": "first.py::first"
+              }
+            ]
+          },
+          "limit-2": {
+            "coverage": {
+              "admitted_files": 3,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {
+                "parse-failed": 1
+              },
+              "indexed_files": 4,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "python-ast",
+                  "excluded": {
+                    "parse-failed": 1
+                  },
+                  "files_without_parse_error": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 2,
+                  "indexed_files": 3,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 2,
+                  "language": "python",
+                  "parse_error_files": 1,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": 2,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                },
+                {
+                  "builtin_call_extraction": "not-emitted",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "native-syntax",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "typescript",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": 1,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 3,
+              "limit": 2,
+              "omitted_count": 1,
+              "path": ".",
+              "selected_count": 2
+            },
+            "summary": {
+              "context_lines": 2,
+              "file_count": 2,
+              "symbol_count": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 1,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  1
+                ],
+                "span_lines": 1,
+                "target": "first.py::first"
+              },
+              {
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 1,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  1
+                ],
+                "span_lines": 1,
+                "target": "second.py::second"
+              }
+            ]
+          }
+        },
+        "partial": {
+          "automatic": {
+            "coverage": {
+              "admitted_files": 0,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {
+                "parse-failed": 1
+              },
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "excluded": {
+                    "parse-failed": 1
+                  },
+                  "files_without_parse_error": 0,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 1,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "no-eligible-callables-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 0,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": ".",
+              "selected_count": 0
+            },
+            "summary": {
+              "context_lines": 0,
+              "file_count": 0,
+              "symbol_count": 0,
+              "verifier_file_count": 0
+            },
+            "targets": []
+          },
+          "explicit": {
+            "coverage": {
+              "admitted_files": 0,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {
+                "parse-failed": 1
+              },
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "excluded": {
+                    "parse-failed": 1
+                  },
+                  "files_without_parse_error": 0,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 1,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "target-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "explicit",
+              "eligible_count": 1,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": null,
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": 3,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "unavailable",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 3,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  1,
+                  3
+                ],
+                "span_lines": 3,
+                "target": "sample.py::run"
+              }
+            ]
+          },
+          "source_sha256": "2c0dace3fdd5d55c065323bc94645f9cdda3e34b750c71698b87cd489b6531dc"
+        },
+        "zero": {
+          "automatic": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "scoped-files",
+              "selection_state": "no-eligible-callables-observed"
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "eligible_count": 0,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": ".",
+              "selected_count": 0
+            },
+            "summary": {
+              "context_lines": 0,
+              "file_count": 0,
+              "symbol_count": 0,
+              "verifier_file_count": 0
+            },
+            "targets": []
+          },
+          "explicit": {
+            "coverage": {
+              "admitted_files": 1,
+              "basis": "source-visible-indexed-files",
+              "excluded_files": {},
+              "indexed_files": 1,
+              "languages": [
+                {
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "declaration_basis": "configured-provider-index",
+                  "files_without_parse_error": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_callables": 1,
+                  "indexed_files": 1,
+                  "indexed_import_edges": 0,
+                  "indexed_symbols": 1,
+                  "language": "python",
+                  "parse_error_files": 0,
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "relationship_completeness": "not-established",
+                  "syntax_qualified_files": null,
+                  "syntax_unavailable_files": 0,
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+                }
+              ],
+              "negative_evidence_admissible": false,
+              "scope": "target-files",
+              "selection_state": "targets-observed"
+            },
+            "selection": {
+              "basis": "explicit",
+              "eligible_count": 1,
+              "limit": 1,
+              "omitted_count": 0,
+              "path": null,
+              "selected_count": 1
+            },
+            "summary": {
+              "context_lines": 4,
+              "file_count": 1,
+              "symbol_count": 1,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "coverage": {
+                  "call_analysis": "unknown",
+                  "call_limit_reached": false,
+                  "caller_reference_bound_complete": true,
+                  "candidate_search_bounded": false,
+                  "unresolved_caller_candidates": 0
+                },
+                "dimensions": {
+                  "context_lines": 4,
+                  "cross_file_symbol_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "file_count": 1,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 1,
+                  "max_navigation_depth": 0,
+                  "symbol_count": 1,
+                  "target_exact_caller_count": 0,
+                  "unresolved_call_count": 0,
+                  "verifier_file_count": 0
+                },
+                "lines": [
+                  0,
+                  3
+                ],
+                "span_lines": 4,
+                "target": "sample.py::run"
+              }
+            ]
+          },
+          "source_sha256": "2c0dace3fdd5d55c065323bc94645f9cdda3e34b750c71698b87cd489b6531dc"
+        }
+      },
+      "probe_sha256": "cf2c510727ed315ef6017664a748e7aded30476282c387eac237d9f8c6e3bcd1",
+      "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]",
+      "source_head": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+      "source_worktree_status": ""
+    },
+    "baseline_invalid_callee": {
+      "bounds": {
+        "call_limit_per_symbol": 64,
+        "max_depth": 1,
+        "overlap": false,
+        "ref_limit_per_symbol": 256,
+        "verification_max_depth": 3,
+        "verification_preview_per_target": 3
+      },
+      "coverage": {
+        "admitted_files": 1,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {},
+        "indexed_files": 1,
+        "languages": [
+          {
+            "builtin_call_extraction": "python-ast",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "configured-provider-index",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 1,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 1,
+            "indexed_symbols": 1,
+            "language": "python",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "target-files",
+        "selection_state": "targets-observed"
+      },
+      "evidence_identity": "sha256:bb37b3ab97a74de3c5165a373dd43b9a642afc907d58e147a06cd8ab66b5404b",
+      "execution_effect": "none",
+      "freshness": {
+        "basis": "explicit-sync",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "state": "current"
+      },
+      "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+      "negative_evidence_admissible": false,
+      "provider": "hashmarks",
+      "provider_implementation_identity": "sha256:218f78c95d3e074d60f227b669064ac6f831a7cfc59427ab22c1402f7a3b12d5",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:0f866d48bfcd0676b662c507f58ee4e5302a20f817c742e946cf0e74b24b4cee",
+      "schema": "hashmarks.navigation-profile.v1",
+      "selection": {
+        "basis": "explicit",
+        "eligible_count": 1,
+        "limit": 1,
+        "omitted_count": 0,
+        "path": null,
+        "selected_count": 1
+      },
+      "summary": {
+        "context_lines": -2,
+        "file_count": 2,
+        "symbol_count": 2,
+        "verifier_file_count": 0
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "unknown",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": -2,
+            "cross_file_symbol_count": 1,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 2,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 53,
+            "lines": 2
+          },
+          "language": "python",
+          "lines": [
+            2,
+            2
+          ],
+          "source_identity": "sha256:e9b77558773bff89ab6ebe93c9b96fa5688123d2cd37a2ab0081587000b91d7c",
+          "span_lines": 1,
+          "target": "owner.py::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        }
+      ]
+    },
+    "repaired_invalid_callee": {
+      "exception": "ValueError",
+      "message": "navigation requires a valid declaration span: 'callee.py::helper'"
+    },
+    "fractional_intermediate": {
+      "argv": [
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification/fractional_probe.py",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification/fractional-baseline"
+      ],
+      "navigation_profile_sha256": "00c417c454f7e0e4b7b355434f34c5fb15e181fe0e282134d52022bca5a021a9",
+      "observations": {
+        "callee": {
+          "bounds": {
+            "call_limit_per_symbol": 64,
+            "max_depth": 1,
+            "overlap": false,
+            "ref_limit_per_symbol": 256,
+            "verification_max_depth": 3,
+            "verification_preview_per_target": 3
+          },
+          "coverage": {
+            "admitted_files": 1,
+            "basis": "source-visible-indexed-files",
+            "excluded_files": {},
+            "indexed_files": 1,
+            "languages": [
+              {
+                "builtin_call_extraction": "python-ast",
+                "call_evidence_basis": "indexed-call-edges",
+                "declaration_basis": "configured-provider-index",
+                "files_without_parse_error": 1,
+                "indexed_call_edges": 1,
+                "indexed_callables": 1,
+                "indexed_files": 1,
+                "indexed_import_edges": 1,
+                "indexed_symbols": 1,
+                "language": "python",
+                "parse_error_files": 0,
+                "reference_basis": "bounded-indexed-edge-name-candidates",
+                "relationship_completeness": "not-established",
+                "syntax_qualified_files": null,
+                "syntax_unavailable_files": 0,
+                "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "scope": "target-files",
+            "selection_state": "targets-observed"
+          },
+          "evidence_identity": "sha256:587acaf6660f73e3e8bf57dd88d23a846adb114c8e73b599c905044d9bef16b7",
+          "execution_effect": "none",
+          "freshness": {
+            "basis": "explicit-sync",
+            "generation": 1,
+            "identity_generation": null,
+            "stale": null,
+            "state": "current"
+          },
+          "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+          "negative_evidence_admissible": false,
+          "provider": "hashmarks",
+          "provider_implementation_identity": "sha256:51137876cbe6056221a4852ee6ffaa85ea9f7117bdf82d7e8933ee81dd4bba92",
+          "provider_version": "0.37.0",
+          "repository_identity": "sha256:0f866d48bfcd0676b662c507f58ee4e5302a20f817c742e946cf0e74b24b4cee",
+          "schema": "hashmarks.navigation-profile.v1",
+          "selection": {
+            "basis": "explicit",
+            "eligible_count": 1,
+            "limit": 1,
+            "omitted_count": 0,
+            "path": null,
+            "selected_count": 1
+          },
+          "summary": {
+            "context_lines": 3,
+            "file_count": 2,
+            "symbol_count": 2,
+            "verifier_file_count": 0
+          },
+          "targets": [
+            {
+              "coverage": {
+                "call_analysis": "unknown",
+                "call_limit_reached": false,
+                "caller_reference_bound_complete": true,
+                "candidate_search_bounded": false,
+                "unresolved_caller_candidates": 0
+              },
+              "dimensions": {
+                "context_lines": 3,
+                "cross_file_symbol_count": 1,
+                "external_or_unindexed_call_count": 0,
+                "file_count": 2,
+                "forwarding_only_symbol_count": 1,
+                "forwarding_unknown_symbol_count": 0,
+                "max_navigation_depth": 1,
+                "symbol_count": 2,
+                "target_exact_caller_count": 0,
+                "unresolved_call_count": 0,
+                "verifier_file_count": 0
+              },
+              "exact_test_caller_files": 0,
+              "file": {
+                "bytes": 53,
+                "lines": 2
+              },
+              "language": "python",
+              "lines": [
+                2,
+                2
+              ],
+              "source_identity": "sha256:e9b77558773bff89ab6ebe93c9b96fa5688123d2cd37a2ab0081587000b91d7c",
+              "span_lines": 1,
+              "target": "owner.py::run",
+              "verification_path_reasons": [],
+              "verification_paths": [],
+              "verification_paths_omitted": 0
+            }
+          ]
+        },
+        "root": {
+          "exception": "ValueError",
+          "message": "navigation requires a valid declaration span: 'callee.py::helper'"
+        }
+      },
+      "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]"
+    },
+    "fractional_repaired": {
+      "argv": [
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification/fractional_probe.py",
+        "/workspace/scratch/78f17a3e3b18/Hashmarks-navigation-release-followup",
+        "/workspace/scratch/78f17a3e3b18/navigation-followup-evidence/coverage-target-qualification/fractional-repaired"
+      ],
+      "navigation_profile_sha256": "e2c1b26fe1fc1cb5590df612e45c04a9c78385907f39749c7d9938cdee113886",
+      "observations": {
+        "callee": {
+          "exception": "ValueError",
+          "message": "navigation requires a valid declaration span: 'callee.py::helper'"
+        },
+        "root": {
+          "exception": "ValueError",
+          "message": "navigation requires a valid declaration span: 'callee.py::helper'"
+        }
+      },
+      "python": "3.14.10 (main, Dec  1 2026, 15:53:52) [Clang 23.1.3 ]"
+    }
+  },
+  "byte_budget": {
+    "reproduction_files": {
+      "a.py": "def broken(\n# padding\n# padding\n# padding\n# padding\n# padding\n",
+      "b.py": "def broken(\n# padding\n# padding\n# padding\n# padding\n# padding\n",
+      "c.py": "TIMEOUT = 1\n"
+    },
+    "provider": "Custom provider returns dataclasses.replace(artifact, parse_error=None); source bytes are not changed.",
+    "budget": 62,
+    "baseline_returned_source_bytes": 136,
+    "candidate_returned_source_bytes": 62,
+    "candidate_skip_reasons": {
+      "parse-failed": 1,
+      "source-size-bound": 2
+    },
+    "historical_unavailable_root": "Final target qualification rejects the explicit unavailable declaration before overlap; no successful overlap-byte observation is claimed."
+  }
+}

@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
@@ -80,6 +80,30 @@ def locality_coordinate(value: object) -> int:
     if not isinstance(value, (int, str, float, bytes, bytearray)):
         raise TypeError("structural source coordinates must be numeric")
     return int(value)
+
+
+def locality_line_count(
+    raw: bytes, *, line_basis: Literal["python-universal", "physical-lf"]
+) -> int:
+    """Count source lines in the indexed coordinates, excluding a final empty row."""
+    breaks = raw.count(b"\n")
+    endings = (b"\n",)
+    if line_basis == "python-universal":
+        breaks += raw.count(b"\r") - raw.count(b"\r\n")
+        endings = (b"\n", b"\r")
+    return breaks + int(bool(raw) and not raw.endswith(endings))
+
+
+def locality_span_valid(
+    start: object, end: object, *, line_count: int | None = None
+) -> bool:
+    """Keep raw integral spans within a known bound; None carries no EOF proof."""
+    return (
+        type(start) is int
+        and type(end) is int
+        and 1 <= start <= end
+        and (line_count is None or end <= line_count)
+    )
 
 
 def locality_identity(payload: Mapping[str, object]) -> str:

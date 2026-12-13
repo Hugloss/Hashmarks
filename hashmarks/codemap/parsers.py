@@ -88,8 +88,8 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    # Retire artifacts that ingestion could bind to a digest from another read.
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v2\0" + payload).hexdigest()
+    # Retire workspace rows whose cached declaration coordinates were coerced.
+    return hashlib.sha256(b"hashmarks.codemap-artifact.v3\0" + payload).hexdigest()
 
 
 def _symbol(

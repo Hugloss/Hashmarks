@@ -100,11 +100,48 @@ Configured providers keep their own provenance. Per-target `language` and
 call analysis and unknown provider capabilities. The table displays `?`
 for unsupported zero call counts and preserves positive associations.
 
+Every measured declaration requires parsed source and raw indexed line
+coordinates that are positive, ordered integers. This includes callees reached
+from an otherwise valid target. Invalid evidence fails the profile before its
+metrics are accepted; navigation does not drop the declaration or coerce its
+coordinates to manufacture a valid measurement. Source-visibility checks retain
+priority over parse and span qualification.
+Artifact reuse preserves the provider's serialized coordinates; a cache read
+must not round invalid evidence into an admissible declaration span.
+
+Available revision-matched source bytes also bound the declaration's end line,
+including measured callees. This check uses Python universal-newline coordinates
+for parsed Python and physical LF coordinates for other indexed languages.
+Unavailable source bytes leave the file length unknown and do not supply an EOF
+proof; they are never treated as an empty file. FileLen retains its existing
+universal-newline display independently of the indexed coordinate basis.
+
 Reverse impact and related-test traversal reuse the import owner's indexed
 JavaScript/TypeScript file candidates, including in-repository parent segments,
 runtime-to-source suffix variants and directory indexes. Re-exports follow the
 same bounded graph. Multiple indexed candidates remain advisory associations;
 they do not establish an exact runtime module or call target.
+The exact authored module string reaches both forward and reverse resolution.
+Whitespace inside that string is path data: it is not trimmed into a different
+module request. An ECMAScript import edge has no qualified symbol resolver;
+`deps()` therefore reports `resolved_symbols=[]` and
+`symbol_resolution="unresolved"` even when its file candidates are known. A
+matching extension or basename elsewhere cannot establish an imported symbol.
+
+The filesystem fallback withholds specifiers containing query, fragment or
+percent-encoding markers. Their authored syntax remains observable, but resolving
+URL components is outside that fallback's authority.
+
+CommonJS file associations consume qualified, value-syntax `require()` module
+observations from the existing source-binding interpreter and the same admitted
+native tree. Supported immutable loader and literal aliases share that
+qualification. Conditional or unknown bindings, dynamic import calls and
+type-only requests add no CommonJS index edge. Binding-bound exhaustion
+withholds the complete CommonJS projection while preserving independently
+qualified static ES imports and declarations. The resulting dependency and
+test-file relationships describe authored references; they prove neither
+execution nor exact JavaScript callers. Native parser and binding-interpreter
+identity participate in indexed artifact freshness.
 
 Denied files do not appear in or connect reverse impact, related-test or
 navigation verification paths. Outline-only metadata remains eligible. Raw
@@ -112,7 +149,13 @@ indexed module candidates still constrain resolution before disclosure is
 filtered, so a hidden competitor cannot make a visible owner appear unique.
 Explicit denied impact/test roots raise `PermissionError`; admitted files
 without an index row still use the existing file-admission owner. Forward
-dependency candidate reporting retains its existing contract.
+dependency `deps().edges[].resolved_paths` applies the same disclosure boundary
+to resolved file locations after resolving the complete indexed namespace. An
+import spelling
+authored in a visible consumer remains visible, but it does not authorize
+disclosing a denied indexed location. Source and outline locations remain
+eligible, and hidden candidates still constrain ambiguity and longest-prefix
+ownership before filtering.
 
 | Column | Meaning |
 | --- | --- |
@@ -189,6 +232,12 @@ This produces a new sample and can change the groups. Increasing the target
 limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+Indexed symbol-name sites require positive ordered raw integer spans within the
+observed source's coordinate extent. Invalid spans contribute to
+`invalid_symbol_span_count` instead of becoming inspection locations. Independently
+valid file names, Python bodies and defaults from the same file remain observable;
+symbol rejection does not classify the entire file as skipped.
 
 ### Continue a bounded overlap preview
 
@@ -273,6 +322,11 @@ that prefix leaves the owner unresolved. A relative import from a top-level
 script, or above its top-level package, has no qualified repository path.
 The indexed reverse traversal reads relative imports once for each top-level
 package it enters and reuses them across depth levels in that request.
+When admitted JavaScript/TypeScript relative imports can contribute to the
+graph, Python roots use the existing full-graph traversal and its reuse owner.
+This preserves script consumers at any allowed depth. Python-only repositories,
+external-only script imports and denied script sources retain the Python
+shortcut; the guard observes indexed edges without resolving another graph.
 When a header calls the name its declaration will publish, the final file
 binding cannot prove that earlier call's target. Such calls remain unresolved;
 ordinary body recursion and parameter names do not change that boundary.

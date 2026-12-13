@@ -115,7 +115,7 @@ def test_fresh_native_file_edge_preserves_positive_verification_association(
 
 
 @pytest.mark.parametrize("esm", [False, True])
-def test_javascript_qualification_preserves_spans_and_positive_esm_test_edges(
+def test_javascript_qualification_preserves_spans_and_import_test_associations(
     tmp_path: Path, native_syntax: TreeSitterRangeProvider, esm: bool
 ) -> None:
     _write(
@@ -153,11 +153,14 @@ def test_javascript_qualification_preserves_spans_and_positive_esm_test_edges(
     dimensions = assert_object(target["dimensions"])
     assert dimensions["target_exact_caller_count"] == 0
     assert dimensions["cross_file_symbol_count"] == 0
-    assert dimensions["verifier_file_count"] == int(esm)
-    assert target["verification_paths"] == (["src/service.test.js"] if esm else [])
+    assert dimensions["verifier_file_count"] == 1
+    assert target["verification_paths"] == ["src/service.test.js"]
+    assert target["verification_path_reasons"] == [["file-impact"]]
     if esm:
         assert nomination["available"] is True
         assert nomination["runner_evidence"] == "node-test"
+    else:
+        assert nomination["available"] is False
     assert packet["negative_evidence_admissible"] is False
 
 

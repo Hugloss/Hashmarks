@@ -66,7 +66,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/DIAGNOSTIC_CORRESPONDENCE.md`](qualification/DIAGNOSTIC_CORRESPONDENCE.md) — standalone HM-OBS-01..09 implementation, local fixture replay, contract changes and comparable read economics.
 - [`qualification/OPTIONAL_MCP_TESTS.md`](qualification/OPTIONAL_MCP_TESTS.md) — SDK-absent CI execution, preserved CLI coverage, SDK-present checks and inventory-independent economics assertions.
 
-- [`qualification/AGENT_EVIDENCE_FORMATS.md`](qualification/AGENT_EVIDENCE_FORMATS.md) — paired evidence-presentation export and external agent grading.
+- [`qualification/AGENT_EVIDENCE_FORMATS.md`](qualification/AGENT_EVIDENCE_FORMATS.md) — frozen presentation exports, transport checks and the handoff to external grading.
 - [`qualification/BACKEND_E2E.md`](qualification/BACKEND_E2E.md) — genuine backend revision workflows, source oracles and all-capability qualification accounting.
 - [`qualification/BACKEND_E2E_CAMPAIGN.md`](qualification/BACKEND_E2E_CAMPAIGN.md) — frozen capability membership, current measurements and remaining backend qualification work.
 - [`qualification/BACKEND_E2E_REMAINING_PLAN.md`](qualification/BACKEND_E2E_REMAINING_PLAN.md) — deferred broad backend research backlog and retained checkpoints; these scores do not block stabilization.
@@ -74,6 +74,8 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md) — Hashmarks 0.37.0 navigation profiles of its own code, with findings on call resolution, overlap and physical line counts.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md) — mutation qualification and original controls for Python imports, role and ownership projections, line counts and overlap display.
 - [`qualification/NAVIGATION_PROFILE_COVERAGE.md`](qualification/NAVIGATION_PROFILE_COVERAGE.md) — original parser and relationship coverage observations on a consumer checkout.
+- [`qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md) — CommonJS file associations and dependency visibility repairs, with neutral regression fixtures and repeated consumer profiles.
+- [`qualification/NAVIGATION_COMBINED_REVIEW.md`](qualification/NAVIGATION_COMBINED_REVIEW.md) — combined relationship, navigation-boundary, parser-provenance and native-qualification review with exact input revisions and interaction controls.
 - [`qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md`](qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md) — commands to replay the self-profile, reconstruct the fixtures and verify the retained evidence.
 - [`qualification/TEST_RUNTIME_ECONOMICS.md`](qualification/TEST_RUNTIME_ECONOMICS.md) — test-proof scope and runtime-economics guidance.
 
