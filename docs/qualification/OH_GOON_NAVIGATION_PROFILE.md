@@ -34,7 +34,11 @@ recommendations, not scores emitted by Hashmarks.
 | Observed repository identity | `sha256:de376e89659acf2674d4bd213300411bccc285e968df7741110481a4a8ecc4b5` |
 | Execution host | Linux x86-64; measured repository commands restricted to CPU affinity `[0, 1]` |
 | Wheel control | Python 3.12.16; `tree-sitter-language-pack==0.13.0`, `tree-sitter==0.27.0`; full package inventory retained |
-| Oh-Goon dependency declaration | Still v0.36.6; this study ran v0.37.0 externally against the checkout |
+| Oh-Goon dependency at the measured revision | `9dd7f9a1` pinned v0.36.6. The study ran v0.37.0 externally. |
+
+Oh-Goon subsequently adopted the published v0.37.0 wheel in
+[PR #285](https://github.com/oh-goon/oh-goon/pull/285). The observations below
+describe the earlier checkout. Use that revision to reproduce the measurements.
 
 The release assets' checksums matched the published metadata, and both installed
 commands reported `hashmarks version 0.37.0`. Oh-Goon source remained unchanged.
@@ -337,15 +341,20 @@ Sources: [Game Tape projection](https://github.com/oh-goon/oh-goon/blob/9dd7f9a1
 
 ## Reproduce the principal observations
 
-Use the exact published asset and subject revision above, with derived state
-outside the target checkout. The command receipts retain every exact selected
-symbol. For example, with absolute paths selected by the operator:
+Start in a scratch directory with a clean Oh-Goon checkout at the measured
+revision. Keep the executable, wheel and derived state outside that checkout.
+The command receipts list the exact symbols selected in each run.
 
 ```bash
 export HASHMARKS_NO_UPDATE_CHECK=1
-HASHMARKS_BIN=/absolute/path/hashmarks-linux-x86_64
 OH_GOON_CHECKOUT=/absolute/path/oh-goon
-NAVIGATION_STATE=/absolute/path/navigation-state
+test "$(git -C "$OH_GOON_CHECKOUT" rev-parse HEAD)" = 9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025 || exit 1
+RELEASE_URL=https://github.com/Hugloss/Hashmarks/releases/download/v0.37.0
+HASHMARKS_BIN="$PWD/hashmarks-linux-x86_64"
+curl --fail --location --output "$HASHMARKS_BIN" "$RELEASE_URL/hashmarks-linux-x86_64"
+echo 'f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929  hashmarks-linux-x86_64' | sha256sum --check || exit 1
+chmod +x "$HASHMARKS_BIN"
+NAVIGATION_STATE="$(mktemp -d "$PWD/navigation-state.XXXXXX")"
 
 "$HASHMARKS_BIN" --workspace "$OH_GOON_CHECKOUT" --state-dir "$NAVIGATION_STATE" navigation-profile
 "$HASHMARKS_BIN" --workspace "$OH_GOON_CHECKOUT" --state-dir "$NAVIGATION_STATE" navigation-profile --path backend/src/oh_goon --limit 8 --overlap
@@ -355,39 +364,51 @@ NAVIGATION_STATE=/absolute/path/navigation-state
 "$HASHMARKS_BIN" --workspace "$OH_GOON_CHECKOUT" --state-dir "$NAVIGATION_STATE" outline frontend/src/features/league/components/SharedPlanPanel.tsx
 ```
 
-For the control, install the verified released wheel with its syntax extra into
-an isolated environment, then repeat the frontend command using its console script
-and a separate state directory:
+In the same shell, repeat the frontend query with the released wheel and
+its syntax extra. Use an isolated environment and a fresh state directory.
+If your version of `uv` cannot find Python 3.12.16, replace the `uv venv` line
+with `uvx --from uv==0.13.15 uv venv --python 3.12.16 hashmarks-release-env`.
 
 ```bash
+WHEEL=hashmarks-0.37.0-py3-none-any.whl
+curl --fail --location --output "$WHEEL" "$RELEASE_URL/$WHEEL"
+echo 'f5d8e9fe1a764c7a7f454cf7457d5de6527bff842f5bf66d1cb5b34298a6a96b  hashmarks-0.37.0-py3-none-any.whl' | sha256sum --check || exit 1
 uv venv --python 3.12.16 hashmarks-release-env
 uv pip install --python hashmarks-release-env/bin/python './hashmarks-0.37.0-py3-none-any.whl[syntax]' \
   node-semver==0.9.2 packaging==26.4 tree-sitter==0.27.0 \
   tree-sitter-language-pack==0.13.0 tree-sitter-c-sharp==0.24.0 \
   tree-sitter-embedded-template==0.25.0 tree-sitter-yaml==0.7.2
+WHEEL_STATE="$(mktemp -d "$PWD/wheel-state.XXXXXX")"
+hashmarks-release-env/bin/hashmarks --workspace "$OH_GOON_CHECKOUT" \
+  --state-dir "$WHEEL_STATE" navigation-profile --path frontend/src --limit 8 --overlap
 ```
 
-These versions reproduce the recorded control; resolving the wheel's optional
+These versions reproduce the recorded control. Resolving the wheel's optional
 dependencies without the pins may select a different environment. This does not
 change Oh-Goon's dependency declaration or lock. For repeatable timing, pin the
 same two available CPUs and distinguish initial state from warm invocations.
 
-For H6, create a separate fixture directory containing the following three byte
-sequences, then profile that directory with the published standalone:
+For H6, profile a separate directory containing the three newline variants
+using the published standalone.
 
-```python
+```bash
+NEWLINE_FIXTURE="$(mktemp -d "$PWD/newline-fixture.XXXXXX")"
+python3 - "$NEWLINE_FIXTURE" <<'PY'
+import sys
 from pathlib import Path
 
-fixture = Path("newline-fixture")
-fixture.mkdir(exist_ok=True)
+fixture = Path(sys.argv[1])
 for name, newline in (("lf", b"\n"), ("crlf", b"\r\n"), ("cr", b"\r")):
     (fixture / f"{name}.py").write_bytes(
         newline.join((b"def sample():", b"    value = 1", b"    return value", b""))
     )
+PY
+"$HASHMARKS_BIN" --workspace "$NEWLINE_FIXTURE" \
+  --state-dir "$(mktemp -d "$PWD/newline-state.XXXXXX")" navigation-profile --limit 3
 ```
 
 The retained evidence includes exact fixture bytes and hashes. Expected physical
-line count is three for each; v0.37.0 reports one for `cr.py`.
+line count is three for each. Version 0.37.0 reports one for `cr.py`.
 
 ## Validation and limits
 
@@ -400,10 +421,11 @@ eight retained native profile identities successfully and checked the pinned
 source locators. No Python source files were changed by normalization.
 
 No Oh-Goon application suite, native TypeScript resolver, Windows binary, browser
-journey or MCP client session was executed. Oh-Goon compatibility with a dependency
-upgrade is unqualified. Source-read proposals are labelled separately from command
-reproductions. No speedup, whole-repository completeness, coverage sufficiency or
-release qualification is claimed.
+journey or MCP client session was executed in this study. The
+[upgrade checks](https://github.com/oh-goon/oh-goon/actions/runs/49109480107)
+cover the later adoption separately. Source-read proposals are labelled
+separately from command reproductions. No speedup, whole-repository
+completeness, coverage sufficiency or release qualification is claimed.
 
 The proposed implementation order is H1 capability disclosure, O1 live-owner test
 cleanup in its own repository, then the H2 distribution decision and H6 line-count
