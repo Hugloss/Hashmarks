@@ -292,3 +292,26 @@ def test_root_has_no_retired_retrieval_operations() -> None:
         "_score",
     ):
         assert not hasattr(CodeMap, name)
+
+
+@pytest.mark.parametrize("count", [999, 1000, 1001])
+def test_lexical_symbol_cut_counts_unmatched_rows_before_filtering(
+    index: RepositoryIndex, count: int
+) -> None:
+    (index.workspace / "model.py").write_text(
+        "def Quark007(): pass\n"
+        + "".join(f"def helper_{i}(): pass\n" for i in range(count - 1))
+    )
+    index.sync()
+    search = _search(index)
+    with search.reads.session():
+        packet = search.packet("Quark007", limit=1)
+        # Query-local scoring must not leak into the complete per-file rows.
+        rows = search.reads.symbols_for_path("model.py")
+        assert len(rows) == count
+        assert not any("_relation_boost" in row or "row_type" in row for row in rows)
+    assert ("find-lexical-symbol-limit" in assert_array(packet["omissions"])) == (
+        count >= 1000
+    )
+    assert packet["uniqueness_evidence"] == "not-admissible"
+    assert assert_records(packet["results"])[0]["qualname"] == "Quark007"
