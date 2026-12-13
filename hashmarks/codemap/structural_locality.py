@@ -277,6 +277,8 @@ class RepositoryStructure(ReadScopeOwner):
                 if alias is not None:
                     return PythonExportBinding("module", module_import=alias)
             return PythonExportBinding("unknown")
+        if python_local_call_bindings(snapshot).module_name_changed(name):
+            return PythonExportBinding("ambiguous")
         return self.imports._python_export_observation(
             path, name, before_line=None if source else line
         )
@@ -322,7 +324,11 @@ class RepositoryStructure(ReadScopeOwner):
             source_path, short, before_line=None if source_qualname else line
         )
         kind, targets = observed.kind, observed.targets
-        if kind in {"ambiguous", "star"} or (kind == "local" and not evidence.complete):
+        if (
+            kind in {"ambiguous", "star"}
+            or (kind == "local" and not evidence.complete)
+            or python_local_call_bindings(snapshot).module_name_changed(short)
+        ):
             return None, candidate_ids, True
         if kind == "local":
             local = (

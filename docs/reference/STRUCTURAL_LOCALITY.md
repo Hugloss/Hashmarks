@@ -95,6 +95,12 @@ An immediately executed class body can explicitly write a module name through
 `global`; those writes also prevent exact import qualification. Ordinary class
 attributes and writes inside deferred function or method bodies do not escape
 their own scope merely because a class is constructed.
+Module lookups lose exact identity when the source has a dynamic namespace
+write. A separately bound function-local import keeps its own scope.
+Writes through an imported namespace, including `vars(module)` or
+`module.__dict__`, qualify both ordinary member calls and direct
+`from`-import calls. A write to an unrelated sibling property or a shadowing
+parameter cannot by itself withdraw the original caller.
 Names declared `global` in a class cannot establish exact class-member or nested
 class identity. Escaped module writes do not overwrite another class's namespace.
 
