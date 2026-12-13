@@ -1,0 +1,43 @@
+5 of 4557 targets (longest-indexed-callables, one hop, current)
+FileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target
+    474    360      373      1        5          3       56     20  hashmarks/adapters/maven_dependency.py::maven_dependency_observation  [limited: calls]
+    342    255      272      1        4          1       58     20  hashmarks/adapters/uv_dependency.py::uv_lock_dependency_observation  [limited: calls]
+    887    218      275      1        5         11       40    166  hashmarks/codemap/dependency_resolution_query.py::dependency_query  [limited: calls]
+    854    203     1425      3       13          0        5     72  hashmarks/mcp_server.py::build_server
+    854    163      191      2        4          0        2     72  hashmarks/mcp_server.py::_register_agent_evidence_tools
+Selected targets span 2350 distinct lines in 6 files including resolved direct calls.
+External includes unindexed calls. The Tests column counts related files.
+Overlap in 256 files, 0 skipped (file limit reached), 25 bodies over the limit
+Shared file names or terms (showing 8 of 44)
+  2 sites  hashmarks/codemap/task_action_projection.py:1 task_action_projection, hashmarks/codemap/task_action_types.py:1 task_action_types
+  2 sites  hashmarks/codemap/lsp_relationship_adapter.py:1 lsp_relationship_adapter, hashmarks/codemap/scip_relationship_adapter.py:1 scip_relationship_adapter
+  2 sites  hashmarks/codemap/scip_adapter.py:1 scip_adapter, hashmarks/codemap/scip_relationship_adapter.py:1 scip_relationship_adapter
+  2 sites  hashmarks/codemap/python_ast.py:1 python_ast, hashmarks/python_ast_cache.py:1 python_ast_cache
+  2 sites  hashmarks/codemap/repository_evidence_binding_delta.py:1 repository_evidence_binding_delta, hashmarks/codemap/repository_evidence_binding_validation.py:1 repository_evidence_binding_validation
+  2 sites  hashmarks/codemap/ecmascript_binding_scope.py:1 ecmascript_binding_scope, hashmarks/codemap/python_binding_scope.py:1 python_binding_scope
+  2 sites  hashmarks/codemap/python_bindings.py:1 python_bindings, hashmarks/codemap/python_call_bindings.py:1 python_call_bindings
+  2 sites  hashmarks/codemap/cache_invalidation.py:1 cache_invalidation, hashmarks/codemap/ownership/cache_invalidation.py:1 cache_invalidation
+Shared symbol names or terms (showing 8 of 1228)
+  2 sites  hashmarks/codemap/ecmascript_bindings.py:376 _append, hashmarks/codemap/make_shell_declarations.py:131 _append
+  3 sites  hashmarks/codemap/ecmascript_syntax.py:336 _assignment, hashmarks/codemap/make_shell_declarations.py:98 _Assignment, hashmarks/codemap/make_shell_declarations.py:842 _assignment
+  2 sites  hashmarks/codemap/python_ast.py:185 _bindings, hashmarks/evidence_presentation.py:921 _bindings
+  3 sites  hashmarks/codemap/ecmascript_bindings.py:714 _call, hashmarks/codemap/ecmascript_syntax.py:362 _call, hashmarks/codemap/filesystem_lifecycle.py:431 _call
+  2 sites  hashmarks/codemap/function_boundary_syntax.py:34 _callee, hashmarks/codemap/handler_input_syntax.py:47 _callee
+  2 sites  hashmarks/codemap/make_shell_declarations.py:975 _candidate, hashmarks/codemap/make_shell_static_bindings.py:31 _Candidate
+  2 sites  hashmarks/cli.py:59 _client, hashmarks/codemap/pyright_type_server.py:494 _client
+  3 sites  hashmarks/codemap/ecmascript_bindings.py:163 _Context, hashmarks/codemap/function_boundary_syntax.py:221 _context, hashmarks/evidence_presentation.py:148 _context
+Matching Python bodies (showing 5 of 5)
+  2 sites  hashmarks/codemap/change_impact.py:142 roles, hashmarks/codemap/change_relationship_projection.py:34 _change_impact_roles
+  2 sites  hashmarks/codemap/cross_repository_evidence.py:30 __init__, hashmarks/codemap/intelligence_economics.py:34 __init__
+  2 sites  hashmarks/codemap/cross_repository_evidence.py:153 _cross_ownership_projection, hashmarks/codemap/freshness_map.py:61 _ownership_projection
+  2 sites  hashmarks/codemap/evidence_packet.py:267 _task_action_verification_plan, hashmarks/codemap/task_receipts.py:181 _task_decision_verification_plan
+  2 sites  hashmarks/qualification_units.py:122 _identity, hashmarks/qualified_identity.py:32 _identity
+Repeated Python settings (showing 8 of 187)
+  2 sites (different-literals)  hashmarks/adapters/maven_dependency.py:11 _ADAPTER_SEMANTICS, hashmarks/adapters/uv_dependency.py:12 _ADAPTER_SEMANTICS
+  4 sites (matching-literals)  hashmarks/codemap/decision_session.py:261 _allow_incomplete, hashmarks/codemap/indexing_lifecycle.py:1479 _allow_incomplete, hashmarks/codemap/decision_session.py:395 _allow_incomplete, hashmarks/codemap/decision_session.py:495 _allow_incomplete
+  2 sites (matching-literals)  hashmarks/adapters/npm_dependency.py:18 _CONTEXT, hashmarks/adapters/uv_dependency.py:13 _CONTEXT
+  2 sites (different-literals)  hashmarks/codemap/evidence_correlation_replay.py:26 _DELTA_SCHEMA, hashmarks/codemap/repository_declaration_discovery.py:27 _DELTA_SCHEMA
+  2 sites (expression-present)  hashmarks/codemap/lsp_relationship_adapter.py:59 _DIGEST, hashmarks/codemap/semantic_relationship_model.py:49 _DIGEST
+  6 sites (expression-present)  hashmarks/adapters/python_distribution_metadata.py:17 _FIELDS, hashmarks/codemap/dependency_projection.py:33 _FIELDS, hashmarks/codemap/dependency_resolution_contract.py:22 _FIELDS, hashmarks/codemap/dependency_version_predicates.py:22 _FIELDS
+  2 sites (matching-literals)  hashmarks/codemap/verification_changes.py:37 _MAX_CHANGED_PATHS, hashmarks/mcp_surface.py:53 _MAX_CHANGED_PATHS
+  2 sites (different-literals)  hashmarks/codemap/navigation_overlap.py:25 _MAX_GROUPS, hashmarks/codemap/static_python_interface_declarations.py:26 _MAX_GROUPS
