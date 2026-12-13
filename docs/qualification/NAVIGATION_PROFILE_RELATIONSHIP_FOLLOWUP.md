@@ -97,7 +97,8 @@ baseline run. The same final regression test bytes were used on both versions.
 | Focused changes plus unchanged binding-owner tests | 157 passed |
 | Relationship and navigation tests | 182 passed |
 | Syntax, transport, admission and affected consumer tests | 189 passed |
-| Distinct candidate tests across the three batches | 528 passed |
+| Parser and documentation integration tests | 52 passed |
+| Distinct candidate tests across the four batches | 580 passed |
 | `make typecheck` | ty passed; Pyright reported zero errors and warnings |
 | `make agent-preflight` | Ruff/format passed; zero complexity and file-size excess |
 | Source `compileall` | Passed |
@@ -175,3 +176,22 @@ qualifications were identical before and after.
 These observations support the bounded file-relationship repair. They do not
 establish behavioural coverage, full JavaScript call resolution or complete
 test discovery. No performance claim is made from the diagnostic timings.
+
+## CI integration follow-up
+
+The full-suite run on
+[`d0bc0f4`](https://github.com/Hugloss/Hashmarks/actions/runs/49128200181)
+identified two integration updates outside the initial focused test batches:
+
+- The existing polyglot parser regression still expected the qualified
+  `require('./dep')` reference to be absent. Its exact ordered assertion now
+  requires both native ES references and the CommonJS reference with its
+  `source-binding` confidence. Declaration assertions remain unchanged.
+- The new qualification report needed registration in the repository's single
+  documentation catalogue. The link was added to `docs/README.md`.
+
+Both complete affected test files pass: **52 tests**. Production source and
+all 37 new regression test bytes remain unchanged. An earlier CI whitespace
+check also required normalization of trailing spaces in the retained pytest
+failure log; every failure and assertion remains recorded. The PR links the
+final-head CI result and final source archive identity.

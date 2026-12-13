@@ -9,7 +9,8 @@
     "tests/test_dependency_visibility.py": "c88adccc3261cd31c8e1b51b9f4e7f1829634648bb48216e3419a4b166f8651e",
     "tests/test_ecmascript_commonjs_relationships.py": "fdc65941028621a3832721ccecb8a1f39d9d5b7638cd3ecb25fc8ca02691d7ef",
     "tests/test_ecmascript_index_ssot.py": "26b9fe500e8e3d768f346444e7fae313ce8d51a76d584aa651e47aab5be3c9e1",
-    "tests/test_navigation_profile_coverage.py": "89fa6de19548286d7c622ea6ad5dc0e72113ea9a305ec4ef337026d6a93a3e97"
+    "tests/test_navigation_profile_coverage.py": "89fa6de19548286d7c622ea6ad5dc0e72113ea9a305ec4ef337026d6a93a3e97",
+    "tests/test_polyglot_parser.py": "24ef2f4c8280c085a0723b98226ce4ab71d3f414c5bba86eb0e5ff5a5bd61405"
   },
   "ownership": "Existing repository observers; no execution or runtime module authority",
   "commonjs_neutral_cases": [
@@ -433,7 +434,7 @@
   "validation": {
     "python": "3.11.18",
     "dependency_resolution": "committed uv.lock; test, typing and mcp groups",
-    "distinct_passed_tests": 528,
+    "distinct_passed_tests": 580,
     "batches": [
       {
         "label": "focused",
@@ -560,6 +561,24 @@
           1
         ],
         "elapsed_seconds_diagnostic_only": 0.864378
+      },
+      {
+        "label": "ci-integration",
+        "command": [
+          ".venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_polyglot_parser.py",
+          "tests/test_documentation_links.py"
+        ],
+        "returncode": 0,
+        "passed_tests": 52,
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "elapsed_seconds_diagnostic_only": 1.718583
       }
     ]
   },
@@ -764,5 +783,25 @@
     ],
     "performance_claim": null,
     "negative_evidence_admissible": false
+  },
+  "ci_integration_followup": {
+    "review_pr": "https://github.com/Hugloss/Hashmarks/pull/549",
+    "observed_head": "d0bc0f42570e772a55ef12be62e4036eaceb991e",
+    "run": "https://github.com/Hugloss/Hashmarks/actions/runs/49128200181",
+    "failures": [
+      {
+        "node": "tests/test_polyglot_parser.py::test_native_node_syntax_keeps_declarations_and_static_module_references",
+        "finding": "Existing expectation omitted the newly qualified CommonJS reference.",
+        "repair": "Require exact target, line and confidence for the two native ES references and one source-binding require reference."
+      },
+      {
+        "node": "tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog",
+        "finding": "New qualification report was missing from the single documentation catalogue.",
+        "repair": "Register the report in the existing docs/README.md catalogue."
+      }
+    ],
+    "production_source_unchanged": true,
+    "new_regression_test_bytes_unchanged": true,
+    "focused_recheck_passed": 52
   }
 }

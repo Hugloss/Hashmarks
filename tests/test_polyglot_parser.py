@@ -34,9 +34,10 @@ def test_native_node_syntax_keeps_declarations_and_static_module_references() ->
         language="typescript",
         range_provider=TreeSitterRangeProvider.auto(),
     )
-    assert [(edge.target, edge.line) for edge in artifact.edges] == [
-        ("./side", 1),
-        ("./value", 2),
+    assert [(edge.target, edge.line, edge.confidence) for edge in artifact.edges] == [
+        ("./side", 1, "native"),
+        ("./value", 2, "native"),
+        ("./dep", 3, "source-binding"),
     ]
     assert [(symbol.name, symbol.kind) for symbol in artifact.symbols] == [
         ("dep", "binding"),
@@ -48,7 +49,6 @@ def test_native_node_syntax_keeps_declarations_and_static_module_references() ->
         ("run", "function"),
         ("cancel", "binding"),
     ]
-    assert all(edge.confidence == "native" for edge in artifact.edges)
     assert artifact.parse_error is None
 
 
