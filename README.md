@@ -21,6 +21,13 @@ curl -fsSL https://github.com/Hugloss/Hashmarks/releases/latest/download/install
 
 The installer downloads checksum-verified, self-contained release bytes from GitHub Releases. The target machine does not need Python, uv, pip, or PyPI access.
 
+Standalone builds include the locked native syntax provider for JavaScript/JSX,
+TypeScript and TSX declarations and imports. The native qualification checks
+those facts in the actual executable. This build contract applies to releases
+containing this change; older executables may lack syntax support. Python
+package installations continue to make the provider optional through `[syntax]`.
+Available declarations do not imply complete call or test relationships.
+
 For source-development bootstrap only, the repository-maintained script remains available at `https://raw.githubusercontent.com/Hugloss/Hashmarks/main/install.sh`; end-user installs should use the published release installer above.
 
 
@@ -143,6 +150,12 @@ Add `--overlap` to see files and symbols with words in common, matching
 Python function bodies and repeated default settings. Inspect the sites
 before deciding whether the code should share an implementation. The
 read-only MCP tool accepts `{"path":"src","overlap":true}`.
+
+The profile reports source-visible indexed files and available analysis by
+language, including missing syntax support and parse failures. JSON overlap
+results provide continuation cursors for groups or sites omitted from the
+preview. Pass one with `--overlap-cursor TOKEN` and the same scope and
+`--overlap`; a changed observation requires a new first page.
 
 **FileLen** counts physical lines in the file. **Span** counts lines in the declaration. **Context** adds the code in its
 resolved direct calls and counts overlapping lines once. Check the unresolved

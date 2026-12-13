@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from scripts import release_contract
+
+
+def _navigation_packet() -> dict[str, object]:
+    declarations = [
+        ("feature.mjs::renderValue", [2, 4]),
+        ("feature.mjs::Renderer.render", [6, 8]),
+        ("feature.ts::typedValue", [1, 3]),
+        ("feature.tsx::Panel", [1, 3]),
+    ]
+    return {
+        "targets": [
+            {"target": target, "lines": lines, "source_identity": "sha256:fixture"}
+            for target, lines in declarations
+        ],
+        "negative_evidence_admissible": False,
+        "coverage": {
+            "scope": "target-files",
+            "indexed_files": 3,
+            "negative_evidence_admissible": False,
+            "languages": [
+                {
+                    "language": language,
+                    "indexed_files": count,
+                    "files_without_parse_error": count,
+                    "syntax_qualified_files": count,
+                    "syntax_unavailable_files": 0,
+                    "parse_error_files": 0,
+                    "indexed_call_edges": 0,
+                    "declaration_basis": "native-syntax",
+                    "builtin_call_extraction": "not-emitted",
+                    "relationship_completeness": "not-established",
+                }
+                for language, count in (("javascript", 1), ("typescript", 2))
+            ],
+        },
+    }
+
+
+def _ecmascript_packet() -> dict[str, object]:
+    return {
+        "availability": "observed",
+        "semantic_resolution": "not-performed",
+        "negative_evidence": "not-admissible",
+        "facts": [
+            {
+                "kind": "module-declaration",
+                "declaration_kind": "import",
+                "module_specifier": "./common.mjs",
+            },
+            {"kind": "call-site", "callee": {"name": "formatValue"}},
+        ],
+    }
+
+
+def test_syntax_smoke_runs_exact_executable_in_isolated_generic_workspace(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    executable = tmp_path / "artifact"
+    commands: list[str] = []
+    monkeypatch.setenv("PYTHONPATH", "must-not-supply-source-imports")
+    monkeypatch.setenv("PYTHONHOME", "must-not-supply-source-runtime")
+
+    def run(command: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        assert command[0] == str(executable.resolve())
+        root = Path(command[2])
+        assert command[1:5:2] == ["--workspace", "--state-dir"]
+        assert root == kwargs["cwd"]
+        assert sorted(path.name for path in root.iterdir()) == [
+            "common.mjs",
+            "feature.mjs",
+            "feature.ts",
+            "feature.tsx",
+        ]
+        assert "<section>ready</section>" in (root / "feature.tsx").read_text()
+        environment = kwargs["env"]
+        assert isinstance(environment, dict)
+        assert "PYTHONPATH" not in environment and "PYTHONHOME" not in environment
+        assert environment["HASHMARKS_NO_UPDATE_CHECK"] == "1"
+        assert environment["LOCALAPPDATA"] == str(root.parent / "cache")
+        assert environment["XDG_CACHE_HOME"] == str(root.parent / "cache")
+        commands.append(command[5])
+        packet = (
+            _navigation_packet()
+            if command[5] == "navigation-profile"
+            else _ecmascript_packet()
+        )
+        return subprocess.CompletedProcess(command, 0, json.dumps(packet), "")
+
+    monkeypatch.setattr(release_contract.subprocess, "run", run)
+
+    evidence = release_contract._smoke_standalone_syntax(executable)
+
+    assert commands == ["navigation-profile", "source-observation"]
+    assert evidence["status"] == "pass"
+    assert evidence["grammars"] == ["javascript", "typescript", "tsx"]
+
+
+@pytest.mark.parametrize("missing", range(4))
+def test_syntax_smoke_rejects_missing_javascript_typescript_or_tsx_declaration(
+    missing: int,
+) -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    rows.pop(missing)
+
+    with pytest.raises(ValueError, match="navigation declarations are missing"):
+        release_contract._check_standalone_navigation(packet)
+
+
+def test_syntax_smoke_rejects_invalid_declaration_ranges() -> None:
+    packet = _navigation_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    rows[0]["lines"] = [1, 1]
+
+    with pytest.raises(ValueError, match="declaration ranges do not match"):
+        release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("syntax_unavailable_files", 1),
+        ("parse_error_files", 1),
+        ("syntax_qualified_files", 0),
+        ("declaration_basis", "advisory-outline"),
+        ("builtin_call_extraction", "native-syntax"),
+        ("relationship_completeness", "complete"),
+    ],
+)
+def test_syntax_smoke_rejects_unqualified_or_overstated_navigation_coverage(
+    field: str, value: object
+) -> None:
+    packet = _navigation_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    coverage["languages"][0][field] = value
+
+    with pytest.raises(ValueError, match="coverage or relationship limits differ"):
+        release_contract._check_standalone_navigation(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("availability", "unavailable", "syntax is unavailable"),
+        ("facts", [], "import/call evidence is missing"),
+        ("semantic_resolution", "performed", "uncertainty is missing"),
+        ("negative_evidence", "admissible", "uncertainty is missing"),
+    ],
+)
+def test_syntax_smoke_rejects_missing_or_overstated_source_evidence(
+    field: str, value: object, message: str
+) -> None:
+    packet = _ecmascript_packet()
+    packet[field] = value
+
+    with pytest.raises(ValueError, match=message):
+        release_contract._check_standalone_ecmascript(packet)
+
+
+@pytest.mark.parametrize("missing", [0, 1])
+def test_syntax_smoke_requires_both_import_and_call_facts(missing: int) -> None:
+    packet = _ecmascript_packet()
+    facts = packet["facts"]
+    assert isinstance(facts, list)
+    facts.pop(missing)
+
+    with pytest.raises(ValueError, match="import/call evidence is missing"):
+        release_contract._check_standalone_ecmascript(packet)

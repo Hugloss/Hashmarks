@@ -60,14 +60,24 @@ def _bundle(
         f"{hashlib.sha256(artifact.read_bytes()).hexdigest()}  {artifact.name}\n",
         encoding="utf-8",
     )
-    qualification = standalone_qualification(
-        _root(),
-        artifact,
-        checksum,
-        platform=platform,
-        architecture="x86_64",
-        smoke=platform == "linux",
-    )
+    # Publication-contract fixtures model qualification, not native grammars.
+    with pytest.MonkeyPatch.context() as monkeypatch:
+        monkeypatch.setattr(
+            release_contract,
+            "_smoke_standalone_syntax",
+            lambda _path: release_contract._standalone_syntax_evidence(),
+        )
+        if platform == "windows":
+            monkeypatch.setattr(
+                release_contract, "_smoke_standalone", lambda *_args, **_kwargs: None
+            )
+        qualification = standalone_qualification(
+            _root(),
+            artifact,
+            checksum,
+            platform=platform,
+            architecture="x86_64",
+        )
     (bundle / release_contract.STANDALONE_QUALIFICATION_FILENAME).write_text(
         json.dumps(qualification, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
@@ -186,11 +196,23 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
         )
     )
 
-    assert qualification["schema"] == "hashmarks.standalone-qualification.v1"
+    assert qualification["schema"] == "hashmarks.standalone-qualification.v2"
     assert qualification["smoke"] == {
         "command": "--version",
         "reported_version": hashmarks.__version__,
         "status": "pass",
+    }
+    assert qualification["syntax_smoke"] == {
+        "status": "pass",
+        "grammars": ["javascript", "typescript", "tsx"],
+        "navigation_targets": [
+            "feature.mjs::renderValue",
+            "feature.mjs::Renderer.render",
+            "feature.ts::typedValue",
+            "feature.tsx::Panel",
+        ],
+        "navigation_coverage": "syntax-qualified-with-relationship-limits",
+        "source_fact_kinds": ["module-declaration", "call-site"],
     }
     assert qualification["standalone"]["platform"] == "linux"
     assert qualification["standalone"]["architecture"] == "x86_64"
@@ -217,6 +239,45 @@ def test_standalone_qualification_rejects_native_version_drift(
             platform="linux",
             architecture="x86_64",
         )
+
+
+def test_standalone_qualification_rejects_version_only_executable(
+    tmp_path: Path,
+) -> None:
+    bundle = _bundle(tmp_path, "linux")
+    artifact = bundle / "hashmarks-linux-x86_64"
+
+    with pytest.raises(ValueError, match="native syntax smoke returned invalid JSON"):
+        standalone_qualification(
+            _root(),
+            artifact,
+            bundle / f"{artifact.name}.sha256",
+            platform="linux",
+            architecture="x86_64",
+        )
+
+
+@pytest.mark.parametrize("legacy_schema", [False, True])
+def test_standalone_bundle_rejects_version_only_receipt(
+    tmp_path: Path, legacy_schema: bool
+) -> None:
+    bundle = _bundle(tmp_path, "linux")
+    receipt = bundle / release_contract.STANDALONE_QUALIFICATION_FILENAME
+    payload = json.loads(receipt.read_text(encoding="utf-8"))
+    payload.pop("syntax_smoke")
+    payload.pop("qualification_identity")
+    if legacy_schema:
+        payload["schema"] = "hashmarks.standalone-qualification.v1"
+    payload["qualification_identity"] = release_contract._manifest_identity(
+        payload["schema"], payload
+    )
+    receipt.write_text(json.dumps(payload), encoding="utf-8")
+
+    message = (
+        "schema mismatch" if legacy_schema else "native syntax evidence is missing"
+    )
+    with pytest.raises(ValueError, match=message):
+        release_contract._load_standalone_bundle(_root(), bundle)
 
 
 def test_publication_manifest_requires_linux_and_windows_qualifications(

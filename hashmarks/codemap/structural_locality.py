@@ -908,12 +908,18 @@ class RepositoryStructure(ReadScopeOwner):
         path: str | None = None,
         limit: int | None = None,
         overlap: bool = False,
+        overlap_cursor: str | None = None,
     ) -> dict[str, object]:
         """Measure selected symbols and their direct calls in one fresh read."""
         from .navigation_profile import navigation_profile
 
         return navigation_profile(
-            self, targets, path=path, limit=limit, overlap=overlap
+            self,
+            targets,
+            path=path,
+            limit=limit,
+            overlap=overlap,
+            overlap_cursor=overlap_cursor,
         )
 
     def locality(  # noqa: PLR0913 - retain traversal bounds alongside explicit observation inputs

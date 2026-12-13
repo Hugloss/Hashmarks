@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -12,6 +12,8 @@ from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
 from .model import EvidenceVisibility
+from .navigation_coverage import navigation_coverage
+from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -139,7 +141,10 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
 
 
 def _profile(
-    structure: RepositoryStructure, selection: _Selection, overlap: bool
+    structure: RepositoryStructure,
+    selection: _Selection,
+    overlap: bool,
+    cursor: OverlapCursor | None,
 ) -> dict[str, object]:
     eligible, targets = selection.choose(structure)
     rows = []
@@ -161,7 +166,7 @@ def _profile(
         raise RuntimeError(
             "navigation profile requires a published repository fingerprint"
         )
-    bounds = {
+    bounds: dict[str, object] = {
         "max_depth": 1,
         "call_limit_per_symbol": DEFAULT_CALL_LIMIT,
         "ref_limit_per_symbol": DEFAULT_REF_LIMIT,
@@ -169,6 +174,8 @@ def _profile(
         "verification_preview_per_target": _VERIFIER_PREVIEW,
         "overlap": overlap,
     }
+    if cursor is not None:
+        bounds["overlap_continuation"] = asdict(cursor)
     freshness = structure.reads.freshness_fields()
     packet = {
         "schema": operation_schema("navigation_profile"),
@@ -191,6 +198,9 @@ def _profile(
             "selected_count": len(rows),
             "omitted_count": eligible - len(rows),
         },
+        "coverage": navigation_coverage(
+            structure, selection.prefix, selection.targets, selected_count=len(rows)
+        ),
         "summary": {
             "symbol_count": len(symbols),
             "file_count": len({node["path"] for node in symbols.values()}),
@@ -205,7 +215,11 @@ def _profile(
         from .navigation_overlap import navigation_overlap
 
         packet["overlap"] = navigation_overlap(
-            structure, selection.prefix, selection.targets
+            structure,
+            selection.prefix,
+            selection.targets,
+            cursor=cursor,
+            repository_identity="sha256:" + fingerprint,
         )
     return {**packet, "evidence_identity": locality_identity(packet)}
 
@@ -217,12 +231,16 @@ def navigation_profile(
     path: str | None,
     limit: int | None,
     overlap: bool,
+    overlap_cursor: str | None = None,
 ) -> dict[str, object]:
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
     selection = _selection(targets, path, limit)
+    cursor = parse_overlap_cursor(overlap_cursor)
+    if cursor is not None and not overlap:
+        raise ValueError("overlap_cursor requires overlap=True")
     publication = structure.index.sync()
     return structure.reads.observe(
-        lambda _scope: _profile(structure, selection, overlap),
+        lambda _scope: _profile(structure, selection, overlap, cursor),
         expected_generation=publication.generation,
     )

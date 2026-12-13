@@ -198,8 +198,16 @@ def test_standalone_workflows_consume_one_build_owner() -> None:
         text = path.read_text(encoding="utf-8")
         normalized = text.replace("\\", "/")
         assert normalized.count("scripts/standalone_build.py") == 2
+        assert (
+            text.count("uv sync --frozen --extra mcp --extra syntax --python 3.14") == 2
+        )
         assert "pyinstaller" not in text.casefold()
         assert "scripts/hashmarks_entrypoint.py" not in normalized
+
+    windows = (_root() / ".github/workflows/windows-installer.yml").read_text(
+        encoding="utf-8"
+    )
+    assert "uv sync --frozen --extra mcp --extra syntax --python 3.14" in windows
 
 
 def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:

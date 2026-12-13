@@ -54,10 +54,20 @@ the wider release surfaces:
 - the standalone Windows x86_64 executable and the public PowerShell installer;
 - CLI and MCP startup from each native standalone;
 - install/upgrade behavior and version identity;
-- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, and reported version;
+- native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, reported version, and native syntax evidence;
 - a publication aggregation rehearsal that downloads the independently qualified Python, Linux/WSL, and Windows workflow artifacts, reconstructs the final publication manifest, materializes the exact public bundle, and verifies its manifest-derived asset membership.
 
 WSL intentionally uses the Linux executable and installer. It is not a third mirrored build.
+
+The standalone build environment selects the locked `mcp` and `syntax` extras.
+The canonical build owner collects the dynamic grammar package and its metadata.
+Native qualification invokes the actual executable on a generic JavaScript,
+TypeScript and TSX fixture and requires the expected declarations and import
+facts. It also checks that navigation preserves the absence of built-in
+ECMAScript call extraction and keeps negative evidence inadmissible. Version
+and checksum alone are insufficient: version-only v1 native receipts are
+rejected by the v2 receipt contract. Wheel and sdist syntax remains an optional
+extra; the standalone contract does not add a required package dependency.
 
 ## Automatic publication
 
