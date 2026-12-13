@@ -345,6 +345,12 @@ is reported only when the class declaration and the receiver evidence agree.
 A source-visible write or deletion on the named class also makes that member
 uncertain, including lookup through an inherited base. The same rule applies
 when the caller's source writes to a qualified imported class through an alias.
+For inherited lookup through a re-exported base, this includes every admitted
+import witness from the facade to the defining class. The existing canonical
+module qualifier compares relative and absolute spellings before accepting
+that member. A write to a sibling member or an unrelated shadowed parameter
+does not withdraw that member's identity, and a subclass's own method keeps its
+own owner.
 The declaration remains readable and the observer does not select a replacement.
 For an instance call, a write to the member on the first parameter of a
 qualified, undecorated `__init__` can shadow the class method on the instance.

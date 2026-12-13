@@ -158,9 +158,12 @@ to `pkg.service.dispatch` can withdraw the origin of `api.dispatch` when
 `api` is an alias for `pkg.service`. Each import keeps its original syntax.
 Matching a write does not establish that the module was loaded.
 
-Writes through an object's `__dict__` or a qualified `vars(obj)` also count,
-including bounded aliases of the namespace. A known string key names the
-affected property. A computed key or whole-namespace update can invalidate
+Writes through an object's `__dict__`, a qualified `vars(obj)`, or the supported
+literal getter `getattr(obj, "__dict__")` also count, including bounded aliases
+of the namespace. Getter namespaces share the ordinary getter's builtin and
+attribute-name proof. Competing builtin writes must be observed before that
+proof can authorize another object's namespace mutation. A known string key
+names the affected property. A computed key or whole-namespace update can invalidate
 all properties on the observed receiver. Reading the mapping or mutating a
 copy supplies no such write. Aliases of the builtin namespace operations
 `globals`, `locals`, `vars` and `exec` retain the same lexical checks as
@@ -177,6 +180,10 @@ a complete reference enumeration does not establish exact call identity.
 Ordinary unsupported callable aliases
 still retain their existing unknown facts; they are not treated as mutation
 failures merely because their runtime target is unknown.
+Extracting a getter namespace's receiver does not reset those bounds: the
+original expression retains the combined namespace-alias, name-alias and
+supporting-range proof. If the builtin itself is already unqualified, the getter
+supplies no namespace relationship and does not require the attribute-name proof.
 
 An attribute-name proof used by `getattr` retains its underlying reasons when
 the name cannot be qualified. This includes alias, expression and

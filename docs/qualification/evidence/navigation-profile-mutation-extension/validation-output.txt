@@ -1,0 +1,3356 @@
+PR #548 extension: retained validation output
+Individual rings overlap. Intermediate successes do not replace final-source validation.
+Presentation strips trailing whitespace and extra EOF blank lines; section hashes identify the original output bytes.
+
+## immutable baseline, inherited final tests
+Original output: imports/baseline-red.log
+SHA-256: aae80cf96294a66041797c39d52fc9179331bbd9031eac4b42fce94af223835a
+
+IMPORTED /workspace/scratch/669dfa5a47c1/Hashmarks-548-baseline/hashmarks/__init__.py 90c160bcc17c6957ef78e81f1c797519b633ec1d11564980479de0f89784b39f
+IMPORTED /workspace/scratch/669dfa5a47c1/Hashmarks-548-baseline/hashmarks/codemap/structural_locality.py 513b14e02b371d5180e8102323ed3e3568736b440e4e9336314ce55ba21f95ea
+FFFFFFFFFFFFFFFFFFFFFFFFFF..............                                 [100%]
+=================================== FAILURES ===================================
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from .facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie0')
+receiver = 'self', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.base as patch', published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0634910>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from .facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie1')
+receiver = 'cls', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.base as patch', published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0661290>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from pkg.facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie2')
+receiver = 'self', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.base as patch', published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06e8ad0>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from pkg.facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie3')
+receiver = 'cls', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.base as patch', published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06f2210>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-import pkg.facade as facade-facade.Exported-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie4')
+receiver = 'self', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'import pkg.base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0697690>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-import pkg.facade as facade-facade.Exported-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie5')
+receiver = 'cls', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'import pkg.base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0662810>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from .facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie6')
+receiver = 'self', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e069f750>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from .facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie7')
+receiver = 'cls', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff1e3d0>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from pkg.facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie8')
+receiver = 'self', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0701a10>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from pkg.facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie9')
+receiver = 'cls', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06c35d0>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-import pkg.facade as facade-facade.Exported-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie10')
+receiver = 'self', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06f7150>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-import pkg.facade as facade-facade.Exported-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie11')
+receiver = 'cls', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'from . import base as patch'
+published = 'Base'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06eed10>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from .facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie12')
+receiver = 'self', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff83fd0>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from .facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie13')
+receiver = 'cls', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06ea210>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie14')
+receiver = 'self', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff58f50>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie15')
+receiver = 'cls', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff28c10>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-import pkg.facade as facade-facade.Exported-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie16')
+receiver = 'self', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff11810>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-import pkg.facade as facade-facade.Exported-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie17')
+receiver = 'cls', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'import pkg.bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0702990>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from .facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie18')
+receiver = 'self', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dffa9590>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from .facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie19')
+receiver = 'cls', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dffabcd0>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie20')
+receiver = 'self', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e06ea210>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie21')
+receiver = 'cls', base_import = 'from pkg.facade import Exported as Parent'
+header = 'Parent', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98e0684f90>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-import pkg.facade as facade-facade.Exported-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie22')
+receiver = 'self', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff7ce50>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-import pkg.facade as facade-facade.Exported-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie23')
+receiver = 'cls', base_import = 'import pkg.facade as facade'
+header = 'facade.Exported', patch_import = 'from . import bridge as patch'
+published = 'Published'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff7f890>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.facade as patch-Exported-from .facade import Exported as Parent-Parent-self] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie24')
+receiver = 'self', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.facade as patch'
+published = 'Exported'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dffd92d0>
+receiver = 'self', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+_ test_inherited_method_qualifies_every_caller_import_witness[import pkg.facade as patch-Exported-from .facade import Exported as Parent-Parent-cls] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-132/test_inherited_method_qualifie25')
+receiver = 'cls', base_import = 'from .facade import Exported as Parent'
+header = 'Parent', patch_import = 'import pkg.facade as patch'
+published = 'Exported'
+
+    @pytest.mark.parametrize("receiver", ["self", "cls"])
+    @pytest.mark.parametrize(
+        ("base_import", "header"),
+        [
+            ("from .facade import Exported as Parent", "Parent"),
+            ("from pkg.facade import Exported as Parent", "Parent"),
+            ("import pkg.facade as facade", "facade.Exported"),
+        ],
+    )
+    @pytest.mark.parametrize(
+        ("patch_import", "published"),
+        [
+            ("import pkg.base as patch", "Base"),
+            ("from . import base as patch", "Base"),
+            ("import pkg.bridge as patch", "Published"),
+            ("from . import bridge as patch", "Published"),
+            ("import pkg.facade as patch", "Exported"),
+            ("from . import facade as patch", "Exported"),
+        ],
+    )
+    def test_inherited_method_qualifies_every_caller_import_witness(
+        tmp_path: Path,
+        receiver: str,
+        base_import: str,
+        header: str,
+        patch_import: str,
+        published: str,
+    ) -> None:
+        _package(tmp_path, receiver)
+        consumer = tmp_path / "pkg/consumer.py"
+        with CodeMap(tmp_path) as cm:
+            for mutation in ("affected", "sibling", "shadowed", "unmodified", "affected"):
+                member = "other" if mutation == "sibling" else "helper"
+                write = f"patch.{published}.{member} = lambda *args: 'replacement'\n"
+                if mutation == "shadowed":
+                    write = "def unrelated(patch):\n" + indent(write, "    ")
+                elif mutation == "unmodified":
+                    write = ""
+                consumer.write_text(
+                    f"{patch_import}\n{write}{base_import}\n"
+                    + _invocation(receiver, header)
+                )
+>               _assert_call(
+                    cm,
+                    receiver,
+                    None if mutation == "affected" else "pkg/base.py::Base.helper",
+                )
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:102:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7f98dff29150>
+receiver = 'cls', owner = None
+
+    def _assert_call(cm: CodeMap, receiver: str, owner: str | None) -> None:
+        target = f"{receiver}.helper"
+        forward = cm.structure.locality("pkg/consumer.py::Worker.invoke", max_depth=1)
+>       assert [
+            row["resolved_symbol_id"]
+            for row in assert_records(forward["edges"])
+            if row["target_text"] == target
+        ] == [owner]
+E       AssertionError: assert ['pkg/base.py::Base.helper'] == [None]
+E
+E         At index 0 diff: 'pkg/base.py::Base.helper' != None
+E         Use -v to get more diff
+
+../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py:41: AssertionError
+=========================== short test summary info ============================
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from .facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from .facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from pkg.facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-from pkg.facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-import pkg.facade as facade-facade.Exported-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.base as patch-Base-import pkg.facade as facade-facade.Exported-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from .facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from .facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from pkg.facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-from pkg.facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-import pkg.facade as facade-facade.Exported-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import base as patch-Base-import pkg.facade as facade-facade.Exported-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from .facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from .facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-import pkg.facade as facade-facade.Exported-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.bridge as patch-Published-import pkg.facade as facade-facade.Exported-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from .facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from .facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-from pkg.facade import Exported as Parent-Parent-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-import pkg.facade as facade-facade.Exported-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[from . import bridge as patch-Published-import pkg.facade as facade-facade.Exported-cls]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.facade as patch-Exported-from .facade import Exported as Parent-Parent-self]
+FAILED ../extension548-evidence/imports/regression/test_python_inherited_import_mutations.py::test_inherited_method_qualifies_every_caller_import_witness[import pkg.facade as patch-Exported-from .facade import Exported as Parent-Parent-cls]
+26 failed, 14 passed in 1.31s
+
+
+## final candidate, inherited tests
+Original output: imports/candidate-green.log
+SHA-256: 75f95ac8de86b4272a4e78850431d619ef2767470deda831b39ddad052ff0021
+
+........................................                                 [100%]
+40 passed in 2.70s
+
+
+## final candidate, inherited focused ring
+Original output: imports/candidate-ring.log
+SHA-256: 7bfa0c0a6ed6b2f2565e2fbe014efa5df5e3d435afb3c20cfe527cbb4d1c63b9
+
+........................................................................ [ 26%]
+........................................................................ [ 53%]
+........................................................................ [ 80%]
+....................................................                     [100%]
+268 passed in 10.47s
+
+
+## draft namespace tests v1
+Original output: mutations/new-tests-red.log
+SHA-256: dbb4c43e9c51dc3b38e4e4c454423baf1c8beafbb915b7167a41e3613dac0246
+
+FFFFFFFFFFFFFF........FF......FFFFF.                                     [100%]
+=================================== FAILURES ===================================
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:106: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True] __
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:106: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:157: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:157: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'getattr': N... 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Left contains 1 more item:
+E     {'getattr': None}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-Service] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:157: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': 'ow...Service.keep'} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'build': 'owner.py::Service.build'} != {'build': None}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:157: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:157: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'getattr': N... 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Left contains 1 more item:
+E     {'getattr': None}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-cls]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-Service]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-cls]
+21 failed, 15 passed in 1.46s
+
+
+## draft namespace tests v2
+Original output: mutations/new-tests-red-v2.log
+SHA-256: 189764fb1a4b3c1a2f23f8f7977e997fcc12f766ef1ee3693e85d3a877393ab6
+
+FFFFFFFFFFFFFF...........FF......F...FFFFF.                              [100%]
+=================================== FAILURES ===================================
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:109: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True] __
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:109: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+______ test_namespace_extraction_keeps_the_combined_alias_bound[build-6] _______
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:129: in test_namespace_extraction_keeps_the_combined_alias_bound
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:183: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:183: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-Service] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:183: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': 'ow...Service.keep'} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'build': 'owner.py::Service.build'} != {'build': None}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:183: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:183: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_namespace_extraction_keeps_the_combined_alias_bound[build-6]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-cls]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-Service]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-cls]
+22 failed, 21 passed in 2.17s
+
+
+## pre-review 49 namespace cases on baseline
+Original output: mutations/new-tests-red-final.log
+SHA-256: 8af0c40fd0d0a7ecf33e96c349726d7f6bd27e88395cefd33158c7e4934dba58
+
+FFFFFFFFFFFFFF...........FF......F...FFFFFFFFFFF.                        [100%]
+=================================== FAILURES ===================================
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:109: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True] __
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:109: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+______ test_namespace_extraction_keeps_the_combined_alias_bound[build-6] _______
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:129: in test_namespace_extraction_keeps_the_combined_alias_bound
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtins.getattr = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-vars(builtins)['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-setattr(builtins, 'getattr', replacement)] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtins.getattr = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-vars(builtins)['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-setattr(builtins, 'getattr', replacement)] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:159: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:209: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:209: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-Service] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:209: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': 'ow...Service.keep'} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'build': 'owner.py::Service.build'} != {'build': None}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:209: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:209: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_namespace_extraction_keeps_the_combined_alias_bound[build-6]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtins.getattr = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-vars(builtins)['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-setattr(builtins, 'getattr', replacement)]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtins.getattr = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-vars(builtins)['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-setattr(builtins, 'getattr', replacement)]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-cls]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-Service]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-cls]
+28 failed, 21 passed in 1.39s
+
+
+## pre-review 49 namespace cases on candidate
+Original output: mutations/new-tests-green-initial.log
+SHA-256: bb2526df99eb105593128d6df00467e6e5c8debfdb067579a13ab7cc03b4bbe1
+
+.................................................                        [100%]
+49 passed in 1.24s
+
+
+## pre-review namespace existing ring
+Original output: mutations/existing-ring.log
+SHA-256: adb29198d50603248d781264c08b8a459968a1b694efa05ba8ba34ca0f5cca50
+
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 65%]
+........................................................................ [ 81%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+443 passed in 10.94s
+
+
+## rejected candidate against final 57 namespace cases
+Original output: mutations/staged-regression-red.log
+SHA-256: 5287164356f790e55be106df63241f2132105ab50e09e01b3cde1f7540fc45b4
+
+.........................FFFF...............FF...FF......                [100%]
+=================================== FAILURES ===================================
+_ test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[False-False] _
+tests/test_python_getattr_namespace_mutations.py:113: in test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[False-True] _
+tests/test_python_getattr_namespace_mutations.py:113: in test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[True-False] _
+tests/test_python_getattr_namespace_mutations.py:113: in test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[True-True] _
+tests/test_python_getattr_namespace_mutations.py:113: in test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-getattr(builtins, '__dict__')['getattr'] = replacement] _
+tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement] _
+tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-getattr(builtins, '__dict__')['getattr'] = replacement] _
+tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement] _
+tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[False-False]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[False-True]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[True-False]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_builtin_rewrites_qualify_dependent_namespaces[True-True]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-getattr(builtins, '__dict__')['getattr'] = replacement]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-getattr(builtins, '__dict__')['getattr'] = replacement]
+FAILED tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement]
+8 failed, 49 passed in 1.17s
+
+
+## immutable baseline against final 57 namespace cases
+Original output: mutations/new-tests-red-reviewed.log
+SHA-256: 159a27938bbbf94f150d64e3b0ec388e810665498eb5edfe58a0caf5064616ce
+
+FFFFFFFFFFFFFF...............FF......F...FFFFFFFFFFFFFFF.                [100%]
+=================================== FAILURES ===================================
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:73: in test_literal_getter_namespace_keeps_member_and_wildcard_writes
+    _assert_import_observation(tmp_path, exact=exact)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:130: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True] __
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:130: in test_getter_namespace_retains_name_and_namespace_alias_bounds
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+______ test_namespace_extraction_keeps_the_combined_alias_bound[build-6] _______
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:150: in test_namespace_extraction_keeps_the_combined_alias_bound
+    _assert_import_observation(
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert ['pkg/impl.py::build'] == [None]
+E
+E     At index 0 diff: 'pkg/impl.py::build' != None
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtins.getattr = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-vars(builtins)['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-setattr(builtins, 'getattr', replacement)] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-getattr(builtins, '__dict__')['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtins.getattr = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-vars(builtins)['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-setattr(builtins, 'getattr', replacement)] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-getattr(builtins, '__dict__')['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:182: in test_rewritten_getter_is_rejected_before_bounded_namespace_proofs
+    _assert_import_observation(tmp_path, exact=True)
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:33: in _assert_import_observation
+    assert [
+E   AssertionError: assert [None] == ['pkg/impl.py::build']
+E
+E     At index 0 diff: None != 'pkg/impl.py::build'
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:232: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:232: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[build-Service] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:232: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': 'ow...Service.keep'} == {'build': Non...Service.keep'}
+E
+E     Omitting 1 identical items, use -vv to show
+E     Differing items:
+E     {'build': 'owner.py::Service.build'} != {'build': None}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-self] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:232: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+_ test_getter_namespace_matches_existing_receiver_write_qualification[other-cls] _
+../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py:232: in test_getter_namespace_matches_existing_receiver_write_qualification
+    assert observations[1] == observations[0]
+E   AssertionError: assert {'build': None, 'keep': None} == {'build': 'ow...Service.keep'}
+E
+E     Differing items:
+E     {'build': None} != {'build': 'owner.py::Service.build'}
+E     {'keep': None} != {'keep': 'owner.py::Service.keep'}
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}['build'] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[del {namespace}['build']-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(build=replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.__setitem__('build', replacement)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}[dynamic_key] = replacement-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.update(values)-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_literal_getter_namespace_keeps_member_and_wildcard_writes[{namespace}.clear()-False-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-False]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_retains_name_and_namespace_alias_bounds[build-8-True]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_namespace_extraction_keeps_the_combined_alias_bound[build-6]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtins.getattr = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-vars(builtins)['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-setattr(builtins, 'getattr', replacement)]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-getattr(builtins, '__dict__')['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[False-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtins.getattr = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-vars(builtins)['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-setattr(builtins, 'getattr', replacement)]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-getattr(builtins, '__dict__')['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_rewritten_getter_is_rejected_before_bounded_namespace_proofs[True-builtin_namespace = getattr(builtins, '__dict__')\nbuiltin_namespace['getattr'] = replacement]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-cls]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[build-Service]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-self]
+FAILED ../Hashmarks-fixes/tests/test_python_getattr_namespace_mutations.py::test_getter_namespace_matches_existing_receiver_write_qualification[other-cls]
+32 failed, 25 passed in 1.66s
+
+
+## final candidate, 57 namespace cases
+Original output: mutations/new-tests-green-reviewed.log
+SHA-256: 322ba95b359625d6053c684cd64d1057f79cc9a7b138ff632b873412df10a23f
+
+.........................................................                [100%]
+57 passed in 1.54s
+
+
+## final candidate, namespace existing ring
+Original output: mutations/existing-ring-reviewed.log
+SHA-256: def3db93a0aa0fbd4c87912c1b613a46b8ad3da3693e50ac916c04b91d9609ab
+
+........................................................................ [ 16%]
+........................................................................ [ 32%]
+........................................................................ [ 48%]
+........................................................................ [ 65%]
+........................................................................ [ 81%]
+........................................................................ [ 97%]
+...........                                                              [100%]
+443 passed in 17.06s
+
+
+## pre-review root behavior ring
+Original output: pre-review/primary.log
+SHA-256: 41179baad9cbc1ba8522952a3ef22e0425e41a2db9deef5bc3170e25bdb34a8c
+
+........................................................................ [ 13%]
+........................................................................ [ 27%]
+........................................................................ [ 40%]
+........................................................................ [ 54%]
+........................................................................ [ 68%]
+........................................................................ [ 81%]
+........................................................................ [ 95%]
+........................                                                 [100%]
+528 passed, 3 deselected in 20.89s
+
+
+## pre-review root binding and consumer ring
+Original output: pre-review/bindings_and_consumers.log
+SHA-256: a214561f6ea1c9573b5f23cc2b4fc8528d64163f6d06a23503bc990d9390d68f
+
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+..........s............................................................. [ 94%]
+................................ssss                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_verification_python_bindings.py:90: PEP695 requires the native Python grammar
+SKIPPED [4] tests/test_python_declaration_signatures.py:32: Native PEP 695 grammar required
+607 passed, 5 skipped in 8.71s
+
+
+## final root behavior ring
+Original output: primary.log
+SHA-256: 6cb385409bf3e7e36f73aaddfd0c4593b24a060741fa6900f62eb28250010928
+
+........................................................................ [ 13%]
+........................................................................ [ 26%]
+........................................................................ [ 40%]
+........................................................................ [ 53%]
+........................................................................ [ 67%]
+........................................................................ [ 80%]
+........................................................................ [ 94%]
+................................                                         [100%]
+536 passed, 3 deselected in 50.14s
+
+
+## final root binding and consumer ring
+Original output: bindings_and_consumers.log
+SHA-256: 06e14bef0bdcd83e8d0dc13f4154724980aab6115dc0549b5ff70b00d812a8d5
+
+........................................................................ [ 11%]
+........................................................................ [ 23%]
+........................................................................ [ 35%]
+........................................................................ [ 47%]
+........................................................................ [ 58%]
+........................................................................ [ 70%]
+........................................................................ [ 82%]
+..........s............................................................. [ 94%]
+................................ssss                                     [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_verification_python_bindings.py:90: PEP695 requires the native Python grammar
+SKIPPED [4] tests/test_python_declaration_signatures.py:32: Native PEP 695 grammar required
+607 passed, 5 skipped in 22.90s
+
+
+## baseline-only pinned composition
+Original output: composition/focused-tests.txt
+SHA-256: 72a5b53008b065951e3236d1b99e5a65389ba0d2d19f1ce76690591545e49251
+
+........................................................................ [ 48%]
+........................................................................ [ 97%]
+...                                                                      [100%]
+147 passed in 3.83s
+
+
+## final extension pinned composition
+Original output: composition/focused-extension-tests.txt
+SHA-256: aa68608be8cdee234d23da66dfe8bc7ec123310a478db42f0b969d963da0ec98
+
+........................................................................ [ 29%]
+........................................................................ [ 59%]
+........................................................................ [ 88%]
+............................                                             [100%]
+244 passed in 7.11s
+
+
+## source normalization
+Original output: agent-finish.log
+SHA-256: 6a6dd32b7187c529c47a1c14cb108843a5c8d03b8fd5d5c2a8364fef3ca90fd0
+
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1112 files left unchanged
+1112 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+
+
+## canonical preflight
+Original output: agent-preflight.log
+SHA-256: 86e6c97a40714108476b2b42d55ee0bad831d9ab571fd33bbe172e4d703c53c1
+
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1112 files left unchanged
+1112 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}
+
+
+## typecheck
+Original output: typecheck.log
+SHA-256: 13e0e42521a7025e22a8b1fb2b5c21ebcebd9fbf20dd3fad23e31b5bb875dc6a
+
+All checks passed!
+0 errors, 0 warnings, 0 informations
+
+
+## source compileall; empty successful stdout
+Original output: compileall.log
+SHA-256: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+
+
+
+## final architecture and documentation ring
+Original output: architecture_docs.log
+SHA-256: ff2cdd4d16a47bde09f1fe619a687b1dec80a40fe14017d8784c120800db9d86
+
+........................................................................ [ 78%]
+....................                                                     [100%]
+92 passed in 14.56s

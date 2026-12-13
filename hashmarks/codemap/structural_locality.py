@@ -24,7 +24,6 @@ from .python_call_bindings import (
     PythonMethodCall,
     python_direct_method,
     python_function_import,
-    python_import_member_changed,
     python_initializer_effect,
     python_local_call_bindings,
     python_nested_call_site,
@@ -398,17 +397,8 @@ class RepositoryStructure(ReadScopeOwner):
             return path, local_name
         if observed.kind != "reexport" or len(observed.targets) != 1:
             return None
-        if python_import_member_changed(
-            snapshot,
-            observed.targets[0],
-            member,
-            relative_package=lambda level: (
-                self.imports._python_relative_module_candidate(path, "." * level)
-            ),
-        ):
-            return None
         symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-            path, observed.targets[0]
+            path, observed.targets[0], caller=snapshot, member=member
         )
         if unresolved or len(symbols) != 1:
             return None

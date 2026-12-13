@@ -470,7 +470,7 @@ class PythonBindings:
             (node,),
         )
 
-    def _getattr(
+    def _getattr_attribute(
         self,
         node: ast.Call,
         scope: PythonScope,
@@ -494,6 +494,18 @@ class PythonBindings:
                     dict.fromkeys((*attribute.reasons, "nonliteral-getattr-attribute"))
                 )
             )
+        return attribute
+
+    def _getattr(
+        self,
+        node: ast.Call,
+        scope: PythonScope,
+        trail: tuple[PythonBinding, ...],
+        depth: int,
+    ) -> _Value:
+        attribute = self._getattr_attribute(node, scope, trail, depth)
+        if attribute.literal is None:
+            return attribute
         base = self.resolve(node.args[0], scope, trail, depth + 1)
         value = self._property(base, attribute.literal)
         return self._supported(
@@ -733,17 +745,25 @@ class PythonBindings:
             return self._getattr(node, scope, trail, depth)
         return self._unknown("unsupported-expression")
 
-    def _namespace_receiver(self, target: ast.expr, depth: int = 0) -> ast.expr | None:
-        """Recover the receiver only for its own namespace, never a copy."""
+    def _namespace_receiver(
+        self, target: ast.expr, depth: int = 0
+    ) -> tuple[ast.expr, bool] | None:
+        """Recover a namespace receiver or a getter that still needs qualification."""
         if isinstance(target, ast.Attribute) and target.attr == "__dict__":
-            return target.value
+            return target.value, False
         if (
             isinstance(target, ast.Call)
             and len(target.args) == 1
             and not target.keywords
             and self._mutation_builtin_path(target.func) == ("vars",)
         ):
-            return target.args[0]
+            return target.args[0], False
+        if (
+            isinstance(target, ast.Call)
+            and isinstance(target.func, ast.Name)
+            and target.func.id == "getattr"
+        ):
+            return target, True
         if isinstance(target, ast.Name) and depth < MAX_ALIAS_DEPTH:
             scope = self.syntax.owners[target]
             binding = self.syntax.lookup(target.id, scope)
@@ -782,11 +802,28 @@ class PythonBindings:
         return [literal(node.args[0]) if node.args else None]
 
     def _container_writes(
-        self, node: ast.Subscript | ast.Call, target: ast.expr
+        self,
+        node: ast.Subscript | ast.Call,
+        target: ast.expr,
+        getters: list[tuple[ast.Subscript | ast.Call, ast.expr]] | None = None,
     ) -> list[_PropertyWrite]:
-        receiver = self._namespace_receiver(target)
-        if receiver is None:
+        namespace = self._namespace_receiver(target)
+        if namespace is None:
             return [_PropertyWrite(node, target, container=True)]
+        receiver, getter = namespace
+        if getter:
+            if getters is not None:
+                getters.append((node, target))
+                return []
+            assert isinstance(receiver, ast.Call)
+            attribute = self._getattr_attribute(
+                receiver, self.syntax.owners[receiver], (), 0
+            )
+            if attribute.literal != "__dict__":
+                return [_PropertyWrite(node, target, container=True)]
+            # Keep the whole expression's alias and supporting-range budgets.
+            _require_complete_mutation(self.resolve(target, self.syntax.owners[target]))
+            receiver = receiver.args[0]
         return [
             _PropertyWrite(node, receiver, name) for name in self._namespace_keys(node)
         ]
@@ -798,18 +835,19 @@ class PythonBindings:
         self.initializer_member_writes: set[tuple[ast.FunctionDef, str | None]] = set()
         candidates: list[ast.Call] = []
         direct: list[_PropertyWrite] = []
+        getters: list[tuple[ast.Subscript | ast.Call, ast.expr]] = []
         for node in self.syntax.mutation_candidates:
             if node in self.syntax.annotation_only_targets:
                 continue
             if isinstance(node, ast.Attribute):
                 direct.append(_PropertyWrite(node, node.value, node.attr))
             elif isinstance(node, ast.Subscript):
-                direct.extend(self._container_writes(node, node.value))
+                direct.extend(self._container_writes(node, node.value, getters))
             elif (
                 isinstance(node.func, ast.Attribute)
                 and node.func.attr in _CONTAINER_WRITERS
             ):
-                direct.extend(self._container_writes(node, node.func.value))
+                direct.extend(self._container_writes(node, node.func.value, getters))
             elif node.args:
                 candidates.append(node)
         self._record_property_writes(direct)
@@ -823,6 +861,25 @@ class PythonBindings:
                 )
                 for call in candidates
                 if len(call.args) >= 2 and self._attribute_writer(call)
+            ]
+        )
+        self._custom_builtins = self._has_custom_builtins()
+        # A getter can rewrite its own builtin. Record complete builtin-namespace
+        # proofs first; unresolved/bounded candidates still wait for qualification.
+        self._record_property_writes(
+            [
+                write
+                for node, target in getters
+                if _import_key(self.resolve(target, self.syntax.owners[target]).target)
+                == ("builtins", None, 0, ("__dict__",))
+                for write in self._container_writes(node, target)
+            ]
+        )
+        self._record_property_writes(
+            [
+                write
+                for node, target in getters
+                for write in self._container_writes(node, target)
             ]
         )
         self._custom_builtins = self._has_custom_builtins()

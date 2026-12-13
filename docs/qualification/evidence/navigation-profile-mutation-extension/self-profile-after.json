@@ -1,0 +1,175 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "max_depth": 1,
+    "overlap": false,
+    "ref_limit_per_symbol": 256,
+    "verification_max_depth": 3,
+    "verification_preview_per_target": 3
+  },
+  "coverage": {
+    "admitted_files": 2,
+    "basis": "source-visible-indexed-files",
+    "excluded_files": {},
+    "indexed_files": 2,
+    "languages": [
+      {
+        "builtin_call_extraction": "python-ast",
+        "call_evidence_basis": "indexed-call-edges",
+        "declaration_basis": "python-ast",
+        "files_without_parse_error": 2,
+        "indexed_call_edges": 592,
+        "indexed_callables": 56,
+        "indexed_files": 2,
+        "indexed_import_edges": 82,
+        "indexed_symbols": 64,
+        "language": "python",
+        "parse_error_files": 0,
+        "reference_basis": "bounded-indexed-edge-name-candidates",
+        "relationship_completeness": "not-established",
+        "syntax_qualified_files": 2,
+        "syntax_unavailable_files": 0,
+        "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+      }
+    ],
+    "negative_evidence_admissible": false,
+    "scope": "target-files",
+    "selection_state": "targets-observed"
+  },
+  "evidence_identity": "sha256:d0653eedab39a8c643f7ba9f08c529ad51e237eaf36d4df344b11ee200daa5ce",
+  "execution_effect": "none",
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+  "negative_evidence_admissible": false,
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:d21af5f0fb6761a5c8111a1853c78adf3f72aa009a94ae3e0cb9ff62f4baad4e",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:cdc41e7b1344eed096cfa317286dac1ae3589fa1e429e1287c9e405a37fb085a",
+  "schema": "hashmarks.navigation-profile.v1",
+  "selection": {
+    "basis": "explicit",
+    "eligible_count": 2,
+    "limit": 2,
+    "omitted_count": 0,
+    "path": null,
+    "selected_count": 2
+  },
+  "summary": {
+    "context_lines": 159,
+    "file_count": 3,
+    "symbol_count": 5,
+    "verifier_file_count": 320
+  },
+  "targets": [
+    {
+      "coverage": {
+        "call_analysis": "bounded-static",
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 1
+      },
+      "dimensions": {
+        "context_lines": 40,
+        "cross_file_symbol_count": 1,
+        "external_or_unindexed_call_count": 0,
+        "file_count": 2,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 317
+      },
+      "exact_test_caller_files": 0,
+      "file": {
+        "bytes": 62073,
+        "lines": 1570
+      },
+      "language": "python",
+      "lines": [
+        900,
+        919
+      ],
+      "source_identity": "sha256:3d590101b3dc39c141e8ee700e893b4ffb12f5ea8f0443db84044af04a08eccc",
+      "span_lines": 20,
+      "target": "hashmarks/codemap/structural_locality.py::RepositoryStructure.navigation_profile",
+      "verification_path_reasons": [
+        [
+          "file-impact"
+        ],
+        [
+          "file-impact"
+        ],
+        [
+          "file-impact"
+        ]
+      ],
+      "verification_paths": [
+        "tests/native_evidence_support.py",
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py"
+      ],
+      "verification_paths_omitted": 314
+    },
+    {
+      "coverage": {
+        "call_analysis": "bounded-static",
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 1
+      },
+      "dimensions": {
+        "context_lines": 139,
+        "cross_file_symbol_count": 1,
+        "external_or_unindexed_call_count": 5,
+        "file_count": 2,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 4,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 94
+      },
+      "exact_test_caller_files": 0,
+      "file": {
+        "bytes": 10147,
+        "lines": 267
+      },
+      "language": "python",
+      "lines": [
+        248,
+        267
+      ],
+      "source_identity": "sha256:0c3894e8e0ed47fdc4123c6cc9bd4f3207a1fcc05c22ec5f8fb4b1ad333b9349",
+      "span_lines": 20,
+      "target": "hashmarks/codemap/navigation_profile.py::navigation_profile",
+      "verification_path_reasons": [
+        [
+          "file-impact"
+        ],
+        [
+          "file-impact"
+        ],
+        [
+          "file-impact"
+        ]
+      ],
+      "verification_paths": [
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py",
+        "tests/test_backend_changed_line_evidence.py"
+      ],
+      "verification_paths_omitted": 91
+    }
+  ]
+}
