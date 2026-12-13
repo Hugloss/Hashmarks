@@ -168,12 +168,31 @@
       "size_bytes": 141223
     },
     "regression-output.txt": {
-      "sha256": "4a18e8124feaff235e1c12375fab592719a55ee4bf3417d35a51bfae9bec6915",
-      "size_bytes": 73310
+      "sha256": "18f10786cc2d08cde47652267e1b91db9fa67d9e137bc3819328f0d7837a4420",
+      "size_bytes": 73108
     },
     "release-gate-probe.json": {
       "sha256": "04e5fe8fe33e8c3ec10c30f370265790db60a236c01b127cf159da2c9057dbca",
       "size_bytes": 10161
     }
+  },
+  "receipt_hygiene": {
+    "first_ci_run": "https://github.com/Hugloss/Hashmarks/actions/runs/49129796376",
+    "failure": "Trailing whitespace in preserved pytest output caused the diff whitespace gate to fail.",
+    "repair": "Remove trailing spaces/tabs only; preserve all substantive failures and output.",
+    "raw_transcript_commit": "ffb62323c4c34281aca7c7f671f8e86f2776a8d0",
+    "production_and_regression_file_hashes_unchanged": true
+  },
+  "parallel_followups": {
+    "heads": {
+      "548": "baab894a8e0cee57fbf880b5edb5a16be6df0627",
+      "549": "8d7029c21dc5280c779ddfd6d3596c1e2e18a7c6",
+      "550": "ffb62323c4c34281aca7c7f671f8e86f2776a8d0"
+    },
+    "temporary_combined_tree": "e99b3290b9fac26398028696f401289ff5fa775a",
+    "merge_conflicts": false,
+    "focused_tests_passed": 270,
+    "seconds": 5.58,
+    "scope": "Local temporary combination; none of these review PRs was merged. CommonJS association support is proposed in PR549."
   }
 }
