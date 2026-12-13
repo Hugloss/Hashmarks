@@ -1,24 +1,21 @@
 # Reproduce the 0.37.0 self-dogfood evidence
 
-Run against the frozen release checkout, with the evidence directory from this
-PR available separately. Adding the report to the measured checkout changes its
-repository identity. Keep index state and fixture/output directories outside it.
+To reproduce the [self-profile report](../../NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md),
+use a clean checkout of the release. Adding the report to the measured checkout
+changes its repository identity. Keep the retained evidence, index state,
+fixtures and command output outside that checkout.
 
 ## Use the released executable and source
 
 ```bash
 git clone --branch v0.37.0 https://github.com/Hugloss/Hashmarks.git Hashmarks-v0.37.0
-git -C Hashmarks-v0.37.0 rev-parse HEAD
+test "$(git -C Hashmarks-v0.37.0 rev-parse HEAD)" = be5e5b7f7444492bec6b0c5d6c38e167aade8e74 || exit 1
 curl --fail --location --output hashmarks-linux-x86_64 \
   https://github.com/Hugloss/Hashmarks/releases/download/v0.37.0/hashmarks-linux-x86_64
-sha256sum hashmarks-linux-x86_64
+echo 'f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929  hashmarks-linux-x86_64' | sha256sum --check || exit 1
 chmod +x hashmarks-linux-x86_64
 ./hashmarks-linux-x86_64 --version
 ```
-
-Expected commit: `be5e5b7f7444492bec6b0c5d6c38e167aade8e74`.
-Expected binary SHA-256:
-`f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929`.
 
 The recorded runs used two CPUs. If cores 0 and 1 are unavailable on another
 machine, choose two allowed cores and record that difference. The times in the
@@ -79,8 +76,8 @@ resolve unsupported receiver bindings or increase the fixed verification depth.
 
 ## Reconstruct the function-local import controls
 
-Set `EVIDENCE_DIR` to the absolute path of this PR's evidence directory. The
-input JSON contains exact source strings and SHA-256 digests, including the
+Set `EVIDENCE_DIR` to the absolute path of the directory containing this guide.
+The input JSON contains exact source strings and SHA-256 digests, including the
 empty package initializer. It contains no executable test harness supplied by
 the inspected repository.
 
@@ -88,7 +85,7 @@ the inspected repository.
 export EVIDENCE_DIR=/absolute/path/to/navigation-profile-0.37.0
 export FIXTURE_ROOT="$(mktemp -d "$PWD/local-import-fixture.XXXXXX")"
 LOCAL_IMPORT_STATE="$(mktemp -d "$PWD/local-import-state.XXXXXX")"
-python - <<'PY'
+python3 - <<'PY'
 import hashlib
 import json
 import os
@@ -112,7 +109,13 @@ taskset -c 0,1 "$HM" --workspace "$FIXTURE_ROOT" \
 
 taskset -c 0,1 "$HM" --workspace "$FIXTURE_ROOT" \
   --state-dir "$LOCAL_IMPORT_STATE" structural-locality \
+  pkg/module_import.py::module_from --max-depth 1 > local-import-module-detail.json
+taskset -c 0,1 "$HM" --workspace "$FIXTURE_ROOT" \
+  --state-dir "$LOCAL_IMPORT_STATE" structural-locality \
   pkg/local_import.py::local_from --max-depth 1 > local-import-local-detail.json
+taskset -c 0,1 "$HM" --workspace "$FIXTURE_ROOT" \
+  --state-dir "$LOCAL_IMPORT_STATE" structural-locality \
+  pkg/rebound.py::rebound_from --max-depth 1 > local-import-rebound-detail.json
 ```
 
 Expected v0.37.0 behavior: the module import resolves the helper; the local import
@@ -125,7 +128,7 @@ control must remain non-exact after the unshadowed case is improved.
 ```bash
 export CR_FIXTURE_ROOT="$(mktemp -d "$PWD/cr-only-fixture.XXXXXX")"
 CR_STATE="$(mktemp -d "$PWD/cr-only-state.XXXXXX")"
-python - <<'PY'
+python3 - <<'PY'
 import os
 from pathlib import Path
 root = Path(os.environ['CR_FIXTURE_ROOT'])
@@ -195,7 +198,7 @@ focused regressions described in the findings report.
 ## Check retained artifact integrity
 
 ```bash
-python - <<'PY'
+python3 - <<'PY'
 import hashlib
 import json
 import os
