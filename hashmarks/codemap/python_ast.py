@@ -361,7 +361,12 @@ class _Collector(PythonReferenceVisitor):
     ) -> None:
         parent = self.current
         qualname = node.name if parent is None else f"{parent}.{node.name}"
-        signature = _signature(node)
+        try:
+            signature = _signature(node)
+        except (ValueError, RecursionError):
+            # Valid source can exceed the interpreter's integer formatting or
+            # nesting limit. Retain the declaration without inventing arguments.
+            signature = f"{node.name} [signature unavailable]"
         start = int(getattr(node, "lineno", 1))
         end = int(getattr(node, "end_lineno", start))
         occurrence = allocate_symbol_occurrence(self.occurrences, qualname, start)

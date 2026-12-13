@@ -1,0 +1,200 @@
+"""Navigation profiles observe the existing locality scope in one generation."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from contract_assertions import assert_object, assert_records
+from test_structural_locality import _codemap, _write
+
+from hashmarks.cli import main
+from hashmarks.codemap.structural_locality_model import locality_identity
+
+
+def test_profile_uses_one_sync_and_agrees_with_detail(tmp_path: Path) -> None:
+    _write(tmp_path, "money.py", "def round_price(n):\n    return round(n, 2)\n")
+    _write(
+        tmp_path,
+        "bill.py",
+        "from money import round_price\n"
+        "def price(n):\n    return round_price(n)\n"
+        "def tax(n):\n    return round_price(n * 0.1)\n",
+    )
+    _write(
+        tmp_path,
+        "tests/test_bill.py",
+        "from bill import price\ndef test_price(): assert price(2) == 2\n",
+    )
+    targets = ["bill.py::tax", "bill.py::price"]
+    with _codemap(tmp_path) as cm:
+        with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
+            profile = cm.structure.navigation_profile(targets)
+            sync.assert_called_once_with()
+        rows = assert_records(profile["targets"])
+        assert [row["target"] for row in rows] == targets
+        for target, row in zip(targets, rows, strict=True):
+            detail = cm.structure.locality(target, max_depth=1, refresh=False)
+            assert profile["repository_identity"] == detail["repository_identity"]
+            assert row["dimensions"] == detail["dimensions"]
+            assert row["source_identity"] == detail["source_identity"]
+            assert row["verification_paths"] == ["tests/test_bill.py"]
+            assert row["span_lines"] == 2
+            assert assert_object(row["dimensions"])["context_lines"] == 4
+    assert profile["summary"] == {
+        "symbol_count": 3,
+        "file_count": 2,
+        "context_lines": 6,
+        "verifier_file_count": 1,
+    }
+    assert assert_object(profile["freshness"])["state"] == "current"
+    assert profile["evidence_identity"] == locality_identity(
+        {key: value for key, value in profile.items() if key != "evidence_identity"}
+    )
+
+
+def test_automatic_selection_refreshes_and_preserves_partial_scope(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "pkg/run.py", "def a(): pass\ndef b():\n    return 2\n")
+    _write(tmp_path, "other.py", "def c():\n    value = 2\n    return value\n")
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="pkg/", limit=1)
+        _write(tmp_path, "pkg/run.py", "def a():\n    return 1\ndef b(): pass\n")
+        second = cm.structure.navigation_profile(path="pkg", limit=1)
+        empty = cm.structure.navigation_profile(path="missing")
+    assert first["selection"] == {
+        "basis": "longest-indexed-callables",
+        "path": "pkg",
+        "limit": 1,
+        "eligible_count": 2,
+        "selected_count": 1,
+        "omitted_count": 1,
+    }
+    assert assert_records(first["targets"])[0]["target"] == "pkg/run.py::b"
+    assert assert_records(second["targets"])[0]["target"] == "pkg/run.py::a"
+    assert first["repository_identity"] != second["repository_identity"]
+    assert first["evidence_identity"] != second["evidence_identity"]
+    assert empty["targets"] == []
+    assert empty["negative_evidence_admissible"] is False
+
+
+def test_nested_spans_and_verifier_previews_count_shared_evidence_once(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "billing.py",
+        "class Invoice:\n    def total(self):\n        return 42\n",
+    )
+    for number in range(5):
+        _write(
+            tmp_path,
+            f"tests/test_total_{number}.py",
+            "from billing import Invoice\ndef test_total(): assert Invoice().total() == 42\n",
+        )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(
+            ["billing.py::Invoice", "billing.py::Invoice.total"]
+        )
+    summary = assert_object(profile["summary"])
+    assert summary["context_lines"] == 3
+    assert summary["symbol_count"] == 2
+    assert summary["verifier_file_count"] == 5
+    for target in assert_records(profile["targets"]):
+        assert target["verification_paths"] == [
+            f"tests/test_total_{i}.py" for i in range(3)
+        ]
+        assert target["verification_paths_omitted"] == 2
+
+
+def test_truncated_calls_do_not_create_spurious_unresolved_calls(
+    tmp_path: Path,
+) -> None:
+    calls = "".join(f"    handle_{n}()\n" for n in range(70))
+    _write(tmp_path, "worker.py", "def run():\n" + calls)
+    with _codemap(tmp_path) as cm:
+        result = cm.structure.navigation_profile(["worker.py::run"])
+    row = assert_records(result["targets"])[0]
+    assert assert_object(row["coverage"])["call_limit_reached"] is True
+    dimensions = assert_object(row["dimensions"])
+    assert dimensions["unresolved_call_count"] == 0
+    assert dimensions["external_or_unindexed_call_count"] == 64
+
+
+def test_no_competing_target_contributes_to_context(tmp_path: Path) -> None:
+    for name in ("left", "right"):
+        _write(tmp_path, f"{name}.py", "def cost(): return 1\n")
+    _write(
+        tmp_path,
+        "bill.py",
+        "from left import cost\nfrom right import cost\ndef total(): return cost()\n",
+    )
+    with _codemap(tmp_path) as cm:
+        result = cm.structure.navigation_profile(["bill.py::total"])
+    row = assert_records(result["targets"])[0]
+    dimensions = assert_object(row["dimensions"])
+    assert dimensions["unresolved_call_count"] == 1
+    assert dimensions["context_lines"] == dimensions["file_count"] == 1
+
+
+def test_profile_preserves_visibility(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="outline.py"\nvisibility="outline"\n',
+    )
+    _write(tmp_path, "outline.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        assert cm.structure.navigation_profile()["targets"] == []
+        with pytest.raises(PermissionError, match="source visibility"):
+            cm.structure.navigation_profile(["outline.py::run"])
+        with pytest.raises(KeyError, match="not found"):
+            cm.structure.navigation_profile(["other.py::run"])
+
+
+@pytest.mark.parametrize(
+    ("targets", "path", "limit"),
+    [
+        ([], None, None),
+        (["a.py::a"] * 17, None, None),
+        (["a.py::a", "./a.py::a"], None, None),
+        (["run"], None, None),
+        ([" a.py::a"], None, None),
+        (["a.py::a "], None, None),
+        (["../x::f"], None, None),
+        (None, "../src", None),
+        (None, None, 0),
+        (None, None, 17),
+        (None, None, True),
+        (["a.py::a"], "src", None),
+        (["a.py::a"], None, 1),
+    ],
+)
+def test_bad_request_fails_before_indexing(
+    tmp_path: Path, targets: list[str] | None, path: str | None, limit: int | None
+) -> None:
+    with _codemap(tmp_path) as cm, patch.object(cm.index, "sync") as sync:
+        with pytest.raises(ValueError):
+            cm.structure.navigation_profile(targets, path=path, limit=limit)
+        sync.assert_not_called()
+
+
+def test_cli_native_and_table_views(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _write(tmp_path, "pkg/work.py", "def read(): pass\ndef run():\n    read()\n")
+    args = ["--workspace", str(tmp_path), "navigation-profile"]
+    assert main([*args, "--path", "pkg", "--limit", "1"]) == 0
+    packet = json.loads(capsys.readouterr().out)
+    assert packet["targets"][0]["target"] == "pkg/work.py::run"
+    assert packet["targets"][0]["dimensions"]["context_lines"] == 3
+    assert main([*args, "pkg/work.py::read", "pkg/work.py::run", "--table"]) == 0
+    text = capsys.readouterr().out
+    assert "2 of 2" in text
+    assert text.index("pkg/work.py::read") < text.index("pkg/work.py::run")
+    assert "3 distinct lines in 1 file " in text
+    assert main([*args, "--path", "missing", "--table"]) == 0
+    assert "No eligible indexed" in capsys.readouterr().out

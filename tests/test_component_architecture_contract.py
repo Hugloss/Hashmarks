@@ -179,6 +179,8 @@ CACHE_OWNERS = {
     },
 }
 FAMILY_MODULES = {
+    "navigation_profile": "RepositoryStructure",
+    "navigation_overlap": "RepositoryStructure",
     **{module: name for name, (module, _) in COMPONENTS.items()},
     **{
         module: "RepositoryChanges"

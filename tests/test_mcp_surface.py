@@ -175,6 +175,39 @@ def test_mcp_surface_rejects_unbounded_or_empty_inputs(tmp_path: Path) -> None:
         surface.close()
 
 
+def test_mcp_navigation_profile_rejects_invalid_selectors_before_sync(
+    tmp_path: Path,
+) -> None:
+    surface = HashmarksMcpSurface(
+        str(_repo(tmp_path)), state_dir=str(tmp_path / "state")
+    )
+    target = "src/feature.py::flare041"
+    invalid_targets: list[list[str]] = [
+        [],
+        [target] * 17,
+        [" "],
+        ["x" * 8193],
+        ["flare041"],
+    ]
+    try:
+        for targets in invalid_targets:
+            with pytest.raises(McpSurfaceError) as invalid:
+                surface.navigation_profile(targets)
+            assert invalid.value.reason == "invalid-request"
+        for limit in (True, 0, 17):
+            with pytest.raises(McpSurfaceError, match="limit"):
+                surface.navigation_profile(limit=limit)
+        with pytest.raises(McpSurfaceError, match="path exceeds"):
+            surface.navigation_profile(path="x" * 4097)
+        with pytest.raises(McpSurfaceError):
+            surface.navigation_profile([target], path="src")
+        with pytest.raises(McpSurfaceError):
+            surface.navigation_profile([target], limit=1)
+        assert surface._map.views.status()["generation"] == 0
+    finally:
+        surface.close()
+
+
 def test_mcp_surface_correlates_external_evidence_without_interpreting_it(
     tmp_path: Path,
 ) -> None:
@@ -725,6 +758,7 @@ def test_mcp_server_registers_exact_small_read_only_tool_catalog(
             "repository_evidence",
             "repository_findings",
             "structural_locality",
+            "navigation_profile",
             "evidence_comparison",
         ]
         for row in registered:
@@ -854,6 +888,7 @@ def test_mcp_server_construction_does_not_scan_or_build_repository(
             "repository_evidence",
             "repository_findings",
             "structural_locality",
+            "navigation_profile",
             "evidence_comparison",
         ]
         # Construction may initialize empty SQLite files, but it must not build a generation.

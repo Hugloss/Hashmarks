@@ -39,11 +39,16 @@ from .python_exports import (
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
 from .structural_locality_model import (
+    DEFAULT_CALL_LIMIT,
+    DEFAULT_REF_LIMIT,
     LOCALITY_SCHEMA,
+    VERIFICATION_MAX_DEPTH,
     LocalityNode,
     LocalityNodeFacts,
     locality_coordinate,
+    locality_dimensions,
     locality_identity,
+    locality_target_parts,
 )
 from .structural_search import AstGrepSearchProvider
 
@@ -68,36 +73,6 @@ class _NamedSymbolCandidateEvidence:
 
 def _symbol_id(row: Mapping[str, object]) -> str:
     return f"{row['path']}::{row['qualname']}"
-
-
-def _union_line_count(rows: Sequence[Mapping[str, object]]) -> int:
-    by_path: dict[str, list[tuple[int, int]]] = {}
-    for row in rows:
-        lines = row.get("lines")
-        if (
-            not isinstance(lines, Sequence)
-            or isinstance(lines, (str, bytes, bytearray))
-            or len(lines) != 2
-        ):
-            continue
-        by_path.setdefault(str(row["path"]), []).append((int(lines[0]), int(lines[1])))
-    total = 0
-    for spans in by_path.values():
-        current_start: int | None = None
-        current_end: int | None = None
-        for start, end in sorted(spans):
-            if current_start is None:
-                current_start, current_end = start, end
-                continue
-            assert current_end is not None
-            if start <= current_end + 1:
-                current_end = max(current_end, end)
-                continue
-            total += current_end - current_start + 1
-            current_start, current_end = start, end
-        if current_start is not None and current_end is not None:
-            total += current_end - current_start + 1
-    return total
 
 
 def _body_without_docstring(
@@ -214,17 +189,7 @@ class RepositoryStructure(ReadScopeOwner):
             raise ValueError("ref_limit_per_symbol must be between 1 and 1024")
 
     def _exact_locality_target(self, target: str) -> dict[str, object]:
-        if "::" not in target:
-            raise ValueError(
-                "structural locality requires an exact path::qualname target"
-            )
-        raw_path, qualname = target.split("::", 1)
-        path = normalize_relative_path(
-            raw_path.strip().replace("\\", "/"), allow_root=False
-        )
-        qualname = qualname.strip()
-        if not qualname:
-            raise ValueError("target path and qualname must be non-empty")
+        path, qualname = locality_target_parts(target)
         self.source.ensure_current(path)
         row = self.store.symbol_at(path, qualname)
         if row is None:
@@ -935,13 +900,29 @@ class RepositoryStructure(ReadScopeOwner):
         ordered_nodes = sorted(nodes.values(), key=_locality_node_sort_key)
         return ordered_nodes, edges, unresolved_calls, external_calls
 
+    @operation_response("navigation_profile")
+    def navigation_profile(
+        self,
+        targets: Sequence[str] | None = None,
+        *,
+        path: str | None = None,
+        limit: int | None = None,
+        overlap: bool = False,
+    ) -> dict[str, object]:
+        """Measure selected symbols and their direct calls in one fresh read."""
+        from .navigation_profile import navigation_profile
+
+        return navigation_profile(
+            self, targets, path=path, limit=limit, overlap=overlap
+        )
+
     def locality(  # noqa: PLR0913 - retain traversal bounds alongside explicit observation inputs
         self,
         target: str,
         *,
         max_depth: int = 2,
-        call_limit_per_symbol: int = 64,
-        ref_limit_per_symbol: int = 256,
+        call_limit_per_symbol: int = DEFAULT_CALL_LIMIT,
+        ref_limit_per_symbol: int = DEFAULT_REF_LIMIT,
         refresh: bool = True,
         result_mode: str = "default",
         supplied_observations: Sequence[Mapping[str, object]] | None = None,
@@ -1367,8 +1348,8 @@ class RepositoryStructure(ReadScopeOwner):
         target: str,
         *,
         max_depth: int = 2,
-        call_limit_per_symbol: int = 64,
-        ref_limit_per_symbol: int = 256,
+        call_limit_per_symbol: int = DEFAULT_CALL_LIMIT,
+        ref_limit_per_symbol: int = DEFAULT_REF_LIMIT,
         refresh: bool = True,
     ) -> dict[str, object]:
         """Return bounded structural facts reachable from one exact symbol.
@@ -1395,35 +1376,19 @@ class RepositoryStructure(ReadScopeOwner):
             row for row in ordered_nodes if row["symbol_id"] == _symbol_id(target_row)
         )
         verification_paths = self._locality_verification_paths(target_row, target_node)
-        dimensions = {
-            "symbol_count": len(ordered_nodes),
-            "file_count": len({str(row["path"]) for row in ordered_nodes}),
-            "max_navigation_depth": max(
-                (row["navigation_depth"] for row in ordered_nodes), default=0
-            ),
-            "forwarding_only_symbol_count": sum(
-                1 for row in ordered_nodes if row["forwarding_only"] is True
-            ),
-            "forwarding_unknown_symbol_count": sum(
-                1 for row in ordered_nodes if row["forwarding_only"] is None
-            ),
-            "context_lines": _union_line_count(ordered_nodes),
-            "verifier_file_count": len(verification_paths),
-            "cross_file_symbol_count": sum(
-                1
-                for row in ordered_nodes
-                if str(row["path"]) != str(target_row["path"])
-            ),
-            "unresolved_call_count": len(unresolved_calls),
-            "external_or_unindexed_call_count": len(external_or_unindexed_calls),
-            "target_exact_caller_count": target_node["exact_caller_count"],
-        }
+        dimensions = locality_dimensions(
+            ordered_nodes,
+            target_node,
+            unresolved_count=len(unresolved_calls),
+            external_count=len(external_or_unindexed_calls),
+            verifier_count=len(verification_paths),
+        )
         repository_identity = "sha256:" + self.index._workspace_fingerprint_from_store()
         configuration = {
             "max_depth": max_depth,
             "call_limit_per_symbol": call_limit_per_symbol,
             "ref_limit_per_symbol": ref_limit_per_symbol,
-            "verification_max_depth": 3,
+            "verification_max_depth": VERIFICATION_MAX_DEPTH,
             "target_resolution": "exact-path-qualname",
             "call_resolution": "unambiguous-indexed-symbol-only",
             "refresh": refresh,
@@ -1554,7 +1519,9 @@ class RepositoryStructure(ReadScopeOwner):
         """Add qualified indexed test callers to existing bounded impact evidence."""
         affected = cast(
             "Sequence[str]",
-            self.relationships.tests(str(target["path"]), max_depth=3).get("tests", []),
+            self.relationships.tests(
+                str(target["path"]), max_depth=VERIFICATION_MAX_DEPTH
+            ).get("tests", []),
         )
         callers = cast("Sequence[Mapping[str, object]]", node["exact_callers"])
         direct = {str(row["path"]) for row in callers if is_test_path(str(row["path"]))}

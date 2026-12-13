@@ -4,7 +4,7 @@ The read-only `StaticPythonInterfaceDeclarations` provider is a narrowly scoped
 example of borrowing GitNexus's API-route and tool-map **facts** without taking
 ownership of a process graph, a framework runtime or agent tool selection.
 
-It does **not** alter the 14-tool MCP catalog or run automatically. It is an
+It does **not** alter the MCP catalog or run automatically. It is an
 explicitly selected trusted provider for Hashmarks' existing
 `CodeMap.declarations.discover` operation.
 

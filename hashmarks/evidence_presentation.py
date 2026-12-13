@@ -764,6 +764,26 @@ def _source(
     )
 
 
+def _navigation_profile(
+    p: _Projection,
+    packet: Mapping[str, object],
+    ref: tuple[object, ...],
+    ctx: Mapping[str, object],
+) -> None:
+    _fields(
+        p,
+        packet,
+        ref,
+        ctx,
+        (
+            ("selection", "qualification", "record"),
+            ("summary", "evidence_measurement", "record"),
+            ("targets", "repository_structure", "records"),
+            ("overlap", "repository_structure", "record"),
+        ),
+    )
+
+
 def _locality(
     p: _Projection,
     packet: Mapping[str, object],
@@ -1323,6 +1343,7 @@ def _projectors() -> dict[str, Any]:
         operation_schema("change_impact"): _impact,
         operation_schema("post_change"): _impact,
         operation_schema("structural_locality"): _locality,
+        operation_schema("navigation_profile"): _navigation_profile,
         operation_schema("repository_findings"): _findings,
         operation_schema("source_observation", "member"): _source,
         operation_schema("source_observation", "scope"): _source,
@@ -1386,6 +1407,7 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "occurrences",
         ),
         operation_schema("structural_locality"): ("nodes", "edges"),
+        operation_schema("navigation_profile"): ("selection", "summary", "targets"),
         operation_schema("repository_findings"): ("findings",),
         operation_schema("repository_evidence", "observation"): ("bindings",),
         operation_schema("repository_evidence", "coverage"): (

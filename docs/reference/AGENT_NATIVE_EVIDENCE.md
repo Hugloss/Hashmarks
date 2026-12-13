@@ -38,12 +38,12 @@ unique. Denied manifests do not participate in visible name resolution.
 
 ## Optional MCP formats
 
-All fourteen current MCP tools accept `presentation` with the ordered values
+All MCP tools accept `presentation` with the ordered values
 `none`, `structured`, `compact`, and `text`. The default remains `compact` for
-`repository_intelligence_query` and `none` for the other thirteen tools.
+`repository_intelligence_query` and `none` for the other tools.
 Snapshot density (`compact`, `standard`, `audit`) is an independent selector.
 
-The CLI commands `task-evidence`, `structural-locality`,
+The CLI commands `task-evidence`, `navigation-profile`, `structural-locality`,
 `structural-locality-delta`, and `post-change` accept the same optional
 `--presentation` selector. Their default remains native JSON. Service task and
 post-change responses carry the same native evidence; query/service formatting

@@ -435,6 +435,7 @@ def test_all_selected_specialist_tools_share_canonical_intent_source() -> None:
     # because its tool was not in a separately maintained core-tool shortlist.
     selected = (
         "structural_locality",
+        "navigation_profile",
         "repository_findings",
         "repository_declarations",
         "dependency_codemap",
