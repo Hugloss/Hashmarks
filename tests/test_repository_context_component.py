@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 from test_repository_index_component import index as index
-from test_repository_relationships_component import _relationships
+from test_repository_structure_component import _structure
 
 from hashmarks.codemap.context_cache import ContextCache
 from hashmarks.codemap.find_engine import RepositorySearch
@@ -19,11 +19,11 @@ from hashmarks.codemap.repository_context import RepositoryContext
 
 @pytest.fixture
 def context(index: RepositoryIndex) -> Iterator[RepositoryContext]:
-    relationships = _relationships(index)
-    search = RepositorySearch(relationships.native)
+    structure = _structure(index)
+    search = RepositorySearch(structure.native)
     cache = ContextCache(index.workspace.parent / "context-cache")
     try:
-        yield RepositoryContext(relationships.source, search, relationships, cache)
+        yield RepositoryContext(structure.source, search, structure, cache)
     finally:
         cache.close()
 
@@ -196,3 +196,141 @@ def test_root_has_no_retired_context_methods() -> None:
         "_work_context_anchor",
     ):
         assert not callable(getattr(CodeMap, name, None))
+
+
+@pytest.mark.parametrize(
+    ("header", "call"),
+    [
+        ("from zzz import encode_record", "encode_record"),
+        ("from zzz import encode_record as pack", "pack"),
+        ("import zzz as codec", "codec.encode_record"),
+    ],
+)
+def test_context_python_call_uses_exact_owner_and_declaring_method(
+    context: RepositoryContext, header: str, call: str
+) -> None:
+    (context.workspace / "aaa.py").write_text(
+        "def encode_record(value: str, mode: str): return value\ndef pack(): pass\n"
+    )
+    (context.workspace / "zzz.py").write_text(
+        "def encode_record(value: bytes): return value\n"
+    )
+    (context.workspace / "worker.py").write_text(
+        f"{header}\nclass Dispatcher:\n    def run(self, value): return {call}(value)\n"
+    )
+    context.source.index.sync()
+    pack = context.build("Dispatcher", limit=1, disclosure="evidence")
+    assert [item.path for item in pack.items] == ["worker.py", "zzz.py"]
+    dependency = pack.items[1]
+    assert dependency.symbol == "encode_record"
+    assert dependency.content == "def encode_record(value: bytes)"
+    assert dependency.reason == "call dependency of Dispatcher.run"
+    assert pack.estimated_tokens == sum(estimate_tokens(i.content) for i in pack.items)
+
+
+@pytest.mark.parametrize(
+    "implementation",
+    [
+        "def dispatch(value): return value.encode_record()",
+        "from zzz import encode_record\ndef dispatch(encode_record): return encode_record()",
+        "from aaa import encode_record\nfrom zzz import encode_record\ndef dispatch(): return encode_record()",
+        "import zzz\nvars(zzz)['encode_record'] = other\ndef dispatch(): return zzz.encode_record()",
+    ],
+)
+def test_context_unresolved_python_call_never_spends_budget_on_a_namesake(
+    context: RepositoryContext, implementation: str
+) -> None:
+    for module in ("aaa", "zzz"):
+        (context.workspace / f"{module}.py").write_text("def encode_record(): pass\n")
+    (context.workspace / "worker.py").write_text(implementation + "\n")
+    context.source.index.sync()
+    pack = context.build("dispatch", limit=1, disclosure="evidence")
+    assert [item.symbol for item in pack.items] == ["dispatch"]
+
+
+def test_context_python_local_import_and_type_name_do_not_borrow_lexical_owner(
+    context: RepositoryContext,
+) -> None:
+    for module in ("aaa", "zzz"):
+        (context.workspace / f"{module}.py").write_text(
+            "class Client: pass\ndef encode_record(value): return value\n"
+        )
+    (context.workspace / "worker.py").write_text(
+        "from zzz import Client\ndef dispatch(value: Client):\n"
+        "    from zzz import encode_record\n    return encode_record(value)\n"
+    )
+    context.source.index.sync()
+    pack = context.build("dispatch", limit=1, disclosure="evidence")
+    assert [item.path for item in pack.items] == ["worker.py", "zzz.py"]
+    assert pack.items[1].reason == "import dependency of dispatch"
+
+
+def test_context_reobserves_python_reexport_with_unknown_continuity(
+    context: RepositoryContext,
+) -> None:
+    for module in ("aaa", "zzz"):
+        (context.workspace / f"{module}.py").write_text("def encode_record(): pass\n")
+    facade = context.workspace / "facade.py"
+    facade.write_text("from zzz import encode_record\n")
+    (context.workspace / "worker.py").write_text(
+        "from facade import encode_record\ndef dispatch(): return encode_record()\n"
+    )
+    context.source.index.sync()
+    first = context.build("dispatch", limit=1, disclosure="evidence")
+    assert first.stale is None and first.items[-1].path == "zzz.py"
+    facade.write_text("from aaa import encode_record\n")
+    second = context.build("dispatch", limit=1, disclosure="evidence")
+    assert second.generation > first.generation
+    assert [item.path for item in second.items] == ["worker.py", "aaa.py"]
+
+
+def test_context_reuses_only_fresh_python_call_evidence(
+    context: RepositoryContext, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (context.workspace / "zzz.py").write_text("def encode_record(): pass\n")
+    (context.workspace / "worker.py").write_text(
+        "from zzz import encode_record\ndef dispatch(): return encode_record()\n"
+    )
+    context.source.index.sync()
+    generation = context.store.generation()
+    stale = False
+    monkeypatch.setattr(
+        context.reads, "generation_status", lambda: (generation, None, stale)
+    )
+    first = context.build("dispatch", limit=1, disclosure="evidence")
+    second = context.build("dispatch", limit=1, disclosure="evidence")
+    assert first.items[-1].path == "zzz.py"
+    assert second.cache_hit and second.items == first.items
+    stale = True
+    third = context.build("dispatch", limit=1, disclosure="evidence")
+    assert third.stale and not third.cache_hit
+    assert [item.path for item in third.items] == ["worker.py"]
+
+
+def test_context_python_type_hints_stay_lexical_candidates(
+    context: RepositoryContext,
+) -> None:
+    (context.workspace / "aaa.py").write_text("class Client: pass\n")
+    (context.workspace / "worker.py").write_text(
+        "def dispatch(value: Client): return value\n"
+    )
+    context.source.index.sync()
+    pack = context.build("dispatch", limit=1, disclosure="evidence")
+    assert [item.symbol for item in pack.items] == ["dispatch", "Client"]
+    assert pack.items[1].reason == "parameter-type name candidate for dispatch"
+
+
+@pytest.mark.parametrize("restricted", ["worker.py", "zzz.py"])
+def test_context_python_call_requires_source_visibility(
+    context: RepositoryContext, restricted: str
+) -> None:
+    (context.workspace / ".hashmarks-context.toml").write_text(
+        f'[[rule]]\npattern = "{restricted}"\nvisibility = "outline"\n'
+    )
+    (context.workspace / "worker.py").write_text(
+        "from zzz import encode_record\ndef dispatch(): return encode_record()\n"
+    )
+    (context.workspace / "zzz.py").write_text("def encode_record(): pass\n")
+    context.source.index.sync()
+    pack = context.build("dispatch", limit=1, disclosure="evidence")
+    assert [item.symbol for item in pack.items] == ["dispatch"]

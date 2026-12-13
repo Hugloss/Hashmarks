@@ -51,7 +51,7 @@ def _mixed_factories(left: CodeMap, right: CodeMap) -> dict[str, Callable[[], ob
             left.source, left._imports, left.native, right.relationships
         ),
         "context": lambda: RepositoryContext(
-            left.source, left.search, right.relationships, left._context_cache
+            left.source, left.search, right.structure, left._context_cache
         ),
         "ownership": lambda: RepositoryOwnership(
             left.source, left._imports, right.structure, left.search

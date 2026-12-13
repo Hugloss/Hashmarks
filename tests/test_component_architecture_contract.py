@@ -51,7 +51,7 @@ COMPONENTS: dict[str, tuple[str, frozenset[str]]] = {
     "RepositorySearch": ("find_engine", frozenset({"RepositoryNativeEvidence"})),
     "RepositoryContext": (
         "repository_context",
-        frozenset({"RepositorySource", "RepositorySearch", "RepositoryRelationships"}),
+        frozenset({"RepositorySource", "RepositorySearch", "RepositoryStructure"}),
     ),
     "RepositoryOwnership": (
         "ownership_graph",

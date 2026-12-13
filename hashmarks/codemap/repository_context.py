@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import time
 from dataclasses import dataclass, replace
-from pathlib import PurePosixPath
 from typing import TYPE_CHECKING, TypedDict
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
@@ -18,6 +17,7 @@ from .model import (
     EvidenceVisibility,
     SearchHit,
 )
+from .providers import source_grammar
 from .python_ast import estimate_tokens
 from .query_primitives import _TASK_EVIDENCE_FAMILIES, _TASK_GOVERNANCE_CUES, _WORD_RE
 from .query_router import route_query
@@ -25,15 +25,18 @@ from .repository_domains import is_test_path
 from .repository_source import SourceSymbolNotFound
 from .signature_preview import outline_disclosure, signature_disclosure
 from .singleflight import SingleFlight
-from .source_languages import SOURCE_LANGUAGES
 from .work_context import WorkContextProjection
 
 if TYPE_CHECKING:
     from .context_cache import ContextCache
     from .decision_session import DecisionScope
-    from .evidence_graph import RepositoryRelationships
     from .find_engine import RepositorySearch
+    from .import_resolution import PythonImportSites
     from .repository_source import RepositorySource
+    from .structural_locality import RepositoryStructure
+
+
+_SOURCE_UPGRADE_LIMIT = 4
 
 
 def _signature_context(path: str, signature: str) -> tuple[str, str]:
@@ -62,6 +65,26 @@ class _ContextItemState:
     item_index: dict[tuple[str, str | None], int]
 
 
+@dataclass(frozen=True, slots=True)
+class _SourceUpgrade:
+    index: int
+    start: int
+    end: int
+    original: ContextItem
+    source: ContextItem
+
+    @property
+    def cost(self) -> int:
+        return self.source.estimated_tokens - self.original.estimated_tokens
+
+    def includes(self, other: _SourceUpgrade) -> bool:
+        return (
+            self.source.path == other.source.path
+            and self.start < other.start <= other.end <= self.end
+            and other.source.content in self.source.content
+        )
+
+
 class TaskContextPlan(TypedDict):
     schema: str
     task: str
@@ -81,16 +104,16 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
         self,
         source: RepositorySource,
         search: RepositorySearch,
-        relationships: RepositoryRelationships,
+        structure: RepositoryStructure,
         cache: ContextCache,
     ) -> None:
-        if search.reads is not source.reads or relationships.reads is not source.reads:
+        if search.reads is not source.reads or structure.reads is not source.reads:
             raise ValueError("Context inputs must share one repository read scope")
         self.source = source
         self.search = search
-        self.relationships = relationships
+        self.structure = structure
         self.cache = cache
-        self.native = relationships.native
+        self.native = structure.native
         self.files = source.files
         self.store = source.store
         self.workspace = source.workspace
@@ -154,7 +177,7 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
     ) -> dict[str, object]:
         return {
             "schema": "hashmarks.context-action.v1",
-            "retrieval_protocol": "hashmarks.progressive-context.v0.10.15",
+            "retrieval_protocol": "hashmarks.progressive-context.v0.10.16",
             "workspace_fingerprint": self.store.meta("workspace_fingerprint", "") or "",
             "codemap_generation": generation,
             "policy_fingerprint": self.files.policy_fingerprint(),
@@ -310,11 +333,11 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             int(limit),
             level.value,
         )
-        # Structural context can share an ephemeral computation when continuity
-        # is unknown. Exact source sharing requires positive freshness, matching
-        # the persistent CAS boundary. Known-stale requests never share.
+        # Evidence may qualify Python imports against live source beyond the
+        # original hits. Until freshness is proven, each caller must check it.
         share_allowed = stale is False or (
-            stale is None and level is not ContextDisclosure.SOURCE
+            stale is None
+            and level in {ContextDisclosure.ORIENT, ContextDisclosure.OUTLINE}
         )
         if not share_allowed:
             return self._context_impl(
@@ -405,9 +428,7 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
         if hit.qualname is not None and hit.signature is not None:
             representation, content = _signature_context(hit.path, hit.signature)
             return representation, content, hit.qualname
-        python_member = (
-            SOURCE_LANGUAGES.get(PurePosixPath(hit.path).suffix.lower()) == "python"
-        )
+        python_member = source_grammar(hit.path) == "python"
         row = self.store.outline(
             hit.path,
             signature_token_limit=PYTHON_SIGNATURE_PREVIEW_BYTES // 4
@@ -421,7 +442,10 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
         ):
             return None
         content = str(row["outline"] or hit.path)
-        if row.get("has_oversized_signature"):
+        # Duplicated lines only nominate an outline for inspection. The source
+        # projection proves shared assignment ranges from indexed coordinates.
+        lines = content.split("\n") if python_member else []
+        if row.get("has_oversized_signature") or len(lines) != len(set(lines)):
             projection = outline_disclosure(
                 hit.path,
                 content,
@@ -476,58 +500,50 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             used += tokens
         return items, used, seen, item_index
 
-    @staticmethod
-    def _context_dependency_item(
-        dep: dict[str, object],
-        raw_edge: dict[str, object],
-        hit: SearchHit,
-        remaining_tokens: int,
-        seen: set[tuple[str, str | None]],
-    ) -> tuple[tuple[str, str], ContextItem] | None:
-        if (
-            EvidenceVisibility(str(dep["evidence_visibility"]))
-            is EvidenceVisibility.DENY
-        ):
-            return None
-        key = (str(dep["path"]), str(dep["qualname"]))
-        if key in seen:
-            return None
-        representation, content = _signature_context(
-            key[0], str(dep["signature"] or dep["qualname"])
-        )
-        tokens = estimate_tokens(content)
-        if tokens <= 0 or tokens > remaining_tokens:
-            return None
-        return key, ContextItem(
-            path=str(dep["path"]),
-            representation=representation,
-            content=content,
-            estimated_tokens=tokens,
-            symbol=str(dep["qualname"]),
-            reason=f"{raw_edge.get('kind')} dependency of {hit.qualname}",
-        )
+    def _context_dependency_seeds(
+        self, hits: tuple[SearchHit, ...], stale: bool | None
+    ) -> list[tuple[str, str]]:
+        seeds = []
+        for hit in hits[:4]:
+            if hit.qualname is None:
+                continue
+            if source_grammar(hit.path) == "python":
+                if stale or hit.evidence_visibility is not EvidenceVisibility.SOURCE:
+                    continue
+                self.source.ensure_current(hit.path)
+            seeds.append((hit.path, hit.qualname))
+        return seeds
 
-    def _context_add_dependency_evidence(
-        self,
-        hits: tuple[SearchHit, ...],
-        state: _ContextItemState,
-        token_budget: int,
-    ) -> None:
-        evidence_hits = [hit for hit in hits[:4] if hit.qualname is not None]
-        evidence_edge_map = self.reads.edges_from_many(
-            [(hit.path, str(hit.qualname)) for hit in evidence_hits], limit_per_seed=12
-        )
-        edge_rows = [
-            (hit, raw_edge)
-            for hit in evidence_hits
-            for raw_edge in evidence_edge_map.get((hit.path, str(hit.qualname)), ())[
-                :12
-            ]
-        ]
+    def _context_edges(
+        self, hits: tuple[SearchHit, ...], stale: bool | None
+    ) -> list[dict]:
+        seeds = self._context_dependency_seeds(hits, stale)
+        neighborhoods = self.reads.edges_from_many(seeds, limit_per_seed=12)
+        edges = []
+        seen = set()
+        for path, name in seeds:
+            rows = neighborhoods.get((path, name), ())
+            if source_grammar(path) != "python":
+                edges.extend(dict(row, source=name) for row in rows)
+                continue
+            # A class and its method can both nominate the same call site.
+            # SQL LIKE may also admit case variants and wildcard matches.
+            for edge in rows:
+                source = str(edge["source"])
+                if source != name and not source.startswith(name + "."):
+                    continue
+                key = (path, source, edge["kind"], edge["target"], edge["line"])
+                if key not in seen:
+                    seen.add(key)
+                    edges.append(edge)
+        return edges
+
+    def _context_lexical_dependencies(self, edges: list[dict]) -> dict[str, list[dict]]:
         dependency_shorts = [
-            str(raw_edge.get("target", "")).rsplit(".", 1)[-1]
-            for _, raw_edge in edge_rows
-            if str(raw_edge.get("target", ""))
+            str(edge["target"]).rsplit(".", 1)[-1]
+            for edge in edges
+            if source_grammar(edge["path"]) != "python"
+            or edge["kind"] not in {"call", "import"}
         ]
         dependency_rows = self.reads.exact_symbol_candidates(
             dependency_shorts, limit=max(12, min(500, len(set(dependency_shorts)) * 3))
@@ -541,18 +557,88 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             }
             for alias in aliases.intersection(wanted):
                 deps_by_short.setdefault(alias, []).append(dep)
-        for hit, raw_edge in edge_rows:
-            if state.used >= token_budget:
+        return deps_by_short
+
+    def _context_dependency_candidates(
+        self,
+        edge: dict,
+        lexical: dict[str, list[dict]],
+        import_sites: dict[str, PythonImportSites],
+    ) -> tuple[list[dict], str]:
+        path, target, kind = edge["path"], edge["target"], edge["kind"]
+        reason = f"{kind} dependency of {edge['source']}"
+        candidates = lexical.get(target.rsplit(".", 1)[-1].lower(), [])
+        if source_grammar(path) != "python":
+            return candidates[:3], reason
+        if kind == "call":
+            resolved, _, unresolved, complete = self.structure._resolve_call_target(
+                edge
+            )
+            return (
+                [resolved]
+                if resolved is not None and not unresolved and complete
+                else []
+            ), reason
+        if kind == "import":
+            imports = self.structure.imports
+            if path not in import_sites:
+                import_sites[path] = imports.python_import_sites(path)
+            site = import_sites[path].get((edge["line"], target))
+            rows, basis = imports.python_dependency_symbols(path, target, site)
+            return (rows if basis == "qualified-import" else []), reason
+        # A type spelling alone cannot select one of several declarations.
+        return (candidates if len(candidates) == 1 else []), (
+            f"{kind} name candidate for {edge['source']}"
+        )
+
+    def _context_dependency_item(
+        self,
+        dep: dict[str, object],
+        reason: str,
+        remaining_tokens: int,
+        seen: set[tuple[str, str | None]],
+    ) -> tuple[tuple[str, str], ContextItem] | None:
+        key = (str(dep["path"]), str(dep["qualname"]))
+        if (
+            key in seen
+            or dep.get("evidence_visibility") == EvidenceVisibility.DENY.value
+        ):
+            return None
+        if self.files.decide(key[0]).evidence_visibility is EvidenceVisibility.DENY:
+            return None
+        representation, content = _signature_context(
+            key[0], str(dep["signature"] or dep["qualname"])
+        )
+        tokens = estimate_tokens(content)
+        if tokens <= 0 or tokens > remaining_tokens:
+            return None
+        return key, ContextItem(
+            path=key[0],
+            representation=representation,
+            content=content,
+            estimated_tokens=tokens,
+            symbol=key[1],
+            reason=reason,
+        )
+
+    def _context_add_dependency_evidence(
+        self,
+        hits: tuple[SearchHit, ...],
+        state: _ContextItemState,
+        metadata: _ContextPackMetadata,
+    ) -> None:
+        edges = self._context_edges(hits, metadata.stale)
+        lexical = self._context_lexical_dependencies(edges)
+        import_sites: dict[str, PythonImportSites] = {}
+        for edge in edges:
+            if state.used >= metadata.token_budget:
                 break
-            target = str(raw_edge.get("target", ""))
-            short = target.rsplit(".", 1)[-1].lower()
-            for dep in deps_by_short.get(short, ())[:3]:
+            candidates, reason = self._context_dependency_candidates(
+                edge, lexical, import_sites
+            )
+            for dep in candidates:
                 admitted = self._context_dependency_item(
-                    dep,
-                    raw_edge,
-                    hit,
-                    token_budget - state.used,
-                    state.seen,
+                    dep, reason, metadata.token_budget - state.used, state.seen
                 )
                 if admitted is None:
                     continue
@@ -563,17 +649,52 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
                 state.used += item.estimated_tokens
                 break
 
+    @staticmethod
+    def _share_nested_python_source(
+        state: _ContextItemState,
+        selected: list[_SourceUpgrade],
+        deferred: list[_SourceUpgrade],
+    ) -> None:
+        """Share exact nested bodies without displacing any earlier source choices."""
+        saved = 0
+        shown: list[_SourceUpgrade] = []
+        # Inspect enclosing ranges first so references never point to a signature.
+        for item in sorted(selected, key=lambda row: row.start):
+            parent = next((row for row in shown if row.includes(item)), None)
+            if (
+                parent is None
+                or item.cost <= 0
+                or source_grammar(item.source.path) != "python"
+            ):
+                state.items[item.index] = item.source
+                shown.append(item)
+                continue
+            state.items[item.index] = replace(
+                item.original,
+                reason=f"source included in items[{parent.index}]; {item.original.reason}",
+            )
+            saved += item.cost
+        # Spend only the duplicate cost on already inspected, budget-blocked
+        # ranges, in retrieval order. Never expand the original four-body cap.
+        for item in deferred:
+            if len(shown) >= _SOURCE_UPGRADE_LIMIT or not saved:
+                break
+            if item.cost <= saved and not any(
+                other.includes(item) or item.includes(other) for other in shown
+            ):
+                state.items[item.index] = item.source
+                shown.append(item)
+                saved -= item.cost
+        state.used -= saved
+
     def _context_upgrade_source_items(
         self,
         hits: tuple[SearchHit, ...],
-        *,
-        query: str,
-        items: list[ContextItem],
-        used: int,
-        item_index: dict[tuple[str, str | None], int],
-        token_budget: int,
-    ) -> int:
-        query_tokens = {value.lower() for value in _WORD_RE.findall(query)}
+        state: _ContextItemState,
+        metadata: _ContextPackMetadata,
+        ranked_count: int,
+    ) -> None:
+        query_tokens = {value.lower() for value in _WORD_RE.findall(metadata.query)}
         wants_tests = bool(query_tokens & {"test", "tests", "testing", "spec", "specs"})
         upgrade_hits = [
             (hit, hit.start_line, hit.end_line)
@@ -593,48 +714,61 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
                 item[0].path,
             )
         )
-        upgrades = 0
+        selected: list[_SourceUpgrade] = []
+        deferred: list[_SourceUpgrade] = []
+        seen: set[int] = set()
         for hit, start, end in upgrade_hits:
-            if upgrades >= 4:
-                break
-            key = (hit.path, hit.qualname)
-            index = item_index.get(key)
-            if index is None:
+            index = state.item_index.get((hit.path, hit.qualname))
+            if index is None or index in seen:
                 continue
-            current = items[index]
-            try:
-                # A fresh native definition supplies its own source coordinates.
-                # Its display name is not an indexed lexical occurrence key.
-                locator = None if hit.kind == "native-definition" else hit.qualname
-                body = self.source.slice(hit.path, start, end, qualname=locator)
-            except (OSError, SourceSymbolNotFound):
-                continue
-            body_tokens = estimate_tokens(body)
-            delta = body_tokens - current.estimated_tokens
-            if (
-                not body
-                or (
-                    current.representation != "signature-preview"
-                    and body_tokens <= current.estimated_tokens
-                )
-                or used + delta > token_budget
-            ):
-                continue
-            items[index] = ContextItem(
-                path=hit.path,
-                representation="source-range",
-                content=body,
-                estimated_tokens=body_tokens,
-                symbol=hit.qualname,
-                reason=f"source upgrade after evidence; ranked relevance {hit.score:.1f}",
+            proposal = self._context_source_upgrade(
+                hit, start, end, index, state.items[index]
             )
-            used += delta
-            upgrades += 1
-        return used
+            if proposal is None:
+                continue
+            seen.add(index)
+            if state.used + proposal.cost > metadata.token_budget:
+                # A dependency-only signature cannot spend the source savings.
+                if (
+                    index < ranked_count
+                    and proposal.cost <= metadata.token_budget
+                    and source_grammar(hit.path) == "python"
+                ):
+                    deferred.append(proposal)
+                continue
+            selected.append(proposal)
+            state.used += proposal.cost
+            if len(selected) == _SOURCE_UPGRADE_LIMIT:
+                break
+        self._share_nested_python_source(state, selected, deferred)
+
+    def _context_source_upgrade(
+        self, hit: SearchHit, start: int, end: int, index: int, current: ContextItem
+    ) -> _SourceUpgrade | None:
+        try:
+            # Native definitions supply their own source coordinates.
+            locator = None if hit.kind == "native-definition" else hit.qualname
+            body = self.source.slice(hit.path, start, end, qualname=locator)
+        except (OSError, SourceSymbolNotFound):
+            return None
+        body_tokens = estimate_tokens(body)
+        if not body or (
+            current.representation != "signature-preview"
+            and body_tokens <= current.estimated_tokens
+        ):
+            return None
+        source = ContextItem(
+            path=hit.path,
+            representation="source-range",
+            content=body,
+            estimated_tokens=body_tokens,
+            symbol=hit.qualname,
+            reason=f"source upgrade after evidence; ranked relevance {hit.score:.1f}",
+        )
+        return _SourceUpgrade(index, start, end, current, source)
 
     def _context_items(
         self,
-        query: str,
         hits: tuple[SearchHit, ...],
         metadata: _ContextPackMetadata,
     ) -> _ContextItemState:
@@ -647,17 +781,11 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             hits, token_budget=metadata.token_budget
         )
         state = _ContextItemState(items, used, seen, item_index)
+        ranked_count = len(items)
         if metadata.level in {ContextDisclosure.EVIDENCE, ContextDisclosure.SOURCE}:
-            self._context_add_dependency_evidence(hits, state, metadata.token_budget)
+            self._context_add_dependency_evidence(hits, state, metadata)
         if metadata.level is ContextDisclosure.SOURCE:
-            state.used = self._context_upgrade_source_items(
-                hits,
-                query=query,
-                items=state.items,
-                used=state.used,
-                item_index=state.item_index,
-                token_budget=metadata.token_budget,
-            )
+            self._context_upgrade_source_items(hits, state, metadata, ranked_count)
         return state
 
     def _context_pack_metadata(
@@ -731,15 +859,24 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             generation=metadata.generation,
             hits=hits,
         )
+        # Python call and import qualification consumes current source bytes
+        # including re-exports outside the original set of retrieval hits.
+        source_bound = level is ContextDisclosure.SOURCE or (
+            level is ContextDisclosure.EVIDENCE
+            and any(
+                hit.qualname and source_grammar(hit.path) == "python"
+                for hit in hits[:4]
+            )
+        )
         cache_allowed = metadata.stale is False or (
-            metadata.stale is None and level is not ContextDisclosure.SOURCE
+            metadata.stale is None and not source_bound
         )
         if cache_allowed:
             cached_pack = self._context_cached_pack(action, metadata)
             if cached_pack is not None:
                 return cached_pack
 
-        item_state = self._context_items(query, hits, metadata)
+        item_state = self._context_items(hits, metadata)
 
         freshness_warnings = self._context_freshness_warnings(metadata.stale)
         context_items = tuple(item_state.items)

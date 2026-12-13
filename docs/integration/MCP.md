@@ -388,10 +388,12 @@ only the supplied packet. For an exact symbol in Python,
 return a size report without a body. Existing `source_observation` requests
 expose explicit line context or byte ranges in MCP.
 
-The `source_observation` text is one compact JSON record, including for
-`result_mode="bindings"`. Its decoded value equals the structured response.
-Printable Unicode stays readable. Line separators and other nonprinting
-characters stay escaped inside the record.
+When a tool mirrors its structured response as JSON text, the server now
+sends one compact record. This includes `find`, `change_impact`, queries
+and `source_observation` in bindings mode. Decoding the mirror gives the
+same object as `structuredContent`. Printable Unicode stays readable.
+Line separators and other nonprinting characters stay escaped. Initial
+task text and focused views remain separate projections.
 
 For a task such as `Inspect Settings.timeout in consumer.py`,
 `view="first_look"` shows matching declared fields when the producer can
@@ -618,8 +620,26 @@ The `context` CLI and `CodeMap.context.build()` also bound Python signatures
 used for orientation or dependency evidence. Oversized symbol items use the
 `signature-preview` representation and carry the indexed path and qualname.
 File outline items embed the prefix beside its qualname and line range.
-The context budget counts the displayed content. A source-level query can
-still return the complete qualified source range when it fits.
+The context budget prices the displayed item contents at four UTF-8 bytes
+per estimated token, rounded up per item. It excludes the JSON envelope,
+paths, reasons and freshness metadata. To measure model input, count the
+actual text the host forwards using the consuming model's tokenizer.
+
+For example, `hashmarks context Worker.run --level source --compact`
+returns the same context packet on one line. Default CLI formatting stays
+indented. Compact output preserves printable Unicode on UTF-8 terminals.
+
+When a displayed Python class already contains the full source of a method,
+the method keeps its ranked signature and its reason points to the enclosing
+entry by zero-based item index. If the class does not fit, the method can
+still show its own source. A shared assignment is counted once in a file
+outline when the binding ranges establish a single statement.
+
+Python call dependency signatures use the structural call resolver. An
+unresolved call contributes no exact dependency. A type spelling alone
+may supply a name candidate. Neither a missing row nor a bounded context
+establishes absence. For call outcomes and unresolved candidates use
+`structural_locality` with `view="calls"`.
 
 On UTF-8 standard output, the CLI writes printable Unicode directly in a
 Python `outline` or `source` response, including ambiguous source lookups

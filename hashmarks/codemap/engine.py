@@ -171,7 +171,7 @@ class CodeMap:
         )
         self._search = RepositorySearch(self.native)
         self._context = RepositoryContext(
-            self.source, self.search, self.relationships, self._context_cache
+            self.source, self.search, self.structure, self._context_cache
         )
         self._ownership = RepositoryOwnership(
             self.source, self._imports, self.structure, self.search
