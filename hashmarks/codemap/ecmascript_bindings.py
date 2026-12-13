@@ -16,7 +16,12 @@ from .ecmascript_binding_scope import (
     LexicalScope,
     node_key,
 )
-from .ecmascript_syntax import CALLABLE_SCOPES, SyntaxVisit, syntax_range
+from .ecmascript_syntax import (
+    CALLABLE_SCOPES,
+    WRAPPED_EXPRESSIONS,
+    SyntaxVisit,
+    syntax_range,
+)
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_DETAILS,
@@ -29,16 +34,6 @@ from .source_binding_contract import (
 
 if TYPE_CHECKING:
     from .providers import StructuralNode, StructuralTree
-
-_WRAPPED_EXPRESSIONS = frozenset(
-    {
-        "parenthesized_expression",
-        "as_expression",
-        "satisfies_expression",
-        "non_null_expression",
-        "type_assertion",
-    }
-)
 
 
 def _qualification(reasons: tuple[str, ...], conditions: tuple[str, ...]) -> str:
@@ -226,8 +221,8 @@ class _Resolver:
             ):
                 raise BindingObservationBound("property-write-depth-bound")
             current = (
-                self._wrapped_child(current)
-                if current.type in _WRAPPED_EXPRESSIONS
+                self.projection.wrapped_child(current)
+                if current.type in WRAPPED_EXPRESSIONS
                 else current.child_by_field_name("object")
             )
         raise BindingObservationBound("property-write-depth-bound")
@@ -469,15 +464,8 @@ class _Resolver:
             conditions=(*left.conditions, *right.conditions),
         )
 
-    @staticmethod
-    def _wrapped_child(node: StructuralNode) -> StructuralNode | None:
-        children = [child for child in node.named_children if child.type != "comment"]
-        if not children:
-            return None
-        return children[-1] if node.type == "type_assertion" else children[0]
-
     def _wrapped(self, node: StructuralNode, context: _Context) -> _Value:
-        child = self._wrapped_child(node)
+        child = self.projection.wrapped_child(node)
         return self.resolve(child, context.nested()).proof(node)
 
     def resolve(self, node: StructuralNode | None, context: _Context) -> _Value:
@@ -495,7 +483,7 @@ class _Resolver:
         return self._other_expression(node, context)
 
     def _other_expression(self, node: StructuralNode, context: _Context) -> _Value:
-        if node.type in _WRAPPED_EXPRESSIONS:
+        if node.type in WRAPPED_EXPRESSIONS:
             return self._wrapped(node, context)
         if node.type in CALLABLE_SCOPES:
             return _Value(

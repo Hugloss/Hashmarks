@@ -189,6 +189,73 @@ def test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations(
         _assert_navigation(cm, [])
 
 
+@pytest.mark.parametrize(
+    ("suffix", "scope"),
+    [
+        ("cjs", "function check(t) { eval(t); CALL }"),
+        ("cjs", "function check(t) { (eval)(t); CALL }"),
+        ("cjs", "function check(t) { ((/* direct */ eval))(t); CALL }"),
+        ("ts", "function check(t: string) { (eval as Function)(t); CALL }"),
+        ("ts", "namespace require { export const tag=1; } CALL"),
+        ("ts", "module require { export const tag=1; } CALL"),
+        ("tsx", "module require { export const tag=1; } CALL"),
+        ("ts", "CALL module require { export const tag=1; }"),
+    ],
+)
+def test_dynamic_scope_and_named_modules_withhold_commonjs_relationships(
+    tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, scope: str
+) -> None:
+    _owner(tmp_path)
+    path = f"tests/owner.test.{suffix}"
+    _write(tmp_path, path, scope.replace("CALL", "require('../src/owner.cjs');"))
+    with _codemap(tmp_path, native) as cm:
+        cm.index.sync()
+        (request,) = [
+            row
+            for row in assert_records(cm.source.bindings(path)["facts"])
+            if row["kind"] == "module-declaration"
+        ]
+        assert request["qualification"] == "unknown"
+        assert request["reasons"] == ["module-loader-callee-unqualified"]
+        assert cm.relationships.deps(path)["edges"] == []
+        assert cm.relationships.affected("src/owner.cjs")["affected_files"] == []
+        assert cm.relationships.tests("src/owner.cjs")["tests"] == []
+        _assert_navigation(cm, [])
+
+
+@pytest.mark.parametrize(
+    ("suffix", "scope"),
+    [
+        ("cjs", "function other(t) { (eval)(t); } CALL"),
+        ("cjs", "function check(eval) { (eval)(text); CALL }"),
+        ("cjs", "(0, eval)(text); CALL"),
+        ("cjs", "eval?.(text); CALL"),
+        ("cjs", "(eval)?.(text); CALL"),
+        ("ts", "module Other { export var require=other; } CALL"),
+        ("ts", "declare module 'require' { export const tag: number; } CALL"),
+    ],
+)
+def test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships(
+    tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, scope: str
+) -> None:
+    _owner(tmp_path)
+    path = f"tests/owner.test.{suffix}"
+    _write(tmp_path, path, scope.replace("CALL", "require('../src/owner.cjs');"))
+    with _codemap(tmp_path, native) as cm:
+        cm.index.sync()
+        (request,) = [
+            row
+            for row in assert_records(cm.source.bindings(path)["facts"])
+            if row["kind"] == "module-declaration"
+        ]
+        assert request["qualification"] == "qualified"
+        (edge,) = assert_records(cm.relationships.deps(path)["edges"])
+        assert edge["confidence"] == "source-binding"
+        assert edge["resolved_paths"] == ["src/owner.cjs"]
+        assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
+        _assert_navigation(cm, [path])
+
+
 def test_recovered_syntax_cannot_restore_an_earlier_require_reference(
     tmp_path: Path, native: TreeSitterRangeProvider
 ) -> None:
