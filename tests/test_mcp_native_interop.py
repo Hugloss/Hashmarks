@@ -20,7 +20,11 @@ from hashmarks.mcp_contract import (
     tool_description,
 )
 from hashmarks.mcp_sdk_server import close_sdk_server
-from hashmarks.operation_contract import operation_default_mode, operation_modes
+from hashmarks.operation_contract import (
+    operation_default_mode,
+    operation_modes,
+    operation_schema,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -267,6 +271,7 @@ def test_mcp_native_stdio_initialize_catalog_call_and_error(tmp_path: Path) -> N
                     row["path"] == "src/feature.py"
                     for row in result.structured_content["results"]
                 )
+                await _assert_unicode_find_mirror(session)
 
                 invalid = await session.call_tool(
                     "find", arguments={"query": "", "limit": 5}
@@ -289,6 +294,19 @@ def test_mcp_native_stdio_initialize_catalog_call_and_error(tmp_path: Path) -> N
                 await _assert_initial_delivery(session)
 
     asyncio.run(exercise())
+
+
+async def _assert_unicode_find_mirror(session: ClientSession) -> None:
+    query = "語\u2028🌍"
+    response = await session.call_tool("find", arguments={"query": query})
+    assert not response.is_error
+    packet = assert_object(response.structured_content)
+    assert packet["query"] == query
+    (block,) = response.content
+    text = _text_content(block)
+    assert json.loads(text) == packet
+    assert "語\\u2028🌍" in text
+    assert text.splitlines() == [text]
 
 
 async def _assert_initial_delivery(session: ClientSession) -> None:
@@ -398,5 +416,94 @@ def test_mcp_default_text_preserves_unresolved_ownership(tmp_path: Path) -> None
         assert "Ambiguity: True" in text
         assert "src/feature.py" in text and "src/other.py" in text
         assert "omissions do not establish absence" in text
+    finally:
+        close_sdk_server(server)
+
+
+def _mirror_requests() -> dict[str, dict[str, object]]:
+    task = "Inspect flare041"
+    path = "src/feature.py"
+    endpoint = {
+        "schema": operation_schema("structural_locality"),
+        "target": "flare041",
+        "nodes": [],
+        "dimensions": {"symbol_count": 0},
+    }
+    return {
+        "repository_context": {},
+        "find": {"query": "flare041", "presentation": "text"},
+        "change_impact": {"task": task, "changed_paths": [path]},
+        "correlate_evidence": {"bundles": []},
+        "dependency_codemap": {
+            "snapshot": {
+                "schema": "hashmarks.dependency-resolution.v3",
+                "producer": {
+                    "kind": "test",
+                    "schema_version": "1",
+                    "adapter_semantics": "test.v1",
+                },
+                "scope": {"environment": "test"},
+                "contexts": ["runtime"],
+                "roots": [],
+                "evidence_sources": [],
+                "components": [],
+                "selections": [],
+                "inventory": [],
+                "relationships": [],
+                "coverage": [],
+                "repository_inputs": [],
+                "module_ownership": [],
+            }
+        },
+        "repository_declarations": {"groups": []},
+        "repository_intelligence_query": {
+            "surface_name": "snapshot",
+            "task": task,
+            "changed_paths": [path],
+        },
+        "repository_evidence": {
+            "request": {
+                "bindings": [
+                    {
+                        "binding_id": "sdk:scope",
+                        "evidence": [{"scope": "member", "path": path}],
+                    }
+                ]
+            }
+        },
+        "repository_findings": {},
+        "evidence_comparison": {"before": endpoint, "after": endpoint},
+    }
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_mcp_json_mirrors_preserve_the_validated_object_without_indentation(
+    tmp_path: Path,
+) -> None:
+    from mcp.types import CallToolResult
+
+    from hashmarks.evidence_presentation_text import encode_record
+    from hashmarks.mcp_server import build_server
+
+    server = build_server(
+        _repo(tmp_path), state_dir=tmp_path / "state", query_surfaces=("snapshot",)
+    )
+
+    async def exercise() -> None:
+        for name, request in _mirror_requests().items():
+            reply = await server.call_tool(name, request)
+            assert isinstance(reply, CallToolResult) and not reply.is_error, name
+            packet = assert_object(reply.structured_content)
+            (block,) = reply.content
+            text = _text_content(block)
+            assert json.loads(text) == packet, name
+            assert text == encode_record(packet), name
+            assert text.splitlines() == [text], name
+            assert len(text.encode()) < len(
+                json.dumps(packet, ensure_ascii=False, indent=2).encode()
+            ), name
+
+    try:
+        asyncio.run(exercise())
     finally:
         close_sdk_server(server)
