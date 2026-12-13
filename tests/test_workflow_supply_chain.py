@@ -215,6 +215,12 @@ def test_standalone_workflows_consume_one_build_owner() -> None:
         encoding="utf-8"
     )
     assert "standalone-syntax-smoke --artifact $target" in script
+    native_mcp = script.split("mcp_installed_artifact_smoke.py", 1)[1]
+    assert "--hashmarks $target" in native_mcp
+    assert "--boundary-only" in native_mcp
+    assert "--native-syntax" in native_mcp
+    assert "Installed Windows standalone native MCP syntax smoke failed" in native_mcp
+    assert "scripts/mcp_installed_artifact_smoke.py" in windows
 
 
 def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:
@@ -238,6 +244,7 @@ def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:
     assert "--platform linux" in linux
     assert "mcp_installed_artifact_smoke.py" in linux
     assert "--boundary-only" not in linux
+    assert "--native-syntax" in linux
 
     assert "windows-latest" in windows
     assert "windows_installer_smoke.ps1" in windows
@@ -247,6 +254,11 @@ def test_ci_qualifies_native_linux_wsl_and_windows_install_paths() -> None:
     assert "--platform windows" in windows
     assert "mcp_installed_artifact_smoke.py" in windows
     assert "--boundary-only" in windows
+    assert "--native-syntax" in windows
+    native_mcp = windows.split("mcp_installed_artifact_smoke.py", 1)[1].split(
+        "windows_installer_smoke.ps1", 1
+    )[0]
+    assert 'throw "Windows standalone native MCP syntax smoke failed"' in native_mcp
 
 
 def test_publish_requires_native_linux_wsl_and_windows_release_identity() -> None:
@@ -323,6 +335,11 @@ def test_native_publish_qualifies_pinned_source_with_current_machinery(
     assert "persist-credentials: false" in machinery
     assert "standalone_build.py" not in qualification
     assert "working-directory:" not in native
+    assert "mcp_installed_artifact_smoke.py" not in build
+    native_mcp = machinery.replace("\\", "/")
+    assert "workflow/scripts/mcp_installed_artifact_smoke.py" in native_mcp
+    assert "--native-syntax" in native_mcp
+    assert native.count("mcp_installed_artifact_smoke.py") == 1
 
     commands = proof.replace("\\\n", " ").replace("`\n", " ").replace("\\", "/")
     assert commands.count("scripts/release_contract.py") == 2

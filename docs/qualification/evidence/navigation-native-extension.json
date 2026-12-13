@@ -1,0 +1,493 @@
+{
+  "base_commit": "38c8a6bc5f5d7bee17caa8d4680e892b313f38c0",
+  "build_environment_preflight": {
+    "advertised_grammar_count": 14,
+    "limit": "Build-environment parser loading does not prove that every parser is included in the executable.",
+    "negative_controls": "Missing runtime, unavailable grammar and parser-load failures stop before packager installation or build; a separately distributed grammar need not have an in-pack module.",
+    "observation": "The configured native provider loaded and parsed empty source for every advertised grammar in the locked build environment.",
+    "owner": "scripts/standalone_build.py::_check_native_parsers",
+    "real_provider_regression": "tests/test_standalone_build.py::test_locked_native_provider_passes_parser_preflight",
+    "status": "pass"
+  },
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "date": "2026-12-13",
+  "exact_artifact_mcp": {
+    "artifact_sha256": "sha256:09ca5c521286c597c5e3acb9a2ccc46e2f80fb01bf4f5b4719c717e66f47d67f",
+    "base_wheel_native_syntax_required": false,
+    "boundary_only_behavior": "Skips daemon-backed repository reads while retaining the direct native syntax calls.",
+    "bounded_grammars": [
+      "javascript",
+      "typescript",
+      "tsx"
+    ],
+    "direct_calls": [
+      "navigation_profile",
+      "source_observation"
+    ],
+    "expected_negative_control": "An empty find query returns the existing invalid-request error; both logs then report Hashmarks installed MCP artifact smoke: PASS.",
+    "limits": "These MCP observations do not establish C# or Java MCP coverage or complete native parser coverage.",
+    "modes": [
+      {
+        "arguments": [
+          "--native-syntax"
+        ],
+        "retained_log": {
+          "filename": "hashmarks-mcp-standalone-full.log",
+          "sha256": "sha256:d05418e001bb79aba17756e7cc61576355f5270583d77fa45ed69b98fd1267c7"
+        },
+        "status": "pass"
+      },
+      {
+        "arguments": [
+          "--boundary-only",
+          "--native-syntax"
+        ],
+        "retained_log": {
+          "filename": "hashmarks-mcp-standalone-boundary.log",
+          "sha256": "sha256:d05418e001bb79aba17756e7cc61576355f5270583d77fa45ed69b98fd1267c7"
+        },
+        "status": "pass"
+      }
+    ]
+  },
+  "exact_artifact_qualification": {
+    "all_advertised_executable_grammars_proven": false,
+    "artifact_rebuilt_in_this_extension": false,
+    "bounded_executable_grammar_count": 5,
+    "bounded_executable_grammars": [
+      "javascript",
+      "typescript",
+      "tsx",
+      "csharp",
+      "java"
+    ],
+    "byte_reproducibility_claim": false,
+    "current_artifact": {
+      "artifact": {
+        "architecture": "x86_64",
+        "filename": "hashmarks-linux-x86_64",
+        "kind": "standalone",
+        "platform": "linux",
+        "sha256": "sha256:09ca5c521286c597c5e3acb9a2ccc46e2f80fb01bf4f5b4719c717e66f47d67f",
+        "size_bytes": 35953616,
+        "version": "0.37.0"
+      },
+      "create_exit": 0,
+      "qualification_identity": "sha256:8a1f3353dc5bf406b1e2afa6b44463c8a4d108597bed0db2f8ae366a432e5607",
+      "receipt_schema": "hashmarks.standalone-qualification.v3",
+      "reload_exit": 0,
+      "retained_receipt": {
+        "filename": "standalone-qualification.json",
+        "sha256": "sha256:214e0f879226f7b96d6d7d9a20b123f0606a7599d3e9a70f8f469c05e2ec2b27"
+      },
+      "syntax_smoke": {
+        "grammars": [
+          "javascript",
+          "typescript",
+          "tsx"
+        ],
+        "native_range_smoke": {
+          "call_analysis": "unavailable",
+          "declaration_basis": "path-only-with-optional-native-ranges",
+          "declarations": {
+            "Feature.cs::Feature.Render": {
+              "lines": [
+                2,
+                4
+              ],
+              "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca"
+            },
+            "Feature.java::Feature.render": {
+              "lines": [
+                2,
+                4
+              ],
+              "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897"
+            }
+          },
+          "grammars": [
+            "csharp",
+            "java"
+          ],
+          "relationship_completeness": "not-established",
+          "syntax_qualified_files": null
+        },
+        "navigation_coverage": "syntax-qualified-with-relationship-limits",
+        "navigation_targets": [
+          "feature.mjs::renderValue",
+          "feature.mjs::Renderer.render",
+          "feature.ts::typedValue",
+          "feature.tsx::Panel"
+        ],
+        "provider_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+        "source_fact_kinds": [
+          "module-declaration",
+          "call-site"
+        ],
+        "status": "pass"
+      }
+    },
+    "current_artifact_wrong_selected_source": {
+      "diagnostic": "standalone implementation identity does not match selected source",
+      "exit": 1
+    },
+    "historical_v3_without_extended_proof": {
+      "diagnostic": "standalone qualification native syntax evidence is missing",
+      "exit": 1
+    },
+    "older_artifact_with_matching_source": {
+      "artifact_sha256": "sha256:e75be2726d572d184b3fb3179e8a50b4256a47474179dcfa74b58e99666e5d9a",
+      "cause": "Both observed C# and Java target coverage objects lack call_analysis. Exact ranges and source identities alone do not satisfy the extended capability check.",
+      "diagnostic": "standalone native range call analysis limits differ",
+      "exit": 1,
+      "historical_v3_qualification_passed": true,
+      "observed_targets": [
+        {
+          "coverage": {
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca",
+          "target": "Feature.cs::Feature.Render"
+        },
+        {
+          "coverage": {
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897",
+          "target": "Feature.java::Feature.render"
+        }
+      ],
+      "provider_implementation_identity": "sha256:265aba8db38dd8ccffe0e855dc1c20e9e19117a35c7cd03c18994eb3b9fa630c",
+      "receipt_created": false,
+      "required_target_call_analysis": "unavailable",
+      "selected_source_matches_historical_implementation": true
+    },
+    "packaging_transform_changed": false,
+    "retained_summary": {
+      "filename": "summary.json",
+      "sha256": "sha256:feca038818ebf794000e053fc5ea65a2625f1c31d77903c5b9eae060cfd3d690"
+    }
+  },
+  "grammar_coverage_negative_control": {
+    "coverage_equal_despite_missing_parser": true,
+    "fixture": "one empty admitted member per canonical grammar; missing-parser Ruby negative control",
+    "healthy_ruby_coverage": {
+      "builtin_call_extraction": "not-emitted",
+      "call_evidence_basis": "indexed-call-edges",
+      "declaration_basis": "path-only-with-optional-native-ranges",
+      "excluded": {
+        "no-indexed-declarations": 1
+      },
+      "files_without_parse_error": 1,
+      "indexed_call_edges": 0,
+      "indexed_callables": 0,
+      "indexed_files": 1,
+      "indexed_import_edges": 0,
+      "indexed_symbols": 0,
+      "language": "ruby",
+      "parse_error_files": 0,
+      "reference_basis": "bounded-indexed-edge-name-candidates",
+      "relationship_completeness": "not-established",
+      "syntax_qualified_files": null,
+      "syntax_unavailable_files": 0,
+      "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+    },
+    "interpretation": "Automatic navigation coverage cannot attest that every optional native parser loads. Unknown syntax qualification remains unknown; this control does not change repository coverage semantics.",
+    "observation": "automatic navigation coverage is not native parser load attestation for every advertised language",
+    "retained_receipt": {
+      "filename": "hashmarks-grammar-coverage-probe.json",
+      "sha256": "sha256:dbadf9a1c3f71833b1d70b125f182110ca74eeea2cd9cefbeff713736feb65be"
+    },
+    "unavailable_ruby_parser_coverage": {
+      "builtin_call_extraction": "not-emitted",
+      "call_evidence_basis": "indexed-call-edges",
+      "declaration_basis": "path-only-with-optional-native-ranges",
+      "excluded": {
+        "no-indexed-declarations": 1
+      },
+      "files_without_parse_error": 1,
+      "indexed_call_edges": 0,
+      "indexed_callables": 0,
+      "indexed_files": 1,
+      "indexed_import_edges": 0,
+      "indexed_symbols": 0,
+      "language": "ruby",
+      "parse_error_files": 0,
+      "reference_basis": "bounded-indexed-edge-name-candidates",
+      "relationship_completeness": "not-established",
+      "syntax_qualified_files": null,
+      "syntax_unavailable_files": 0,
+      "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+    }
+  },
+  "historical_evidence": {
+    "explanation": "The earlier matching-old-source v3 receipt passed the then-current three-grammar syntax check. The extended check now requires C# and Java declaration evidence with explicit unavailable call analysis. The old artifact omits that per-target field and fails fresh qualification even when paired with its matching source. The historical pass remains an observation of the earlier contract, not current qualification.",
+    "path": "docs/qualification/evidence/navigation-provenance.json",
+    "superseded_for_current_qualification": "native_source_binding.matching_older_source_with_new_machinery",
+    "unchanged": true
+  },
+  "limits": [
+    "The retained controls use generic fixtures and contain no consumer repository evidence.",
+    "Five executable grammar fixtures and three MCP grammar fixtures are bounded observations, not proof for every advertised parser.",
+    "The exact current executable was reused; this extension makes no rebuild reproducibility or packaging byte-identity claim.",
+    "A matching source identity does not override missing capability evidence. A passing capability check does not override a mismatched source identity.",
+    "Recorded native receipts bind observed implementation and artifact bytes; they do not authenticate an untrusted executable.",
+    "No hosted workflow or native Windows execution was performed for this local evidence."
+  ],
+  "native_declaration_control": {
+    "fixture": {
+      "Feature.cs": "public class Feature {\n  public int Render(int value) {\n    return value + 1;\n  }\n}\n",
+      "Feature.java": "public class Feature {\n  public int render(int value) {\n    return value + 1;\n  }\n}\n"
+    },
+    "healthy": {
+      "coverage": {
+        "admitted_files": 2,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {},
+        "indexed_files": 2,
+        "languages": [
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "csharp",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "java",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "target-files",
+        "selection_state": "targets-observed"
+      },
+      "negative_evidence_admissible": false,
+      "selection": {
+        "basis": "explicit",
+        "eligible_count": 2,
+        "limit": 2,
+        "omitted_count": 0,
+        "path": null,
+        "selected_count": 2
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "language": "csharp",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca",
+          "target": "Feature.cs::Feature.Render"
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "language": "java",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897",
+          "target": "Feature.java::Feature.render"
+        }
+      ]
+    },
+    "interpretation": "The C# and Java fixtures expose native method ranges when the provider is available. Syntax qualification remains unknown, call analysis remains unavailable, and relationship completeness remains not-established.",
+    "retained_receipt": {
+      "filename": "hashmarks-native-declaration-probe.json",
+      "sha256": "sha256:689551f4b75f16cbc4137862ea14f4167e56dda6a6b7cc73889de1fcbe8717e3"
+    },
+    "unavailable_provider": {
+      "coverage": {
+        "admitted_files": 0,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {
+          "no-indexed-declarations": 2
+        },
+        "indexed_files": 2,
+        "languages": [
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "csharp",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "java",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "scoped-files",
+        "selection_state": "no-eligible-callables-observed"
+      },
+      "negative_evidence_admissible": false,
+      "selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 0,
+        "limit": 5,
+        "omitted_count": 0,
+        "path": ".",
+        "selected_count": 0
+      },
+      "targets": []
+    }
+  },
+  "package_implementation_identity": "sha256:0aa71027d542f22cf4363761a1ebb92afbc8af1652a8c960e56e62af90be2ec4",
+  "prepared_parent_commit": "980fdb82f2ff4c4e490089df5a4678e68237867c",
+  "record_kind": "generic native syntax and MCP qualification extension evidence",
+  "scope": "Qualification machinery and generic controls; no new repository-observer policy or evidence schema.",
+  "validation": {
+    "additional_integration_ring": {
+      "counted_as_additional_unique_cases": false,
+      "modules": [
+        "tests/test_mcp_installed_native_syntax.py",
+        "tests/test_post_publish_smoke_workflow.py",
+        "tests/test_documentation_links.py",
+        "tests/test_component_architecture_contract.py"
+      ],
+      "overlapping_mcp_cases": 13,
+      "passed": 69
+    },
+    "agent_preflight": {
+      "complexity_rule_findings": 0,
+      "format_and_ruff": "pass",
+      "production_files_above_1600_lines": 0,
+      "status": "pass"
+    },
+    "full_pytest_run": false,
+    "mcp_ring": {
+      "passed": 22,
+      "retained_log": {
+        "filename": "hashmarks-mcp-native-syntax-tests.log",
+        "sha256": "sha256:f9361edd163bd27a81b0622a1e579fd09581022d1433d360afaf530eb8c41cc2"
+      }
+    },
+    "native_windows_run": false,
+    "owned_build_and_release_ring": {
+      "passed": 93,
+      "retained_log": {
+        "filename": "hashmarks-grammar-qualification-tests.log",
+        "sha256": "sha256:ef852aec0e1b5962523ecb1f1536659d16f6101267ae3e30fd441ef607086216"
+      }
+    },
+    "ring_membership": "The 93, 84 and 22 case rings are disjoint.",
+    "source_compileall": "pass",
+    "typecheck": {
+      "environment": "frozen committed dependency lock",
+      "pyright_errors": 0,
+      "pyright_warnings": 0,
+      "python": "3.11.18",
+      "status": "pass",
+      "ty": "pass"
+    },
+    "workflow_parser_and_continuation_ring": {
+      "command": "taskset -c 0,1 .venv/bin/python -m pytest -q tests/test_workflow_supply_chain.py tests/test_locality_parser_provenance.py tests/test_navigation_overlap_continuation.py --junitxml=<external-results>/hashmarks-continue-workflow-tests.xml",
+      "command_note": "The external receipt directory is omitted; test membership and arguments are retained.",
+      "errors": 0,
+      "failed": 0,
+      "passed": 84,
+      "retained_receipt": {
+        "filename": "hashmarks-continue-workflow-tests.xml",
+        "sha256": "sha256:472556299d8c43fd2e8a14ef6706bbbdb44b560982598508e1a7ca4b2e9eef37"
+      },
+      "skipped": 0
+    }
+  },
+  "workflow_review": {
+    "base_wheel": "The existing installed-wheel MCP smoke omits native-syntax and retains optional native parsing.",
+    "hosted_workflow_dispatched": false,
+    "native_windows_executed_locally": false,
+    "source_pinned_retry": "Build and install remain source-pinned. Current workflow machinery runs the exact executable through MCP and creates fresh source-bound native receipts.",
+    "status": "read-only review passed",
+    "windows_installed_target": "The scoped Windows installer check supplies the installed target after byte equality, with boundary-only and native-syntax; each added native invocation checks its exit immediately."
+  }
+}

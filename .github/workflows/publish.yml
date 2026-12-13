@@ -253,14 +253,12 @@ jobs:
         run: uv sync --frozen --extra mcp --extra syntax --python 3.14
       - name: Build self-contained executable
         run: uv run --frozen --no-sync python scripts/standalone_build.py
-      - name: Smoke standalone CLI and MCP
+      - name: Smoke standalone CLI
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           test "$(./dist/hashmarks --version)" = "hashmarks version $RELEASE_VERSION"
           ./dist/hashmarks version
-          .venv/bin/python -I scripts/mcp_installed_artifact_smoke.py \
-            --hashmarks "$PWD/dist/hashmarks"
       - name: Install exact standalone through Linux/WSL installer
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
@@ -285,6 +283,11 @@ jobs:
           ref: ${{ github.sha }}
           path: workflow
           persist-credentials: false
+      - name: Smoke standalone MCP with current qualification machinery
+        run: |
+          .venv/bin/python -I workflow/scripts/mcp_installed_artifact_smoke.py \
+            --hashmarks "$PWD/dist/hashmarks" \
+            --native-syntax
       - name: Bind native Linux/WSL standalone qualification
         run: |
           mkdir -p release/standalone/linux
@@ -334,7 +337,7 @@ jobs:
       - name: Build self-contained executable
         shell: pwsh
         run: uv run --frozen --no-sync python scripts\standalone_build.py
-      - name: Smoke standalone CLI, MCP, install, and upgrade
+      - name: Smoke standalone CLI, install, and upgrade
         shell: pwsh
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
@@ -343,9 +346,6 @@ jobs:
           if ($reported -ne "hashmarks version $env:RELEASE_VERSION") {
             throw "Windows standalone version mismatch: $reported"
           }
-          & .venv\Scripts\python.exe -I scripts\mcp_installed_artifact_smoke.py `
-            --hashmarks "$PWD\dist\hashmarks.exe" `
-            --boundary-only
           & scripts\windows_installer_smoke.ps1 `
             -Hashmarks "$PWD\dist\hashmarks.exe" `
             -Version $env:RELEASE_VERSION
@@ -356,6 +356,16 @@ jobs:
           ref: ${{ github.sha }}
           path: workflow
           persist-credentials: false
+      - name: Smoke standalone MCP with current qualification machinery
+        shell: pwsh
+        run: |
+          & .venv\Scripts\python.exe -I workflow\scripts\mcp_installed_artifact_smoke.py `
+            --hashmarks "$PWD\dist\hashmarks.exe" `
+            --boundary-only `
+            --native-syntax
+          if ($LASTEXITCODE -ne 0) {
+            throw "Windows standalone native MCP syntax smoke failed"
+          }
       - name: Bind native Windows standalone qualification
         shell: pwsh
         run: |

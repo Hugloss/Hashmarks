@@ -54,7 +54,34 @@ def _build_command(python: str) -> tuple[str, ...]:
     )
 
 
+def _check_native_parsers() -> None:
+    provider = TreeSitterRangeProvider.auto()
+    if not provider.available:
+        raise RuntimeError(
+            f"standalone native syntax unavailable: {provider.status().detail}"
+        )
+    # An empty source proves each advertised parser can load and parse, without
+    # making a declaration/relationship coverage claim or duplicating a grammar list.
+    for language in sorted(TreeSitterRangeProvider._LANGUAGE_NAMES):
+        try:
+            tree = provider.syntax_tree(b"", language)
+        except (
+            ImportError,
+            LookupError,
+            OSError,
+            RuntimeError,
+            TypeError,
+            ValueError,
+        ) as exc:
+            raise RuntimeError(
+                f"standalone native parser unavailable for {language}: {exc}"
+            ) from exc
+        if tree is None:
+            raise RuntimeError(f"standalone native parser unavailable for {language}")
+
+
 def main() -> int:
+    _check_native_parsers()
     python = sys.executable
     subprocess.run(
         _packager_install_command(python),

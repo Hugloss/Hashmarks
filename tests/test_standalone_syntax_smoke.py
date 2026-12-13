@@ -39,7 +39,7 @@ def _navigation_packet() -> dict[str, object]:
     return {
         "provider_implementation_identity": "sha256:" + "a" * 64,
         "targets": [
-            {"target": target, "lines": lines, "source_identity": "sha256:fixture"}
+            {"target": target, "lines": lines, "source_identity": "sha256:" + "b" * 64}
             for target, lines in declarations
         ],
         "negative_evidence_admissible": False,
@@ -61,6 +61,42 @@ def _navigation_packet() -> dict[str, object]:
                     "relationship_completeness": "not-established",
                 }
                 for language, count in (("javascript", 1), ("typescript", 2))
+            ],
+        },
+    }
+
+
+def _native_range_packet() -> dict[str, object]:
+    return {
+        "provider_implementation_identity": "sha256:" + "a" * 64,
+        "targets": [
+            {
+                "target": target,
+                "lines": list(row["lines"]),
+                "source_identity": row["source_identity"],
+                "coverage": {"call_analysis": "unavailable"},
+            }
+            for target, row in release_contract._STANDALONE_NATIVE_RANGE_DECLARATIONS.items()
+        ],
+        "negative_evidence_admissible": False,
+        "coverage": {
+            "scope": "target-files",
+            "indexed_files": 2,
+            "negative_evidence_admissible": False,
+            "languages": [
+                {
+                    "language": language,
+                    "indexed_files": 1,
+                    "files_without_parse_error": 1,
+                    "syntax_qualified_files": None,
+                    "syntax_unavailable_files": 0,
+                    "parse_error_files": 0,
+                    "indexed_call_edges": 0,
+                    "declaration_basis": "path-only-with-optional-native-ranges",
+                    "builtin_call_extraction": "not-emitted",
+                    "relationship_completeness": "not-established",
+                }
+                for language in ("csharp", "java")
             ],
         },
     }
@@ -95,12 +131,18 @@ def test_syntax_smoke_runs_exact_executable_in_isolated_generic_workspace(
         root = Path(command[2])
         assert command[1:5:2] == ["--workspace", "--state-dir"]
         assert root == kwargs["cwd"]
-        assert sorted(path.name for path in root.iterdir()) == [
+        expected_files = [
             "common.mjs",
             "feature.mjs",
             "feature.ts",
             "feature.tsx",
         ]
+        native_ranges = command[5] == "navigation-profile" and command[6].endswith(
+            ".Render"
+        )
+        if native_ranges:
+            expected_files = ["Feature.cs", "Feature.java", *expected_files]
+        assert sorted(path.name for path in root.iterdir()) == expected_files
         assert "<section>ready</section>" in (root / "feature.tsx").read_text()
         environment = kwargs["env"]
         assert isinstance(environment, dict)
@@ -109,21 +151,116 @@ def test_syntax_smoke_runs_exact_executable_in_isolated_generic_workspace(
         assert environment["LOCALAPPDATA"] == str(root.parent / "cache")
         assert environment["XDG_CACHE_HOME"] == str(root.parent / "cache")
         commands.append(command[5])
-        packet = (
-            _navigation_packet()
-            if command[5] == "navigation-profile"
-            else _ecmascript_packet()
-        )
+        if native_ranges:
+            packet = _native_range_packet()
+        elif command[5] == "navigation-profile":
+            packet = _navigation_packet()
+        else:
+            packet = _ecmascript_packet()
         return subprocess.CompletedProcess(command, 0, json.dumps(packet), "")
 
     monkeypatch.setattr(release_contract.subprocess, "run", run)
 
     evidence = release_contract._smoke_standalone_syntax(executable)
 
-    assert commands == ["navigation-profile", "source-observation"]
+    assert commands == [
+        "navigation-profile",
+        "source-observation",
+        "navigation-profile",
+    ]
     assert evidence["status"] == "pass"
     assert evidence["grammars"] == ["javascript", "typescript", "tsx"]
     assert evidence["provider_implementation_identity"] == "sha256:" + "a" * 64
+    native_ranges = evidence["native_range_smoke"]
+    assert isinstance(native_ranges, dict)
+    assert native_ranges["grammars"] == ["csharp", "java"]
+    assert native_ranges["syntax_qualified_files"] is None
+
+
+@pytest.mark.parametrize("missing", [0, 1])
+def test_native_ranges_reject_missing_declarations(missing: int) -> None:
+    packet = _native_range_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    rows.pop(missing)
+
+    with pytest.raises(ValueError, match="navigation declarations are missing"):
+        release_contract._check_standalone_native_ranges(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "message"),
+    [
+        ("lines", None, "declaration ranges do not match"),
+        ("lines", [2, 2], "declaration ranges do not match"),
+        ("source_identity", None, "declaration evidence is missing"),
+        ("source_identity", "sha256:invalid", "declaration evidence is missing"),
+        ("source_identity", "sha256:" + "c" * 64, "source identity does not match"),
+        ("coverage", {"call_analysis": "available"}, "call analysis limits differ"),
+    ],
+)
+def test_native_ranges_reject_wrong_declaration_evidence(
+    field: str, value: object, message: str
+) -> None:
+    packet = _native_range_packet()
+    rows = packet["targets"]
+    assert isinstance(rows, list)
+    rows[0][field] = value
+
+    with pytest.raises(ValueError, match=message):
+        release_contract._check_standalone_native_ranges(packet)
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("syntax_qualified_files", 1),
+        ("parse_error_files", 1),
+        ("declaration_basis", "native-syntax"),
+        ("builtin_call_extraction", "native-syntax"),
+        ("relationship_completeness", "complete"),
+    ],
+)
+def test_native_ranges_preserve_language_coverage_limits(
+    field: str, value: object
+) -> None:
+    packet = _native_range_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    coverage["languages"][0][field] = value
+
+    with pytest.raises(ValueError, match="coverage or relationship limits differ"):
+        release_contract._check_standalone_native_ranges(packet)
+
+
+def test_native_ranges_require_explicit_null_syntax_qualification() -> None:
+    packet = _native_range_packet()
+    coverage = packet["coverage"]
+    assert isinstance(coverage, dict)
+    coverage["languages"][0].pop("syntax_qualified_files")
+
+    with pytest.raises(ValueError, match="coverage or relationship limits differ"):
+        release_contract._check_standalone_native_ranges(packet)
+
+
+def test_syntax_smoke_rejects_changed_native_range_implementation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def packet(
+        _path: Path, _root: Path, arguments: tuple[str, ...]
+    ) -> dict[str, object]:
+        if arguments[0] == "source-observation":
+            return _ecmascript_packet()
+        if arguments[1].startswith("feature.mjs"):
+            return _navigation_packet()
+        result = _native_range_packet()
+        result["provider_implementation_identity"] = "sha256:" + "c" * 64
+        return result
+
+    monkeypatch.setattr(release_contract, "_standalone_syntax_json", packet)
+
+    with pytest.raises(ValueError, match="range implementation identity changed"):
+        release_contract._smoke_standalone_syntax(tmp_path / "artifact")
 
 
 @pytest.mark.parametrize("identity", [None, "", "sha256:invalid", "sha256:" + "A" * 64])

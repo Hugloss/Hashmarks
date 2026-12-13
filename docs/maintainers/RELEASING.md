@@ -38,20 +38,39 @@ PR CI checks a changed normal release request against the package, runtime, READ
 `.github/workflows/windows-installer.yml` adds the `Native Windows installer` check
 for pull requests changing the Windows installer or its smoke, the native
 qualification contract, the standalone builder or entrypoint, package metadata
-or lockfile, or that workflow. It checks native syntax on the installed
-executable and exercises
+or lockfile, or that workflow. It checks native syntax through CLI and MCP on the
+installed executable and exercises
 fresh installation, changed-byte replacement, identical reinstallation while a
 read handle denies deletion, and preservation of installed bytes when a candidate
 has an incompatible version or checksum. This scoped check does not run the full
-standalone MCP qualification or publication aggregation rehearsal.
+daemon-backed standalone MCP qualification or publication aggregation rehearsal.
 
 Every standalone build materializes the locked `mcp` and `syntax` extras.
-`scripts/standalone_build.py` collects CodeMap's grammar extensions and parser
-version metadata. To run the same syntax smoke on a local executable, use
+Before starting the packager, `scripts/standalone_build.py` loads and parses an
+empty source with every language advertised by CodeMap's native provider. This
+checks the actual build environment, including grammars supplied outside the
+language pack. It then collects grammar extensions and parser version metadata.
+This preflight does not prove that every parser reached the executable.
+
+To check the bounded native fixtures through a local executable's CLI, use
 
 ```bash
 python3 scripts/release_contract.py standalone-syntax-smoke --artifact dist/hashmarks
 ```
+
+To exercise the exact executable through MCP as well, use the locked environment
+containing the MCP SDK:
+
+```bash
+.venv/bin/python -I scripts/mcp_installed_artifact_smoke.py \
+  --hashmarks "$PWD/dist/hashmarks" --native-syntax
+```
+
+`--native-syntax` calls `navigation_profile` and `source_observation` on the same
+JavaScript, TypeScript and TSX fixtures used by CLI qualification. Combining it
+with `--boundary-only` skips daemon-backed checks while retaining these direct
+CodeMap calls, as used on Windows. The base installed-wheel smoke leaves this
+flag off so the optional syntax extra remains optional.
 
 Wheel and sdist users can still opt into native parsing with the `syntax` extra.
 
@@ -63,7 +82,7 @@ the wider release surfaces:
 - supported Python and package artifacts;
 - the standalone Linux x86_64 executable and the public shell installer used by Linux and WSL2;
 - the standalone Windows x86_64 executable and the public PowerShell installer;
-- CLI and MCP startup from each native standalone;
+- CLI and MCP startup and bounded native syntax observations from each standalone;
 - install/upgrade behavior and version identity;
 - native standalone qualification receipts binding executable bytes, checksum sidecars, platform, architecture, reported version, native syntax evidence and the selected source implementation identity;
 - a publication aggregation rehearsal that downloads the independently qualified Python, Linux/WSL, and Windows workflow artifacts, reconstructs the final publication manifest, materializes the exact public bundle, and verifies its manifest-derived asset membership.
@@ -73,9 +92,14 @@ WSL intentionally uses the Linux executable and installer. It is not a third mir
 The installers must preserve the executable bytes. During native qualification,
 `scripts/release_contract.py` runs each candidate on a fresh fixture. It checks
 exact JavaScript, TypeScript and TSX declaration ranges, including a class method,
-and observes a JavaScript import and call site through Source. Navigation must
-retain the relationship limits and keep negative evidence inadmissible. An empty
-or partial profile fails even when the executable exits successfully.
+and observes a JavaScript import and call site through Source. Separate C# and
+Java fixtures require native method ranges and matching source identities. These
+two languages retain their optional native range capability: syntax qualification
+is unknown, call analysis is unavailable, and relationships remain
+not-established. Navigation must retain the relationship limits and keep negative
+evidence inadmissible. An empty or partial profile fails even when the executable
+exits successfully. These fixtures qualify five native grammars; they do not
+claim full executable coverage of every advertised parser.
 Qualification also compares the executable's reported implementation identity
 with the canonical identity of the selected `--root` package source. Matching
 version strings and passing syntax examples are insufficient: a different
@@ -189,8 +213,10 @@ Increment `publication_attempt` for each subsequent retry.
 
 The native jobs build and install from the pinned release source. They then
 check out the triggering workflow commit separately and use its qualification
-tool with an explicit source root. The same machinery therefore creates and
-validates the native receipts, including across receipt-schema upgrades.
+tool with an explicit source root. The exact executable's MCP smoke also comes
+from this current machinery, so a pinned source need not understand newer smoke
+options. The same machinery therefore checks CLI and MCP capabilities and creates
+and validates the native receipts, including across receipt-schema upgrades.
 Retries produce fresh receipts from the exact executable; an older source must
 still pass the current capability and source-binding checks. A historical
 receipt is never relabeled as a newer proof.

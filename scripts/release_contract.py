@@ -15,14 +15,19 @@ import tempfile
 import tomllib
 import zipfile
 from pathlib import Path
-from typing import TYPE_CHECKING, Protocol, cast
+from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
 
 
 class SubParsers(Protocol):
     def add_parser(self, name: str) -> argparse.ArgumentParser: ...
+
+
+class _NativeRangeDeclaration(TypedDict):
+    lines: list[int]
+    source_identity: str
 
 
 def _log_command_output(*values: object) -> None:
@@ -62,6 +67,28 @@ _STANDALONE_SYNTAX_TARGETS = {
     "feature.mjs::Renderer.render": [6, 8],
     "feature.ts::typedValue": [1, 3],
     "feature.tsx::Panel": [1, 3],
+}
+_STANDALONE_NATIVE_RANGE_FILES = {
+    "Feature.cs": (
+        "public class Feature {\n  public int Render(int value) {\n"
+        "    return value + 1;\n  }\n}\n"
+    ),
+    "Feature.java": (
+        "public class Feature {\n  public int render(int value) {\n"
+        "    return value + 1;\n  }\n}\n"
+    ),
+}
+# Canonical source identities observed for these exact generic fixture bytes.
+# Qualification consumes those identities rather than duplicating their producer.
+_STANDALONE_NATIVE_RANGE_DECLARATIONS: dict[str, _NativeRangeDeclaration] = {
+    "Feature.cs::Feature.Render": {
+        "lines": [2, 4],
+        "source_identity": "sha256:7bb118206678e0d3a126f6e9fdae9beda36321e65eb867b3792ce8bdfb0f5bca",
+    },
+    "Feature.java::Feature.render": {
+        "lines": [2, 4],
+        "source_identity": "sha256:07c8981198409cca9467c9f6d2e1527481573976d499fb731a7e2b477724a897",
+    },
 }
 
 
@@ -460,51 +487,71 @@ def _validate_standalone_source(root: Path, syntax: dict[str, object]) -> None:
         )
 
 
-def _check_standalone_navigation(packet: dict[str, object]) -> str:
+def _check_standalone_declarations(
+    packet: dict[str, object], targets: Mapping[str, object]
+) -> dict[str, dict[str, object]]:
     rows = packet.get("targets")
-    if not isinstance(rows, list) or len(rows) != len(_STANDALONE_SYNTAX_TARGETS):
+    if not isinstance(rows, list) or len(rows) != len(targets):
         raise ValueError("standalone native syntax navigation declarations are missing")
-    observed = {}
+    observed: dict[str, dict[str, object]] = {}
     for row in rows:
         if (
             not isinstance(row, dict)
             or not isinstance(row.get("target"), str)
-            or not row.get("source_identity")
+            or not isinstance(row.get("source_identity"), str)
+            or re.fullmatch(r"sha256:[0-9a-f]{64}", row["source_identity"]) is None
         ):
             raise ValueError("standalone native syntax declaration evidence is missing")
-        observed[row["target"]] = row.get("lines")
-    if observed != _STANDALONE_SYNTAX_TARGETS:
+        observed[row["target"]] = row
+    if {target: row.get("lines") for target, row in observed.items()} != targets:
         raise ValueError("standalone native syntax declaration ranges do not match")
     if packet.get("negative_evidence_admissible") is not False:
         raise ValueError("standalone native syntax navigation uncertainty is missing")
+    return observed
+
+
+def _check_standalone_navigation(packet: dict[str, object]) -> str:
+    _check_standalone_declarations(packet, _STANDALONE_SYNTAX_TARGETS)
     _check_standalone_navigation_coverage(packet)
     return _native_implementation_identity(packet)
 
 
-def _check_standalone_language(row: dict[str, object], count: int) -> None:
+def _check_standalone_language(
+    row: dict[str, object], count: int, *, syntax_qualified: bool = True
+) -> None:
     expected = {
         "indexed_files": count,
         "files_without_parse_error": count,
-        "syntax_qualified_files": count,
+        "syntax_qualified_files": count if syntax_qualified else None,
         "syntax_unavailable_files": 0,
         "parse_error_files": 0,
         "indexed_call_edges": 0,
-        "declaration_basis": "native-syntax",
+        "declaration_basis": (
+            "native-syntax"
+            if syntax_qualified
+            else "path-only-with-optional-native-ranges"
+        ),
         "builtin_call_extraction": "not-emitted",
         "relationship_completeness": "not-established",
     }
-    if any(row.get(key) != value for key, value in expected.items()):
+    if any(key not in row or row[key] != value for key, value in expected.items()):
         raise ValueError(
             "standalone native syntax coverage or relationship limits differ"
         )
 
 
 def _check_standalone_navigation_coverage(packet: dict[str, object]) -> None:
+    _check_standalone_scope_coverage(packet, {"javascript": 1, "typescript": 2})
+
+
+def _check_standalone_scope_coverage(
+    packet: dict[str, object], counts: dict[str, int], *, syntax_qualified: bool = True
+) -> None:
     coverage = packet.get("coverage")
     if (
         not isinstance(coverage, dict)
         or coverage.get("scope") != "target-files"
-        or coverage.get("indexed_files") != 3
+        or coverage.get("indexed_files") != sum(counts.values())
         or coverage.get("negative_evidence_admissible") is not False
     ):
         raise ValueError("standalone native syntax scoped coverage is missing")
@@ -512,10 +559,36 @@ def _check_standalone_navigation_coverage(packet: dict[str, object]) -> None:
     if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
         raise ValueError("standalone native syntax language coverage is missing")
     languages = {row.get("language"): row for row in rows}
-    if set(languages) != {"javascript", "typescript"} or len(rows) != 2:
+    if set(languages) != set(counts) or len(rows) != len(counts):
         raise ValueError("standalone native syntax language coverage does not match")
-    _check_standalone_language(languages["javascript"], 1)
-    _check_standalone_language(languages["typescript"], 2)
+    for language, count in counts.items():
+        _check_standalone_language(
+            languages[language], count, syntax_qualified=syntax_qualified
+        )
+
+
+def _check_standalone_native_ranges(packet: dict[str, object]) -> str:
+    rows = _check_standalone_declarations(
+        packet,
+        {
+            target: row["lines"]
+            for target, row in _STANDALONE_NATIVE_RANGE_DECLARATIONS.items()
+        },
+    )
+    for target, row in rows.items():
+        expected = _STANDALONE_NATIVE_RANGE_DECLARATIONS[target]
+        if row["source_identity"] != expected["source_identity"]:
+            raise ValueError("standalone native range source identity does not match")
+        coverage = row.get("coverage")
+        if (
+            not isinstance(coverage, dict)
+            or coverage.get("call_analysis") != "unavailable"
+        ):
+            raise ValueError("standalone native range call analysis limits differ")
+    _check_standalone_scope_coverage(
+        packet, {"csharp": 1, "java": 1}, syntax_qualified=False
+    )
+    return _native_implementation_identity(packet)
 
 
 def _check_standalone_ecmascript(packet: dict[str, object]) -> None:
@@ -551,6 +624,20 @@ def _standalone_syntax_evidence() -> dict[str, object]:
         "navigation_targets": list(_STANDALONE_SYNTAX_TARGETS),
         "navigation_coverage": "syntax-qualified-with-relationship-limits",
         "source_fact_kinds": ["module-declaration", "call-site"],
+        "native_range_smoke": {
+            "grammars": ["csharp", "java"],
+            "declarations": {
+                target: {
+                    "lines": list(row["lines"]),
+                    "source_identity": row["source_identity"],
+                }
+                for target, row in _STANDALONE_NATIVE_RANGE_DECLARATIONS.items()
+            },
+            "syntax_qualified_files": None,
+            "call_analysis": "unavailable",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "relationship_completeness": "not-established",
+        },
     }
 
 
@@ -579,6 +666,17 @@ def _smoke_standalone_syntax(path: Path) -> dict[str, object]:
                 ),
             )
         )
+        for filename, source in _STANDALONE_NATIVE_RANGE_FILES.items():
+            (root / filename).write_text(source, encoding="utf-8", newline="\n")
+        range_identity = _check_standalone_native_ranges(
+            _standalone_syntax_json(
+                path,
+                root,
+                ("navigation-profile", *_STANDALONE_NATIVE_RANGE_DECLARATIONS),
+            )
+        )
+        if range_identity != implementation_identity:
+            raise ValueError("standalone native range implementation identity changed")
     return {
         **_standalone_syntax_evidence(),
         "provider_implementation_identity": implementation_identity,

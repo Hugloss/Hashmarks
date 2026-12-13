@@ -3,13 +3,19 @@ from __future__ import annotations
 import argparse
 import asyncio
 import logging
+import runpy
 import tempfile
+from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 from hashmarks._command_output import log_command_output
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 logger = logging.getLogger(__name__)
 
@@ -50,16 +56,82 @@ def _fixture(root: Path) -> Path:
     return repo
 
 
+@dataclass(frozen=True)
+class _NativeSyntaxContract:
+    targets: list[str]
+    check_navigation: Callable[[dict[str, object]], str]
+    check_source: Callable[[dict[str, object]], None]
+
+
+def _native_syntax_fixture(repo: Path) -> _NativeSyntaxContract:
+    # Keep the release owner authoritative without adding source imports to the
+    # isolated host's module path. This loads only trusted qualification machinery.
+    owner = runpy.run_path(str(Path(__file__).with_name("release_contract.py")))
+    for filename, source in cast(
+        "dict[str, str]", owner["_STANDALONE_SYNTAX_FILES"]
+    ).items():
+        (repo / filename).write_text(source, encoding="utf-8", newline="\n")
+    return _NativeSyntaxContract(
+        list(cast("dict[str, object]", owner["_STANDALONE_SYNTAX_TARGETS"])),
+        cast(
+            "Callable[[dict[str, object]], str]", owner["_check_standalone_navigation"]
+        ),
+        cast(
+            "Callable[[dict[str, object]], None]", owner["_check_standalone_ecmascript"]
+        ),
+    )
+
+
+async def _native_call(
+    session: ClientSession, name: str, arguments: dict[str, object]
+) -> dict[str, object]:
+    result = await session.call_tool(name, arguments=arguments)
+    if result.is_error is True or not isinstance(result.structured_content, dict):
+        raise ValueError(f"installed MCP native syntax {name} did not return evidence")
+    return result.structured_content
+
+
+async def _exercise_native_syntax(
+    session: ClientSession, contract: _NativeSyntaxContract
+) -> None:
+    contract.check_navigation(
+        await _native_call(session, "navigation_profile", {"targets": contract.targets})
+    )
+    contract.check_source(
+        await _native_call(
+            session,
+            "source_observation",
+            {"paths": ["feature.mjs"], "result_mode": "ecmascript", "limit": 32},
+        )
+    )
+
+
+async def _check_protocol_catalog(session: ClientSession) -> None:
+    initialized = await session.initialize()
+    assert initialized.server_info.name == "Hashmarks"
+    assert (await session.list_prompts()).prompts == []
+    assert (await session.list_resources()).resources == []
+    tools = await session.list_tools()
+    assert [tool.name for tool in tools.tools] == _EXPECTED_TOOLS
+
+
 async def _exercise(
     executable: Path,
     repo: Path,
     state_dir: Path,
     *,
     boundary_only: bool = False,
+    native_syntax: bool = False,
 ) -> None:
+    syntax = _native_syntax_fixture(repo) if native_syntax else None
     params = StdioServerParameters(
         command=str(executable),
-        env={"XDG_CACHE_HOME": str(state_dir.parent / "cache")},
+        cwd=str(repo),
+        env={
+            "XDG_CACHE_HOME": str(state_dir.parent / "cache"),
+            "LOCALAPPDATA": str(state_dir.parent / "cache"),
+            "HASHMARKS_NO_UPDATE_CHECK": "1",
+        },
         args=[
             "--workspace",
             str(repo),
@@ -70,13 +142,10 @@ async def _exercise(
     )
     async with stdio_client(params) as (read, write):
         async with ClientSession(read, write) as session:
-            initialized = await session.initialize()
-            assert initialized.server_info.name == "Hashmarks"
-            assert (await session.list_prompts()).prompts == []
-            assert (await session.list_resources()).resources == []
+            await _check_protocol_catalog(session)
 
-            tools = await session.list_tools()
-            assert [tool.name for tool in tools.tools] == _EXPECTED_TOOLS
+            if syntax is not None:
+                await _exercise_native_syntax(session, syntax)
 
             if not boundary_only:
                 found = await session.call_tool(
@@ -214,6 +283,14 @@ def main(argv: list[str] | None = None) -> int:
             "daemon-backed repository reads."
         ),
     )
+    parser.add_argument(
+        "--native-syntax",
+        action="store_true",
+        help=(
+            "Also require native syntax through navigation_profile and source_observation. "
+            "May be combined with --boundary-only for standalone qualification."
+        ),
+    )
     args = parser.parse_args(argv)
     executable = Path(args.hashmarks).absolute()
     if not executable.is_file():
@@ -226,6 +303,7 @@ def main(argv: list[str] | None = None) -> int:
                 _fixture(root),
                 root / "state",
                 boundary_only=args.boundary_only,
+                native_syntax=args.native_syntax,
             )
         )
     log_command_output(logger, "Hashmarks installed MCP artifact smoke: PASS")
