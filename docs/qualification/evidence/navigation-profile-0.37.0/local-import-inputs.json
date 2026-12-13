@@ -1,0 +1,22 @@
+{
+  "pkg/__init__.py": {
+    "source": "",
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "pkg/callee.py": {
+    "source": "def helper():\n    value = 2\n    return value\n",
+    "sha256": "219a9507e52b905a47d07c0461e7a76fb2d44ffb7f3b3da683411cd852ed0d39"
+  },
+  "pkg/module_import.py": {
+    "source": "from .callee import helper\n\ndef module_from():\n    return helper()\n",
+    "sha256": "2b3e0c03b1c273df0a033c76a8926862ebaba91d0a96008830c4f3fcdc018197"
+  },
+  "pkg/local_import.py": {
+    "source": "def local_from():\n    from .callee import helper\n    return helper()\n",
+    "sha256": "d747474ed5327cfa2ea23f7a8454299584917be9c2b695c8418335b55b5aa7b6"
+  },
+  "pkg/rebound.py": {
+    "source": "def rebound_from(replacement):\n    from .callee import helper\n    helper = replacement\n    return helper()\n",
+    "sha256": "c08bbcf32ca0d1a6dcef62505c64dbbf106c5945e7bb2e418807e50be17671ce"
+  }
+}

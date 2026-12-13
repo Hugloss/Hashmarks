@@ -1,0 +1,144 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "max_depth": 1,
+    "overlap": false,
+    "ref_limit_per_symbol": 256,
+    "verification_max_depth": 3,
+    "verification_preview_per_target": 3
+  },
+  "evidence_identity": "sha256:61d7708ae26dc788c9e78eaf105cb4407245521fb851f180fd48ce45bb4e9b15",
+  "execution_effect": "none",
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+  "negative_evidence_admissible": false,
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:1f3e6f35c74ab9c0447caa8a11394c4028c82282fb44c94e954a432d543bd93f",
+  "schema": "hashmarks.navigation-profile.v1",
+  "selection": {
+    "basis": "explicit",
+    "eligible_count": 3,
+    "limit": 3,
+    "omitted_count": 0,
+    "path": null,
+    "selected_count": 3
+  },
+  "summary": {
+    "context_lines": 12,
+    "file_count": 4,
+    "symbol_count": 4,
+    "verifier_file_count": 0
+  },
+  "targets": [
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 5,
+        "cross_file_symbol_count": 1,
+        "external_or_unindexed_call_count": 0,
+        "file_count": 2,
+        "forwarding_only_symbol_count": 1,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 0
+      },
+      "file": {
+        "bytes": 67,
+        "lines": 4
+      },
+      "lines": [
+        3,
+        4
+      ],
+      "source_identity": "sha256:f0ddcb70c6b6a669481fc13f72c0582195ad3e0a5a4e5f78d1de8b22a2c4599d",
+      "span_lines": 2,
+      "target": "pkg/module_import.py::module_from",
+      "verification_paths": [],
+      "verification_paths_omitted": 0
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 3,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 1,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 0
+      },
+      "file": {
+        "bytes": 69,
+        "lines": 3
+      },
+      "lines": [
+        1,
+        3
+      ],
+      "source_identity": "sha256:e01d2ff4edf81fe7e02b36601e2f6f6c010150dab590da94b4e5f1d5dcf9a8d1",
+      "span_lines": 3,
+      "target": "pkg/local_import.py::local_from",
+      "verification_paths": [],
+      "verification_paths_omitted": 0
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 4,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 1,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 0
+      },
+      "file": {
+        "bytes": 107,
+        "lines": 4
+      },
+      "lines": [
+        1,
+        4
+      ],
+      "source_identity": "sha256:ab6873b54a6b918e2716f9a394ad73a860a195d0ba2014a21ba7c6e8db93c1d2",
+      "span_lines": 4,
+      "target": "pkg/rebound.py::rebound_from",
+      "verification_paths": [],
+      "verification_paths_omitted": 0
+    }
+  ]
+}

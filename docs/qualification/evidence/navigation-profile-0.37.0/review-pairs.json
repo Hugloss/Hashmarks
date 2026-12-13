@@ -1,0 +1,529 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "max_depth": 1,
+    "overlap": true,
+    "ref_limit_per_symbol": 256,
+    "verification_max_depth": 3,
+    "verification_preview_per_target": 3
+  },
+  "evidence_identity": "sha256:5bfe93d88a5c9e5f3ac15be64fafd891a62527149d3103b083b1482f1198b281",
+  "execution_effect": "none",
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+  "negative_evidence_admissible": false,
+  "overlap": {
+    "body_limit_count": 0,
+    "bounds": {
+      "bytes": 8388608,
+      "files": 256,
+      "groups_per_family": 8,
+      "python_body_nodes": 512,
+      "sites_per_group": 4
+    },
+    "file_names": {
+      "groups": [],
+      "observed_groups": 0
+    },
+    "files_observed": 4,
+    "files_skipped": 0,
+    "more_files": false,
+    "negative_evidence_admissible": false,
+    "python_bodies": {
+      "groups": [
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 142,
+              "name": "roles",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 34,
+              "name": "_change_impact_roles",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            }
+          ]
+        },
+        {
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 153,
+              "name": "_cross_ownership_projection",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 61,
+              "name": "_ownership_projection",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ]
+        }
+      ],
+      "observed_groups": 2
+    },
+    "python_defaults": {
+      "groups": [
+        {
+          "key": "impact_limit_per_surface",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 56,
+              "name": "impact_limit_per_surface",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 34,
+              "name": "impact_limit_per_surface",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ],
+          "syntax": "different-literals"
+        },
+        {
+          "key": "limit",
+          "site_count": 4,
+          "sites": [
+            {
+              "line": 88,
+              "name": "limit",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 197,
+              "name": "limit",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 32,
+              "name": "limit",
+              "path": "hashmarks/codemap/freshness_map.py"
+            },
+            {
+              "line": 643,
+              "name": "limit",
+              "path": "hashmarks/codemap/change_impact.py"
+            }
+          ],
+          "syntax": "expression-present"
+        },
+        {
+          "key": "max_depth",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 57,
+              "name": "max_depth",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 35,
+              "name": "max_depth",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ],
+          "syntax": "different-literals"
+        },
+        {
+          "key": "options",
+          "site_count": 4,
+          "sites": [
+            {
+              "line": 90,
+              "name": "options",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 199,
+              "name": "options",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 380,
+              "name": "options",
+              "path": "hashmarks/codemap/freshness_map.py"
+            },
+            {
+              "line": 645,
+              "name": "options",
+              "path": "hashmarks/codemap/change_impact.py"
+            }
+          ],
+          "syntax": "expression-present"
+        },
+        {
+          "key": "per_role",
+          "site_count": 4,
+          "sites": [
+            {
+              "line": 89,
+              "name": "per_role",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 198,
+              "name": "per_role",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 33,
+              "name": "per_role",
+              "path": "hashmarks/codemap/freshness_map.py"
+            },
+            {
+              "line": 644,
+              "name": "per_role",
+              "path": "hashmarks/codemap/change_impact.py"
+            }
+          ],
+          "syntax": "expression-present"
+        },
+        {
+          "key": "relation",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 101,
+              "name": "relation",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 70,
+              "name": "relation",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            }
+          ],
+          "syntax": "matching-literals"
+        },
+        {
+          "key": "surfaces",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 120,
+              "name": "surfaces",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 59,
+              "name": "surfaces",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            }
+          ],
+          "syntax": "expression-present"
+        }
+      ],
+      "observed_groups": 7
+    },
+    "scope": "target-files",
+    "symbol_names": {
+      "groups": [
+        {
+          "kind": "symbol",
+          "shared_terms": "change impact",
+          "site_count": 12,
+          "sites": [
+            {
+              "line": 53,
+              "name": "ChangeImpactOptions",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 34,
+              "name": "_change_impact_roles",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            },
+            {
+              "line": 85,
+              "name": "ChangeImpactRequestDefaults",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 268,
+              "name": "ChangeImpactMixin",
+              "path": "hashmarks/codemap/change_impact.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "change project",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 594,
+              "name": "_project_change_impact",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 113,
+              "name": "project_change_relationships",
+              "path": "hashmarks/codemap/change_relationship_projection.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "cross freshness",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 91,
+              "name": "_cross_freshness_projection",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 274,
+              "name": "_cross_repository_freshness_entry",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "cross repository",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 22,
+              "name": "RepositoryCrossRepository",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 274,
+              "name": "_cross_repository_freshness_entry",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "impact project",
+          "site_count": 5,
+          "sites": [
+            {
+              "line": 73,
+              "name": "effective_project_impact_limit",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 39,
+              "name": "_cross_project_impact",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 248,
+              "name": "project_impact",
+              "path": "hashmarks/codemap/change_impact.py"
+            },
+            {
+              "line": 269,
+              "name": "_refresh_declared_project_impact",
+              "path": "hashmarks/codemap/change_impact.py"
+            }
+          ]
+        },
+        {
+          "kind": "symbol",
+          "shared_terms": "ownership projection",
+          "site_count": 2,
+          "sites": [
+            {
+              "line": 153,
+              "name": "_cross_ownership_projection",
+              "path": "hashmarks/codemap/cross_repository_evidence.py"
+            },
+            {
+              "line": 61,
+              "name": "_ownership_projection",
+              "path": "hashmarks/codemap/freshness_map.py"
+            }
+          ]
+        }
+      ],
+      "observed_groups": 6
+    }
+  },
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+  "schema": "hashmarks.navigation-profile.v1",
+  "selection": {
+    "basis": "explicit",
+    "eligible_count": 4,
+    "limit": 4,
+    "omitted_count": 0,
+    "path": null,
+    "selected_count": 4
+  },
+  "summary": {
+    "context_lines": 58,
+    "file_count": 4,
+    "symbol_count": 4,
+    "verifier_file_count": 431
+  },
+  "targets": [
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 1
+      },
+      "dimensions": {
+        "context_lines": 19,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 8,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 1,
+        "verifier_file_count": 424
+      },
+      "file": {
+        "bytes": 27103,
+        "lines": 706
+      },
+      "lines": [
+        142,
+        160
+      ],
+      "source_identity": "sha256:e991c59f93fe22fa90e87c850e30d64f042b859350a7047a37f2ef0ab1080f22",
+      "span_lines": 19,
+      "target": "hashmarks/codemap/change_impact.py::_ImpactState.roles",
+      "verification_paths": [
+        "tests/native_evidence_support.py",
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_metrics_suite.py"
+      ],
+      "verification_paths_omitted": 421
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 19,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 8,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 1,
+        "verifier_file_count": 12
+      },
+      "file": {
+        "bytes": 5181,
+        "lines": 168
+      },
+      "lines": [
+        34,
+        52
+      ],
+      "source_identity": "sha256:cfa65d168cab788f5f83ff3810742590402e7def6e658a7d03b398aaf4918e6f",
+      "span_lines": 19,
+      "target": "hashmarks/codemap/change_relationship_projection.py::_change_impact_roles",
+      "verification_paths": [
+        "tests/test_codemap_service.py",
+        "tests/test_component_input_binding.py",
+        "tests/test_decision_packet_candidates.py"
+      ],
+      "verification_paths_omitted": 9
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 2
+      },
+      "dimensions": {
+        "context_lines": 11,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 2,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 311
+      },
+      "file": {
+        "bytes": 10702,
+        "lines": 287
+      },
+      "lines": [
+        153,
+        163
+      ],
+      "source_identity": "sha256:1054f7f41e0869a96e19b801e7b17b1a914a602c396eb5af51b1e2f44d464344",
+      "span_lines": 11,
+      "target": "hashmarks/codemap/cross_repository_evidence.py::RepositoryCrossRepository._cross_ownership_projection",
+      "verification_paths": [
+        "tests/native_evidence_support.py",
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py"
+      ],
+      "verification_paths_omitted": 308
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 1
+      },
+      "dimensions": {
+        "context_lines": 9,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 2,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 0,
+        "symbol_count": 1,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 316
+      },
+      "file": {
+        "bytes": 17681,
+        "lines": 479
+      },
+      "lines": [
+        61,
+        69
+      ],
+      "source_identity": "sha256:c87545a00f958ed1f2028c0e4b975f875f55c221c625509ddee20b6eea226bf3",
+      "span_lines": 9,
+      "target": "hashmarks/codemap/freshness_map.py::EvidenceFreshnessMapMixin._ownership_projection",
+      "verification_paths": [
+        "tests/native_evidence_support.py",
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py"
+      ],
+      "verification_paths_omitted": 313
+    }
+  ]
+}

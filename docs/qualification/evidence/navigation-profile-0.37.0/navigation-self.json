@@ -1,0 +1,225 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 64,
+    "max_depth": 1,
+    "overlap": true,
+    "ref_limit_per_symbol": 256,
+    "verification_max_depth": 3,
+    "verification_preview_per_target": 3
+  },
+  "evidence_identity": "sha256:c350953020bec072fe925229a8e1e0ac32d462e1484471ceac7001a4ae94f3b1",
+  "execution_effect": "none",
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+  "negative_evidence_admissible": false,
+  "overlap": {
+    "body_limit_count": 0,
+    "bounds": {
+      "bytes": 8388608,
+      "files": 256,
+      "groups_per_family": 8,
+      "python_body_nodes": 512,
+      "sites_per_group": 4
+    },
+    "file_names": {
+      "groups": [],
+      "observed_groups": 0
+    },
+    "files_observed": 3,
+    "files_skipped": 0,
+    "more_files": false,
+    "negative_evidence_admissible": false,
+    "python_bodies": {
+      "groups": [],
+      "observed_groups": 0
+    },
+    "python_defaults": {
+      "groups": [],
+      "observed_groups": 0
+    },
+    "scope": "target-files",
+    "symbol_names": {
+      "groups": [],
+      "observed_groups": 0
+    }
+  },
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+  "schema": "hashmarks.navigation-profile.v1",
+  "selection": {
+    "basis": "explicit",
+    "eligible_count": 4,
+    "limit": 4,
+    "omitted_count": 0,
+    "path": null,
+    "selected_count": 4
+  },
+  "summary": {
+    "context_lines": 396,
+    "file_count": 6,
+    "symbol_count": 17,
+    "verifier_file_count": 115
+  },
+  "targets": [
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 176,
+        "cross_file_symbol_count": 4,
+        "external_or_unindexed_call_count": 17,
+        "file_count": 4,
+        "forwarding_only_symbol_count": 1,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 7,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 90
+      },
+      "file": {
+        "bytes": 8529,
+        "lines": 228
+      },
+      "lines": [
+        141,
+        210
+      ],
+      "source_identity": "sha256:6e64f5709c76712de27a516155bc059373d16a9b0b3f2806ce9c2ca92f0c7493",
+      "span_lines": 70,
+      "target": "hashmarks/codemap/navigation_profile.py::_profile",
+      "verification_paths": [
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py",
+        "tests/test_backend_changed_line_evidence.py"
+      ],
+      "verification_paths_omitted": 87
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 81,
+        "cross_file_symbol_count": 1,
+        "external_or_unindexed_call_count": 13,
+        "file_count": 2,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 1,
+        "unresolved_call_count": 2,
+        "verifier_file_count": 90
+      },
+      "file": {
+        "bytes": 8529,
+        "lines": 228
+      },
+      "lines": [
+        76,
+        126
+      ],
+      "source_identity": "sha256:61b94c3e1c611b45083377c554d6fc8d6e3483050d8485c5c1d28222eeebe662",
+      "span_lines": 51,
+      "target": "hashmarks/codemap/navigation_profile.py::_measure",
+      "verification_paths": [
+        "tests/test_agent_evidence_format_study.py",
+        "tests/test_agent_native_evidence.py",
+        "tests/test_backend_changed_line_evidence.py"
+      ],
+      "verification_paths_omitted": 87
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": false,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 114,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 8,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 6,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 1,
+        "verifier_file_count": 30
+      },
+      "file": {
+        "bytes": 7940,
+        "lines": 220
+      },
+      "lines": [
+        179,
+        220
+      ],
+      "source_identity": "sha256:37b5f8ceca2c10cc2d4bdc427335e2660662690d6fe3584ea6707db3e1652b77",
+      "span_lines": 42,
+      "target": "hashmarks/codemap/navigation_overlap.py::navigation_overlap",
+      "verification_paths": [
+        "tests/test_agent_native_evidence.py",
+        "tests/test_backend_changed_line_evidence.py",
+        "tests/test_backend_declaration_transport.py"
+      ],
+      "verification_paths_omitted": 27
+    },
+    {
+      "coverage": {
+        "call_limit_reached": false,
+        "caller_reference_bound_complete": true,
+        "candidate_search_bounded": false,
+        "unresolved_caller_candidates": 0
+      },
+      "dimensions": {
+        "context_lines": 76,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 2,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 0,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 3,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 4,
+        "verifier_file_count": 33
+      },
+      "file": {
+        "bytes": 3863,
+        "lines": 88
+      },
+      "lines": [
+        62,
+        88
+      ],
+      "source_identity": "sha256:42722c7f9ed4d6ec01125c66c0043ee685cbc158550ec41cdad655c10f0bc116",
+      "span_lines": 27,
+      "target": "hashmarks/navigation_table.py::navigation_table",
+      "verification_paths": [
+        "tests/test_authority_ownership_graph.py",
+        "tests/test_backend_changed_line_evidence.py",
+        "tests/test_cache_invalidation_ownership.py"
+      ],
+      "verification_paths_omitted": 30
+    }
+  ]
+}

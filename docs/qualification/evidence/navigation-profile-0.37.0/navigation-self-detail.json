@@ -1,0 +1,942 @@
+{
+  "bounds": {
+    "call_limit_per_symbol": 256,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 1,
+    "ref_limit_per_symbol": 1024,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "claims": {
+    "ambiguous_calls_promoted_to_exact": false,
+    "execution_authority": false,
+    "refactor_recommendation": false,
+    "semantic_responsibility_inferred": false
+  },
+  "dimensions": {
+    "context_lines": 81,
+    "cross_file_symbol_count": 1,
+    "external_or_unindexed_call_count": 13,
+    "file_count": 2,
+    "forwarding_only_symbol_count": 0,
+    "forwarding_unknown_symbol_count": 0,
+    "max_navigation_depth": 1,
+    "symbol_count": 2,
+    "target_exact_caller_count": 1,
+    "unresolved_call_count": 2,
+    "verifier_file_count": 90
+  },
+  "edges": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._exact_locality_target"
+      ],
+      "confidence": "static-name",
+      "line": 79,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._exact_locality_target"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 81,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "PermissionError"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._locality_graph"
+      ],
+      "confidence": "static-name",
+      "line": 82,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._locality_graph"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._locality_verification_paths"
+      ],
+      "confidence": "static-name",
+      "line": 89,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._locality_verification_paths"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/context_cache.py::ContextCache.get",
+        "hashmarks/codemap/providers.py::_SyntaxReuse.get",
+        "hashmarks/codemap/repository_index_store.py::ArtifactStore.get",
+        "hashmarks/codemap/store_queries.py::_DecodedSymbols.get",
+        "hashmarks/directory_store.py::DirectoryDigestStore.get",
+        "hashmarks/graph.py::IdentityGraph.get",
+        "hashmarks/python_ast_cache.py::_SourceTrees.get"
+      ],
+      "confidence": "static-name",
+      "line": 91,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "item.get"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 91,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "sum"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality_model.py::locality_dimensions"
+      ],
+      "confidence": "static-name",
+      "line": 92,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": "hashmarks/codemap/structural_locality_model.py::locality_dimensions",
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "locality_dimensions"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 95,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 96,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 97,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 108,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "bool"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 109,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "any"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 110,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "cast"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 117,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 122,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 122,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "max"
+    }
+  ],
+  "evidence_identity": "sha256:1780d82a7ade84156f92b2a0ec2a6cb5dbaeb0749fa3ecb284479046011fff75",
+  "external_or_unindexed_calls": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._exact_locality_target"
+      ],
+      "confidence": "static-name",
+      "line": 79,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._exact_locality_target"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 81,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "PermissionError"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._locality_graph"
+      ],
+      "confidence": "static-name",
+      "line": 82,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._locality_graph"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/structural_locality.py::RepositoryStructure._locality_verification_paths"
+      ],
+      "confidence": "static-name",
+      "line": 89,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "structure._locality_verification_paths"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 91,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "sum"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 95,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 96,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 97,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 108,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "bool"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 109,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "any"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 117,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 122,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "len"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 122,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "max"
+    }
+  ],
+  "freshness": {
+    "basis": "explicit-sync",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "state": "current"
+  },
+  "measurement_configuration_identity": "sha256:225618c5e08e11e8e5ea11a43ad92d3005ba241b7b5823a0a7545299856867f6",
+  "native_semantic_relationships": {
+    "authority": "scip-producer-claim-only",
+    "negative_evidence_admissible": false,
+    "observation_coverage": {
+      "definition_limit": 128,
+      "definition_scope": "exact-admitted-path-display-name-start-line",
+      "definitions_observed": 0,
+      "negative_evidence_admissible": false,
+      "producer_response_completeness": "unknown",
+      "relationship_limit_per_definition": 64,
+      "state": "no-provider-observation",
+      "truncated": false
+    },
+    "producer_bindings": [],
+    "provider_capabilities": [],
+    "provider_status_truncated": false,
+    "relationships": [],
+    "scope": "target-definition-start-line-only",
+    "source_revision": {
+      "binding_state": "unknown",
+      "observed_at_import": [],
+      "observed_current": "dd9f5be2cf6afdeea9b09cc5ec569da989181743c30306b33c54a8a6482c8967",
+      "producer_claim_state": "not-captured-by-scip-adapter",
+      "producer_claimed_revision": null,
+      "same_as_current_observation": null
+    },
+    "target_resolution_truncated": false,
+    "target_resolutions": [],
+    "truncated": false
+  },
+  "nodes": [
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 1,
+      "exact_callers": [
+        {
+          "confidence": "static-name",
+          "line": 150,
+          "path": "hashmarks/codemap/navigation_profile.py",
+          "source": "_profile"
+        }
+      ],
+      "file_digest": "dd9f5be2cf6afdeea9b09cc5ec569da989181743c30306b33c54a8a6482c8967",
+      "forwarding_only": false,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        76,
+        126
+      ],
+      "name": "_measure",
+      "navigation_depth": 0,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "qualname": "_measure",
+      "signature": "def _measure(structure: RepositoryStructure, target: str) -> tuple[dict[str, object], list[LocalityNode], list[str]]",
+      "symbol_evidence_identity": "sha256:f3c36dae0ae7566a8884f57e926f35b55554c3f788b6ad4955cf9f04b783f625",
+      "symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "symbol_source_identity": "sha256:61b94c3e1c611b45083377c554d6fc8d6e3483050d8485c5c1d28222eeebe662",
+      "unresolved_caller_candidates": []
+    },
+    {
+      "caller_reference_bound_complete": true,
+      "exact_caller_count": 2,
+      "exact_callers": [
+        {
+          "confidence": "static-name",
+          "line": 92,
+          "path": "hashmarks/codemap/navigation_profile.py",
+          "source": "_measure"
+        },
+        {
+          "confidence": "static-name",
+          "line": 1379,
+          "path": "hashmarks/codemap/structural_locality.py",
+          "source": "RepositoryStructure._structural_locality_impl"
+        }
+      ],
+      "file_digest": "a6422f7a79fb595e80a7ffb63c6e67757b00c16ae14cb9f734c793a499cf7792",
+      "forwarding_only": false,
+      "forwarding_provider": "python-ast",
+      "kind": "function",
+      "lines": [
+        93,
+        122
+      ],
+      "name": "locality_dimensions",
+      "navigation_depth": 1,
+      "path": "hashmarks/codemap/structural_locality_model.py",
+      "qualname": "locality_dimensions",
+      "signature": "def locality_dimensions(ordered_nodes: Sequence[LocalityNode], target_node: LocalityNode, *, unresolved_count: int, external_count: int, verifier_count: int) -> dict[str, int]",
+      "symbol_evidence_identity": "sha256:315b5a3e60e475dbc8dfabfd90aa3f58f1ea2c34754e5585d5cd3a77602873e4",
+      "symbol_id": "hashmarks/codemap/structural_locality_model.py::locality_dimensions",
+      "symbol_source_identity": "sha256:d2242d70e179d981e74f013b199b93bd5a1c4cca39a797de08e6a42cf49f89a0",
+      "unresolved_caller_candidates": []
+    }
+  ],
+  "provider": "hashmarks",
+  "provider_implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+  "provider_version": "0.37.0",
+  "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+  "resource_lifecycle": {
+    "accounting": {
+      "analyzed_paths": 2,
+      "bounded_paths": 0,
+      "considered_paths": 2,
+      "failed_paths": 0,
+      "observed": 0,
+      "omitted": 0,
+      "requested_paths": 2,
+      "returned": 0
+    },
+    "authority": "repository-evidence-only",
+    "bounds": {
+      "calls_per_symbol": 256,
+      "candidate_paths": 10000,
+      "max_depth": 1,
+      "observations": 256,
+      "references_per_symbol": 1024,
+      "symbols_per_anchor": 256
+    },
+    "coverage": {
+      "completeness": "incomplete",
+      "negative_evidence_admissible": false,
+      "runtime_protection": "unverified",
+      "truncated": false
+    },
+    "execution_effect": "none",
+    "generation": 1,
+    "observation_identity": "sha256:e5493032640fc556396d9fe71a261d9da5e0d2b6e9573df296ed3c4af328f813",
+    "observations": [],
+    "operations": [],
+    "producer": {
+      "implementation_identity": "sha256:779090cc16481142145fd588a88023f710fe84e98c2a1543b67d0e8352b9dafb",
+      "rules": "python-filesystem-source-bindings.v1",
+      "version": "0.37.0"
+    },
+    "repository_identity": "sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5",
+    "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+    "scope": [
+      "hashmarks/codemap/navigation_profile.py",
+      "hashmarks/codemap/structural_locality_model.py"
+    ],
+    "source_revisions": {
+      "hashmarks/codemap/navigation_profile.py": "dd9f5be2cf6afdeea9b09cc5ec569da989181743c30306b33c54a8a6482c8967",
+      "hashmarks/codemap/structural_locality_model.py": "a6422f7a79fb595e80a7ffb63c6e67757b00c16ae14cb9f734c793a499cf7792"
+    },
+    "stale": null,
+    "unresolved": [
+      {
+        "line": 103,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 104,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 104,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 105,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 106,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 108,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 108,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 108,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 109,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 109,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "_measure"
+      },
+      {
+        "line": 111,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 111,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 114,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 116,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 116,
+        "path": "hashmarks/codemap/structural_locality_model.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "locality_dimensions"
+      },
+      {
+        "line": 117,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 122,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 79,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 82,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 89,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 91,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 91,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "unsupported-control-flow-or-binding",
+        "symbol": "_measure"
+      },
+      {
+        "line": 92,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "callee-exit-flow-unresolved",
+        "symbol": "_measure"
+      },
+      {
+        "line": 95,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 96,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      },
+      {
+        "line": 97,
+        "path": "hashmarks/codemap/navigation_profile.py",
+        "reason": "call-target-unresolved-or-external",
+        "symbol": "_measure"
+      }
+    ]
+  },
+  "schema": "hashmarks.structural-locality.v1",
+  "source_identity": "sha256:61b94c3e1c611b45083377c554d6fc8d6e3483050d8485c5c1d28222eeebe662",
+  "target": "hashmarks/codemap/navigation_profile.py::_measure",
+  "target_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+  "unresolved_calls": [
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [
+        "hashmarks/codemap/context_cache.py::ContextCache.get",
+        "hashmarks/codemap/providers.py::_SyntaxReuse.get",
+        "hashmarks/codemap/repository_index_store.py::ArtifactStore.get",
+        "hashmarks/codemap/store_queries.py::_DecodedSymbols.get",
+        "hashmarks/directory_store.py::DirectoryDigestStore.get",
+        "hashmarks/graph.py::IdentityGraph.get",
+        "hashmarks/python_ast_cache.py::_SourceTrees.get"
+      ],
+      "confidence": "static-name",
+      "line": 91,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "item.get"
+    },
+    {
+      "candidate_search": {
+        "completeness": "complete",
+        "negative_evidence_admissible": true,
+        "truncation": "complete",
+        "uniqueness_admissible": true
+      },
+      "candidate_symbol_ids": [],
+      "confidence": "static-name",
+      "line": 110,
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "resolved_symbol_id": null,
+      "source_symbol_id": "hashmarks/codemap/navigation_profile.py::_measure",
+      "target_text": "cast"
+    }
+  ],
+  "verification_paths": [
+    "tests/test_agent_evidence_format_study.py",
+    "tests/test_agent_native_evidence.py",
+    "tests/test_backend_changed_line_evidence.py",
+    "tests/test_backend_declaration_transport.py",
+    "tests/test_backend_handler_body_context.py",
+    "tests/test_backend_handler_input_syntax.py",
+    "tests/test_change_intelligence_brief.py",
+    "tests/test_chatgpt_secure_mcp_tunnel_handoff.py",
+    "tests/test_cli_responsibility.py",
+    "tests/test_codemap_query_router.py",
+    "tests/test_codemap_service_client_protocol.py",
+    "tests/test_codemap_surface_calibration.py",
+    "tests/test_component_input_binding.py",
+    "tests/test_decision_freshness_scope.py",
+    "tests/test_dependency_authority_adversarial.py",
+    "tests/test_dependency_delta_cross_producer.py",
+    "tests/test_dependency_derivation_explain.py",
+    "tests/test_dependency_dogfood.py",
+    "tests/test_dependency_endpoint_delta.py",
+    "tests/test_dependency_resolution_evidence.py",
+    "tests/test_diagnostic_correspondence_workflows.py",
+    "tests/test_diagnostic_envelope_contract.py",
+    "tests/test_diagnostic_member_evidence.py",
+    "tests/test_efficiency_architecture.py",
+    "tests/test_evidence_freshness_map.py",
+    "tests/test_evidence_presentation_contract.py",
+    "tests/test_evidence_profiles.py",
+    "tests/test_evidence_text_unicode.py",
+    "tests/test_filesystem_lifecycle.py",
+    "tests/test_find_default_authority.py",
+    "tests/test_index_economics.py",
+    "tests/test_indexing_lifecycle_discovery_metadata.py",
+    "tests/test_maven_dependency_adapter.py",
+    "tests/test_mcp_concurrency_stress.py",
+    "tests/test_mcp_contract.py",
+    "tests/test_mcp_endpoint_comparison.py",
+    "tests/test_mcp_host_status.py",
+    "tests/test_mcp_multi_process_oss.py",
+    "tests/test_mcp_native_interop.py",
+    "tests/test_mcp_readiness.py",
+    "tests/test_mcp_surface.py",
+    "tests/test_native_evidence_transport.py",
+    "tests/test_navigation_overlap.py",
+    "tests/test_negative_evidence_ownership_graph.py",
+    "tests/test_observation_transport_completion.py",
+    "tests/test_observer_dirty_path_reuse.py",
+    "tests/test_opencode_mcp_host_gate.py",
+    "tests/test_operation_contract.py",
+    "tests/test_ownership_relation_default_authority.py",
+    "tests/test_post_change_inspection.py",
+    "tests/test_post_change_refresh.py",
+    "tests/test_python_evidence_inspection.py",
+    "tests/test_repository_context_component.py",
+    "tests/test_repository_declaration_authority_adversarial.py",
+    "tests/test_repository_declaration_correspondence_cycles.py",
+    "tests/test_repository_declaration_correspondence_persistence.py",
+    "tests/test_repository_declaration_cross_provider_correspondence.py",
+    "tests/test_repository_declaration_discovery_authority_adversarial.py",
+    "tests/test_repository_declared_dependency_authority_adversarial.py",
+    "tests/test_repository_evidence_coverage_adversarial.py",
+    "tests/test_repository_evidence_generation_adversarial.py",
+    "tests/test_repository_evidence_multiplicity_adversarial.py",
+    "tests/test_repository_evidence_topology_adversarial.py",
+    "tests/test_repository_intelligence_delta.py",
+    "tests/test_repository_intelligence_query.py",
+    "tests/test_repository_observation_cli.py",
+    "tests/test_repository_ownership_component.py",
+    "tests/test_repository_quality_drift.py",
+    "tests/test_repository_relationship_authority_adversarial.py",
+    "tests/test_repository_relationship_comparability_adversarial.py",
+    "tests/test_repository_relationships_component.py",
+    "tests/test_repository_root_lifecycle.py",
+    "tests/test_repository_structure_component.py",
+    "tests/test_repository_tasks_component.py",
+    "tests/test_repository_views_component.py",
+    "tests/test_selected_source_provider_examples.py",
+    "tests/test_semantic_relationship_observations.py",
+    "tests/test_source_anchor_context.py",
+    "tests/test_source_bindings_transport.py",
+    "tests/test_source_context_excerpts.py",
+    "tests/test_static_python_interface_declarations.py",
+    "tests/test_task_action_config_specificity.py",
+    "tests/test_task_action_map.py",
+    "tests/test_task_action_stale_workspace.py",
+    "tests/test_task_evidence_default_authority.py",
+    "tests/test_task_evidence_initial.py",
+    "tests/test_task_owner_resolution.py",
+    "tests/test_uv_dependency_adapter.py",
+    "tests/test_verification_identity_scope.py",
+    "tests/typecheck/task_evidence_contract.py"
+  ]
+}

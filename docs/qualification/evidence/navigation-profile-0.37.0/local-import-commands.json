@@ -1,0 +1,56 @@
+[
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "/workspace/scratch/669dfa5a47c1/release/hashmarks-linux-x86_64",
+      "--workspace",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import",
+      "--state-dir",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import-state",
+      "structural-locality",
+      "pkg/module_import.py::module_from",
+      "--max-depth",
+      "1"
+    ],
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "/workspace/scratch/669dfa5a47c1/release/hashmarks-linux-x86_64",
+      "--workspace",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import",
+      "--state-dir",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import-state",
+      "structural-locality",
+      "pkg/local_import.py::local_from",
+      "--max-depth",
+      "1"
+    ],
+    "returncode": 0,
+    "stderr": ""
+  },
+  {
+    "command": [
+      "taskset",
+      "-c",
+      "0,1",
+      "/workspace/scratch/669dfa5a47c1/release/hashmarks-linux-x86_64",
+      "--workspace",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import",
+      "--state-dir",
+      "/workspace/scratch/669dfa5a47c1/analysis-correctness/local-import-state",
+      "structural-locality",
+      "pkg/rebound.py::rebound_from",
+      "--max-depth",
+      "1"
+    ],
+    "returncode": 0,
+    "stderr": ""
+  }
+]
