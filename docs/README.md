@@ -78,6 +78,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md) — CommonJS file associations and dependency visibility repairs, with neutral regression fixtures and repeated consumer profiles.
 - [`qualification/NAVIGATION_COMBINED_REVIEW.md`](qualification/NAVIGATION_COMBINED_REVIEW.md) — combined relationship, navigation-boundary, parser-provenance and native-qualification review with exact input revisions and interaction controls.
 - [`qualification/NAVIGATION_REVIEW_FOLLOWUP.md`](qualification/NAVIGATION_REVIEW_FOLLOWUP.md) — continued #551 review: workspace coordinate qualification, cache upgrade and five-grammar MCP observations.
+- [`qualification/NAVIGATION_DOGFOOD_RESWEEP.md`](qualification/NAVIGATION_DOGFOOD_RESWEEP.md) — post-#551 replay, current-main integration, optional byte-column and locally bound eval repairs, and retained qualification limits.
 - [`qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md`](qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md) — commands to replay the self-profile, reconstruct the fixtures and verify the retained evidence.
 - [`qualification/TEST_RUNTIME_ECONOMICS.md`](qualification/TEST_RUNTIME_ECONOMICS.md) — test-proof scope and runtime-economics guidance.
 

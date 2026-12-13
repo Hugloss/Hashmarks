@@ -1,11 +1,12 @@
 {
-  "source_checkpoint_commit": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+  "source_checkpoint_commit": "721bbd91605f2beb2be397ae5cd7db7004798271",
   "integration_parent": "2d02c355576f02002729721fa90f7aac681c66e4",
   "archive_file": "Hashmarks-navigation-resweep-source.zip",
-  "sha256": "da8baf221009750bbe531d2fe72aad53458ba513279689d3f066ee6b19d73043",
-  "bytes": 4880159,
-  "members": 1687,
+  "sha256": "f77606c69fc59451f70bbad45dfc1f6b52f90cd33ad63ac7e15a53b31fc0f13c",
+  "bytes": 5014717,
+  "members": 1742,
   "format": "git archive ZIP with commit-owned deterministic timestamps",
-  "scope": "Complete final local source checkpoint; this sweep report and its evidence-only files are added after source qualification.",
-  "prior_phase": "Earlier cec1367 archive/extraction preserved separately before explicit selected-row initialization for Pyright."
+  "scope": "Complete source checkpoint including the hygiene and CI bookkeeping follow-up. Final evidence is refreshed afterward; the PR validation record is the final qualification summary.",
+  "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+  "package_bytes_unchanged_from": "909c76cead6e7b4f2d5453c3788842b3fa8d2250"
 }

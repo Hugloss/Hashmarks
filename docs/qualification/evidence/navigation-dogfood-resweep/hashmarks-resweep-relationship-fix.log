@@ -22,11 +22,11 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fad0528d150>
                         "hashmarks.source-binding-interpreter.v7",
                     )
                 )
-    
+
         potential_direct_eval = (
             ecmascript_binding_scope.BindingInventory._potential_direct_eval
         )
-    
+
         def v7_direct_eval(
             inventory: ecmascript_binding_scope.BindingInventory, node: StructuralNode
         ) -> bool:
@@ -34,7 +34,7 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fad0528d150>
                 potential_direct_eval(inventory, node)
                 and not inventory.lookup("eval", inventory.scope(node))[0]
             )
-    
+
         _owner(tmp_path)
         path = "tests/owner.test.cjs"
         _write(
@@ -67,8 +67,8 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fad0528d150>
                 assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
 >               _assert_navigation(cm, [path])
 
-tests/test_ecmascript_commonjs_relationships.py:508: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_ecmascript_commonjs_relationships.py:508:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 cm = <hashmarks.codemap.engine.CodeMap object at 0x7fad0528cb50>
 paths = ['tests/owner.test.cjs']
@@ -84,7 +84,7 @@ paths = ['tests/owner.test.cjs']
         assert dimensions["cross_file_symbol_count"] == 0
 >       assert assert_object(target["coverage"])["call_analysis"] == "unavailable"
 E       AssertionError: assert 'unknown' == 'unavailable'
-E         
+E
 E         - unavailable
 E         + unknown
 

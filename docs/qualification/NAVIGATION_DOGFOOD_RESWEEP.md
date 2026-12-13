@@ -181,6 +181,28 @@ cannot prove all fourteen survived packaging: valid Python uses its AST path,
 and Ruby can retain honest unknown evidence after a native failure. This
 source-only candidate makes no new standalone-package completeness claim.
 
+## Publication exposed a staged-whitespace gap
+
+The first PR static job stopped at its Git whitespace check: two preserved
+failure receipts contained trailing horizontal whitespace. Their published
+copies now remove only that whitespace, and the validation record retains
+both original and normalized digests. Outcomes and failure details remain.
+
+The local preflight had missed the receipts because they were already staged.
+Its existing hygiene owner checked only the working-tree diff. That owner now
+also runs `git diff --cached --check`; its normalization scope is unchanged.
+Four real Git fixtures cover clean, unstaged, staged-only and staged-bad with
+a clean working copy. They also prove that qualification leaves receipt and
+index bytes unchanged.
+
+The full test shards found two accompanying maintenance omissions: the new
+report needed an entry in the single documentation catalog, and a conditional
+binding provenance test still expected a literal v7 signature. The catalog is
+updated. The test now compares against the canonical interpreter-signature
+owner while retaining every member, parser, fact-identity and conditional
+qualification assertion. Both affected files pass all nineteen tests. These
+follow-ups leave the Hashmarks package implementation identity unchanged.
+
 ## Validation and provenance
 
 Local runs use CPU affinity `[0, 1]`, CPython 3.11.18 and frozen project
@@ -193,10 +215,11 @@ relationship tests. Candidate relationship validation has 180 distinct passing
 tests. Candidate source validation has 241 distinct passes, two existing
 interpreter-feature skips and one environment-blocked watcher test. The final
 integration ring passed 91 tests across the new columns, indexed extents and
-changed-line evidence. After deduplication, these candidate rings have **472
+changed-line evidence. The publication follow-up adds four hygiene tests and
+nineteen documentation/provenance tests. After deduplication, these rings have **495
 distinct passing cases**, two skips and one environment-blocked case. Baseline
 tests are not added to that total. The independent source-archive extraction
-passed another 106 focused tests, reported as replay rather than new cases.
+passed another 129 focused tests, reported as replay rather than new cases.
 
 The initial source retention ring caught a scoped caller still passing decoded
 text after its helper began accepting captured bytes. Passing the existing raw
@@ -218,16 +241,20 @@ repeating the `qualname` condition did not prove the selected row was bound.
 Explicitly initializing that row and guarding on its presence resolves the
 diagnostic without changing source-selection behavior. A scoped Pyright
 recheck of that owner passes with zero errors and warnings; it is recorded as
-a scoped correction, not a second full-project Pyright run. The final archive
-replays the affected source and relationship tests after this correction.
+a scoped correction, not a second full-project Pyright run. The two test files
+changed during the publication follow-up also pass scoped ty and Pyright.
+The archive replays the affected source and relationship tests after the
+selected-row correction.
 
 The final [validation record](evidence/navigation-dogfood-resweep/validation.json)
 binds integration tests, static checks, source hashes and artifact extraction.
 The deterministic ZIP contains the complete local source checkpoint
-`909c76cead6e7b4f2d5453c3788842b3fa8d2250`; this report, its evidence-only
-files and their GitHub review attributes are added afterward. Package, test,
-script, benchmark and runtime configuration
-bytes remain identical to the qualified checkpoint. The final PR commit and
+`721bbd91605f2beb2be397ae5cd7db7004798271`, including the hygiene and CI
+bookkeeping follow-up. Final report/evidence metadata is refreshed afterward.
+Package, test, script, benchmark and runtime configuration bytes remain
+identical to that qualified checkpoint. The package itself is unchanged from
+`909c76cead6e7b4f2d5453c3788842b3fa8d2250`, where the final frozen-corpus
+observations were captured. The final PR commit and
 tree identify the published review separately from that local checkpoint.
 The [source receipt](evidence/navigation-dogfood-resweep/hashmarks-source-column-manifest.json)
 and [relationship receipt](evidence/navigation-dogfood-resweep/hashmarks-resweep-relationship-proof-summary.json)

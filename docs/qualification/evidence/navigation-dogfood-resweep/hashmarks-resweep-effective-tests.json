@@ -1,11 +1,27 @@
 {
   "counts": {
-    "passed": 472,
+    "passed": 495,
     "skipped": 2,
     "environment-blocked": 1
   },
-  "distinct_nodes": 475,
+  "distinct_nodes": 498,
   "nodes": [
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_accepts_an_unchanged_clean_tree",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[staged-with-clean-worktree]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[staged]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[unstaged]",
+      "outcome": "passed"
+    },
     {
       "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_artifact_round_trip_preserves_serialized_coordinate_values[span0]",
       "outcome": "passed"
@@ -192,6 +208,14 @@
     },
     {
       "nodeid": "tests.test_backend_changed_line_evidence::test_sparse_source_or_unsupported_file_has_unknown_coverage",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_documentation_links::test_docs_readme_is_the_single_complete_docs_catalog",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_documentation_links::test_repository_local_markdown_links_resolve",
       "outcome": "passed"
     },
     {
@@ -840,6 +864,74 @@
     },
     {
       "nodeid": "tests.test_indexed_symbol_extent::test_missing_coordinates_cannot_supply_a_symbol_binding[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(*values)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(native)\\nexecute(other)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    alias=provider\\n    alias=other\\n    alias.Server()\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    provider=other\\n    provider.Server()\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef inner(provider):\\n    provider.Server()\\ndef outer(value):\\n    inner(value)\\nouter(native)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_callable_default_has_a_conditional_use_but_the_call_stays_unknown",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_conditional_use_bound_qualifies_full_scope_before_projection",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_defaults_and_supplied_inputs_remain_separate_conditional_alternatives",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[del provider.Server]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[native.Server=other]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[provider.Server=other]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[setattr(provider, 'Server', other)]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_projection_limit_keeps_full_conditional_observation_count_and_denies_absence",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_public_conditional_rows_bind_original_member_parser_and_fact_identity",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_single_helper_input_and_aliased_parameter_use_retain_one_edge",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_support_bound_preserves_conditions_without_a_qualified_target",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_unused_defaults_and_foreign_same_named_parameters_are_not_joined",
       "outcome": "passed"
     },
     {
