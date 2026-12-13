@@ -15,6 +15,8 @@ from typing import Protocol
 from hashmarks.python_ast_cache import parse_python_ast
 
 from .handler_input_syntax import handler_input_syntax
+from .model import qualified_symbol_span
+from .repository_source import indexed_line_count
 from .static_python_interface_declarations import _handler_body_syntax
 
 MAX_DECORATOR_SOURCE_BYTES = 262_144
@@ -278,7 +280,7 @@ def _decorator_hits(
 
 
 def _qualified_declaration(
-    store: _SymbolRangeStore, path: str, line: int, name: str
+    store: _SymbolRangeStore, path: str, line: int, name: str, line_count: int
 ) -> Mapping[str, object] | None:
     candidates = store.symbols_overlapping_lines(
         path, line, line, limit=MAX_DECLARATION_POINT_CANDIDATES
@@ -294,7 +296,15 @@ def _qualified_declaration(
         and row["name"] == name
         and row["kind"] in {"function", "method", "class"}
     ]
-    return matches[0] if len(matches) == 1 else None
+    if len(matches) != 1:
+        return None
+    row = matches[0]
+    if (
+        qualified_symbol_span(row["start_line"], row["end_line"], line_count=line_count)
+        is None
+    ):
+        return None
+    return row
 
 
 def observe_python_decorator_associations(
@@ -315,6 +325,8 @@ def observe_python_decorator_associations(
         return None
     if len(raw) > MAX_DECORATOR_SOURCE_BYTES:
         return _unresolved("python-decorator-source-over-bound")
+    if raw.count(b"\r") != raw.count(b"\r\n"):
+        return _unresolved("physical-line-encoding-unqualified")
     try:
         hits = _decorator_hits(
             raw.decode("utf-8"),
@@ -328,10 +340,11 @@ def observe_python_decorator_associations(
 
     associations: list[dict[str, object]] = []
     unresolved = 0
+    line_count = indexed_line_count(raw, line_basis="physical-lf")
     for declaration_line, name, decorators, declaration in hits[
         :MAX_DECORATOR_ASSOCIATIONS
     ]:
-        row = _qualified_declaration(store, path, declaration_line, name)
+        row = _qualified_declaration(store, path, declaration_line, name, line_count)
         if row is None:
             unresolved += 1
             continue

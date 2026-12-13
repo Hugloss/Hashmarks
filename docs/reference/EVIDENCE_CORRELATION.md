@@ -122,6 +122,14 @@ In that case the line binding keeps its exact bytes and symbol selection stays
 unresolved. A singleton interval supplies the line for the indexed symbol
 lookup. The original line claim remains in the packet.
 
+A declaration that extends past the end of the observed member cannot
+establish a symbol match. The line binding supplies the indexed file length
+from the same revision and coordinate system within the current read.
+A valid line keeps its own evidence even when its proposed owner has an
+invalid range. For a symbol-only claim, the rejected candidate can remain
+visible to identify the original span binding. Its resolution is unresolved
+and its candidate coverage is unknown.
+
 Bundle and anchor container order is presentation-only. Canonical correlation packets sort bundles by `bundle_id` and anchors within each bundle by `anchor_id`; reordering the same evidence set must not change `correlation_identity`. Any producer ordering that is itself evidence must be represented explicitly in bounded metadata or provenance rather than inferred from list position.
 
 Two qualified identity claims are currently recognized:
