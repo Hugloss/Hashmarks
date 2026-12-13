@@ -1,0 +1,2228 @@
+{
+  "phase": "candidate312",
+  "workspace": "/workspace/scratch/78f17a3e3b18/Oh-Goon-frozen",
+  "revision_transition": {
+    "owner": "external-dogfood-harness-native-git",
+    "workspace": "/workspace/scratch/78f17a3e3b18/Oh-Goon-frozen",
+    "before": {
+      "sha": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+      "tree": "f87fd00c90d8fc46f36bdd5d463eb3d726a79650",
+      "status": ""
+    },
+    "command": [
+      "git",
+      "-C",
+      "/workspace/scratch/78f17a3e3b18/Oh-Goon-frozen",
+      "switch",
+      "--detach",
+      "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd"
+    ],
+    "after": {
+      "sha": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd",
+      "tree": "86ca7a93da0988ad683bbfbd46ee218df27687e5",
+      "status": ""
+    },
+    "source_state_edits": "none; ordinary CodeMap sync observes the changed checkout"
+  },
+  "qualification_scope": "matched-supported-Python3.12-source-candidate-real-corpus-replay",
+  "command": [
+    "/workspace/scratch/78f17a3e3b18/Hashmarks-dogfood-sweep/.venv312/bin/python",
+    "/workspace/scratch/78f17a3e3b18/dogfood_replay312.py",
+    "candidate312",
+    "current"
+  ],
+  "consumer": {
+    "sha": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd",
+    "tree": "86ca7a93da0988ad683bbfbd46ee218df27687e5",
+    "status_before": "",
+    "status_after": ""
+  },
+  "producer": {
+    "base_sha": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "base_tree": "00c5afcc0fca60b74879cd0dfa6c7b2d03741966",
+    "loaded_module": "/workspace/scratch/78f17a3e3b18/Hashmarks-resweep-candidate/hashmarks/__init__.py",
+    "implementation_identity": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e",
+    "python_source_sha256": {
+      "hashmarks/__init__.py": "90c160bcc17c6957ef78e81f1c797519b633ec1d11564980479de0f89784b39f",
+      "hashmarks/_command_output.py": "0463699f21ada6191c8980db706676fa1348d24d76a7137afa4ad201a8c91357",
+      "hashmarks/_development/__init__.py": "66ac47451bea04da7b2394c26d101bf9e9e532f8d5961d4964270ebc4b5b916b",
+      "hashmarks/_development/test_shards.py": "c2c2e65d8a3858e6c8b7162067134644212b256a5a20be659d33785dde3b3b17",
+      "hashmarks/_version.py": "5c15ceed224b372b217ade23afdfb7c64e48186e448e92004b468d078fd2b939",
+      "hashmarks/adapters/__init__.py": "7d2dda50315982aba68e788296aa51cc518460cf1c37f0bcc2b74587ca38f2e0",
+      "hashmarks/adapters/maven_dependency.py": "54e6ad4a2edda76be36ab85af5883822f549c1d7cc7349974bf228bd14fb6de2",
+      "hashmarks/adapters/npm_dependency.py": "ec1a226ec788b7a763afab192a55ca40e256dbb9c7c367494e63fd6b44fdfe4f",
+      "hashmarks/adapters/python_distribution_metadata.py": "970d63f6abb495d5bfff6e7ff51b9e52605b8ebd9325df22aa9ebea1105891ad",
+      "hashmarks/adapters/uv_dependency.py": "082eecc1929119c4057df671bba7352c5ed97ec4467b8bbc13c35f8ba250dba4",
+      "hashmarks/cas.py": "7339cf5d4226989e009498313786f34ed6d2bbf5b6fcec534655b4edd32050aa",
+      "hashmarks/cli.py": "ed885744bec643d66f14e23eb1468432cf679f49a9fd75a1cf4a0e4a6836b160",
+      "hashmarks/client.py": "bcdaa9b5d8e0181ff8cd3c4d5e0a5dc5c3b7dbbcecba2c85cbf4d529f468b5a7",
+      "hashmarks/codemap/__init__.py": "3097acfbad71230ed097a9d5c619397cb6bf8ef572a26b5d62fe48ccf6669577",
+      "hashmarks/codemap/asset_reference_syntax.py": "a2c7b6787633abfe3d54b246a4aafcab37d034b6aecd010e9e59e451e81585da",
+      "hashmarks/codemap/backend_evidence_navigation.py": "19003b8646e2f4bf81a92f6a4058e26697b6085e8fe49f67af410de15ad557a7",
+      "hashmarks/codemap/cache_invalidation.py": "4afecf384a115db72502cd1809977b14fa485eedf48dff80f040c1868ceb3d32",
+      "hashmarks/codemap/cache_ownership.py": "1bc9869ed46c7b85aebef7bb7dd911f3790df76dfe239a48233ba278ede76cc3",
+      "hashmarks/codemap/change_decorator_evidence.py": "0481ae99b931d00861580a3c58e9b3dfe99f09bc15b011c60942f808c9349293",
+      "hashmarks/codemap/change_impact.py": "9ab5cbecc830d76995e2cc46498a374e97b80b2597aab165223a0406dca7d084",
+      "hashmarks/codemap/change_intelligence.py": "4bbad70bae1cb0f8ce82bd91be3704bb297857cf7f481dd35ceb683fad4288d0",
+      "hashmarks/codemap/change_line_evidence.py": "5413f82dd434601d7795b8f347abb2ca30226bea47a0d3e74ee2862625a203bd",
+      "hashmarks/codemap/change_relationship_projection.py": "78518dde05d484cf805d902939ef71b4f135d43964c47583d5c031ea14243735",
+      "hashmarks/codemap/concurrency_risk.py": "46bec31440bc1e464840fd3f08a6076e0a2d66cdfad3108d206af4ed7c878cd6",
+      "hashmarks/codemap/configuration_evidence.py": "a8fa366c9970447fdf2ac0a3c65198cf68e9de1aab603a8a326aa6c8a837997f",
+      "hashmarks/codemap/context_cache.py": "5092fbf1fedbb24f07cc7c2accba38b113a74950ae672c53a9c8a4362b43c119",
+      "hashmarks/codemap/context_defaults.py": "9530391f67d3514c02125b9f1a664572b65d3ff7710f7c03817664ae5b918908",
+      "hashmarks/codemap/cross_repository_evidence.py": "3ce2a071cde22c89cc306b520a6d79466c85e22e3f930aeb506b3d8e0bf0807e",
+      "hashmarks/codemap/decision_contract.py": "5dcb9b9019ba69a2855d524b5a6bebb5d3b217cf247cb0baee0cd19bba8ffa33",
+      "hashmarks/codemap/decision_session.py": "c7833e63d2b9ca6549528bdcbdccd28045bd8a6fa550190c87fc887179bd720c",
+      "hashmarks/codemap/dependency_consumers.py": "5ed8646c5359df4dc3d5cd3b4154caf184bda75f220a82ac13d3018bfe41e440",
+      "hashmarks/codemap/dependency_projection.py": "268e359585133e6fe208bdb5ed3be7ea80410856e544bdc1f4183ac7b79be6ec",
+      "hashmarks/codemap/dependency_resolution_contract.py": "dd5f3374724f88ccf1d9d768c59d4b77b0a8ba920156e1cfda4ebb4e4ec10253",
+      "hashmarks/codemap/dependency_resolution_correlation.py": "2ba1bf3d75ddfdb77252635abd6c18a8407a880cd4696feb1b6730e349629e89",
+      "hashmarks/codemap/dependency_resolution_delta.py": "9cfdbdbc266eaf1700f00cd2ad9688b132aa95b2fcbd179326e8bb165922d4ac",
+      "hashmarks/codemap/dependency_resolution_derivation.py": "8f04c376731864177543a0aaf43b88ac90c92627d125971b7a6fb6317d6afd85",
+      "hashmarks/codemap/dependency_resolution_evidence.py": "c64163c460eb638875b3c24f6cd339fb3c39fdc08c2a3c8e77561b229f46d6a7",
+      "hashmarks/codemap/dependency_resolution_query.py": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+      "hashmarks/codemap/dependency_verification.py": "5ee6297e60e3384d5599c0fb3525489de786dfefab27aa6485c97927e076d3c3",
+      "hashmarks/codemap/dependency_version_predicates.py": "e064bf7456cc2563e8760d91f29d75898a9418838b4c48b3ce55790d8dff96ed",
+      "hashmarks/codemap/derived.py": "78a89d6344be5ecad16ec2303b8689e093281c7f82c0bf7c95c684c37d20db75",
+      "hashmarks/codemap/diagnostic_observation.py": "e286f119fcb613c3a62ab17a8a68fccd23ce605d2a256cd0ed5fc9d964a3c871",
+      "hashmarks/codemap/diagnostic_path_delta.py": "c994f0393b10f3cae97d1ce5cef318061c76767862b6850b3d9a0fa1677f195d",
+      "hashmarks/codemap/diagnostic_path_locality.py": "7a06d5a49b723d6a767627ec3015742ffc08e4820c20b930d214e8f345ca86dc",
+      "hashmarks/codemap/diagnostic_provenance.py": "5bda9784132a765ac125949c2c1f8215a477c1c4eb14023dae5871ab7ce065d8",
+      "hashmarks/codemap/diagnostic_source_revision.py": "a4c6815e7cad6fef7a9068376e17079ef2bdab32d0cf3cf506dfeb1dae9ab83d",
+      "hashmarks/codemap/ecmascript_binding_scope.py": "57f81a4eee5742aa0017822af98e852600e93b9767dc4444140ccf2f8479ac2d",
+      "hashmarks/codemap/ecmascript_bindings.py": "c7ce269af91329fa238cd0fc88e5df6338420f86081618a030d01a56d11e8774",
+      "hashmarks/codemap/ecmascript_syntax.py": "dbcb41239c6d8a916623e40c69335d65bf60fe7d37820f794e97b9cbe7b68b75",
+      "hashmarks/codemap/engine.py": "4173afb84872d628c0af341d156f75221867a744500cc6d4ae0bda567d8d53fc",
+      "hashmarks/codemap/evidence_correlation.py": "4424522ed14e9be6369bee395bad8a81436a387f2f53f99547fbcb44fb69a2f8",
+      "hashmarks/codemap/evidence_correlation_delta.py": "8cebb518aa1527c44766f9e0669a75010d71e8555da088ffa27ea4babed1fa9e",
+      "hashmarks/codemap/evidence_correlation_model.py": "bc72e341a4dff08b229340a868efe62a8007474476a13682fa2c2de67e6f08d2",
+      "hashmarks/codemap/evidence_correlation_replay.py": "c522084ef267f8d5b6ba061bf8809b9be2d068b963ad523b436f4f955c6a7512",
+      "hashmarks/codemap/evidence_decision_packet.py": "84b787f7907c0cf60be81906376007919ec66196d3233b6108faaf14a5caa770",
+      "hashmarks/codemap/evidence_freshness.py": "2e067439b5e9f706b055912ff1cfc031c16bdfc1e113b65370a60d33b1d08e86",
+      "hashmarks/codemap/evidence_graph.py": "cc3b2a4374afc5be5ca610e42f90a47b49774c4a6100b11d8f1e741c7427d9df",
+      "hashmarks/codemap/evidence_packet.py": "8285715b256e72e936fcaca5c8cd5a31db0b84e5ca59edcd523d2512af352be7",
+      "hashmarks/codemap/evidence_profiles.py": "d42f8a94bf45ba3cc61e1d46160b3273b4a63b990a8a0e86fc790012fd7df96c",
+      "hashmarks/codemap/evidence_verification.py": "9b267424f414259f8f97f69dcffd9334d6e9f93db8c7e053b5958a5b1a750c61",
+      "hashmarks/codemap/filesystem_lifecycle.py": "86a7ea1bf209cb005950a88316a00452b5bf94b52415eeae7213ecc1910d9cd5",
+      "hashmarks/codemap/filesystem_lifecycle_contract.py": "24063497a09bcc2fee0532ad4ceb4e73c61e6541d912d79b3a9d7568bcf2ccae",
+      "hashmarks/codemap/find_engine.py": "cc1b86d40d37d721ccc1dcb8765d39de21f8234ab7575fd7987ab058875bba0f",
+      "hashmarks/codemap/freshness_map.py": "110757c00d5e6230f4e4490236bff27ac0feae12088ed9473796d509368e0a3c",
+      "hashmarks/codemap/function_boundary_syntax.py": "c056da2fb7199c385295e44bdf61f3722430928312a865e6051ae4943978b759",
+      "hashmarks/codemap/go_module_declaration.py": "10564c640f484c5aa0d09cd3d6031923d6078b0e09bfb1096dd96025b9bcb956",
+      "hashmarks/codemap/handler_input_syntax.py": "ba970cec78e65a26dff191851b90a6447028c2f76b0d5d41e1ad95ede55e2f2e",
+      "hashmarks/codemap/import_ownership.py": "2a34214b05f0f2d0cd980f57155b686b22357b2bdd3d60180cd4561c1b22697e",
+      "hashmarks/codemap/import_resolution.py": "fe7d012df079002aff39f4a5c4b989ca6c19d3ee8cdc1a21523a36f196474522",
+      "hashmarks/codemap/index_surfaces.py": "430e36d4e505b8d07ee09ea79b6b1fdedbfad277666d4afe1446da00255d319a",
+      "hashmarks/codemap/index_watch.py": "3582d63d270818a47c6337bfa2a12f5b4a5df34101164bd007d57f9f9075764e",
+      "hashmarks/codemap/indexing_lifecycle.py": "7533fe09ff213137e8ea5dd965f63b87b5c4129c14c894863adac0f4b03c54de",
+      "hashmarks/codemap/intelligence_economics.py": "f666f22499dfc37358a2bd4be25ba2b9866792b49c47f7e9cfacbd308bf03b67",
+      "hashmarks/codemap/lsp_call_site_source.py": "200fda233ad06ff512c8ad216fe6c0691ec3f692fe346324cc2d9ca12efb9196",
+      "hashmarks/codemap/lsp_hover_capture.py": "dc81ae8010302ca0267c56d1ec12b251ff55622c1cdf883783aedfee298d4c4f",
+      "hashmarks/codemap/lsp_relationship_adapter.py": "dc7c70e3b970d033865338a6673ae6b74fdef5cd4ff8d23d860619f4a074c12b",
+      "hashmarks/codemap/make_shell_declarations.py": "5fb405ef8b36c7f9569729d29e025f9dc4995747d783d8c825747555a21ab6f8",
+      "hashmarks/codemap/make_shell_static_bindings.py": "daf9c9af0adc02058fea8f52dcad4a9e9f7f0296bd8afa610938b54e50f5153f",
+      "hashmarks/codemap/model.py": "baaa320b411660c0ac4ff0d6ae71c80231b69efbe7bc3fa39329f806e0c81914",
+      "hashmarks/codemap/native_evidence.py": "e8dcfcee640576ec85ded9d7b48690547e654895b0df4d1bc7a91e18e900e04e",
+      "hashmarks/codemap/navigation_coverage.py": "a98be8fbecedadfdb7be5e9d95a26588c1fe08e719ea7e54e81106735eefa8cf",
+      "hashmarks/codemap/navigation_overlap.py": "c4686d36adc1b001abd6bfcaa7033ecebedc0fb8769f77e1bda9de6c8e8acf12",
+      "hashmarks/codemap/navigation_overlap_projection.py": "2175aa427f4a147776810c5c6f0c9ccc6a1c16ac104c14edb9f9c9f064be464e",
+      "hashmarks/codemap/navigation_profile.py": "50244a7e2b89e89898db68e2329f72033901ae70c0ecd6f05c8607dbb292b9fc",
+      "hashmarks/codemap/npm_manifest_declarations.py": "21393369e3b7b2e685070ce0e0b8b9afbd65633fe26f81613a397b9c56b6a92d",
+      "hashmarks/codemap/ownership/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "hashmarks/codemap/ownership/cache_invalidation.py": "a7975f2bcaf9ca5a1153b3ab4de81f9fa47a845200d9d912b30d5fb7bed40d52",
+      "hashmarks/codemap/ownership/cache_ownership.py": "d15d56f127b7371d32e41adeb27f36bb22f1def2945d1da7cec880a58ebb1a91",
+      "hashmarks/codemap/ownership/concurrency_risk.py": "78d59d68874ca92dd48b25ad926cc809aedfb8855f8de085abb312b3ce52541b",
+      "hashmarks/codemap/ownership/filesystem_lifecycle.py": "59664accf1e43d3f69cc8f451397f1d750df104e600b942e9ba6adb451b9c446",
+      "hashmarks/codemap/ownership/import_ownership.py": "2d1d3a18a716322489f5a23c781841c7857afab6278a32f224c063fe1643fe0a",
+      "hashmarks/codemap/ownership/results.py": "8693df2309dac965e34f4699e56c501d7714a848455351e2c9e3cc5773a11aba",
+      "hashmarks/codemap/ownership_analysis.py": "d7d2bf977abae84f5d999a7f63c05a71a60ade61ad9cd26a5f6c4ebbb98e3355",
+      "hashmarks/codemap/ownership_candidate_evidence.py": "323b6d27b3e32f258644da35340601d5a857a19827a0ab9dddc81e88d7c3d5e3",
+      "hashmarks/codemap/ownership_candidate_resolution.py": "3220851ebc1d0f3870b5a9a2635f9dc1e17de9024d4dea5c981f3fa780149ce5",
+      "hashmarks/codemap/ownership_candidates.py": "678d9adbefa29f77b6c5ef71f0d6d02dcacaa985915f17cc8bd06b02bd48c46e",
+      "hashmarks/codemap/ownership_graph.py": "47d478f7c8522fb8727d0f0743046298ac4d8fe4b09a29a016e50835188f16d2",
+      "hashmarks/codemap/ownership_nomination.py": "38c5a946a2e004f41501d5e52bb59b03b2365b83c1f6c6b7916d816348d1118e",
+      "hashmarks/codemap/ownership_relation_defaults.py": "cc08c9a40a9ebd29774ddca6864281e8491b9e719158c2c7a7aa80aa91abb94d",
+      "hashmarks/codemap/ownership_relation_types.py": "10055237c426992b1562e74e45c5a3764c393954ade442165052d2a4a40642f9",
+      "hashmarks/codemap/pair_key_site_projection.py": "e2587036602a59402b25ffcc9f15cda914df4aa014f983404b428de95bf0435e",
+      "hashmarks/codemap/parsers.py": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829",
+      "hashmarks/codemap/policy.py": "4e08818db68c97dfd26a80e7d6aa613feef03af006a49693da89641aa61f31f8",
+      "hashmarks/codemap/post_change.py": "545225ac75b0272c0a5e0a59ae2089b70612306948b128ee09c2c7722542699c",
+      "hashmarks/codemap/project_graph.py": "b2e90506a02a698f2104b73dfadf8026660d4afd7948b5660cfe34e394df7643",
+      "hashmarks/codemap/project_impact_codec.py": "93c3e7ca68ac6c6c9bf3f3022b6d9f6d49ce4e03ecb224cbd6881183a427108a",
+      "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+      "hashmarks/codemap/pyright_type_server.py": "7d49c3eae09c6b9dd3b22152aefcd8e7625529c9725b1dde2d985ba15079b236",
+      "hashmarks/codemap/python_ast.py": "fe213acc7a577092c73d5d29b874a560ede49439051336de6e2f8dc7d5c0f220",
+      "hashmarks/codemap/python_binding_scope.py": "622d859d562796f4d3f1cb99cb6021ae4b25621fd341ed9c3b49be21e37cf3b7",
+      "hashmarks/codemap/python_bindings.py": "c00e3cde94d4a9f434650afe5d4eed90e6b350ff4a01abe2d04f20e7d14886e8",
+      "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+      "hashmarks/codemap/python_exports.py": "549838734d7b25134a533ecf96030ad92f43184a3d4353886c74dab57239f107",
+      "hashmarks/codemap/python_import_roots.py": "a8665b9b87b3313d443a2b7b8925d2bfbf254e1da0aab9b14da905c2b6b40d4a",
+      "hashmarks/codemap/python_uv_manifest_declarations.py": "67840bd48a466b5e1eb532aedea29505bc4ac68e5fa6ac8c0525018d6516a709",
+      "hashmarks/codemap/query_primitives.py": "ed8bcd353612bf5a9a17041da4a3abf6ce6d30ca57404f1a2f02ed1352d242e3",
+      "hashmarks/codemap/query_router.py": "ec7dcd841368d57cf2851b04b384a42e879655b7a7f11cc7cf5a687a5eafd316",
+      "hashmarks/codemap/relationships.py": "2f295e7cec0627400a411ed7f74a4c334983f876090be6eb5ceff9b045e5efb2",
+      "hashmarks/codemap/repository_changes.py": "5bfa6f6b671270505716c2609aac9c38be9e99c954aa0337f920b4901e03bde1",
+      "hashmarks/codemap/repository_context.py": "6892ea9ef514eb28f89c3ef2744a1457084642ec2ce7c86907f396a1edee2a65",
+      "hashmarks/codemap/repository_declaration_contract.py": "3d5a6e90bccc08f3762331765fb651f61d6f2c56c4b3ea10fc4e7f20c72a7d22",
+      "hashmarks/codemap/repository_declaration_delta.py": "bf940e7c2154cad4a8dd1673d0ebe7914c9cd4c1098f52b7ddfa2c9002c30aa2",
+      "hashmarks/codemap/repository_declaration_derivation.py": "d379ac0612d539d98a8e7cc5e9b2f517909479804593440f5288209a706f2ceb",
+      "hashmarks/codemap/repository_declaration_discovery.py": "39197a0488115040f60d2f3e0bcfd42d073df9d1b68b5b368a4c631190ab9106",
+      "hashmarks/codemap/repository_declaration_provider.py": "94b3baac1a51dd513157b9144428d82af3e241cdb191897c35672634329bf2fa",
+      "hashmarks/codemap/repository_declaration_selection.py": "8c3df49fd8422396b65674adb55ff82de8df131bf2e49989c2c819b345cb25d8",
+      "hashmarks/codemap/repository_declarations.py": "4b53fc1ea7ca26dcc7433c7ca4112fdb592835478c4c5321d833c257347bf3fd",
+      "hashmarks/codemap/repository_delta.py": "f9c09e1641cce347ebb162ab8f26501ec7a48da75df6adbaace0736a9be6f177",
+      "hashmarks/codemap/repository_dependencies.py": "70e9537ffab1551d5078923f5efc2c77041b2396a2abc72267ed80825962d279",
+      "hashmarks/codemap/repository_domains.py": "8b0c80ab267f59c51fe70b2da780225872c5de81353ae352e8c46e611d1815de",
+      "hashmarks/codemap/repository_evidence_binding_delta.py": "901d904645b8600a8f5abd1349a45b1198823e3b9cc66e77fcae105bd4a94eb8",
+      "hashmarks/codemap/repository_evidence_binding_validation.py": "bbba1dbc5f942a80037aed399e893d59a6d6f91f366915b931ba6b6f76ad59a6",
+      "hashmarks/codemap/repository_evidence_bindings.py": "5d1519f8e69e5806d26d315cbc5fc81c2291a8532f823c307cc2087b3b77c668",
+      "hashmarks/codemap/repository_evidence_coverage.py": "726029515079723ab3cb7a5390ef49dea877f39f0297f345dda93bd31ba5cb35",
+      "hashmarks/codemap/repository_file_discovery.py": "515f5a0b1e0b94af39728b57817c9ac0ac65a20eaf5856c9e30c86e7491bf7d4",
+      "hashmarks/codemap/repository_index_store.py": "be1f6ec833726504e1e948469acd501c331738ef6d0611205aba56faca7ddc1a",
+      "hashmarks/codemap/repository_intelligence_query.py": "20475522b8da8443a7dd426883d7e507ca5cb930153a8c15276d6514253967d1",
+      "hashmarks/codemap/repository_observation.py": "77bcf0a631678cf704ab3c24ab9628735d85c6147364ca90397d17e0c363fbb5",
+      "hashmarks/codemap/repository_source.py": "100210dfb84629903846ae77272aae5b26799c919808377e4392d0d3a65ea841",
+      "hashmarks/codemap/repository_tasks.py": "db075958d11320abca2fff066972449e0767c62ef5ebef162a3957dd3b534e41",
+      "hashmarks/codemap/retrieval_diagnostics.py": "5ad193a326a9e6daef7fae7cd3eb0a53a312f525455deb3017dbe3787163723d",
+      "hashmarks/codemap/scip_adapter.py": "9bfaa6b99fd60256b0b0370df3148318db810f2b3835d65a6715b062489412bd",
+      "hashmarks/codemap/scip_import.py": "2702e91637c6707d24a069ece51a99b2393ee3b9eb74fa6fe964e243bbcbfe32",
+      "hashmarks/codemap/scip_relationship_adapter.py": "173dd794f56b2715321935b3634fd442c25e5c8df7a0844fd825de5bb0abc089",
+      "hashmarks/codemap/scoped_source_literals.py": "03d7e9b8e5efd40ae57d3548a207979ec9dcaac04a7dbf4de78ad9bc52db4c0c",
+      "hashmarks/codemap/semantic_relationship_delta.py": "ad24044368a9f2295d432e0ba3ead041d6af55c4bee4219ebc28362f75194028",
+      "hashmarks/codemap/semantic_relationship_model.py": "d5efe44a99c2c72f05f108046d3dace83ff8d91584c7e23e9c5a06b769eeb000",
+      "hashmarks/codemap/semantic_relationship_observation.py": "54eebc7bc6f043a45850304598542127d434b7078d5ce3f4ab42ff24331dcd20",
+      "hashmarks/codemap/semantic_relationship_source.py": "99fab0dbc3ac376848b1a07e3ed19d7e27a8f0297839dccd39e613b9b6078626",
+      "hashmarks/codemap/service.py": "40a2b467ec25725629ed48bf23fb1e5118a475a727c447d4b61d47803c1195a4",
+      "hashmarks/codemap/signature_preview.py": "9f8c49e113c3eae801800ae15c64354ab591c9e7127670f336314f595bb4ffb4",
+      "hashmarks/codemap/singleflight.py": "4fcff51203f7dd3f53b43a1fe3a722202156f6faccc7295c96c8b935143af79f",
+      "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+      "hashmarks/codemap/source_bindings.py": "bcb3d3762cf56213cabcc8c01e0912f4f99c2a975377f10096f45c2e800f433a",
+      "hashmarks/codemap/source_content.py": "e8566df69f82786465cace176db8ce22345639f6f04c30d2462ccd4f806aac39",
+      "hashmarks/codemap/source_ecmascript.py": "eb26dd9eaacea20ff26962ab076cccb9ef9c73c5bbfd57adc4ee4fc78cc444bc",
+      "hashmarks/codemap/source_languages.py": "60a9ef112ad67198240d149d94811a7403be54696c18b65183ebb340c40f9c4d",
+      "hashmarks/codemap/source_line_correspondence.py": "223d3f32250bc951f53f239108c80361c7bdfc071bf2416da51657eef024cb2b",
+      "hashmarks/codemap/source_range_receipt.py": "5e43a74ca1c2d62ec7a80e16b9d1bbccf5cabb1e33c7f09a7641d9f3dfe21f83",
+      "hashmarks/codemap/static_python_backend_declarations.py": "14395a9b0bca1af7e348beb072974f7461ef999cc9df92d8ccc6d87baa13f8da",
+      "hashmarks/codemap/static_python_interface_declarations.py": "eab978590cb3b86d81b560cf54ba2bcad004a5f3c9d0e1c6bbe04f019619647f",
+      "hashmarks/codemap/store_queries.py": "a4f6a440ed6154d0e218154ec0ff280eb7185bb789e01a56a6bc74ffe52e7223",
+      "hashmarks/codemap/structural_locality.py": "7fe73dd7d9881163725f7ed15e4dd043ce9f609da1ec2d80d3c93b9c91431254",
+      "hashmarks/codemap/structural_locality_delta.py": "a4948d434e2e645e36b61f7a4e91d4d584b49e82a28df726cf06ab05e08de376",
+      "hashmarks/codemap/structural_locality_measurement.py": "310b981fd0d5b3c288000bedf9af59c7f73837de6d98c66b18918eb9680eeaab",
+      "hashmarks/codemap/structural_locality_model.py": "bb16e9b612b7c7d3e0582779399327dae3c3f92427fc9a5c6d7586f40b3404d7",
+      "hashmarks/codemap/structural_search.py": "a7071508567a0aaf67ff3656407e62cc607cdb90c74aaeb5bd712677fd1edb0b",
+      "hashmarks/codemap/task_action_projection.py": "b0649fece90cf0bc4d8bc58c7b011e931529b18cb8bf9ccea00663b5903be9c4",
+      "hashmarks/codemap/task_action_types.py": "2178455afa484ca5171ab4abc0e2fcf61a6cd0948c43e05fe577caa498292034",
+      "hashmarks/codemap/task_entry_points.py": "ecdfa77d6335c3491d5853587ff8be36b259470e57864e53a77cba0b5acf027e",
+      "hashmarks/codemap/task_evidence_contract.py": "6580a47cb13b5e0d123c63a107c33371cf66c570ef91ce5478c0098f7aeea16b",
+      "hashmarks/codemap/task_evidence_discrimination.py": "d2552e8bf2c53285a96a4a7606e38fdef2b4170ff1cedd0dfea6519afa8a6bf8",
+      "hashmarks/codemap/task_evidence_fields.py": "0c9906fde855fd2c1c41cfbcddad1a25c281ff8ba24d7fa68b0cba1830101b63",
+      "hashmarks/codemap/task_evidence_initial.py": "d2e338827cb0dc12360ea234b4877835f0ed52e777585ddf2cc8d6d052ded9d8",
+      "hashmarks/codemap/task_evidence_retrieval.py": "295214b1ca90d773a9d24178928f176b07763f1e34353889151117cd88da16d3",
+      "hashmarks/codemap/task_evidence_scoped_method.py": "76e695587fd4c647e5fd62bdc04ee3eacf91e86e1e9e7aa269ff5a5408d8e6d0",
+      "hashmarks/codemap/task_evidence_source_context.py": "20b7688f0d30005cb5d06b31bb19564c431b7965a64f91c91207a132cf6b9031",
+      "hashmarks/codemap/task_evidence_types.py": "f5199b5f150cce3dc2da97806359f489a72f77d3d55dfe23adf96b496fe4ead4",
+      "hashmarks/codemap/task_freshness.py": "eb91a88c6d629ea6b2cde9b85a89f7d5b327e2e8ccfe9da1d186833b973731b5",
+      "hashmarks/codemap/task_receipts.py": "a351f591d7b6d0823cfe6cfce7d980134a46d88b539df3ff0fbdf99505b8d603",
+      "hashmarks/codemap/task_retrieval.py": "c9bc29203a9a06461da22cc77be48ed2d44a2393f240d07897dd3f38a83c796f",
+      "hashmarks/codemap/task_verification.py": "35a2d20c7e32fa903b2ebe9a46b976be1a768139e918a57081337074e98ff6ae",
+      "hashmarks/codemap/typescript_resolver.py": "433f0e07dbee7b63eb5dd951b58a76f484f18c938c51df32cc8d71be543c84a4",
+      "hashmarks/codemap/uv_workspace.py": "8279fd0e2515b7738edcee4804d2790b0e521ba08b8e8fd082e720d480bcabe2",
+      "hashmarks/codemap/verification_assets.py": "e315c4ec3d24e83119706698aa7c24a5ce26a0f33f79c67624103fc9ea1715a9",
+      "hashmarks/codemap/verification_changes.py": "e019476b45eed7eb8a1ede1aec41a2e3deeaa80aa422df8ea2093d3219145f47",
+      "hashmarks/codemap/verification_context.py": "65a3f23a901acf413867b50fdc03638c7f7dd082326bea38645b35de7de0b80c",
+      "hashmarks/codemap/verification_defaults.py": "9d106ba8076ddae34f5adabff5612c8f6c1fd84d3c518adc15043a10cd5c69d0",
+      "hashmarks/codemap/verification_ecmascript.py": "98c1fb67d42d22ce1efd8880b8bb1c073c39d89de3af4b7315dcda9fbfb2c2df",
+      "hashmarks/codemap/verification_explanation.py": "3fbfbaf8480b5f6359bc59571eec1dcf999fdef5ae2af76b715574ccc5f08405",
+      "hashmarks/codemap/verification_file_reads.py": "de41ab93e0b431e799c6aebd08969ceaecab126be405337a9b6f88d4c544aa31",
+      "hashmarks/codemap/verification_membership.py": "64a35a086bd6f69671d98c462bbe8f48db6fe39776ae30f7f476ca84b7dcf08a",
+      "hashmarks/codemap/verification_ownership.py": "c4217b1c32791a20b2f3ffcacac9931ad89500c8a23824daacbdff88dfc72c8e",
+      "hashmarks/codemap/verification_plan.py": "5567f567c666a14d1aed68a8a9a37d99290a0a719a6c595653f97f0fefbab481",
+      "hashmarks/codemap/verification_reference_syntax.py": "18c6180027a8ea799a60075287e9f56043f241b8aa03801807c10ca50b057dc0",
+      "hashmarks/codemap/verification_relevance_model.py": "54d0b44e0a41e44e5d21644d6f101c819e8df66ccddec6ccd45257fd3323bb58",
+      "hashmarks/codemap/verification_support.py": "5e868774ed3b81ed9130fa41cc97e22dd9f856c3c6c6facdb0c2d43d25ac2410",
+      "hashmarks/codemap/watch_continuity.py": "2201f3c6ae452b23fe534868b86f67dbb82fb459f3d3381f314072bad67b7c3d",
+      "hashmarks/codemap/work_context.py": "ca509b035752007aebe7d636795cf765f1e0b64d1e7173b45f28dafb7b35c789",
+      "hashmarks/codemap/worktree_overlay.py": "2f0acf115667b045017265b6749b462dd373d0b1162a3897a3fc88e3368a284a",
+      "hashmarks/consumer_conformance.py": "ceba22967753bb29f5ca5a8752df14868bfb8ecfc0cfc7102374fd17471280de",
+      "hashmarks/daemon.py": "a44c3d40d195573da0343e25d0b51cf279904fcc9cc17e6d3553b01761f66914",
+      "hashmarks/dependency_delta_validation.py": "43386a24b87a610434097b0838d7217dc062ba6ccc3257c25d25c160b038b9be",
+      "hashmarks/dependency_verification_validation.py": "e411704d0a5747e1e1d5596d38b3e6cbb56d0a325c81f61ecedcf92a03f2158f",
+      "hashmarks/digest.py": "3106b526093d3b32f76013fb53e9d8438f9101e289a405883f7903491217b5f3",
+      "hashmarks/directory_store.py": "228af1ef015da8bb7a48717ff328e662dbb2080c8cd5b75018098253a4b93046",
+      "hashmarks/engine.py": "e414565f8a8292fec890d7ec19e370e211f49fb7e701a5810fd8bb0e264105b1",
+      "hashmarks/errors.py": "b2fffe3ed421ad2409ba415ad2aa5c7083c6beb44ad6e3ad2e2e65975d0b04c6",
+      "hashmarks/evidence_context.py": "4edb0ccda3e40a01ce0c0046d4bd3d4041a2449aaa50e5ea534b49e0ab9bd714",
+      "hashmarks/evidence_declaration_text.py": "1cf3c278094139f07184491d0122960fe3fc390c285d9d9f18185b402b95e222",
+      "hashmarks/evidence_inspection.py": "dfa0b149bbfd2bab8b83990a1c9ef47b86d58c7a2a2e27487dea3afed6ec337f",
+      "hashmarks/evidence_presentation.py": "64079a531f4cf01677df95acaa3b691b8516a3065cff6c5b6aed21cbc29e4a73",
+      "hashmarks/evidence_presentation_conformance.py": "a6a166134741efa87a8e958648cac3b4c0c338446b4ae1e15c3b24890fe91793",
+      "hashmarks/evidence_presentation_context.py": "a66de2aae44782010211c04bae51284ef039ea071a48997c97a6640519c4fc12",
+      "hashmarks/evidence_presentation_dependencies.py": "0d94e2168c756c7b589b910b3123670ec38e6be075d5e3538776cfc52c8184ea",
+      "hashmarks/evidence_presentation_task.py": "5f2919d1e9579390a65c91b2b473d8014d2f4fe41ab291abad61c87060808a8e",
+      "hashmarks/evidence_presentation_text.py": "2b6dd75668322ac87ae1c1c9e0bde360d06ef3f8566c40fb05b134ddee0ef210",
+      "hashmarks/evidence_presentation_verification.py": "e8b5faac0fae9ee6983123fd21f03670c5cdb09ec960517e5ee3a4c50ccce4c5",
+      "hashmarks/evidence_reacquisition_integrity.py": "27a91d8d6c2f2e7eaac6451372a7a80a3c50d6e987f8dcd83b845c059ee66726",
+      "hashmarks/file_metadata_codec.py": "d3d028fe107b68c36eb149eb7fb280434a7df50c3a3239d595418381d3a8c082",
+      "hashmarks/file_store.py": "a1a295beb7114e55da2c8df04f946c4115e5132a4e5715aefcdf7e6ebf426ba9",
+      "hashmarks/freshness.py": "c7810b620e3172c3d4c4802d4a473651a149621825a75d6af1e93262bfd47d61",
+      "hashmarks/generation_domain.py": "cbe88aa4b6323c4e555224fd5452370e0c0d5d56a5a622a52d7b4a2a308df53f",
+      "hashmarks/graph.py": "160734f6dc39f1994ed7e2c07b67236564f3ef33e5d76286ad3e003af20462c1",
+      "hashmarks/identity.py": "5ce34075808b915b372c54d1165b7afcf04f15fd69d66a2ca0875613943a564f",
+      "hashmarks/input_observation.py": "3ed63242bff61ead7d58cb87c085ba8ba19f756dc10950f350c0dc98ff75db37",
+      "hashmarks/input_observation_transport.py": "5c604ea2b2f50a21aacfa418352364957287e44936edd2deedfa76c7919d2382",
+      "hashmarks/inputs.py": "d3c279ea0cd97db259157435219e13cdfa101ea178c18da2f296df369bab9bf0",
+      "hashmarks/ipc_boundary.py": "e9760a2507530c64cbce216db41747110ae25a799b8694a2170845095988fc3a",
+      "hashmarks/json_value.py": "688395faa505cbe1a6a51b4a77a8b610e1b37c847fe083be811afce2f9012cb8",
+      "hashmarks/mcp_contract.py": "55805fecaa8477b08821670728b4ebc03ebd730c89db157f6ae8de98da5bea50",
+      "hashmarks/mcp_launch.py": "818855d4bcaa9b4b5c76cdcdeb9e7ea917a942943d6989e246259c8611d4aa9d",
+      "hashmarks/mcp_readiness.py": "6b8a0ab621434a4c73816211885213f669a28c3a0b381460e72b21a268ecf9e1",
+      "hashmarks/mcp_sdk_server.py": "7f2c69655187f9812e4d64d7fbfa4f56482a1c47b38b4c4393365f0510d8a612",
+      "hashmarks/mcp_server.py": "3c612f11e90687f28e7b1b339be04e56880a95fd0f5f0550a0ab878593cd67f5",
+      "hashmarks/mcp_surface.py": "b3d6927098048eaf949484b8792961e1e0b55230437d8235ef9b99f671d5be1f",
+      "hashmarks/merkle.py": "2db679d244aecd8be56a1ec19cd63e7404c3a050115f34a6f1f0994fa7658a6c",
+      "hashmarks/native_gradle.py": "838e59f3941e68133c84164380b1892d9bcf85ad7624811b6803b26b3671ee38",
+      "hashmarks/native_maven.py": "9dd4978d6847314651a2288d64bb7a1890249610cfbea627660f2699143652bd",
+      "hashmarks/native_nx.py": "94ffe9adef8478b1cfafffd2434540ee37eaba18fc7ead6fa2f7ce1f29c27e48",
+      "hashmarks/native_pants.py": "63b2a81f16d6e09edf0543833bbcdc8e61e2d48703f7866639d69485d3a0d3f8",
+      "hashmarks/native_vitest.py": "3b5c7e94bb110b8bade1728ce4ee310c4b5343344a4352fe85430bddb9fb0125",
+      "hashmarks/navigation_table.py": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+      "hashmarks/observation.py": "7d983ea0a113c2b72cd87249ef3b1fb8c0f712c35ef315872117a523ad7717c9",
+      "hashmarks/opencode_registration.py": "9b8d042ef3a574943a3c9a5bca45ed5a19a318b3d089e2857e274fd34ca7a48f",
+      "hashmarks/operation_contract.py": "16b91256d9a9204298cad567845d395f6513af1b7c2d3c2c74ac876046baadfc",
+      "hashmarks/ownership_decision.py": "39f7173a6b070685f9ea7dac0a5801c22fdebfa7e026a19a80f3ee5d73fb82a0",
+      "hashmarks/paths.py": "d8a481a6e59cfc6aebae767063225af321a73b877b1216e411718d29053e9bf4",
+      "hashmarks/portable_scalar.py": "584393810a99f3214b2f5a5b43d555a86c846e24e2af0e43a1f4e478a6c8a65a",
+      "hashmarks/producer_identity.py": "c37662be69f711d439da282b2011debb7aad1b33187a273f14594bde6a4ce586",
+      "hashmarks/product_acceptance.py": "7b9b38adf4116413c3c8932eafc9eadfd1cb2ecf71d7ef9c78c42d0d13a64bd1",
+      "hashmarks/python_ast_cache.py": "66a4d0a9bbdddb3cc0f7dc51a1ebf14293293e85cf519a4f1c4f74d85a20d43d",
+      "hashmarks/qualification_classification.py": "bcb4ab45a0a47e494c4bd9540e3244afe2721dffd4a6edca35917421c0bcefb2",
+      "hashmarks/qualification_economics.py": "a181b18dce381a3b4d3a5844397832406eac1512853416d9014cff60689415af",
+      "hashmarks/qualification_units.py": "53b7c880b543d272bdc93f1c41024a07f589aaab01b30996df2eb4df4027bdd4",
+      "hashmarks/qualified_identity.py": "572ef657267122aa5b6bc26e86fed8abea2c152e92c6de2120ddca2c56d81f46",
+      "hashmarks/release_update.py": "f79bd69260576f43b24bbcc227b47c3597ee5c99880b938b766492eb45bfa8c5",
+      "hashmarks/repository_cli.py": "67e2f54fac4be2aabfd032a139214371b4e03ea54d024822884742de701e6cec",
+      "hashmarks/repository_diagnostics.py": "ccb4e4b948577c3ed2089dc30ddad133c7112e6b39b77603ccb6618fd301775b",
+      "hashmarks/repository_intelligence_validation.py": "a7b89b020d173c69684b200b76b55bcfde5e9bceeda938612512081d280cc407",
+      "hashmarks/repository_retry.py": "faa6c81f64228958bcf65cac0b96b33c0e8425fbecff41da1f7a3c8cee3ea8cd",
+      "hashmarks/residual_economics.py": "c04d9df1acce139f7ecc870f63618ac3a83db7590e45bc9f99495fd75136eb80",
+      "hashmarks/schema.py": "43b978854929741f0cc2cd90021883420dc04189cb82ecd7a91ab428eec9a7ec",
+      "hashmarks/semantic_equivalence.py": "d8aa0dc2c0af572acb9db0e769e76a92c5a819fec70219a36d8378b406fa64e4",
+      "hashmarks/snapshot.py": "6c415c297926378b6052aa064d6b6489c4ec7b24eed94f9781ec9db5c33bbb67",
+      "hashmarks/specs.py": "d0ffc247f12a6a4cae187eb9887c814e9a93362ec39cf3d722e2227eda167ba4",
+      "hashmarks/sqlite_boundary.py": "832a323d896bb6613c0cb4a6fc9a34015ee559276fe8bbafeb265248dce32ad2",
+      "hashmarks/symbolic_identity.py": "45b20828d194936ae66a3f6c94b5f06d641b09e61c8568e8466c2bfca59154e4",
+      "hashmarks/test_shards.py": "25b5f0bc1861e56d1d94b34a6ad673d7280ab800eb8c6cd904b279a079cf3e09",
+      "hashmarks/validation_inputs.py": "9125d2604348b4a46414be0e0849a1dce7ad51a270394d0b06c12e8dcc080e88",
+      "hashmarks/verification_collection.py": "5f179e3053ce623710868cf8a49d1ddb45ffddf737949339302fe325a5dc5468",
+      "hashmarks/verification_collection_observation.py": "07009b43315d57ce95281dc504694e19c5d209a14fd87503b22891678937ed02",
+      "hashmarks/verification_nomination_validation.py": "44969a632e9eec4b10eef88adbc6c48ead963b2c8d1757fd18d797343641af95",
+      "hashmarks/verification_selection.py": "0a4e439c79ebe85dfee76bf347175e37bd4b2fecc2bee264637d4f57797a7223",
+      "hashmarks/watcher.py": "cd0250b969e794b30ceb5f6b2d0f719f278e3cde3790f7e3b5b7de0c1c683bf9"
+    },
+    "source_bytes_unchanged_during_replay": true,
+    "implementation_identity_after": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e"
+  },
+  "runtime": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "packages": {
+      "hashmarks": "0.37.0",
+      "tree-sitter": "0.26.0",
+      "tree-sitter-language-pack": "0.13.0"
+    },
+    "compiler_enrichment_requested": false
+  },
+  "preparation": {
+    "cache_state": "copied-completed-prior-revision-index",
+    "workspace": "/workspace/scratch/78f17a3e3b18/Oh-Goon-frozen",
+    "state_seed": "candidate312-frozen",
+    "artifact_cache_seed": "candidate312-frozen",
+    "qualification": "Ordinary content-addressed cache lookup; no parser keys or signatures altered. Python3.11 seed cannot qualify Python3.12 artifacts. Candidate v8 interpreter must requalify ECMAScript derived from v7. Current-revision replay reuses the same workspace path and prior phase index; native Git owns the revision transition.",
+    "backups": [
+      {
+        "source": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-state/codemap.sqlite3",
+        "destination": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-current-state/codemap.sqlite3",
+        "method": "sqlite-connection-backup",
+        "bytes": 822345728,
+        "sha256": "7a1fa1a5a8e037da1943fe70876861c99a85eb78b2cedf1e91fdd7e6aad978ac"
+      },
+      {
+        "source": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-state/context-cache.sqlite3",
+        "destination": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-current-state/context-cache.sqlite3",
+        "method": "sqlite-connection-backup",
+        "bytes": 12288,
+        "sha256": "63525a2dda23c561f414addf3b1071dad92966e03defdd3206d028f8513104c6"
+      },
+      {
+        "source": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-state/context-cas",
+        "destination": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-current-state/context-cas",
+        "method": "completed-state-directory-copy",
+        "files": {}
+      },
+      {
+        "source": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-state/identity.sqlite3",
+        "destination": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-current-state/identity.sqlite3",
+        "method": "sqlite-connection-backup",
+        "bytes": 1159168,
+        "sha256": "52bcddf9e2dec1af016ce7d7edaed31fc8e29c5cfb7e2d7a34ec77f8f30e41fa"
+      },
+      {
+        "source": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-artifacts.sqlite3",
+        "destination": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-current-artifacts.sqlite3",
+        "method": "sqlite-connection-backup",
+        "bytes": 320118784,
+        "sha256": "dcd83ea2a506a79d86d4f329c9e6cb64b7a5be644fe6cef6184111d1cc833336"
+      }
+    ],
+    "timing_comparison": "not-admissible-different-cache-preparation",
+    "index_sync": {
+      "generation": 3,
+      "discovered": 3394,
+      "indexed": 3394,
+      "reused_artifacts": 3288,
+      "parsed_artifacts": 106,
+      "removed": 0,
+      "skipped": 0,
+      "parse_errors": 0,
+      "seconds": 41.172650955000336,
+      "workspace_fingerprint": "fad13c81178ad08977d11601113833a9e88e4f957c44beb021f69f82ad6eb05f",
+      "identity_generation": null,
+      "derived_surfaces_changed": 249,
+      "derived_surfaces_preserved": 281,
+      "semantic_invalidation_shields": 191,
+      "base_snapshot_reused": 2904,
+      "base_identity": "86ca7a93da0988ad683bbfbd46ee218df27687e5",
+      "overlay_paths": 0,
+      "warnings": [],
+      "preflight": {
+        "schema": "hashmarks.codemap-index-preflight.v1",
+        "indexable_files": 3394,
+        "measured_files": 3394,
+        "source_bytes": 33277133,
+        "languages": {
+          "css": {
+            "files": 24,
+            "bytes": 223098
+          },
+          "javascript": {
+            "files": 14,
+            "bytes": 37848
+          },
+          "python": {
+            "files": 2245,
+            "bytes": 23073040
+          },
+          "text": {
+            "files": 651,
+            "bytes": 5670259
+          },
+          "typescript": {
+            "files": 460,
+            "bytes": 4272888
+          }
+        },
+        "surfaces": {
+          "config": {
+            "files": 131,
+            "bytes": 173869
+          },
+          "docs": {
+            "files": 434,
+            "bytes": 3330159
+          },
+          "fixture": {
+            "files": 51,
+            "bytes": 367068
+          },
+          "generated": {
+            "files": 87,
+            "bytes": 2576321
+          },
+          "openapi": {
+            "files": 2,
+            "bytes": 1347434
+          },
+          "other": {
+            "files": 89,
+            "bytes": 467600
+          },
+          "snapshot": {
+            "files": 25,
+            "bytes": 182701
+          },
+          "source": {
+            "files": 1224,
+            "bytes": 10720509
+          },
+          "test": {
+            "files": 1347,
+            "bytes": 13784928
+          },
+          "translation": {
+            "files": 4,
+            "bytes": 326544
+          }
+        },
+        "work_class": "very-large",
+        "work_class_basis": {
+          "small": "<=250 files and <=8 MiB",
+          "medium": "<=1000 files and <=32 MiB",
+          "large": "<=2500 files and <=128 MiB",
+          "very-large": "above the large threshold"
+        },
+        "estimated_lexical_rows": null,
+        "estimated_lexical_rows_reason": "not guessed before parsing",
+        "observation_coverage": {
+          "scope": "discovered-policy-admitted-indexable-members",
+          "admitted_member_count": 3394,
+          "known_pruned_directory_classes": [
+            ".coverage",
+            ".git",
+            ".hashmarks",
+            ".mypy_cache",
+            ".next",
+            ".nox",
+            ".pytest_cache",
+            ".ruff_cache",
+            ".tox",
+            ".venv",
+            "__pycache__",
+            "build",
+            "coverage",
+            "dist",
+            "node_modules",
+            "target",
+            "venv"
+          ],
+          "pruned_member_count": null,
+          "unreadable_member_count": null,
+          "repository_wide_completeness": "not-claimed",
+          "absence_outside_admitted_scope": "not-admissible",
+          "basis": "canonical-repository-file-discovery"
+        }
+      },
+      "economics": {
+        "schema": "hashmarks.codemap-index-economics.v1",
+        "cache_state": "warm",
+        "seconds": 41.172650955000336,
+        "files_per_second": 82.43336101213093,
+        "source_bytes_per_second": 808233.918101855,
+        "source_bytes": 33277133,
+        "workspace_map_bytes": 956612440,
+        "workspace_map_to_source_ratio": 28.746840660822553,
+        "lexical_occurrences": 3866579,
+        "files": 3394,
+        "parse_errors": 0,
+        "persistence_batch_files": 32,
+        "persisted_file_writes": 106,
+        "surfaces": {
+          "config": {
+            "files_with_lexical_evidence": 131,
+            "lexical_occurrences": 20531
+          },
+          "docs": {
+            "files_with_lexical_evidence": 434,
+            "lexical_occurrences": 424182
+          },
+          "fixture": {
+            "files_with_lexical_evidence": 51,
+            "lexical_occurrences": 31540
+          },
+          "generated": {
+            "files_with_lexical_evidence": 87,
+            "lexical_occurrences": 282998
+          },
+          "openapi": {
+            "files_with_lexical_evidence": 2,
+            "lexical_occurrences": 93122
+          },
+          "other": {
+            "files_with_lexical_evidence": 89,
+            "lexical_occurrences": 45281
+          },
+          "snapshot": {
+            "files_with_lexical_evidence": 25,
+            "lexical_occurrences": 22321
+          },
+          "source": {
+            "files_with_lexical_evidence": 1224,
+            "lexical_occurrences": 1258345
+          },
+          "test": {
+            "files_with_lexical_evidence": 1347,
+            "lexical_occurrences": 1653913
+          },
+          "translation": {
+            "files_with_lexical_evidence": 4,
+            "lexical_occurrences": 34346
+          }
+        },
+        "deadline_policy": null,
+        "retry_policy": null
+      },
+      "build_state": "COMPLETE"
+    }
+  },
+  "observations": [
+    {
+      "name": "frontend",
+      "request": {
+        "path": "frontend/src",
+        "limit": 8,
+        "overlap": false
+      },
+      "seconds": 13.563,
+      "packet": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e",
+        "parser_provenance": {
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16",
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146"
+        },
+        "repository_identity": "sha256:fad13c81178ad08977d11601113833a9e88e4f957c44beb021f69f82ad6eb05f",
+        "measurement_configuration_identity": "sha256:8ca9fcd777bc2cabcb0cffe9aa29301113c742cb7ce8640bb27784389fef4f78",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 3,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "scoped-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 342,
+          "admitted_files": 251,
+          "excluded_files": {
+            "no-indexed-declarations": 91
+          },
+          "languages": [
+            {
+              "language": "css",
+              "indexed_files": 24,
+              "files_without_parse_error": 24,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 0,
+              "indexed_callables": 0,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "excluded": {
+                "no-indexed-declarations": 24
+              },
+              "declaration_basis": "path-only-with-optional-native-ranges",
+              "syntax_qualified_files": null,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            },
+            {
+              "language": "text",
+              "indexed_files": 3,
+              "files_without_parse_error": 3,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 0,
+              "indexed_callables": 0,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 0,
+              "excluded": {
+                "no-indexed-declarations": 3
+              },
+              "declaration_basis": "path-only-with-optional-native-ranges",
+              "syntax_qualified_files": null,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            },
+            {
+              "language": "typescript",
+              "indexed_files": 315,
+              "files_without_parse_error": 315,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 3567,
+              "indexed_callables": 934,
+              "indexed_call_edges": 0,
+              "indexed_import_edges": 1545,
+              "excluded": {
+                "no-indexed-declarations": 64
+              },
+              "declaration_basis": "native-syntax",
+              "syntax_qualified_files": 315,
+              "builtin_call_extraction": "not-emitted",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "longest-indexed-callables",
+          "path": "frontend/src",
+          "limit": 8,
+          "eligible_count": 934,
+          "selected_count": 8,
+          "omitted_count": 926
+        },
+        "summary": {
+          "symbol_count": 8,
+          "file_count": 8,
+          "context_lines": 2151,
+          "verifier_file_count": 0
+        },
+        "targets": [
+          {
+            "target": "frontend/src/features/league/components/SharedPlanPanel.tsx::SharedPlanPanel",
+            "language": "typescript",
+            "source_identity": "sha256:b3a1cd7fff2715d6869667c0516569483c49c5aced256763f31971e41c588d58",
+            "lines": [
+              50,
+              515
+            ],
+            "span_lines": 466,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 466,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 596,
+              "bytes": 42158
+            }
+          },
+          {
+            "target": "frontend/src/app/createApiClient.ts::createApiClient",
+            "language": "typescript",
+            "source_identity": "sha256:1635a3d0f6bff6810319578299f3a20fd73ca9d956bfeadc315b6dd1dcb3b175",
+            "lines": [
+              12,
+              395
+            ],
+            "span_lines": 384,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 384,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 395,
+              "bytes": 20070
+            }
+          },
+          {
+            "target": "frontend/src/app/pages/RunsPage.tsx::RunsPage",
+            "language": "typescript",
+            "source_identity": "sha256:35df7a52da713e71062c33bf1695e7247d8c7fd691b97c86c1d7e71bef4c687a",
+            "lines": [
+              51,
+              342
+            ],
+            "span_lines": 292,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 292,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 366,
+              "bytes": 16502
+            }
+          },
+          {
+            "target": "frontend/src/app/FleetRunProvider.tsx::FleetRunProvider",
+            "language": "typescript",
+            "source_identity": "sha256:44625f0db23c41db71c86188ce1a597b0f9e84cfbe854f73c0d20c00a67480e3",
+            "lines": [
+              69,
+              349
+            ],
+            "span_lines": 281,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 281,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 384,
+              "bytes": 18180
+            }
+          },
+          {
+            "target": "frontend/src/features/game-tape/components/GameTapeFlow.tsx::GameTapeFlow",
+            "language": "typescript",
+            "source_identity": "sha256:996a653ff1d24d4bbb4dcfd86b6d01c7ff3f0e44b9db7d7eaba6c42ed3e078b3",
+            "lines": [
+              23,
+              221
+            ],
+            "span_lines": 199,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 199,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 355,
+              "bytes": 34970
+            }
+          },
+          {
+            "target": "frontend/src/features/game-tape/components/GameTape.tsx::GameTapeRun",
+            "language": "typescript",
+            "source_identity": "sha256:1993eb8934b326f3b9bc6e92fe32db3a2b58b32bfde1429b1ffd41d961e4d031",
+            "lines": [
+              78,
+              258
+            ],
+            "span_lines": 181,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 181,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 349,
+              "bytes": 22256
+            }
+          },
+          {
+            "target": "frontend/src/features/league/components/SavedPlanManager.tsx::SavedPlanManager",
+            "language": "typescript",
+            "source_identity": "sha256:cfa067faeeb3424e10eef7a660dbfd476bab5b368d91d2d7eaca1f7b7b1aaa8a",
+            "lines": [
+              15,
+              193
+            ],
+            "span_lines": 179,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 179,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 207,
+              "bytes": 11636
+            }
+          },
+          {
+            "target": "frontend/src/features/history/components/PlanTrustReceipt.tsx::PlanTrustReceipt",
+            "language": "typescript",
+            "source_identity": "sha256:c1b498f9024b1918178b3111f8b3b12cd3dbb3e3aa87882aed2f77e57ae12338",
+            "lines": [
+              15,
+              183
+            ],
+            "span_lines": 169,
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 169,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "unavailable",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 0,
+            "file": {
+              "lines": 183,
+              "bytes": 17800
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:3ec019768cefdf2937d8da2536e7cf2234119f6f981565abae91c40382ed26fb"
+      },
+      "selected_source_sha256": {
+        "frontend/src/app/FleetRunProvider.tsx": "473b23e0af739e380c1b5e9de46adc7bf7e983a02bdae390088a35c381d97fcb",
+        "frontend/src/app/createApiClient.ts": "2d205bdac9f355cc4b7d88855a4e0f288aedaefd9d0db8196ba386c44fa39196",
+        "frontend/src/app/pages/RunsPage.tsx": "3232d5e85e6ff3cb512e59d0cb28bdf00636b73422b5a1c1689aad0267e0eddd",
+        "frontend/src/features/game-tape/components/GameTape.tsx": "972adf9befd5de7512e7d130b627068ceb737ef76cf789411b24bf7513a9e887",
+        "frontend/src/features/game-tape/components/GameTapeFlow.tsx": "60b930c9eeeb6ddd1bc8d7342091ea2f7e9347e5b925c8882f97c8bf230df512",
+        "frontend/src/features/history/components/PlanTrustReceipt.tsx": "7b52745c6d22a78dd5a8e2b27eba0f58e4aba5f0ff23fc4503692dee48b2f214",
+        "frontend/src/features/league/components/SavedPlanManager.tsx": "dbf85948ed7c00e9c81302df49f873d94d59f1b93ad5e83cb4cf1c5f8341155b",
+        "frontend/src/features/league/components/SharedPlanPanel.tsx": "f341593f140a33321367c71aedbafc881b24443da9b410b2b8ffbf1d56c40bc5"
+      }
+    },
+    {
+      "name": "backend-selected",
+      "request": {
+        "targets": [
+          "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py::observe_repository_exploration",
+          "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::task_evidence_prompt",
+          "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::prompt_observation",
+          "backend/src/oh_goon/runtime/execution/run_supervisor.py::RunExecutionSupervisor._run",
+          "backend/src/oh_goon/runtime/schedule_scheduler.py::ScheduleScheduler.stop",
+          "backend/src/oh_goon/services/fleet_admission.py::FleetAdmissionPlanner.plan"
+        ],
+        "overlap": false
+      },
+      "seconds": 31.405,
+      "packet": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e",
+        "parser_provenance": {
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16",
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146"
+        },
+        "repository_identity": "sha256:fad13c81178ad08977d11601113833a9e88e4f957c44beb021f69f82ad6eb05f",
+        "measurement_configuration_identity": "sha256:8ca9fcd777bc2cabcb0cffe9aa29301113c742cb7ce8640bb27784389fef4f78",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": false
+        },
+        "freshness": {
+          "generation": 3,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "target-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 5,
+          "admitted_files": 5,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "python",
+              "indexed_files": 5,
+              "files_without_parse_error": 5,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 102,
+              "indexed_callables": 86,
+              "indexed_call_edges": 645,
+              "indexed_import_edges": 162,
+              "declaration_basis": "python-ast",
+              "syntax_qualified_files": 5,
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "explicit",
+          "path": null,
+          "limit": 6,
+          "eligible_count": 6,
+          "selected_count": 6,
+          "omitted_count": 0
+        },
+        "summary": {
+          "symbol_count": 28,
+          "file_count": 11,
+          "context_lines": 1339,
+          "verifier_file_count": 442
+        },
+        "targets": [
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py::observe_repository_exploration",
+            "language": "python",
+            "source_identity": "sha256:539b55768ce01b516e189a05963dd615ff11194c6b7e030dcc7f097ace1b1fbf",
+            "lines": [
+              65,
+              117
+            ],
+            "span_lines": 53,
+            "dimensions": {
+              "symbol_count": 3,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 117,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 6,
+              "external_or_unindexed_call_count": 16,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 1
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py",
+              "backend/tests/factories/dependency_observations.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 117,
+              "bytes": 4743
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::task_evidence_prompt",
+            "language": "python",
+            "source_identity": "sha256:aa494961b1a29101afa3efacd22b10864ede43f86d46fe01434befc0c12f6d32",
+            "lines": [
+              353,
+              395
+            ],
+            "span_lines": 43,
+            "dimensions": {
+              "symbol_count": 3,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 62,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 2,
+              "external_or_unindexed_call_count": 16,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 8
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py",
+              "backend/tests/factories/dependency_observations.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 501,
+              "bytes": 21903
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::prompt_observation",
+            "language": "python",
+            "source_identity": "sha256:a34e0e6e4f606567c9ac37f1c9e16d409dffbfdedd4b8eece5ff690e08bc6570",
+            "lines": [
+              398,
+              463
+            ],
+            "span_lines": 66,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 121,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 1,
+              "external_or_unindexed_call_count": 28,
+              "target_exact_caller_count": 1
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 25
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_agent_required_repository_evidence.py",
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 1,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 501,
+              "bytes": 21903
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/runtime/execution/run_supervisor.py::RunExecutionSupervisor._run",
+            "language": "python",
+            "source_identity": "sha256:7a88cf0aa52776c5d656bffc8fd6e4c058545ccddd39eeb795d3285b9f7e8db5",
+            "lines": [
+              344,
+              530
+            ],
+            "span_lines": 187,
+            "dimensions": {
+              "symbol_count": 5,
+              "file_count": 3,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 736,
+              "verifier_file_count": 284,
+              "cross_file_symbol_count": 2,
+              "unresolved_call_count": 1,
+              "external_or_unindexed_call_count": 13,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 44
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_cli_run_cancel.py",
+              "backend/tests/dependency_complete/test_cli_run_cancel_transport.py",
+              "backend/tests/factories/admitted_execution.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 281,
+            "file": {
+              "lines": 574,
+              "bytes": 25721
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/runtime/schedule_scheduler.py::ScheduleScheduler.stop",
+            "language": "python",
+            "source_identity": "sha256:1165d3a243ed08a79efb08d9b2cfe322073d90c0e61f441505ca4ee2769fa7d2",
+            "lines": [
+              63,
+              110
+            ],
+            "span_lines": 48,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 3,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 108,
+              "verifier_file_count": 178,
+              "cross_file_symbol_count": 2,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 11,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_cli_run_cancel.py",
+              "backend/tests/dependency_complete/test_cli_run_cancel_transport.py",
+              "backend/tests/factories/native_two_run.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 175,
+            "file": {
+              "lines": 171,
+              "bytes": 6854
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/services/fleet_admission.py::FleetAdmissionPlanner.plan",
+            "language": "python",
+            "source_identity": "sha256:5235f07f643c16811e8a27305afaa05386059e417a360386fd67107cf849369e",
+            "lines": [
+              792,
+              863
+            ],
+            "span_lines": 72,
+            "dimensions": {
+              "symbol_count": 11,
+              "file_count": 3,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 2,
+              "forwarding_unknown_symbol_count": 2,
+              "context_lines": 251,
+              "verifier_file_count": 211,
+              "cross_file_symbol_count": 3,
+              "unresolved_call_count": 1,
+              "external_or_unindexed_call_count": 14,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_cli_run_cancel.py",
+              "backend/tests/dependency_complete/test_cli_run_cancel_transport.py",
+              "backend/tests/factories/admitted_execution.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 208,
+            "file": {
+              "lines": 1310,
+              "bytes": 57586
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "evidence_identity": "sha256:f18c4d3fd400d7eb2c3bc2fb321583e3d65f9753a9eddcd61948a30f97523ea0"
+      },
+      "selected_source_sha256": {
+        "backend/src/oh_goon/integrations/hashmarks/agent_tools.py": "ac021a789473bbe9c9df26ae94919890167bb6a6d18727af4e9e4eeb8fbb3d73",
+        "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0",
+        "backend/src/oh_goon/runtime/execution/run_supervisor.py": "b55d78001194f351c42f529ba71f18fe6153941fea50604709447adca263a179",
+        "backend/src/oh_goon/runtime/schedule_scheduler.py": "26657dc41eda9c0531038beb66ab50edb583c7dd5b1a7d7eb20b4fefc7aa112f",
+        "backend/src/oh_goon/services/fleet_admission.py": "09a98d647f532bc2a07fd1d88ade56c6fbcdcc51bead0d0f58314500c6bfb3a3"
+      }
+    },
+    {
+      "name": "integration-overlap",
+      "request": {
+        "path": "backend/src/oh_goon/integrations/hashmarks",
+        "limit": 8,
+        "overlap": true
+      },
+      "seconds": 48.652,
+      "packet": {
+        "schema": "hashmarks.navigation-profile.v1",
+        "provider": "hashmarks",
+        "provider_version": "0.37.0",
+        "provider_implementation_identity": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e",
+        "parser_provenance": {
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16",
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146"
+        },
+        "repository_identity": "sha256:fad13c81178ad08977d11601113833a9e88e4f957c44beb021f69f82ad6eb05f",
+        "measurement_configuration_identity": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+        "bounds": {
+          "max_depth": 1,
+          "call_limit_per_symbol": 64,
+          "ref_limit_per_symbol": 256,
+          "verification_max_depth": 3,
+          "verification_preview_per_target": 3,
+          "overlap": true
+        },
+        "freshness": {
+          "generation": 3,
+          "identity_generation": null,
+          "stale": null,
+          "state": "current",
+          "basis": "explicit-sync"
+        },
+        "coverage": {
+          "scope": "scoped-files",
+          "basis": "source-visible-indexed-files",
+          "selection_state": "targets-observed",
+          "indexed_files": 13,
+          "admitted_files": 13,
+          "excluded_files": {},
+          "languages": [
+            {
+              "language": "python",
+              "indexed_files": 13,
+              "files_without_parse_error": 13,
+              "syntax_unavailable_files": 0,
+              "parse_error_files": 0,
+              "indexed_symbols": 144,
+              "indexed_callables": 110,
+              "indexed_call_edges": 1031,
+              "indexed_import_edges": 228,
+              "declaration_basis": "python-ast",
+              "syntax_qualified_files": 13,
+              "builtin_call_extraction": "python-ast",
+              "call_evidence_basis": "indexed-call-edges",
+              "reference_basis": "bounded-indexed-edge-name-candidates",
+              "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+              "relationship_completeness": "not-established"
+            }
+          ],
+          "negative_evidence_admissible": false
+        },
+        "selection": {
+          "basis": "longest-indexed-callables",
+          "path": "backend/src/oh_goon/integrations/hashmarks",
+          "limit": 8,
+          "eligible_count": 110,
+          "selected_count": 8,
+          "omitted_count": 102
+        },
+        "summary": {
+          "symbol_count": 37,
+          "file_count": 7,
+          "context_lines": 1203,
+          "verifier_file_count": 184
+        },
+        "targets": [
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/dependencies.py::observe_changed_dependency_consumers",
+            "language": "python",
+            "source_identity": "sha256:1b0c61be5877c71826de303ecea5b8db338ba2d6334fcd2412a28f1e3ca346c2",
+            "lines": [
+              813,
+              961
+            ],
+            "span_lines": 149,
+            "dimensions": {
+              "symbol_count": 12,
+              "file_count": 1,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 410,
+              "verifier_file_count": 184,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 14,
+              "external_or_unindexed_call_count": 24,
+              "target_exact_caller_count": 3
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": true,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_hashmarks_changed_dependency_consumers.py",
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 1,
+            "verification_paths_omitted": 181,
+            "file": {
+              "lines": 961,
+              "bytes": 42790
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/development_verification.py::nominate_changed_verification",
+            "language": "python",
+            "source_identity": "sha256:00c56445289a3c3f16d2e86597dfe8d24ec204caeacb1e14571f4079b358f594",
+            "lines": [
+              91,
+              206
+            ],
+            "span_lines": 116,
+            "dimensions": {
+              "symbol_count": 2,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 133,
+              "verifier_file_count": 183,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 2,
+              "external_or_unindexed_call_count": 21,
+              "target_exact_caller_count": 14
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": true,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 3
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_hashmarks_changed_dependency_consumers.py",
+              "backend/tests/unit/integrations/test_hashmarks_development_verification.py",
+              "scripts/tests/test_development_verification.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact",
+                "exact-caller"
+              ]
+            ],
+            "exact_test_caller_files": 3,
+            "verification_paths_omitted": 180,
+            "file": {
+              "lines": 225,
+              "bytes": 10906
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/dependencies.py::observe_locked_dependencies",
+            "language": "python",
+            "source_identity": "sha256:7454404bde27038acc761e665f66f480c9c3b3659a9b1dd589c33a2d8ea3e3d4",
+            "lines": [
+              170,
+              262
+            ],
+            "span_lines": 93,
+            "dimensions": {
+              "symbol_count": 10,
+              "file_count": 3,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 3,
+              "context_lines": 278,
+              "verifier_file_count": 184,
+              "cross_file_symbol_count": 4,
+              "unresolved_call_count": 5,
+              "external_or_unindexed_call_count": 13,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": true,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 11
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py",
+              "backend/tests/factories/dependency_observations.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 181,
+            "file": {
+              "lines": 961,
+              "bytes": 42790
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::repository_observation",
+            "language": "python",
+            "source_identity": "sha256:5aff4032f1092ad36bafe4663916fe518f9ef83d800eb2e560e71562324de1b8",
+            "lines": [
+              244,
+              331
+            ],
+            "span_lines": 88,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 123,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 2,
+              "unresolved_call_count": 5,
+              "external_or_unindexed_call_count": 18,
+              "target_exact_caller_count": 2
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": true,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 28
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_agent_required_repository_evidence.py",
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 1,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 501,
+              "bytes": 21903
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py::bind_hashmarks_repository_evidence",
+            "language": "python",
+            "source_identity": "sha256:c297fcae31b8580613b07712e66032f42a2b62f1c0fd816843eeeb59825fb97a",
+            "lines": [
+              126,
+              207
+            ],
+            "span_lines": 82,
+            "dimensions": {
+              "symbol_count": 7,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 1,
+              "forwarding_unknown_symbol_count": 2,
+              "context_lines": 128,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 2,
+              "unresolved_call_count": 3,
+              "external_or_unindexed_call_count": 8,
+              "target_exact_caller_count": 18
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_hashmarks_repository_intelligence.py",
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 1,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 238,
+              "bytes": 9684
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/dependencies.py::_changed_current_selections",
+            "language": "python",
+            "source_identity": "sha256:e3b0cb2f3cf21a4c21f7185208e908f28d5242cbb7dba77c1b488fa4b650174f",
+            "lines": [
+              579,
+              656
+            ],
+            "span_lines": 78,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 1,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 120,
+              "verifier_file_count": 184,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 40,
+              "target_exact_caller_count": 2
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py",
+              "backend/tests/factories/dependency_observations.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 181,
+            "file": {
+              "lines": 961,
+              "bytes": 42790
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py::prompt_observation",
+            "language": "python",
+            "source_identity": "sha256:a34e0e6e4f606567c9ac37f1c9e16d409dffbfdedd4b8eece5ff690e08bc6570",
+            "lines": [
+              398,
+              463
+            ],
+            "span_lines": 66,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 1,
+              "context_lines": 121,
+              "verifier_file_count": 182,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 1,
+              "external_or_unindexed_call_count": 28,
+              "target_exact_caller_count": 1
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": false,
+              "unresolved_caller_candidates": 25
+            },
+            "verification_paths": [
+              "backend/tests/unit/integrations/test_agent_required_repository_evidence.py",
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact",
+                "exact-caller"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 1,
+            "verification_paths_omitted": 179,
+            "file": {
+              "lines": 501,
+              "bytes": 21903
+            }
+          },
+          {
+            "target": "backend/src/oh_goon/integrations/hashmarks/development_verification.py::nominate_changed_verification.nominate_root",
+            "language": "python",
+            "source_identity": "sha256:1c1d7bd81e1d89837a5f07b1abb6d8610777f06b2463775cdf732a5443271f6c",
+            "lines": [
+              132,
+              196
+            ],
+            "span_lines": 65,
+            "dimensions": {
+              "symbol_count": 4,
+              "file_count": 2,
+              "max_navigation_depth": 1,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 145,
+              "verifier_file_count": 183,
+              "cross_file_symbol_count": 1,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 15,
+              "target_exact_caller_count": 0
+            },
+            "coverage": {
+              "call_analysis": "bounded-static",
+              "call_limit_reached": false,
+              "candidate_search_bounded": false,
+              "caller_reference_bound_complete": true,
+              "unresolved_caller_candidates": 0
+            },
+            "verification_paths": [
+              "backend/tests/dependency_complete/test_agent_codex_service_execution.py",
+              "backend/tests/dependency_complete/test_fleet_plan_native_steps.py",
+              "backend/tests/factories/dependency_observations.py"
+            ],
+            "verification_path_reasons": [
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ],
+              [
+                "file-impact"
+              ]
+            ],
+            "exact_test_caller_files": 0,
+            "verification_paths_omitted": 180,
+            "file": {
+              "lines": 225,
+              "bytes": 10906
+            }
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "execution_effect": "none",
+        "overlap": {
+          "scope": "scoped-files",
+          "bounds": {
+            "files": 256,
+            "bytes": 8388608,
+            "groups_per_family": 8,
+            "sites_per_group": 4,
+            "python_body_nodes": 512
+          },
+          "scanned_path_range": [
+            "backend/src/oh_goon/integrations/hashmarks/__init__.py",
+            "backend/src/oh_goon/integrations/hashmarks/verification_selection_primitives.py"
+          ],
+          "files_observed": 13,
+          "files_skipped": 0,
+          "skip_reasons": {},
+          "more_files": false,
+          "body_limit_count": 3,
+          "invalid_symbol_span_count": 0,
+          "negative_evidence_admissible": false,
+          "file_names": {
+            "observed_groups": 1,
+            "groups": [
+              {
+                "kind": "file",
+                "shared_terms": "selection verification",
+                "site_count": 2,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 1,
+                    "name": "verification_selection"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection_primitives.py",
+                    "line": 1,
+                    "name": "verification_selection_primitives"
+                  }
+                ]
+              }
+            ]
+          },
+          "symbol_names": {
+            "observed_groups": 10,
+            "groups": [
+              {
+                "kind": "symbol",
+                "shared_terms": "dependency verification",
+                "site_count": 2,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/dependencies.py",
+                    "line": 538,
+                    "name": "project_dependency_verification"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/development_verification.py",
+                    "line": 53,
+                    "name": "_dependency_verification"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "error hashmarks",
+                "site_count": 4,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 35,
+                    "name": "HashmarksRepositoryIntelligenceInputError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/runtime_contract.py",
+                    "line": 10,
+                    "name": "HashmarksRuntimeContractError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/source_facts.py",
+                    "line": 22,
+                    "name": "HashmarksSourceInputError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection_primitives.py",
+                    "line": 19,
+                    "name": "HashmarksVerificationSelectionInputError"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "error input",
+                "site_count": 3,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 35,
+                    "name": "HashmarksRepositoryIntelligenceInputError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/source_facts.py",
+                    "line": 22,
+                    "name": "HashmarksSourceInputError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection_primitives.py",
+                    "line": 19,
+                    "name": "HashmarksVerificationSelectionInputError"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "evidence hashmarks",
+                "site_count": 7,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 21,
+                    "name": "HashmarksEvidenceKind"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/source_facts.py",
+                    "line": 31,
+                    "name": "HashmarksSourceEvidence"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 53,
+                    "name": "hashmarks_evidence_identity"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 42,
+                    "name": "HashmarksEvidenceDisclosure"
+                  }
+                ],
+                "next_sites_cursor": "1.3.4"
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "evidence repository",
+                "site_count": 5,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 63,
+                    "name": "VerifiedHashmarksRepositoryEvidence"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_scope.py",
+                    "line": 129,
+                    "name": "RepositoryEvidenceScope"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 126,
+                    "name": "bind_hashmarks_repository_evidence"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 210,
+                    "name": "load_hashmarks_repository_evidence"
+                  }
+                ],
+                "next_sites_cursor": "1.4.4"
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "hashmarks identity",
+                "site_count": 4,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/identity.py",
+                    "line": 16,
+                    "name": "HashmarksTreeIdentity"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/runtime_contract.py",
+                    "line": 35,
+                    "name": "loaded_hashmarks_producer_identity"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 53,
+                    "name": "hashmarks_evidence_identity"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/identity.py",
+                    "line": 23,
+                    "name": "HashmarksIdentityResult"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "hashmarks load",
+                "site_count": 2,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 210,
+                    "name": "load_hashmarks_repository_evidence"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 57,
+                    "name": "load_hashmarks_verification_selection"
+                  }
+                ]
+              },
+              {
+                "kind": "symbol",
+                "shared_terms": "hashmarks selection",
+                "site_count": 3,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 16,
+                    "name": "VerifiedHashmarksVerificationSelection"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection_primitives.py",
+                    "line": 19,
+                    "name": "HashmarksVerificationSelectionInputError"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/verification_selection.py",
+                    "line": 57,
+                    "name": "load_hashmarks_verification_selection"
+                  }
+                ]
+              }
+            ],
+            "next_cursor": "1.8"
+          },
+          "cursor_prefix": "o1.5ROuNJkj7DmPPBfVPrdh39Ko4a6reo4gMCoDfgH7o54.",
+          "python_bodies": {
+            "observed_groups": 0,
+            "groups": []
+          },
+          "python_defaults": {
+            "observed_groups": 2,
+            "groups": [
+              {
+                "key": "context",
+                "syntax": "different-literals",
+                "site_count": 2,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/dependencies.py",
+                    "line": 324,
+                    "name": "context",
+                    "kind": "parameter",
+                    "owner": "project_dependency_package"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py",
+                    "line": 23,
+                    "name": "CONTEXT",
+                    "kind": "class-member",
+                    "owner": "HashmarksEvidenceKind"
+                  }
+                ]
+              },
+              {
+                "key": "limit",
+                "syntax": "different-literals",
+                "site_count": 2,
+                "sites": [
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/development_verification.py",
+                    "line": 210,
+                    "name": "limit",
+                    "kind": "parameter",
+                    "owner": "observe_repository_assets"
+                  },
+                  {
+                    "path": "backend/src/oh_goon/integrations/hashmarks/source_facts.py",
+                    "line": 114,
+                    "name": "limit",
+                    "kind": "parameter",
+                    "owner": "observe_source_bindings"
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "evidence_identity": "sha256:0cd2313a6bab25c463aa8de6e9f6f204fbb75ba6d5c1f9626d4381cd6d8b46f9"
+      },
+      "selected_source_sha256": {
+        "backend/src/oh_goon/integrations/hashmarks/agent_tools.py": "ac021a789473bbe9c9df26ae94919890167bb6a6d18727af4e9e4eeb8fbb3d73",
+        "backend/src/oh_goon/integrations/hashmarks/dependencies.py": "b3319e7a161191b510c0088786fab4b4b683e930e7c4df006c2bbd6967c66301",
+        "backend/src/oh_goon/integrations/hashmarks/development_verification.py": "4acd1b20b2fb26e39f0973ee89058b672e2146e3ccea54ee6fd8abb8ce3e0d7f",
+        "backend/src/oh_goon/integrations/hashmarks/repository_intelligence.py": "acfaae01906d1fa47be2fef4f5c17e1daa82cb76c17789195686b363e6d6941b"
+      }
+    }
+  ]
+}

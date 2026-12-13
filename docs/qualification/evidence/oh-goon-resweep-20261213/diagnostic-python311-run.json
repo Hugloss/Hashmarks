@@ -1,0 +1,8 @@
+{
+  "exit_code": 130,
+  "reason": "Stopped the unsupported-runtime attempt during current-checkout indexing after all three frozen observations completed; replacing with matched Python3.12 corpus comparison.",
+  "completed_observations": 3,
+  "in_flight_current_observations_counted": 0,
+  "worktree_changes": "none",
+  "log": "diagnostic-python311-output.txt"
+}

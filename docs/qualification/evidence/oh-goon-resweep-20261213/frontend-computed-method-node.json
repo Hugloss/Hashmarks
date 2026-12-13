@@ -1,0 +1,50 @@
+[
+  {
+    "name": "object_write",
+    "source": "globalThis.ownerLoads=0;\nconst other=()=>'owner'; const object={ [require=other](require) {} }; require('./owner.cjs');\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":0}\n",
+    "stderr": ""
+  },
+  {
+    "name": "class_write",
+    "source": "globalThis.ownerLoads=0;\nconst other=()=>'owner'; class Example { [require=other](require) {} } require('./owner.cjs');\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":0}\n",
+    "stderr": ""
+  },
+  {
+    "name": "object_key",
+    "source": "globalThis.ownerLoads=0;\nconst object={ [require('./owner.cjs')](require) {} };\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":1}\n",
+    "stderr": ""
+  },
+  {
+    "name": "class_key",
+    "source": "globalThis.ownerLoads=0;\nclass Example { [require('./owner.cjs')](require) {} }\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":1}\n",
+    "stderr": ""
+  },
+  {
+    "name": "object_eval",
+    "source": "globalThis.ownerLoads=0;\nconst text=\"require=()=>'owner'\"; const object={ [eval(text)](require) {} }; require('./owner.cjs');\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":0}\n",
+    "stderr": ""
+  },
+  {
+    "name": "class_eval",
+    "source": "globalThis.ownerLoads=0;\nconst text=\"require=()=>'owner'\"; class Example { [eval(text)](require) {} } require('./owner.cjs');\nconsole.log(JSON.stringify({ownerLoads:globalThis.ownerLoads}));\n",
+    "node_version": "v24.24.0",
+    "exit_code": 0,
+    "stdout": "{\"ownerLoads\":0}\n",
+    "stderr": ""
+  }
+]

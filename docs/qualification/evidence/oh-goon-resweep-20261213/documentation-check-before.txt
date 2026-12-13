@@ -1,0 +1,40 @@
+F.                                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_repository_local_markdown_links_resolve _________________
+
+    def test_repository_local_markdown_links_resolve() -> None:
+        missing: list[str] = []
+
+        for source in _markdown_files():
+            text = source.read_text(encoding="utf-8")
+            raw_targets = [
+                *(_INLINE_LINK_RE.findall(text)),
+                *(_REFERENCE_LINK_RE.findall(text)),
+                *(_HTML_HREF_RE.findall(text)),
+            ]
+            for raw in raw_targets:
+                target = _link_target(raw)
+                if target is None:
+                    continue
+                resolved = _resolve_local_target(source, target)
+                if not resolved.exists():
+                    missing.append(
+                        f"{source.relative_to(ROOT).as_posix()}: {raw} -> "
+                        f"{resolved.relative_to(ROOT).as_posix()}"
+                    )
+
+>       assert missing == [], "dangling repository-local Markdown links:\n" + "\n".join(
+            missing
+        )
+E       AssertionError: dangling repository-local Markdown links:
+E         docs/qualification/OH_GOON_NAVIGATION_PROFILE.md: require -> docs/qualification/require
+E         docs/qualification/OH_GOON_NAVIGATION_PROFILE.md: require -> docs/qualification/require
+E       assert ['docs/qualif...tion/require'] == []
+E
+E         Left contains 2 more items, first extra item: 'docs/qualification/OH_GOON_NAVIGATION_PROFILE.md: require -> docs/qualification/require'
+E         Use -v to get more diff
+
+tests/test_documentation_links.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_documentation_links.py::test_repository_local_markdown_links_resolve
+1 failed, 1 passed in 1.60s

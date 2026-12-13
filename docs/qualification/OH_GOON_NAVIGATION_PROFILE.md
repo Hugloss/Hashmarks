@@ -7,6 +7,193 @@
 > current findings record. The source candidate below continues that record;
 > it does not change the already published v0.37.0 artifacts.
 
+## Renewed sweep after the consolidated fixes
+
+This continuation starts from merged [PR #551](https://github.com/Hugloss/Hashmarks/pull/551),
+Hashmarks source `c54e29338ea195a531f407b51d72753c3f72cf00`. It keeps the original
+Oh-Goon corpus `9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025` for comparison and also
+admits current Oh-Goon `3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd`, the merged
+consumer fix from PR #286. The latest published Hashmarks release checked for
+this sweep remains v0.37.0; the improved source and these further repairs are
+source candidates, not replacements for the published wheel or standalone.
+
+### Two further observer defects
+
+| Finding | Reproduction on merged main | Repair |
+| --- | --- | --- |
+| H16 — forwarding evidence can mix source revisions | After canonical source admission, change `def owner(): return 1` into `def owner(): return helper()`. Both locality and navigation-profile retained the old identity and zero indexed calls but reported forwarding from the changed file. Unavailable canonical bytes could likewise acquire a known forwarding fact from a live-path reread. | Classify forwarding from the Python AST of the bytes already admitted for measurement. Retain the tree in existing per-read reuse; missing or unparseable admitted source remains unknown. |
+| H17 — computed method keys use the wrong lexical scope | Object/class method parameters incorrectly shadowed loader calls in the computed key. Conversely, a key assignment or direct `eval` could fail to qualify the enclosing loader, manufacturing a CommonJS dependency/test association. | Assign the computed key to its enclosing scope in the existing native binding interpreter. Parameters and method bodies retain their function scope. Advance the interpreter signature from v7 to v8 so old indexed relationships are requalified. |
+
+These are generic fixtures exposed while extending the dogfood controls; they
+are not claims that these exact patterns occur in Oh-Goon. Both repairs are
+**OBSERVER / KEEP COHESIVE** changes in the existing measurement and binding
+owners. No new graph, persistent cache, execution authority or syntax fallback
+is introduced.
+
+For H16, the raced observation now consistently describes the admitted older
+source. A subsequent normal observation advances the generation and reports
+the new source and helper call. The repair adds no source read; multiple profile
+targets in the same file share its measurement read and parsed tree. Other
+locality subsystems keep their existing read contracts; this does not establish
+an additional atomic-snapshot guarantee for every relationship observation.
+
+For H17, these two valid CommonJS specimens require different evidence:
+
+```javascript
+const other = () => 'owner';
+const object = { [require = other] (require) {} };
+require('../src/owner.cjs'); // enclosing loader was written: unknown
+```
+
+```javascript
+const object = { [require('../src/owner.cjs')] (require) {} };
+// the method parameter does not shadow its computed key
+```
+
+Thirteen public before/after specimens withdrew four false associations,
+restored two valid associations and preserved seven controls. Six independent
+Node specimens corroborated their module-load behavior. Nine additional review
+probes preserved nested-function/class scopes, getters, static generators and
+parameter-default boundaries. The production result remains bounded lexical
+evidence: it does not prove execution, successful evaluation or complete loader
+semantics, and JavaScript exact call analysis stays unavailable.
+
+The [validation manifest](evidence/oh-goon-resweep-20261213/validation.json)
+links the retained native packets, failed and successful regression output,
+fixture drivers, independent review controls and source-archive proof.
+
+| Qualification | Observed result |
+| --- | --- |
+| Earlier source boundaries before these repairs | 301 checks passed across span/cache/parser, selection/continuation/interface and frontend relationship rings |
+| New final regression cases on merged main | 31 failed, 15 passed across the two defects |
+| Same new cases after repair | 46 passed |
+| Combined candidate source ring | 294 passed, including all 46 new cases |
+| Source-installed CLI/native-range validator ring | 88 passed |
+| Independent source-ZIP extraction | 126 passed; 1,549 tracked blobs verified and all 1,020 Python source/test blobs match the candidate |
+| Integration with subsequently merged PRs #553/#554 | 182 passed, including the 46 new cases and 136 checks for the merged boundaries |
+| Canonical hygiene | Configured Ruff formatting/lint, zero complexity debt and no oversized production files |
+| Static checks | One source compileall; Pyright and ty passed on the six changed production/test modules |
+
+All executed test and corpus processes were restricted to CPUs 0 and 1. The
+source tests used locked Python 3.11.18. Corpus qualification uses Python 3.12,
+matching Oh-Goon's declared minimum. The initial Python 3.11 corpus attempt is
+retained as diagnostic evidence; its parser coverage must not be attributed
+solely to a Hashmarks implementation change. Historical comparison evidence
+used Python 3.14.10. Timings across these environments or cache states are not
+speed comparisons.
+
+An initial installed-console check correctly rejected a mixed environment:
+the test process loaded the candidate while the console script still loaded
+the baseline. Materializing the same committed dependency lock against the
+candidate produced the passing 88-case run without a production change. A
+preliminary native fixture collection also contained three strict-class
+`eval`-parameter examples rejected by JavaScript; they were removed before
+the final 39-case ECMAScript comparison. Both intermediate results remain in
+the evidence rather than contributing to the final pass counts.
+
+This is the persistent source-candidate validation tier. The ZIP is one
+deterministic implementation snapshot; later report/receipt additions do not
+change its verified production or test blobs. No standalone rebuild or release
+publication is claimed. Read-only patch checks against concurrent PR #553 at
+`09600cc030741e7ed097e5171cf33fcc0aefdad1` and PR #554 at
+`662cfce130d2f203cbeb74fa59dc9eb48ffb5c05` both passed. Their production owners
+are disjoint from this repair; that check does not claim combined execution.
+
+Both PRs subsequently merged. A separate local integration at main
+`2d02c355576f02002729721fa90f7aac681c66e4`, plus exactly the eight-file source
+repair, produced tree `c7d12b8b4b58a03065384fe3b0b55476c1f560f5` and passed all
+182 focused tests. The [integration receipt](evidence/oh-goon-resweep-20261213/main-integration-receipt.json)
+records the imported source paths, unchanged combined tree and per-file test
+counts. The frozen source-archive and corpus proofs keep their original pins.
+
+An actual unchanged three-file index was reopened from interpreter v7 under v8:
+generation 1 advanced to 2, all three native artifacts were reparsed, and the
+incorrect `tests/write.test.cjs` relationship was replaced by the valid
+`tests/key.test.cjs` relationship. A further warm reopen retained generation 2
+with zero parses and three reused artifacts. Repository identity stayed equal.
+
+### Repeated corpus observations
+
+On the frozen Oh-Goon revision, the two earlier request sets retain identical
+selected-source hashes and no changed fields across schema/version, repository
+identity, bounds, coverage, selection, summary, full targets, negative-evidence
+and execution fields. The historical producer used Python 3.14.10; this replay
+uses 3.12.16, so this is observed retention without a timing comparison.
+
+The [historical comparison](evidence/oh-goon-resweep-20261213/historical-comparison-312.json)
+retains that earlier request evidence. The completed
+[matched comparison](evidence/oh-goon-resweep-20261213/replay-comparison.json)
+contains six main/candidate pairs: three requests on each of the two Oh-Goon
+revisions, producing twelve raw profile packets. All six pairs have identical
+selected-source hashes and zero semantic differences across full targets,
+coverage, summary and overlap observations. Expected producer, parser,
+measurement/evidence identities, index generation and overlap cursor binding
+are enumerated separately from semantic changes; source identities are compared.
+The candidate is source commit `5f03c6544c962c06d034354c46422426988652a9`,
+tree `882038b7b800fb3b915e262e49ed44c2b5891f86`.
+
+Both producers reported the following values for each request. Differences
+between the frozen and current rows describe the changed consumer source.
+
+| Oh-Goon revision | Request | Eligible / selected | Symbols | Files | Context lines | Related verifier files |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Frozen `9dd7f9a` | Frontend, limit 8 | 932 / 8 | 8 | 8 | 2,151 | 0 |
+| Frozen `9dd7f9a` | Six exact backend targets | 6 / 6 | 25 | 11 | 1,303 | 442 |
+| Frozen `9dd7f9a` | Hashmarks integration, limit 8 with overlap | 101 / 8 | 32 | 8 | 1,176 | 184 |
+| Current `3594bda` | Frontend, limit 8 | 934 / 8 | 8 | 8 | 2,151 | 0 |
+| Current `3594bda` | Six exact backend targets | 6 / 6 | 28 | 11 | 1,339 | 442 |
+| Current `3594bda` | Hashmarks integration, limit 8 with overlap | 110 / 8 | 37 | 7 | 1,203 | 184 |
+
+The actual v7-to-v8 upgrade of that frozen repository advanced generation 1 to 2,
+reparsed 474 ECMAScript artifacts and reused 2,920 unaffected artifacts across
+3,394 admitted members. It reported zero parse errors and preserved the
+workspace fingerprint. Zero verifier paths in the frontend row is a bounded
+observation with unavailable exact call analysis, not proof of absent tests.
+
+After both frozen observations completed, the external harness used ordinary
+Git to switch the same clean consumer worktree to `3594bda`. Each producer then
+observed that source transition through normal CodeMap synchronization: both
+parsed 106 artifacts, reused 3,288 and reported zero parse errors over 3,394
+admitted members. Baseline generation advanced from 1 to 2; candidate generation
+advanced from 2 to 3. The receipts retain clean source status before and after,
+unchanged producer Python bytes and the native Git transition. No database
+source identity or parser signature was rewritten by the harness.
+
+The final corpus environment was Python 3.12.16 with the committed dependency
+lock and CPU affinity `[0, 1]`. An initial candidate preparation stopped before
+opening CodeMap because the copy helper rejected an empty `context-cas`
+directory. Its failed preparation and successful ordinary directory-copy retry
+are retained separately. Periodic `faulthandler` stack dumps in the logs are
+diagnostics, not deadlines or failed profile observations.
+
+The index economics are retained as a further measurement to investigate:
+33,247,265 source bytes produced 826,632,688 workspace-map bytes in the baseline
+build, with 3,862,975 lexical occurrences. After the parser upgrade the observed
+map footprint was 935,183,320 bytes. These include different index/cache states;
+they do not establish an implementation regression or a speed comparison.
+Any representation change requires the existing frozen-corpus evidence-value
+calibration before reducing persisted repository evidence.
+
+### Retained consumer fixes and deliberate limitations
+
+The current Oh-Goon source retains O1's live terminal Run owner, O2's exact
+selected-symbol/source checks, and O3's shared prompt provenance validation.
+Their source and test declarations are pinned in the evidence ledger; the
+Oh-Goon test suite was not executed in this producer-focused sweep.
+
+Automatic profiling still excludes unaddressable `::` and surrounding-whitespace
+filenames before applying the selection bound, preserving valid siblings.
+Interior spaces remain supported. Explicit unavailable profile locators fail;
+these controls are **NO_CHANGE**, not a new locator redesign. Source-visible
+search hits and addressable locality targets remain distinct capabilities.
+
+Oh-Goon still pins the released v0.37.0 syntax-enabled wheel. Its inspected
+consumer entry points use search/locality and do not yet explicitly expose the
+new navigation-profile operation. Source-candidate dogfood therefore does not
+prove consumer dependency adoption. Alias/compiler-resolution availability and
+bounded relationship coverage remain disclosed limits; zero observed paths do
+not establish absence.
+
 ## Continued implementation: source extents and import spellings
 
 Further controls against PR #550 at
