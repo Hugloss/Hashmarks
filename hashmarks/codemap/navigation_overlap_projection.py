@@ -1,0 +1,151 @@
+"""Stateless continuation of the bounded overlap sample, with no new reads."""
+
+from __future__ import annotations
+
+import base64
+import re
+from dataclasses import dataclass
+from typing import NamedTuple
+
+from .repository_observation import packet_digest
+
+_FAMILIES = ("file_names", "symbol_names", "python_bodies", "python_defaults")
+_CURSOR = re.compile(
+    r"(o1\.[A-Za-z0-9_-]{43}\.)([0-3])\.(0|[1-9][0-9]{0,8})(?:\.([1-9][0-9]{0,8}))?"
+)
+
+
+class OverlapSite(NamedTuple):
+    path: str
+    line: int
+    name: str
+    kind: str = ""
+    owner: str = ""
+
+    def record(self) -> dict[str, object]:
+        record: dict[str, object] = {
+            "path": self.path,
+            "line": self.line,
+            "name": self.name,
+        }
+        if self.kind:
+            record.update(kind=self.kind, owner=self.owner or None)
+        return record
+
+
+class OverlapGroup(NamedTuple):
+    sites: list[OverlapSite]
+    facts: dict[str, str]
+
+    def page(self, suffix: str, offset: int, limit: int) -> dict[str, object]:
+        """Only materialize records for the requested slice."""
+        end = offset + limit
+        group: dict[str, object] = {
+            **self.facts,
+            "site_count": len(self.sites),
+            "sites": [site.record() for site in self.sites[offset:end]],
+        }
+        if end < len(self.sites):
+            group["next_sites_cursor"] = f"{suffix}.{end}"
+        return group
+
+
+@dataclass(frozen=True)
+class OverlapCursor:
+    prefix: str
+    family: str
+    group_offset: int
+    site_offset: int = 0
+
+    def offsets(self) -> dict[str, object]:
+        return {
+            "family": self.family,
+            "group_offset": self.group_offset,
+            **({"site_offset": self.site_offset} if self.site_offset else {}),
+        }
+
+    def validate(
+        self, groups: list[OverlapGroup], group_limit: int, site_limit: int
+    ) -> None:
+        if self.group_offset >= len(groups):
+            raise ValueError("overlap cursor group offset is outside the observation")
+        if self.site_offset:
+            valid = (
+                self.site_offset < len(groups[self.group_offset].sites)
+                and self.site_offset % site_limit == 0
+            )
+        else:
+            valid = self.group_offset > 0 and self.group_offset % group_limit == 0
+        if not valid:
+            raise ValueError("overlap cursor offset is not a continuation boundary")
+
+
+def parse_overlap_cursor(value: str | None) -> OverlapCursor | None:
+    """Reject malformed or oversized transport before synchronizing the repository."""
+    if value is None:
+        return None
+    match = _CURSOR.fullmatch(value) if isinstance(value, str) else None
+    if not match:
+        raise ValueError(
+            "invalid overlap_cursor: join cursor_prefix and the returned suffix"
+        )
+    prefix, family, group, site = match.groups()
+    return OverlapCursor(prefix, _FAMILIES[int(family)], int(group), int(site or 0))
+
+
+def _prefix(binding: dict[str, object], families: dict[str, list[OverlapGroup]]) -> str:
+    # Qualify the entire ordered sample, including repeated occurrences. Digest
+    # one group at a time to avoid serializing all sites into one large buffer.
+    identities = {
+        key: [packet_digest("navigation-overlap-group.v1", group) for group in groups]
+        for key, groups in families.items()
+    }
+    digest = packet_digest("navigation-overlap.v1", [binding, identities])
+    token = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode("ascii").rstrip("=")
+    return f"o1.{token}."
+
+
+@dataclass(frozen=True)
+class OverlapProjection:
+    group_limit: int
+    site_limit: int
+
+    def _family(
+        self, key: str, groups: list[OverlapGroup], cursor: OverlapCursor | None
+    ) -> tuple[dict[str, object], bool]:
+        if cursor and cursor.family != key:
+            return {"observed_groups": len(groups), "groups": []}, False
+        index = _FAMILIES.index(key)
+        start = cursor.group_offset if cursor else 0
+        site = cursor.site_offset if cursor else 0
+        end = start + (1 if site else self.group_limit)
+        rows = [
+            group.page(f"{index}.{offset}", site, self.site_limit)
+            for offset, group in enumerate(groups[start:end], start)
+        ]
+        page: dict[str, object] = {"observed_groups": len(groups), "groups": rows}
+        if not site and end < len(groups):
+            page["next_cursor"] = f"{index}.{end}"
+        return page, "next_cursor" in page or any(
+            "next_sites_cursor" in row for row in rows
+        )
+
+    def project(
+        self,
+        families: dict[str, list[OverlapGroup]],
+        binding: dict[str, object],
+        cursor: OverlapCursor | None,
+    ) -> dict[str, object]:
+        prefix = None
+        if cursor:
+            prefix = _prefix(binding, families)
+            if cursor.prefix != prefix:
+                raise ValueError("overlap cursor no longer matches this observation")
+            cursor.validate(families[cursor.family], self.group_limit, self.site_limit)
+        result: dict[str, object] = {}
+        for key, groups in families.items():
+            result[key], more = self._family(key, groups, cursor)
+            if more:
+                prefix = prefix or _prefix(binding, families)
+                result["cursor_prefix"] = prefix
+        return result

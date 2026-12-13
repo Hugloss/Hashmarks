@@ -12,10 +12,10 @@ from .change_line_evidence import (
     normalize_changed_line_spans,
     observe_changed_line_spans,
 )
+from .change_relationship_projection import change_impact_roles
 from .decision_session import ReadScope, ReadScopeOwner, diagnostic_producer
 from .model import EvidenceVisibility
 from .project_impact_codec import compact_project_impact
-from .repository_domains import RepositoryDomain, classify_repository_path
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
@@ -117,6 +117,7 @@ class _ImpactState:
     reads: DecisionScope
     changed: tuple[str, ...]
     per_surface_limit: int
+    excluded: set[str] = field(default_factory=set)
     surfaces: dict[str, list[dict[str, object]]] = field(
         default_factory=lambda: {
             role: []
@@ -138,27 +139,6 @@ class _ImpactState:
         default_factory=dict
     )
 
-    @staticmethod
-    def roles(path: str) -> tuple[str, ...]:
-        domains = set(classify_repository_path(path))
-        roles: list[str] = []
-        if RepositoryDomain.TEST in domains:
-            roles.append("verification")
-        if domains & {RepositoryDomain.CONTRACT, RepositoryDomain.OWNERSHIP}:
-            roles.append("contract")
-        if domains & {
-            RepositoryDomain.BUILD,
-            RepositoryDomain.CONFIG,
-            RepositoryDomain.PLAN,
-            RepositoryDomain.SCRIPT,
-        }:
-            roles.append("build_config")
-        if domains & {RepositoryDomain.ARCHITECTURE, RepositoryDomain.DOC}:
-            roles.append("orientation")
-        if RepositoryDomain.SOURCE in domains and RepositoryDomain.TEST not in domains:
-            roles.append("implementation")
-        return tuple(dict.fromkeys(roles)) or ("other",)
-
     def visible(self, path: str) -> bool:
         row = self.reads.file_row(path)
         return (
@@ -174,7 +154,7 @@ class _ImpactState:
         roles = (
             (candidate.force_role,)
             if candidate.force_role is not None
-            else self.roles(path)
+            else change_impact_roles(path)
         )
         for role in roles:
             surface = self.surfaces.get(role)
@@ -354,6 +334,14 @@ class ChangeImpactMixin(ReadScopeOwner):
             self = cast("RepositoryChanges", self)
         state = _ImpactState(self.reads, normalized, impact_limit_per_surface)
         for changed in normalized:
+            # A caller-reported path is still accounted for when it cannot be
+            # used as a relationship or project root, even without an index row.
+            if (
+                self.source.files.decide(changed).evidence_visibility
+                is EvidenceVisibility.DENY
+            ):
+                state.excluded.add(changed)
+                continue
             root_projects = {
                 str(row.get("project_id") or "")
                 for row in self.native._fresh_projects_for_path(changed)[:1]
@@ -565,29 +553,20 @@ class ChangeImpactMixin(ReadScopeOwner):
     ) -> list[dict[str, object]]:
         evidence: list[dict[str, object]] = []
         for path in state.changed:
-            row = state.reads.file_row(path)
-            if row is None:
-                evidence.append(
-                    {
-                        "path": path,
-                        "state": "missing",
-                        "roles": list(state.roles(path)),
-                    }
+            visibility = EvidenceVisibility.DENY if path in state.excluded else None
+            if visibility is None and (row := state.reads.file_row(path)) is not None:
+                visibility = EvidenceVisibility(str(row["evidence_visibility"]))
+            item: dict[str, object] = {
+                "path": path,
+                "state": "missing",
+                "roles": list(change_impact_roles(path)),
+            }
+            if visibility is not None:
+                item["state"] = (
+                    "excluded" if visibility is EvidenceVisibility.DENY else "indexed"
                 )
-                continue
-            visibility = EvidenceVisibility(str(row["evidence_visibility"]))
-            evidence.append(
-                {
-                    "path": path,
-                    "state": (
-                        "excluded"
-                        if visibility is EvidenceVisibility.DENY
-                        else "indexed"
-                    ),
-                    "roles": list(state.roles(path)),
-                    "evidence_visibility": visibility.value,
-                }
-            )
+                item["evidence_visibility"] = visibility.value
+            evidence.append(item)
         return evidence
 
     @staticmethod

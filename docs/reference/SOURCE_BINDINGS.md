@@ -166,6 +166,16 @@ copy supplies no such write. Aliases of the builtin namespace operations
 `globals`, `locals`, `vars` and `exec` retain the same lexical checks as
 their direct spellings. A shadowing parameter cannot prove a builtin operation.
 
+Mutation qualification must also finish within its own alias, expression and
+supporting-range bounds. If the receiver, builtin writer or namespace alias
+cannot be qualified because one of those bounds is exhausted, the member's
+binding observation is unavailable, its completeness is unknown and its observed
+fact count is null. A small returned-fact limit cannot hide that failure. Call
+consumers retain non-exact targets and incomplete reverse observations when
+those mutation facts are unavailable. Ordinary unsupported callable aliases
+still retain their existing unknown facts; they are not treated as mutation
+failures merely because their runtime target is unknown.
+
 ### Parameters, defaults and local helper calls
 
 Consider a Python member:

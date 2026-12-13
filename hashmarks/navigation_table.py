@@ -6,8 +6,59 @@ import json
 from typing import cast
 
 
-def _row(target: dict[str, object]) -> str:
-    dimensions = cast("dict[str, int]", target["dimensions"])
+def _safe(value: object) -> str:
+    return json.dumps(str(value))[1:-1]
+
+
+def _language_row(facts: dict[str, object]) -> str:
+    calls = facts["builtin_call_extraction"]
+    if facts["declaration_basis"] == "configured-provider-index":
+        relationship = "calls and refs unknown"
+    elif calls == "python-ast":
+        relationship = "bounded calls, refs and test associations"
+    else:
+        references = (
+            "module-imports"
+            if facts["declaration_basis"] == "native-syntax"
+            else "unknown"
+        )
+        relationship = f"built-in calls: {_safe(calls)}, refs {references}, tests bounded-file-impact"
+    parsed = facts["syntax_qualified_files"]
+    count = facts["indexed_files"]
+    if parsed is not None and parsed != count:
+        count = f"{parsed}/{count} syntax qualified"
+    return f"{_safe(facts['language'])} ({count}): declarations {_safe(facts['declaration_basis'])}, {relationship}"
+
+
+def _scope_rows(packet: dict[str, object]) -> list[str]:
+    scope = cast("dict[str,object]", packet.get("coverage"))
+    if not scope:
+        return ["Source/parser coverage was not reported."]
+    excluded = cast("dict[str,int]", scope["excluded_files"])
+    languages = cast("list[dict[str,object]]", scope["languages"])
+    unit = "file" if scope["indexed_files"] == 1 else "files"
+    rows = [
+        f"Coverage: {scope['indexed_files']} source-visible indexed {unit}, {scope['admitted_files']} admitted"
+    ]
+    if scope["selection_state"] == "policy-denied":
+        rows[0] += " (policy-denied)"
+    if excluded:
+        rows[0] += ". Excluded: " + ", ".join(
+            f"{n} {_safe(k)}" for k, n in excluded.items()
+        )
+    rows.extend(_language_row(facts) for facts in languages)
+    if "native-syntax-unavailable" in excluded:
+        rows.append(
+            "Native syntax unavailable. Python installs can use hashmarks[syntax]. Standalone builds need syntax support."
+        )
+    return rows
+
+
+def _metric(value: int, analysis: object) -> str:
+    return str(value) if value or analysis == "bounded-static" else "?"
+
+
+def _limits(target: dict[str, object]) -> list[str]:
     coverage = cast("dict[str, object]", target["coverage"])
     limits = []
     if coverage["call_limit_reached"]:
@@ -16,46 +67,145 @@ def _row(target: dict[str, object]) -> str:
         limits.append("candidates")
     if not coverage["caller_reference_bound_complete"]:
         limits.append("refs")
+    return limits
+
+
+def _row(target: dict[str, object]) -> str:
+    dimensions = cast("dict[str, int]", target["dimensions"])
+    coverage = cast("dict[str, object]", target["coverage"])
+    limits = _limits(target)
+    analysis = coverage.get("call_analysis", "unknown")
     # Keep repository-controlled identifiers on one terminal-safe line.
-    name = json.dumps(target["target"])[1:-1]
+    name = _safe(target["target"])
     file_lines = cast("dict[str,object]", target["file"])["lines"]
     return (
         f"{file_lines if file_lines is not None else '?':>7} {target['span_lines']:>6} {dimensions['context_lines']:>8} "
         f"{dimensions['file_count']:>6} {dimensions['symbol_count']:>8} "
-        f"{dimensions['unresolved_call_count']:>10} "
-        f"{dimensions['external_or_unindexed_call_count']:>8} "
-        f"{dimensions['verifier_file_count']:>6}  {name}"
+        f"{_metric(dimensions['unresolved_call_count'], analysis):>10} "
+        f"{_metric(dimensions['external_or_unindexed_call_count'], analysis):>8} "
+        f"{dimensions['verifier_file_count']:>6} {_metric(cast('int', target.get('exact_test_caller_files', 0)), analysis):>6}  {name}"
+        + (
+            f"  [{_safe(target.get('language', '?'))} call analysis: {_safe(analysis)}]"
+            if analysis != "bounded-static"
+            else ""
+        )
         + (f"  [limited: {', '.join(limits)}]" if limits else "")
+        + (
+            f"  [{coverage['unresolved_caller_candidates']} unresolved callers]"
+            if coverage["unresolved_caller_candidates"]
+            else ""
+        )
     )
+
+
+def _site_name(site: dict[str, object]) -> str:
+    owner = f" in {site['owner']}" if site.get("owner") else ""
+    role = f" ({site['kind']}{owner})" if "kind" in site else ""
+    return _safe(f"{site['name']}{role}")
+
+
+def _locations(
+    group: dict[str, object], sites: list[dict[str, object]], prefix: str
+) -> str:
+    paths = [_safe(str(site["path"]).removeprefix(prefix)) for site in sites]
+    if group.get("kind") == "file":
+        # A filename group always points at line 1 and uses the path's own stem.
+        return ", ".join(paths)
+    labels = [_site_name(site) for site in sites]
+    positions = [
+        f"{path}:{site['line']}" for path, site in zip(paths, sites, strict=True)
+    ]
+    if "key" in group and len(labels) > 1 and len(set(labels)) == 1:
+        return f"{labels[0]} at " + ", ".join(positions)
+    return ", ".join(
+        f"{loc} {label}" for loc, label in zip(positions, labels, strict=True)
+    )
+
+
+def _group_row(group: dict[str, object], prefix: str) -> str:
+    sites = cast("list[dict[str,object]]", group["sites"])
+    title = ""
+    if "shared_terms" in group:
+        title = f"terms: {json.dumps(group['shared_terms'])} "
+    elif "key" in group:
+        title = f"key: {json.dumps(group['key'])} "
+    syntax = f" ({_safe(group['syntax'])})" if "syntax" in group else ""
+    count = f"{group['site_count']} sites" if group["site_count"] != 1 else "1 site"
+    if len(sites) < cast("int", group["site_count"]):
+        count = f"showing {len(sites)} of {count}"
+    more = (
+        f" [more sites: {_safe(group['next_sites_cursor'])}]"
+        if group.get("next_sites_cursor")
+        else ""
+    )
+    locations = _locations(group, sites, prefix)
+    return f"  {title}{count}{syntax}  {locations}{more}"
+
+
+def _overlap_scope(
+    detail: dict[str, object], selection: dict[str, object]
+) -> tuple[list[str], str]:
+    scanned = cast("list[str]", detail.get("scanned_path_range", []))
+    reasons = cast("dict[str,int]", detail.get("skip_reasons", {}))
+    path = selection.get("path")
+    prefix = (
+        f"{path}/" if path and path != "." and scanned and scanned[0] != path else ""
+    )
+    lines = [
+        f"Overlap in {detail['files_observed']} files, {detail['files_skipped']} skipped"
+        + (" (file limit reached)" if detail["more_files"] else "")
+        + f", {detail['body_limit_count']} bodies over the limit"
+    ]
+    if scanned:
+        lines.append("Scanned " + " .. ".join(_safe(p) for p in scanned))
+    if reasons:
+        lines.append(
+            "Skipped: " + ", ".join(f"{n} {_safe(k)}" for k, n in reasons.items())
+        )
+    if prefix:
+        lines.append(f"Locations relative to {_safe(prefix)}")
+    return lines, prefix
 
 
 def _overlap_rows(packet: dict[str, object]) -> list[str]:
     if "overlap" not in packet:
         return []
     detail = cast("dict[str,object]", packet["overlap"])
-    lines = [
-        f"Overlap in {detail['files_observed']} files, {detail['files_skipped']} skipped"
-        + (" (file limit reached)" if detail["more_files"] else "")
-        + f", {detail['body_limit_count']} bodies over the limit"
-    ]
+    lines, prefix = _overlap_scope(
+        detail, cast("dict[str,object]", packet["selection"])
+    )
+    if detail.get("cursor_prefix"):
+        lines.append(
+            f"For --overlap-cursor append a suffix below to {_safe(detail['cursor_prefix'])}"
+        )
+    requested = cast(
+        "dict[str,object]",
+        cast("dict[str,object]", packet.get("bounds", {})).get(
+            "overlap_continuation", {}
+        ),
+    )
+    if requested:
+        lines.append(
+            f"Continuation for {_safe(requested['family'])}, group offset {requested['group_offset']}, site offset {requested.get('site_offset', 0)}"
+        )
     for key, label in (
         ("file_names", "Shared file names or terms"),
         ("symbol_names", "Shared symbol names or terms"),
         ("python_bodies", "Matching Python bodies"),
         ("python_defaults", "Repeated Python settings"),
     ):
+        if requested and requested["family"] != key:
+            continue
         result = cast("dict[str,object]", detail[key])
         groups = cast("list[dict[str,object]]", result["groups"])
         lines.append(f"{label} (showing {len(groups)} of {result['observed_groups']})")
-        for group in groups:
-            sites = cast("list[dict[str,object]]", group["sites"])
-            locations = ", ".join(
-                f"{site['path']}:{site['line']} {site['name']}" for site in sites
-            )
-            suffix = f" ({group['syntax']})" if "syntax" in group else ""
-            lines.append(
-                f"  {group['site_count']} sites{suffix}  " + json.dumps(locations)[1:-1]
-            )
+        lines.extend(_group_row(group, prefix) for group in groups)
+        if result.get("next_cursor"):
+            lines.append(f"  More groups: {_safe(result['next_cursor'])}")
+    if detail["more_files"]:
+        lines.append(
+            "Partial file sample. Narrow --path or compare exact targets with --overlap."
+        )
     return lines
 
 
@@ -69,20 +219,29 @@ def navigation_table(packet: dict[str, object]) -> str:
         return "\n".join(
             [
                 "No eligible indexed functions or methods observed in this scope.",
+                *_scope_rows(packet),
+                "An empty sample does not establish complete call or test relationships.",
                 *_overlap_rows(packet),
             ]
         )
     files = "file" if summary["file_count"] == 1 else "files"
     lines = "line" if summary["context_lines"] == 1 else "lines"
+    hint = []
+    if any(_limits(row) for row in rows):
+        hint.append(
+            "For a limited Target use structural-locality TARGET --max-depth 1 --call-limit 1024 --ref-limit 1024. Candidate limits still apply."
+        )
     return "\n".join(
         [
             f"{selection['selected_count']} of {selection['eligible_count']} targets "
             f"({selection['basis']}, one hop, {freshness['state']})",
-            "FileLen   Span  Context  Files  Symbols Unresolved External  Tests  Target",
+            *_scope_rows(packet),
+            "FileLen   Span  Context  Files  Symbols Unresolved External  Tests Direct  Target",
             *(_row(row) for row in rows),
             f"Selected targets span {summary['context_lines']} distinct {lines} "
             f"in {summary['file_count']} {files} including resolved direct calls.",
-            "External includes unindexed calls. The Tests column counts related files.",
+            "External includes unindexed calls. Tests = related files, Direct = exact test caller files. Test association is incomplete. ? = unknown.",
+            *hint,
             *_overlap_rows(packet),
         ]
     )

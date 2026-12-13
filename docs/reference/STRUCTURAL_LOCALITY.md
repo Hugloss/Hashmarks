@@ -12,12 +12,16 @@ The projection is repository evidence, not refactor policy. It is intended for e
 
 Use one read to compare the code around several entry points. The CLI
 synchronizes CodeMap once. The result belongs to one generation, even when
-the same callee appears under several targets.
+the same callee appears under several targets. Start at the repository root,
+narrow to the production subtree, then inspect one subsystem. Use the same
+explicit targets when comparing revisions.
 
 ```bash
 hashmarks navigation-profile --table
 hashmarks navigation-profile --path src --limit 3 --table
+hashmarks navigation-profile --path src/billing --overlap --table
 hashmarks navigation-profile src/orders.py::total src/tax.py::estimate
+hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128 --ref-limit 512
 ```
 
 ```python
@@ -46,8 +50,47 @@ Python method. A request can use either of two selection methods.
   comparing different samples.
 
 The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
-freshness, measurement bounds, selection, target rows and a summary. The
-terminal table displays a subset. Its columns have these meanings.
+freshness, measurement bounds, scope, selection, target rows and a summary.
+The CLI emits the full native profile and locality JSON without indentation.
+The terminal table displays a subset.
+
+### Parser and relationship coverage
+
+Read `coverage` before interpreting a zero. The inventory counts source-visible CodeMap records
+under the requested path or in the explicit target files before target and
+overlap limits. It admits source-visible, parsed Python files (including
+settings-only files) and other parsed files with indexed declarations.
+`excluded_files` groups the rest by reason. An unavailable grammar, a failed
+parse and a syntax node bound have separate, fixed reason codes. Raw parser
+messages can contain source text and are withheld. Denied and outline-only
+members contribute no counts. A policy-denied request path can be identified
+without disclosing whether a member exists. Pruned or unreadable files outside
+the index are unknown. No empty result proves repository absence.
+
+Language capabilities describe the admitted index. Python calls and references
+are bounded static observations. JavaScript and TypeScript declarations and
+module imports do not establish call edges or exact test callers. A complete
+reference query can still have limited language support. Each language lists
+its declaration basis, syntax qualifications, indexed edges and bounded
+verification basis. Files without a recorded parse error may be path-only.
+Configured providers keep their own provenance. Per-target `language` and
+`coverage.call_analysis` distinguish bounded Python observations, unavailable
+call analysis and unknown provider capabilities. The table displays `?`
+for unsupported zero call counts and preserves positive associations.
+
+Reverse impact and related-test traversal reuse the import owner's indexed
+JavaScript/TypeScript file candidates, including in-repository parent segments,
+runtime-to-source suffix variants and directory indexes. Re-exports follow the
+same bounded graph. Multiple indexed candidates remain advisory associations;
+they do not establish an exact runtime module or call target.
+
+Denied files do not appear in or connect reverse impact, related-test or
+navigation verification paths. Outline-only metadata remains eligible. Raw
+indexed module candidates still constrain resolution before disclosure is
+filtered, so a hidden competitor cannot make a visible owner appear unique.
+Explicit denied impact/test roots raise `PermissionError`; admitted files
+without an index row still use the existing file-admission owner. Forward
+dependency candidate reporting retains its existing contract.
 
 | Column | Meaning |
 | --- | --- |
@@ -57,14 +100,24 @@ terminal table displays a subset. Its columns have these meanings.
 | Files, Symbols | Distinct files and declarations in that context. |
 | Unresolved | Observed call sites with unresolved repository bindings. A limit marker contributes no call. |
 | External | External or unindexed calls. These and unresolved sites add no callee lines. |
-| Tests | Number of structurally related verification files. The JSON previews up to three paths and counts the rest. Inspect the assertions to determine coverage. |
+| Tests | Distinct files related by reverse file impact up to depth three, exact test calls, or both. |
+| Direct | Files with exact indexed test callers of this target. Inspect assertions to determine coverage. |
+
+The JSON previews up to three paths, exact test callers first and then other
+files, alphabetically within each set. `verification_paths_omitted` counts the
+rest. Each `verification_path_reasons` entry corresponds to the path at the
+same position in `verification_paths`. Both `file-impact` and `exact-caller`
+can apply. Use the one-hop locality query for all observed paths and reasons.
+Unresolved candidates and reference limits still apply.
 
 `summary` counts overlapping spans, shared declarations and related test
 paths once across the selected targets. It describes the selected sample.
 Every target uses one hop, up to 64 outgoing calls and up to 256 references
 per symbol. The table marks truncated calls, bounded candidate searches and
 incomplete target reference queries. Zero observed calls cannot establish
-absence. Use `structural-locality` on a specific target for full edge details.
+absence. For a limited row, copy its exact Target into `structural-locality`
+with `--max-depth 1`. Its call and reference limits each support up to 1,024.
+These options do not increase candidate search or verification depth.
 
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
@@ -97,16 +150,53 @@ entry points can identify files to compare even if their helper names differ.
 - **Python defaults.** Function parameter defaults, annotated module or
   class fields and uppercase assignments group by case-folded name.
   The output distinguishes matching constants, different constants and
-  unevaluated expressions. It withholds default values and body hashes.
+  unevaluated expressions. A site identifies a parameter, class member or
+  module assignment, with the enclosing qualified name when present. The
+  observation withholds default values and body hashes.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
 The scan reads up to 256 files in path order and up to 8 MiB of source.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
-The response reports limits, skipped file and body counts and up to eight
-groups per family with four locations each. Narrow the path for more detail.
+The response reports the first and last paths sampled, skip reasons, body
+limits and up to eight groups per family with four locations each. The table
+shows shared terms, setting keys and the number of sites omitted by each
+preview. The range includes skipped paths. For files beyond the scan, narrow
+the directory or pass up to 16 explicit targets from the files to compare.
+This produces a new sample and can change the groups. Increasing the target
+limit does not widen the scan.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+### Continue a bounded overlap preview
+
+To see more groups or sites from the **same** sample, append the returned
+`next_cursor` (family) or `next_sites_cursor` (group) suffix to the shared
+`overlap.cursor_prefix` without a separator. Treat both parts as opaque.
+The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
+`overlap_cursor` with overlap enabled. Keep the path and limit or the exact
+target list unchanged.
+
+```python
+with CodeMap(".") as repository:
+    first = repository.structure.navigation_profile(path="src", overlap=True)
+    sample = first["overlap"]
+    defaults = sample["python_defaults"]
+    if "next_cursor" in defaults:
+        page = repository.structure.navigation_profile(
+            path="src",
+            overlap=True,
+            overlap_cursor=sample["cursor_prefix"] + defaults["next_cursor"],
+        )
+```
+
+Each request reobserves the bounded sample. A change to the repository,
+policy, provider, scope or observed groups can invalidate the cursor. In
+that case start again without a cursor. Only the requested family or group
+has preview rows on a continuation. Other families retain their totals.
+`bounds.overlap_continuation` gives zero-based offsets. No cursor extends
+the file, byte or body bounds. An omitted cursor means only that this page
+has no further continuation of that kind.
 
 ## What the packet owns
 
@@ -646,6 +736,13 @@ repository declaration identity, source visibility, shadowing, ambiguity, cycles
 and the eight-hop bound still qualify resolution. Later assignments do not leave
 an earlier function declaration authoritative. Renamed facade chains retain the
 actual declaration's path and qualified name.
+
+A function-local `from .prices import total as cost` can qualify a later
+`cost()` in the same function. The import must be unconditional and uniquely
+bound before the call. Local alias references nominate possible callers for
+the same forward check. Calls before or on the import line, conflicting or
+conditional bindings, rebinding and writes to the imported member preserve
+uncertainty. A single short-name match cannot resolve them.
 
 An explicit module import can also qualify a direct call. For example,
 `import pkg.service as svc` can bind `svc.publish()` to a unique repository
