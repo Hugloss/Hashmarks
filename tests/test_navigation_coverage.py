@@ -257,7 +257,7 @@ def test_nested_default_owners_and_empty_group_previews(tmp_path: Path) -> None:
         observed = cm.structure.navigation_profile(overlap=True)
     table = navigation_table(observed)
     assert "Matching Python bodies (showing 0 of 0)" in table
-    assert 'key: "timeout" showing 2 of 2 sites' in table
+    assert 'key: "timeout" 2 sites' in table
     assert "parameter in Work.submit" in table
     assert "module-assignment" in table
 

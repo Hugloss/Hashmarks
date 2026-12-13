@@ -23,10 +23,11 @@ def _language_row(facts: dict[str, object]) -> str:
             else "unknown"
         )
         relationship = f"built-in calls: {_safe(calls)}, refs {references}, tests bounded-file-impact"
-    return (
-        f"{_safe(facts['language'])} ({facts['indexed_files']}): declarations {_safe(facts['declaration_basis'])}, "
-        + relationship
-    )
+    parsed = facts["syntax_qualified_files"]
+    count = facts["indexed_files"]
+    if parsed is not None and parsed != count:
+        count = f"{parsed}/{count} syntax qualified"
+    return f"{_safe(facts['language'])} ({count}): declarations {_safe(facts['declaration_basis'])}, {relationship}"
 
 
 def _scope_rows(packet: dict[str, object]) -> list[str]:
@@ -35,8 +36,9 @@ def _scope_rows(packet: dict[str, object]) -> list[str]:
         return ["Source/parser coverage was not reported."]
     excluded = cast("dict[str,int]", scope["excluded_files"])
     languages = cast("list[dict[str,object]]", scope["languages"])
+    unit = "file" if scope["indexed_files"] == 1 else "files"
     rows = [
-        f"Coverage: {scope['indexed_files']} source-visible indexed files, {scope['admitted_files']} admitted"
+        f"Coverage: {scope['indexed_files']} source-visible indexed {unit}, {scope['admitted_files']} admitted"
     ]
     if scope["selection_state"] == "policy-denied":
         rows[0] += " (policy-denied)"
@@ -96,11 +98,28 @@ def _row(target: dict[str, object]) -> str:
     )
 
 
-def _location(site: dict[str, object], prefix: str) -> str:
-    path = str(site["path"]).removeprefix(prefix)
+def _site_name(site: dict[str, object]) -> str:
     owner = f" in {site['owner']}" if site.get("owner") else ""
     role = f" ({site['kind']}{owner})" if "kind" in site else ""
-    return _safe(f"{path}:{site['line']} {site['name']}{role}")
+    return _safe(f"{site['name']}{role}")
+
+
+def _locations(
+    group: dict[str, object], sites: list[dict[str, object]], prefix: str
+) -> str:
+    paths = [_safe(str(site["path"]).removeprefix(prefix)) for site in sites]
+    if group.get("kind") == "file":
+        # A filename group always points at line 1 and uses the path's own stem.
+        return ", ".join(paths)
+    labels = [_site_name(site) for site in sites]
+    positions = [
+        f"{path}:{site['line']}" for path, site in zip(paths, sites, strict=True)
+    ]
+    if "key" in group and len(labels) > 1 and len(set(labels)) == 1:
+        return f"{labels[0]} at " + ", ".join(positions)
+    return ", ".join(
+        f"{loc} {label}" for loc, label in zip(positions, labels, strict=True)
+    )
 
 
 def _group_row(group: dict[str, object], prefix: str) -> str:
@@ -111,13 +130,15 @@ def _group_row(group: dict[str, object], prefix: str) -> str:
     elif "key" in group:
         title = f"key: {json.dumps(group['key'])} "
     syntax = f" ({_safe(group['syntax'])})" if "syntax" in group else ""
-    count = f"showing {len(sites)} of {group['site_count']} sites"
+    count = f"{group['site_count']} sites" if group["site_count"] != 1 else "1 site"
+    if len(sites) < cast("int", group["site_count"]):
+        count = f"showing {len(sites)} of {count}"
     more = (
         f" [more sites: {_safe(group['next_sites_cursor'])}]"
         if group.get("next_sites_cursor")
         else ""
     )
-    locations = ", ".join(_location(site, prefix) for site in sites)
+    locations = _locations(group, sites, prefix)
     return f"  {title}{count}{syntax}  {locations}{more}"
 
 

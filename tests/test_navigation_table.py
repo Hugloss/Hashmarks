@@ -83,7 +83,7 @@ def test_table_escapes_group_terms_keys_and_site_identifiers() -> None:
     assert f"key: {json.dumps(unsafe)}" in table
     assert unsafe not in table
     assert all(char not in table for char in ("\r", "\t", "\x1b"))
-    assert table.count("showing 1 of 1 sites") == 2
+    assert table.count("1 site") == 2
 
 
 def test_table_keeps_empty_group_counts_explicit() -> None:
@@ -91,3 +91,26 @@ def test_table_keeps_empty_group_counts_explicit() -> None:
     assert table.count("(showing 0 of 0)") == 4
     assert "No eligible indexed" in table
     assert "Overlap in 6 files, 0 skipped" in table
+
+
+def test_table_shares_only_identical_labels_and_keeps_each_position() -> None:
+    sites = [
+        {"path": "src/a.py", "line": 1, "name": "a"},
+        {"path": "src/b.py", "line": 1, "name": "b"},
+    ]
+    settings = [dict(site, name="MAX_SIZE", kind="module-assignment") for site in sites]
+    data = _packet(
+        {
+            "file_names": [{"kind": "file", "site_count": 2, "sites": sites}],
+            "python_defaults": [
+                {"key": "max_size", "site_count": 2, "sites": settings}
+            ],
+        }
+    )
+    table = navigation_table(data)
+    assert "src/a.py, src/b.py" in table
+    assert "MAX_SIZE (module-assignment) at src/a.py:1, src/b.py:1" in table
+    settings[1].update(kind="class-member", owner="Limits")
+    changed = navigation_table(data)
+    assert "src/a.py:1 MAX_SIZE (module-assignment)" in changed
+    assert "src/b.py:1 MAX_SIZE (class-member in Limits)" in changed
