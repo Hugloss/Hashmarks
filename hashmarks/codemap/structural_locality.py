@@ -4,7 +4,6 @@ import ast
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -99,11 +98,9 @@ def _is_call_value(node: ast.AST | None) -> bool:
 
 
 def _forwarding_only_python_symbol(
-    path: Path, *, start_line: int, name: str
+    tree: ast.Module | None, *, start_line: int, name: str
 ) -> tuple[bool | None, str]:
-    try:
-        tree = read_python_ast(path, errors="replace").tree
-    except (OSError, SyntaxError, ValueError):
+    if tree is None:
         return None, "python-ast-unavailable"
     candidates = [
         node
@@ -799,7 +796,7 @@ class RepositoryStructure(ReadScopeOwner):
         language = "" if file_row is None else str(file_row["language"])
         if language == "python":
             forwarding, forwarding_provider = _forwarding_only_python_symbol(
-                self.workspace / path,
+                reuse.python_trees.get(path),
                 start_line=start,
                 name=str(row["name"]),
             )

@@ -314,6 +314,14 @@ The CLI/API performs an explicit CodeMap sync by default before producing the pa
 
 The Python API may request `refresh=False` for diagnostic use. Such a packet retains the ordinary observer freshness state and may be `unknown` or `stale`. Consumers that need architectural authority should fail closed on non-current evidence.
 
+Python forwarding classification uses the exact source bytes already admitted
+for that observation's declaration measurement. The existing per-read reuse
+holds the parsed tree without another live-path read. A concurrent edit cannot
+replace that forwarding fact while retaining the admitted source identity;
+unavailable or unparseable admitted source leaves forwarding unknown. This
+binding applies to forwarding measurement, not to an additional snapshot
+guarantee for every locality subsystem.
+
 ## Ambiguity
 
 Structural-locality evidence deliberately prefers incompleteness to a false exact edge.

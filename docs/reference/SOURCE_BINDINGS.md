@@ -33,7 +33,7 @@ contract. Its syntax facts do not gain the qualification of this operation.
 Schema: `hashmarks.source-bindings.v1`.
 
 The additive consumer-evidence fields below are produced by
-`hashmarks.source-binding-interpreter.v7`. Consumers bind the actual producer
+`hashmarks.source-binding-interpreter.v8`. Consumers bind the actual producer
 identity and supported interpreter contract; the schema name alone does not
 prove that a released installation supplies these fields.
 
@@ -151,6 +151,13 @@ cannot disappear semantically merely because it is outside the returned
 prefix. Reassignment, unsupported binding patterns and dynamic behavior remain
 unknown where they prevent a unique source relationship. This is conservative
 source interpretation, not full dataflow, type analysis or execution simulation.
+
+An ECMAScript computed method key is evaluated in its enclosing object/class
+scope, outside the method's parameters and body declarations. A parameter named
+`require` therefore does not shadow a `require()` authored in the key; a key's
+assignment or direct `eval` qualifies the enclosing binding evidence. Functions
+and classes nested inside the key still introduce their own scopes. These are
+lexical facts, not proof that the expression executes or completes successfully.
 
 Python compares writes to an imported property across the module and member
 spellings authored at the same relative import level. For example, a write

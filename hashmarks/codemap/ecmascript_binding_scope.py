@@ -229,7 +229,7 @@ class BindingInventory:
     def _collect_scopes(self) -> None:
         for visit in self.visits:
             node = visit.node
-            parent = self.scopes.get(node_key(visit.parent)) if visit.parent else None
+            parent = self._parent_scope(visit)
             kind = (
                 "function"
                 if node.type in CALLABLE_SCOPES
@@ -249,6 +249,19 @@ class BindingInventory:
                 )
             assert parent is not None
             self.scopes[node_key(node)] = parent
+
+    def _parent_scope(self, visit: SyntaxVisit) -> LexicalScope | None:
+        if visit.parent is None:
+            return None
+        parent = self.scopes[node_key(visit.parent)]
+        if (
+            visit.node.type == "computed_property_name"
+            and visit.parent.type == "method_definition"
+        ):
+            # A method key is evaluated while defining its enclosing object or
+            # class. Method parameters and body declarations do not bind it.
+            return parent.parent
+        return parent
 
     @staticmethod
     def _block_kind(visit: SyntaxVisit) -> str:
