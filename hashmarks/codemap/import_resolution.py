@@ -820,8 +820,9 @@ class RepositoryImports:
                 return len(resolved) > 1
         return False
 
-    def _resolve_js_import_paths(self, source_path: str, target: str) -> list[str]:
-        """Resolve exact in-workspace JS/TS relative-import evidence."""
+    @staticmethod
+    def _js_import_path_candidates(source_path: str, target: str) -> list[str]:
+        """Return lexical JS/TS import candidates without repository reads."""
         if not target.startswith("."):
             return []
         base = (Path(source_path).parent / target).as_posix()
@@ -864,9 +865,13 @@ class RepositoryImports:
                 "/index.cjs",
             )
         )
-        ordered = list(dict.fromkeys(candidates))
-        existing = self.reads.file_rows(ordered)
-        return [candidate for candidate in ordered if candidate in existing]
+        return list(dict.fromkeys(candidates))
+
+    def _resolve_js_import_paths(self, source_path: str, target: str) -> list[str]:
+        """Resolve exact in-workspace JS/TS relative-import evidence."""
+        candidates = self._js_import_path_candidates(source_path, target)
+        existing = self.reads.file_rows(candidates)
+        return [candidate for candidate in candidates if candidate in existing]
 
     def _resolve_go_import_paths(self, target: str) -> list[str]:
         """Resolve Go module/package evidence without broad repository guessing."""
