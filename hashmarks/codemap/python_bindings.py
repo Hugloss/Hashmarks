@@ -20,7 +20,7 @@ from .python_binding_scope import (
     function_defaults,
     function_parameters,
 )
-from .python_exports import python_reference_line
+from .python_exports import python_import_target, python_reference_line
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_DETAILS,
@@ -673,6 +673,23 @@ class PythonBindings:
         ):
             return value.declaration
         return None
+
+    def direct_from_import(self, callee: ast.Name) -> str | None:
+        """Qualify a preceding explicit from-import in this named function body."""
+        scope = self.syntax.owners[callee]
+        candidate = scope.bindings.get(callee.id)
+        if (
+            not isinstance(scope.node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            or candidate is None
+            or not isinstance(candidate.imported, ast.ImportFrom)
+            or (candidate.imported.end_lineno or candidate.imported.lineno)
+            >= callee.lineno
+        ):
+            return None
+        alias = self.imported_alias(callee)
+        if alias is None or alias is not candidate.node:
+            return None
+        return python_import_target(candidate.imported, alias.name)
 
     def imported_alias(self, node: ast.Name | ast.Attribute) -> ast.alias | None:
         """The exact import supplying this source use, when lexically qualified."""

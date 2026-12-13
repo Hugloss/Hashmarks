@@ -96,6 +96,15 @@ def _measure(
         external_count=len(external),
         verifier_count=len(verifiers),
     )
+    file_row = structure.store.file_row(root["path"])
+    language = "" if file_row is None else str(file_row["language"])
+    # Native JS/TS call syntax is separate from the indexed call relations
+    # consumed by locality. An empty edge query cannot establish capability.
+    call_relations = (
+        file_row is not None
+        and language == "python"
+        and file_row["parse_error"] is None
+    )
     start, end = root["lines"]
     return (
         {
@@ -105,6 +114,18 @@ def _measure(
             "span_lines": end - start + 1,
             "dimensions": dimensions,
             "coverage": {
+                "language": language,
+                "indexed_call_relations": {
+                    "state": "available" if call_relations else "unsupported",
+                    "basis": "python-ast-index"
+                    if call_relations
+                    else "no-qualified-indexed-call-provider",
+                },
+                "forwarding_provider": root["forwarding_provider"],
+                "verification": {
+                    "basis": "bounded-related-file-evidence",
+                    "negative_evidence_admissible": False,
+                },
                 "call_limit_reached": bool(cutoffs),
                 "candidate_search_bounded": any(
                     cast("dict[str, object]", edge["candidate_search"])["completeness"]
@@ -133,8 +154,31 @@ def _file_metrics(structure: RepositoryStructure, path: str) -> dict[str, object
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
     return {
-        "lines": raw.count(b"\n") + int(bool(raw) and not raw.endswith(b"\n")),
+        # Bytes splitting recognizes universal newlines without treating Unicode
+        # separators or form feeds as lines or normalizing the observed source.
+        "lines": len(raw.splitlines()),
         "bytes": len(raw),
+    }
+
+
+def _scope_coverage(
+    structure: RepositoryStructure, selection: _Selection
+) -> dict[str, object]:
+    groups = structure.store.navigation_file_coverage(
+        selection.prefix,
+        paths=tuple(locality_target_parts(target)[0] for target in selection.targets),
+    )
+    return {
+        "basis": "source-visible-indexed-files",
+        "scope": "explicit-target-files" if selection.targets else "selection-path",
+        "file_count": sum(cast("int", item["file_count"]) for item in groups),
+        "files_with_parse_error": sum(
+            cast("int", item["file_count"])
+            for item in groups
+            if item["reason"] is not None
+        ),
+        "groups": groups,
+        "repository_wide_completeness": "not-claimed",
     }
 
 
@@ -191,6 +235,7 @@ def _profile(
             "selected_count": len(rows),
             "omitted_count": eligible - len(rows),
         },
+        "coverage": _scope_coverage(structure, selection),
         "summary": {
             "symbol_count": len(symbols),
             "file_count": len({node["path"] for node in symbols.values()}),
