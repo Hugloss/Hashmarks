@@ -369,24 +369,35 @@ class RepositoryImports:
         *,
         caller: PythonAstSnapshot | None = None,
         member: str | None = None,
+        supporting_bindings: set[tuple[str, str]] | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         """Expose exact declaration leaves from the existing bounded import walk."""
         paths = self._python_from_target_paths(source_path, target)
         name = target.lstrip(".").rsplit(".", 1)[-1]
-        supporting: set[tuple[str, str]] | None = None
-        if caller is not None:
-            writes = python_local_call_bindings(caller).imported_member_writes
-            if writes is None:
-                return [], True
-            if writes:
-                supporting = set()
-        symbols, unresolved = self._python_member_symbol_evidence(
-            paths, name, unresolved=len(paths) != 1, supporting_bindings=supporting
+        writes = (
+            ()
+            if caller is None
+            else python_local_call_bindings(caller).imported_member_writes
         )
+        if writes is None:
+            return [], True
+        supporting: set[tuple[str, str]] | None = (
+            set() if writes or supporting_bindings is not None else None
+        )
+        symbols, unresolved = self._python_member_symbol_evidence(
+            paths,
+            name,
+            unresolved=len(paths) != 1,
+            supporting_bindings=supporting,
+            member=member,
+        )
+        if supporting_bindings is not None and supporting:
+            supporting_bindings.update(supporting)
         # A caller can patch the selected function through a different alias
         # of its defining module, even when it imports via a facade.
         if (
-            supporting
+            writes
+            and supporting
             and not unresolved
             and self._python_import_members_changed(
                 source_path, caller, supporting, member=member
@@ -460,11 +471,18 @@ class RepositoryImports:
             ),
         ):
             return [], True
-        return self._python_member_symbol_evidence(
+        supporting: set[tuple[str, str]] = set()
+        symbols, unresolved = self._python_member_symbol_evidence(
             paths,
             member,
-            supporting_bindings=supporting_bindings,
+            supporting_bindings=supporting,
             start_depth=0 if field_name is None else 1,
+            member=field_name,
+        )
+        if supporting_bindings is not None:
+            supporting_bindings.update(supporting)
+        return symbols, unresolved or self._python_import_members_changed(
+            source_path, snapshot, supporting, member=field_name
         )
 
     def _python_binding_snapshot(
@@ -528,7 +546,7 @@ class RepositoryImports:
             )
         else:
             symbols, unresolved = self._python_member_symbol_evidence(
-                [path], name, supporting_bindings=supporting
+                [path], name, supporting_bindings=supporting, member=field_name
             )
         if unresolved or len(symbols) != 1:
             return None
@@ -607,6 +625,7 @@ class RepositoryImports:
         unresolved: bool = False,
         supporting_bindings: set[tuple[str, str]] | None = None,
         start_depth: int = 0,
+        member: str | None = None,
     ) -> tuple[list[tuple[str, str]], bool]:
         walk = _OwnerWalk(self, declarations_only=True, unresolved=unresolved)
         for path in paths[:20]:
@@ -623,15 +642,22 @@ class RepositoryImports:
         # A facade can change the defining member even when it imports
         # through a second facade under another spelling.
         if not unresolved and walk.symbol_leaves:
-            unresolved = any(
-                self._python_import_members_changed(
-                    path,
-                    self._python_binding_snapshot(path, exported_name),
-                    walk.visited,
-                )
-                for path, exported_name in walk.visited
-            )
+            unresolved = self._python_witnesses_changed(walk.visited, member)
         return sorted(walk.symbol_leaves), unresolved
+
+    def _python_witnesses_changed(
+        self, supporting: set[tuple[str, str]], member: str | None
+    ) -> bool:
+        """Check each admitted file for writes to any spelling of this member."""
+        return any(
+            self._python_import_members_changed(
+                path,
+                self._python_binding_snapshot(path, name),
+                supporting,
+                member=member,
+            )
+            for path, name in supporting
+        )
 
     def _python_from_target_paths(self, path: str, target: str) -> list[str]:
         """Resolve the containing module exactly before looking up its imported member."""

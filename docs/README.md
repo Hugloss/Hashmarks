@@ -73,6 +73,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/REPOSITORY_QUALITY.md`](qualification/REPOSITORY_QUALITY.md) — repository-quality qualification semantics.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md) — Hashmarks 0.37.0 navigation profiles of its own code, with findings on call resolution, overlap and physical line counts.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md) — mutation qualification and original controls for Python imports, role and ownership projections, line counts and overlap display.
+- [`qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md) — post-integration module-call witness and computed-receiver bound repairs, with retained unsuccessful stages and qualification limits.
 - [`qualification/NAVIGATION_PROFILE_COVERAGE.md`](qualification/NAVIGATION_PROFILE_COVERAGE.md) — original parser and relationship coverage observations on a consumer checkout.
 - [`qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md`](qualification/evidence/navigation-profile-0.37.0/REPRODUCE.md) — commands to replay the self-profile, reconstruct the fixtures and verify the retained evidence.
 - [`qualification/TEST_RUNTIME_ECONOMICS.md`](qualification/TEST_RUNTIME_ECONOMICS.md) — test-proof scope and runtime-economics guidance.

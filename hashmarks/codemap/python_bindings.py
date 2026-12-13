@@ -470,7 +470,7 @@ class PythonBindings:
             (node,),
         )
 
-    def _getattr(
+    def _getattr_attribute(
         self,
         node: ast.Call,
         scope: PythonScope,
@@ -489,7 +489,23 @@ class PythonBindings:
             return self._unknown("unsupported-getattr-arguments")
         attribute = self.resolve(node.args[1], scope, trail, depth + 1)
         if attribute.literal is None or not attribute.literal.isidentifier():
-            return self._unknown("nonliteral-getattr-attribute")
+            return _Value(
+                reasons=tuple(
+                    dict.fromkeys((*attribute.reasons, "nonliteral-getattr-attribute"))
+                )
+            )
+        return attribute
+
+    def _getattr(
+        self,
+        node: ast.Call,
+        scope: PythonScope,
+        trail: tuple[PythonBinding, ...],
+        depth: int,
+    ) -> _Value:
+        attribute = self._getattr_attribute(node, scope, trail, depth)
+        if attribute.literal is None:
+            return attribute
         base = self.resolve(node.args[0], scope, trail, depth + 1)
         value = self._property(base, attribute.literal)
         return self._supported(
@@ -729,17 +745,25 @@ class PythonBindings:
             return self._getattr(node, scope, trail, depth)
         return self._unknown("unsupported-expression")
 
-    def _namespace_receiver(self, target: ast.expr, depth: int = 0) -> ast.expr | None:
-        """Recover the receiver only for its own namespace, never a copy."""
+    def _namespace_receiver(
+        self, target: ast.expr, depth: int = 0
+    ) -> tuple[ast.expr, str | None] | None:
+        """Keep namespace operations distinct from direct attribute access."""
         if isinstance(target, ast.Attribute) and target.attr == "__dict__":
-            return target.value
+            return target.value, None
         if (
             isinstance(target, ast.Call)
             and len(target.args) == 1
             and not target.keywords
             and self._mutation_builtin_path(target.func) == ("vars",)
         ):
-            return target.args[0]
+            return target.args[0], "vars"
+        if (
+            isinstance(target, ast.Call)
+            and isinstance(target.func, ast.Name)
+            and target.func.id == "getattr"
+        ):
+            return target, "getattr"
         if isinstance(target, ast.Name) and depth < MAX_ALIAS_DEPTH:
             scope = self.syntax.owners[target]
             binding = self.syntax.lookup(target.id, scope)
@@ -777,12 +801,36 @@ class PythonBindings:
             return keys
         return [literal(node.args[0]) if node.args else None]
 
+    def _builtin_target(self, node: ast.expr, properties: tuple[str, ...] = ()) -> bool:
+        value = self.resolve(node, self.syntax.owners[node])
+        return _import_key(value.target) == ("builtins", None, 0, properties)
+
     def _container_writes(
-        self, node: ast.Subscript | ast.Call, target: ast.expr
+        self,
+        node: ast.Subscript | ast.Call,
+        target: ast.expr,
+        deferred: list[tuple[ast.Subscript | ast.Call, ast.expr]] | None = None,
     ) -> list[_PropertyWrite]:
-        receiver = self._namespace_receiver(target)
-        if receiver is None:
+        namespace = self._namespace_receiver(target)
+        if namespace is None:
             return [_PropertyWrite(node, target, container=True)]
+        receiver, operation = namespace
+        if deferred is not None and (
+            operation == "getattr"
+            or (operation == "vars" and not self._builtin_target(receiver))
+        ):
+            deferred.append((node, target))
+            return []
+        if operation == "getattr":
+            assert isinstance(receiver, ast.Call)
+            attribute = self._getattr_attribute(
+                receiver, self.syntax.owners[receiver], (), 0
+            )
+            if attribute.literal != "__dict__":
+                return [_PropertyWrite(node, target, container=True)]
+            # Keep the whole expression's alias and supporting-range budgets.
+            _require_complete_mutation(self.resolve(target, self.syntax.owners[target]))
+            receiver = receiver.args[0]
         return [
             _PropertyWrite(node, receiver, name) for name in self._namespace_keys(node)
         ]
@@ -794,35 +842,61 @@ class PythonBindings:
         self.initializer_member_writes: set[tuple[ast.FunctionDef, str | None]] = set()
         candidates: list[ast.Call] = []
         direct: list[_PropertyWrite] = []
+        deferred: list[tuple[ast.Subscript | ast.Call, ast.expr]] = []
         for node in self.syntax.mutation_candidates:
             if node in self.syntax.annotation_only_targets:
                 continue
             if isinstance(node, ast.Attribute):
                 direct.append(_PropertyWrite(node, node.value, node.attr))
             elif isinstance(node, ast.Subscript):
-                direct.extend(self._container_writes(node, node.value))
+                direct.extend(self._container_writes(node, node.value, deferred))
             elif (
                 isinstance(node.func, ast.Attribute)
                 and node.func.attr in _CONTAINER_WRITERS
             ):
-                direct.extend(self._container_writes(node, node.func.value))
+                direct.extend(self._container_writes(node, node.func.value, deferred))
             elif node.args:
                 candidates.append(node)
         self._record_property_writes(direct)
-        self._custom_builtins = self._has_custom_builtins()
+        writers = [
+            call
+            for call in candidates
+            if len(call.args) >= 2 and self._attribute_writer(call)
+        ]
+        # Competing builtin writes through calls and getter namespaces must be
+        # visible before either operation can qualify another receiver's write.
         self._record_property_writes(
             [
-                _PropertyWrite(
-                    call,
-                    call.args[0],
-                    self.resolve(call.args[1], self.syntax.owners[call]).literal,
-                )
-                for call in candidates
-                if len(call.args) >= 2 and self._attribute_writer(call)
+                self._attribute_write(call)
+                for call in writers
+                if self._builtin_target(call.args[0])
+            ]
+            + [
+                write
+                for node, target in deferred
+                if self._builtin_target(target, ("__dict__",))
+                for write in self._container_writes(node, target)
             ]
         )
-        self._custom_builtins = self._has_custom_builtins()
+        self._record_property_writes(
+            [
+                self._attribute_write(call)
+                for call in writers
+                if self._attribute_writer(call)
+            ]
+        )
+        self._record_property_writes(
+            [
+                write
+                for node, target in deferred
+                for write in self._container_writes(node, target)
+            ]
+        )
         self._record_bound_writer_calls(candidates)
+
+    def _attribute_write(self, call: ast.Call) -> _PropertyWrite:
+        name = self.resolve(call.args[1], self.syntax.owners[call]).literal
+        return _PropertyWrite(call, call.args[0], name)
 
     def _record_bound_writer_calls(self, candidates: list[ast.Call]) -> None:
         for call in candidates:
@@ -868,6 +942,7 @@ class PythonBindings:
             sorted({len(path) for _, path in self._property_mutations})
         )
         self._symbolic_mutations.update(symbolic)
+        self._custom_builtins = self._has_custom_builtins()
 
     def _initializer_member_write(
         self, node: ast.AST, key: _SymbolicKey
