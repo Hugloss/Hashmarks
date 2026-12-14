@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python body-shape overlap can compare comprehension and generator bodies that differ only in scalar literals. The `literal-normalized` mode preserves all identifier spellings and syntax structure, exposes literal variation and retains the existing scope exclusions and semantic uncertainty.
 - Navigation overlap can expose bounded Python body shapes after consistent local-name and scalar-literal normalization. Groups retain identifier/literal variation and qualified inspection locations; matching syntax does not establish semantic equivalence.
 - Substantial single-statement Python bodies can participate in exact overlap. Use `--overlap-file-limit` to explicitly expand the default 256-file sample while retaining the byte and body-size limits; exclusions and incomplete coverage remain visible.
 

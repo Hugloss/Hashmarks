@@ -45,6 +45,11 @@ def test_renamed_domain_callbacks_share_shape_but_keep_differences() -> None:
     )
     assert left.state == right.state == "observed"
     assert left.shape_state == right.shape_state == "observed"
+    assert (
+        left.normalization
+        == right.normalization
+        == ("identifier-and-literal-normalized")
+    )
     assert left.shape == right.shape and left.shape is not None
     assert left.exact != right.exact
     assert left.identifiers != right.identifiers
@@ -154,7 +159,7 @@ def first(value=source()):
 @pytest.mark.parametrize(
     "source",
     [
-        "def f(values):\n    result = [value for value in values]\n    return result\n",
+        "def f(values):\n    result = lambda value: value + 1\n    return result\n",
         "def f():\n    global value\n    value = 1\n    return value\n",
         "def f():\n    import math\n    return math.pi\n",
         "def f():\n    def nested(): return 1\n    return nested()\n",
@@ -164,12 +169,14 @@ def test_unsupported_binding_scopes_keep_exact_observation_only(source: str) -> 
     observed = observe_python_body(_function(source))
     assert observed.state == "observed" and observed.exact is not None
     assert observed.shape_state == "unsupported-scope" and observed.shape is None
+    assert observed.normalization is None
 
 
 def test_node_limit_is_observable_and_does_not_count_an_unread_tail() -> None:
     node = _function("def f(value):\n    result = value + 1\n    return result\n")
     observed = observe_python_body(node, max_nodes=4)
     assert observed.state == observed.shape_state == "node-limit"
+    assert observed.normalization is None
     assert observed.node_count == 5
     assert observed.exact is None and observed.shape is None
 
@@ -180,6 +187,7 @@ def test_parameter_binding_budget_can_withhold_only_shape() -> None:
     observed = observe_python_body(node, max_nodes=20)
     assert observed.state == "observed" and observed.exact is not None
     assert observed.shape_state == "parameter-limit" and observed.shape is None
+    assert observed.normalization is None
 
 
 @pytest.mark.parametrize("bound", [0, -1, True, 513])
@@ -290,3 +298,154 @@ def test_shape_budget_failure_preserves_successful_exact_observation(
     observed = observe_python_body(node)
     assert observed.state == "observed" and observed.exact == expected
     assert observed.shape_state == "syntax-limit" and observed.shape is None
+    assert observed.normalization is None
+
+
+@pytest.mark.parametrize(
+    "expression",
+    [
+        "[item + 17 for item in items]",
+        "{item + 17 for item in items}",
+        "{item: item + 17 for item in items}",
+        "(item + 17 for item in items)",
+        "[[inner + 17 for inner in outer] for outer in items]",
+    ],
+)
+def test_comprehensions_compare_only_literals_and_preserve_the_admitted_tree(
+    expression: str,
+) -> None:
+    source = f"def first(items):\n    result = {expression}\n    return result\n"
+    node = _function(source)
+    before = ast.dump(node, include_attributes=True)
+    left = observe_python_body(node)
+    right = observe_python_body(_function(source.replace("17", "23")))
+    assert left.state == right.state == "observed"
+    assert left.shape_state == right.shape_state == "observed"
+    assert left.normalization == right.normalization == "literal-normalized"
+    assert left.shape == right.shape and left.shape is not None
+    assert left.exact != right.exact and left.literals != right.literals
+    assert left.identifiers == right.identifiers
+    assert ast.dump(node, include_attributes=True) == before
+
+
+def test_comprehension_guard_messages_remain_private_and_distinguishable() -> None:
+    source = """def admit(items):
+    if any(item > 17 for item in items):
+        raise ValueError("private source message")
+    return items
+"""
+    left = observe_python_body(_function(source))
+    right = observe_python_body(
+        _function(source.replace("private source message", "other private message"))
+    )
+    assert left.normalization == right.normalization == "literal-normalized"
+    assert left.shape == right.shape and left.shape is not None
+    assert left.exact != right.exact and left.literals != right.literals
+    assert left.identifiers == right.identifiers
+    assert "private source message" not in repr(left)
+    assert left.shape.hex() not in repr(left)
+
+
+@pytest.mark.parametrize(
+    "other",
+    [
+        "[row + 17 for row in items]",
+        "[item + 17 for item in source]",
+        "[items + 17 for item in items]",
+        "[item - 17 for item in items]",
+        "[item + 17 for item in items if item]",
+        "{item + 17 for item in items}",
+        "(item + 17 for item in items)",
+    ],
+)
+def test_literal_only_comprehensions_keep_names_operators_and_scope_syntax(
+    other: str,
+) -> None:
+    original = observe_python_body(
+        _function(
+            "def calc(items):\n    result = [item + 17 for item in items]\n"
+            "    return result\n"
+        )
+    )
+    changed = observe_python_body(
+        _function(f"def calc(items):\n    result = {other}\n    return result\n")
+    )
+    assert original.normalization == changed.normalization == "literal-normalized"
+    assert original.shape != changed.shape
+
+
+def test_literal_only_comprehension_does_not_rename_outer_parameters() -> None:
+    source = (
+        "def calc(items):\n    value = sum(item for item in items)\n    return value\n"
+    )
+    left = observe_python_body(_function(source))
+    right = observe_python_body(_function(source.replace("items", "rows")))
+    assert left.normalization == right.normalization == "literal-normalized"
+    assert left.shape != right.shape and left.identifiers != right.identifiers
+
+
+def test_comprehension_boolean_flags_and_async_iteration_stay_distinct() -> None:
+    source = (
+        "async def calc(items):\n"
+        "    result = [item async for item in items if True]\n    return result\n"
+    )
+    original = observe_python_body(_function(source))
+    false = observe_python_body(_function(source.replace("True", "False")))
+    synchronous = observe_python_body(_function(source.replace(" async for", " for")))
+    assert original.normalization == false.normalization == "literal-normalized"
+    assert synchronous.normalization == "literal-normalized"
+    assert original.shape != false.shape and original.shape != synchronous.shape
+
+
+def test_assignment_expression_names_in_comprehensions_are_preserved() -> None:
+    source = """def calc(items):
+    total = 0
+    result = [(total := item + 17) for item in items]
+    return total, result
+"""
+    original = observe_python_body(_function(source))
+    renamed = observe_python_body(_function(source.replace("total", "other")))
+    changed = observe_python_body(_function(source.replace("17", "23")))
+    assert original.normalization == renamed.normalization == "literal-normalized"
+    assert original.shape != renamed.shape
+    assert original.shape == changed.shape and original.literals != changed.literals
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    [
+        "    def helper(): return 1\n",
+        "    class Helper: pass\n",
+        "    helper = lambda value: value\n",
+        "    global helper\n",
+        "    nonlocal helper\n",
+        "    import math\n",
+        "    match items:\n        case []: pass\n",
+    ],
+)
+def test_comprehension_does_not_admit_other_unsupported_binding_syntax(
+    prefix: str,
+) -> None:
+    observation = observe_python_body(
+        _function(
+            f"def calc(items):\n{prefix}"
+            "    result = [item + 17 for item in items]\n    return result\n"
+        )
+    )
+    assert observation.exact is not None
+    assert observation.shape is None and observation.shape_state == "unsupported-scope"
+    assert observation.normalization is None
+
+
+def test_literal_only_comprehension_preserves_parameter_admission_bounds() -> None:
+    body = "\n    result = [item + 17 for item in items]\n    return result\n"
+    duplicate = observe_python_body(_function("def calc(items, items):" + body))
+    assert duplicate.exact is not None and duplicate.shape is None
+    assert duplicate.shape_state == "unsupported-scope"
+    parameters = ",".join(["items", *(f"extra{index}" for index in range(32))])
+    bounded = observe_python_body(
+        _function(f"def calc({parameters}):" + body), max_nodes=32
+    )
+    assert bounded.exact is not None and bounded.shape is None
+    assert bounded.shape_state == "parameter-limit"
+    assert bounded.normalization is duplicate.normalization is None

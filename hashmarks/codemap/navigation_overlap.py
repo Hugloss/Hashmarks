@@ -75,8 +75,8 @@ class _Observations:
     bodies: dict[bytes, list[OverlapSite]] = field(
         default_factory=lambda: defaultdict(list)
     )
-    shapes: dict[bytes, list[tuple[OverlapSite, BodySyntaxObservation]]] = field(
-        default_factory=lambda: defaultdict(list)
+    shapes: dict[tuple[str, bytes], list[tuple[OverlapSite, BodySyntaxObservation]]] = (
+        field(default_factory=lambda: defaultdict(list))
     )
     shape_exclusions: Counter[str] = field(default_factory=Counter)
     defaults: dict[str, list[tuple[OverlapSite, tuple[type, object] | None]]] = field(
@@ -186,7 +186,10 @@ class _Observations:
         if observation.exact is not None:
             self.bodies[observation.exact].append(site)
         if observation.shape is not None:
-            self.shapes[observation.shape].append((site, observation))
+            assert observation.normalization is not None
+            self.shapes[observation.normalization, observation.shape].append(
+                (site, observation)
+            )
         else:
             self.shape_exclusions[observation.shape_state] += 1
 
@@ -237,7 +240,7 @@ def _defaults(facts: _Observations) -> list[OverlapGroup]:
 def _shapes(facts: _Observations) -> list[OverlapGroup]:
     """Expose syntax similarity and variation, never behavioral equivalence."""
     groups = []
-    for occurrences in facts.shapes.values():
+    for (normalization, _), occurrences in facts.shapes.items():
         sites = [site for site, _ in occurrences]
         observations = [observation for _, observation in occurrences]
         if len({site.path for site in sites}) < 2:
@@ -247,7 +250,7 @@ def _shapes(facts: _Observations) -> list[OverlapGroup]:
         groups.append(
             _group(
                 sites,
-                syntax="identifier-and-literal-normalized",
+                syntax=normalization,
                 identifier_spellings=(
                     "matching"
                     if len({item.identifiers for item in observations}) == 1

@@ -234,9 +234,14 @@ entry points can identify files to compare even if their helper names differ.
   the old two-statement minimum omitted. Trivial returns remain excluded.
   A shared body can still use different globals, imports, decorators or parameters.
 - **Python body shapes.** `python_body_shapes` compares bounded body syntax
-  after consistently renaming ordered parameters and simple local bindings and
-  normalizing numeric/text literal values. Operators, external names, attribute
-  names, call keywords and literal types remain distinct. Groups expose whether
+  using an explicit `syntax` mode. `identifier-and-literal-normalized`
+  consistently renames ordered parameters and simple local bindings and
+  normalizes numeric/text literal values. Operators, external names, attribute
+  names, call keywords and literal types remain distinct. Bodies containing
+  comprehensions or generator expressions can use `literal-normalized` instead:
+  this mode normalizes literals while preserving every identifier spelling and
+  the authored AST structure. It does not resolve or rename comprehension
+  bindings. Different modes cannot share a group. Groups expose whether
   identifier spellings and literal values differ, without publishing those
   values or their fingerprints. Exact-only groups remain in `python_bodies`.
   Every shape group reports `semantic_equivalence=not-established`: matching
@@ -244,8 +249,10 @@ entry points can identify files to compare even if their helper names differ.
   Defaults, annotations and decorators are outside this body comparison.
   Reassigning an ordered parameter remains distinct from creating a new local.
   A local's position is independent of unused trailing parameters. Identifier
-  variation covers spellings in the body. Duplicate parameter names and
-  unsupported binding scopes, including type aliases, withhold shape evidence.
+  variation covers spellings in the body. The literal-only mode does not remove
+  the other exclusions: duplicate parameter names, nested declarations, lambdas,
+  imports, global/nonlocal declarations, pattern matching and type aliases still
+  withhold shape evidence. Parameter and body-node bounds apply to both modes.
   Template strings retain expression text and are compared only as exact
   syntax. If only shape observation fails, an available exact comparison survives.
   Both the packet and table report shape exclusions by reason. They do not
