@@ -155,6 +155,7 @@ def test_full_navigation_capture_on_small_real_files(tmp_path: Path) -> None:
     assert result["first_packet_shape_sha256"]
     assert not (workspace / ".hashmarks").exists()
 
+
 def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() -> None:
     original = _packet()
     expected = bench._digest(bench.public_shape(original))
@@ -170,7 +171,9 @@ def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() ->
         targets = cast("list[dict[str, object]]", changed["targets"])
         target = targets[0]
         if mutation[0] == "context_lines":
-            cast("dict[str, object]", target["dimensions"])["context_lines"] = mutation[1]
+            cast("dict[str, object]", target["dimensions"])["context_lines"] = mutation[
+                1
+            ]
         elif mutation[0] == "call_analysis":
             cast("dict[str, object]", target["coverage"])["call_analysis"] = mutation[1]
         elif mutation[0] == "verification_path":
@@ -198,14 +201,17 @@ def test_benchmark_rejects_stale_evidence_and_unexpected_package(
         bench._check_request(packet)
     cast("dict[str, object]", packet["freshness"]).update(state="current", stale=None)
     assert bench._check_request(packet) is not None
-    assert bench.public_shape(packet)["freshness"]["stale"] is None
+    disclosed = cast("dict[str, object]", bench.public_shape(packet)["freshness"])
+    assert disclosed["stale"] is None
     assert hashmarks.__file__ is not None
     monkeypatch.setenv(
         "HASHMARKS_BENCH_EXPECTED_PACKAGE",
         str(Path(hashmarks.__file__).resolve().parent),
     )
     bench._verify_package_owner()
-    monkeypatch.setenv("HASHMARKS_BENCH_EXPECTED_PACKAGE", "/not-the-checked-out-package")
+    monkeypatch.setenv(
+        "HASHMARKS_BENCH_EXPECTED_PACKAGE", "/not-the-checked-out-package"
+    )
     with pytest.raises(RuntimeError, match="different Hashmarks checkout"):
         bench._verify_package_owner()
 
