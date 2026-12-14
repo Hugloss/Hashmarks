@@ -146,3 +146,65 @@ packet output is compared exactly against uncached remeasurement. These are
 cache-bound fallback and unavailable-observation fallback retain negative
 controls. A cached packet alone never certifies current source or behavioral
 equivalence.
+
+
+## Follow-up — one canonical source read per decision
+
+The prior target-locality reuse removed repeated graph derivations, but it
+still allowed a source file to be read twice **inside the same request**:
+once for `locality_file_metrics` or retained-target validation, then again
+for `navigation_overlap._observe_file` or overlap cache validation.
+
+This follow-up introduces a single explicitly reusable source-byte primitive,
+`hashmarks.codemap.source_member_reuse.source_member_once(source, path,
+max_bytes=...)`. It delegates every first read to the canonical
+`RepositorySource.member` and stores only successful, indexed,
+source-visible, revision-matched bytes inside the **existing** `ReadScope`.
+The same member can then feed both target and overlap calculations. Reuse
+still calls `ensure_current(path)`, so if a contributor changes, CodeMap
+abandons and reconciles the entire decision; it never silently mixes
+pre-edit and post-edit source. The helper is deliberately separate from
+`RepositorySource.member`, preserving independent source operation semantics.
+
+The read scope owns a disposable **8 MiB total retention limit**. Failure
+states, denied/unindexed sources, unreadable files and oversize inputs are
+never cached. A smaller downstream byte budget is enforced even when bytes
+were previously admitted under a larger budget. If the memo cannot admit the
+member, the original canonical read path remains available, so this is not
+an unconditional one-read guarantee for oversized repositories. Upon read
+scope exit, the memo is cleared and deactivated **even if a caller holds the
+old scope object**; no source bytes are retained across observations.
+
+### Controlled per-request accounting
+
+With three indexed source files (two settings sources sharing 54 group names,
+and one file with three genuine target functions) and seven default overlap
+pages, the instrumented source-member call ring expects:
+
+| Canonical `RepositorySource.member(include_bytes=True)` | Previous | Once-per-read-scope candidate |
+| --- | ---: | ---: |
+| First profile request | 4 | **3** |
+| Seven separate profile requests | 28 | **21** |
+| Reads of each unchanged source file per request | Settings 1, worker 2 | **1 each** |
+| `index.sync()` per page | 1 | **1** |
+| Target grouping and returned group membership | Unchanged | **Unchanged** |
+
+This is a **25% decrease in explicit canonical source-member byte reads for
+the fixture**. It does **not** establish a 25% wall-time or overall I/O
+improvement: indexing, digest checks, synchronization, parser work and source
+changes can still require additional filesystem reads. The memo is cleared
+between pages, so the file is requalified on the next request. We do not
+substitute metadata-only checks or a stale snapshot for fresh evidence.
+
+Additional tests cover: exact one-member read on the first request,
+seven separate request boundaries, a smaller downstream byte budget, caller
+mutation of returned metadata, an edit between the first and second use of
+the same read scope, limited-memory fallback, and guaranteed cleanup on scope
+exit. Existing policy and source-revision adversarial tests remain in force.
+
+The **public data products** continue to be
+`CodeMap.structure.navigation_profile`,
+`navigation_target_evidence(packet)`, `overlap_evidence_page(packet, family)`
+and `overlap_evidence_pages(packet)`. They expose already-derived,
+provenance-bound facts to consumers without encouraging direct access to
+private byte-storage internals.
