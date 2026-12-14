@@ -18,7 +18,7 @@ def test_lexical_record_slots_keep_frozen_public_value_contract() -> None:
     assert replace(record, line=13) == LexicalRecord("example", 13)
     assert hash(record) == hash(LexicalRecord(token="example", line=12))
     with pytest.raises(FrozenInstanceError):
-        setattr(record, "line", 99)
+        record.__setattr__("line", 99)
 
 
 def test_lexical_record_pickle_and_equality_remain_compatible() -> None:
