@@ -458,19 +458,20 @@ def test_name_grouping_sorts_sites_only_once() -> None:
         site("a.py", 3, "useSharedKey"),
         site("a.py", 1, "useSharedKey"),
     ]
-    ordinary_sorted = sorted
-    sorted_sites = 0
-
-    def counted_sort(values: object, *args: object, **kwargs: object) -> object:
-        nonlocal sorted_sites
-        items = list(values)  # type: ignore[arg-type]
-        if items and isinstance(items[0], navigation_overlap.OverlapSite):
-            sorted_sites += 1
-        return ordinary_sorted(items, *args, **kwargs)
-
-    with patch.object(navigation_overlap, "sorted", counted_sort, create=True):
+    with (
+        patch.object(
+            navigation_overlap,
+            "_group",
+            side_effect=AssertionError("name groups must not re-sort sites"),
+        ),
+        patch.object(
+            navigation_overlap,
+            "_group_ordered",
+            wraps=navigation_overlap._group_ordered,
+        ) as ordered,
+    ):
         groups = navigation_overlap._names(facts, "symbol")
-    assert sorted_sites == 1
+        ordered.assert_called_once()
     assert len(groups) == 1
     assert [(s.path, s.line) for s in groups[0].sites] == [
         ("a.py", 1),
