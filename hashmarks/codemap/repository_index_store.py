@@ -253,6 +253,8 @@ class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
     def __init__(self, db_path: Path) -> None:
+        # Validate cache configuration before creating a persistent SQLite file.
+        self._decoded_reuse = ParsedArtifactReadReuse()
         self.db_path = canonical_host_path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(self.db_path, check_same_thread=False)
@@ -262,7 +264,6 @@ class ArtifactStore:
         )
         self._db.commit()
         self._lock = threading.RLock()
-        self._decoded_reuse = ParsedArtifactReadReuse()
 
     def close(self) -> None:
         with self._lock:
