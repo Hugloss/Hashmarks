@@ -147,10 +147,14 @@ class OverlapProjection:
         families: dict[str, list[OverlapGroup]],
         binding: dict[str, object],
         cursor: OverlapCursor | None,
+        *,
+        precomputed_prefix: str | None = None,
     ) -> dict[str, object]:
-        prefix = None
+        # Only the caller that validated the original complete sample may
+        # supply its prior prefix; ordinary projections compute it anew.
+        prefix = precomputed_prefix
         if cursor:
-            prefix = _prefix(binding, families)
+            prefix = prefix or _prefix(binding, families)
             if cursor.prefix != prefix:
                 raise ValueError("overlap cursor no longer matches this observation")
             cursor.validate(families[cursor.family], self.group_limit, self.site_limit)
