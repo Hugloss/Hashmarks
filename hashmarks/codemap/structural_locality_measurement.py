@@ -10,6 +10,7 @@ from hashmarks.python_ast_cache import parse_python_ast
 
 from .model import EvidenceVisibility, qualified_symbol_span
 from .repository_source import indexed_line_count, indexed_python_line_basis
+from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
@@ -25,8 +26,8 @@ def locality_file_metrics(
     line_basis: Literal["python-universal", "physical-lf"] | None = None,
     python_forwarding: dict[str, _ForwardingFacts | None] | None = None,
 ) -> dict[str, object]:
-    meta, raw = structure.source.member(
-        path, include_bytes=True, max_bytes=structure.index.max_index_bytes
+    meta, raw = source_member_once(
+        structure.source, path, max_bytes=structure.index.max_index_bytes
     )
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
