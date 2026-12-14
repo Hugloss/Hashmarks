@@ -218,7 +218,8 @@ Set `overlap=True` in Python or `"overlap": true` over MCP. The default profile
 skips this scan. With automatic selection, the scan uses the source-visible
 parsed files under the requested path, including settings-only Python files.
 The target limit still controls the detailed one-hop rows. With explicit
-targets the scan covers the files containing those targets. For example, two
+targets the scan covers the files containing those targets, subject to the
+same file and byte bounds. For example, two
 entry points can identify files to compare even if their helper names differ.
 
 - **Names.** File stems and indexed class, function and method names accumulate
@@ -228,8 +229,27 @@ entry points can identify files to compare even if their helper names differ.
   minimum and double-underscore names excluded.
 - **Python bodies.** Groups share statement syntax after removing leading
   docstrings, formatting and location information. The comparison covers
-  at least two statements and at most 512 syntax nodes per body. A shared
-  body can still use different globals, imports, decorators or parameters.
+  multiple statements or a substantial single statement, and at most 512
+  syntax nodes per body. This includes long single-return predicates that
+  the old two-statement minimum omitted. Trivial returns remain excluded.
+  A shared body can still use different globals, imports, decorators or parameters.
+- **Python body shapes.** `python_body_shapes` compares bounded body syntax
+  after consistently renaming ordered parameters and simple local bindings and
+  normalizing numeric/text literal values. Operators, external names, attribute
+  names, call keywords and literal types remain distinct. Groups expose whether
+  identifier spellings and literal values differ, without publishing those
+  values or their fingerprints. Exact-only groups remain in `python_bodies`.
+  Every shape group reports `semantic_equivalence=not-established`: matching
+  structure does not prove equivalent math, policy, units, side effects or errors.
+  Defaults, annotations and decorators are outside this body comparison.
+  Reassigning an ordered parameter remains distinct from creating a new local.
+  A local's position is independent of unused trailing parameters. Identifier
+  variation covers spellings in the body. Duplicate parameter names and
+  unsupported binding scopes, including type aliases, withhold shape evidence.
+  Template strings retain expression text and are compared only as exact
+  syntax. If only shape observation fails, an available exact comparison survives.
+  Both the packet and table report shape exclusions by reason. They do not
+  prove that no similar implementation exists.
 - **Python defaults.** Function parameter defaults, annotated module or
   class fields and uppercase assignments group by case-folded name.
   The output distinguishes matching constants, different constants and
@@ -239,17 +259,50 @@ entry points can identify files to compare even if their helper names differ.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
-The scan reads up to 256 files in path order and up to 8 MiB of source.
+The scan defaults to 256 files in path order and up to 8 MiB of source.
+An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can
+change the file bound to an integer from 1 through 4096. It requires overlap
+to be enabled; it does not change the byte, body, target or preview bounds.
+For example, compare up to 1024 eligible source files in one observation:
+
+```bash
+hashmarks navigation-profile --overlap --overlap-file-limit 1024 --table
+```
+
+The resolved bound appears in `bounds.overlap_file_limit` and the overlap
+observation's `bounds.files`, and participates in the measurement and cursor
+identities. This compares early and late files within the same admitted sample;
+fetching further group or site previews cannot recover files outside that sample.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
 The response reports the first and last paths sampled, skip reasons, body
 limits and up to eight groups per family with four locations each. The table
 shows shared terms, setting keys and the number of sites omitted by each
-preview. The range includes skipped paths. For files beyond the scan, narrow
-the directory or pass up to 16 explicit targets from the files to compare.
+preview. The range includes skipped paths. For files beyond the scan, increase
+the explicit file bound, narrow the directory, or pass up to 16 explicit targets
+from the files to compare.
 This produces a new sample and can change the groups. Increasing the target
-limit does not widen the scan.
+limit does not widen the scan. A larger file bound still cannot establish
+complete observation when source reads are skipped or the byte bound is reached.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+Body sites retain their lexical `qualname`, including methods and nested
+functions. Use the optional `target` field directly with `structural-locality`
+to inspect the observed declaration. A later definition of `run` may have the
+indexed target `src/module.py::run@L12` even though its lexical name is `run`.
+The observer supplies a target only when the name and span match one indexed
+callable and the selector preserves the exact path and occurrence. Otherwise
+the table labels the site as syntax only. Constructing a selector from the
+lexical name could lead to a different definition.
+
+**Observer extension (OBSERVER).** The observed fact is bounded Python syntax
+correspondence and its identifier/literal variation. The authority is the
+existing revision-qualified source observer and Python AST owner. Coverage,
+source read failures, syntax bounds, source visibility and explicit freshness
+remain independent. The existing navigation overlap/projection owners expose
+the observations; no persistent semantic graph or second source index is added.
+Choosing a shared implementation, defining domain consumers, proving behavioral
+equivalence and applying a refactor remain consumer responsibilities.
 
 Indexed symbol-name sites require positive ordered raw integer spans within the
 observed source's coordinate extent. Invalid spans contribute to
@@ -264,7 +317,7 @@ To see more groups or sites from the **same** sample, append the returned
 `overlap.cursor_prefix` without a separator. Treat both parts as opaque.
 The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
 `overlap_cursor` with overlap enabled. Keep the path and limit or the exact
-target list unchanged.
+target list unchanged, along with any explicit `overlap_file_limit`.
 
 ```python
 with CodeMap(".") as repository:
@@ -280,7 +333,7 @@ with CodeMap(".") as repository:
 ```
 
 Each request reobserves the bounded sample. A change to the repository,
-policy, provider, canonical parser signature, scope or observed groups can
+policy, provider, canonical parser signature, scope, scan bound or observed groups can
 invalidate the cursor. Python's signature includes its interpreter identity;
 TypeScript and TSX retain distinct grammar qualification. In
 that case start again without a cursor. Only the requested family or group

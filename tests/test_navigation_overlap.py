@@ -123,6 +123,7 @@ def test_overlap_reports_limits_and_omissions(
     overlap = assert_object(profile["overlap"])
     assert overlap["more_files"] is True
     assert overlap["body_limit_count"] == 5
+    assert overlap["body_shape_exclusions"] == {"node-limit": 5}
     assert _groups(overlap, "python_bodies") == []
     group = _groups(overlap, "symbol_names")[0]
     assert group["site_count"] == 5

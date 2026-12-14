@@ -300,7 +300,7 @@ def test_only_joined_canonical_handles_are_accepted(tmp_path: Path) -> None:
         prefix + "3.08",
         cursor + ".0",
         cursor + " ",
-        prefix + "4.8",
+        prefix + "5.8",
     ):
         with pytest.raises(ValueError, match="cursor"):
             parse_overlap_cursor(assert_text(token))
