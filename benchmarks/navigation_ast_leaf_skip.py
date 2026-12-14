@@ -66,7 +66,6 @@ def _declarations(
     return tuple(records)
 
 
-
 def _old_statement_walk(tree: ast.Module) -> tuple[tuple[str, str, int, str], ...]:
     return _declarations(tree, skip_leaves=False)
 
@@ -177,7 +176,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument(
-        "--mode", choices=("statement-leaves", "function-index"),
+        "--mode",
+        choices=("statement-leaves", "function-index"),
         default="statement-leaves",
     )
     parser.add_argument("--max-files", type=int, default=110)

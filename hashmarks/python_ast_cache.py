@@ -162,7 +162,6 @@ def parse_python_ast(source: str | bytes, *, filename: str = "<unknown>") -> ast
     return tree
 
 
-
 def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, str]]:
     """Yield parsed statement/suite nodes in BFS order with lexical owners.
 
