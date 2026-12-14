@@ -268,7 +268,11 @@ source limits or negative-evidence status. The mode appears in the outer and
 inner bounds and binds the continuation identity; repeat the same preview
 mode on subsequent pages. A cursor from one preview mode cannot be replayed
 under another. Larger previews can increase response bytes, so the default
-remains 8/4. There is no persistent overlap-result cache.
+remains 8/4. A live CodeMap instance may reuse one bounded in-memory group
+observation and its cursor digest after rechecking every sampled source byte
+revision, publication, policy and parser identity. Index synchronization and
+source-byte checks still occur on each page. The cache holds no source bytes,
+is discarded on qualification failure, and is never persisted to disk.
 
 The scan defaults to 256 files in path order and up to 8 MiB of source.
 An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can
