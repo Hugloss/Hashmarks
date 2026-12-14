@@ -7,7 +7,7 @@ from contract_assertions import assert_object, assert_records
 from hashmarks.codemap import CodeMap
 
 
-def _fixture(tmp_path: Path, reader: str) -> Path:
+def _fixture(tmp_path: Path, reader: str, *, module_setup: str = "") -> Path:
     document = tmp_path / "docs/guide.md"
     document.parent.mkdir()
     document.write_text("# Commands\n\n```sh\ntool inspect\n```\n")
@@ -17,7 +17,7 @@ def _fixture(tmp_path: Path, reader: str) -> Path:
     path.write_text(
         "from pathlib import Path\n"
         "ROOT = Path(__file__).resolve().parents[1]\n"
-        "def test_commands():\n" + reader
+        f"{module_setup}def test_commands():\n" + reader
     )
     return path
 
@@ -64,16 +64,26 @@ def test_literal_repository_document_reader_is_a_structural_verifier(
 
 
 @pytest.mark.parametrize("collection", ["tuple", "list"])
+@pytest.mark.parametrize("placement", ["module", "local"])
+@pytest.mark.parametrize("annotated", [False, True])
 def test_finite_repository_document_iteration_is_a_structural_verifier(
-    tmp_path: Path, collection: str
+    tmp_path: Path, collection: str, placement: str, annotated: bool
 ) -> None:
     opening, closing = ("(", ")") if collection == "tuple" else ("[", "]")
-    _fixture(
-        tmp_path,
-        f"    documents = {opening}ROOT / 'docs/guide.md', ROOT / 'README.md'{closing}\n"
+    annotation = ": tuple[Path, ...]" if collection == "tuple" else ": list[Path]"
+    binding = (
+        f"documents{annotation if annotated else ''} = "
+        f"{opening}ROOT / 'docs/guide.md', ROOT / 'README.md'{closing}\n"
+    )
+    loop = (
         "    for document in documents:\n"
         "        text = document.read_text(encoding='utf-8')\n"
-        "        assert text\n",
+        "        assert text\n"
+    )
+    _fixture(
+        tmp_path,
+        ("    " + binding if placement == "local" else "") + loop,
+        module_setup=binding if placement == "module" else "",
     )
     (tmp_path / "README.md").write_text("# Repository\n")
     with CodeMap(tmp_path) as codemap:
@@ -92,6 +102,81 @@ def test_finite_repository_document_iteration_is_a_structural_verifier(
     assert assert_object(target["nomination"])["available"] is True
     assert changed["negative_evidence_admissible"] is False
     assert changed["execution_authority"] == "external"
+
+
+@pytest.mark.parametrize(
+    ("condition", "expected"),
+    [
+        ("False", False),
+        ("not True", False),
+        ("False and flag", False),
+        ("not (True or flag)", False),
+        ("not False", True),
+        ("True or flag", True),
+        ("flag", True),
+    ],
+)
+def test_finite_iteration_obeys_the_same_assertion_exit_as_straight_line_reads(
+    tmp_path: Path, condition: str, expected: bool
+) -> None:
+    (tmp_path / "README.md").write_text("# Repository\n")
+    reader = _fixture(
+        tmp_path,
+        "    flag = (ROOT / 'enabled').exists()\n"
+        "    documents = (ROOT / 'README.md', ROOT / 'docs/guide.md')\n"
+        "    for document in documents:\n"
+        f"        assert {condition}\n"
+        "        assert document.read_text()\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        for iteration in (True, False):
+            if not iteration:
+                reader.write_text(
+                    "from pathlib import Path\nROOT = Path(__file__).resolve().parents[1]\n"
+                    "def test_commands():\n"
+                    "    flag = (ROOT / 'enabled').exists()\n"
+                    f"    assert {condition}\n"
+                    "    assert (ROOT / 'docs/guide.md').read_text()\n"
+                )
+            cm.index.sync()
+            graph = cm.tasks.verification_ownership_graph("Verify docs/guide.md")
+            changed = cm.verification.changed_set(["docs/guide.md"])
+            assert bool(_linked(graph)) is expected
+            assert bool(assert_records(changed["targets"])) is expected
+            assert changed["negative_evidence_admissible"] is False
+            assert changed["execution_authority"] == "external"
+
+
+@pytest.mark.parametrize(
+    ("statement", "expected"),
+    [
+        ("assert False and READ", False),
+        ("assert not True, READ", True),
+        ("assert False and flag, READ", True),
+        ("assert True or flag, READ", False),
+        ("assert not True, (lambda: READ)", False),
+        ("assert not True, (lambda default=READ: default)", True),
+        ("assert flag, (lambda default=READ: default)", True),
+        ("assert READ and False", True),
+        ("documents: READ = [ROOT / 'README.md']", False),
+        ("documents: READ", False),
+    ],
+)
+def test_reader_separates_eager_inputs_from_deferred_syntax(
+    tmp_path: Path, statement: str, expected: bool
+) -> None:
+    _fixture(
+        tmp_path,
+        "    flag = (ROOT / 'enabled').exists()\n    "
+        + statement.replace("READ", "(ROOT / 'docs/guide.md').read_text()")
+        + "\n",
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        graph = cm.tasks.verification_ownership_graph("Verify docs/guide.md")
+        changed = cm.verification.changed_set(["docs/guide.md"])
+    assert bool(_linked(graph)) is expected
+    assert bool(assert_records(changed["targets"])) is expected
 
 
 @pytest.mark.parametrize("change", ["method", "mutation", "receiver-rebound"])
