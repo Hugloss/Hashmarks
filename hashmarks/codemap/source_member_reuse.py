@@ -34,9 +34,7 @@ class _ObservedSourceMember:
 class SourceMemberReadReuse:
     """Disposable successful exact member reads; no durable authority."""
 
-    _members: dict[str, _ObservedSourceMember] = field(
-        default_factory=dict, repr=False
-    )
+    _members: dict[str, _ObservedSourceMember] = field(default_factory=dict, repr=False)
     bytes_retained: int = 0
     hits: int = 0
     misses: int = 0
