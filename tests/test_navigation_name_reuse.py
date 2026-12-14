@@ -12,8 +12,7 @@ from hashmarks.codemap import navigation_overlap as overlap
 
 def _mirrored_symbols(root: Path, *, files: int = 4, names: int = 54) -> None:
     source = "".join(
-        f"def Plan_Resolver_{number:02d}(value):\n"
-        f"    return value + {number}\n\n"
+        f"def Plan_Resolver_{number:02d}(value):\n    return value + {number}\n\n"
         for number in range(names)
     )
     for index in range(files):
@@ -50,8 +49,9 @@ def test_private_cache_is_bounded_and_falls_back_to_pure_normalization() -> None
     facts = overlap._Observations()
     with (
         patch.object(overlap, "_MAX_RETAINED_NAME_KEYS", 1),
-        patch.object(overlap, "identifier_terms", wraps=overlap.identifier_terms)
-        as counted,
+        patch.object(
+            overlap, "identifier_terms", wraps=overlap.identifier_terms
+        ) as counted,
     ):
         facts.name("symbol", site("a.py", 1, "FirstCompoundWord"))
         facts.name("symbol", site("b.py", 2, "SecondCompoundWord"))
