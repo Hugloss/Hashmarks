@@ -55,7 +55,9 @@ class NavigationTargetEvidence:
         return deepcopy(list(self.targets))
 
 
-def navigation_target_evidence(packet: Mapping[str, object]) -> NavigationTargetEvidence:
+def navigation_target_evidence(
+    packet: Mapping[str, object],
+) -> NavigationTargetEvidence:
     """Project public navigation target facts without re-running CodeMap.
 
     The returned freshness field is a copy of the original observation; it is
