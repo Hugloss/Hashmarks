@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from pathlib import Path
 from textwrap import indent
 
@@ -9,6 +10,7 @@ import pytest
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from hashmarks.codemap.verification_file_reads import literal_repository_file_reads
+from hashmarks.python_ast_cache import parse_python_ast
 
 _TARGET = "docs/guide.md"
 _READER = "tests/test_guide.py"
@@ -219,6 +221,26 @@ def test_unqualified_literal_reads_do_not_establish_verifier_ownership(
 
 
 @pytest.mark.parametrize(
+    ("header", "value", "expected"),
+    [
+        ("", f"data: str = {_READ}", True),
+        ("from __future__ import annotations\n", f"data: str = {_READ}", True),
+        ("", f"data: {_READ} = 1", sys.version_info < (3, 14)),
+        ("from __future__ import annotations\n", f"data: {_READ} = 1", False),
+    ],
+)
+def test_module_reads_distinguish_initializers_from_deferred_annotations(
+    header: str, value: str, expected: bool
+) -> None:
+    source = header + _PREFIX + value + "\n"
+    reads = literal_repository_file_reads(
+        parse_python_ast(source), _READER, _TARGET, tests_only=False
+    )
+    assert bool(reads) is expected
+
+
+@pytest.mark.parametrize("annotated", [False, True])
+@pytest.mark.parametrize(
     "body",
     [
         pytest.param(
@@ -306,14 +328,19 @@ def test_unqualified_literal_reads_do_not_establish_verifier_ownership(
     ],
 )
 def test_unqualified_finite_iteration_does_not_establish_file_read(
-    body: str,
+    body: str, annotated: bool
 ) -> None:
+    binding = _FINITE_BINDING
+    if annotated:
+        binding = binding.replace("documents =", "documents: list[Path] =")
+        body = body.replace("documents =", "documents: list[Path] =")
     baseline = literal_repository_file_reads(
-        ast.parse(_source(_FINITE_BINDING + _FINITE_LOOP)), _READER, _TARGET
+        parse_python_ast(_source(binding + _FINITE_LOOP)), _READER, _TARGET
     )
     assert len(baseline) == 1 and baseline[0]["source_path"] == _TARGET
     assert (
-        literal_repository_file_reads(ast.parse(_source(body)), _READER, _TARGET) == []
+        literal_repository_file_reads(parse_python_ast(_source(body)), _READER, _TARGET)
+        == []
     )
 
 

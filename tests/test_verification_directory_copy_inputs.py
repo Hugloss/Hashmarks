@@ -93,6 +93,8 @@ def test_literal_fixture_directory_nominates_descendant_input_consumer(
         "__file__ = '/tmp/test.py'\n" + _COPY,
         "return\n" + _COPY,
         "assert False\n" + _COPY,
+        "assert not True\n" + _COPY,
+        "assert False and flag\n" + _COPY,
         "assert True, " + _COPY,
         "assert condition, " + _COPY,
         "if False:\n    " + _COPY,
@@ -151,6 +153,8 @@ def test_unqualified_copy_input_does_not_establish_relationship(body: str) -> No
         _COPY + " and condition",
         _COPY + " if True else None",
         "assert False, " + _COPY,
+        "assert not True, " + _COPY,
+        "assert False and flag, " + _COPY,
     ],
 )
 def test_eager_copy_expression_retains_its_observed_input(expression: str) -> None:

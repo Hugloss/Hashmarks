@@ -21,6 +21,8 @@ from hashmarks.python_ast_cache import read_python_ast
 
 from .model import EvidenceVisibility
 from .python_binding_scope import (
+    annotated_assignment_expressions,
+    annotations_are_deferred,
     unfiltered_literal_comprehension,
     visit_discarded_value,
 )
@@ -252,7 +254,7 @@ def _literal_path(
     return _module_relative_path(node, names, member) if member is not None else None
 
 
-def _module_path_assignment(
+def _unique_name_assignment(
     statement: ast.stmt, counts: Counter[str]
 ) -> tuple[str, ast.expr] | None:
     match statement:
@@ -273,8 +275,8 @@ def _has_loop_exit(node: ast.AST, *, nested_loop: bool = False) -> bool:
         return True
     if isinstance(node, (ast.Break, ast.Continue)):
         return not nested_loop
-    if isinstance(node, ast.Assert) and isinstance(node.test, ast.Constant):
-        return not bool(node.test.value)
+    if isinstance(node, ast.Assert):
+        return literal_truth(node.test) is False
     if isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
         return any(
             _has_loop_exit(child, nested_loop=True) for child in node.body
@@ -328,11 +330,13 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.reads: list[dict[str, object]] = []
 
     def visit_Module(self, node: ast.Module) -> None:
+        self.module = node
+        self.deferred_annotations = annotations_are_deferred(node)
         # Function bodies can use repository roots established by module initialization.
         # All other path expressions retain the bindings visible at their source position.
         for statement in node.body:
             self.deferred_names.update(_path_imports(statement, self.counts))
-            binding = _module_path_assignment(statement, self.counts)
+            binding = _unique_name_assignment(statement, self.counts)
             if binding and _repository_ancestor(
                 binding[1], self.deferred_names, len(self.member) - 1
             ):
@@ -342,7 +346,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         for statement in node.body:
             self.names.update(_path_imports(statement, self.counts))
             self.visit(statement)
-            if binding := _module_path_assignment(statement, self.counts):
+            if binding := _unique_name_assignment(statement, self.counts):
                 self._bind_path(*binding)
             if statement_exits_suite(statement):
                 break
@@ -420,22 +424,26 @@ class _LiteralReadVisitor(ast.NodeVisitor):
             self._observe_assigned_paths(node.value)
         self.generic_visit(node)
 
-    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
+    def _visit_assignment(self, node: ast.Assign | ast.AnnAssign) -> None:
         self._observe_assigned_paths(node.value)
-        self.generic_visit(node)
-
-    def visit_Assign(self, node: ast.Assign) -> None:
-        self._observe_assigned_paths(node.value)
-        if len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
-            name = node.targets[0].id
-            paths = self._finite_paths(node.value)
-            if (
-                paths is not None
-                and self.counts[name] == 1
-                and name in self.iteration_only_names
+        if binding := _unique_name_assignment(node, self.counts):
+            name, value = binding
+            if name in self.iteration_only_names and (
+                paths := self._finite_paths(value)
             ):
                 self.collections[name] = paths
-        self.generic_visit(node)
+        if isinstance(node, ast.AnnAssign):
+            for expression in annotated_assignment_expressions(
+                node,
+                None if self.in_function else self.module,
+                deferred=self.deferred_annotations,
+            ):
+                self.visit(expression)
+        else:
+            self.generic_visit(node)
+
+    visit_Assign = _visit_assignment
+    visit_AnnAssign = _visit_assignment
 
     def _finite_paths(self, node: ast.expr) -> tuple[tuple[str, ...], ...] | None:
         if isinstance(node, ast.Name):
@@ -556,17 +564,16 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.terminated = True
 
     def visit_Assert(self, node: ast.Assert) -> None:
+        visit_discarded_value(node.test, self.visit)
         if assertion_message_unreachable(node.test):
-            visit_discarded_value(node.test, self.visit)
             return
-        self.visit(node.test)
-        if isinstance(node.test, ast.Constant):
-            if node.msg is not None:
-                self.visit(node.msg)
+        failed = literal_truth(node.test) is False
+        if node.msg is not None:
+            # Unknown guards admit possible reads, but cannot prove an eager copy.
+            with nullcontext() if failed else self._copy_guard():
+                visit_discarded_value(node.msg, self.visit)
+        if failed:
             self.terminated = True
-        elif node.msg is not None:
-            with self._copy_guard():
-                self.visit(node.msg)
 
     def visit_While(self, node: ast.While) -> None:
         if empty_literal_loop(node):
