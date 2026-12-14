@@ -180,9 +180,9 @@ accepted it. The corrected replay exited with status 1 and reported 4,858
 mismatches and 5,820 input mutations. The validation receipt records this
 negative control separately from the real candidate.
 
-Six of the ten [replay controls](../../tests/test_dependency_query_replay.py)
-failed on the old script. All ten now pass, including mutation checks on
-successful and rejected requests. Run them with
+Six of the ten replay controls failed on the old script. All ten now pass,
+including mutation checks on successful and rejected requests. Run them
+from a repository checkout with
 `.venv/bin/python -m pytest -q tests/test_dependency_query_replay.py`.
 
 ## Retained evidence and reproduction
