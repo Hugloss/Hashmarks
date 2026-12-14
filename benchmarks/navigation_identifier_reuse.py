@@ -29,7 +29,9 @@ _ITERATIONS_PER_ROUND = 50
 _RANDOM_SEED = 44
 
 
-def _baseline(sites: list[overlap.OverlapSite]) -> dict[tuple[str, str], list[overlap.OverlapSite]]:
+def _baseline(
+    sites: list[overlap.OverlapSite],
+) -> dict[tuple[str, str], list[overlap.OverlapSite]]:
     facts = overlap._Observations()
     for site in sites:
         name = site.name
@@ -105,18 +107,18 @@ def main() -> None:
         ]
         results[str(repetitions)] = _paired(sites)
     report = json.dumps(
-            {
-                "schema": "hashmarks.navigation-name-reuse-benchmark.v1",
-                "python": sys.version.split()[0],
-                "cpu_affinity": cores,
-                "unique_names": _UNIQUE_NAMES,
-                "paired_rounds": _PAIRED_ROUNDS,
-                "iterations_per_round": _ITERATIONS_PER_ROUND,
-                "repetitions": results,
-                "scope": "isolated synthetic identifier producer only",
-            },
-            indent=2,
-            sort_keys=True,
+        {
+            "schema": "hashmarks.navigation-name-reuse-benchmark.v1",
+            "python": sys.version.split()[0],
+            "cpu_affinity": cores,
+            "unique_names": _UNIQUE_NAMES,
+            "paired_rounds": _PAIRED_ROUNDS,
+            "iterations_per_round": _ITERATIONS_PER_ROUND,
+            "repetitions": results,
+            "scope": "isolated synthetic identifier producer only",
+        },
+        indent=2,
+        sort_keys=True,
     )
     sys.stdout.write(report + "\n")
 

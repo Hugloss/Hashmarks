@@ -415,3 +415,82 @@ construction, cursor hashing and response validation. The performance of
 **the complete navigation operation remains unknown**; an exact two-CPU
 real-repository comparison is still outstanding. Full packets are instead
 qualified by the original-BFS parity regression in the test suite.
+
+
+## Follow-up — one bounded identifier normalization per distinct name
+
+The initial source-overlap producer previously called `identifier_terms`,
+sorted its result, and rebuilt the same pairwise name keys for **each
+occurrence**, even when many files expose the identical method/identifier.
+The index, source authority, and file scanning were already single-pass;
+the redundant operation was a purely lexical, source-derived transform.
+
+A disposable `_Observations._name_keys` memo now stores the **complete
+precomputed normalized-key tuple per exact spelling**, with at most **4096
+entries per overlap observation**. Its owner is the existing one-request
+`_Observations` object, not the repository index or a cross-request cache.
+When the cap is reached the producer simply recomputes keys for later
+spellings and retains all groups; no source, group or cursor is dropped.
+Empty keys, case-sensitive spellings, private names and the original
+two-term pair ordering remain unchanged. The cache is private to the
+producer, never added to public packets or persisted alongside overlap
+snapshots. Public `overlap_evidence_pages(packet)` and
+`overlap_evidence_page(packet, family)` continue to expose all admitted
+derived overlap group facts.
+
+**Focused proof:** four source files each declaring the same 54 functions
+reduce calls to `identifier_terms` from **at least 216** (plus file
+names) to **no more than 58**; force-disabling this memo yields an identical
+public navigation packet, including every family, cursor and evidence
+identity. A separate cap=1 control proves subsequent names still produce
+groups and that cached empty and case-variant keys do not alter results.
+
+**Paired two-CPU synthetic component check:** A local Python **3.13.5**
+equivalent-code benchmark, pinned to two CPU cores, used **54 unique
+compound identifier names**, repeated across 1, 2, 4, 8 and 32 synthetic
+source files; **25 randomized paired rounds × 50 iterations per variant**.
+Median old-to-new speedups of the isolated name-key transformation and
+insertion into group accumulators were:
+
+| File repetitions | Old median | New median | Speedup |
+| --- | ---: | ---: | ---: |
+| 1 (no reuse) | 0.2659 ms | 0.3036 ms | **0.876× (negative)** |
+| 2 | 0.5258 ms | 0.3414 ms | **1.54×** |
+| 4 | 1.0697 ms | 0.3835 ms | **2.79×** |
+| 8 | 2.0281 ms | 0.4616 ms | **4.39×** |
+| 32 | 8.0845 ms | 1.0553 ms | **7.66×** |
+
+These numbers came from an **equivalent-code local prototype**, not
+the packaged Hashmarks module, and exclude AST discovery, parsing, group
+projection, repository synchronization and filesystem I/O. To verify the
+implementation itself, the repo now includes the repeatable isolated
+`benchmarks/navigation_identifier_reuse.py` runner, which imports the
+actual Hashmarks implementation and enforces two-CPU affinity. It is not
+part of hosted CI. **No end-to-end speedup or real-repository latency
+improvement is claimed.** All-unique names incur a small overhead.
+
+### Negative findings — node-fact and group-pass fusion
+
+Two additional exact-output-preserving experiments intentionally retain
+their negative performance evidence:
+
+* **Body-shape syntax fact fusion** combines bindings, identifiers,
+  literals and unsupported-scope detection into one bounded AST-node
+  iteration. A 30-round × 1000-iteration local two-CPU equivalent-code
+  benchmark across 16, 64, 244 and 513 nodes showed only **1.00–1.05×**
+  old/new ratios, with no material speedup. It remains a single
+  derivation owner for these related facts, but should not be marketed
+  as a performance improvement.
+* **Default and normalized-body group pass fusion** reduces repeated
+  passes over occurrence lists (old 2–6 scans, new 1–2). The same
+  two-CPU prototype procedure on 54 groups of 2, 10 and 40 sites
+  yielded **0.98–1.09×** for shape groups and **1.02–1.04×** for default
+  groups: neutral or slightly slower in some cases. They preserve
+  ordering and exact public outputs, with no asserted latency gain.
+
+Frozen reference algorithms in
+`tests/test_navigation_body_shape_reuse.py` and
+`tests/test_navigation_overlap_group_fusion.py` compare complete
+syntax observations and public navigation packets. The verified source
+freshness, bounded memory admission, parser authority and negative
+evidence semantics remain unchanged.
