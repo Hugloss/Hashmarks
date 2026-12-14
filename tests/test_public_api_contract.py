@@ -5,6 +5,10 @@ import hashmarks
 EXPECTED_PUBLIC = {
     "__version__",
     "CodeMap",
+    "NavigationOverlapEvidencePage",
+    "OVERLAP_EVIDENCE_FAMILIES",
+    "overlap_evidence_page",
+    "overlap_evidence_pages",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
