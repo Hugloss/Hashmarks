@@ -1,0 +1,168 @@
+{
+  "artifacts": {
+    "durable-replay-receipt.json": {
+      "base_sha256": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+      "baseline_source_root": "/workspace/scratch/669dfa5a47c1/Hashmarks-query-baseline",
+      "baseline_source_unchanged": true,
+      "candidate_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+      "candidate_source_root": "/workspace/scratch/669dfa5a47c1/Hashmarks-query-refactor",
+      "candidate_source_unchanged": true,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "equal_error_outcomes": 2822,
+      "equal_outcomes": 7680,
+      "equal_result_outcomes": 4858,
+      "fixture_count": 120,
+      "input_mutations": 0,
+      "mismatches": [],
+      "outcomes_sha256": "bbff274f264c168ccf2808c2669f6eef6e47fe82541135aa83c5eab1fc83af69",
+      "pytest_test_count": 0,
+      "qualification": "Supplementary behavioral observation, not full-suite or complete-locality closure",
+      "qualified_observations": 120,
+      "scope": "Independent differential on full v3 observations qualified by CodeMap.dependencies.observe",
+      "seed": 1729,
+      "source_path": "hashmarks/codemap/dependency_resolution_query.py",
+      "status": "passed",
+      "supporting_imports": "Candidate source tree; only the query owner varies"
+    },
+    "independent-query-code-review.json": {
+      "base_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10",
+      "base_sha256": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+      "candidate_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+      "classification": "REFACTOR INTERNALLY",
+      "complexity_review": {
+        "after_selected_functions": {
+          "_graph_query": {
+            "authored_lines": 52,
+            "calls": 14,
+            "if_expressions": 1,
+            "if_statements": 6
+          },
+          "_lookup_query": {
+            "authored_lines": 73,
+            "calls": 36,
+            "if_expressions": 1,
+            "if_statements": 6
+          },
+          "_query_request": {
+            "authored_lines": 46,
+            "calls": 27,
+            "if_expressions": 0,
+            "if_statements": 4
+          },
+          "_require_selected_query_node": {
+            "authored_lines": 12,
+            "calls": 2,
+            "if_expressions": 0,
+            "if_statements": 2
+          },
+          "_traverse_query": {
+            "authored_lines": 32,
+            "calls": 3,
+            "if_expressions": 1,
+            "if_statements": 2
+          },
+          "dependency_query": {
+            "authored_lines": 43,
+            "calls": 13,
+            "if_expressions": 1,
+            "if_statements": 1
+          }
+        },
+        "assessment": "Stage names describe cohesive responsibilities; maximum function complexity falls without moving the original long router into a single new helper. Total selected if-statements fall from 28 to 21, and conditional expressions from 9 to 4. Total source length rises; no runtime speedup is claimed.",
+        "before": {
+          "authored_lines": 218,
+          "calls": 93,
+          "if_expressions": 9,
+          "if_statements": 28
+        },
+        "metric": "AST node counts, not Ruff complexity"
+      },
+      "confirmed_semantic_defects": [],
+      "findings": [
+        "Request validation order, exact errors, identifiers and bounds are preserved.",
+        "Component and contexts coverage remain unscoped because request qualification rejects their context field.",
+        "Lookup absence is qualified using the complete matching row set before preview limiting.",
+        "Inventory enumeration and requested-node absence remain distinct.",
+        "Graph endpoint and context validation retain the existing order.",
+        "Traversal owners are unchanged; reachability negative evidence remains nested, with top-level not-applicable.",
+        "No public schema, API, cache, persistent state or semantic owner is added.",
+        "The two private frozen dataclasses carry operation-local request and evidence values, not new repository authority."
+      ],
+      "independent_behavior_receipt": "independent-query-qualified-differential.json",
+      "locality_gate": "OPEN as reported by root; this review does not waive unresolved decorated constructor targets or assert complete structural-locality closure.",
+      "mandatory_edit_requests": [],
+      "optional_economics_observation": {
+        "assessment": "No output difference or measured material cost. Keep current readable candidate; no separate optimization claim or source change is requested.",
+        "bound": "Qualified module ownership is unique per module and context; at most 64 declared contexts, therefore at most 64 matching rows.",
+        "change": "Module-owner completeness is scanned even when at least one owner exists; previously that scan short-circuited away."
+      },
+      "production_or_test_edits_by_reviewer": false,
+      "scope": "Independent review of the dependency_query internal refactor against the pinned parent",
+      "source_path": "hashmarks/codemap/dependency_resolution_query.py"
+    },
+    "independent-query-fragment-differential.json": {
+      "base_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10",
+      "base_sha256": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+      "candidate_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "equal_error_outcomes": 2126,
+      "equal_outcomes": 5760,
+      "equal_result_outcomes": 3634,
+      "error_comparison": "ValueError type and exact message",
+      "fixture_count": 120,
+      "input_mutations": 0,
+      "mismatches": [],
+      "pytest_test_count": 0,
+      "qualification": "Supplementary observation only; no full-suite, source-qualification or complete-locality claim",
+      "result_comparison": "Complete returned packet equality",
+      "scope": "Independent read-only differential over normalized query-input fragments; these inputs were not complete qualified v3 envelopes",
+      "seed": 1729,
+      "source_path": "hashmarks/codemap/dependency_resolution_query.py"
+    },
+    "independent-query-qualified-differential.json": {
+      "base_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10",
+      "base_sha256": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+      "candidate_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+      "candidate_source_unchanged": true,
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "equal_error_outcomes": 2822,
+      "equal_outcomes": 7680,
+      "equal_result_outcomes": 4858,
+      "fixture_count": 120,
+      "input_mutations": 0,
+      "mismatches": [],
+      "outcomes_sha256": "bbff274f264c168ccf2808c2669f6eef6e47fe82541135aa83c5eab1fc83af69",
+      "pytest_test_count": 0,
+      "qualification": "Supplementary behavioral observation, not full-suite or complete-locality closure",
+      "qualified_observations": 120,
+      "scope": "Independent differential on full v3 observations qualified by CodeMap.dependencies.observe",
+      "seed": 1729,
+      "source_path": "hashmarks/codemap/dependency_resolution_query.py",
+      "status": "passed"
+    },
+    "independent-query-qualified-first-attempt.json": {
+      "cause": "The first generator version paired complete coverage with truncated coverage in mode 2. That is not an admitted v3 observation.",
+      "differential_completion_claim": false,
+      "exception": "ValueError",
+      "message": "complete coverage requires truncation=complete",
+      "owner": "CodeMap.dependencies.observe",
+      "production_changes": false,
+      "repair": "Mode 2 now declares incomplete coverage and truncated coverage together, preserving the intended incomplete observation scenario.",
+      "seed": 1729,
+      "status": "fixture-rejected-before-differential-completion"
+    }
+  },
+  "durable_replay_outcome_digest_matches_original": true,
+  "replay_script_sha256": "38a8d486057a87246384b0f017ee031eb889118174996528ed8715490d443d29",
+  "schema": "hashmarks.dependency-query-independent-review.v1",
+  "scope_note": "Original receipt filenames identify nested artifacts in this file. The durable replay_queries.py is a formatted responsibility-staged version of the qualification harness; it must retain the same full-v3 outcome digest."
+}

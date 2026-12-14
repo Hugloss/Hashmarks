@@ -1,0 +1,78 @@
+{
+  "baseline": {
+    "focused_direct": {
+      "failed": 0,
+      "passed": 19,
+      "sha256": "8583c5e02e2db779fd7fe2382a8ea7fc0c023d59af680854a54cd4f84ed98db6",
+      "skipped": 0
+    },
+    "focused_existing": {
+      "failed": 0,
+      "output": "........................................................................ [ 45%]\n........................................................................ [ 90%]\n................                                                         [100%]\n160 passed in 4.42s\n",
+      "passed": 160,
+      "skipped": 0
+    }
+  },
+  "candidate": {
+    "broader": {
+      "failed": 0,
+      "file_count": 13,
+      "output": "........................................................................ [ 24%]\n........................................................................ [ 48%]\n........................................................................ [ 73%]\n........................................................................ [ 97%]\n......                                                                   [100%]\n294 passed in 51.32s\n",
+      "passed": 294,
+      "skipped": 0
+    },
+    "documentation": {
+      "failed": 0,
+      "output": "..                                                                       [100%]\n2 passed in 0.18s\n",
+      "passed": 2,
+      "skipped": 0
+    },
+    "focused": {
+      "failed": 0,
+      "output": "........................................................................ [ 40%]\n........................................................................ [ 80%]\n...................................                                      [100%]\n179 passed in 3.37s\n",
+      "passed": 179,
+      "skipped": 0
+    }
+  },
+  "distinct_candidate_test_cases": 475,
+  "frozen_test_bytes_preserved": true,
+  "implementation_test_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
+  "measured_repository_identity": "sha256:fcb646be7af8f8801be3b6eeee78eb919b150f5a6ced80a17155abd8e278319c",
+  "qualification_limits": [
+    "No full-suite or release claim",
+    "Supplementary differential outcomes are not pytest cases",
+    "Complete structural-locality gate remains open",
+    "Timings are diagnostic only",
+    "Final extracted-artifact replay is recorded in the PR"
+  ],
+  "schema": "hashmarks.dependency-query-refactor-validation.v1",
+  "source_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+  "static": {
+    "agent_finish": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1110 files left unchanged\n1110 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n",
+      "status": "passed"
+    },
+    "agent_preflight": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1110 files left unchanged\n1110 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n{\"by_root\": {}, \"excess\": 0, \"functions\": 0, \"max_python_file_lines\": 1600, \"oversized_files\": {}, \"rule_findings\": 0}\n",
+      "status": "passed"
+    },
+    "final_agent_preflight": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1112 files left unchanged\n1112 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n{\"by_root\": {}, \"excess\": 0, \"functions\": 0, \"max_python_file_lines\": 1600, \"oversized_files\": {}, \"rule_findings\": 0}\n",
+      "status": "passed"
+    },
+    "source_compileall": {
+      "command": "taskset -c 0,1 .venv/bin/python -m compileall -q hashmarks scripts benchmarks tests",
+      "output": "",
+      "status": "passed"
+    },
+    "typecheck": {
+      "output": "All checks passed!\n0 errors, 0 warnings, 0 informations\n",
+      "status": "passed"
+    }
+  },
+  "unsuccessful_test_authoring": {
+    "cause": "pytest reserves the parameter name request",
+    "repair": "Renamed the parameter to query_request before final baseline run and test hash freeze. No production change.",
+    "status": "collection-error-before-frozen-test-candidate"
+  }
+}
