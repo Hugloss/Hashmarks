@@ -12,7 +12,6 @@ from typing import TYPE_CHECKING
 
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import (
-    _DECLARATION_FREE_STATEMENTS,
     iter_python_statement_contexts,
     parse_python_ast,
 )

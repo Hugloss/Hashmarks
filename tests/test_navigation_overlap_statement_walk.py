@@ -12,7 +12,10 @@ from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import navigation_overlap
 from hashmarks.codemap.navigation_body_shape import BodySyntaxObservation
-from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.python_ast_cache import (
+    _DECLARATION_FREE_STATEMENTS,
+    parse_python_ast,
+)
 
 
 def _reference_python_walk(
@@ -119,7 +122,7 @@ def test_source_walk_skips_expression_only_subtrees() -> None:
     complete = list(ast.walk(tree))
     declaration_bearing = sum(
         isinstance(node, (ast.Module, ast.stmt, ast.ExceptHandler, ast.match_case))
-        and not isinstance(node, navigation_overlap._DECLARATION_FREE_STATEMENTS)
+        and not isinstance(node, _DECLARATION_FREE_STATEMENTS)
         for node in complete
     )
     observed = navigation_overlap._Observations()
@@ -140,7 +143,7 @@ def test_source_walk_skips_expression_only_subtrees() -> None:
     # expands every expression, context and syntax leaf.
     assert child_walk.call_count == declaration_bearing
     assert all(
-        not isinstance(call.args[0], navigation_overlap._DECLARATION_FREE_STATEMENTS)
+        not isinstance(call.args[0], _DECLARATION_FREE_STATEMENTS)
         for call in child_walk.call_args_list
     )
     assert len(complete) > 5 * child_walk.call_count
