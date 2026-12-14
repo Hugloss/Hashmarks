@@ -8,6 +8,7 @@ The admission cap is measured in serialized payload characters, not RSS.
 
 from __future__ import annotations
 
+import os
 import sqlite3
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -17,12 +18,32 @@ if TYPE_CHECKING:
 
 _MAX_CACHED_ARTIFACTS = 2048
 _MAX_CACHED_PAYLOAD_CHARS = 64 * 1024 * 1024
+_CACHE_BUDGET_ENV = "HASHMARKS_DECODE_REUSE_PAYLOAD_MIB"
+
+
+def configured_payload_budget_chars() -> int:
+    """Read an explicit per-process cache budget once, at store construction.
+
+    The override only controls disposable decoded objects, never persistence,
+    repository freshness, parser identity or authoritative source evidence.
+    Zero disables retention, and invalid budgets fail explicitly.
+    """
+    raw = os.environ.get(_CACHE_BUDGET_ENV)
+    if raw is None:
+        return _MAX_CACHED_PAYLOAD_CHARS
+    if not raw or len(raw) > 2 or not raw.isascii() or not raw.isdecimal():
+        raise ValueError(f"{_CACHE_BUDGET_ENV} must be an integer from 0 to 64")
+    mib = int(raw)
+    if mib > 64:
+        raise ValueError(f"{_CACHE_BUDGET_ENV} must be an integer from 0 to 64")
+    return mib * 1024 * 1024
 
 
 @dataclass(slots=True)
 class ParsedArtifactReadReuse:
     """Per-owner decoded evidence with SQLite change detection and fixed bounds."""
 
+    _max_payload_chars: int = field(default_factory=configured_payload_budget_chars)
     _token: tuple[int, int] | None = None
     _artifacts: dict[str, ParsedArtifact] = field(default_factory=dict, repr=False)
     _payload_chars: int = 0
@@ -66,13 +87,22 @@ class ParsedArtifactReadReuse:
         if (
             key in self._artifacts
             or len(self._artifacts) >= _MAX_CACHED_ARTIFACTS
-            or payload_chars > _MAX_CACHED_PAYLOAD_CHARS - self._payload_chars
+            or payload_chars > self._max_payload_chars - self._payload_chars
         ):
             return
         # Do not evict existing entries under a sequential full-repo scan:
         # that would repeatedly miss on every subsequent identical scan.
         self._artifacts[key] = artifact
         self._payload_chars += payload_chars
+
+    def economics(self, db: sqlite3.Connection) -> dict[str, int]:
+        """Return source-free cache occupancy after checking SQLite mutation."""
+        self._observe(db)
+        return {
+            "entries": len(self._artifacts),
+            "payload_chars": self._payload_chars,
+            "limit_chars": self._max_payload_chars,
+        }
 
     def clear(self) -> None:
         self._artifacts.clear()
