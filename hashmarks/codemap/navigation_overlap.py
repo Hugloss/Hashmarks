@@ -397,11 +397,10 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         policy,
         provider,
         tuple(sorted(syntax.items())),
-        prefix,
-        targets,
-        selection_limit,
         tuple(sample),
         file_limit,
+        bool(targets),
+        len(paths) > file_limit,
     )
     reused = structure._navigation_overlap_snapshot
     if (
@@ -419,8 +418,12 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         bounds.pop("preview", None)
         if preview is not None:
             bounds["preview"] = preview
-        binding = {**reused.binding, "observation": observation}
-        same_presentation = reused.observation == observation
+        binding = {
+            **reused.binding,
+            "selection": (prefix, targets, selection_limit),
+            "observation": observation,
+        }
+        same_presentation = reused.binding == binding
         projected = OverlapProjection(group_limit, site_limit).project(
             reused.families,
             binding,
