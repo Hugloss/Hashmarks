@@ -494,3 +494,35 @@ Frozen reference algorithms in
 syntax observations and public navigation packets. The verified source
 freshness, bounded memory admission, parser authority and negative
 evidence semantics remain unchanged.
+
+
+## Follow-up — skip AST child expansion for declaration-free statements
+
+The first AST optimization restricted the breadth-first queue to statement
+nodes plus `ExceptHandler` and `match_case`. It still invoked
+`ast.iter_child_nodes` for every assignment, return, import, literal
+expression and other statement leaf, even though such nodes cannot contain
+nested functions or classes. The producer now skips child expansion only
+for a fixed, conservative set of known declaration-free `ast.stmt` types.
+Unknown/future statement types retain the existing full filtered traversal.
+
+The frozen original full-AST visitor regression still compares the **entire**
+public navigation packet including group evidence, cursor and identity;
+the leaf-expansion test now asserts no `ast.iter_child_nodes` calls on any
+known leaf, and preserves visits to nested `try`/`except`, `match`,
+`with`, class and async function suites. No parsing, source freshness,
+authorization, body-shape analysis or public schema is modified.
+
+A local Python 3.13.5 **two-CPU paired traversal-only** equivalent-code
+benchmark used a sample of 110 unmodified standard-library Python files
+(1,744,411 source bytes; 26,435 visited statement/container nodes).
+Median traversal time was **42.627 ms before, 28.824 ms after (1.48x)**.
+Other subsets were 1.50–1.97x; on 35 expression-heavy synthetic functions
+the isolated result was 2.192 ms to 0.458 ms (4.79x).
+These are NOT end-to-end Hashmarks request timings, not CPU-time
+measurements and not `classification-engine` measurements. The benchmark
+sample is Python standard-library code. The included
+`benchmarks/navigation_ast_leaf_skip.py` reproduces the comparison
+on a chosen real source tree without executing source or re-reading files
+inside the timed runs. A full two-CPU CodeMap navigation comparison on
+`classification-engine` remains outstanding.

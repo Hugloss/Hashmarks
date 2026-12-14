@@ -48,6 +48,26 @@ _REUSE_MAX_SITES = 32768
 _REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
 _MAX_RETAINED_NAME_KEYS = 4096
 
+# Parsed leaf statements cannot contain nested declarations. Only skip known
+# leaf types; new Python statement forms retain the conservative full walk.
+_DECLARATION_FREE_STATEMENTS: tuple[type[ast.stmt], ...] = (
+    ast.Assign,
+    ast.AnnAssign,
+    ast.AugAssign,
+    ast.Return,
+    ast.Raise,
+    ast.Delete,
+    ast.Assert,
+    ast.Expr,
+    ast.Import,
+    ast.ImportFrom,
+    ast.Pass,
+    ast.Break,
+    ast.Continue,
+    ast.Global,
+    ast.Nonlocal,
+)
+
 
 @dataclass(frozen=True)
 class _OverlapReuse:
@@ -200,6 +220,9 @@ class _Observations:
             # Call, Constant, annotation or type argument from large bodies.
             # ExceptHandler and match_case own statement suites without being
             # ast.stmt subclasses; retaining both preserves nested declarations.
+            # Known leaf statements have no declaration-bearing children.
+            if isinstance(node, _DECLARATION_FREE_STATEMENTS):
+                continue
             pending.extend(
                 (child, owner)
                 for child in ast.iter_child_nodes(node)

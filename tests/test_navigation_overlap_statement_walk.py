@@ -119,6 +119,7 @@ def test_source_walk_skips_expression_only_subtrees() -> None:
     complete = list(ast.walk(tree))
     declaration_bearing = sum(
         isinstance(node, (ast.Module, ast.stmt, ast.ExceptHandler, ast.match_case))
+        and not isinstance(node, navigation_overlap._DECLARATION_FREE_STATEMENTS)
         for node in complete
     )
     observed = navigation_overlap._Observations()
@@ -135,9 +136,13 @@ def test_source_walk_skips_expression_only_subtrees() -> None:
         ),
     ):
         observed.python("compute.py", tree, {})
-    # Each visited statement/container expands children exactly once. The
-    # reference BFS expands every expression, context and syntax leaf.
+    # Only statement-bearing nodes expand children. The frozen full AST BFS
+    # expands every expression, context and syntax leaf.
     assert child_walk.call_count == declaration_bearing
+    assert all(
+        not isinstance(call.args[0], navigation_overlap._DECLARATION_FREE_STATEMENTS)
+        for call in child_walk.call_args_list
+    )
     assert len(complete) > 5 * child_walk.call_count
 
 
