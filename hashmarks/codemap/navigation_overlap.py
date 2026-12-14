@@ -292,6 +292,8 @@ def _observe_file(
     facts: _Observations,
     path: str,
     remaining: int,
+    *,
+    indexed_line_bound: int | None = None,
 ) -> tuple[int, str | None]:
     """Keep consumed source bytes separate from post-read qualification."""
     meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
@@ -308,8 +310,13 @@ def _observe_file(
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
-    line_count = indexed_line_count(
-        raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+    # The profile may already have qualified this same indexed revision.
+    line_count = (
+        indexed_line_bound
+        if indexed_line_bound is not None
+        else indexed_line_count(
+            raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+        )
     )
     targets = facts.indexed_symbols(
         path,
@@ -375,6 +382,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     cursor: OverlapCursor | None,
     file_limit: int | None = None,
     preview: str | None = None,
+    indexed_line_bounds: Mapping[str, int] | None = None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     file_limit = validate_overlap_file_limit(file_limit)
@@ -442,7 +450,10 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     used = 0
     skipped: Counter[str] = Counter()
     for path in sample:
-        consumed, reason = _observe_file(structure, facts, path, _MAX_BYTES - used)
+        bound = indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
+        consumed, reason = _observe_file(
+            structure, facts, path, _MAX_BYTES - used, indexed_line_bound=bound
+        )
         used += consumed
         if reason is not None:
             skipped[reason] += 1

@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from heapq import nsmallest
 from typing import TYPE_CHECKING, cast
@@ -35,6 +36,18 @@ if TYPE_CHECKING:
 MAX_NAVIGATION_TARGETS = 16
 _DEFAULT_LIMIT = 5
 _VERIFIER_PREVIEW = 3
+_MAX_CACHED_TARGET_FILES = 64
+
+
+@dataclass(frozen=True)
+class _NavigationTargetSnapshot:
+    """One bounded, source-revalidated target projection; no bytes or ASTs."""
+
+    key: tuple[object, ...]
+    rows: tuple[dict[str, object], ...]
+    summary: dict[str, object]
+    source_sizes: dict[str, int]
+    line_bounds: dict[str, int]
 
 
 @dataclass(frozen=True)
@@ -154,6 +167,109 @@ def _measure(
     )
 
 
+def _target_cache_key(
+    structure: RepositoryStructure,
+    selection: _Selection,
+    targets: tuple[str, ...],
+    eligible: int,
+    fingerprint: str,
+    parser_provenance: Mapping[str, str],
+) -> tuple[object, ...]:
+    return (
+        structure.reads.generation,
+        fingerprint,
+        structure.files.policy_fingerprint(),
+        native_producer_implementation_identity(),
+        tuple(sorted(parser_provenance.items())),
+        selection.prefix,
+        selection.targets,
+        selection.limit,
+        eligible,
+        targets,
+    )
+
+
+def _validated_target_snapshot(
+    structure: RepositoryStructure, key: tuple[object, ...]
+) -> tuple[list[dict[str, object]], dict[str, object], dict[str, int]] | None:
+    """Reread every contributing byte member; a generation alone is insufficient."""
+    cached = structure._navigation_target_snapshot
+    if not isinstance(cached, _NavigationTargetSnapshot) or cached.key != key:
+        return None
+    for path, size in cached.source_sizes.items():
+        structure.source.ensure_current(path)
+        member, raw = structure.source.member(
+            path, include_bytes=True, max_bytes=structure.index.max_index_bytes
+        )
+        row = structure.reads.file_row(path)
+        if (
+            raw is None
+            or member.get("index_state") != "indexed"
+            or row is None
+            or row.get("parse_error") is not None
+            or row.get("evidence_visibility") != EvidenceVisibility.SOURCE.value
+            or len(raw) != size
+        ):
+            return None
+    return deepcopy(list(cached.rows)), deepcopy(cached.summary), dict(cached.line_bounds)
+
+
+def _target_measurements(
+    structure: RepositoryStructure,
+    selection: _Selection,
+    targets: tuple[str, ...],
+    eligible: int,
+    fingerprint: str,
+    parser_provenance: Mapping[str, str],
+) -> tuple[list[dict[str, object]], dict[str, object], dict[str, int]]:
+    """Reuse only derived rows, never evidence authority or a final packet."""
+    key = _target_cache_key(
+        structure, selection, targets, eligible, fingerprint, parser_provenance
+    )
+    cached = _validated_target_snapshot(structure, key)
+    if cached is not None:
+        return cached
+    structure._navigation_target_snapshot = None
+
+    rows: list[dict[str, object]] = []
+    symbols: dict[str, LocalityNode] = {}
+    paths: set[str] = set()
+    reuse = LocalityReadReuse(require_parsed_source=True)
+    for target in targets:
+        row, nodes, verifiers = _measure(structure, target, reuse)
+        path = nodes[0]["path"]
+        row["file"] = {
+            name: value
+            for name, value in reuse.files[path].items()
+            if name != "_line_bound"
+        }
+        rows.append(row)
+        symbols.update((node["symbol_id"], node) for node in nodes)
+        paths.update(verifiers)
+    summary: dict[str, object] = {
+        "symbol_count": len(symbols),
+        "file_count": len({node["path"] for node in symbols.values()}),
+        "context_lines": union_line_count(list(symbols.values())),
+        "verifier_file_count": len(paths),
+    }
+    source_sizes: dict[str, int] = {}
+    line_bounds: dict[str, int] = {}
+    for path, facts in reuse.files.items():
+        size, lines = facts.get("bytes"), facts.get("_line_bound")
+        if type(size) is int and type(lines) is int:
+            source_sizes[path] = size
+            line_bounds[path] = lines
+    if (
+        targets
+        and len(reuse.files) <= _MAX_CACHED_TARGET_FILES
+        and len(source_sizes) == len(reuse.files)
+    ):
+        structure._navigation_target_snapshot = _NavigationTargetSnapshot(
+            key, tuple(deepcopy(rows)), deepcopy(summary), source_sizes, line_bounds
+        )
+    return rows, summary, line_bounds
+
+
 def _profile(
     structure: RepositoryStructure,
     selection: _Selection,
@@ -163,27 +279,15 @@ def _profile(
     overlap_preview: str | None,
 ) -> dict[str, object]:
     eligible, targets = selection.choose(structure)
-    rows = []
-    symbols: dict[str, LocalityNode] = {}
-    paths: set[str] = set()
-    reuse = LocalityReadReuse(require_parsed_source=True)
-    for target in targets:
-        row, nodes, verifiers = _measure(structure, target, reuse)
-        path = nodes[0]["path"]
-        row["file"] = {
-            key: value
-            for key, value in reuse.files[path].items()
-            if key != "_line_bound"
-        }
-        rows.append(row)
-        symbols.update((node["symbol_id"], node) for node in nodes)
-        paths.update(verifiers)
-
     fingerprint = structure.index.publication_binding()[1]
     if not fingerprint:
         raise RuntimeError(
             "navigation profile requires a published repository fingerprint"
         )
+    parser_provenance = locality_parser_provenance(structure.index.range_provider)
+    rows, summary, line_bounds = _target_measurements(
+        structure, selection, targets, eligible, fingerprint, parser_provenance
+    )
     bounds: dict[str, object] = {
         "max_depth": 1,
         "call_limit_per_symbol": DEFAULT_CALL_LIMIT,
@@ -198,7 +302,6 @@ def _profile(
             bounds["overlap_preview"] = overlap_preview
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
-    parser_provenance = locality_parser_provenance(structure.index.range_provider)
     freshness = structure.reads.freshness_fields()
     packet = {
         "schema": operation_schema("navigation_profile"),
@@ -227,12 +330,7 @@ def _profile(
             "selected_count": len(rows),
             "omitted_count": eligible - len(rows),
         },
-        "summary": {
-            "symbol_count": len(symbols),
-            "file_count": len({node["path"] for node in symbols.values()}),
-            "context_lines": union_line_count(list(symbols.values())),
-            "verifier_file_count": len(paths),
-        },
+        "summary": summary,
         "targets": rows,
         "negative_evidence_admissible": False,
         "execution_effect": "none",
@@ -249,6 +347,7 @@ def _profile(
             cursor=cursor,
             file_limit=file_limit,
             preview=overlap_preview,
+            indexed_line_bounds=line_bounds,
         )
     return {**packet, "evidence_identity": locality_identity(packet)}
 
