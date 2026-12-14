@@ -24,7 +24,7 @@ _MAX_RETAINED_SOURCE_BYTES = 8 * 1024 * 1024
 _MAX_RETAINED_MEMBERS = 4096
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True, slots=True, repr=False)
 class _ObservedSourceMember:
     metadata: dict[str, object]
     raw: bytes
@@ -34,29 +34,31 @@ class _ObservedSourceMember:
 class SourceMemberReadReuse:
     """Disposable successful exact member reads; no durable authority."""
 
-    members: dict[str, _ObservedSourceMember] = field(default_factory=dict)
+    _members: dict[str, _ObservedSourceMember] = field(
+        default_factory=dict, repr=False
+    )
     bytes_retained: int = 0
     hits: int = 0
     misses: int = 0
     admission_rejections: int = 0
     active: bool = True
 
-    def get(self, path: str) -> _ObservedSourceMember | None:
+    def _get(self, path: str) -> _ObservedSourceMember | None:
         if not self.active:
             return None
-        return self.members.get(path)
+        return self._members.get(path)
 
-    def retain(self, path: str, metadata: dict[str, object], raw: bytes) -> None:
-        if not self.active or path in self.members:
+    def _retain(self, path: str, metadata: dict[str, object], raw: bytes) -> None:
+        if not self.active or path in self._members:
             return
         # A byte-only cap is insufficient: empty members have zero byte cost.
         if (
-            len(self.members) >= _MAX_RETAINED_MEMBERS
+            len(self._members) >= _MAX_RETAINED_MEMBERS
             or len(raw) + self.bytes_retained > _MAX_RETAINED_SOURCE_BYTES
         ):
             self.admission_rejections += 1
             return
-        self.members[path] = _ObservedSourceMember(dict(metadata), raw)
+        self._members[path] = _ObservedSourceMember(dict(metadata), raw)
         self.bytes_retained += len(raw)
 
     def statistics(self) -> dict[str, int | bool]:
@@ -65,14 +67,14 @@ class SourceMemberReadReuse:
             "hits": self.hits,
             "misses": self.misses,
             "admission_rejections": self.admission_rejections,
-            "retained_members": len(self.members),
+            "retained_members": len(self._members),
             "retained_source_bytes": self.bytes_retained,
             "active": self.active,
         }
 
     def clear(self) -> None:
         """Invalidate even when an external caller retains the old read scope."""
-        self.members.clear()
+        self._members.clear()
         self.bytes_retained = 0
         self.active = False
 
@@ -95,8 +97,8 @@ def source_member_once(
     rel = normalize_relative_path(relpath, allow_root=False)
     read_owner = getattr(source, "reads", None)
     scope = getattr(read_owner, "scope", None)
-    memo = scope.source_member_reads if scope is not None else None
-    cached = memo.get(rel) if memo is not None else None
+    memo = scope._source_member_reads if scope is not None else None
+    cached = memo._get(rel) if memo is not None else None
     if cached is not None and memo is not None:
         # If the member drifted after its first stable read, discard the
         # complete decision and retry against the canonical source index.
@@ -119,5 +121,5 @@ def source_member_once(
             and metadata.get("index_state") == "indexed"
             and metadata.get("evidence_visibility") == "source"
         ):
-            memo.retain(rel, metadata, raw)
+            memo._retain(rel, metadata, raw)
     return metadata, raw

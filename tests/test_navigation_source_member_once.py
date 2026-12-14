@@ -82,12 +82,12 @@ def test_scope_memo_enforces_smaller_budget_without_new_read(
             )
             assert denied is None
             assert limited["reason"] == "source-size-bound"
-            assert scope.source_member_reads.hits == 1
-            assert scope.source_member_reads.bytes_retained == len(source)
+            assert scope.source_statistics()["hits"] == 1
+            assert scope.source_statistics()["retained_source_bytes"] == len(source)
             assert member.call_count == 1
-        assert scope.source_member_reads.active is False
-        assert scope.source_member_reads.members == {}
-        assert scope.source_member_reads.bytes_retained == 0
+        assert scope.source_statistics()["active"] is False
+        assert scope._source_member_reads._members == {}
+        assert scope.source_statistics()["retained_source_bytes"] == 0
 
 
 def test_reuse_detects_same_session_source_drift_without_replaying_bytes(
@@ -120,7 +120,7 @@ def test_bounded_reuse_chooses_canonical_source_fallback(
             source_member_reuse.source_member_once(cm.source, "member.py")
             source_member_reuse.source_member_once(cm.source, "member.py")
             assert member.call_count == 2
-            assert scope.source_member_reads.members == {}
+            assert scope._source_member_reads._members == {}
 
 
 def test_read_scope_cache_never_survives_a_new_decision(
@@ -133,7 +133,7 @@ def test_read_scope_cache_never_survives_a_new_decision(
             with cm.structure.reads.session() as first:
                 source_member_reuse.source_member_once(cm.source, "member.py")
                 source_member_reuse.source_member_once(cm.source, "member.py")
-            assert first.source_member_reads.active is False
+            assert first.source_statistics()["active"] is False
             with cm.structure.reads.session() as second:
                 source_member_reuse.source_member_once(cm.source, "member.py")
             assert second is not first
@@ -146,9 +146,9 @@ def test_empty_source_members_are_cardinality_bounded(
     monkeypatch.setattr(source_member_reuse, "_MAX_RETAINED_MEMBERS", 3)
     memo = source_member_reuse.SourceMemberReadReuse()
     for number in range(12):
-        memo.retain(f"empty_{number}.py", {"state": "known-present"}, b"")
-    assert len(memo.members) == 3
-    assert memo.bytes_retained == 0
+        memo._retain(f"empty_{number}.py", {"state": "known-present"}, b"")
+    assert len(memo._members) == 3
+    assert memo.statistics()["retained_source_bytes"] == 0
     assert memo.admission_rejections == 9
     stats = memo.statistics()
     assert stats == {
@@ -163,8 +163,8 @@ def test_empty_source_members_are_cardinality_bounded(
     assert memo.statistics()["retained_members"] == 0
     assert memo.statistics()["active"] is False
     # The previously exhausted memo cannot reacquire bytes after the scope ends.
-    memo.retain("later.py", {}, b"")
-    assert not memo.members
+    memo._retain("later.py", {}, b"")
+    assert not memo._members
 
 
 def test_cardinality_bound_falls_back_to_canonical_source(
@@ -204,6 +204,9 @@ def test_source_reuse_statistics_expose_no_paths_or_bytes(tmp_path: Path) -> Non
             source_member_reuse.source_member_once(cm.source, "secrets.py")
             source_member_reuse.source_member_once(cm.source, "secrets.py")
             stats = scope.source_statistics()
+            assert not hasattr(scope, "source_member_reads")
+            assert "secrets.py" not in repr(scope._source_member_reads)
+            assert "private test fixture" not in repr(scope._source_member_reads)
             assert stats["hits"] == stats["misses"] == 1
             assert stats["retained_members"] == 1
             assert stats["retained_source_bytes"] > 0
