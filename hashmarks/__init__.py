@@ -77,6 +77,12 @@ if TYPE_CHECKING:
     from .navigation_overlap_evidence import (
         overlap_evidence_pages as overlap_evidence_pages,
     )
+    from .navigation_target_evidence import (
+        NavigationTargetEvidence as NavigationTargetEvidence,
+    )
+    from .navigation_target_evidence import (
+        navigation_target_evidence as navigation_target_evidence,
+    )
     from .producer_identity import (
         native_producer_implementation_identity as native_producer_implementation_identity,
     )
@@ -91,6 +97,8 @@ __all__ = [
     "OVERLAP_EVIDENCE_FAMILIES",
     "overlap_evidence_page",
     "overlap_evidence_pages",
+    "NavigationTargetEvidence",
+    "navigation_target_evidence",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
@@ -141,6 +149,8 @@ def __getattr__(name: str) -> object:
         "OVERLAP_EVIDENCE_FAMILIES",
         "overlap_evidence_page",
         "overlap_evidence_pages",
+        "NavigationTargetEvidence",
+        "navigation_target_evidence",
     }:
         from importlib import import_module
 
@@ -153,6 +163,8 @@ def __getattr__(name: str) -> object:
             "OVERLAP_EVIDENCE_FAMILIES": ".navigation_overlap_evidence",
             "overlap_evidence_page": ".navigation_overlap_evidence",
             "overlap_evidence_pages": ".navigation_overlap_evidence",
+            "NavigationTargetEvidence": ".navigation_target_evidence",
+            "navigation_target_evidence": ".navigation_target_evidence",
         }[name]
         return getattr(import_module(owner, __name__), name)
     if name == "native_producer_implementation_identity":
