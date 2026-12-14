@@ -58,9 +58,7 @@ class NavigationOverlapEvidencePage:
 
 
 def _mapping(value: object, name: str) -> Mapping[str, object]:
-    if not isinstance(value, Mapping) or not all(
-        isinstance(key, str) for key in value
-    ):
+    if not isinstance(value, Mapping) or not all(isinstance(key, str) for key in value):
         raise ValueError(f"{name} must be a string-keyed object")
     return value
 
@@ -82,9 +80,10 @@ def _qualified_overlap(
     if family not in OVERLAP_EVIDENCE_FAMILIES:
         raise ValueError("family must be an admitted overlap evidence family")
     overlap = _mapping(packet.get("overlap"), "overlap")
-    if packet.get("negative_evidence_admissible") is not False or overlap.get(
-        "negative_evidence_admissible"
-    ) is not False:
+    if (
+        packet.get("negative_evidence_admissible") is not False
+        or overlap.get("negative_evidence_admissible") is not False
+    ):
         raise ValueError("overlap evidence must retain non-negative status")
     return overlap, _mapping(overlap.get(family), family)
 
@@ -158,8 +157,11 @@ def overlap_evidence_page(
         site_cursors=_site_cursors(groups, prefix),
     )
 
+
 def overlap_evidence_pages(
     packet: Mapping[str, object],
 ) -> tuple[NavigationOverlapEvidencePage, ...]:
     """Project all five admitted family pages without a second source scan."""
-    return tuple(overlap_evidence_page(packet, name) for name in OVERLAP_EVIDENCE_FAMILIES)
+    return tuple(
+        overlap_evidence_page(packet, name) for name in OVERLAP_EVIDENCE_FAMILIES
+    )
