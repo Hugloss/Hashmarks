@@ -21,7 +21,7 @@ retained a false reverse relationship that a fresh #557 index omitted.
 
 One lexical scope owner now handles keys, decorators and method bodies. Its
 v9 signature distinguishes the combined interpretation from all three inputs.
-The [reopen regression](../../tests/test_ecmascript_commonjs_relationships.py)
+The [reopen regression](https://github.com/Hugloss/Hashmarks/blob/91fa7eb6daf88664f9bf8efbc0e99ddffc36927e/tests/test_ecmascript_commonjs_relationships.py)
 checks both a spurious edge and a missing edge with unchanged bytes, an
 owner-only sync and a subsequent warm read. Native syntax remains the sole
 structural input. The fixtures are observed without evaluating JavaScript.
@@ -31,15 +31,15 @@ structural input. The fixtures are observed without evaluating JavaScript.
 - The parser configuration also identifies the v6 artifact projection. A
   cached result with older coordinate coercions cannot survive a partial
   sync solely because source bytes and grammar versions match.
-- [Named reads and literal owners](../../tests/test_source_symbol_column_qualification.py)
+- [Named reads and literal owners](https://github.com/Hugloss/Hashmarks/blob/91fa7eb6daf88664f9bf8efbc0e99ddffc36927e/tests/test_source_symbol_column_qualification.py)
   qualify optional byte pairs against the captured lines. An invalid
   competing range cannot establish a unique neighbor by elimination.
-  [Optional source projections](../../tests/test_source_read_owner_contract.py)
+  [Optional source projections](https://github.com/Hugloss/Hashmarks/blob/91fa7eb6daf88664f9bf8efbc0e99ddffc36927e/tests/test_source_read_owner_contract.py)
   preserve independent evidence when a body cannot be disclosed.
-- [Forwarding checks](../../tests/test_locality_forwarding_source_binding.py)
+- [Forwarding checks](https://github.com/Hugloss/Hashmarks/blob/91fa7eb6daf88664f9bf8efbc0e99ddffc36927e/tests/test_locality_forwarding_source_binding.py)
   bind the observed bytes and retain per-file facts after the parser cache
   evicts a tree. Missing or ambiguous source cannot prove forwarding.
-- [Delta checks](../../tests/test_structural_locality_delta_dimensions.py)
+- [Delta checks](https://github.com/Hugloss/Hashmarks/blob/91fa7eb6daf88664f9bf8efbc0e99ddffc36927e/tests/test_structural_locality_delta_dimensions.py)
   preserve independently valid diagnostics when another counter fails.
   Matching omissions, malformed identities and contradictory freshness
   cannot establish comparable endpoints.
