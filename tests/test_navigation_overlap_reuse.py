@@ -256,7 +256,9 @@ def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) 
         ]
 
 
-@pytest.mark.parametrize(("first_preview", "next_preview"), [(None, "wide"), ("wide", None)])
+@pytest.mark.parametrize(
+    ("first_preview", "next_preview"), [(None, "wide"), ("wide", None)]
+)
 def test_cross_preview_reuses_groups_but_rebinds_cursor(
     tmp_path: Path, first_preview: str | None, next_preview: str | None
 ) -> None:
@@ -289,9 +291,10 @@ def test_cross_preview_reuses_groups_but_rebinds_cursor(
             assert revalidate.call_count == 1
             assert digest.call_count == 1
         assert first["repository_identity"] == second["repository_identity"]
-        assert first["measurement_configuration_identity"] != second[
-            "measurement_configuration_identity"
-        ]
+        assert (
+            first["measurement_configuration_identity"]
+            != second["measurement_configuration_identity"]
+        )
         assert _family(first)["observed_groups"] == _family(second)["observed_groups"]
         assert len(assert_records(_family(second)["groups"])) == (
             32 if next_preview == "wide" else 8
@@ -314,7 +317,9 @@ def test_cross_preview_reuses_groups_but_rebinds_cursor(
         )
 
 
-def test_different_target_preview_limits_reuse_same_source_sample(tmp_path: Path) -> None:
+def test_different_target_preview_limits_reuse_same_source_sample(
+    tmp_path: Path,
+) -> None:
     _settings(tmp_path)
     with _codemap(tmp_path) as cm:
         first = cm.structure.navigation_profile(path="src", overlap=True, limit=1)
@@ -333,9 +338,10 @@ def test_different_target_preview_limits_reuse_same_source_sample(tmp_path: Path
             second = cm.structure.navigation_profile(path="src", overlap=True, limit=2)
             assert observe.call_count == 0
             assert digest.call_count == 1
-        assert first["measurement_configuration_identity"] == second[
-            "measurement_configuration_identity"
-        ]
+        assert (
+            first["measurement_configuration_identity"]
+            == second["measurement_configuration_identity"]
+        )
         # Selection participates in the cursor even though the same sample was reused.
         assert _cursor(first) != _cursor(second)
         with pytest.raises(ValueError, match="no longer matches"):
