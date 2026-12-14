@@ -1025,6 +1025,7 @@ class HashmarksMcpSurface:
         limit: int | None = None,
         overlap: bool = False,
         overlap_cursor: str | None = None,
+        overlap_file_limit: int | None = None,
     ) -> dict[str, object]:
         if targets is not None:
             if (
@@ -1055,6 +1056,7 @@ class HashmarksMcpSurface:
                     limit=limit,
                     overlap=overlap,
                     overlap_cursor=overlap_cursor,
+                    overlap_file_limit=overlap_file_limit,
                 )
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc

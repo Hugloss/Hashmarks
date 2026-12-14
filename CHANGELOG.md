@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Navigation overlap can expose bounded Python body shapes after consistent local-name and scalar-literal normalization. Groups retain identifier/literal variation and qualified inspection locations; matching syntax does not establish semantic equivalence.
+- Substantial single-statement Python bodies can participate in exact overlap. Use `--overlap-file-limit` to explicitly expand the default 256-file sample while retaining the byte and body-size limits; exclusions and incomplete coverage remain visible.
+
 ## 0.37.0 — 2026-12-13
 
 - Compare functions with `hashmarks navigation-profile` or the `navigation_profile` MCP tool. See direct calls, unresolved references, overlapping source ranges and related tests. Add `--overlap` to compare matching Python bodies and repeated defaults across files.

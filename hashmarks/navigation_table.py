@@ -101,7 +101,22 @@ def _row(target: dict[str, object]) -> str:
 def _site_name(site: dict[str, object]) -> str:
     owner = f" in {site['owner']}" if site.get("owner") else ""
     role = f" ({site['kind']}{owner})" if "kind" in site else ""
-    return _safe(f"{site['name']}{role}")
+    return _safe(f"{site.get('qualname', site['name'])}{role}")
+
+
+def _syntax_annotation(group: dict[str, object]) -> str:
+    if "syntax" not in group:
+        return ""
+    facts = [_safe(group["syntax"])]
+    if group.get("semantic_equivalence") == "not-established":
+        facts.extend(
+            (
+                f"identifiers {_safe(group['identifier_spellings'])}",
+                f"literals {_safe(group['literal_values'])}",
+                "semantic equivalence not established",
+            )
+        )
+    return " (" + "; ".join(facts) + ")"
 
 
 def _locations(
@@ -129,7 +144,7 @@ def _group_row(group: dict[str, object], prefix: str) -> str:
         title = f"terms: {json.dumps(group['shared_terms'])} "
     elif "key" in group:
         title = f"key: {json.dumps(group['key'])} "
-    syntax = f" ({_safe(group['syntax'])})" if "syntax" in group else ""
+    syntax = _syntax_annotation(group)
     count = f"{group['site_count']} sites" if group["site_count"] != 1 else "1 site"
     if len(sites) < cast("int", group["site_count"]):
         count = f"showing {len(sites)} of {count}"
@@ -167,6 +182,30 @@ def _overlap_scope(
     return lines, prefix
 
 
+def _overlap_family_rows(
+    detail: dict[str, object], requested: dict[str, object], prefix: str
+) -> list[str]:
+    lines = []
+    for key, label in (
+        ("file_names", "Shared file names or terms"),
+        ("symbol_names", "Shared symbol names or terms"),
+        ("python_bodies", "Matching Python bodies"),
+        ("python_defaults", "Repeated Python settings"),
+        ("python_body_shapes", "Similar Python body syntax"),
+    ):
+        if key not in detail:
+            continue
+        if requested and requested["family"] != key:
+            continue
+        result = cast("dict[str,object]", detail[key])
+        groups = cast("list[dict[str,object]]", result["groups"])
+        lines.append(f"{label} (showing {len(groups)} of {result['observed_groups']})")
+        lines.extend(_group_row(group, prefix) for group in groups)
+        if result.get("next_cursor"):
+            lines.append(f"  More groups: {_safe(result['next_cursor'])}")
+    return lines
+
+
 def _overlap_rows(packet: dict[str, object]) -> list[str]:
     if "overlap" not in packet:
         return []
@@ -188,23 +227,10 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
         lines.append(
             f"Continuation for {_safe(requested['family'])}, group offset {requested['group_offset']}, site offset {requested.get('site_offset', 0)}"
         )
-    for key, label in (
-        ("file_names", "Shared file names or terms"),
-        ("symbol_names", "Shared symbol names or terms"),
-        ("python_bodies", "Matching Python bodies"),
-        ("python_defaults", "Repeated Python settings"),
-    ):
-        if requested and requested["family"] != key:
-            continue
-        result = cast("dict[str,object]", detail[key])
-        groups = cast("list[dict[str,object]]", result["groups"])
-        lines.append(f"{label} (showing {len(groups)} of {result['observed_groups']})")
-        lines.extend(_group_row(group, prefix) for group in groups)
-        if result.get("next_cursor"):
-            lines.append(f"  More groups: {_safe(result['next_cursor'])}")
+    lines.extend(_overlap_family_rows(detail, requested, prefix))
     if detail["more_files"]:
         lines.append(
-            "Partial file sample. Narrow --path or compare exact targets with --overlap."
+            "Partial file sample. Increase --overlap-file-limit, narrow --path or compare exact targets with --overlap."
         )
     return lines
 

@@ -9,9 +9,15 @@ from typing import NamedTuple
 
 from .repository_observation import packet_digest
 
-_FAMILIES = ("file_names", "symbol_names", "python_bodies", "python_defaults")
+_FAMILIES = (
+    "file_names",
+    "symbol_names",
+    "python_bodies",
+    "python_defaults",
+    "python_body_shapes",
+)
 _CURSOR = re.compile(
-    r"(o1\.[A-Za-z0-9_-]{43}\.)([0-3])\.(0|[1-9][0-9]{0,8})(?:\.([1-9][0-9]{0,8}))?"
+    r"(o1\.[A-Za-z0-9_-]{43}\.)([0-4])\.(0|[1-9][0-9]{0,8})(?:\.([1-9][0-9]{0,8}))?"
 )
 
 
@@ -21,6 +27,7 @@ class OverlapSite(NamedTuple):
     name: str
     kind: str = ""
     owner: str = ""
+    qualname: str = ""
 
     def record(self) -> dict[str, object]:
         record: dict[str, object] = {
@@ -30,6 +37,8 @@ class OverlapSite(NamedTuple):
         }
         if self.kind:
             record.update(kind=self.kind, owner=self.owner or None)
+        if self.qualname:
+            record["qualname"] = self.qualname
         return record
 
 

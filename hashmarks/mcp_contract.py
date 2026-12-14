@@ -325,9 +325,9 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "navigation_profile",
         (
-            "Profile 1–16 path::qualname targets or longest functions (path/limit). "
-            "For overlap=true, continue the same query with overlap_cursor set to "
-            "cursor_prefix plus next_cursor or next_sites_cursor."
+            "Profile exact symbols or longest functions. overlap=true compares scoped "
+            "files; overlap_file_limit is 1–4096 (default 256). Continue with "
+            "overlap_cursor=cursor_prefix + next_cursor/next_sites_cursor."
         ),
         "navigation_profile",
     ),
