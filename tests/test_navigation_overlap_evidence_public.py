@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object
+from contract_assertions import assert_object, assert_text
 from test_navigation_overlap_preview import _settings
 from test_structural_locality import _codemap, _write
 
@@ -43,11 +43,13 @@ def test_all_families_use_public_api_without_source_observation(tmp_path: Path) 
     assert defaults.evidence_identity == packet["evidence_identity"]
     assert defaults.negative_evidence_admissible is False
     assert defaults.freshness == packet["freshness"]
-    assert defaults.next_group_cursor == assert_object(packet["overlap"])[
-        "cursor_prefix"
-    ] + assert_object(assert_object(packet["overlap"])["python_defaults"])[
-        "next_cursor"
-    ]
+    assert defaults.next_group_cursor == assert_text(
+        assert_object(packet["overlap"])["cursor_prefix"]
+    ) + assert_text(
+        assert_object(assert_object(packet["overlap"])["python_defaults"])[
+            "next_cursor"
+        ]
+    )
 
 
 def test_public_evidence_mutation_cannot_poison_packet_or_other_views(
