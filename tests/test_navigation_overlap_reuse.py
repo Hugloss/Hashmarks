@@ -28,7 +28,9 @@ def test_pages_reuse_grouping_and_digest_but_recheck_current_source(
         with (
             patch.object(cm.index, "sync", wraps=cm.index.sync) as sync,
             patch.object(
-                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
             ) as observe,
             patch.object(
                 navigation_overlap,
@@ -59,9 +61,7 @@ def test_pages_reuse_grouping_and_digest_but_recheck_current_source(
         if call.kwargs.get("include_bytes") is True
     ]
     assert len(byte_reads) >= 2 * expected_pages
-    assert all(
-        assert_object(page["overlap"])["files_observed"] == 2 for page in pages
-    )
+    assert all(assert_object(page["overlap"])["files_observed"] == 2 for page in pages)
     assert all(
         assert_object(page["overlap"])["negative_evidence_admissible"] is False
         for page in pages
@@ -78,7 +78,9 @@ def test_source_edit_rejects_reuse_and_old_cursor(tmp_path: Path) -> None:
         )
         _write(tmp_path, "src/settings_1.py", updated)
         with patch.object(
-            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
         ) as observe:
             with pytest.raises(ValueError, match="no longer matches"):
                 cm.structure.navigation_profile(
@@ -121,7 +123,9 @@ def test_bounded_cache_falls_back_to_original_observer(tmp_path: Path) -> None:
         with (
             patch.object(navigation_overlap, "_REUSE_MAX_SITES", 0),
             patch.object(
-                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
             ) as observe,
         ):
             pages = _group_pages(cm, None)
@@ -144,7 +148,9 @@ def test_parser_authority_change_forces_new_observation(tmp_path: Path) -> None:
                 return_value={"python": "changed-parser-signature"},
             ),
             patch.object(
-                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
             ) as observe,
         ):
             with pytest.raises(ValueError, match="no longer matches"):
@@ -163,7 +169,9 @@ def test_revalidation_failure_falls_back_to_full_observation(tmp_path: Path) -> 
                 navigation_overlap, "_source_sample_still_current", return_value=False
             ),
             patch.object(
-                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
             ) as observe,
         ):
             continued = cm.structure.navigation_profile(
@@ -185,7 +193,9 @@ def test_policy_change_cannot_replay_prior_sample(tmp_path: Path) -> None:
                 return_value="changed-policy-fingerprint",
             ),
             patch.object(
-                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
             ) as observe,
         ):
             with pytest.raises(ValueError, match="no longer matches"):
@@ -201,7 +211,9 @@ def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
         first = cm.structure.navigation_profile(path="src", overlap=True)
         old_cursor = _cursor(first)
         with patch.object(
-            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
         ) as observe:
             with pytest.raises(ValueError, match="no longer matches"):
                 cm.structure.navigation_profile(
@@ -225,7 +237,9 @@ def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) 
         assert isinstance(scanned, list)
         scanned.append("injected/path.py")
         with patch.object(
-            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
         ) as observe:
             next_page = cm.structure.navigation_profile(
                 path="src", overlap=True, overlap_cursor=old_cursor
