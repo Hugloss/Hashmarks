@@ -6,6 +6,8 @@ from copy import deepcopy
 from pathlib import Path
 from typing import cast
 
+import pytest
+
 from benchmarks import navigation_profile_e2e as bench
 from benchmarks import navigation_profile_e2e_pair as pair
 
@@ -27,11 +29,26 @@ def _packet() -> dict[str, object]:
         "next_cursor": "3.1",
     }
     return {
+        "schema": "navigation-profile.v1",
+        "provider": "hashmarks",
+        "parser_provenance": {"python_grammar": "3.13"},
         "repository_identity": "sha256:test-repository",
-        "selection": {"selected_count": 0},
-        "summary": {"file_count": 0},
-        "targets": [],
+        "bounds": {"overlap": True},
+        "coverage": {"excluded_files": {}, "completeness": "partial"},
+        "selection": {"selected_count": 1},
+        "summary": {"file_count": 1},
+        "targets": [
+            {
+                "target": "src/a.py::compute",
+                "dimensions": {"context_lines": 12},
+                "coverage": {"call_analysis": "bounded-static"},
+                "verification_paths": ["tests/test_a.py"],
+                "file": {"bytes": 42, "lines": 3},
+            }
+        ],
+        "freshness": {"state": "current", "stale": False, "basis": "explicit-sync"},
         "negative_evidence_admissible": False,
+        "execution_effect": "none",
         "overlap": {
             "scope": "scoped-files",
             "bounds": {"files": 256, "groups_per_family": 8},
@@ -57,6 +74,8 @@ def test_fingerprint_ignores_bound_cursor_digest_but_not_visible_groups() -> Non
     original = _packet()
     same = deepcopy(original)
     same["evidence_identity"] = "sha256:another-producer"
+    same["provider_implementation_identity"] = "different-implementation"
+    same["measurement_configuration_identity"] = "new-binding"
     _overlap(same)["cursor_prefix"] = "o1.changed."
     assert bench.public_shape(original) == bench.public_shape(same)
     changed = deepcopy(original)
@@ -135,3 +154,61 @@ def test_full_navigation_capture_on_small_real_files(tmp_path: Path) -> None:
     assert result["continuation_count"] == 1
     assert result["first_packet_shape_sha256"]
     assert not (workspace / ".hashmarks").exists()
+
+def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() -> None:
+    original = _packet()
+    expected = bench._digest(bench.public_shape(original))
+    for mutation in (
+        ("context_lines", 13),
+        ("call_analysis", "unavailable"),
+        ("verification_path", "tests/wrong.py"),
+        ("file_bytes", 43),
+        ("repository_coverage", "incorrect"),
+        ("continuation_boundary", "3.2"),
+    ):
+        changed = deepcopy(original)
+        target = cast("dict[str, object]", changed["targets"][0])
+        if mutation[0] == "context_lines":
+            cast("dict[str, object]", target["dimensions"])["context_lines"] = mutation[1]
+        elif mutation[0] == "call_analysis":
+            cast("dict[str, object]", target["coverage"])["call_analysis"] = mutation[1]
+        elif mutation[0] == "verification_path":
+            target["verification_paths"] = [mutation[1]]
+        elif mutation[0] == "file_bytes":
+            cast("dict[str, object]", target["file"])["bytes"] = mutation[1]
+        elif mutation[0] == "repository_coverage":
+            cast("dict[str, object]", changed["coverage"])["completeness"] = mutation[1]
+        else:
+            cast("dict[str, object]", _overlap(changed)["python_defaults"])[
+                "next_cursor"
+            ] = mutation[1]
+        assert bench._digest(bench.public_shape(changed)) != expected, mutation[0]
+
+
+def test_benchmark_rejects_stale_evidence_and_unexpected_package(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from pathlib import Path
+
+    import hashmarks
+
+    packet = _packet()
+    assert bench._check_request(packet)
+    cast("dict[str, object]", packet["freshness"])["state"] = "stale"
+    with pytest.raises(ValueError, match="requires current"):
+        bench._check_request(packet)
+    monkeypatch.setenv(
+        "HASHMARKS_BENCH_EXPECTED_PACKAGE",
+        str(Path(hashmarks.__file__).resolve().parent),
+    )
+    bench._verify_package_owner()
+    monkeypatch.setenv("HASHMARKS_BENCH_EXPECTED_PACKAGE", "/not-the-checked-out-package")
+    with pytest.raises(RuntimeError, match="different Hashmarks checkout"):
+        bench._verify_package_owner()
+
+
+def test_pair_detects_changed_python_version_and_requires_clean_worktree() -> None:
+    left = {"python": "3.11", "cpu_affinity": [0, 1], "result": {}}
+    right = {"python": "3.13", "cpu_affinity": [0, 1], "result": {}}
+    assert pair._parity([left, right]) == ["trial 1 changed Python interpreter version"]
+
