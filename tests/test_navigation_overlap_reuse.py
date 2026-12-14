@@ -379,3 +379,102 @@ def test_retention_rejects_long_unicode_site_even_when_counts_fit() -> None:
         assert not navigation_overlap._bounded_reuse({"file_names": [group]})
     with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 4096):
         assert navigation_overlap._bounded_reuse({"file_names": [group]})
+
+
+
+@pytest.mark.parametrize(
+    ("first_preview", "next_preview"), [(None, "wide"), ("wide", None)]
+)
+def test_rebinding_cursor_does_not_rehash_groups(
+    tmp_path: Path, first_preview: str | None, next_preview: str | None
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(
+            path="src", overlap=True, overlap_preview=first_preview
+        )
+        assert _family(first)["observed_groups"] == 54
+
+        with (
+            patch.object(
+                navigation_overlap_projection,
+                "packet_digest",
+                wraps=navigation_overlap_projection.packet_digest,
+            ) as hashed,
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observed,
+        ):
+            switched = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            assert observed.call_count == 0
+            domains = [call.args[0] for call in hashed.call_args_list]
+            assert domains == ["navigation-overlap.v1"]
+
+        # A forced uncached re-observation must produce the exact same
+        # cursor and public evidence identity.
+        cm.structure._navigation_overlap_snapshot = None
+        with patch.object(
+            navigation_overlap_projection,
+            "packet_digest",
+            wraps=navigation_overlap_projection.packet_digest,
+        ) as hashed:
+            recomputed = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            domains = [call.args[0] for call in hashed.call_args_list]
+            assert domains.count("navigation-overlap-group.v1") >= 54
+        assert switched == recomputed
+        assert first["repository_identity"] == switched["repository_identity"]
+
+
+def test_rebinding_target_limit_uses_existing_group_digests(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", limit=1, overlap=True)
+        with patch.object(
+            navigation_overlap_projection,
+            "packet_digest",
+            wraps=navigation_overlap_projection.packet_digest,
+        ) as hashed:
+            second = cm.structure.navigation_profile(path="src", limit=2, overlap=True)
+        assert [call.args[0] for call in hashed.call_args_list] == [
+            "navigation-overlap.v1"
+        ]
+        assert _cursor(first) != _cursor(second)
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src", limit=2, overlap=True, overlap_cursor=_cursor(first)
+            )
+
+
+def test_name_grouping_sorts_sites_only_once() -> None:
+    facts = navigation_overlap._Observations()
+    site = navigation_overlap.OverlapSite
+    facts.names["symbol", "shared key"] = [
+        site("b.py", 2, "useSharedKey"),
+        site("a.py", 3, "useSharedKey"),
+        site("a.py", 1, "useSharedKey"),
+    ]
+    ordinary_sorted = sorted
+    sorted_sites = 0
+
+    def counted_sort(values: object, *args: object, **kwargs: object) -> object:
+        nonlocal sorted_sites
+        items = list(values)  # type: ignore[arg-type]
+        if items and isinstance(items[0], navigation_overlap.OverlapSite):
+            sorted_sites += 1
+        return ordinary_sorted(items, *args, **kwargs)
+
+    with patch.object(navigation_overlap, "sorted", counted_sort, create=True):
+        groups = navigation_overlap._names(facts, "symbol")
+    assert sorted_sites == 1
+    assert len(groups) == 1
+    assert [(s.path, s.line) for s in groups[0].sites] == [
+        ("a.py", 1),
+        ("b.py", 2),
+        ("a.py", 3),
+    ]

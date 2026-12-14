@@ -102,13 +102,25 @@ def parse_overlap_cursor(value: str | None) -> OverlapCursor | None:
     return OverlapCursor(prefix, _FAMILIES[int(family)], int(group), int(site or 0))
 
 
-def _prefix(binding: dict[str, object], families: dict[str, list[OverlapGroup]]) -> str:
-    # Qualify the entire ordered sample, including repeated occurrences. Digest
-    # one group at a time to avoid serializing all sites into one large buffer.
-    identities = {
-        key: [packet_digest("navigation-overlap-group.v1", group) for group in groups]
-        for key, groups in families.items()
-    }
+def _prefix(
+    binding: dict[str, object],
+    families: dict[str, list[OverlapGroup]],
+    *,
+    group_digests: dict[str, list[str]] | None = None,
+) -> str:
+    # A qualified source-group snapshot can rebind its cursor without hashing
+    # every retained site and group again. Only the binding digest changes.
+    if group_digests:
+        identities = group_digests
+    else:
+        identities = {
+            key: [
+                packet_digest("navigation-overlap-group.v1", group) for group in groups
+            ]
+            for key, groups in families.items()
+        }
+        if group_digests is not None:
+            group_digests.update(identities)
     digest = packet_digest("navigation-overlap.v1", [binding, identities])
     token = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode("ascii").rstrip("=")
     return f"o1.{token}."
@@ -146,12 +158,13 @@ class OverlapProjection:
         cursor: OverlapCursor | None,
         *,
         precomputed_prefix: str | None = None,
+        group_digests: dict[str, list[str]] | None = None,
     ) -> dict[str, object]:
         # Only the caller that validated the original complete sample may
         # supply its prior prefix; ordinary projections compute it anew.
         prefix = precomputed_prefix
         if cursor:
-            prefix = prefix or _prefix(binding, families)
+            prefix = prefix or _prefix(binding, families, group_digests=group_digests)
             if cursor.prefix != prefix:
                 raise ValueError("overlap cursor no longer matches this observation")
             cursor.validate(families[cursor.family], self.group_limit, self.site_limit)
@@ -159,6 +172,6 @@ class OverlapProjection:
         for key, groups in families.items():
             result[key], more = self._family(key, groups, cursor)
             if more:
-                prefix = prefix or _prefix(binding, families)
+                prefix = prefix or _prefix(binding, families, group_digests=group_digests)
                 result["cursor_prefix"] = prefix
         return result

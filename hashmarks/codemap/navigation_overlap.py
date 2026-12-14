@@ -57,6 +57,7 @@ class _OverlapReuse:
     families: dict[str, list[OverlapGroup]]
     binding: dict[str, object]
     prefix: str
+    group_digests: dict[str, list[str]]
 
 
 def validate_overlap_file_limit(value: int | None) -> int:
@@ -216,16 +217,20 @@ class _Observations:
             self.shape_exclusions[observation.shape_state] += 1
 
 
-def _group(sites: list[OverlapSite], **facts: str) -> OverlapGroup:
+def _group_ordered(sites: Sequence[OverlapSite], **facts: str) -> OverlapGroup:
     # Show distinct files first even when one member declares the name repeatedly.
     first: dict[str, OverlapSite] = {}
     rest = []
-    for site in sorted(sites):
+    for site in sites:
         if site.path in first:
             rest.append(site)
         else:
             first[site.path] = site
     return OverlapGroup([*first.values(), *rest], facts)
+
+
+def _group(sites: list[OverlapSite], **facts: str) -> OverlapGroup:
+    return _group_ordered(sorted(sites), **facts)
 
 
 def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
@@ -236,7 +241,8 @@ def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
             continue
         identity = tuple(sorted(sites))
         if identity not in seen:
-            groups.append(_group(sites, kind=kind, shared_terms=terms))
+            # The duplicate-detection key already contains sorted sites.
+            groups.append(_group_ordered(identity, kind=kind, shared_terms=terms))
             seen.add(identity)
     return groups
 
@@ -469,11 +475,17 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             binding,
             cursor,
             precomputed_prefix=reused.prefix if same_presentation else None,
+            group_digests=reused.group_digests,
         )
         next_prefix = projected.get("cursor_prefix")
         if isinstance(next_prefix, str):
             structure._navigation_overlap_snapshot = _OverlapReuse(
-                request, observation, reused.families, binding, next_prefix
+                request,
+                observation,
+                reused.families,
+                binding,
+                next_prefix,
+                reused.group_digests,
             )
         return {**observation, **projected}
     structure._navigation_overlap_snapshot = None
@@ -531,8 +543,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         "sample": sample,
         "observation": observation,
     }
+    group_digests: dict[str, list[str]] = {}
     projected = OverlapProjection(group_limit, site_limit).project(
-        families, binding, cursor
+        families, binding, cursor, group_digests=group_digests
     )
     prefix_token = projected.get("cursor_prefix")
     if (
@@ -541,7 +554,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         and _bounded_reuse(families)
     ):
         structure._navigation_overlap_snapshot = _OverlapReuse(
-            request, observation, families, binding, prefix_token
+            request, observation, families, binding, prefix_token, group_digests
         )
     # Never hand out nested objects retained by a later replay.
     return {**deepcopy(observation), **projected}
