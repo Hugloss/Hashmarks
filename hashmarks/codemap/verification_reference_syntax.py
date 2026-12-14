@@ -172,6 +172,8 @@ def _suite_exits(statements: list[ast.stmt]) -> bool:
 
 def statement_exits_suite(statement: ast.stmt) -> bool:
     """Prove lack of fallthrough only when every possible arm exits this suite."""
+    if isinstance(statement, ast.Assert):
+        return literal_truth(statement.test) is False
     if isinstance(statement, ast.If):
         truth = literal_truth(statement.test)
         return (truth is False or _suite_exits(statement.body)) and (
@@ -360,10 +362,9 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         return body, otherwise
 
     def visit_Assert(self, node: ast.Assert) -> None:
-        if assertion_message_unreachable(node.test):
-            visit_discarded_value(node.test, self.visit)
-        else:
-            self.generic_visit(node)
+        visit_discarded_value(node.test, self.visit)
+        if node.msg is not None and not assertion_message_unreachable(node.test):
+            visit_discarded_value(node.msg, self.visit)
 
     def visit_BoolOp(self, node: ast.BoolOp) -> None:
         for operand in possible_boolean_operands(node):
