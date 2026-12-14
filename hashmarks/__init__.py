@@ -64,6 +64,18 @@ if TYPE_CHECKING:
     from .consumer_conformance import (
         validate_native_consumer_bundle as validate_native_consumer_bundle,
     )
+    from .navigation_overlap_evidence import (
+        NavigationOverlapEvidencePage as NavigationOverlapEvidencePage,
+    )
+    from .navigation_overlap_evidence import (
+        OVERLAP_EVIDENCE_FAMILIES as OVERLAP_EVIDENCE_FAMILIES,
+    )
+    from .navigation_overlap_evidence import (
+        overlap_evidence_page as overlap_evidence_page,
+    )
+    from .navigation_overlap_evidence import (
+        overlap_evidence_pages as overlap_evidence_pages,
+    )
     from .identity import RepositoryIdentity as RepositoryIdentity
     from .producer_identity import (
         native_producer_implementation_identity as native_producer_implementation_identity,
@@ -75,6 +87,10 @@ if TYPE_CHECKING:
 __all__ = [
     "__version__",
     "CodeMap",
+    "NavigationOverlapEvidencePage",
+    "OVERLAP_EVIDENCE_FAMILIES",
+    "overlap_evidence_page",
+    "overlap_evidence_pages",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
@@ -131,6 +147,25 @@ def __getattr__(name: str) -> object:
             "dependency_package_query_identity": ".codemap.dependency_resolution_query",
         }[name]
         return getattr(import_module(owner, __name__), name)
+    if name in {
+        "NavigationOverlapEvidencePage",
+        "OVERLAP_EVIDENCE_FAMILIES",
+        "overlap_evidence_page",
+        "overlap_evidence_pages",
+    }:
+        from .navigation_overlap_evidence import (
+            NavigationOverlapEvidencePage,
+            OVERLAP_EVIDENCE_FAMILIES,
+            overlap_evidence_page,
+            overlap_evidence_pages,
+        )
+
+        return {
+            "NavigationOverlapEvidencePage": NavigationOverlapEvidencePage,
+            "OVERLAP_EVIDENCE_FAMILIES": OVERLAP_EVIDENCE_FAMILIES,
+            "overlap_evidence_page": overlap_evidence_page,
+            "overlap_evidence_pages": overlap_evidence_pages,
+        }[name]
     if name == "native_producer_implementation_identity":
         from .producer_identity import native_producer_implementation_identity
 
