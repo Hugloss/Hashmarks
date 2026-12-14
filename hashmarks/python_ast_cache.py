@@ -253,6 +253,10 @@ class PythonAstSnapshot:
                 scope = (*scope, node.name)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     definitions.setdefault(".".join(scope), []).append(node)
+            # The public qualified-name index retains its original DFS order,
+            # but a known statement leaf cannot contain a nested declaration.
+            if isinstance(node, _DECLARATION_FREE_STATEMENTS):
+                return
             # Definitions occur only in statement suites, including handlers
             # and match cases. Expressions cannot introduce a def or class.
             for child in ast.iter_child_nodes(node):

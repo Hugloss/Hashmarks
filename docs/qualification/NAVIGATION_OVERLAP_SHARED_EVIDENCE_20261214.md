@@ -560,3 +560,32 @@ Run `python benchmarks/navigation_ast_leaf_skip.py --workspace
 ../classification-engine --mode function-index` for a reproducible
 paired two-core comparison on a checked-out consumer. This benchmark
 does not measure parsing, repository synchronization, or `ast.dump`.
+
+
+## Follow-up — prune declaration-free leaves in the cached qualified-name index
+
+The public `PythonAstSnapshot.function_definitions_by_qualname` property
+retains a **depth-first** lookup order, distinct from the existing
+`function_definitions_by_name` BFS order. Its recursive visitor was still
+expanding `ast.iter_child_nodes` for `Assign`, `Return`, `Expr`, imports
+and other declaration-free statement kinds. The visitor now stops at the
+same conservative `_DECLARATION_FREE_STATEMENTS` type set used by the
+shared public BFS helper, but preserves the old DFS recursion for exact
+qualified-name ordering. A frozen DFS reference test checks nested,
+duplicated, asynchronous, `try`/`except`, `match` and class function
+declarations, with exact returned AST-node identity and lazy index reuse.
+
+**Two-CPU Python 3.13.5 real-source component experiment:** 110 unmodified
+Python standard-library source files, 1,744,411 source bytes parsed outside
+the timed runs. Paired 14-round equivalent-code DFS scan median
+**38.636 ms original, 26.148 ms with leaf pruning (1.48x)**. The actual
+public index is covered by the frozen full-output regression; the benchmark
+script reproduces the isolated comparison with
+`python benchmarks/navigation_ast_leaf_skip.py --workspace
+../classification-engine --mode qualname-index`.
+
+This does not change repository source qualification, parser semantics, index
+admission, source re-read counts or public packet schemas. The two
+declaration indices remain separately lazy and cached; we do not claim a
+single AST walk when both are first requested. No end-to-end Hashmarks
+latency/CPU speedup or `classification-engine` benchmark is claimed.

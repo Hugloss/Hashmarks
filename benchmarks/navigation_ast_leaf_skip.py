@@ -94,6 +94,44 @@ def _new_function_index(
     return index
 
 
+def _old_qualname_index(
+    tree: ast.Module,
+) -> dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]]:
+    index: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+
+    def visit(node: ast.AST, scope: tuple[str, ...]) -> None:
+        if isinstance(node, _DECLARATIONS):
+            scope = (*scope, node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                index.setdefault(".".join(scope), []).append(node)
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, _CONTAINERS):
+                visit(child, scope)
+
+    visit(tree, ())
+    return index
+
+
+def _new_qualname_index(
+    tree: ast.Module,
+) -> dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]]:
+    index: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+
+    def visit(node: ast.AST, scope: tuple[str, ...]) -> None:
+        if isinstance(node, _DECLARATIONS):
+            scope = (*scope, node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                index.setdefault(".".join(scope), []).append(node)
+        if isinstance(node, _LEAVES):
+            return
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, _CONTAINERS):
+                visit(child, scope)
+
+    visit(tree, ())
+    return index
+
+
 def _two_cores() -> list[int]:
     if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
         raise RuntimeError("two-CPU affinity requires Linux")
@@ -139,11 +177,12 @@ def _paired(
     trees: list[ast.Module], rounds: int, iterations: int, mode: str
 ) -> dict[str, float]:
     samples: dict[str, list[float]] = {"previous": [], "optimized": []}
-    modes = (
-        [("previous", _old_function_index), ("optimized", _new_function_index)]
-        if mode == "function-index"
-        else [("previous", _old_statement_walk), ("optimized", _new_statement_walk)]
-    )
+    if mode == "function-index":
+        modes = [("previous", _old_function_index), ("optimized", _new_function_index)]
+    elif mode == "qualname-index":
+        modes = [("previous", _old_qualname_index), ("optimized", _new_qualname_index)]
+    else:
+        modes = [("previous", _old_statement_walk), ("optimized", _new_statement_walk)]
     rng = random.Random(44)
     gc.collect()
     enabled = gc.isenabled()
@@ -177,7 +216,7 @@ def main() -> None:
     parser.add_argument("--workspace", type=Path, required=True)
     parser.add_argument(
         "--mode",
-        choices=("statement-leaves", "function-index"),
+        choices=("statement-leaves", "function-index", "qualname-index"),
         default="statement-leaves",
     )
     parser.add_argument("--max-files", type=int, default=110)
@@ -188,10 +227,15 @@ def main() -> None:
         parser.error("max-files, rounds and iterations must be positive")
     cores = _two_cores()
     trees, total_bytes, skipped = _corpus(args.workspace, args.max_files)
-    if args.mode == "function-index":
+    if args.mode in {"function-index", "qualname-index"}:
+        old, new = (
+            (_old_function_index, _new_function_index)
+            if args.mode == "function-index"
+            else (_old_qualname_index, _new_qualname_index)
+        )
         for tree in trees:
-            if _old_function_index(tree) != _new_function_index(tree):
-                raise AssertionError("function-index order differed")
+            if old(tree) != new(tree):
+                raise AssertionError(f"{args.mode} contents or order differed")
     report = {
         "schema": "hashmarks.navigation-ast-leaf-benchmark.v1",
         "python": sys.version.split()[0],

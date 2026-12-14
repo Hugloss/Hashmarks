@@ -89,3 +89,48 @@ def test_public_statement_contexts_preserve_frozen_bfs_function_index() -> None:
     assert "first.repeated" in lexical
     assert "Holder.repeated" in lexical
     assert lexical.count("first.repeated") == 4
+
+
+def test_public_qualified_index_prunes_leaves_without_changing_dfs_order() -> None:
+    source = (
+        "class Parent:\n"
+        "    def outer(self):\n"
+        "        def repeated(): return 1\n"
+        "        if True:\n"
+        "            def repeated(): return 2\n"
+        "        try:\n"
+        "            return repeated()\n"
+        "        except ValueError:\n"
+        "            def repeated(): return 3\n"
+        "        match 1:\n"
+        "            case 1:\n"
+        "                async def repeated(): return 4\n"
+        "        return repeated()\n"
+        "    def outer(self): return None\n"
+    )
+    tree = ast.parse(source)
+    expected: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+
+    def reference(node: ast.AST, scope: tuple[str, ...]) -> None:
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            scope = (*scope, node.name)
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                expected.setdefault(".".join(scope), []).append(node)
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case)):
+                reference(child, scope)
+
+    reference(tree, ())
+    snapshot = PythonAstSnapshot(source, tree, (0, 0, len(source), 0, 0))
+    with patch.object(ast, "iter_child_nodes", wraps=ast.iter_child_nodes) as walk:
+        actual = snapshot.function_definitions_by_qualname
+    from hashmarks.python_ast_cache import _DECLARATION_FREE_STATEMENTS
+
+    assert actual == {name: tuple(nodes) for name, nodes in expected.items()}
+    assert actual is snapshot.function_definitions_by_qualname
+    assert len(actual["Parent.outer"]) == 2
+    assert len(actual["Parent.outer.repeated"]) == 4
+    assert all(
+        not isinstance(call.args[0], _DECLARATION_FREE_STATEMENTS)
+        for call in walk.call_args_list
+    )
