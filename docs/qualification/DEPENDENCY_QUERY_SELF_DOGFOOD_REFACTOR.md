@@ -114,8 +114,30 @@ construct `_QueryRequest` once and `_QueryEvidence` twice. Declared same-name
 candidates do not prove exact runtime callable identity. The refactoring policy's
 complete-locality gate therefore remains **OPEN**, even though bounded search
 and behavior preservation pass. An independent analyzer repair can qualify these
-constructors later; this PR does not weaken the observer to make its own metrics
-look complete.
+constructors separately.
+
+### Constructor recheck after the refactor
+
+The [constructor recheck](evidence/dependency-query-refactor-20261214/locality-constructor-recheck.json)
+keeps the original measurements above. It compares the same two target trees
+using the analyzer from `55ed2be` as a control and the updated analyzer in a
+separate run. Each run uses one fixed analyzer across both targets, with the
+same bounds at depths 1, 3 and 4 and seven stage measurements at depth 1.
+
+The updated analyzer resolves both original calls to `_TopologyEdges` and all
+three new calls to `_QueryRequest` and `_QueryEvidence`. At depth 4 the class
+declarations now contribute to the observed context, which grows from 450
+to 507 lines across the refactor. The remaining 23 and 26 unresolved calls
+are `row.get` and `cast`. Complete structural locality remains **OPEN**.
+
+The reconstructed trees and measured source identities match the frozen
+inputs. All 179 frozen focused tests passed on both trees, and all 294 broader
+tests passed on the refactored tree. The 13 locality packets and three deltas
+were byte-identical across repeat measurements before and after the tests.
+The after-state repository fingerprint differs from the original
+receipt, including when rerun with the original analyzer from `4fe2418`.
+The recheck records both identities and leaves the original whole-repository
+comparison unconfirmed.
 
 ## Behavior preservation and validation
 

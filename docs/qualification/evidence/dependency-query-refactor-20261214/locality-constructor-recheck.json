@@ -1,0 +1,87 @@
+{
+  "scope": "Depth-4 dependency_query constructor recheck on the original frozen targets. Counts compare endpoints within each analyzer.",
+  "control_commit": "55ed2be1cba4a334d61e6b61c865716d9c854387",
+  "control_implementation": "sha256:cc9a59be80a5520656c5548e17461506f3eee75ff8ac9a41f2216d53e784835f",
+  "recheck_implementation": "sha256:0630f25670a43b304366e847daf5cc68943082ea91cdbea9063445cc257cfe81",
+  "target": "hashmarks/codemap/dependency_resolution_query.py::dependency_query",
+  "bounds": {
+    "call_limit_per_symbol": 1024,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 4,
+    "ref_limit_per_symbol": 1024,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "parser_provenance": {
+    "parser_configuration_identity": "sha256:d5ff80fd276026cfc9a91af126c3f7d387a23e10a4ba69ffa20035a4737e4a97",
+    "python_grammar": "hashmarks.python-source.v3:cpython:3.11.17"
+  },
+  "before": {
+    "target_tree": "49564b5c2148fabbe4fb4fe2f8d2500993622616",
+    "source_identity": "sha256:8114304ff61dc6945f510a863014ceac7f0fe24fcea59f543609dd0969850170",
+    "repository_identity": "sha256:6d123d0200ed8bab2d3d9e2f22d14312cbdb85deaba69baa1abaccb154a5fbc8",
+    "original_repository_identity": "sha256:6d123d0200ed8bab2d3d9e2f22d14312cbdb85deaba69baa1abaccb154a5fbc8",
+    "context_lines": 450,
+    "control_unresolved_calls": 25,
+    "unresolved_calls": {
+      "cast": 8,
+      "row.get": 15
+    },
+    "qualified_constructors_by_line": {
+      "163": "hashmarks/codemap/dependency_resolution_query.py::_TopologyEdges",
+      "170": "hashmarks/codemap/dependency_resolution_query.py::_TopologyEdges"
+    },
+    "control_evidence_identity": "sha256:68c58092d9a24ebfdf8213fb6bfa1859d3b476d899527780dff39cd11b1051c6",
+    "recheck_evidence_identity": "sha256:f3308af85144c779599dc0bdf1941b28c4617ba3355e749cd8e8dede0d6011ab"
+  },
+  "after": {
+    "target_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
+    "source_identity": "sha256:c20a18a948066f32fa69f6cc0946c954edc89971bb9041f811e4ddbf32524ef5",
+    "repository_identity": "sha256:425476013a2350075b1ec77068b390cd308e74d8408f439a2fcaaa1c631e09a5",
+    "original_repository_identity": "sha256:fcb646be7af8f8801be3b6eeee78eb919b150f5a6ced80a17155abd8e278319c",
+    "context_lines": 507,
+    "control_unresolved_calls": 31,
+    "unresolved_calls": {
+      "cast": 11,
+      "row.get": 15
+    },
+    "qualified_constructors_by_line": {
+      "163": "hashmarks/codemap/dependency_resolution_query.py::_TopologyEdges",
+      "170": "hashmarks/codemap/dependency_resolution_query.py::_TopologyEdges",
+      "884": "hashmarks/codemap/dependency_resolution_query.py::_QueryEvidence",
+      "797": "hashmarks/codemap/dependency_resolution_query.py::_QueryEvidence",
+      "702": "hashmarks/codemap/dependency_resolution_query.py::_QueryRequest"
+    },
+    "control_evidence_identity": "sha256:d2ddd156758d3d49984f333121863b986bce8f4a8410f55febd82568363fd1b8",
+    "recheck_evidence_identity": "sha256:e2268d1671c99bff7e3477baae9c0e3d2a7e5cebe24918b19f57b43a34742b18"
+  },
+  "recheck_delta": "sha256:0c92116e7baa02a9141f6af6a8580e0b0df98023f1cd6e6df94710f60fe4a09a",
+  "other_checks": {
+    "matched_depths": [
+      1,
+      3,
+      4
+    ],
+    "all_candidate_and_reference_bounds_complete": true,
+    "stage_packets": 7,
+    "direct_test_callers": 5
+  },
+  "historical_analyzer_recheck": {
+    "implementation": "sha256:c38388b1151199af12ec0a4597dc3aad00512e4f1b3eb9b8166a7865850aee80",
+    "after_repository_identity": "sha256:425476013a2350075b1ec77068b390cd308e74d8408f439a2fcaaa1c631e09a5",
+    "after_evidence_identity": "sha256:7e666e0be2571a861640df6c891ad8cad6773d3cdb1a5c1a60f3b8b244d96757"
+  },
+  "limits": [
+    "The historical after-state repository identity did not reproduce. Whole-repository equivalence remains unconfirmed.",
+    "Native relationship sets remain incomparable.",
+    "Dynamic mapping calls and casts remain unresolved. Complete structural locality stays open."
+  ],
+  "frozen_test_replay": {
+    "rings": "manifest.json focused_ring on both trees and broader_ring on the refactored tree",
+    "before_passed": 179,
+    "after_passed": 473,
+    "byte_identical_repeat_locality_packets": 13,
+    "byte_identical_repeat_deltas": 3
+  }
+}
