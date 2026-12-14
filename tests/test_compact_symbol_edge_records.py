@@ -63,7 +63,9 @@ def test_edge_record_slots_preserve_frozen_public_value_contract() -> None:
         "confidence": "static",
     }
     assert asdict(edge) == edge.as_dict()
-    assert hash(edge) == hash(EdgeRecord(source="compute", kind="calls", target="api", line=4))
+    assert hash(edge) == hash(
+        EdgeRecord(source="compute", kind="calls", target="api", line=4)
+    )
     assert pickle.loads(pickle.dumps(edge)) == edge
     assert replace(edge, confidence="approximate").confidence == "approximate"
     with pytest.raises(FrozenInstanceError):
