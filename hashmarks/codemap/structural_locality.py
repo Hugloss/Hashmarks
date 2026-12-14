@@ -142,6 +142,8 @@ class RepositoryStructure(ReadScopeOwner):
         self.index = source.index
         self.store = source.store
         self.workspace = source.workspace
+        # One disposable, size-bounded overlap projection, never source authority.
+        self._navigation_overlap_snapshot: object | None = None
         self.search_provider = (
             AstGrepSearchProvider(self.workspace)
             if search_provider is None
