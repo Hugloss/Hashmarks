@@ -15,6 +15,7 @@ from hashmarks.python_ast_cache import python_ast_session
 
 from .providers import syntax_session
 from .repository_index_store import git_base_identity
+from .source_member_reuse import SourceMemberReadReuse
 from .store_queries import MAX_REFERENCE_QUERY_ROWS
 
 if TYPE_CHECKING:
@@ -46,6 +47,9 @@ class ReadScope:
     # Bounds observed while binding exact member bytes, shared only in this read.
     indexed_line_counts: dict[tuple[str, str], int] = field(
         default_factory=dict, init=False, repr=False
+    )
+    source_member_reads: SourceMemberReadReuse = field(
+        default_factory=SourceMemberReadReuse, init=False, repr=False
     )
 
 
@@ -355,6 +359,8 @@ class DecisionScope:
                 self._diagnostics_last = None
                 self._diagnostics_last = self._decision_diagnostics_receipt()
         finally:
+            if self._scope is not None:
+                self._scope.source_member_reads.clear()
             self._diagnostics_enabled = False
             self._generation = None
             self._scope = None

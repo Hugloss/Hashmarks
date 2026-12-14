@@ -16,6 +16,7 @@ from hashmarks.producer_identity import native_producer_implementation_identity
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
+from .source_member_reuse import source_member_once
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
@@ -198,8 +199,8 @@ def _validated_target_snapshot(
         return None
     for path, size in cached.source_sizes.items():
         structure.source.ensure_current(path)
-        member, raw = structure.source.member(
-            path, include_bytes=True, max_bytes=structure.index.max_index_bytes
+        member, raw = source_member_once(
+            structure.source, path, max_bytes=structure.index.max_index_bytes
         )
         row = structure.reads.file_row(path)
         if raw is None or member.get("index_state") != "indexed" or row is None:

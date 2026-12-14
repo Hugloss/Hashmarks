@@ -1,0 +1,108 @@
+"""One canonical source-byte acquisition per member within an indexed read scope.
+
+This is *not* a cross-request source cache. The canonical RepositorySource
+still owns policy, revision validation, stable-byte reads and failed evidence.
+The memo only retains successfully admitted, indexed source-visible bytes in
+the disposable DecisionScope attempt. Each reuse first calls ensure_current;
+source drift reconciles/restarts the whole observation instead of silently
+mixing old and new revisions.
+
+The 8 MiB cap is a bounded reuse budget, not an admission or source limit.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+
+from hashmarks.paths import normalize_relative_path
+
+if TYPE_CHECKING:
+    from .repository_source import RepositorySource
+
+_MAX_RETAINED_SOURCE_BYTES = 8 * 1024 * 1024
+
+
+@dataclass(frozen=True, slots=True)
+class _ObservedSourceMember:
+    metadata: dict[str, object]
+    raw: bytes
+
+
+@dataclass(slots=True)
+class SourceMemberReadReuse:
+    """Disposable successful exact member reads; no durable authority."""
+
+    members: dict[str, _ObservedSourceMember] = field(default_factory=dict)
+    bytes_retained: int = 0
+    hits: int = 0
+    misses: int = 0
+    active: bool = True
+
+    def get(self, path: str) -> _ObservedSourceMember | None:
+        if not self.active:
+            return None
+        return self.members.get(path)
+
+    def retain(
+        self, path: str, metadata: dict[str, object], raw: bytes
+    ) -> None:
+        if (
+            not self.active
+            or path in self.members
+            or len(raw) + self.bytes_retained > _MAX_RETAINED_SOURCE_BYTES
+        ):
+            return
+        self.members[path] = _ObservedSourceMember(dict(metadata), raw)
+        self.bytes_retained += len(raw)
+
+    def clear(self) -> None:
+        """Invalidate even when an external caller retains the old read scope."""
+        self.members.clear()
+        self.bytes_retained = 0
+        self.active = False
+
+
+def source_member_once(
+    source: RepositorySource,
+    relpath: str,
+    *,
+    max_bytes: int | None = None,
+) -> tuple[dict[str, object], bytes | None]:
+    """Read an indexed member once in one decision; otherwise use the canonical read.
+
+    The first read always calls RepositorySource.member. A reused result is
+    accepted only after source.ensure_current rechecks the indexed revision
+    and admission. Smaller byte budgets are applied even to cached bytes.
+    A new decision/reconciliation attempt starts with an empty memo.
+    """
+    if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
+        raise ValueError("max_bytes must be a non-negative integer or None")
+    rel = normalize_relative_path(relpath, allow_root=False)
+    scope = source.reads.scope
+    memo = scope.source_member_reads if scope is not None else None
+    cached = memo.get(rel) if memo is not None else None
+    if cached is not None:
+        # If the member drifted after its first stable read, discard the
+        # complete decision and retry against the canonical source index.
+        source.ensure_current(rel)
+        if max_bytes is not None and len(cached.raw) > max_bytes:
+            return {
+                "path": rel,
+                "state": "unknown",
+                "reason": "source-size-bound",
+            }, None
+        memo.hits += 1
+        return dict(cached.metadata), cached.raw
+
+    metadata, raw = source.member(rel, include_bytes=True, max_bytes=max_bytes)
+    if memo is not None:
+        memo.misses += 1
+        if (
+            raw is not None
+            and metadata.get("state") == "known-present"
+            and metadata.get("index_state") == "indexed"
+            and metadata.get("evidence_visibility") == "source"
+        ):
+            memo.retain(rel, metadata, raw)
+    return metadata, raw

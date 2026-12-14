@@ -26,6 +26,7 @@ from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
 from .repository_source import indexed_line_count, indexed_python_line_basis
+from .source_member_reuse import source_member_once
 from .structural_locality import _symbol_id
 from .structural_locality_model import locality_target_parts
 
@@ -296,7 +297,7 @@ def _observe_file(
     indexed_line_bound: int | None = None,
 ) -> tuple[int, str | None]:
     """Keep consumed source bytes separate from post-read qualification."""
-    meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
+    meta, raw = source_member_once(structure.source, path, max_bytes=remaining)
     consumed = len(raw) if raw is not None else 0
     if raw is None or meta.get("index_state") != "indexed":
         return consumed, str(meta.get("reason", "unindexed"))
@@ -350,8 +351,8 @@ def _source_sample_still_current(
     """Revalidate every indexed byte member before reusing prior derived groups."""
     used = 0
     for path in sample:
-        meta, raw = structure.source.member(
-            path, include_bytes=True, max_bytes=_MAX_BYTES - used
+        meta, raw = source_member_once(
+            structure.source, path, max_bytes=_MAX_BYTES - used
         )
         if raw is None or meta.get("index_state") != "indexed":
             return False
