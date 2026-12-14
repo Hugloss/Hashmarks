@@ -235,3 +235,27 @@ equal-size source changes; and a symlink substitution between uses of a
 member. No execution-time gain is claimed for this *safety and
 observability* correction. On a normal three-file corpus the read-count
 economics remain the same.
+
+
+## Follow-up — bounded retained overlap group payload
+
+The overlapping-group cache also requires a byte-oriented bound. Its prior
+8,192-group and 32,768-site caps prevented excessive *counts* but not an
+extremely large retained name/qualname/fact string. A new conservative
+**16 MiB derived-data estimate** accounts for site strings, group facts,
+and per-record overhead in the existing one-pass admission check.
+All three limits must hold for a group snapshot to be cached.
+
+An oversized derived snapshot **does not truncate or alter the current
+response**. It follows the original full-observation path on subsequent
+requests, with the same revision and cursor qualification. Regression
+controls force the bound to zero on the 54-group/7-page fixture: all
+54 groups still paginate and the observer makes 14 full file-group
+derivations rather than incorrectly retaining a disallowed snapshot.
+A separate unit control demonstrates rejection of a long site name
+with only one group and one site.
+
+These controls address memory safety, not a measured runtime speedup.
+The canonical per-request source-byte memo is independently limited to
+8 MiB and 4,096 members. Both caches preserve their separate
+source/derived authority responsibilities.

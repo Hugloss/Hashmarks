@@ -140,7 +140,6 @@ def test_read_scope_cache_never_survives_a_new_decision(
             assert member.call_count == 2
 
 
-
 def test_empty_source_members_are_cardinality_bounded(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -185,7 +184,12 @@ def test_cardinality_bound_falls_back_to_canonical_source(
             repeated, again = source_member_reuse.source_member_once(
                 cm.source, "second.py"
             )
-            assert first["state"] == second["state"] == repeated["state"] == "known-present"
+            assert (
+                first["state"]
+                == second["state"]
+                == repeated["state"]
+                == "known-present"
+            )
             assert a == b == again == b""
             assert observed.call_count == 3
             assert scope.source_statistics()["retained_members"] == 1

@@ -348,3 +348,34 @@ def test_different_target_preview_limits_reuse_same_source_sample(
             cm.structure.navigation_profile(
                 path="src", overlap=True, limit=2, overlap_cursor=_cursor(first)
             )
+
+
+def test_bounded_derived_payload_falls_back_without_truncating_groups(
+    tmp_path: Path,
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 0),
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observed,
+        ):
+            pages = _group_pages(cm, None)
+        assert cm.structure._navigation_overlap_snapshot is None
+    assert len(pages) == 7
+    assert observed.call_count == 14
+    assert _keys(pages) == [f"option_{n:02d}" for n in range(54)]
+
+
+def test_retention_rejects_long_unicode_site_even_when_counts_fit() -> None:
+    group = navigation_overlap.OverlapGroup(
+        [navigation_overlap.OverlapSite("path.py", 1, "x" * 800)],
+        {"kind": "name"},
+    )
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 300):
+        assert not navigation_overlap._bounded_reuse({"file_names": [group]})
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 4096):
+        assert navigation_overlap._bounded_reuse({"file_names": [group]})
