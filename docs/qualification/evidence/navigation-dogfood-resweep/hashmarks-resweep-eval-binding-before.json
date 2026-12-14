@@ -1,0 +1,371 @@
+{
+  "source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "specification": "https://tc39.es/ecma262/multipage/ecmascript-language-expressions.html#sec-function-calls-runtime-semantics-evaluation",
+  "scope": "Neutral direct-eval lexical-binding counterexamples; runtime controls do not establish complete module or call semantics.",
+  "cases": [
+    {
+      "case": "parameter",
+      "source": "function load(eval) { eval(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load(globalThis.eval);\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "parenthesized-parameter",
+      "source": "function load(eval) { (eval)(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load(globalThis.eval);\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "default-parameter",
+      "source": "function load(eval = globalThis.eval) { eval(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load();\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "const-binding",
+      "source": "function load() { const eval = globalThis.eval; eval(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load();\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "let-binding",
+      "source": "function load() { let eval = globalThis.eval; eval(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load();\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "captured-binding",
+      "source": "function outer(eval) { return function inner() { eval(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }; }\nmodule.exports = outer(globalThis.eval)();\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "shadow-loader"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "optional-indirect-control",
+      "source": "function load(eval) { eval?.(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load(globalThis.eval);\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "repository-owner"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "sequence-indirect-control",
+      "source": "function load(eval) { (0, eval)(\"var require = () => 'shadow-loader'\"); return require('../src/owner.cjs'); }\nmodule.exports = load(globalThis.eval);\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "repository-owner"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    },
+    {
+      "case": "unrelated-scope-control",
+      "source": "function other(eval) { eval(\"var require = () => 'shadow-loader'\"); }\nmodule.exports = require('../src/owner.cjs');\n",
+      "node_control": {
+        "version": "v24.24.0",
+        "result": "repository-owner"
+      },
+      "binding_requests": [
+        {
+          "qualification": "qualified",
+          "conditions": [],
+          "reasons": [],
+          "module_specifier": "../src/owner.cjs",
+          "module_resolution": "not-performed",
+          "runtime_target": "not-established"
+        }
+      ],
+      "dependency_edges": [
+        {
+          "path": "tests/owner.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 2,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "related_tests": [
+        "tests/owner.test.cjs"
+      ],
+      "navigation_verifiers": [
+        "tests/owner.test.cjs"
+      ]
+    }
+  ]
+}

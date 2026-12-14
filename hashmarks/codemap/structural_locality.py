@@ -4,7 +4,6 @@ import ast
 import json
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -99,11 +98,9 @@ def _is_call_value(node: ast.AST | None) -> bool:
 
 
 def _forwarding_only_python_symbol(
-    path: Path, *, start_line: int, name: str
+    tree: ast.Module | None, *, start_line: int, name: str
 ) -> tuple[bool | None, str]:
-    try:
-        tree = read_python_ast(path, errors="replace").tree
-    except (OSError, SyntaxError, ValueError):
+    if tree is None:
         return None, "python-ast-unavailable"
     candidates = [
         node
@@ -489,6 +486,7 @@ class RepositoryStructure(ReadScopeOwner):
         class_name: str,
         member: str,
         seen: frozenset[tuple[str, str]] = frozenset(),
+        witnesses: set[tuple[str, str]] | None = None,
     ) -> bool:
         key = (path, class_name)
         if key in seen:
@@ -498,14 +496,20 @@ class RepositoryStructure(ReadScopeOwner):
         )
         if effect.may_shadow or not effect.bases:
             return effect.may_shadow
+        witnesses = set() if witnesses is None else witnesses
+        witnesses.add(key)
         bases, incomplete = self._python_class_bases(
-            path, class_name, "__init__", selected=effect.bases
+            path, class_name, "__init__", selected=effect.bases, witnesses=witnesses
         )
-        return (effect.delegated and incomplete) or any(
-            self._python_initializer_may_shadow(
-                base_path, base_name, member, seen | {key}
+        return (
+            (effect.delegated and incomplete)
+            or self.imports._python_witnesses_changed(witnesses, "__init__")
+            or any(
+                self._python_initializer_may_shadow(
+                    base_path, base_name, member, seen | {key}, witnesses
+                )
+                for base_path, base_name in bases
             )
-            for base_path, base_name in bases
         )
 
     def _python_self_cls_call_binding(
@@ -799,7 +803,7 @@ class RepositoryStructure(ReadScopeOwner):
         language = "" if file_row is None else str(file_row["language"])
         if language == "python":
             forwarding, forwarding_provider = _forwarding_only_python_symbol(
-                self.workspace / path,
+                reuse.python_trees.get(path),
                 start_line=start,
                 name=str(row["name"]),
             )

@@ -1,0 +1,1465 @@
+{
+  "baseline_evidence_sha256": "8358276c0c02608f7e0c145908812f205ad58ad1157687223be55809801e9f65",
+  "comparisons": {
+    "all_fixture_symbol_records_retained": true,
+    "coverage_retained": true,
+    "selection_retained": true,
+    "summary_retained": true,
+    "syntax_results_retained": true,
+    "target_records_retained": true
+  },
+  "fixture_inventory": [
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            2
+          ]
+        }
+      ],
+      "grammar": "python",
+      "path": "sample.py",
+      "release_target_count": 1,
+      "source_sha256": "a40c04aa22c369fa354406d31613f110878d800e33ddd428e124b513762b3635"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "javascript",
+      "path": "sample.js",
+      "release_target_count": 0,
+      "source_sha256": "7be35d9fe83a91d8bc1acf0835ad3a9ba5d7ac7ae9c39952fa1bac1196bf3bc0"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "typescript",
+      "path": "sample.ts",
+      "release_target_count": 0,
+      "source_sha256": "8f496a3f46bf8c5b0241a3c34ce0aafa2588b9d920e179ab988e1ac7521b99e0"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "Panel",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "tsx",
+      "path": "sample.tsx",
+      "release_target_count": 0,
+      "source_sha256": "7ea7b97f8fa7d7e84fee5909270b8ac92b382908fd00c26dc17b278e2d6eba0a"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            2,
+            4
+          ]
+        }
+      ],
+      "grammar": "go",
+      "path": "sample.go",
+      "release_target_count": 1,
+      "source_sha256": "34846ef69d3bc6a92bac586d86bb9286de615b6f1925a6a58aa2655684f69e3e"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "rust",
+      "path": "sample.rs",
+      "release_target_count": 1,
+      "source_sha256": "1ba89bf5fa5ff9e2882f4fde39ca50d3870d6ea6c4486f093ac2db278614c6a7"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "class",
+          "qualname": "Sample",
+          "span": [
+            1,
+            5
+          ]
+        },
+        {
+          "kind": "method",
+          "qualname": "Sample.run",
+          "span": [
+            2,
+            4
+          ]
+        }
+      ],
+      "grammar": "java",
+      "path": "Sample.java",
+      "release_target_count": 0,
+      "source_sha256": "aeba177cb7a5c540d1bbb7e426ebe506c2f40bf1f12389d72defc484923bb501"
+    },
+    {
+      "baseline_source_target_count": 0,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 0,
+      "candidate_symbols": [],
+      "grammar": "kotlin",
+      "path": "sample.kt",
+      "release_target_count": 0,
+      "source_sha256": "3b9c74346346e561b8f32503af3dc595555de33bbf350dfc54e6a4bbf032d0d2"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "c",
+      "path": "sample.c",
+      "release_target_count": 0,
+      "source_sha256": "d24f5428f7429771de97a3a322bdde2be58e73764f8ff749c6ba0a432dc635f8"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "function",
+          "qualname": "run",
+          "span": [
+            1,
+            3
+          ]
+        }
+      ],
+      "grammar": "cpp",
+      "path": "sample.cpp",
+      "release_target_count": 0,
+      "source_sha256": "b0e4ec3f9099010e4e22f6e6d5cdfe91f9c97d0bbfe1a2a4c6ba3953b24aa4b0"
+    },
+    {
+      "baseline_source_target_count": 1,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 1,
+      "candidate_symbols": [
+        {
+          "kind": "class",
+          "qualname": "Sample",
+          "span": [
+            1,
+            5
+          ]
+        },
+        {
+          "kind": "method",
+          "qualname": "Sample.Run",
+          "span": [
+            2,
+            4
+          ]
+        }
+      ],
+      "grammar": "csharp",
+      "path": "Sample.cs",
+      "release_target_count": 0,
+      "source_sha256": "3d2e27d7bc0e2d214088fc65a42f1a6598a1ed5376b8f6623bad4d2516b5feb4"
+    },
+    {
+      "baseline_source_target_count": 0,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 0,
+      "candidate_symbols": [],
+      "grammar": "ruby",
+      "path": "sample.rb",
+      "release_target_count": 0,
+      "source_sha256": "a60c8048751db89e794b79dcb4e6dd262bbe0636a301d83069254d0645c8d5bb"
+    },
+    {
+      "baseline_source_target_count": 0,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 0,
+      "candidate_symbols": [],
+      "grammar": "php",
+      "path": "sample.php",
+      "release_target_count": 0,
+      "source_sha256": "48e547f7166dc76d159611c157e67fbf9b4a06bd97518523f4706dbe7ec5b939"
+    },
+    {
+      "baseline_source_target_count": 0,
+      "baseline_symbols_retained": true,
+      "candidate_source_target_count": 0,
+      "candidate_symbols": [],
+      "grammar": "swift",
+      "path": "sample.swift",
+      "release_target_count": 0,
+      "source_sha256": "2a7024e5e78f59b0b3d8734098e4663e7f8d93cc8ef5982d321ff3409b5c8b92"
+    }
+  ],
+  "fixtures": {
+    "c": {
+      "path": "sample.c",
+      "source": "int run(void) {\n  return 1;\n}\n"
+    },
+    "cpp": {
+      "path": "sample.cpp",
+      "source": "int run() {\n  return 1;\n}\n"
+    },
+    "csharp": {
+      "path": "Sample.cs",
+      "source": "public class Sample {\n  public int Run() {\n    return 1;\n  }\n}\n"
+    },
+    "go": {
+      "path": "sample.go",
+      "source": "package sample\nfunc run() int {\n  return 1\n}\n"
+    },
+    "java": {
+      "path": "Sample.java",
+      "source": "public class Sample {\n  public int run() {\n    return 1;\n  }\n}\n"
+    },
+    "javascript": {
+      "path": "sample.js",
+      "source": "export function run() {\n  return 1;\n}\n"
+    },
+    "kotlin": {
+      "path": "sample.kt",
+      "source": "fun run(): Int {\n  return 1\n}\n"
+    },
+    "php": {
+      "path": "sample.php",
+      "source": "<?php\nfunction run() {\n  return 1;\n}\n"
+    },
+    "python": {
+      "path": "sample.py",
+      "source": "def run():\n    return 1\n"
+    },
+    "ruby": {
+      "path": "sample.rb",
+      "source": "def run\n  1\nend\n"
+    },
+    "rust": {
+      "path": "sample.rs",
+      "source": "fn run() -> i32 {\n  1\n}\n"
+    },
+    "swift": {
+      "path": "sample.swift",
+      "source": "func run() -> Int {\n  return 1\n}\n"
+    },
+    "tsx": {
+      "path": "sample.tsx",
+      "source": "export function Panel() {\n  return <section>ready</section>;\n}\n"
+    },
+    "typescript": {
+      "path": "sample.ts",
+      "source": "export function run(value: number): number {\n  return value;\n}\n"
+    }
+  },
+  "implementation": {
+    "comparison_baseline_source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "imported_from": "/workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/__init__.py",
+    "integration_parent_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "kind": "candidate-source",
+    "modified_package_source_sha256": {},
+    "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+    "source_commit": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+    "tracked_package_source_manifest_sha256": "c52e38f12a57e7d39c55cf626dd38f6e8f0531d166b28d834714ba9a3c75a8b0"
+  },
+  "limits": [
+    "Current observations use frozen source CPython; the release observation uses the published executable. These are different runtime/distribution inputs.",
+    "The current source probe does not qualify a newly packaged executable.",
+    "An absent callable or null syntax count does not establish a missing parser.",
+    "The missing-parser factory is a synthetic negative control, not a claim that the release or source environment lacks those grammars.",
+    "Candidate source is observed independently after the repair batch; no candidate standalone artifact was built."
+  ],
+  "observations": {
+    "navigation": {
+      "bounds": {
+        "call_limit_per_symbol": 64,
+        "max_depth": 1,
+        "overlap": false,
+        "ref_limit_per_symbol": 256,
+        "verification_max_depth": 3,
+        "verification_preview_per_target": 3
+      },
+      "coverage": {
+        "admitted_files": 10,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {
+          "no-indexed-declarations": 4
+        },
+        "indexed_files": 14,
+        "languages": [
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "c",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "cpp",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "csharp",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "advisory-outline-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "go",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "java",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "native-syntax",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "javascript",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 1,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "kotlin",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "php",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "python-ast",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "python-ast",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "python",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 1,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "ruby",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "advisory-outline-with-optional-native-ranges",
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 1,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 1,
+            "language": "rust",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "path-only-with-optional-native-ranges",
+            "excluded": {
+              "no-indexed-declarations": 1
+            },
+            "files_without_parse_error": 1,
+            "indexed_call_edges": 0,
+            "indexed_callables": 0,
+            "indexed_files": 1,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 0,
+            "language": "swift",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": null,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          },
+          {
+            "builtin_call_extraction": "not-emitted",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "native-syntax",
+            "files_without_parse_error": 2,
+            "indexed_call_edges": 0,
+            "indexed_callables": 2,
+            "indexed_files": 2,
+            "indexed_import_edges": 0,
+            "indexed_symbols": 2,
+            "language": "typescript",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 2,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "scoped-files",
+        "selection_state": "targets-observed"
+      },
+      "evidence_identity": "sha256:3bbe9c65704b5eb0aef805d03aa09fefaeeb5a601998f5c0a1c9e63135ad6bd2",
+      "execution_effect": "none",
+      "freshness": {
+        "basis": "explicit-sync",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "state": "current"
+      },
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "negative_evidence_admissible": false,
+      "parser_provenance": {
+        "parser_configuration_identity": "sha256:fdab1ccf382b47e7dc40ee642e9f4aa67b80e9dd3437b5b236d660d00ac09f98",
+        "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18"
+      },
+      "provider": "hashmarks",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:d90198dc62d36cc619453ba93240fbf8736001af35eb416358f5dbae0a6e8d47",
+      "schema": "hashmarks.navigation-profile.v1",
+      "selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 10,
+        "limit": 16,
+        "omitted_count": 0,
+        "path": ".",
+        "selected_count": 10
+      },
+      "summary": {
+        "context_lines": 29,
+        "file_count": 10,
+        "symbol_count": 10,
+        "verifier_file_count": 0
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 63,
+            "lines": 5
+          },
+          "language": "csharp",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:1d216655d5437f43946bce55df0b3906e5def21a235695d6881e4aa3d7e7ee9a",
+          "span_lines": 3,
+          "target": "Sample.cs::Sample.Run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 63,
+            "lines": 5
+          },
+          "language": "java",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:0192cbf3b61d3c90db14d17a22606d04ad9971f636309aa265082b638fd08120",
+          "span_lines": 3,
+          "target": "Sample.java::Sample.run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 30,
+            "lines": 3
+          },
+          "language": "c",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:444acbc86307aacbb86b4e543981a58d6a02e193cb956b87a36a1e7bf48e2f59",
+          "span_lines": 3,
+          "target": "sample.c::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 26,
+            "lines": 3
+          },
+          "language": "cpp",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:45148c5e25ad74a02c746d44b035a1ba61614a48c6d0b1cb7a9ce59938235a94",
+          "span_lines": 3,
+          "target": "sample.cpp::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 45,
+            "lines": 4
+          },
+          "language": "go",
+          "lines": [
+            2,
+            4
+          ],
+          "source_identity": "sha256:dd262072d64cd2409a65fbf966c0e471ac24cac1e12e1b33b4f0b2c4f341736c",
+          "span_lines": 3,
+          "target": "sample.go::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 38,
+            "lines": 3
+          },
+          "language": "javascript",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:e0edfedb0a49c71457fc557d951f1e444cd4914b20e8a7524104c619b6ef495f",
+          "span_lines": 3,
+          "target": "sample.js::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 24,
+            "lines": 3
+          },
+          "language": "rust",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:adcd64a833591af6e55ac4c0cce7d0f1466617fa6b5c94b27c7774e32d024f25",
+          "span_lines": 3,
+          "target": "sample.rs::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 63,
+            "lines": 3
+          },
+          "language": "typescript",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:b3ee823171d7a3951a8c0471c7b7c6cbb1d8e3d1242035ac1e340e96873b1f17",
+          "span_lines": 3,
+          "target": "sample.ts::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "unavailable",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 63,
+            "lines": 3
+          },
+          "language": "typescript",
+          "lines": [
+            1,
+            3
+          ],
+          "source_identity": "sha256:c6113d5b0c7f21fd93e32f71e7e141a586d8eba10b495701fc3572da52bd2cb8",
+          "span_lines": 3,
+          "target": "sample.tsx::Panel",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 24,
+            "lines": 2
+          },
+          "language": "python",
+          "lines": [
+            1,
+            2
+          ],
+          "source_identity": "sha256:34c93e7f78414046db7820efe72fb6895a6053e0b5cf44e85ec13ee2b57d95b5",
+          "span_lines": 2,
+          "target": "sample.py::run",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        }
+      ]
+    },
+    "outlines": {
+      "c": {
+        "evidence_visibility": "source",
+        "file_digest": "fcb7a347b19889f656e319cf72b11a9bf23e4abce708018ecf207ece9feac2d6",
+        "full_tokens": 8,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "c",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.c",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 8,
+            "end_line": 3,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.c",
+            "qualname": "run",
+            "signature": "int run(void)",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "cpp": {
+        "evidence_visibility": "source",
+        "file_digest": "b9c1574f90ecfff7e7dd725b0a6a75fdb533f5ecf93d3bdaffeec46179a6004a",
+        "full_tokens": 7,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "cpp",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.cpp",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 7,
+            "end_line": 3,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.cpp",
+            "qualname": "run",
+            "signature": "int run()",
+            "signature_tokens": 3,
+            "start_line": 1
+          }
+        ]
+      },
+      "csharp": {
+        "evidence_visibility": "source",
+        "file_digest": "0ef21c2b97289ed417fcf5f6c9748105fb1fdb2f8211affe28dabfb35dd98db9",
+        "full_tokens": 16,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "csharp",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "Sample.cs",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 16,
+            "end_line": 5,
+            "kind": "class",
+            "name": "Sample",
+            "parent": null,
+            "path": "Sample.cs",
+            "qualname": "Sample",
+            "signature": "public class Sample",
+            "signature_tokens": 5,
+            "start_line": 1
+          },
+          {
+            "body_tokens": 9,
+            "end_line": 4,
+            "kind": "method",
+            "name": "Run",
+            "parent": "Sample",
+            "path": "Sample.cs",
+            "qualname": "Sample.Run",
+            "signature": "public int Run()",
+            "signature_tokens": 4,
+            "start_line": 2
+          }
+        ]
+      },
+      "go": {
+        "evidence_visibility": "source",
+        "file_digest": "90338f4ae5ba73fcd9bf35bdfc084efb16d552794a8f7bfebb9d36278ea81fbd",
+        "full_tokens": 12,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "go",
+        "outline": "func run() int  [2]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "sample.go",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 8,
+            "end_line": 4,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.go",
+            "qualname": "run",
+            "signature": "func run() int",
+            "signature_tokens": 4,
+            "start_line": 2
+          }
+        ]
+      },
+      "java": {
+        "evidence_visibility": "source",
+        "file_digest": "1ae3f45078833b0a757566a48b7c644d6e476bada5d14fe9350b78f879506742",
+        "full_tokens": 16,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "java",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "Sample.java",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 16,
+            "end_line": 5,
+            "kind": "class",
+            "name": "Sample",
+            "parent": null,
+            "path": "Sample.java",
+            "qualname": "Sample",
+            "signature": "public class Sample",
+            "signature_tokens": 5,
+            "start_line": 1
+          },
+          {
+            "body_tokens": 9,
+            "end_line": 4,
+            "kind": "method",
+            "name": "run",
+            "parent": "Sample",
+            "path": "Sample.java",
+            "qualname": "Sample.run",
+            "signature": "public int run()",
+            "signature_tokens": 4,
+            "start_line": 2
+          }
+        ]
+      },
+      "javascript": {
+        "evidence_visibility": "source",
+        "file_digest": "6d63b053979be9041b21a6322032667bb41de345d2a2f443f23950865fe03c7a",
+        "full_tokens": 10,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "javascript",
+        "outline": "function run()  [1]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "sample.js",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 8,
+            "end_line": 3,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.js",
+            "qualname": "run",
+            "signature": "function run()",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "kotlin": {
+        "evidence_visibility": "source",
+        "file_digest": "3ae0cefc133d49def1ae9952f4bfdd928b9e62905ee66966ad9a89b894ac4987",
+        "full_tokens": 8,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "kotlin",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.kt",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "php": {
+        "evidence_visibility": "source",
+        "file_digest": "e68637f08951c7814112cf29d33479583be8abd5ca37ae4ce54d4d5052186bac",
+        "full_tokens": 10,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "php",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.php",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "python": {
+        "evidence_visibility": "source",
+        "file_digest": "bf167ed3d2b2f8cd331783de476891603f09a98a26ce1e90c3cc574de3de2eae",
+        "full_tokens": 6,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "python",
+        "outline": "def run()  [1-2]",
+        "outline_tokens": 4,
+        "parse_error": null,
+        "path": "sample.py",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 6,
+            "end_line": 2,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.py",
+            "qualname": "run",
+            "signature": "def run()",
+            "signature_tokens": 3,
+            "start_line": 1
+          }
+        ]
+      },
+      "ruby": {
+        "evidence_visibility": "source",
+        "file_digest": "20dca7ab665bf235bf9e8a552d2dfbc804994e315737a085bc41d8323482d504",
+        "full_tokens": 4,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "ruby",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.rb",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "rust": {
+        "evidence_visibility": "source",
+        "file_digest": "72a3969c5879e205d90e7e2a81ae3437566d10963a6ae731781cd60aa6b370d1",
+        "full_tokens": 6,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "rust",
+        "outline": "fn run() -> i32  [1]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "sample.rs",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 6,
+            "end_line": 3,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.rs",
+            "qualname": "run",
+            "signature": "fn run() -> i32",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "swift": {
+        "evidence_visibility": "source",
+        "file_digest": "3bbbb5923f78721c2395c4cc1da6f41fe23b57bb7a672b4f4a0862c936a8ed2c",
+        "full_tokens": 9,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "swift",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "sample.swift",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "tsx": {
+        "evidence_visibility": "source",
+        "file_digest": "46e35bb34d5ec603faf8d7d22ebb3601d44f6ade0b9d7e6520406b98e9c6ddd2",
+        "full_tokens": 16,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "function Panel()  [1]",
+        "outline_tokens": 6,
+        "parse_error": null,
+        "path": "sample.tsx",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 14,
+            "end_line": 3,
+            "kind": "function",
+            "name": "Panel",
+            "parent": null,
+            "path": "sample.tsx",
+            "qualname": "Panel",
+            "signature": "function Panel()",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "typescript": {
+        "evidence_visibility": "source",
+        "file_digest": "7978906d1ef1ee9b9c2ca42e6415c6460cdbd0e87720b9dfb674f099c7d2a359",
+        "full_tokens": 16,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "function run(value: number): number  [1]",
+        "outline_tokens": 10,
+        "parse_error": null,
+        "path": "sample.ts",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 14,
+            "end_line": 3,
+            "kind": "function",
+            "name": "run",
+            "parent": null,
+            "path": "sample.ts",
+            "qualname": "run",
+            "signature": "function run(value: number): number",
+            "signature_tokens": 9,
+            "start_line": 1
+          }
+        ]
+      }
+    }
+  },
+  "published_binary_python": "not observed",
+  "published_binary_sha256": "f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929",
+  "source_fixture_native_syntax": {
+    "c": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "translation_unit"
+    },
+    "cpp": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "translation_unit"
+    },
+    "csharp": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "compilation_unit"
+    },
+    "go": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "source_file"
+    },
+    "java": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    },
+    "javascript": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    },
+    "kotlin": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "source_file"
+    },
+    "php": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    },
+    "python": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "module"
+    },
+    "ruby": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    },
+    "rust": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "source_file"
+    },
+    "swift": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "source_file"
+    },
+    "tsx": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    },
+    "typescript": {
+      "has_error": false,
+      "parsed": true,
+      "root_type": "program"
+    }
+  }
+}

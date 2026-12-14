@@ -1,0 +1,41 @@
+{
+  "base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "candidate_unique_tests_with_passing_results": 180,
+  "initial_attempt": {
+    "passed": 179,
+    "failed": 1,
+    "junit": "hashmarks-resweep-relationship-fix.xml",
+    "log": "hashmarks-resweep-relationship-fix.log"
+  },
+  "single_retry": {
+    "passed": 1,
+    "junit": "hashmarks-resweep-relationship-cache-retry.xml",
+    "log": "hashmarks-resweep-relationship-cache-retry.log"
+  },
+  "retry_reason": "The synthetic v7 state honestly exposes unknown call analysis. The initial assertion incorrectly required unavailable; the test was narrowed to the dependency, related-test, and verifier paths relevant to this cache regression. Production behavior was unchanged.",
+  "tests_by_module": {
+    "tests.test_ecmascript_commonjs_relationships": 54,
+    "tests.test_ecmascript_bindings": 96,
+    "tests.test_source_bindings": 30
+  },
+  "runtime_witnesses": {
+    "corrected": 6,
+    "qualified_controls_retained": 3,
+    "before": "hashmarks-resweep-eval-binding-before.json",
+    "after": "hashmarks-resweep-eval-binding-after.json"
+  },
+  "witness_source_hashes_still_current": false,
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "later_comment_only_change": {
+    "path": "hashmarks/codemap/parsers.py",
+    "recorded_sha256": "31f2f25dee81719f91427587ab29f14588f8939edc10551f0048d70e00a11cbe",
+    "current_sha256": "c58fb241c9a13170175163d9ac80f5557baf24715bd09f76a795797da71d0834",
+    "previous_comment": "# Retire workspace rows with coerced, non-positive or reversed coordinates.",
+    "current_comment": "# Retire workspace rows with coerced, invalid or lost source coordinates.",
+    "exact_recorded_bytes_reconstructed": true
+  },
+  "captured_source_semantics_still_current": true
+}

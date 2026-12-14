@@ -1,0 +1,254 @@
+{
+  "status": "local-source-candidate",
+  "baseline": {
+    "sha": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "tree": "00c5afcc0fca60b74879cd0dfa6c7b2d03741966",
+    "merged_pr": 551
+  },
+  "source_and_test_sha256": {
+    "hashmarks/codemap/structural_locality.py": "7fe73dd7d9881163725f7ed15e4dd043ce9f609da1ec2d80d3c93b9c91431254",
+    "hashmarks/codemap/structural_locality_measurement.py": "310b981fd0d5b3c288000bedf9af59c7f73837de6d98c66b18918eb9680eeaab",
+    "hashmarks/codemap/ecmascript_binding_scope.py": "57f81a4eee5742aa0017822af98e852600e93b9767dc4444140ccf2f8479ac2d",
+    "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+    "tests/test_locality_forwarding_source_binding.py": "560629474d9b3c5ed017646c7f4c41bb65f08e315cb0226eedf1ae22435c562a",
+    "tests/test_ecmascript_computed_method_scope.py": "f85c82c22fdbd3bea014da02e8a5603f3f3adae5472244e26457e7423c742c9c"
+  },
+  "candidate_implementation_identity": "sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e",
+  "ownership": "OBSERVER / KEEP COHESIVE: existing locality measurement and native binding owners.",
+  "findings": [
+    "H16: forwarding facts must use admitted source bytes",
+    "H17: computed method keys use enclosing lexical scope"
+  ],
+  "retention_before_repairs": {
+    "span_parser_cache": 164,
+    "selection_continuation_interfaces": 46,
+    "frontend_relationships": 91
+  },
+  "new_regressions": {
+    "before": {
+      "failed": 31,
+      "passed": 15
+    },
+    "after": {
+      "passed": 46
+    },
+    "before_logs": [
+      "forwarding-regression-before.txt",
+      "frontend-computed-method-before.txt"
+    ],
+    "preliminary_invalid_fixtures": {
+      "log": "frontend-computed-method-before-preliminary.txt",
+      "excluded": 3,
+      "reason": "Strict-class method parameter named eval is rejected by JavaScript; discarded before final qualification."
+    }
+  },
+  "candidate_checks": {
+    "forwarding_component_passed": 185,
+    "frontend_component_passed": 316,
+    "combined_source_ring_passed": 294,
+    "combined_source_ring_log": "combined-source-regression.txt",
+    "python": "3.11.18",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "compileall": {
+      "exit_code": 0,
+      "scope": [
+        "hashmarks",
+        "scripts",
+        "benchmarks",
+        "tests"
+      ]
+    },
+    "pyright": {
+      "exit_code": 0,
+      "errors": 0,
+      "warnings": 0,
+      "scope": "four changed production files and two new test modules; explicit locked interpreter supplied"
+    },
+    "ty": {
+      "exit_code": 0,
+      "scope": "same six changed source/test files"
+    },
+    "release_validators": {
+      "passed": 88,
+      "log": "release-validator-retention.txt",
+      "scope": "Source-installed console/navigation/native-range validators, not a rebuilt standalone",
+      "initial_attempt": {
+        "failed": 1,
+        "passed": 87,
+        "log": "release-validator-mixed-environment.txt",
+        "reason": "The shared environment console still loaded the baseline while tests loaded candidate via PYTHONPATH. Producer-identity equality correctly rejected the mismatch. Materialized the unchanged committed lock in candidate and reran all88; no production edit."
+      }
+    },
+    "agent_preflight": {
+      "exit_code": 0,
+      "configured_ruff": "0.16.8",
+      "complexity_findings": 0,
+      "oversized_files": 0,
+      "log": "agent-preflight.txt"
+    },
+    "source_archive": {
+      "sha256": "82c56ac22fdb2943983891662bd103c0576f839a0019b65ec2400e3a2bc683de",
+      "bytes": 4770098,
+      "tracked_blobs_verified": 1549,
+      "extracted_tests_passed": 126,
+      "receipt": "source-archive.json",
+      "scope": "Single deterministic tracked implementation snapshot. Later report and receipt edits are not packaging changes. All1020 Python production, script and test blobs match the final candidate; the archive is not a claim of byte identity for the subsequently completed review report."
+    },
+    "documentation": {
+      "passed": 2,
+      "log": "documentation-check-after.txt",
+      "initial_attempt": {
+        "failed": 1,
+        "passed": 1,
+        "log": "documentation-check-before.txt",
+        "reason": "The existing Markdown-link scanner read adjacent computed-key brackets and method parentheses inside a JavaScript code fence as a link. Added valid separating whitespace to the two examples; no test or production change."
+      }
+    },
+    "new_main_integration": {
+      "base_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "combined_tree": "c7d12b8b4b58a03065384fe3b0b55476c1f560f5",
+      "passed": 182,
+      "failures": 0,
+      "skipped": 0,
+      "seconds": 75.89,
+      "receipt": "main-integration-receipt.json",
+      "scope": "Separate integration worktree combines both newly merged553/554 PRs with exactly the eight-file source change. Frozen candidate/corpus/source-ZIP identities remain unchanged."
+    }
+  },
+  "independent_review": {
+    "forwarding": "same admitted bytes, unknown unavailable source, one measurement read/parse per file, no serialized AST",
+    "computed_keys": "9 additional nested-scope/getter/generator/default controls pass",
+    "corpus_receipts": {
+      "paired_profiles_recomputed": 6,
+      "semantic_differences": 0,
+      "distinct_selected_source_sha256_checked_against_pinned_git_blobs": 32,
+      "runtime_pins_equal": true,
+      "clean_consumer_and_stable_producer_confirmed": true,
+      "scope": "Read-only audit of existing raw receipts and pinned Git source; no new tests or replays."
+    }
+  },
+  "overlap_review": {
+    "553": {
+      "head": "09600cc030741e7ed097e5171cf33fcc0aefdad1",
+      "patch_check_exit": 0
+    },
+    "554": {
+      "head": "662cfce130d2f203cbeb74fa59dc9eb48ffb5c05",
+      "patch_check_exit": 0
+    },
+    "scope": "Read-only git apply --check; no combined execution claimed. Production owners disjoint; only554 shares a documentation file in a different section."
+  },
+  "limitations": [
+    "No wheel or standalone publication/rebuild in this source-only sweep.",
+    "No Oh-Goon suite execution or consumer dependency upgrade.",
+    "Real-corpus timings are single observations, not a speed comparison.",
+    "JavaScript exact call analysis remains unavailable; file-impact associations are bounded source evidence."
+  ],
+  "log_normalization": "Trailing spaces/tabs and extra EOF blank lines only.",
+  "candidate_source_commit": "5f03c6544c962c06d034354c46422426988652a9",
+  "candidate_source_tree": "882038b7b800fb3b915e262e49ed44c2b5891f86",
+  "diagnostic_corpus_attempt": {
+    "python": "3.11.18",
+    "completed_frozen_observations": 3,
+    "incomplete_current_attempt": "stopped by caller before any profile packet; excluded from qualification",
+    "receipt": "diagnostic-python311-run.json",
+    "observations": "diagnostic-python311-frozen.json",
+    "completed_current_observations": 0,
+    "current_receipt_exists": false,
+    "candidate_watcher_receipt": "candidate311-watcher-stopped.json"
+  },
+  "corpus_qualification": {
+    "status": "complete",
+    "python": "3.12.16",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "candidate_source_commit": "5f03c6544c962c06d034354c46422426988652a9",
+    "candidate_source_tree": "882038b7b800fb3b915e262e49ed44c2b5891f86",
+    "raw_profile_packets": 12,
+    "paired_comparisons": 6,
+    "semantic_changes": 0,
+    "all_selected_source_hashes_equal": true,
+    "requests_per_producer_per_revision": 3,
+    "frozen_consumer_sha": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+    "current_consumer_sha": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd",
+    "raw_receipts": [
+      "baseline312-frozen-replay.json",
+      "candidate312-frozen-replay.json",
+      "baseline312-current-replay.json",
+      "candidate312-current-replay.json"
+    ],
+    "comparison": "replay-comparison.json",
+    "historical_comparison": "historical-comparison-312.json",
+    "frozen_upgrade": {
+      "parsed_artifacts": 474,
+      "reused_artifacts": 2920,
+      "parse_errors": 0,
+      "admitted_members": 3394,
+      "generation_before": 1,
+      "generation_after": 2,
+      "workspace_fingerprint_preserved": true
+    },
+    "consumer_revision_update": {
+      "baseline_parsed_artifacts": 106,
+      "candidate_parsed_artifacts": 106,
+      "baseline_reused_artifacts": 3288,
+      "candidate_reused_artifacts": 3288,
+      "parse_errors": 0,
+      "baseline_generations": [
+        1,
+        2
+      ],
+      "candidate_generations": [
+        2,
+        3
+      ],
+      "transition_owner": "external harness using native Git; source and parser identities not edited in databases"
+    },
+    "timing_comparison": "not admissible; these are single runs with different index/cache states",
+    "provenance_differences": "Explicit allowlist in comparison, with every observed descendant difference retained separately. Source identities and hashes are compared.",
+    "harness_preparation_failure": "candidate312-frozen-preparation-attempt1.json",
+    "harness_recovery": "dogfood-replay312-resume-output.txt",
+    "stopped_python311_watcher": "candidate311-watcher-stopped.json",
+    "log_stack_dumps": "faulthandler Timeout text records periodic diagnostic stack dumps, not imposed deadlines or failed observation status",
+    "logs": {
+      "dogfood-baseline312-frozen-output.txt": {
+        "original_sha256": "8be320e8f3b6b07a2fd8fc2e4cb1d972037de2b49dff1942b6c880a46b718048",
+        "retained_sha256": "8be320e8f3b6b07a2fd8fc2e4cb1d972037de2b49dff1942b6c880a46b718048"
+      },
+      "dogfood-candidate312-frozen-output.txt": {
+        "original_sha256": "bf67b6c1631ac510f2c555f94bd104a978a0363ddfcc2ea70f9cbf99fe12a6e2",
+        "retained_sha256": "bf67b6c1631ac510f2c555f94bd104a978a0363ddfcc2ea70f9cbf99fe12a6e2"
+      },
+      "dogfood-baseline312-current-output.txt": {
+        "original_sha256": "78d72e61dc8780d1bc50b9720b71222a3d6a92d13ed1e655b0e66da576786671",
+        "retained_sha256": "78d72e61dc8780d1bc50b9720b71222a3d6a92d13ed1e655b0e66da576786671"
+      },
+      "dogfood-candidate312-current-output.txt": {
+        "original_sha256": "261dc7c388c879b7f7c29719a3035f1801f57e0fcda4736b7a00c3f56f164fb2",
+        "retained_sha256": "261dc7c388c879b7f7c29719a3035f1801f57e0fcda4736b7a00c3f56f164fb2"
+      },
+      "dogfood-replay312-sequence-output.txt": {
+        "original_sha256": "08b406c03cb74a79db89a3a2d65eabd18bf1d8fb0fe0a9714e805b7aebe18caa",
+        "retained_sha256": "08b406c03cb74a79db89a3a2d65eabd18bf1d8fb0fe0a9714e805b7aebe18caa"
+      },
+      "dogfood-replay312-resume-output.txt": {
+        "original_sha256": "d5ea8097b0f8341cd7b3c87fe28b300f7c9c8d865d1d2a4e072d3ad83e07ba33",
+        "retained_sha256": "d5ea8097b0f8341cd7b3c87fe28b300f7c9c8d865d1d2a4e072d3ad83e07ba33"
+      },
+      "dogfood-candidate312-frozen-preparation-attempt1-output.txt": {
+        "original_sha256": "a1aed8874e97f61aea328e552f703a3edad2c6b94eeb71a5dcf790a8e6ab574a",
+        "retained_sha256": "a1aed8874e97f61aea328e552f703a3edad2c6b94eeb71a5dcf790a8e6ab574a"
+      },
+      "dogfood-candidate-replay-output.txt": {
+        "original_sha256": "9adeeaf431bee35b98f79ef93b52b13a1b25e9e3bb7ad335e3841c28a9f8ac10",
+        "retained_sha256": "9adeeaf431bee35b98f79ef93b52b13a1b25e9e3bb7ad335e3841c28a9f8ac10"
+      }
+    },
+    "file_manifest": "replay-file-manifest.json"
+  }
+}

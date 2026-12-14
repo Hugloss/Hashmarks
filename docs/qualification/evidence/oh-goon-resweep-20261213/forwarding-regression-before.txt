@@ -1,0 +1,170 @@
+FFFF...                                                                  [100%]
+=================================== FAILURES ===================================
+_ test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision[locality] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_forwarding_cannot_mix_liv0')
+operation = 'locality'
+
+    @pytest.mark.parametrize("operation", ["locality", "profile"])
+    def test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision(
+        tmp_path: Path, operation: Operation
+    ) -> None:
+        path = tmp_path / "owner.py"
+        path.write_bytes(b"def owner(): return 1\n")
+        with _codemap(tmp_path) as cm:
+            before = _observe(cm, operation)
+            original = cm.source.member
+            changed = False
+
+            def member(
+                relpath: str,
+                *,
+                include_bytes: bool = False,
+                max_bytes: int | None = None,
+                verify_indexed_revision: bool = False,
+            ) -> tuple[dict[str, object], bytes | None]:
+                nonlocal changed
+                result = original(
+                    relpath,
+                    include_bytes=include_bytes,
+                    max_bytes=max_bytes,
+                    verify_indexed_revision=verify_indexed_revision,
+                )
+                if relpath == "owner.py" and result[1] is not None and not changed:
+                    path.write_bytes(b"def owner(): return helper()\n")
+                    changed = True
+                return result
+
+            with patch.object(cm.source, "member", side_effect=member):
+                raced = _observe(cm, operation)
+            after = _observe(cm, operation)
+
+        assert changed
+        assert _source_identity(before, operation) == _source_identity(raced, operation)
+>       assert _dimensions(before, operation) == _dimensions(raced, operation)
+E       AssertionError: assert {'symbol_coun...ount': 0, ...} == {'symbol_coun...ount': 1, ...}
+E
+E         Omitting 10 identical items, use -vv to show
+E         Differing items:
+E         {'forwarding_only_symbol_count': 0} != {'forwarding_only_symbol_count': 1}
+E         Use -v to get more diff
+
+tests/test_locality_forwarding_source_binding.py:81: AssertionError
+_ test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision[profile] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_forwarding_cannot_mix_liv1')
+operation = 'profile'
+
+    @pytest.mark.parametrize("operation", ["locality", "profile"])
+    def test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision(
+        tmp_path: Path, operation: Operation
+    ) -> None:
+        path = tmp_path / "owner.py"
+        path.write_bytes(b"def owner(): return 1\n")
+        with _codemap(tmp_path) as cm:
+            before = _observe(cm, operation)
+            original = cm.source.member
+            changed = False
+
+            def member(
+                relpath: str,
+                *,
+                include_bytes: bool = False,
+                max_bytes: int | None = None,
+                verify_indexed_revision: bool = False,
+            ) -> tuple[dict[str, object], bytes | None]:
+                nonlocal changed
+                result = original(
+                    relpath,
+                    include_bytes=include_bytes,
+                    max_bytes=max_bytes,
+                    verify_indexed_revision=verify_indexed_revision,
+                )
+                if relpath == "owner.py" and result[1] is not None and not changed:
+                    path.write_bytes(b"def owner(): return helper()\n")
+                    changed = True
+                return result
+
+            with patch.object(cm.source, "member", side_effect=member):
+                raced = _observe(cm, operation)
+            after = _observe(cm, operation)
+
+        assert changed
+        assert _source_identity(before, operation) == _source_identity(raced, operation)
+>       assert _dimensions(before, operation) == _dimensions(raced, operation)
+E       AssertionError: assert {'symbol_coun...ount': 0, ...} == {'symbol_coun...ount': 1, ...}
+E
+E         Omitting 10 identical items, use -vv to show
+E         Differing items:
+E         {'forwarding_only_symbol_count': 0} != {'forwarding_only_symbol_count': 1}
+E         Use -v to get more diff
+
+tests/test_locality_forwarding_source_binding.py:81: AssertionError
+____ test_unavailable_admitted_source_cannot_establish_forwarding[locality] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_unavailable_admitted_sour0')
+operation = 'locality'
+
+    @pytest.mark.parametrize("operation", ["locality", "profile"])
+    def test_unavailable_admitted_source_cannot_establish_forwarding(
+        tmp_path: Path, operation: Operation
+    ) -> None:
+        (tmp_path / "owner.py").write_bytes(b"def owner(): return helper()\n")
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            with patch.object(
+                cm.source,
+                "member",
+                return_value=(
+                    {
+                        "path": "owner.py",
+                        "state": "unknown",
+                        "index_state": "indexed",
+                        "reason": "member-revision-mismatch",
+                    },
+                    None,
+                ),
+            ):
+                observed = _observe(cm, operation)
+        dimensions = _dimensions(observed, operation)
+>       assert dimensions["forwarding_only_symbol_count"] == 0
+E       assert 1 == 0
+
+tests/test_locality_forwarding_source_binding.py:109: AssertionError
+____ test_unavailable_admitted_source_cannot_establish_forwarding[profile] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-4/test_unavailable_admitted_sour1')
+operation = 'profile'
+
+    @pytest.mark.parametrize("operation", ["locality", "profile"])
+    def test_unavailable_admitted_source_cannot_establish_forwarding(
+        tmp_path: Path, operation: Operation
+    ) -> None:
+        (tmp_path / "owner.py").write_bytes(b"def owner(): return helper()\n")
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            with patch.object(
+                cm.source,
+                "member",
+                return_value=(
+                    {
+                        "path": "owner.py",
+                        "state": "unknown",
+                        "index_state": "indexed",
+                        "reason": "member-revision-mismatch",
+                    },
+                    None,
+                ),
+            ):
+                observed = _observe(cm, operation)
+        dimensions = _dimensions(observed, operation)
+>       assert dimensions["forwarding_only_symbol_count"] == 0
+E       assert 1 == 0
+
+tests/test_locality_forwarding_source_binding.py:109: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_locality_forwarding_source_binding.py::test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision[locality]
+FAILED tests/test_locality_forwarding_source_binding.py::test_forwarding_cannot_mix_live_source_with_an_admitted_older_revision[profile]
+FAILED tests/test_locality_forwarding_source_binding.py::test_unavailable_admitted_source_cannot_establish_forwarding[locality]
+FAILED tests/test_locality_forwarding_source_binding.py::test_unavailable_admitted_source_cannot_establish_forwarding[profile]
+4 failed, 3 passed in 7.87s

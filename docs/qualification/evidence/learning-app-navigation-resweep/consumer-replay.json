@@ -1,0 +1,1052 @@
+{
+  "schema": "hashmarks.learning-app-source-resweep.v1",
+  "date": "2026-12-13",
+  "qualification": "Frozen source-candidate consumer observations; not release, standalone distribution, application behavior, or test-coverage qualification.",
+  "consumer": {
+    "repository": "Hugloss/learning-app",
+    "commit": "381cfae99a311515d994c5837f9ee35c1436c1ef",
+    "tree": "5420f02892826d38db5f536252aca7ddadaad4be",
+    "verified_git_blobs": 668,
+    "exact_tree_and_original_signed_commit_reconstructed": true,
+    "private_restoration_receipt_sha256": "1d1e6772cb8978d50ff3650e0403ed08c3e0f48a2f35a2faeaad1d77f5a29d75",
+    "application_execution": "none",
+    "source_mutations": "none",
+    "separate_dependency_or_bank_checkouts": "none"
+  },
+  "original_evidence": {
+    "pull_request": "https://github.com/Hugloss/learning-app/pull/611",
+    "retained_head_commit": "36ce276924a3dda3d202402e3d718ec5f8be815c",
+    "verified_artifact_blobs": 7,
+    "artifact_manifest_sha256": "fe11fd609ea5fc15569cb2cf55730921eefbebf0139426bd6a351dc33790ec2d",
+    "release": "v0.37.0",
+    "release_source_commit": "be5e5b7f7444492bec6b0c5d6c38e167aade8e74",
+    "comparison_limit": "Historical released-wheel packets used different resolved dependencies. The controlled source comparisons here use the same frozen runtimes for both sides."
+  },
+  "runtime": {
+    "python": "3.12.16",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "packages": {
+      "bare": {
+        "packaging": "26.3",
+        "hashmarks": "0.37.0",
+        "node-semver": "0.9.1"
+      },
+      "syntax": {
+        "tree-sitter-embedded-template": "0.25.0",
+        "tree-sitter-yaml": "0.7.2",
+        "tree-sitter": "0.26.0",
+        "tree-sitter-language-pack": "0.13.0",
+        "packaging": "26.3",
+        "tree-sitter-c-sharp": "0.23.5",
+        "hashmarks": "0.37.0",
+        "node-semver": "0.9.1"
+      }
+    },
+    "hashmarks_package_metadata_note": "The installed metadata remains 0.37.0; every CLI process imported the explicitly selected source checkout, whose location and bytes are verified in the private execution receipts.",
+    "environment_overrides": {
+      "HASHMARKS_NO_UPDATE_CHECK": "1",
+      "PYTHONDONTWRITEBYTECODE": "1",
+      "PYTHONPATH": "explicit selected source root, import location checked",
+      "XDG_CACHE_HOME": "isolated per version and environment outside the consumer"
+    },
+    "state_directories_isolated_per_version_and_environment": true,
+    "parsed_artifact_caches_isolated_per_version_and_environment": true,
+    "timings": "diagnostic only; no performance claim",
+    "command_template": [
+      "taskset",
+      "-c",
+      "0,1",
+      "<environment>/bin/hashmarks",
+      "--workspace",
+      "<exact frozen consumer>",
+      "--state-dir",
+      "<outside consumer version/environment state>",
+      "<original retained probe arguments>"
+    ],
+    "original_profiles_replayed_unchanged": 11
+  },
+  "sources": {
+    "pr549": {
+      "checkout_head_commit": "7e676edfe6b8c0e39be65ac3a4585cd94367c094",
+      "checkout_head_tree": "11386a2126c788dc11a115ef5340c73e61b9ae8e",
+      "head_is_uncommitted_candidate_base": false,
+      "production_manifest_sha256": "eece431a23a52c8a6aa2fb66198a6b2a7251e88b11e4afc65ceb946d357d3458",
+      "production_and_dependency_files_bound": 277,
+      "source_file_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "57c543a8332de39d1a4415da4de2678483238a896f8133cb3c83b636fbd4c993",
+        "hashmarks/codemap/source_binding_contract.py": "36a49ed212d0cf9b18ae96433b4cf498f02971b87a81bb651c2464c65608bdb3",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/navigation_profile.py": "efab54f52811fe93b740147b992d68375228bb917fe693f330eba66427c44d7d",
+        "hashmarks/navigation_table.py": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+        "pyproject.toml": "3baccf1235a93a260609634e0a1bb008537848dc7b9c7ebbe20d57df6112ced8",
+        "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+      },
+      "private_raw_profiles_sha256": "aedb05dc95d5c5bf93ea603ebb3c2e8135421af1d7081e75c80120e4848eb029",
+      "private_execution_receipt_sha256": "088a8615ecf445a81be93d4f642ec69d507dcd0713930f666b46aadbd635bc1e",
+      "consumer_clean_before_and_after": true,
+      "cli_exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_clean_before_and_after": true
+    },
+    "main": {
+      "checkout_head_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "checkout_head_tree": "00c5afcc0fca60b74879cd0dfa6c7b2d03741966",
+      "head_is_uncommitted_candidate_base": false,
+      "production_manifest_sha256": "dc62f55d3ba1938865ab17945b75e5befd70e8e21769d5d9a079be09c0fa98de",
+      "production_and_dependency_files_bound": 278,
+      "source_file_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "46511413f81c76d2dc159714a08c3696fa03e380a1d944db23ae8529bbca51f7",
+        "hashmarks/codemap/source_binding_contract.py": "cdfc140d3eea0cbafebaa5e3764178d9078b0178ce5e773fc261107f17a6e4e9",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/navigation_profile.py": "50244a7e2b89e89898db68e2329f72033901ae70c0ecd6f05c8607dbb292b9fc",
+        "hashmarks/navigation_table.py": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+        "pyproject.toml": "3baccf1235a93a260609634e0a1bb008537848dc7b9c7ebbe20d57df6112ced8",
+        "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+      },
+      "private_raw_profiles_sha256": "bba64186e3d577dc27503c9a1b88367cde8a8fc13e47012b756d7d5806ebff5e",
+      "private_execution_receipt_sha256": "e29a7bd5ac4816bf17ea9c97453f4c943e3e57a00834c172d797128a8ae7c603",
+      "consumer_clean_before_and_after": true,
+      "cli_exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "source_clean_before_and_after": true
+    },
+    "candidate": {
+      "checkout_head_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "checkout_head_tree": "00c5afcc0fca60b74879cd0dfa6c7b2d03741966",
+      "head_is_uncommitted_candidate_base": true,
+      "production_manifest_sha256": "635425c7d6660dbee3bbe40230bf814be959877531e74074b307612beb4f8d36",
+      "production_and_dependency_files_bound": 278,
+      "source_file_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/navigation_profile.py": "50244a7e2b89e89898db68e2329f72033901ae70c0ecd6f05c8607dbb292b9fc",
+        "hashmarks/navigation_table.py": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+        "pyproject.toml": "3baccf1235a93a260609634e0a1bb008537848dc7b9c7ebbe20d57df6112ced8",
+        "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+      },
+      "private_raw_profiles_sha256": "724b14e26295478386d9df90f833f7017f9a5613629b61b3b008be7e8d839027",
+      "private_execution_receipt_sha256": "61c7c9a8e8a025b8a5f2b274f861f032ef23db30d82b3ded876521a68dd1429b",
+      "consumer_clean_before_and_after": true,
+      "cli_exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "production_bytes_unchanged_during_replay": true,
+      "source_identity_note": "Uncommitted source candidate over the recorded checkout HEAD. Exact consumed production bytes are bound by the source manifest and listed file hashes; the HEAD tree alone is not the patched candidate.",
+      "regression_file_sha256": {
+        "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a"
+      }
+    },
+    "final-warm": {
+      "checkout_head_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "checkout_head_tree": "699936916ad9fc7effa49ffe7587a5d634521611",
+      "head_is_uncommitted_candidate_base": true,
+      "production_manifest_sha256": "c0f4b59130f01ea35bb1b66efbc3b3dc11c4d0345a0743fc3248dc487fe84931",
+      "production_and_dependency_files_bound": 278,
+      "source_file_sha256": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/navigation_profile.py": "50244a7e2b89e89898db68e2329f72033901ae70c0ecd6f05c8607dbb292b9fc",
+        "hashmarks/navigation_table.py": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+        "pyproject.toml": "3baccf1235a93a260609634e0a1bb008537848dc7b9c7ebbe20d57df6112ced8",
+        "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+      },
+      "private_raw_profiles_sha256": "5ad447fc0912f13829bc773773850daa12fda5f0055510d688b2b75927f16aec",
+      "private_execution_receipt_sha256": "60e959b187d94579d155c9987a3931b2a4829c78078e880d5da77e45123d1f3a",
+      "consumer_clean_before_and_after": true,
+      "cli_exits": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "production_bytes_unchanged_during_replay": true,
+      "source_identity_note": "Exact consumed production bytes are bound by the source manifest and listed file hashes. When head_is_uncommitted_candidate_base is true, the HEAD tree alone is not the patched candidate.",
+      "regression_file_sha256": {
+        "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a"
+      }
+    }
+  },
+  "comparisons": {
+    "pr549_to_main": {
+      "comparison_receipt_sha256": "42b216107c3f0103156ca70983e37631855e144e3d66781ba5b50c44489106a9",
+      "profile_count": 11,
+      "sampled_target_rows": 43,
+      "recomputed_and_verified_evidence_identities": 22,
+      "checks_preserved_across_every_profile": {
+        "selection_and_order": true,
+        "source_identities": true,
+        "spans": true,
+        "dimensions": true,
+        "file_metrics": true,
+        "languages": true,
+        "target_coverage": true,
+        "verification_paths_reasons_counts": true,
+        "scope_coverage": true,
+        "summary": true,
+        "freshness": true,
+        "all_non_identity_fields": false,
+        "all_existing_non_identity_fields": true,
+        "overlap_measurements": true
+      },
+      "changed_field_profile_counts": {
+        ".evidence_identity": 11,
+        ".measurement_configuration_identity": 11,
+        ".parser_provenance": 11,
+        ".provider_implementation_identity": 11,
+        ".overlap.invalid_symbol_span_count": 9,
+        ".overlap.cursor_prefix": 7
+      },
+      "profiles_with_new_zero_invalid_span_observation": 9,
+      "overlap_cursor_prefixes_changed": 7,
+      "profiles": [
+        {
+          "ordinal": 1,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 5,
+            "after": 5
+          },
+          "evidence_identity": {
+            "before": "sha256:cfa2e40063dacacc53236ff7dd4550411042f3382f0a9f1b50809a152bed553d",
+            "after": "sha256:ca4c6e314dd53544c11f329a12f97424bd2bba2e2b847a64e3e294a400a0e7af"
+          },
+          "measurement_identity": {
+            "before": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 2,
+          "selected_rows": 0,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:3b1efd23c8aaa2899c56aca5f60a694fbcca0099de22041854f90ce644789039",
+            "after": "sha256:a0ecde43f9b7ed555ffd4e6a3d043c4a4135cc4c94327114ca78e960a679229e"
+          },
+          "measurement_identity": {
+            "before": "sha256:5eb0257da6dbaf89b75ca6416312726888502c25bc6793bf823a7649fa288ac3",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 3,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 38,
+            "after": 38
+          },
+          "evidence_identity": {
+            "before": "sha256:1c7ca92b3af0f938f2981cad2d2d77c90a140c000f5367c8cbee4be1b1633ec4",
+            "after": "sha256:6c8a6aec91c613a5ddd35d37c36ee6c7f730619ba9297e071146943c9a992118"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 4,
+          "selected_rows": 2,
+          "distinct_related_test_files": {
+            "before": 36,
+            "after": 36
+          },
+          "evidence_identity": {
+            "before": "sha256:b5ad54a1058b522563aae0713a18ea1912f5439f4f0729945090508edde36fea",
+            "after": "sha256:62213bcd94e9238d1509a1f485145ab5ec2ea9d222f22b0908944c50afe5d171"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 5,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:65cd49a8625340422539277c6cafb47d70f9e21cd66b300f8932aa5358874786",
+            "after": "sha256:ad187588a85075ceb3fd1d204c5c31baee3e014282afddc9e565dbafc416cf2e"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 6,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 6,
+            "after": 6
+          },
+          "evidence_identity": {
+            "before": "sha256:8bef9a3cb770edae4b0a447e910d3c2ded162ef4893663f85c22d21834537a0c",
+            "after": "sha256:2eca5c8452433b3affc661bb4b78505647b7b75dd1c295eb4226d8bf71a8b593"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 7,
+          "selected_rows": 1,
+          "distinct_related_test_files": {
+            "before": 3,
+            "after": 3
+          },
+          "evidence_identity": {
+            "before": "sha256:b747fcb5796a166a0668e19cbfd7e6728d8e65fcdd0665f09c1bb37c97587007",
+            "after": "sha256:b974c858a55132425db9b0f0f233c1b8439eba87e36629e69b8ebc2e92734fd1"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 8,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:1ea16cacd5002ea3a52b0a12604b4638647b60f9c979672fb156237f16833d69",
+            "after": "sha256:56a8f06f689e8e26815bf8a909bcae726838088764e64710cf13d356fc5d2fe0"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 9,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 4,
+            "after": 4
+          },
+          "evidence_identity": {
+            "before": "sha256:290336db6aa1ae475e4fe1f2a9430ff0ff2e70906ffe339870ac3d5c8e8ac293",
+            "after": "sha256:17e98010175e905a395355b2ad95d2b5a28bac8c6f39f1324f41172ed8f33b12"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 10,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:f85dfbcf44a61840ecddf9f36e832f665d04634f28a339b932042f59f0994e02",
+            "after": "sha256:941c41cd245fffcbc674b4f6b175bd93826d9bfd5182622741a8429edca8ce0c"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        },
+        {
+          "ordinal": 11,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:7474e004cdfac2386c914c7c3ebf0dd7438d026c84bdab521415fabac937fe67",
+            "after": "sha256:382538f5ba7894caac81e3e832a9af6696bc71bbe84763beef7d84f02e53b887"
+          },
+          "measurement_identity": {
+            "before": "sha256:c8d637544bc22fde896fc26be8b41051ed6eb9b5c4d713ae2252cc8c831749e4",
+            "after": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf"
+          },
+          "added_observations": {
+            "overlap.invalid_symbol_span_count": 0
+          }
+        }
+      ],
+      "pr549_provider_implementation_identities": [
+        "sha256:7cf295c07eeae43caba968ca66b912e703c4550d372a6a9f088bfb4df57b535e"
+      ],
+      "pr549_parser_provenance": {
+        "bare": null,
+        "syntax": null
+      },
+      "main_provider_implementation_identities": [
+        "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00"
+      ],
+      "main_parser_provenance": {
+        "bare": {
+          "parser_configuration_identity": "sha256:906091524d347afb9db92ef5b444c29598002997ebb4de8a4ea2ba7183f2d07d",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        },
+        "syntax": {
+          "parser_configuration_identity": "sha256:fa6325f0eb3bca11dd49f0e23f9ba67c7f963f4217cd3c2da4fbac8bba8d2bbe",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        }
+      }
+    },
+    "main_to_candidate": {
+      "comparison_receipt_sha256": "2f2325325821c81334034f8dc9f17ed51cf4671422bd57625fc3418ac53d16ed",
+      "profile_count": 11,
+      "sampled_target_rows": 43,
+      "recomputed_and_verified_evidence_identities": 22,
+      "checks_preserved_across_every_profile": {
+        "selection_and_order": true,
+        "source_identities": true,
+        "spans": true,
+        "dimensions": true,
+        "file_metrics": true,
+        "languages": true,
+        "target_coverage": true,
+        "verification_paths_reasons_counts": true,
+        "scope_coverage": true,
+        "summary": true,
+        "freshness": true,
+        "all_non_identity_fields": true,
+        "all_existing_non_identity_fields": true,
+        "overlap_measurements": true
+      },
+      "changed_field_profile_counts": {
+        ".evidence_identity": 11,
+        ".provider_implementation_identity": 11,
+        ".measurement_configuration_identity": 9,
+        ".parser_provenance.parser_configuration_identity": 9,
+        ".overlap.cursor_prefix": 7
+      },
+      "profiles_with_new_zero_invalid_span_observation": 0,
+      "overlap_cursor_prefixes_changed": 7,
+      "profiles": [
+        {
+          "ordinal": 1,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 5,
+            "after": 5
+          },
+          "evidence_identity": {
+            "before": "sha256:ca4c6e314dd53544c11f329a12f97424bd2bba2e2b847a64e3e294a400a0e7af",
+            "after": "sha256:397898dd59d48e81a53e4cd53337702f3e40861a667ab07aeb2c0a961592145f"
+          },
+          "measurement_identity": {
+            "before": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 2,
+          "selected_rows": 0,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:a0ecde43f9b7ed555ffd4e6a3d043c4a4135cc4c94327114ca78e960a679229e",
+            "after": "sha256:eaabbce130f7c244a57d24ad565ae8a8b0c65cc6e3ea08b707d77c2304cd3ac7"
+          },
+          "measurement_identity": {
+            "before": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 3,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 38,
+            "after": 38
+          },
+          "evidence_identity": {
+            "before": "sha256:6c8a6aec91c613a5ddd35d37c36ee6c7f730619ba9297e071146943c9a992118",
+            "after": "sha256:1f354ba6ef623658aef974343b339e98213fc77447f1e5a923888df3977ce96d"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 4,
+          "selected_rows": 2,
+          "distinct_related_test_files": {
+            "before": 36,
+            "after": 36
+          },
+          "evidence_identity": {
+            "before": "sha256:62213bcd94e9238d1509a1f485145ab5ec2ea9d222f22b0908944c50afe5d171",
+            "after": "sha256:5e3b8580fbee0693597312a18ca911fc4cd78b34f5a260412243d51a84af86ab"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 5,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:ad187588a85075ceb3fd1d204c5c31baee3e014282afddc9e565dbafc416cf2e",
+            "after": "sha256:eeffcc840fb9b9eb69adedd87835e56631761c937ebd07942fb4ae78c2ce1add"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 6,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 6,
+            "after": 6
+          },
+          "evidence_identity": {
+            "before": "sha256:2eca5c8452433b3affc661bb4b78505647b7b75dd1c295eb4226d8bf71a8b593",
+            "after": "sha256:7a6db765f11b1add3880c6dc0ca240181cc4afa92518b558779347b370fe839b"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 7,
+          "selected_rows": 1,
+          "distinct_related_test_files": {
+            "before": 3,
+            "after": 3
+          },
+          "evidence_identity": {
+            "before": "sha256:b974c858a55132425db9b0f0f233c1b8439eba87e36629e69b8ebc2e92734fd1",
+            "after": "sha256:02631895a1eaf10fca7d1c19c0dbf8d4f224a1a4fd23612b8772589a12884e05"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 8,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:56a8f06f689e8e26815bf8a909bcae726838088764e64710cf13d356fc5d2fe0",
+            "after": "sha256:1fad3ab5d79aeb17583c89dc466bac7b0a20c5001a610d8e4d7095bb545c5c00"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 9,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 4,
+            "after": 4
+          },
+          "evidence_identity": {
+            "before": "sha256:17e98010175e905a395355b2ad95d2b5a28bac8c6f39f1324f41172ed8f33b12",
+            "after": "sha256:f2476edf568a4c4745c71b28516c16561cf8ce3228c8af4d1c9ba205d25cbb82"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 10,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:941c41cd245fffcbc674b4f6b175bd93826d9bfd5182622741a8429edca8ce0c",
+            "after": "sha256:3d8becae0d89570686d7b1bb3b9c0315e75a816e2e85fde9ce4b1fa185571a41"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 11,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:382538f5ba7894caac81e3e832a9af6696bc71bbe84763beef7d84f02e53b887",
+            "after": "sha256:48080cce7ef1c1bf165703b5c3bac50e5fd936389d4e85c74f3f939f95bf28d0"
+          },
+          "measurement_identity": {
+            "before": "sha256:ff567268df4eaf25d05947143e1e07459780e6a335cd3ac3e77610b72dcdcabf",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        }
+      ],
+      "main_provider_implementation_identities": [
+        "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00"
+      ],
+      "main_parser_provenance": {
+        "bare": {
+          "parser_configuration_identity": "sha256:906091524d347afb9db92ef5b444c29598002997ebb4de8a4ea2ba7183f2d07d",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        },
+        "syntax": {
+          "parser_configuration_identity": "sha256:fa6325f0eb3bca11dd49f0e23f9ba67c7f963f4217cd3c2da4fbac8bba8d2bbe",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        }
+      },
+      "candidate_provider_implementation_identities": [
+        "sha256:9ef25da9f509f98a59e06251f48225aa93bce5afaa7eca0658646985871247bf"
+      ],
+      "candidate_parser_provenance": {
+        "bare": {
+          "parser_configuration_identity": "sha256:906091524d347afb9db92ef5b444c29598002997ebb4de8a4ea2ba7183f2d07d",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        },
+        "syntax": {
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        }
+      }
+    },
+    "candidate_to_final_warm": {
+      "comparison_receipt_sha256": "fef422cd595d2b7e97389930c6991baa4b637dac773399663a1938502e9a0ba7",
+      "profile_count": 11,
+      "sampled_target_rows": 43,
+      "recomputed_and_verified_evidence_identities": 22,
+      "checks_preserved_across_every_profile": {
+        "selection_and_order": true,
+        "source_identities": true,
+        "spans": true,
+        "dimensions": true,
+        "file_metrics": true,
+        "languages": true,
+        "target_coverage": true,
+        "verification_paths_reasons_counts": true,
+        "scope_coverage": true,
+        "summary": true,
+        "freshness": true,
+        "all_non_identity_fields": true,
+        "all_existing_non_identity_fields": true,
+        "overlap_measurements": true
+      },
+      "changed_field_profile_counts": {
+        ".evidence_identity": 11,
+        ".provider_implementation_identity": 11,
+        ".overlap.cursor_prefix": 7
+      },
+      "profiles_with_new_zero_invalid_span_observation": 0,
+      "overlap_cursor_prefixes_changed": 7,
+      "profiles": [
+        {
+          "ordinal": 1,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 5,
+            "after": 5
+          },
+          "evidence_identity": {
+            "before": "sha256:397898dd59d48e81a53e4cd53337702f3e40861a667ab07aeb2c0a961592145f",
+            "after": "sha256:657ce57154f3159e65f54ee85cebc36dbfbfc438610179ff5acc4fce8f4ddf29"
+          },
+          "measurement_identity": {
+            "before": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 2,
+          "selected_rows": 0,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:eaabbce130f7c244a57d24ad565ae8a8b0c65cc6e3ea08b707d77c2304cd3ac7",
+            "after": "sha256:f1fd7148aaec7d07d023510747887efc18a77cc1ca38b64142e90dabb49cd2f6"
+          },
+          "measurement_identity": {
+            "before": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457",
+            "after": "sha256:591b91d99c1592d38c07e8aaa28ebddb59ad2ed7d33b4e6ef91b3ac629d10457"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 3,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 38,
+            "after": 38
+          },
+          "evidence_identity": {
+            "before": "sha256:1f354ba6ef623658aef974343b339e98213fc77447f1e5a923888df3977ce96d",
+            "after": "sha256:b396798d7a6aeafa33d87e5489750111d97f8dc326288f017575fbdbad5ed149"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 4,
+          "selected_rows": 2,
+          "distinct_related_test_files": {
+            "before": 36,
+            "after": 36
+          },
+          "evidence_identity": {
+            "before": "sha256:5e3b8580fbee0693597312a18ca911fc4cd78b34f5a260412243d51a84af86ab",
+            "after": "sha256:5c3b3bade90dfd3a328696471658b013be419080a81e3ee97dc874a21437097d"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 5,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:eeffcc840fb9b9eb69adedd87835e56631761c937ebd07942fb4ae78c2ce1add",
+            "after": "sha256:e2e19c8b7fe7451b121946437fee9bcae6f92d5b45ad3a61129d8c5fc2305f08"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 6,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 6,
+            "after": 6
+          },
+          "evidence_identity": {
+            "before": "sha256:7a6db765f11b1add3880c6dc0ca240181cc4afa92518b558779347b370fe839b",
+            "after": "sha256:7e65475afc0695230d80a4833e2fff68094863202645d1361b79cca82396f3ff"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 7,
+          "selected_rows": 1,
+          "distinct_related_test_files": {
+            "before": 3,
+            "after": 3
+          },
+          "evidence_identity": {
+            "before": "sha256:02631895a1eaf10fca7d1c19c0dbf8d4f224a1a4fd23612b8772589a12884e05",
+            "after": "sha256:17598fffd4cec46514a8b2155a677b92ebddaf6db73651850d0e233f581484ad"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 8,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:1fad3ab5d79aeb17583c89dc466bac7b0a20c5001a610d8e4d7095bb545c5c00",
+            "after": "sha256:229529f1339b1ae694db7af216501a9e0da3bc68b11b6b641ebe1b1c55aef1fe"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 9,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 4,
+            "after": 4
+          },
+          "evidence_identity": {
+            "before": "sha256:f2476edf568a4c4745c71b28516c16561cf8ce3228c8af4d1c9ba205d25cbb82",
+            "after": "sha256:f612249eb8f1c30d764ab501c2249d96866e78c3afd793ee3558d1321c037952"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 10,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 40,
+            "after": 40
+          },
+          "evidence_identity": {
+            "before": "sha256:3d8becae0d89570686d7b1bb3b9c0315e75a816e2e85fde9ce4b1fa185571a41",
+            "after": "sha256:cf5e9a78874850de72754b580df0e0d56b920eb74339527832064465139b5120"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        },
+        {
+          "ordinal": 11,
+          "selected_rows": 5,
+          "distinct_related_test_files": {
+            "before": 0,
+            "after": 0
+          },
+          "evidence_identity": {
+            "before": "sha256:48080cce7ef1c1bf165703b5c3bac50e5fd936389d4e85c74f3f939f95bf28d0",
+            "after": "sha256:094ac8aaf42505d6ca3b1e43e938b3d84f113497a8f021c9d84f6974568459ac"
+          },
+          "measurement_identity": {
+            "before": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c",
+            "after": "sha256:1477d7491d71ce9e7d47dba51eaabbd31d596adf43844f44e3895a1873a3a68c"
+          },
+          "added_observations": {}
+        }
+      ],
+      "candidate_provider_implementation_identities": [
+        "sha256:9ef25da9f509f98a59e06251f48225aa93bce5afaa7eca0658646985871247bf"
+      ],
+      "candidate_parser_provenance": {
+        "bare": {
+          "parser_configuration_identity": "sha256:906091524d347afb9db92ef5b444c29598002997ebb4de8a4ea2ba7183f2d07d",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        },
+        "syntax": {
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        }
+      },
+      "final-warm_provider_implementation_identities": [
+        "sha256:d676cff8e30d1c13d5b15858cd88dc272482b827b9c1dbb5c563b81aba0f7da3"
+      ],
+      "final-warm_parser_provenance": {
+        "bare": {
+          "parser_configuration_identity": "sha256:906091524d347afb9db92ef5b444c29598002997ebb4de8a4ea2ba7183f2d07d",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        },
+        "syntax": {
+          "parser_configuration_identity": "sha256:a0e3d9d4a0f14c6623586bcf3fd2965b877fd236144aa6024fbfb272c423f146",
+          "python_grammar": "hashmarks.python-source.v3:cpython:3.12.16"
+        }
+      }
+    }
+  },
+  "retained_consumer_measurements": {
+    "profile_count": 11,
+    "sampled_target_rows": 43,
+    "javascript_target_rows": 38,
+    "rows_gaining_associations_since_retained_release": 31,
+    "current_javascript_indexed_import_edges": 1744,
+    "current_javascript_indexed_call_edges": 0,
+    "current_native_javascript_indexed_files": 394,
+    "bare_native_syntax_unavailable_javascript_files": 394
+  },
+  "computed_method_inventory": {
+    "javascript_files": 394,
+    "files_with_native_syntax_errors": 0,
+    "computed_method_keys": 5,
+    "computed_method_key_files": 3,
+    "keys_calling_require": 0,
+    "keys_calling_eval": 0,
+    "keys_writing_require": 0,
+    "decorators": 0,
+    "private_inventory_sha256": "f6bc05d88d808677224f66b85a5019ef12be55161fd03b56c9924bf51a4e2ec6",
+    "observed_shape": "All five keys are well-known Symbol member expressions with empty method parameter lists. No key call/write or decorator exercises the repaired neutral scope defect."
+  },
+  "historical_findings": {
+    "H1": {
+      "status": "improved_with_qualified_limits",
+      "observation": "All 38 sampled JavaScript rows explicitly report unavailable call analysis. Thirty-one of 43 sampled rows retain gained file-impact test associations versus the historical release; exact JavaScript calls remain unavailable. Related files are not behavioral coverage, and the 1744 indexed JavaScript import references include authored external specifiers."
+    },
+    "H2": {
+      "status": "improved",
+      "observation": "Bare root coverage explicitly reports 394 JavaScript files without native syntax. The empty application-source scope reports 36 such files. The rendered table includes the syntax-extra hint and an explicit statement that an empty sample does not establish complete relationships."
+    },
+    "H3": {
+      "status": "improved_with_remaining_projection_limits",
+      "observation": "Root coverage reports 398 admitted files; overlap observes 256 with more_files true. The scoped test profile observes all 157 admitted test files. Bounded group/site cursors and partial-sample guidance are explicit. Dedicated eligible/omitted overlap-count fields and additional scope controls are not claimed."
+    },
+    "H4": {
+      "status": "documented_limit_optional_applicability_metadata_remains_proposed",
+      "observation": "In the JavaScript-only scope, Python body/default families remain explicitly Python-labeled and return zero groups. No per-family supported/not-applicable field has been added. negative_evidence_admissible remains false; this sweep did not reproduce a strengthened repository-negative claim requiring a generic repair."
+    }
+  },
+  "retained_packet_table_rendering": {
+    "renderer_source_sha256": "75bd0af72805e41a077f8f12b57389d6aad898e5692ffaf91ba69299747b7618",
+    "input_profiles_sha256": "bba64186e3d577dc27503c9a1b88367cde8a8fc13e47012b756d7d5806ebff5e",
+    "private_tables_sha256": "17deb8cac49147cff292c79f4cd7bc03986fd0f75f22c5a45da216b549eaaae1",
+    "profile_count": 11,
+    "checks": {
+      "all_sampled_javascript_rows_labeled_unavailable": true,
+      "bare_root_missing_syntax_count_and_install_hint": true,
+      "empty_bare_scope_has_missing_parser_and_nonnegative_explanation": true,
+      "root_reports_partial_file_sample_and_cursor": true,
+      "scoped_tests_do_not_report_file_limit_reached": true,
+      "javascript_only_scope_uses_python_family_labels": true
+    },
+    "qualification": "Pure table rendering from retained actual CLI packets; no additional repository observation or consumer execution."
+  },
+  "limits": [
+    "Profile samples overlap. Related-test counts must not be summed as unique repository tests.",
+    "No exact JavaScript call resolution, runtime module-loader identity, behavioral coverage, or complete test discovery is established.",
+    "The cold controlled comparisons bind the recorded c54 main source and its frozen patch. Any additional final-source warm replay is recorded separately and does not change those original bindings.",
+    "Private source paths, symbols, source snippets, raw packets, and command arguments remain in private retention, outside this public receipt."
+  ],
+  "final_warm_replay": {
+    "label": "final-warm",
+    "origin_label": "candidate",
+    "origin_execution_receipt_sha256": "61c7c9a8e8a025b8a5f2b274f861f032ef23db30d82b3ded876521a68dd1429b",
+    "origin_profiles_sha256": "724b14e26295478386d9df90f833f7017f9a5613629b61b3b008be7e8d839027",
+    "origin_production_manifest_sha256": "635425c7d6660dbee3bbe40230bf814be959877531e74074b307612beb4f8d36",
+    "copies": {
+      "state": {
+        "file_count": 6,
+        "bytes": 165715968,
+        "sha256": "4946b2ec7fb1753f24d1852f75d8a27884acb22d4879d0196be2669d37a219f5",
+        "copied_bytes_verified": true
+      },
+      "cache": {
+        "file_count": 4,
+        "bytes": 42943508,
+        "sha256": "7883bc47f608e70423448e935737c399cfb6a4c709e21238d66ba8847d420c9f",
+        "copied_bytes_verified": true
+      }
+    },
+    "qualification": "Separate warm replay from copied completed state and parsed-artifact caches; ordinary product sync owns freshness and parser invalidation.",
+    "cli_commands": 11,
+    "all_cli_exit_zero": true,
+    "consumer_clean_before_and_after": true
+  }
+}

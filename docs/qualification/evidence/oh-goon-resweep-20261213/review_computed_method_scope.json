@@ -1,0 +1,78 @@
+{
+  "cases": [
+    {
+      "case": "nested-arrow-free",
+      "source": "const o = {[(()=>require('../src/owner.cjs'))()](require){}};",
+      "expected_related": true,
+      "qualification": "qualified",
+      "resolved_paths": [
+        "src/owner.cjs"
+      ]
+    },
+    {
+      "case": "nested-arrow-shadow",
+      "source": "const o = {[((require)=>require('../src/owner.cjs'))(foreign)](unused){}};",
+      "expected_related": false,
+      "qualification": "unknown",
+      "resolved_paths": []
+    },
+    {
+      "case": "nested-named-function-shadow",
+      "source": "const o = {[(function require(){return require('../src/owner.cjs')})()](unused){}};",
+      "expected_related": false,
+      "qualification": "unknown",
+      "resolved_paths": []
+    },
+    {
+      "case": "nested-class-free",
+      "source": "const o = {[(class Inner {[require('../src/owner.cjs')](require){}})](require){}};",
+      "expected_related": true,
+      "qualification": "qualified",
+      "resolved_paths": [
+        "src/owner.cjs"
+      ]
+    },
+    {
+      "case": "object-getter-free",
+      "source": "const o = {get [require('../src/owner.cjs')](){return 1}};",
+      "expected_related": true,
+      "qualification": "qualified",
+      "resolved_paths": [
+        "src/owner.cjs"
+      ]
+    },
+    {
+      "case": "class-static-generator-free",
+      "source": "class O {static *[require('../src/owner.cjs')](require) {yield 1;}}",
+      "expected_related": true,
+      "qualification": "qualified",
+      "resolved_paths": [
+        "src/owner.cjs"
+      ]
+    },
+    {
+      "case": "parameter-default-shadow",
+      "source": "const o = {['method'](require=require('../src/owner.cjs')){}};",
+      "expected_related": false,
+      "qualification": "unknown",
+      "resolved_paths": []
+    },
+    {
+      "case": "parameter-default-free",
+      "source": "const o = {['method'](other=require('../src/owner.cjs')){}};",
+      "expected_related": true,
+      "qualification": "qualified",
+      "resolved_paths": [
+        "src/owner.cjs"
+      ]
+    },
+    {
+      "case": "class-expression-name-shadow",
+      "source": "const C = class require {[require('../src/owner.cjs')](other){}};",
+      "expected_related": false,
+      "qualification": "unknown",
+      "resolved_paths": []
+    }
+  ],
+  "passed": 9
+}

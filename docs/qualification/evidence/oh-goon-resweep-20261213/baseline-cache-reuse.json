@@ -1,0 +1,7 @@
+{
+  "status": "seeded",
+  "artifact_rows": 3372,
+  "source": "baseline-frozen-artifacts.sqlite3",
+  "target": "baseline-current-artifacts.sqlite3",
+  "scope": "Same producer configuration; caller reuses immutable content-addressed artifacts across two explicit corpus checkouts. Separate workspace indexes. No timing comparison."
+}

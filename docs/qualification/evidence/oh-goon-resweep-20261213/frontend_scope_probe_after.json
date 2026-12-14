@@ -1,0 +1,999 @@
+[
+  {
+    "name": "class_computed_outer_write",
+    "source": "const other=()=> 'key'; class A { [require=other](require) {} } require('../src/owner.cjs');",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 64,
+          "end_byte": 91
+        },
+        "scope": {
+          "kind": "module",
+          "range": {
+            "start_byte": 0,
+            "end_byte": 93
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 64,
+            "end_byte": 91
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 64,
+            "end_byte": 71
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 72,
+            "end_byte": 90
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:ad1671041d6c0b19ebb5ca55c8258a336bbc2e31e5c29824e420d9442df6ae1f"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "object_computed_outer_write",
+    "source": "const other=()=> 'key'; const obj = { [require=other](require) {} }; require('../src/owner.cjs');",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 69,
+          "end_byte": 96
+        },
+        "scope": {
+          "kind": "module",
+          "range": {
+            "start_byte": 0,
+            "end_byte": 98
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 69,
+            "end_byte": 96
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 69,
+            "end_byte": 76
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 77,
+            "end_byte": 95
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:ef94f02ba5f47e878fd41037be82911c81088d58c7c04381260f91b52aec925a"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "class_computed_outer_eval",
+    "source": "class A { [eval(text)]() {} } require('../src/owner.cjs');",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 30,
+          "end_byte": 57
+        },
+        "scope": {
+          "kind": "module",
+          "range": {
+            "start_byte": 0,
+            "end_byte": 59
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 30,
+            "end_byte": 57
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 30,
+            "end_byte": 37
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 38,
+            "end_byte": 56
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:a4b9fdd8797f28f163b13551c4192f3161fef813cf0ca6094fba1a0d308ee3d1"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "object_computed_outer_eval",
+    "source": "const obj = { [eval(text)]() {} }; require('../src/owner.cjs');",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 35,
+          "end_byte": 62
+        },
+        "scope": {
+          "kind": "module",
+          "range": {
+            "start_byte": 0,
+            "end_byte": 64
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 35,
+            "end_byte": 62
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 35,
+            "end_byte": 42
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 43,
+            "end_byte": 61
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:0d48802fb0666099be8139b29725a78425a9f5877ea543b8e52dcce63c9e0e03"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "class_computed_parameter",
+    "source": "class A { [require('../src/owner.cjs')](require) {} }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 11,
+          "end_byte": 38
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 8,
+            "end_byte": 53
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 11,
+            "end_byte": 38
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          {
+            "start_byte": 11,
+            "end_byte": 18
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:0a012b5ca59d1d6536eaee64084a4192c9d3662eb0a2489be34c0edd7c749158"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "object_computed_parameter",
+    "source": "const obj = { [require('../src/owner.cjs')](require) {} };",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 15,
+          "end_byte": 42
+        },
+        "scope": {
+          "kind": "module",
+          "range": {
+            "start_byte": 0,
+            "end_byte": 59
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 15,
+            "end_byte": 42
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 23,
+            "end_byte": 41
+          },
+          {
+            "start_byte": 15,
+            "end_byte": 22
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 23,
+            "end_byte": 41
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:96fc933c1da23cbbdbecbf07d8698e5b9cba5822d5a5d59f06e6a9b858694a28"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "class_computed_body_var",
+    "source": "class A { [require('../src/owner.cjs')]() { var require; } }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 11,
+          "end_byte": 38
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 8,
+            "end_byte": 60
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 11,
+            "end_byte": 38
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          {
+            "start_byte": 11,
+            "end_byte": 18
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:caf6f9edc63f0b1714fb9eed83a7737779728ac117ca15dfe90d0b12012f5be7"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "class_computed_control",
+    "source": "class A { [require('../src/owner.cjs')](other) {} }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 11,
+          "end_byte": 38
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 8,
+            "end_byte": 51
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 11,
+            "end_byte": 38
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          {
+            "start_byte": 11,
+            "end_byte": 18
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:af39657c15fb85095683d3bc81acc11241f8d3f182a9ceb50bb2db0c1cdb3661"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "class_computed_outer_shadow",
+    "source": "function f(require) { class A { [require('../src/owner.cjs')](other) {} } }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 33,
+          "end_byte": 60
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 30,
+            "end_byte": 73
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 33,
+            "end_byte": 60
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 33,
+            "end_byte": 40
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 41,
+            "end_byte": 59
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:8ecf6647bbebb7b26d1e64a5602aa596c10a91403d00658a89c481c12b440a3d"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "class_field_key",
+    "source": "class A { [require('../src/owner.cjs')] = 1; }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 11,
+          "end_byte": 38
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 8,
+            "end_byte": 46
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 11,
+            "end_byte": 38
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          {
+            "start_byte": 11,
+            "end_byte": 18
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:8da7e8531e9b27f0e64fe7e56d96f8448daa9f12eef075a080a91ad59b73ec2c"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "class_field_inner_shadow",
+    "source": "class A { [require('../src/owner.cjs')] = function(require) {}; }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 11,
+          "end_byte": 38
+        },
+        "scope": {
+          "kind": "class-body",
+          "range": {
+            "start_byte": 8,
+            "end_byte": 65
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 11,
+            "end_byte": 38
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "qualified",
+        "target": null,
+        "literal": "../src/owner.cjs",
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          {
+            "start_byte": 11,
+            "end_byte": 18
+          }
+        ],
+        "conditions": [],
+        "reasons": [],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": "../src/owner.cjs",
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 19,
+            "end_byte": 37
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:71e04e4f86213e6aa34ff19129bd819e300d3c7fecfde82b2efbefff4f5ed502"
+      }
+    ],
+    "edges": [
+      {
+        "path": "tests/owner.test.cjs",
+        "source": null,
+        "kind": "import",
+        "target": "../src/owner.cjs",
+        "target_short": "cjs",
+        "line": 1,
+        "confidence": "source-binding",
+        "symbol_resolution": "unresolved",
+        "resolved_paths": [
+          "src/owner.cjs"
+        ],
+        "resolved_symbols": []
+      }
+    ],
+    "affected": [
+      "tests/owner.test.cjs"
+    ],
+    "navigation_verifiers": [
+      "tests/owner.test.cjs"
+    ]
+  },
+  {
+    "name": "class_method_body_control",
+    "source": "class A { f(require) { require('../src/owner.cjs'); } }",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 23,
+          "end_byte": 50
+        },
+        "scope": {
+          "kind": "function-body",
+          "range": {
+            "start_byte": 21,
+            "end_byte": 53
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 23,
+            "end_byte": 50
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 23,
+            "end_byte": 30
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 31,
+            "end_byte": 49
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:f0ba4d6d83bc2a1569325111a7386ba2726b86282ad3dd611b942ff122b801b1"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  },
+  {
+    "name": "object_method_body_control",
+    "source": "const obj = { f(require) { require('../src/owner.cjs'); } };",
+    "parse_error": null,
+    "module_facts": [
+      {
+        "kind": "module-declaration",
+        "name": null,
+        "range": {
+          "start_byte": 27,
+          "end_byte": 54
+        },
+        "scope": {
+          "kind": "function-body",
+          "range": {
+            "start_byte": 25,
+            "end_byte": 57
+          },
+          "name": null
+        },
+        "expression": {
+          "syntax_type": "call_expression",
+          "range": {
+            "start_byte": 27,
+            "end_byte": 54
+          },
+          "text": "require('../src/owner.cjs')",
+          "text_truncated": false,
+          "name": null
+        },
+        "qualification": "unknown",
+        "target": null,
+        "literal": null,
+        "binding_range": null,
+        "supporting_ranges": [
+          {
+            "start_byte": 27,
+            "end_byte": 34
+          }
+        ],
+        "conditions": [],
+        "reasons": [
+          "module-loader-callee-unqualified"
+        ],
+        "runtime_target": "not-established",
+        "symbolic_reference": null,
+        "declaration_kind": "require-call",
+        "module_specifier": null,
+        "source": {
+          "syntax_type": "string",
+          "range": {
+            "start_byte": 35,
+            "end_byte": 53
+          },
+          "text": "'../src/owner.cjs'",
+          "text_truncated": false,
+          "name": null
+        },
+        "type_only": false,
+        "module_resolution": "not-performed",
+        "evidence_identity": "sha256:86914c69949c00156c1218f7c6c87e0b3e79511c30a2e82cf630c5c66cc35478"
+      }
+    ],
+    "edges": [],
+    "affected": [],
+    "navigation_verifiers": []
+  }
+]

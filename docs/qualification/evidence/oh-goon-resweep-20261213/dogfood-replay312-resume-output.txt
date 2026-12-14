@@ -1,0 +1,6 @@
+{"starting": "candidate312", "corpus": "frozen"}
+{"completed": "candidate312", "corpus": "frozen", "exit_code": 0}
+{"starting": "baseline312", "corpus": "current"}
+{"completed": "baseline312", "corpus": "current", "exit_code": 0}
+{"starting": "candidate312", "corpus": "current"}
+{"completed": "candidate312", "corpus": "current", "exit_code": 0}

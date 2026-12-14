@@ -1,0 +1,2002 @@
+{
+  "counts": {
+    "passed": 495,
+    "skipped": 2,
+    "environment-blocked": 1
+  },
+  "distinct_nodes": 498,
+  "nodes": [
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_accepts_an_unchanged_clean_tree",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[staged-with-clean-worktree]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[staged]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_agent_hygiene::test_agent_hygiene_rejects_receipt_whitespace_without_rewriting_it[unstaged]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_artifact_round_trip_preserves_serialized_coordinate_values[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_artifact_round_trip_preserves_serialized_coordinate_values[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[cold]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[fresh-state]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_fractional_spans_stay_invalid_across_shared_artifacts_and_reopen[reopened]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_native_integer_spans_retain_cold_and_warm_artifact_reuse[py]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_native_integer_spans_retain_cold_and_warm_artifact_reuse[ts]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_artifact_symbol_coordinate_preservation::test_upgrade_rebuilds_previously_coerced_workspace_coordinates",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_changed_auth_decorator_shows_adjacent_route_syntax",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_association_is_bounded_and_never_negative",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_call_arguments_preserve_dynamic_and_unpacking",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_context_does_not_expose_literals_in_outline",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_context_prioritizes_edited_under_bound",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_evidence_absent_when_source_is_denied",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_nested_method_decorator_is_not_confused_with_enclosing_class",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_python_decorator_parse_bound_is_explicit",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_route_decorator_maps_to_handler_without_false_symbol_overlap",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans10]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans7]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans9]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[src/backend.py:2:3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_intersections_clip_both_ends_before_mapping_back",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_are_not_implicit_at_file_scope",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_outside_source_never_claim_missing_symbol",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\n-3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\r-2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\r\\n-3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_is_explicit_and_leaves_proof_to_core",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:-1:2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:x:2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_direct_changed_lines_preserve_owner_and_verifier_surfaces",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mcp_backend_decorator_context_tracks_current_source_after_edit",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mcp_native_and_compact_reuse_same_source_owner",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mixed_newline_overlap_preserves_the_unfiltered_budget",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_one_physical_span_keeps_each_intersecting_python_symbol",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_order_is_deterministic_and_max_span_count_is_inclusive",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_overlap_is_bounded_with_excess_reported",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_source_denial_does_not_expose_symbol_names",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_sparse_source_or_unsupported_file_has_unknown_coverage",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_documentation_links::test_docs_readme_is_the_single_complete_docs_catalog",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_documentation_links::test_repository_local_markdown_links_resolve",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_alias_depth_counts_aliases_without_counting_terminal_import",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_ambient_defaults_inherit_binding_qualification[declare const {request = globalThis.fetch}: any; request();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_ambient_defaults_inherit_binding_qualification[declare namespace N { const {request = globalThis.fetch}: any; }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_block_loop_catch_and_method_names_respect_lexical_ownership",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_bounded_write_alias_proof_cannot_silently_preserve_property_qualification",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_call_argument_detail_limit_reports_incomplete_projection",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_call_arguments_are_ordered_native_slots_with_independent_proof",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_captured_alias_retains_initialization_condition_and_parameter_shadow",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_complex_parameter_annotations_remain_native_unknowns[(string)]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_complex_parameter_annotations_remain_native_unknowns[Alias]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_complex_parameter_annotations_remain_native_unknowns[Array<string>]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_complex_parameter_annotations_remain_native_unknowns[string|number]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_complex_parameter_annotations_remain_native_unknowns[{x:string}]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_computed_const_alias_uses_complete_native_bytes_and_exact_proof",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_computed_property_write_preserves_address_without_qualifying_reads",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_conditional_annex_b_declaration_cannot_establish_a_function_binding[javascript]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_conditional_annex_b_declaration_cannot_establish_a_function_binding[tsx]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_conditional_annex_b_declaration_cannot_establish_a_function_binding[typescript]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_decorated_class_does_not_establish_the_transformed_binding[@decorate class Client {}]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_decorated_class_does_not_establish_the_transformed_binding[@decorate export class Client {}]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_decorated_class_does_not_establish_the_transformed_binding[export @decorate class Client {}]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_default_named_namespace_and_const_import_aliases",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_defaults_do_not_specialize_parameters_or_see_body_var_bindings",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_direct_eval_and_with_keep_lexical_identity_unknown",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_module_sources_qualify_native_loader_and_literal_separately",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_or_unqualified_keys_do_not_acquire_property_identity['\\\\x66etch']",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_or_unqualified_keys_do_not_acquire_property_identity['fe'+1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_or_unqualified_keys_do_not_acquire_property_identity[`fe${suffix}`]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_or_unqualified_keys_do_not_acquire_property_identity[`fetch`]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_dynamic_or_unqualified_keys_do_not_acquire_property_identity[dynamic]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_each_direct_helper_argument_remains_a_separate_conditional_observation",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_full_scope_node_bound_cannot_be_hidden_by_small_result_limit",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_global_augmentation_keeps_ambient_uncertainty_without_overriding_locals",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_helper_flow_never_specializes_through_a_second_call_edge",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const [fetch]=other; fetch();-unsupported-destructuring]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const fetch=fetch; fetch();-alias-cycle-or-depth-bound]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const fetch=globalThis.fetch; ({fetch}=other); fetch();-binding-reassigned]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const fetch=globalThis.fetch; ++fetch; fetch();-binding-reassigned]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const fetch=globalThis.fetch; fetch=other; fetch();-binding-reassigned]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[const {fetch=other}=globalThis; fetch();-destructuring-default-not-selected]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[fetch(); class fetch {}-binding-before-initialization]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[fetch(); const fetch=globalThis.fetch;-binding-before-initialization]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[fetch(); fetch=other;-global-name-reassigned]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[function f(){fetch(); if(other){var fetch=other;}}-mutable-or-unsupported-binding]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_late_shadow_mutable_and_written_bindings_never_become_globals[let fetch=globalThis.fetch; fetch();-mutable-or-unsupported-binding]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_literal_expressions_keep_native_unknowns_and_do_not_parse_string_contents",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_literal_limit_is_independent_of_display_preview",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_module_declarations_cover_native_import_export_and_type_only_sources",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_grammar_and_type_wrappers_preserve_value_binding_scope[javascript-const invoke=globalThis.fetch; invoke();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_grammar_and_type_wrappers_preserve_value_binding_scope[tsx-const invoke=globalThis.fetch; export const view=<Panel action={()=>invoke('/api')}/>;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_grammar_and_type_wrappers_preserve_value_binding_scope[typescript-const invoke=(globalThis.fetch as Callable)!; invoke();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_interface_signatures_preserve_policy_type_positions_after_renames[names0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_interface_signatures_preserve_policy_type_positions_after_renames[names1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_recovery_errors_do_not_acquire_binding_evidence[const value=;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_native_recovery_errors_do_not_acquire_binding_evidence[interface A { method(value:string }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_dynamic_property_write_invalidates_the_known_import_prefix[(client[key]).send]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_dynamic_property_write_invalidates_the_known_import_prefix[client[key].deep.send]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_dynamic_property_write_invalidates_the_known_import_prefix[client[key].send]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_object_methods_do_not_acquire_enclosing_interface_ownership",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_shorthand_and_computed_object_destructuring",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_nested_write_address_retains_normal_receiver_mutation_guards",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_parameter_default_and_helper_argument_do_not_specialize_symbolic_runtime_target",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_parameter_mutation_and_mutated_ancestor_invalidate_source_paths",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_parameter_property_aliases_have_scoped_source_paths_and_unknown_values",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_property_write_operators_preserve_authored_read_and_delete_context",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_property_write_prefix_invalidates_descendants_without_sibling_leakage",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_signature_detail_limit_never_claims_a_complete_parameter_list",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_signature_parameters_preserve_optional_rest_and_missing_annotation",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[({value:globalThis.fetch}=other);]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[const receiver=globalThis; receiver.fetch=other;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[delete globalThis.fetch;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[globalThis.fetch++;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[globalThis.fetch=other;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_source_property_writes_are_seen_before_result_clipping[globalThis[key]=other;]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_spread_and_captured_optional_helper_relations_retain_conditions",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[const \\\\u0066etch=other; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[declare const fetch: unknown; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[declare function fetch(): void; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import fetch = Client.fetch; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import fetch = require('client'); fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import type {fetch} from 'client'; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import {fetch as \\\\u0066etch} from 'client'; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import {fetch} from '\\\\x63lient'; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[import {type fetch} from 'client'; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[interface fetch {} fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_type_only_ambient_and_unqualified_import_names_shadow_value_uses[type fetch = string; fetch();]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unknown_write_proof_retains_a_bounded_supporting_range_list",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_deep_write_cannot_silently_miss_its_mutated_base",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[const require=other; require('pkg');-module-loader-callee-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[import require from 'loader'; require('pkg');-module-loader-callee-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[import(`pkg`);-module-specifier-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[import(dynamic);-module-specifier-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[require('\\\\x70kg');-module-specifier-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[require();-module-source-argument-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unqualified_module_requests_keep_explicit_unknown_evidence[require(...values);-module-source-argument-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_bindings::test_unsupported_import_equals_remains_unknown_and_constructor_is_not_a_loader",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_commonjs_association_does_not_become_native_compiler_input",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_commonjs_projection_reuses_the_already_admitted_native_tree",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check() { const eval=globalThis.eval; eval(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check() { let eval=globalThis.eval; eval(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(eval) { (eval)(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(eval) { eval(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(eval=globalThis.eval) { eval(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(t) { ((/* direct */ eval))(t); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(t) { (eval)(t); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function check(t) { eval(t); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[cjs-function outer(eval) { return function check() { eval(text); CALL }; }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[ts-CALL module require { export const tag=1; }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[ts-function check(eval: Function) { (eval as Function)(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[ts-function check(t: string) { (eval as Function)(t); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[ts-module require { export const tag=1; } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[ts-namespace require { export const tag=1; } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_dynamic_scope_and_named_modules_withhold_commonjs_relationships[tsx-module require { export const tag=1; } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_index_observes_late_require_without_public_binding_projection_clipping",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[branch-reference]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[destructured]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[literal-alias]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[loader-alias]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[namespace]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_qualified_commonjs_references_agree_across_source_and_relationships[side-effect]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_reopening_v7_eval_artifacts_retires_relationships_without_source_changes",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[ambient-call]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[captured-loader]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[constructor]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[dynamic-import]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[dynamic-specifier]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[escaped-specifier]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[global-write]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[import-equals]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[imported-loader]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[later-shadow]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[mutable-loader]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[optional-alias]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[optional-call]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[parameter-shadow]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[spread]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations[type-import]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-(0, eval)(text); CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-(eval)?.(text); CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-eval?.(text); CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-function check(eval) { (0, eval)(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-function check(eval) { eval?.(text); CALL }]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-function other(eval) { (eval)(text); } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-function other(t) { (eval)(t); } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[cjs-globalThis.eval(text); CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[ts-declare module 'require' { export const tag: number; } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_ecmascript_commonjs_relationships::test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships[ts-module Other { export var require=other; } CALL]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_symbol_cannot_enclose_an_unrelated_literal",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_extent_follows_the_bound_revision_and_coordinate_basis[2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_extent_follows_the_bound_revision_and_coordinate_basis[3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_invalid_declaration_cannot_support_impact_or_decorator_association",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_missing_coordinates_cannot_supply_a_symbol_binding[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_missing_coordinates_cannot_supply_a_symbol_binding[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(*values)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(native)\\nexecute(other)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    alias=provider\\n    alias=other\\n    alias.Server()\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    provider=other\\n    provider.Server()\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef inner(provider):\\n    provider.Server()\\ndef outer(value):\\n    inner(value)\\nouter(native)\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_callable_default_has_a_conditional_use_but_the_call_stays_unknown",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_conditional_use_bound_qualifies_full_scope_before_projection",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_defaults_and_supplied_inputs_remain_separate_conditional_alternatives",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[del provider.Server]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[native.Server=other]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[provider.Server=other]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_later_property_writes_withdraw_the_conditional_target[setattr(provider, 'Server', other)]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_projection_limit_keeps_full_conditional_observation_count_and_denies_absence",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_public_conditional_rows_bind_original_member_parser_and_fact_identity",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_single_helper_input_and_aliased_parameter_use_retain_one_edge",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_support_bound_preserves_conditions_without_a_qualified_target",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_conditional_call_bindings::test_unused_defaults_and_foreign_same_named_parameters_are_not_joined",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_bom_accepts_native_utf8_coding_cookie[# coding: utf-8\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_bom_accepts_native_utf8_coding_cookie[#!/usr/bin/python\\r\\n# coding=UTF_8\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_bom_index_bindings_and_source_reads_share_exact_member_bytes",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_bom_occurrences_use_original_columns_and_exclude_the_mark_from_tokens",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_bom_source_reuse_is_exact_and_returns_original_byte_positions",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_canonical_python_parser_rejects_invalid_utf8_without_replacement",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_existing_read_scope_shares_python_ingestion_and_binding_syntax",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf# coding: latin-1\\nx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf#!/usr/bin/python\\n# coding: ascii\\nx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbf\\xef\\xbb\\xbfx = 1\\n-SyntaxError-source-binding-syntax-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_invalid_bom_source_cannot_qualify_native_syntax[\\xef\\xbb\\xbfx = '\\xff'\\n-UnicodeDecodeError-invalid-utf8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_malformed_name_cannot_classify_an_interior_mark",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_native_python_grammar_identity_invalidates_structural_artifacts",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_python_grammar_change_during_ingestion_withdraws_structure",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_python_source_reuse_ends_for_inherited_contexts",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_python_source_syntax_errors_keep_each_callers_filename",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_python_source_tree_eviction_does_not_change_meaning[bytes]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_python_source_tree_eviction_does_not_change_meaning[count]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_source_syntax::test_source_ast_reuse_is_exact_nested_and_signature_bound",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[399]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[400]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[401]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[511]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[512]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[513]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[514]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[515]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[516]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_assignment_signature_exactness_uses_utf8_byte_boundary[517]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_long_assignment_signatures_identify_source_only_prefix_across_queries",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_multiline_bindings_use_utf8_columns_on_both_boundary_lines[\\r]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_occurrence_columns_survive_artifact_reuse_and_refresh",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_shared_line_type_alias_discloses_only_its_statement",
+      "outcome": "skipped"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_sibling_assignment_does_not_consume_symbol_budget",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_unpacked_module_names_restore_source_choices_and_importing_test",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_python_statement_source::test_unpacking_indexes_only_lexical_names_and_retains_the_shared_statement",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[100]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_display_conserves_member_counts_and_original_locations[5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[.env-REJECTED_SENTINEL=needle\\n-repository-evidence-denied]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[binary.py-\\x00REJECTED_SENTINEL needle\\n-null-byte-text]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[encoded.py-\\xffREJECTED_SENTINEL needle\\n-invalid-utf8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[large.py-REJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\nREJECTED_SENTINEL needle\\n-source-size-bound]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_literal_partial_scope_preserves_positive_rows_without_absence[missing.py-None-member-not-present]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_changes_reconcile_and_reopen_without_old_locations[maven]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_changes_reconcile_and_reopen_without_old_locations[uv]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_rename_delete_and_reopen_preserve_missing_scope[maven]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_manifest_literal_rename_delete_and_reopen_preserve_missing_scope[uv]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_scoped_source_literal_workflows::test_real_identity_watcher_qualifies_absence_then_invalidates_immediate_edit",
+      "outcome": "environment-blocked"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_and_syntax_projections_share_the_admitted_ecmascript_parse",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[0-1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[1-0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[1-8388609]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[1-True]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[100001-1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_limits_are_validated_before_reading[False-1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_result_limit_clips_after_qualification[member.py-import example as client\\r\\nlabel = \"\\xe9\"\\r\\nsend = client.send\\r\\nsend(label)\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_result_limit_clips_after_qualification[member.ts-import * as client from \"example\";\\r\\nconst label = \"\\xe9\";\\r\\nconst send = client.send;\\r\\nsend(label);\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_revisions_edits_deletes_and_reopen[member.py-import example as client\\r\\nlabel = \"\\xe9\"\\r\\nsend = client.send\\r\\nsend(label)\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_binding_revisions_edits_deletes_and_reopen[member.ts-import * as client from \"example\";\\r\\nconst label = \"\\xe9\";\\r\\nconst send = client.send;\\r\\nsend(label);\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_byte_bound_does_not_publish_a_partial_python_scope",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_empty_binding_projection_is_not_semantic_absence[empty.js-// comment\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_empty_binding_projection_is_not_semantic_absence[empty.py-# comment\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_explicit_large_projection_preserves_late_source_facts[large.py]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_explicit_large_projection_preserves_late_source_facts[large.ts]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_interpreter_change_during_projection_withdraws_source_claims",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_missing_ecmascript_provider_keeps_python_binding_capability",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_mutation_during_binding_projection_withdraws_facts[member.py-import example as client\\r\\nlabel = \"\\xe9\"\\r\\nsend = client.send\\r\\nsend(label)\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_mutation_during_binding_projection_withdraws_facts[member.ts-import * as client from \"example\";\\r\\nconst label = \"\\xe9\";\\r\\nconst send = client.send;\\r\\nsend(label);\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_provider_drift_withdraws_binding_claims",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_public_bindings_expose_exact_ranges_and_separate_authority[member.py-import example as client\\r\\nlabel = \"\\xe9\"\\r\\nsend = client.send\\r\\nsend(label)\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_public_bindings_expose_exact_ranges_and_separate_authority[member.ts-import * as client from \"example\";\\r\\nconst label = \"\\xe9\";\\r\\nconst send = client.send;\\r\\nsend(label);\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_public_forward_annotation_origins_remain_bound_to_the_source_member",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[invalid.py-def broken(:-source-binding-syntax-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[invalid.py-value = '\\x00'-source-binding-syntax-unqualified]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[invalid.py-value = '\\xff'-invalid-utf8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[invalid.ts-const broken = '\\xff'-invalid-utf8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[invalid.ts-const broken = (-native-syntax-parse-failed]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_bindings::test_unqualified_source_never_supplies_known_empty_bindings[other.rs-fn main() {}-unsupported-source-language]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[Fr]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[Rf]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_formatted_string_fields_cannot_be_labelled_ordinary_string_text[f]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[literals]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[member]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_literal_owner_contains_the_entire_utf8_span[scope]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_mixed_newlines_keep_raw_locations_and_python_token_kinds[mixed.PY]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_mixed_newlines_keep_raw_locations_and_python_token_kinds[mixed.py]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_new_index_publication_cannot_relabel_captured_member",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_literal_owners::test_template_string_text_and_replacement_fields_keep_separate_kinds",
+      "outcome": "skipped"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_advisory_python_symbol_body_uses_the_providers_lf_rows[\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_advisory_python_symbol_body_uses_the_providers_lf_rows[\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_ambiguous_source_rejects_repeated_drift_in_an_already_refreshed_member",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_bare_cr_task_source_range_uses_python_symbol_coordinates",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_context_uses_a_fresh_native_definition_at_its_reported_line",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_direct_symbol_slice_rejects_a_publication_between_lookup_and_read",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2028-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\u2029-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\n-\\x85-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2028-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\u2029-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_grep_uses_canonical_physical_lines_across_lexical_artifact_families[\\r\\n-\\x85-case6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_python_outline_uses_ast_lines_for_binding_signatures_and_cost[\\r]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_retained_python_qualname_cannot_read_a_replacement_method",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_same_file_source_drops_a_renamed_occurrence_before_selecting_the_body",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_body_uses_physical_lines_and_preserves_unicode_contents[\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_body_uses_physical_lines_and_preserves_unicode_contents[\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-grep]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-slice]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[delete-source]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-grep]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-slice]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[modify-source]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-grep]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-slice]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_read_requalifies_bytes_after_currentness_check[symlink-source]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_refreshes_the_overflow_probe_before_reporting_truncation",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_source_requeries_the_bounded_window_after_a_stale_member_disappears",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_stale_source_choices_refresh_one_bounded_exact_member_window",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[delete]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[rename]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_read_owner_contract::test_unqualified_source_refreshes_competing_declarations_on_reopen[symlink]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns10]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns11]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns12]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns13]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns14]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns7]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns9]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_beyond_eof_lines_cannot_claim_literal_ownership",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns10]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns11]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns12]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns6]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns7]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns8]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns9]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r\\n]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_artifact_retains_coordinate_values_and_types[span5]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_integer_span_cannot_match_lines_or_hide_valid_siblings[span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[False-span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_invalid_workspace_callee_fails_the_whole_measurement[True-span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_locality_and_named_source_reject_unmeasurable_declarations[span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[35]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[None]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_missing_or_malformed_artifact_range_cannot_supply_a_location[lines3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_mixed_coordinate_types_retain_deterministic_occurrence_identity",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_native_integer_coordinates_remain_reusable_and_measurable",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_overlap_retains_names_only_at_qualified_workspace_locations[span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_resealed_invalid_locality_span_cannot_be_compared[lines4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[fresh-state-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections[state-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_upgrade_retires_partial_integer_ranges_from_v4",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[cold-span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[fresh-state-span4]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span0]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span1]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span2]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span3]",
+      "outcome": "passed"
+    },
+    {
+      "nodeid": "tests.test_workspace_symbol_coordinate_preservation::test_workspace_and_artifact_reuse_cannot_promote_invalid_coordinates[reopened-span4]",
+      "outcome": "passed"
+    }
+  ]
+}
