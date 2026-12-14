@@ -177,12 +177,12 @@ def _paired(
     trees: list[ast.Module], rounds: int, iterations: int, mode: str
 ) -> dict[str, float]:
     samples: dict[str, list[float]] = {"previous": [], "optimized": []}
-    if mode == "function-index":
-        modes = [("previous", _old_function_index), ("optimized", _new_function_index)]
-    elif mode == "qualname-index":
-        modes = [("previous", _old_qualname_index), ("optimized", _new_qualname_index)]
-    else:
-        modes = [("previous", _old_statement_walk), ("optimized", _new_statement_walk)]
+    previous, optimized = {
+        "statement-leaves": (_old_statement_walk, _new_statement_walk),
+        "function-index": (_old_function_index, _new_function_index),
+        "qualname-index": (_old_qualname_index, _new_qualname_index),
+    }[mode]
+    modes = [("previous", previous), ("optimized", optimized)]
     rng = random.Random(44)
     gc.collect()
     enabled = gc.isenabled()
