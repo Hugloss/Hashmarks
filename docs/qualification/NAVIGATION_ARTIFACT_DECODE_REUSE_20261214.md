@@ -130,3 +130,26 @@ entry for a different SQLite lookup key. The regression test retains the
 canonical database read behavior while proving no cross-key cache poisoning.
 This guard does **not** change the valid, content-addressed artifact workload
 measured at `a7a3811`. Its complete CI status is tracked separately.
+
+## Configurable resident-memory follow-up (unqualified candidate)
+
+The existing per-`ArtifactStore` immutable decoded view can now be configured
+for a controlled experiment through `HASHMARKS_DECODE_REUSE_PAYLOAD_MIB`.
+The default remains **64 Mi-characters** and the only valid explicitly
+configured integer values are **0 through 64**; **0** disables retention.
+The variable is read once per store construction. Invalid values raise
+`ValueError` instead of silently changing performance policy.
+
+The public `ArtifactStore.decoded_reuse_economics()` method returns only
+`entries`, `payload_chars` and `limit_chars`, after revalidating the
+SQLite change token. It is an occupancy measurement, **not an RSS limit,
+freshness certificate or prediction of latency**. The unchanged artifact
+key, SQLite invalidation, parser identity, repository generation and
+canonical source qualification continue to govern correctness.
+
+The next private consumer sweep will compare a fixed #571 baseline against
+budgets 0/16/32/64 with independent process launches, two-CPU affinity,
+randomized paired trials, public-shape parity, cold-start measurements and
+per-process Linux RSS. Do not select a new production default or claim a
+memory improvement until that direct benchmark succeeds; preserve negative
+and adverse results.

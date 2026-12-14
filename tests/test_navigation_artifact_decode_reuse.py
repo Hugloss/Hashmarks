@@ -151,3 +151,57 @@ def test_forged_payload_key_cannot_populate_a_different_lookup_key(
         assert store.get("different-key") is None
     finally:
         store.close()
+
+@pytest.mark.parametrize("mib", [0, 1, 16, 32, 64])
+def test_configured_decoded_budget_is_bounded_and_observable(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mib: int
+) -> None:
+    monkeypatch.setenv("HASHMARKS_DECODE_REUSE_PAYLOAD_MIB", str(mib))
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        empty = store.decoded_reuse_economics()
+        assert empty == {
+            "entries": 0,
+            "payload_chars": 0,
+            "limit_chars": mib * 1024 * 1024,
+        }
+        first = store.get(frozen.artifact_key)
+        second = store.get(frozen.artifact_key)
+        assert first == second == frozen
+        assert first is not None
+        assert (first is second) is (mib > 0)
+        occupied = store.decoded_reuse_economics()
+        assert occupied["entries"] == (1 if mib > 0 else 0)
+        assert (occupied["payload_chars"] > 0) is (mib > 0)
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("invalid", ["-1", "65", "1.5", " 16", "abc", ""])
+def test_invalid_cache_budget_fails_explicitly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: str
+) -> None:
+    monkeypatch.setenv("HASHMARKS_DECODE_REUSE_PAYLOAD_MIB", invalid)
+    with pytest.raises(ValueError, match="integer from 0 to 64"):
+        ArtifactStore(tmp_path / "artifact.sqlite3")
+
+
+def test_cache_economics_invalidates_after_external_mutation(
+    tmp_path: Path,
+) -> None:
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        assert store.get(frozen.artifact_key) == frozen
+        assert store.decoded_reuse_economics()["entries"] == 1
+        with sqlite3.connect(store.db_path) as writer:
+            writer.execute(
+                "DELETE FROM artifact WHERE artifact_key=?", (frozen.artifact_key,)
+            )
+        assert store.decoded_reuse_economics()["entries"] == 0
+        assert store.get(frozen.artifact_key) is None
+    finally:
+        store.close()

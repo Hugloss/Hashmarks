@@ -329,6 +329,11 @@ class ArtifactStore:
         with self._lock:
             return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
 
+    def decoded_reuse_economics(self) -> dict[str, int]:
+        """Inspect disposable cache occupancy without exposing repository paths."""
+        with self._lock:
+            return self._decoded_reuse.economics(self._db)
+
 
 class WorkspaceMapStore(WorkspaceMapQueryMixin):
     def __init__(self, db_path: Path) -> None:
