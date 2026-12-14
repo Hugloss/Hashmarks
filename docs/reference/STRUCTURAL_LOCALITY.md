@@ -259,6 +259,17 @@ entry points can identify files to compare even if their helper names differ.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
+A normal overlap response previews eight groups per family and four sites per
+group. For large review sweeps, opt into `overlap_preview="wide"` (CLI:
+`--overlap-preview wide` or MCP: `overlap_preview: "wide"`) to preview up to
+32 groups per family and eight sites per group. This only changes **bounded
+presentation**, not the admitted source sample, computed group membership,
+source limits or negative-evidence status. The mode appears in the outer and
+inner bounds and binds the continuation identity; repeat the same preview
+mode on subsequent pages. A cursor from one preview mode cannot be replayed
+under another. Larger previews can increase response bytes, so the default
+remains 8/4. There is no persistent overlap-result cache.
+
 The scan defaults to 256 files in path order and up to 8 MiB of source.
 An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can
 change the file bound to an integer from 1 through 4096. It requires overlap
@@ -317,7 +328,7 @@ To see more groups or sites from the **same** sample, append the returned
 `overlap.cursor_prefix` without a separator. Treat both parts as opaque.
 The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
 `overlap_cursor` with overlap enabled. Keep the path and limit or the exact
-target list unchanged, along with any explicit `overlap_file_limit`.
+target list unchanged, along with any explicit `overlap_file_limit` and `overlap_preview`.
 
 ```python
 with CodeMap(".") as repository:
