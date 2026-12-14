@@ -51,21 +51,27 @@ class ParsedArtifactReadReuse:
         self,
         db: sqlite3.Connection,
         token: tuple[int, int],
+        key: str,
         artifact: ParsedArtifact,
         payload_chars: int,
     ) -> None:
+        # A corrupt row may claim an artifact key other than its SQLite key.
+        # Canonical reads can expose that mismatch but cannot retain it under
+        # a *different* lookup key and thereby bypass that key's SQLite row.
+        if artifact.artifact_key != key:
+            return
         # A writer may have modified or deleted the row during JSON decoding.
         if self._observe(db) != token:
             return
         if (
-            artifact.artifact_key in self._artifacts
+            key in self._artifacts
             or len(self._artifacts) >= _MAX_CACHED_ARTIFACTS
             or payload_chars > _MAX_CACHED_PAYLOAD_CHARS - self._payload_chars
         ):
             return
         # Do not evict existing entries under a sequential full-repo scan:
         # that would repeatedly miss on every subsequent identical scan.
-        self._artifacts[artifact.artifact_key] = artifact
+        self._artifacts[key] = artifact
         self._payload_chars += payload_chars
 
     def clear(self) -> None:

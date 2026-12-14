@@ -298,7 +298,7 @@ class ArtifactStore:
             else str(value["parse_error"]),
         )
         with self._lock:
-            self._decoded_reuse.retain(self._db, token, artifact, len(row[0]))
+            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
         return artifact
 
     def put(self, artifact: ParsedArtifact) -> None:

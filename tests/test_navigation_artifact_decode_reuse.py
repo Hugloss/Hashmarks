@@ -129,3 +129,25 @@ def test_bounded_admission_falls_back_to_canonical_decode(
         assert first is not second
     finally:
         store.close()
+
+
+def test_forged_payload_key_cannot_populate_a_different_lookup_key(
+    tmp_path: Path,
+) -> None:
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        forged = replace(frozen, artifact_key="different-key")
+        with sqlite3.connect(store.db_path) as writer:
+            writer.execute(
+                "UPDATE artifact SET payload=? WHERE artifact_key=?",
+                (json.dumps(forged.as_dict()), frozen.artifact_key),
+            )
+        # Preserve the canonical SQLite read's behavior under corrupted
+        # payloads, but never let that result masquerade as a *different* row.
+        observed = store.get(frozen.artifact_key)
+        assert observed is not None and observed.artifact_key == "different-key"
+        assert store.get("different-key") is None
+    finally:
+        store.close()
