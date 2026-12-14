@@ -7,7 +7,7 @@ the disposable DecisionScope attempt. Each reuse first calls ensure_current;
 source drift reconciles/restarts the whole observation instead of silently
 mixing old and new revisions.
 
-The 8 MiB cap is a bounded reuse budget, not an admission or source limit.
+The 8 MiB and 4096-member caps bound retained evidence, not source admission.
 """
 
 from __future__ import annotations
@@ -21,6 +21,7 @@ if TYPE_CHECKING:
     from .repository_source import RepositorySource
 
 _MAX_RETAINED_SOURCE_BYTES = 8 * 1024 * 1024
+_MAX_RETAINED_MEMBERS = 4096
 
 
 @dataclass(frozen=True, slots=True)
@@ -37,6 +38,7 @@ class SourceMemberReadReuse:
     bytes_retained: int = 0
     hits: int = 0
     misses: int = 0
+    admission_rejections: int = 0
     active: bool = True
 
     def get(self, path: str) -> _ObservedSourceMember | None:
@@ -45,14 +47,28 @@ class SourceMemberReadReuse:
         return self.members.get(path)
 
     def retain(self, path: str, metadata: dict[str, object], raw: bytes) -> None:
+        if not self.active or path in self.members:
+            return
+        # A byte-only cap is insufficient: empty members have zero byte cost.
         if (
-            not self.active
-            or path in self.members
+            len(self.members) >= _MAX_RETAINED_MEMBERS
             or len(raw) + self.bytes_retained > _MAX_RETAINED_SOURCE_BYTES
         ):
+            self.admission_rejections += 1
             return
         self.members[path] = _ObservedSourceMember(dict(metadata), raw)
         self.bytes_retained += len(raw)
+
+    def statistics(self) -> dict[str, int | bool]:
+        """Safe scalar accounting; no source paths, metadata or content."""
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "admission_rejections": self.admission_rejections,
+            "retained_members": len(self.members),
+            "retained_source_bytes": self.bytes_retained,
+            "active": self.active,
+        }
 
     def clear(self) -> None:
         """Invalidate even when an external caller retains the old read scope."""
