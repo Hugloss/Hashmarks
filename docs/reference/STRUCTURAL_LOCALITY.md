@@ -298,7 +298,9 @@ with CodeMap(".") as repository:
         print(group["key"], group["site_count"])
     if defaults.next_group_cursor:
         following = repository.structure.navigation_profile(
-            path="src", overlap=True, overlap_preview="wide",
+            path="src",
+            overlap=True,
+            overlap_preview="wide",
             overlap_cursor=defaults.next_group_cursor,
         )
     all_families = overlap_evidence_pages(packet)
