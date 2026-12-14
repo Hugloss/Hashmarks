@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import ast
+import gc
+import weakref
 from pathlib import Path
 from typing import Literal
 from unittest.mock import patch
@@ -9,7 +12,8 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_object, assert_records
 
-from hashmarks.codemap import CodeMap
+from hashmarks import python_ast_cache
+from hashmarks.codemap import CodeMap, structural_locality_measurement
 
 Operation = Literal["locality", "profile"]
 
@@ -141,3 +145,82 @@ def test_shared_python_source_keeps_bom_unicode_and_one_member_read(
         for row in (left, right)
     )
     assert left["file"] == right["file"] == {"lines": 2, "bytes": len(raw)}
+
+
+def test_forwarding_facts_survive_tree_eviction_without_pinning_the_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "owner.py").write_text(
+        "def constant() -> int: return 1\n"
+        "async def adapter(value: str) -> str:\n"
+        "    'A docstring is not a second action.'\n"
+        "    return await send(value)\n"
+        "def multi():\n    marker = 1\n    return send(marker)\n"
+    )
+    (tmp_path / "other.py").write_text("def other(): return 2\n")
+    parsed: dict[str, tuple[weakref.ReferenceType[ast.AST], ...]] = {}
+
+    def observe_parse(raw: bytes, *, filename: str) -> ast.Module:
+        if filename == "other.py":
+            gc.collect()
+            assert all(node() is None for node in parsed["owner.py"])
+        assert filename not in parsed
+        tree = python_ast_cache.parse_python_ast(raw, filename=filename)
+        parsed[filename] = tuple(weakref.ref(node) for node in (tree, *tree.body))
+        return tree
+
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        # Simulate immediate eviction without coupling this proof to cache size.
+        monkeypatch.setattr(python_ast_cache, "_MAX_SOURCE_TREES", 0)
+        monkeypatch.setattr(
+            structural_locality_measurement, "parse_python_ast", observe_parse
+        )
+        packet = cm.structure.navigation_profile(
+            [
+                "owner.py::constant",
+                "other.py::other",
+                "owner.py::adapter",
+                "owner.py::multi",
+            ]
+        )
+    assert set(parsed) == {"owner.py", "other.py"}
+    dimensions = [
+        assert_object(row["dimensions"]) for row in assert_records(packet["targets"])
+    ]
+    assert [row["forwarding_only_symbol_count"] for row in dimensions] == [0, 0, 1, 0]
+    assert all(row["forwarding_unknown_symbol_count"] == 0 for row in dimensions)
+
+
+def test_ambiguous_matching_definitions_withhold_forwarding(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / "owner.py").write_text("def owner(): return helper()\n")
+
+    def ambiguous(raw: bytes, *, filename: str) -> ast.Module:
+        tree = python_ast_cache.parse_python_ast(raw, filename=filename)
+        return ast.Module(body=tree.body * 2, type_ignores=[])
+
+    with _codemap(tmp_path) as cm:
+        monkeypatch.setattr(
+            structural_locality_measurement, "parse_python_ast", ambiguous
+        )
+        packet = cm.structure.locality("owner.py::owner")
+    (node,) = assert_records(packet["nodes"])
+    assert node["forwarding_only"] is None
+    assert node["forwarding_provider"] == "python-symbol-node-ambiguous"
+
+
+def test_unparseable_admitted_bytes_do_not_trigger_a_live_path_fallback(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "owner.py").write_text("def owner(): return helper()\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(
+            structural_locality_measurement, "parse_python_ast", side_effect=SyntaxError
+        ):
+            packet = cm.structure.locality("owner.py::owner")
+    (node,) = assert_records(packet["nodes"])
+    assert node["forwarding_only"] is None
+    assert node["forwarding_provider"] == "python-ast-unavailable"

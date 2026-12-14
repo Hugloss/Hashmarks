@@ -296,3 +296,56 @@ def test_mcp_keeps_valid_diagnostics_without_projecting_an_observed_change(
     ]
     assert any(row["kind"] == "structural_endpoints_incomparable" for row in findings)
     assert all(row["assertion"] != "observed_change" for row in findings)
+
+
+@pytest.mark.parametrize(
+    ("field", "value", "reason"),
+    [
+        ("provider_implementation_identity", None, "provider-implementation"),
+        ("provider_implementation_identity", "sha256:bad", "provider-implementation"),
+        ("provider_version", "", "provider-version"),
+        ("target", None, "target"),
+        ("repository_identity", None, "after-repository-identity"),
+    ],
+)
+def test_matching_omissions_cannot_prove_comparison_authority(
+    endpoints: tuple[dict[str, object], dict[str, object]],
+    field: str,
+    value: object,
+    reason: str,
+) -> None:
+    before, after = deepcopy(endpoints)
+    for packet in (after,) if field == "repository_identity" else (before, after):
+        if value is None:
+            del packet[field]
+        else:
+            packet[field] = value
+        _seal(packet)
+    delta = structural_locality_delta(before, after)
+    assert delta["comparable"] is False
+    assert reason in assert_array(delta["incomparability_reasons"])
+
+
+@pytest.mark.parametrize("stale", [True, 0, "false"])
+def test_current_label_cannot_override_contradictory_freshness(
+    endpoints: tuple[dict[str, object], dict[str, object]],
+    stale: object,
+) -> None:
+    before, after = deepcopy(endpoints)
+    assert_object(after["freshness"])["stale"] = stale
+    _seal(after)
+    delta = structural_locality_delta(before, after)
+    assert delta["comparable"] is False
+    assert "after-freshness" in assert_array(delta["incomparability_reasons"])
+
+
+def test_invalid_bounds_keys_cannot_crash_comparison(
+    endpoints: tuple[dict[str, object], dict[str, object]],
+) -> None:
+    before, after = deepcopy(endpoints)
+    after["bounds"] = {**assert_object(after["bounds"]), 1: True}
+    delta = structural_locality_delta(before, after)
+    assert delta["comparable"] is False
+    assert "after-parser-provenance-unqualified" in assert_array(
+        delta["incomparability_reasons"]
+    )

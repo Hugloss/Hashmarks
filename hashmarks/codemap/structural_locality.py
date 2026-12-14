@@ -97,31 +97,6 @@ def _is_call_value(node: ast.AST | None) -> bool:
     return isinstance(node, ast.Await) and isinstance(node.value, ast.Call)
 
 
-def _forwarding_only_python_symbol(
-    tree: ast.Module | None, *, start_line: int, name: str
-) -> tuple[bool | None, str]:
-    if tree is None:
-        return None, "python-ast-unavailable"
-    candidates = [
-        node
-        for node in ast.walk(tree)
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and int(getattr(node, "lineno", -1)) == start_line
-        and node.name == name
-    ]
-    if len(candidates) != 1:
-        return None, "python-symbol-node-ambiguous"
-    body = _body_without_docstring(candidates[0])
-    if len(body) != 1:
-        return False, "python-ast"
-    statement = body[0]
-    if isinstance(statement, ast.Return):
-        return _is_call_value(statement.value), "python-ast"
-    if isinstance(statement, ast.Expr):
-        return _is_call_value(statement.value), "python-ast"
-    return False, "python-ast"
-
-
 def _freshness(stale: object) -> str:
     if stale is False:
         return "current"
@@ -783,6 +758,27 @@ class RepositoryStructure(ReadScopeOwner):
             ),
         )
 
+    @staticmethod
+    def _python_forwarding_facts(
+        tree: ast.Module,
+    ) -> dict[tuple[int, str], bool | None]:
+        """Classify each function once. Duplicate source locators stay ambiguous."""
+        facts: dict[tuple[int, str], bool | None] = {}
+        for node in ast.walk(tree):
+            if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                continue
+            key = (node.lineno, node.name)
+            if key in facts:
+                facts[key] = None
+                continue
+            body = _body_without_docstring(node)
+            facts[key] = (
+                len(body) == 1
+                and isinstance(body[0], (ast.Return, ast.Expr))
+                and _is_call_value(body[0].value)
+            )
+        return facts
+
     def _locality_node(
         self,
         row: Mapping[str, object],
@@ -802,8 +798,8 @@ class RepositoryStructure(ReadScopeOwner):
         forwarding_provider = "unsupported-language"
         language = "" if file_row is None else str(file_row["language"])
         if language == "python":
-            forwarding, forwarding_provider = _forwarding_only_python_symbol(
-                reuse.python_trees.get(path),
+            forwarding, forwarding_provider = reuse.forwarding_only(
+                path,
                 start_line=start,
                 name=str(row["name"]),
             )

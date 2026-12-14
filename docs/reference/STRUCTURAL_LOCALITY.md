@@ -59,10 +59,10 @@ The terminal table displays a subset.
 Navigation and locality packets carry `parser_provenance` alongside the package
 implementation identity. `python_grammar` identifies the canonical Python AST
 owner, including the interpreter implementation and version.
-`parser_configuration_identity` binds the existing parser signatures for the
-configured source grammars, including the separate TSX grammar and optional
-native range provider. It is an opaque identity, not proof that every grammar
-can parse every source member; read `coverage` for the observed scope.
+`parser_configuration_identity` binds the artifact-key domain and parser
+signatures for the configured source grammars, including the separate TSX
+grammar and optional native range provider. Read `coverage` for the observed
+scope. A matching configuration alone cannot establish source availability.
 
 The measurement configuration identity includes this provenance as well as the
 requested bounds. Package bytes alone do not describe the parser environment:
@@ -116,8 +116,9 @@ The workspace projection stores the entire span as the invalid `[0, 0]` sentinel
 if either coordinate lacks native integer type, falls outside SQLite's positive
 integer range, or the end precedes the start. The name remains available for
 lookup. The raw artifact retains the original values and types. Artifact-key
-domain v5 retires earlier projections that could coerce coordinates or match
-a positive line with a partially invalid range.
+domain v6 also retires cached projections that coerced or lost optional byte
+columns. The durable parser configuration binds the artifact domain, so a
+partial sync requalifies unchanged members when that domain changes.
 
 Available revision-matched source bytes also bound the declaration's end line,
 including measured callees. This check uses Python universal-newline coordinates
@@ -314,13 +315,13 @@ The CLI/API performs an explicit CodeMap sync by default before producing the pa
 
 The Python API may request `refresh=False` for diagnostic use. Such a packet retains the ordinary observer freshness state and may be `unknown` or `stale`. Consumers that need architectural authority should fail closed on non-current evidence.
 
-Python forwarding classification uses the exact source bytes already admitted
-for that observation's declaration measurement. The existing per-read reuse
-holds the parsed tree without another live-path read. A concurrent edit cannot
-replace that forwarding fact while retaining the admitted source identity;
-unavailable or unparseable admitted source leaves forwarding unknown. This
-binding applies to forwarding measurement, not to an additional snapshot
-guarantee for every locality subsystem.
+Python forwarding classification uses the same admitted bytes as the
+declaration measurement. One traversal records forwarding facts by declaration
+line and name for this read. The parser cache can evict the syntax tree
+without losing these facts. A concurrent edit cannot replace the forwarding
+fact while retaining the admitted source identity. Unavailable source, a
+parse failure or a duplicate declaration location leaves forwarding unknown.
+This guarantee is specific to the forwarding measurement.
 
 ## Ambiguity
 
@@ -543,6 +544,12 @@ additional fields. Symbol and verifier counts retain their inventory owner's
 qualification reasons; malformed remaining counters or map/key shapes add
 `dimensions`. Retained diagnostics do not establish an observed change when
 the endpoints are incomparable.
+
+A comparison requires a named target, a producer version, matching qualified
+implementation identities and distinct repository digests. A current label
+cannot override a stale observation. Explicit synchronization can establish
+currentness without a daemon. An observer-status read requires a known
+non-stale result.
 
 Changed parser provenance makes the endpoints incomparable. Missing, malformed
 or unbound parser provenance also fails qualification, including older v1
