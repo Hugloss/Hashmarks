@@ -499,12 +499,13 @@ def _register_navigation_profile_tool(
 ) -> None:
     contract = tool_contract("navigation_profile")
 
-    def navigation_profile(
+    def navigation_profile(  # noqa: PLR0913 - mirror independent public query bounds
         targets: list[str] | None = None,
         path: str | None = None,
         limit: _SourceInteger | None = None,
         overlap: Annotated[bool, _StrictSdkBoolean] = False,
         overlap_cursor: str | None = None,
+        overlap_file_limit: _SourceInteger | None = None,
         presentation: _Presentation = "none",
     ) -> CallToolResult:
         result = _call_surface(
@@ -514,6 +515,7 @@ def _register_navigation_profile_tool(
             targets,
             overlap=overlap,
             overlap_cursor=overlap_cursor,
+            overlap_file_limit=overlap_file_limit,
             path=path,
             limit=limit,
             presentation=presentation,

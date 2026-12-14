@@ -159,6 +159,7 @@ def _profile(
     selection: _Selection,
     overlap: bool,
     cursor: OverlapCursor | None,
+    file_limit: int,
 ) -> dict[str, object]:
     eligible, targets = selection.choose(structure)
     rows = []
@@ -190,6 +191,8 @@ def _profile(
         "verification_preview_per_target": _VERIFIER_PREVIEW,
         "overlap": overlap,
     }
+    if overlap:
+        bounds["overlap_file_limit"] = file_limit
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
     parser_provenance = locality_parser_provenance(structure.index.range_provider)
@@ -241,11 +244,12 @@ def _profile(
             selection_limit=selection.limit,
             repository_identity="sha256:" + fingerprint,
             cursor=cursor,
+            file_limit=file_limit,
         )
     return {**packet, "evidence_identity": locality_identity(packet)}
 
 
-def navigation_profile(
+def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and projection bounds
     structure: RepositoryStructure,
     targets: Sequence[str] | None,
     *,
@@ -253,15 +257,21 @@ def navigation_profile(
     limit: int | None,
     overlap: bool,
     overlap_cursor: str | None = None,
+    overlap_file_limit: int | None = None,
 ) -> dict[str, object]:
+    from .navigation_overlap import validate_overlap_file_limit
+
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
+    if overlap_file_limit is not None and not overlap:
+        raise ValueError("overlap_file_limit requires overlap=True")
+    file_limit = validate_overlap_file_limit(overlap_file_limit)
     selection = _selection(targets, path, limit)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")
     publication = structure.index.sync()
     return structure.reads.observe(
-        lambda _scope: _profile(structure, selection, overlap, cursor),
+        lambda _scope: _profile(structure, selection, overlap, cursor, file_limit),
         expected_generation=publication.generation,
     )

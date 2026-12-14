@@ -608,6 +608,7 @@ def _navigation_profile_code(args: Namespace) -> int:
             limit=args.limit,
             overlap=args.overlap,
             overlap_cursor=args.overlap_cursor,
+            overlap_file_limit=args.overlap_file_limit,
         ),
     )
     if args.table:
@@ -1165,6 +1166,11 @@ def _add_navigation_profile_cli(
     profile.add_argument(
         "--overlap-cursor",
         help="join cursor_prefix and next_cursor or next_sites_cursor from the same --overlap query",
+    )
+    profile.add_argument(
+        "--overlap-file-limit",
+        type=int,
+        help="maximum files compared by --overlap (default 256, up to 4096; source byte bound unchanged)",
     )
     display = profile.add_mutually_exclusive_group()
     display.add_argument(
