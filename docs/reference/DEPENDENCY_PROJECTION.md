@@ -193,6 +193,12 @@ references. All declared module owners remain visible even when only one is a
 requested selection. Multiple versions, selections and contexts are reported
 before result bounds; one returned row does not establish uniqueness.
 
+Each returned match owns its nested rows. Two selected versions may share a
+relationship or appear together in a module's owner list. Editing one match
+in Python leaves the other match, the version predicate preview and the
+retained observation unchanged. Only retained rows are copied. Any change
+to the projection itself still invalidates its original identity.
+
 Each package's `contexts` describes membership in the **retained declared resolved
 inventory**. These historical facts do not become current merely because the
 packet is well formed. `current_inventory` separately reports current membership
