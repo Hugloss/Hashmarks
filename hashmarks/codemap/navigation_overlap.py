@@ -338,9 +338,7 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
     file_limit = validate_overlap_file_limit(file_limit)
     preview = validate_overlap_preview(preview)
     group_limit, site_limit = (
-        (_WIDE_GROUPS, _WIDE_SITES)
-        if preview == "wide"
-        else (_MAX_GROUPS, _MAX_SITES)
+        (_WIDE_GROUPS, _WIDE_SITES) if preview == "wide" else (_MAX_GROUPS, _MAX_SITES)
     )
     paths = (
         sorted({target.split("::", 1)[0] for target in targets})
