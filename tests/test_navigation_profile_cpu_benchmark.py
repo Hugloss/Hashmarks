@@ -22,6 +22,7 @@ def test_only_hashmarks_code_paths_can_enter_hot_function_receipt(
     assert cpu._owned_module(str(owner), root) == "codemap/navigation_overlap.py"
     assert cpu._owned_module(str(external), root) is None
     assert cpu._owned_module("<built-in method open>", root) is None
+    assert cpu._owned_module(str(root / ".." / "secret.py"), root) is None
     assert cpu._owner_bucket(None) == "external_stdlib_or_native"
     assert cpu._owner_bucket("codemap/source_member_reuse.py") == (
         "source_qualification"
@@ -42,7 +43,9 @@ def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
         ),
         (str(private), 1, "SECRET_CONSUMER_NAME"): (2, 2, 0.03, 0.03, {}),
     }
-    monkeypatch.setattr(cpu.pstats, "Stats", lambda _profile: SimpleNamespace(stats=rows))
+    monkeypatch.setattr(
+        cpu.pstats, "Stats", lambda _profile: SimpleNamespace(stats=rows)
+    )
     report = cpu.summarize_profile(
         cProfile.Profile(), package_root=root, requests=2, top=5
     )

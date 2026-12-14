@@ -84,7 +84,8 @@ def _owned_module(filename: str, package_root: Path) -> str | None:
     if not path.is_absolute():
         return None
     try:
-        return path.relative_to(package_root).as_posix()
+        relative = path.relative_to(package_root)
+        return None if ".." in relative.parts else relative.as_posix()
     except ValueError:
         return None
 
@@ -169,7 +170,7 @@ def summarize_profile(
     }
 
 
-def run_capture(
+def run_capture(  # noqa: PLR0914 - complete request and profiling controls
     workspace: Path, *, scope: str, limit: int, file_limit: int, requests: int, top: int
 ) -> dict[str, object]:
     """Use one disposable index; only CodeMap opens consumer source files."""
@@ -211,7 +212,9 @@ def run_capture(
                 cpu_ms.append((time.process_time_ns() - before_cpu) / 1e6)
                 observed = _check_request(raw)
                 if _digest(public_shape(observed)) != expected_shape:
-                    raise ValueError("CPU-profiled replay changed public navigation facts")
+                    raise ValueError(
+                        "CPU-profiled replay changed public navigation facts"
+                    )
             profile = summarize_profile(
                 profiler, package_root=package_root, requests=requests, top=top
             )
