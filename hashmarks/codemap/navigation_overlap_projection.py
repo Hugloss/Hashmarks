@@ -12,6 +12,7 @@ from hashmarks.navigation_overlap_evidence import (
 )
 
 from .repository_observation import packet_digest
+
 _CURSOR = re.compile(
     r"(o1\.[A-Za-z0-9_-]{43}\.)([0-4])\.(0|[1-9][0-9]{0,8})(?:\.([1-9][0-9]{0,8}))?"
 )
