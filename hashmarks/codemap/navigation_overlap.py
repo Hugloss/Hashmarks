@@ -46,6 +46,7 @@ MAX_OVERLAP_FILES = 4096
 _REUSE_MAX_GROUPS = 8192
 _REUSE_MAX_SITES = 32768
 _REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
+_MAX_RETAINED_NAME_KEYS = 4096
 
 
 @dataclass(frozen=True)
@@ -91,6 +92,16 @@ def _body_target(path: str, row: Mapping[str, object]) -> str:
     return target if parts == (path, row["qualname"]) else ""
 
 
+def _normalized_name_keys(name: str) -> tuple[str, ...]:
+    """Derive overlap key spellings once, preserving the original term order."""
+    terms = sorted(set(identifier_terms(name)) - {name.lower()})
+    if len(terms) >= 2:
+        return tuple(" ".join(pair) for pair in combinations(terms[:6], 2))
+    if len(name) >= 5 and not name.startswith("__"):
+        return (name.lower(),)
+    return ()
+
+
 @dataclass
 class _Observations:
     body_limit_count: int = 0
@@ -108,15 +119,18 @@ class _Observations:
     defaults: dict[str, list[tuple[OverlapSite, tuple[type, object] | None]]] = field(
         default_factory=lambda: defaultdict(list)
     )
+    _name_keys: dict[str, tuple[str, ...]] = field(default_factory=dict, repr=False)
 
     def name(self, kind: str, site: OverlapSite) -> None:
+        """Reuse only private, bounded derived spelling keys in this observation."""
         name = site.name
-        terms = sorted(set(identifier_terms(name)) - {name.lower()})
-        if len(terms) >= 2:
-            for pair in combinations(terms[:6], 2):
-                self.names[kind, " ".join(pair)].append(site)
-        elif len(name) >= 5 and not name.startswith("__"):
-            self.names[kind, name.lower()].append(site)
+        keys = self._name_keys.get(name)
+        if keys is None:
+            keys = _normalized_name_keys(name)
+            if len(self._name_keys) < _MAX_RETAINED_NAME_KEYS:
+                self._name_keys[name] = keys
+        for key in keys:
+            self.names[kind, key].append(site)
 
     def default(self, site: OverlapSite, value: ast.expr) -> None:
         # Compare syntax locally. No authored values or their digests leave this read.
