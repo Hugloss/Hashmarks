@@ -172,6 +172,8 @@ class OverlapProjection:
         for key, groups in families.items():
             result[key], more = self._family(key, groups, cursor)
             if more:
-                prefix = prefix or _prefix(binding, families, group_digests=group_digests)
+                prefix = prefix or _prefix(
+                    binding, families, group_digests=group_digests
+                )
                 result["cursor_prefix"] = prefix
         return result
