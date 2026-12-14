@@ -96,7 +96,9 @@ def test_fused_groups_preserve_complete_public_evidence_packet(tmp_path: Path) -
 def test_occurrence_lists_are_not_rescanned_for_defaults() -> None:
     facts = overlap._Observations()
     site = overlap.OverlapSite
-    entries = _CountedOccurrences(
+    entries: _CountedOccurrences[
+        tuple[overlap.OverlapSite, tuple[type, object] | None]
+    ] = _CountedOccurrences(
         [
             (site("b.py", 2, "threshold"), (int, 1)),
             (site("a.py", 1, "threshold"), (int, 2)),
