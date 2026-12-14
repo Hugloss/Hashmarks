@@ -263,7 +263,6 @@ def test_site_continuation_uses_one_shared_bounded_cursor_loop() -> None:
     assert len(digests) == 2
 
 
-
 def test_failed_capture_does_not_expose_raw_stderr(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
