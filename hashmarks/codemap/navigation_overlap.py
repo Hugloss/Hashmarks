@@ -402,7 +402,6 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         selection_limit,
         tuple(sample),
         file_limit,
-        preview,
     )
     reused = structure._navigation_overlap_snapshot
     if (
@@ -410,15 +409,30 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         and reused.request == request
         and _source_sample_still_current(structure, sample)
     ):
-        return {
-            **deepcopy(reused.observation),
-            **OverlapProjection(group_limit, site_limit).project(
-                reused.families,
-                reused.binding,
-                cursor,
-                precomputed_prefix=reused.prefix,
-            ),
-        }
+        # The admitted groups do not depend on presentation. Rebind the
+        # cursor to the *requested* projection, preserving cross-mode rejection.
+        observation = deepcopy(reused.observation)
+        bounds = observation["bounds"]
+        assert isinstance(bounds, dict)
+        bounds["groups_per_family"] = group_limit
+        bounds["sites_per_group"] = site_limit
+        bounds.pop("preview", None)
+        if preview is not None:
+            bounds["preview"] = preview
+        binding = {**reused.binding, "observation": observation}
+        same_presentation = reused.observation == observation
+        projected = OverlapProjection(group_limit, site_limit).project(
+            reused.families,
+            binding,
+            cursor,
+            precomputed_prefix=reused.prefix if same_presentation else None,
+        )
+        next_prefix = projected.get("cursor_prefix")
+        if isinstance(next_prefix, str):
+            structure._navigation_overlap_snapshot = _OverlapReuse(
+                request, observation, reused.families, binding, next_prefix
+            )
+        return {**observation, **projected}
     structure._navigation_overlap_snapshot = None
 
     facts = _Observations()
