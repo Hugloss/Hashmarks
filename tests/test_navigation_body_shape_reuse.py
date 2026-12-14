@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import ast
+import sys
 from collections.abc import Iterator
 from hashlib import sha256
 from itertools import islice
@@ -40,7 +41,7 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
             return shape.BodySyntaxObservation(
                 "observed", len(nodes), "unsupported-scope", exact=exact
             )
-        if hasattr(ast, "TemplateStr") and any(
+        if sys.version_info >= (3, 14) and any(
             isinstance(item, ast.TemplateStr) for item in nodes
         ):
             return shape.BodySyntaxObservation(
