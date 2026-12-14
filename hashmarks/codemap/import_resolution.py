@@ -362,6 +362,51 @@ class RepositoryImports:
             return False
         return self._python_export_observation(path, name).declaration is not None
 
+    def _python_from_call_evidence(
+        self,
+        source_path: str,
+        target: str,
+        *,
+        caller: PythonAstSnapshot,
+        supporting_bindings: set[tuple[str, str]],
+    ) -> tuple[list[tuple[str, str]], bool]:
+        """Only direct calls may distinguish an unindexed import from an uncertain owner."""
+        module, _, name = target.rpartition(".")
+        if not target.startswith(".") and not self.reads.module_paths(module):
+            return [], self._unindexed_python_call_uncertain(
+                source_path, module, name, caller
+            )
+        return self._resolve_import_symbol_evidence(
+            source_path, target, caller=caller, supporting_bindings=supporting_bindings
+        )
+
+    def _unindexed_python_call_uncertain(
+        self, source_path: str, module: str, name: str, caller: PythonAstSnapshot | None
+    ) -> bool:
+        """An unindexed member can still belong to an indexed namespace."""
+        root = module.partition(".")[0]
+        if (
+            not root
+            or caller is None
+            or self.files.decide(source_path).evidence_visibility.value != "source"
+            or self.reads.has_python_import_root(root)
+        ):
+            return True
+        bindings = python_local_call_bindings(caller)
+        if any(
+            bindings.member_write_uncertain(part)
+            for part in (*module.split(".")[1:], name)
+        ):
+            return True
+        return python_import_member_changed(
+            caller,
+            module,
+            name,
+            relative_package=lambda level: self._python_relative_module_candidate(
+                source_path, "." * level
+            ),
+        )
+
     def _resolve_import_symbol_evidence(
         self,
         source_path: str,
@@ -461,7 +506,12 @@ class RepositoryImports:
             module = receiver
         paths = self.reads.module_paths(module)
         if len(paths) != 1:
-            return [], bool(paths)
+            return [], bool(paths) or (
+                field_name is None
+                and self._unindexed_python_call_uncertain(
+                    source_path, module, member, snapshot
+                )
+            )
         if python_import_member_changed(
             snapshot,
             module,

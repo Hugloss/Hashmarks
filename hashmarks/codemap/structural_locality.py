@@ -30,7 +30,7 @@ from .python_call_bindings import (
 from .python_exports import (
     PythonExportBinding,
     python_class_node,
-    python_expression_call_binds,
+    python_expression_call_scope,
     python_function_body_binds,
     python_function_scope_binds,
 )
@@ -280,7 +280,7 @@ class RepositoryStructure(ReadScopeOwner):
             )
         if kind == "reexport" and len(targets) == 1:
             witnesses = {(source_path, short)}
-            symbols, unresolved = self.imports._resolve_import_symbol_evidence(
+            symbols, unresolved = self.imports._python_from_call_evidence(
                 source_path, targets[0], caller=snapshot, supporting_bindings=witnesses
             )
             return self._python_imported_symbol_binding(
@@ -673,42 +673,45 @@ class RepositoryStructure(ReadScopeOwner):
             if target == short
             else short
         )
-        candidates = evidence.rows
-        candidate_ids = sorted(_symbol_id(row) for row in candidates)
         source_qualname = str(edge.get("source") or "")
         source_row = self.reads.file_row(source_path)
-        language = "" if source_row is None else str(source_row["language"] or "")
-        snapshot = self._python_snapshot(source_path) if language == "python" else None
-        unshadowed = snapshot is not None and not python_expression_call_binds(
-            snapshot,
-            source_qualname,
-            target.split(".", 1)[0],
-            locality_coordinate(edge.get("line") or 0),
+        snapshot = (
+            self._python_snapshot(source_path)
+            if source_row and source_row["language"] == "python"
+            else None
         )
-        if unshadowed and target != short:
+        line = locality_coordinate(edge.get("line") or 0)
+        scope = (
+            python_expression_call_scope(
+                snapshot, source_qualname, target.split(".", 1)[0], line
+            )
+            if snapshot is not None
+            else "uncertain"
+        )
+        if scope == "outer" and target != short:
             binding = self._python_qualified_call_binding(
                 source_path=source_path,
                 source_qualname=source_qualname,
-                line=locality_coordinate(edge.get("line") or 0),
+                line=line,
                 target=target,
-                candidates=candidates,
+                candidates=evidence.rows,
             )
             if binding[0] is not None or evidence.complete:
                 return binding
             return None, binding[1], True, False
-        if snapshot is not None and unshadowed:
+        if snapshot is not None and scope == "outer":
             resolved, ids, unresolved = self._python_plain_call_binding(
                 edge, short, evidence, snapshot
             )
             if resolved is not None:
                 return resolved, ids, False, True
             return None, ids, unresolved or not evidence.complete, evidence.complete
-        return (
-            None,
-            candidate_ids,
-            bool(candidate_ids) or not evidence.complete,
-            evidence.complete,
-        )
+        # A local receiver has no qualified repository owner merely because
+        # an unrelated class publishes a member with the same spelling.
+        candidate_ids = sorted(_symbol_id(row) for row in evidence.rows)
+        dynamic = scope == "local" and target != short
+        unresolved = not evidence.complete or (bool(candidate_ids) and not dynamic)
+        return None, candidate_ids, unresolved, evidence.complete
 
     def _locality_callers(
         self, row: Mapping[str, object], *, ref_limit: int

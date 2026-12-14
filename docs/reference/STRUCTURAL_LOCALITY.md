@@ -922,6 +922,16 @@ the same forward check. Calls before or on the import line, conflicting or
 conditional bindings, rebinding and writes to the imported member preserve
 uncertainty. A single short-name match cannot resolve them.
 
+For direct absolute imports, both `from service.api import send` followed by
+`send()` and `import service.api as api` followed by `api.send()` can fall in
+`external_or_unindexed_calls`. This requires an unambiguous import spelling,
+a source-visible caller, a complete candidate search and no indexed Python
+owner under the imported root. The root check includes namespace descendants
+and hidden files without exposing their paths. A missing submodule under an
+indexed package, a conflicting write or incomplete search preserves uncertainty.
+Relative imports keep their repository resolution rules. This classification
+establishes neither runtime availability nor repository absence.
+
 An explicit module import can also qualify a direct call. For example,
 `import pkg.service as svc` can bind `svc.publish()` to a unique repository
 declaration, including one re-exported by `pkg.service`. Qualification uses
@@ -1002,5 +1012,10 @@ the Python parser cache version changes so prior derived import artifacts rebuil
 Lambda parameters, lambda-local assignments and comprehension targets qualify
 calls in their own expression scope. Lambda defaults and the first comprehension iterable retain the outer
 scope; later iterables, filters and results use the comprehension's local bindings.
+For a member call on a proven comprehension target or lambda parameter, a
+same-named member elsewhere has the same status as for an ordinary function
+parameter. With complete candidate search it remains visible as a diagnostic
+in `external_or_unindexed_calls`. It supplies neither an exact target nor an
+ambiguous repository caller. The receiver's runtime type remains unknown.
 The compact call index has line coordinates, so a same-line collision between
 outer and shadowed calls remains unresolved.
