@@ -8,9 +8,10 @@ attached; a caller-supplied packet is not independently authenticated here.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from copy import deepcopy
 from dataclasses import dataclass
-from typing import Mapping
+from typing import cast
 
 OVERLAP_EVIDENCE_FAMILIES = (
     "file_names",
@@ -71,16 +72,9 @@ def _identity(packet: Mapping[str, object], key: str) -> str:
     return value
 
 
-def overlap_evidence_page(
+def _qualified_overlap(
     packet: Mapping[str, object], family: str
-) -> NavigationOverlapEvidencePage:
-    """Read an existing public overlap page without invoking CodeMap.
-
-    Use `CodeMap.structure.navigation_profile(overlap=True)` or its CLI/MCP
-    equivalent to *acquire* the source-qualified evidence. This pure adapter
-    exposes reusable, stable Python fields for a consumer that already has the
-    packet. Reusing an old packet does not establish that it is still current.
-    """
+) -> tuple[Mapping[str, object], Mapping[str, object]]:
     if not isinstance(packet, Mapping) or packet.get("schema") != (
         "hashmarks.navigation-profile.v1"
     ):
@@ -92,35 +86,66 @@ def overlap_evidence_page(
         "negative_evidence_admissible"
     ) is not False:
         raise ValueError("overlap evidence must retain non-negative status")
-    page = _mapping(overlap.get(family), family)
+    return overlap, _mapping(overlap.get(family), family)
+
+
+def _group_records(page: Mapping[str, object]) -> tuple[dict[str, object], ...]:
     raw_groups = page.get("groups")
-    observed_groups = page.get("observed_groups")
-    if not isinstance(raw_groups, list) or type(observed_groups) is not int:
+    count = page.get("observed_groups")
+    if not isinstance(raw_groups, list) or type(count) is not int:
         raise ValueError("overlap family has invalid group fields")
-    if observed_groups < 0 or len(raw_groups) > observed_groups:
+    if count < 0 or len(raw_groups) > count:
         raise ValueError("overlap family has invalid group bounds")
-    groups = tuple(deepcopy(dict(_mapping(value, "group"))) for value in raw_groups)
+    return tuple(deepcopy(dict(_mapping(value, "group"))) for value in raw_groups)
+
+
+def _cursor_prefix(overlap: Mapping[str, object]) -> str | None:
     raw_prefix = overlap.get("cursor_prefix")
     if raw_prefix is not None and not isinstance(raw_prefix, str):
         raise ValueError("invalid cursor prefix")
-    prefix = raw_prefix if isinstance(raw_prefix, str) else None
+    return raw_prefix
+
+
+def _group_cursor(page: Mapping[str, object], prefix: str | None) -> str | None:
     suffix = page.get("next_cursor")
     if suffix is not None and not isinstance(suffix, str):
         raise ValueError("invalid group cursor")
     if isinstance(suffix, str) and prefix is None:
         raise ValueError("missing cursor prefix for group continuation")
-    site_cursors: list[tuple[int, str]] = []
+    return prefix + suffix if prefix and suffix else None
+
+
+def _site_cursors(
+    groups: tuple[dict[str, object], ...], prefix: str | None
+) -> tuple[tuple[int, str], ...]:
+    cursors: list[tuple[int, str]] = []
     for index, group in enumerate(groups):
         more_sites = group.get("next_sites_cursor")
         if more_sites is None:
             continue
         if not isinstance(more_sites, str) or prefix is None:
             raise ValueError("invalid site cursor continuation")
-        site_cursors.append((index, prefix + more_sites))
+        cursors.append((index, prefix + more_sites))
+    return tuple(cursors)
+
+
+def overlap_evidence_page(
+    packet: Mapping[str, object], family: str
+) -> NavigationOverlapEvidencePage:
+    """Read an existing public overlap page without invoking CodeMap.
+
+    Use `CodeMap.structure.navigation_profile(overlap=True)` or its CLI/MCP
+    equivalent to *acquire* the source-qualified evidence. This pure adapter
+    exposes reusable, stable Python fields for a consumer that already has the
+    packet. Reusing an old packet does not establish that it is still current.
+    """
+    overlap, page = _qualified_overlap(packet, family)
+    groups = _group_records(page)
+    prefix = _cursor_prefix(overlap)
     return NavigationOverlapEvidencePage(
         family=family,
         groups=groups,
-        observed_groups=observed_groups,
+        observed_groups=cast("int", page["observed_groups"]),
         repository_identity=_identity(packet, "repository_identity"),
         measurement_configuration_identity=_identity(
             packet, "measurement_configuration_identity"
@@ -129,10 +154,9 @@ def overlap_evidence_page(
         freshness=deepcopy(dict(_mapping(packet.get("freshness"), "freshness"))),
         bounds=deepcopy(dict(_mapping(overlap.get("bounds"), "overlap bounds"))),
         negative_evidence_admissible=False,
-        next_group_cursor=prefix + suffix if prefix and suffix else None,
-        site_cursors=tuple(site_cursors),
+        next_group_cursor=_group_cursor(page, prefix),
+        site_cursors=_site_cursors(groups, prefix),
     )
-
 
 def overlap_evidence_pages(
     packet: Mapping[str, object],
