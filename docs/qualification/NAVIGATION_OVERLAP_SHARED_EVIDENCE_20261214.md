@@ -279,3 +279,42 @@ The current candidate also retains the independent 4096-member and
 8 MiB byte limits for successful source observations, and a 16 MiB
 estimated derived-overlap payload limit. Exceeding any capacity
 continues to use the canonical source or group derivation path.
+
+
+
+## Follow-up — retain group fingerprints for cross-mode cursor rebinding
+
+The original overlap-reuse key correctly ignored presentation, but changing
+`overlap_preview` or the navigation target limit still caused
+`OverlapProjection._prefix` to rehash every retained `OverlapGroup` and
+its complete site list to derive a new cursor. That work is redundant:
+the canonical source-group facts were already admitted and revision-qualified,
+and only the binding (preview, selection and bounds) changed.
+
+A successful first complete-sample cursor computation now retains its
+**private group-digest vectors** beside the bounded overlap group snapshot.
+Subsequent compatible requests still synchronize CodeMap and revalidate
+every sampled indexed source revision, but may compute a new cursor by hashing
+only `[new_binding, retained_group_digests]`. No cursor is reused across
+different bindings. Exact token values, pagination, group order, completeness
+and negative-evidence status remain unchanged. No fingerprint becomes part
+of the public API.
+
+In the 54-group/two-file control, an instrumented cross-preview switch
+from normal to wide (and the reverse) performs **zero**
+`navigation-overlap-group.v1` digest operations instead of rehashing at
+least 54 groups. Exactly **one** `navigation-overlap.v1` binding digest
+is still required. A forced uncached observation produces precisely the
+same public JSON packet and cursor token. Changing the navigation target
+limit also rebinds without rehashing the groups, while a cursor from the
+old limit is rejected.
+
+Name-overlap grouping also used the sorted site list both to deduplicate
+groups and inside `_group()`, sorting the same sites twice. The single
+sorted deduplication key now feeds a shared ordering helper directly, with
+a regression proving one site sort and unchanged distinct-file-first order.
+
+These are **instrumented operation-count improvements**, not a benchmarked
+CPU or latency speedup; failure and negative-result evidence is preserved.
+The group-digest vectors are private derived data and remain under the same
+source, policy, parser, byte and group/site admission boundaries.
