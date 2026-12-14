@@ -167,7 +167,8 @@ def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() ->
         ("continuation_boundary", "3.2"),
     ):
         changed = deepcopy(original)
-        target = cast("dict[str, object]", changed["targets"][0])
+        targets = cast("list[dict[str, object]]", changed["targets"])
+        target = targets[0]
         if mutation[0] == "context_lines":
             cast("dict[str, object]", target["dimensions"])["context_lines"] = mutation[1]
         elif mutation[0] == "call_analysis":
@@ -188,8 +189,6 @@ def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() ->
 def test_benchmark_rejects_stale_evidence_and_unexpected_package(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    from pathlib import Path
-
     import hashmarks
 
     packet = _packet()
@@ -197,6 +196,10 @@ def test_benchmark_rejects_stale_evidence_and_unexpected_package(
     cast("dict[str, object]", packet["freshness"])["state"] = "stale"
     with pytest.raises(ValueError, match="requires current"):
         bench._check_request(packet)
+    cast("dict[str, object]", packet["freshness"]).update(state="current", stale=None)
+    assert bench._check_request(packet) is not None
+    assert bench.public_shape(packet)["freshness"]["stale"] is None
+    assert hashmarks.__file__ is not None
     monkeypatch.setenv(
         "HASHMARKS_BENCH_EXPECTED_PACKAGE",
         str(Path(hashmarks.__file__).resolve().parent),
@@ -207,8 +210,7 @@ def test_benchmark_rejects_stale_evidence_and_unexpected_package(
         bench._verify_package_owner()
 
 
-def test_pair_detects_changed_python_version_and_requires_clean_worktree() -> None:
-    left = {"python": "3.11", "cpu_affinity": [0, 1], "result": {}}
-    right = {"python": "3.13", "cpu_affinity": [0, 1], "result": {}}
+def test_pair_detects_changed_python_version() -> None:
+    left: dict[str, object] = {"python": "3.11", "cpu_affinity": [0, 1], "result": {}}
+    right: dict[str, object] = {"python": "3.13", "cpu_affinity": [0, 1], "result": {}}
     assert pair._parity([left, right]) == ["trial 1 changed Python interpreter version"]
-
