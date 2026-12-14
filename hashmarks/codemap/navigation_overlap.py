@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 from collections import Counter, defaultdict, deque
+from copy import deepcopy
 from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import PurePosixPath
@@ -410,7 +411,7 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
         and _source_sample_still_current(structure, sample)
     ):
         return {
-            **reused.observation,
+            **deepcopy(reused.observation),
             **OverlapProjection(group_limit, site_limit).project(
                 reused.families,
                 reused.binding,
@@ -480,4 +481,5 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
         structure._navigation_overlap_snapshot = _OverlapReuse(
             request, observation, families, binding, prefix_token
         )
-    return {**observation, **projected}
+    # Never hand out nested objects retained by a later replay.
+    return {**deepcopy(observation), **projected}
