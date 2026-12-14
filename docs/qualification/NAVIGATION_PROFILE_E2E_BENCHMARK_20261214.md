@@ -1,7 +1,9 @@
 # Navigation profile — two-core end-to-end benchmark qualification
 
-**Status: runnable harness and regression controls; NO verified classification-engine
-end-to-end timing or new speedup claim.**
+**Status: qualified real private-consumer benchmark (2026-12-14), including
+both successful and negative latency findings. The complete JSON receipt is
+preserved in the private classification-engine PR conversation because Actions
+artifact storage was at quota.**
 
 ## Repository and revision
 
@@ -9,7 +11,9 @@ Consumer: private Hugloss/classification-engine. Its main HEAD was
 6ec4c64f90225cdcb7cd3ce75c974db921cf4173 when inspected on 2026-12-14.
 Git-tree metadata showed 238 non-test Python files totaling approximately
 2.16 MiB across classification_engine, experiments, tools and examples.
-This inventory was **not a benchmark execution**.
+This inventory was **not itself a benchmark execution**. The first paired
+run below instead pinned the private PR merge checkout at
+`a3f04abfc758aa042d078012f0a8feb16b76fa57`.
 
 Baseline: Hashmarks PR #571 at e869b7cb30456b962ebeaa6784f201561dd628cf.
 Candidate: the latest verified head of this PR #572.
@@ -94,9 +98,9 @@ freshness for old packets, or unobserved search coverage.
 - An edit mid-query is not induced by the benchmark; adversarial source-edit
   and cursor-invalidation tests remain responsible for that safety property.
 - No source code or raw source bytes are included in output receipts.
-- This session's execution environment cannot clone the private consumer
-  worktree and cannot access GitHub over its local Git transport. Therefore
-  no real classification-engine end-to-end timing has been run here.
+- This session's working container cannot clone the private consumer checkout.
+  The actual benchmark instead ran inside the private classification-engine
+  GitHub Actions runner, with its source retained in that checkout.
 - Previously measured AST traversal and name-index component improvements
   cannot be multiplied together or presented as complete CodeMap speedups.
 
@@ -162,3 +166,57 @@ These diagnostics remain auditable without printing potentially authored
 source content. Neither change alters production CodeMap source reads,
 parser behavior, cursor authority or the existing memory budget. No new
 end-to-end consumer speedup is claimed.
+
+
+## First qualified real-repository receipt (2026-12-14)
+
+[Private consumer PR #1461](https://github.com/Hugloss/classification-engine/pull/1461)
+ran [Actions #49332473300](https://github.com/Hugloss/classification-engine/actions/runs/49332473300).
+The **measurement step succeeded** with `qualified: true`, **zero**
+evidence/authority comparison failures and **three randomized paired rounds**
+on two logical CPUs (`[0,1]`, Python `3.14.4`).
+The workflow overall was **red only because artifact upload failed at the
+existing repository storage quota**. A complete private, machine-readable
+[JSON receipt comment](https://github.com/Hugloss/classification-engine/pull/1461#issuecomment-7706000877)
+retains all six trial records, timings, group fingerprints and revisions
+without raw source text.
+
+Pinned baseline: `e869b7cb30456b962ebeaa6784f201561dd628cf`
+(Hashmarks #571). Pinned candidate:
+`97bf74143217ca68b8b73c6b12dcb9ea17c764c8` (Hashmarks #572).
+Private consumer checkout:
+`a3f04abfc758aa042d078012f0a8feb16b76fa57`.
+The measurement covers **only the `classification_engine` scope**, not all
+experiment, test or tool directories.
+
+| Complete phase | #571 wall ms | #572 wall ms | Wall old/new | #571 CPU ms | #572 CPU ms | CPU old/new |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Preindex (separate) | 16,399.34 | 16,479.92 | **0.995×** | 12,322.10 | 12,396.66 | **0.994×** |
+| First profile after indexing | 4,092.67 | 3,959.71 | **1.034×** | 4,083.62 | 3,947.89 | **1.034×** |
+| Source-validated replay | 3,173.01 | 1,211.64 | **2.619×** | 3,154.60 | 1,202.67 | **2.623×** |
+| Wide-preview switch | 3,620.79 | 1,200.84 | **3.015×** | 3,611.70 | 1,191.81 | **3.030×** |
+| Group continuation | 3,182.87 | 1,250.11 | **2.546×** | 3,173.65 | 1,238.61 | **2.562×** |
+| Site continuation | 3,230.36 | 1,232.96 | **2.620×** | 3,220.71 | 1,212.91 | **2.655×** |
+
+Each run observed **60 source files, zero skipped**, with identical
+file-name (8), symbol-name (100), Python-body (2), default-value (53) and
+body-shape (5) group counts. The symbol-name pagination was complete:
+**12 group continuation pages and two site continuation pages, neither
+truncated**. All disclosed target records, repository coverage, sample
+bounds and public group/site pages matched the baseline in all runs; source
+and producer-owned identity rules remained enforced independently.
+
+**Finding:** repeated complete navigation requests were **2.5–3× faster**
+with #572 while the first request improved only ~3.3%, and the separate
+cold indexing stage regressed slightly (~0.5%). The indexing regression
+is retained, not omitted. No aggregate factor combining preindex and
+profile medians is claimed, and component/AST speedups must not be multiplied
+by these end-to-end results.
+
+**Limits:** three randomized paired rounds do not establish narrow
+confidence intervals or performance under concurrent load. CPU affinity
+standardized the process CPU set but not frequency, OS caching or background
+work. No mid-query source edits were induced by the benchmark; existing
+regression controls provide the associated freshness and cursor evidence.
+This run only measured source-visible indexed files in the selected scope
+and must not be described as exhaustive repository-wide navigation.
