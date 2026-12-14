@@ -197,7 +197,7 @@ def _continue_groups(
         if cursor in seen:
             raise ValueError("repeated cursor while measuring navigation pagination")
         seen.add(cursor)
-        page_raw, elapsed = _time_call(lambda: request(cast("str", cursor)))
+        page_raw, elapsed = _time_call(lambda cursor=cursor: request(cursor))
         page = _check_request(page_raw)
         if page.get("repository_identity") != first.get("repository_identity"):
             raise ValueError("repository source identity drifted during pagination")

@@ -122,27 +122,35 @@ def _run_checkout(args: argparse.Namespace, checkout: Path) -> dict[str, object]
     return cast("dict[str, object]", report)
 
 
+def _trial_mismatches(
+    expected: dict[str, object],
+    observed: dict[str, object],
+    index: int,
+) -> list[str]:
+    failures: list[str] = []
+    if observed.get("cpu_affinity") != expected.get("cpu_affinity"):
+        failures.append(f"trial {index} changed allowed CPU cores")
+    for field in _FIELDS:
+        if observed.get(field) != expected.get(field):
+            failures.append(f"trial {index} changed {field}")
+    baseline = expected.get("result")
+    comparison = observed.get("result")
+    if not isinstance(baseline, dict) or not isinstance(comparison, dict):
+        return [*failures, f"trial {index} lacks comparable results"]
+    for field in _RESULT_FIELDS:
+        if comparison.get(field) != baseline.get(field):
+            failures.append(f"trial {index} changed visible {field}")
+    return failures
+
+
 def _parity(trials: list[dict[str, object]]) -> list[str]:
     if not trials:
         return ["no completed trials"]
-    expected = trials[0]
-    baseline = expected.get("result")
-    if not isinstance(baseline, dict):
+    if not isinstance(trials[0].get("result"), dict):
         return ["missing baseline result"]
     failures: list[str] = []
     for index, observed in enumerate(trials[1:], 1):
-        if observed.get("cpu_affinity") != expected.get("cpu_affinity"):
-            failures.append(f"trial {index} changed allowed CPU cores")
-        for field in _FIELDS:
-            if observed.get(field) != expected.get(field):
-                failures.append(f"trial {index} changed {field}")
-        comparison = observed.get("result")
-        if not isinstance(comparison, dict):
-            failures.append(f"trial {index} lacks result")
-            continue
-        for field in _RESULT_FIELDS:
-            if comparison.get(field) != baseline.get(field):
-                failures.append(f"trial {index} changed visible {field}")
+        failures.extend(_trial_mismatches(trials[0], observed, index))
     return failures
 
 
