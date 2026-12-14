@@ -18,6 +18,11 @@ def _function(source: str) -> ast.FunctionDef | ast.AsyncFunctionDef:
     return node
 
 
+def _set_attribute(target: object, attribute: str, value: object) -> None:
+    """Exercise runtime immutability without a statically invalid assignment."""
+    setattr(target, attribute, value)
+
+
 def _private_callback(name: str, value: str, message: str) -> str:
     return f"""def {name}(callback, *args, **kwargs):
     failed = False
@@ -143,7 +148,7 @@ def first(value=source()):
     assert observed.exact == other.exact and observed.shape == other.shape
     assert ast.dump(node, include_attributes=True) == before
     with pytest.raises(FrozenInstanceError):
-        observed.state = "changed"  # type: ignore[misc]
+        _set_attribute(observed, "state", "changed")
 
 
 @pytest.mark.parametrize(
