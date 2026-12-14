@@ -57,6 +57,14 @@ class PythonLocalCallBindings:
     base_origins: Mapping[_Position, str | int]
     object_bases: frozenset[_Position]
     module_name_writes: frozenset[str] | None
+    dataclass_constructors: frozenset[int]
+    uncertain_member_writes: frozenset[str | None]
+
+    def dataclass_decorator_may_change(self) -> bool:
+        # A later deletion or rebinding can obscure an earlier writer's origin.
+        return self.import_write_matches(0, ("dataclasses", "dataclass")) or not (
+            self.uncertain_member_writes.isdisjoint({"dataclass", None})
+        )
 
     def function_from_aliases(self, name: str) -> Iterator[tuple[str, str]]:
         """Yield qualified occurrences, preserving duplicates across scopes."""
@@ -208,7 +216,7 @@ def _base_origins(
                 object_bases.add(_position(base))
                 continue
             value = bindings.resolve(base, bindings.syntax.owners[base])
-            if target := value.imported_base():
+            if target := value.imported_declaration():
                 origins[_position(base)] = target
             elif (
                 isinstance(value.declaration, ast.ClassDef)
@@ -269,6 +277,48 @@ def _function_imports(
     return MappingProxyType(imports)
 
 
+def _same_class_options(call: ast.Call) -> bool:
+    """Only literal dataclass options that keep the original class are eligible."""
+    allowed = {
+        "init",
+        "repr",
+        "eq",
+        "order",
+        "unsafe_hash",
+        "frozen",
+        "match_args",
+        "kw_only",
+        "slots",
+        "weakref_slot",
+    }
+    options = {
+        arg.arg: arg.value.value
+        for arg in call.keywords
+        if arg.arg in allowed
+        and isinstance(arg.value, ast.Constant)
+        and isinstance(arg.value.value, bool)
+    }
+    if call.args or len(options) != len(call.keywords):
+        return False
+    if options.get("slots") or options.get("weakref_slot"):
+        return False
+    return not options.get("order") or options.get("eq", True)
+
+
+def _same_class_dataclass(node: ast.ClassDef, bindings: PythonBindings) -> bool:
+    if len(node.decorator_list) != 1:
+        return False
+    decorator = node.decorator_list[0]
+    if isinstance(decorator, ast.Call):
+        if not _same_class_options(decorator):
+            return False
+        decorator = decorator.func
+    if not isinstance(decorator, (ast.Name, ast.Attribute)):
+        return False
+    origin = bindings.resolve(decorator, bindings.syntax.owners[decorator])
+    return origin.imported_declaration() == "dataclasses.dataclass"
+
+
 def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
@@ -285,6 +335,8 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
             MappingProxyType({}),
             frozenset(),
             None,
+            frozenset(),
+            frozenset(),
         )
     descriptors: dict[int, str] = {}
     nested_calls: dict[tuple[_Position, int, str], int] = {}
@@ -325,6 +377,12 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
         _initializer_bases(bindings),
         *_base_origins(bindings),
         bindings.module_name_writes(),
+        frozenset(
+            node.lineno
+            for node in snapshot.tree.body
+            if isinstance(node, ast.ClassDef) and _same_class_dataclass(node, bindings)
+        ),
+        frozenset(bindings.uncertain_member_writes),
     )
 
 

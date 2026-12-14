@@ -274,13 +274,18 @@ class RepositoryStructure(ReadScopeOwner):
                 local,
                 candidates,
                 unresolved=True,
-                direct_callable=observed.unwrapped_declaration,
+                direct_callable=self.imports.python_direct_callable(
+                    source_path, observed
+                ),
             )
         if kind == "reexport" and len(targets) == 1:
+            witnesses = {(source_path, short)}
             symbols, unresolved = self.imports._resolve_import_symbol_evidence(
-                source_path, targets[0], caller=snapshot
+                source_path, targets[0], caller=snapshot, supporting_bindings=witnesses
             )
-            return self._python_imported_symbol_binding(symbols, unresolved, candidates)
+            return self._python_imported_symbol_binding(
+                symbols, unresolved, candidates, witnesses
+            )
         return None, candidate_ids, False
 
     def _python_imported_symbol_binding(
@@ -288,6 +293,7 @@ class RepositoryStructure(ReadScopeOwner):
         symbols: list[tuple[str, str]],
         unresolved: bool,
         candidates: list[dict[str, object]],
+        witnesses: set[tuple[str, str]],
     ) -> tuple[dict[str, object] | None, list[str], bool]:
         if unresolved:
             return _binding_result([], candidates, unresolved=True)
@@ -300,10 +306,11 @@ class RepositoryStructure(ReadScopeOwner):
         direct_callable = True
         if len(owned) == 1 and owned[0].get("kind") in {"function", "class"}:
             row = owned[0]
-            observed = self.imports._python_export_observation(
-                str(row["path"]), str(row["name"])
+            path = str(row["path"])
+            observed = self.imports._python_export_observation(path, str(row["name"]))
+            direct_callable = self.imports.python_direct_callable(
+                path, observed, witnesses
             )
-            direct_callable = observed.unwrapped_declaration
         return _binding_result(
             owned, candidates, unresolved=bool(symbols), direct_callable=direct_callable
         )
@@ -633,11 +640,14 @@ class RepositoryStructure(ReadScopeOwner):
         )
         kind, targets = observed.kind, observed.targets
         if kind == "module":
+            witnesses = {(source_path, root)}
             symbols, unresolved = self.imports._python_module_call_evidence(
-                source_path, observed, target, snapshot
+                source_path, observed, target, snapshot, supporting_bindings=witnesses
             )
             return (
-                *self._python_imported_symbol_binding(symbols, unresolved, candidates),
+                *self._python_imported_symbol_binding(
+                    symbols, unresolved, candidates, witnesses
+                ),
                 True,
             )
         if kind == "local" and observed.declaration is not None:
