@@ -128,7 +128,8 @@ def _limited(
 ) -> list[object]:
     if len(rows) > max_results:
         omissions.append({"reason": "result-limit", "omitted": len(rows) - max_results})
-    return list(rows[:max_results])
+    # Detach retained claims only. Omitted rows still participate in qualification.
+    return [deepcopy(row) for row in rows[:max_results]]
 
 
 def _adjacency(
@@ -227,7 +228,7 @@ def _walk(
                 {
                     "node_id": candidate,
                     "depth": depth + 1,
-                    "selection": selections.get(candidate),
+                    "selection": deepcopy(selections.get(candidate)),
                 }
             )
             queue.append((candidate, depth + 1))
