@@ -222,6 +222,21 @@ def test_cli_accepts_wide_preview_and_shows_budgets(
         main([*args, "--overlap-preview", "wide"])
 
 
+
+def test_legacy_table_packet_without_nested_bounds_remains_renderable(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.navigation_table import navigation_table
+
+    _settings(tmp_path, groups=2)
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(path="src", overlap=True)
+    overlap = assert_object(packet["overlap"])
+    overlap.pop("bounds")
+    rendered = navigation_table(packet)
+    assert "Overlap in 2 files" in rendered
+    assert "Wide preview:" not in rendered
+
 @pytest.mark.host_mcp_sdk
 def test_native_mcp_wide_preview_keeps_json_mirror(tmp_path: Path) -> None:
     from mcp.types import CallToolResult, TextContent
