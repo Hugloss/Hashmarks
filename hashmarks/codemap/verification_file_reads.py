@@ -276,7 +276,7 @@ def _has_loop_exit(node: ast.AST, *, nested_loop: bool = False) -> bool:
     if isinstance(node, (ast.Break, ast.Continue)):
         return not nested_loop
     if isinstance(node, ast.Assert):
-        return literal_truth(node.test) is False
+        return statement_exits_suite(node)
     if isinstance(node, (ast.For, ast.AsyncFor, ast.While)):
         return any(
             _has_loop_exit(child, nested_loop=True) for child in node.body
@@ -326,7 +326,6 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self.copy_scope = True
         self.test: str | None = None
         self.in_function = False
-        self.terminated = False
         self.reads: list[dict[str, object]] = []
 
     def visit_Module(self, node: ast.Module) -> None:
@@ -367,7 +366,7 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         return parts
 
     def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        if self.in_function or self.terminated:
+        if self.in_function:
             return
         self.in_function = True
         self.test = (
@@ -379,14 +378,13 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         self._visit_suite(node.body)
         self.test = None
         self.in_function = False
-        self.terminated = False
         self.collections = outer_collections
         self.iterated_targets = outer_targets
 
     def _observe_path_value(self, value: ast.expr | None) -> None:
         # Abstract path values are separate from proven read sites. A caller
         # can receive a repository-relative path without opening that member.
-        if self.declared_paths is None or value is None or self.terminated:
+        if self.declared_paths is None or value is None:
             return
         if (
             len(self.declared_paths)
@@ -535,45 +533,31 @@ class _LiteralReadVisitor(ast.NodeVisitor):
     def generic_visit(self, node: ast.AST) -> None:
         visit_suite_fields(node, self.visit, self._visit_suite)
 
-    def _visit_suite(
-        self, statements: list[ast.stmt], *, propagate_exit: bool = False
-    ) -> None:
-        # A handler or finally suite remains observable after a sibling exits.
-        previous = self.terminated
+    def _visit_suite(self, statements: list[ast.stmt]) -> None:
+        # Visit eager inputs before testing for fallthrough. A handler or
+        # finally suite remains observable after a sibling exits.
         for child in statements:
             self.visit(child)
-            if self.terminated or statement_exits_suite(child):
+            if statement_exits_suite(child):
                 break
-        if not propagate_exit:
-            self.terminated = previous
 
     def visit_If(self, node: ast.If) -> None:
         # Dynamic guards, including typing-only aliases, remain unqualified.
         truth = literal_truth(node.test)
         if truth is None:
             return
-        self._visit_suite(node.body if truth else node.orelse, propagate_exit=True)
+        self._visit_suite(node.body if truth else node.orelse)
 
     def visit_Return(self, node: ast.Return) -> None:
         self._observe_path_value(node.value)
         self.generic_visit(node)
-        self.terminated = True
-
-    def visit_Raise(self, node: ast.Raise) -> None:
-        self.generic_visit(node)
-        self.terminated = True
 
     def visit_Assert(self, node: ast.Assert) -> None:
         visit_discarded_value(node.test, self.visit)
-        if assertion_message_unreachable(node.test):
-            return
-        failed = literal_truth(node.test) is False
-        if node.msg is not None:
+        if node.msg is not None and not assertion_message_unreachable(node.test):
             # Unknown guards admit possible reads, but cannot prove an eager copy.
-            with nullcontext() if failed else self._copy_guard():
+            with nullcontext() if statement_exits_suite(node) else self._copy_guard():
                 visit_discarded_value(node.msg, self.visit)
-        if failed:
-            self.terminated = True
 
     def visit_While(self, node: ast.While) -> None:
         if empty_literal_loop(node):
@@ -616,7 +600,6 @@ class _LiteralReadVisitor(ast.NodeVisitor):
         )
         if (
             reader_scope
-            and not self.terminated
             and len(self.reads)
             < VERIFICATION_RELEVANCE_DEFAULTS.literal_file_read_sites
             + int(self.declared_paths is not None)

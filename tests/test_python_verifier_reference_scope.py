@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from textwrap import indent
 
 import pytest
 from contract_assertions import assert_object, assert_records
@@ -701,6 +702,7 @@ def test_class_namespace_shadow_keeps_a_method_header_from_becoming_a_witness(
     [
         "return\n    calculate_tax()",
         "raise RuntimeError()\n    calculate_tax()",
+        "assert not True\n    calculate_tax()",
         "for item in (1,):\n        break\n        calculate_tax()",
         "for item in (1,):\n        continue\n        calculate_tax()",
     ],
@@ -739,6 +741,55 @@ def test_dead_use_after_a_direct_exit_cannot_supply_a_verifier(
         r["source"]
         for r in assert_records(assert_records(callers["nodes"])[0]["exact_callers"])
     } == {"test_calculate_tax", "test_charges"}
+
+
+@pytest.mark.parametrize(
+    ("body", "expected"),
+    [
+        ("assert False\nUSE", False),
+        ("assert not True\nUSE", False),
+        ("assert False and flag\nUSE", False),
+        ("assert True\nUSE", True),
+        ("assert flag\nUSE", True),
+        ("try: assert not True\nexcept AssertionError: pass\nelse: USE", False),
+        ("try: assert False and flag\nexcept* AssertionError: pass\nelse: USE", False),
+        ("try: assert True\nexcept AssertionError: pass\nelse: USE", True),
+        ("try: assert flag\nexcept AssertionError: pass\nelse: USE", True),
+        ("try: assert False\nexcept AssertionError: USE", True),
+        ("try: assert False\nfinally: USE", True),
+        ("try: assert False\nexcept AssertionError: pass\nUSE", True),
+        ("try: assert False\nexcept AssertionError: raise\nUSE", False),
+        ("if flag: assert False\nelse: raise ValueError\nUSE", False),
+        ("if flag: assert False\nUSE", True),
+        ("assert not True, USE", True),
+        ("assert True, USE", False),
+        ("assert flag, USE", True),
+        ("assert False, (lambda: USE)", False),
+        ("assert False, (lambda default=USE: default)", True),
+        ("assert False, (USE for value in (1,))", False),
+        ("assert False, (value for value in USE)", True),
+    ],
+)
+def test_assertion_exit_agrees_for_imported_references_and_literal_reads(
+    tmp_path: Path, body: str, expected: bool
+) -> None:
+    (tmp_path / "docs").mkdir()
+    (tmp_path / "docs/guide.md").write_text("# Guide\n")
+    use = "(calculate_tax(), (ROOT / 'docs/guide.md').read_text())"
+    test = (
+        "from pathlib import Path\nfrom owner import calculate_tax\n"
+        "ROOT = Path(__file__).resolve().parents[1]\n"
+        "def test_amount(flag):\n" + indent(body.replace("USE", use), "    ") + "\n"
+    )
+    with _repository(tmp_path, test) as repository:
+        repository.index.sync()
+        for target in ("owner.py", "docs/guide.md"):
+            changed = repository.verification.changed_set([target])
+            assert [row["path"] for row in assert_records(changed["targets"])] == (
+                ["tests/test_amounts.py"] if expected else []
+            ), target
+            assert changed["negative_evidence_admissible"] is False
+            assert changed["execution_authority"] == "external"
 
 
 @pytest.mark.parametrize(

@@ -103,12 +103,15 @@ An assertion's failure message contributes no verifier reference or file-read
 evidence when its condition is a truthy scalar literal (including direct
 `not` negation), a lambda, or a generator expression. Eager inputs of the
 condition, such as a lambda default, retain their own evidence.
-When a literal condition proves an assertion false, the file reader
-observes the failure message before stopping the current suite. The same
-rule covers `assert False`, `assert not True` and `assert False and flag`.
-A possible failure message can supply literal reads, including eager
-defaults, without proving that the message or a guarded directory copy
-executes. An unknown condition leaves later reads possible.
+For both import references and literal reads, a provably false assertion
+exits its suite after the condition and failure message are evaluated.
+This includes `assert False`, `assert not True` and `assert False and flag`.
+Such an exit skips the associated `try` suite's `else` but keeps handlers and
+`finally` independently observable. Unknown conditions leave later uses possible.
+A failure message preserves eager inputs such as lambda defaults and outer
+generator iterables. Constructing either object does not invoke its body.
+These are static observations under assertion-enabled semantics. They do
+not establish runtime flags, execution or a passing test.
 For Python `and` and `or`, both import-use and literal-read evidence stop at a
 decisive literal operand, including direct `not` negation. An unknown operand
 can still allow later evaluation. The verifier retains its source uses and the
