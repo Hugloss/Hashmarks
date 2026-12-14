@@ -58,7 +58,9 @@ the consumer tree. It measures the initial index synchronization separately
    source-revision checks, with medians of both process CPU and elapsed time.
 3. Wide preview: changes the presentation binding without relaxing freshness.
 4. Group continuation: each actual cursor request (up to 16 pages) from the
-   family with the largest eligible group continuation; no site-cursor timing.
+   family with the largest eligible group continuation.
+5. Site continuation: bounded follow-up pages within one selected overlap
+   group, using the same single cursor-loop implementation.
 
 GC remains enabled. All source acquisition and syntax parsing are performed by
 CodeMap, not by a second scanner in the benchmark. Source files are not changed.
@@ -87,7 +89,8 @@ freshness for old packets, or unobserved search coverage.
 - A two-CPU affinity standardizes the process CPU set, but OS file caches,
   Python GC, background load and CPU frequency may still vary between rounds.
 - Initial indexing is reported separately from actual profile latency.
-- The harness measures group pagination; site cursor pagination is not covered.
+- The harness measures group and site cursor pagination separately, each
+  bounded to the requested maximum page count.
 - An edit mid-query is not induced by the benchmark; adversarial source-edit
   and cursor-invalidation tests remain responsible for that safety property.
 - No source code or raw source bytes are included in output receipts.
@@ -138,3 +141,24 @@ in the comparison digest. This is not a new guarantee of independent
 source freshness: CodeMap's own per-request indexed member and revision
 qualifications remain the authority. A regression with `stale=None`
 prevents treating unknown as an explicit negative fact.
+
+
+## Follow-up — bounded site cursor coverage and private error receipts
+
+The first end-to-end harness measured group cursors but not continuation of
+a group's own site list. A large group can span several site pages even
+when it is the only overlap group. We now measure **both** pagination modes
+using a single shared bounded cursor loop and compare their output digests
+across the paired versions. When no eligible site continuation exists, its
+latency is null rather than a zero-time success. A fixture verifies two
+site continuation pages and the exact joined cursors without replaying a
+cursor across implementations.
+
+On an unsuccessful subprocess, the pair runner previously embedded the
+last 1,800 characters of stderr in the failure receipt. Such text might
+contain private Python source fragments. It now preserves only exit code
+and the SHA-256 of stderr; malformed stdout likewise yields only a digest.
+These diagnostics remain auditable without printing potentially authored
+source content. Neither change alters production CodeMap source reads,
+parser behavior, cursor authority or the existing memory budget. No new
+end-to-end consumer speedup is claimed.

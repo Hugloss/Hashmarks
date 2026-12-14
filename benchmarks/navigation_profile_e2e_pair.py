@@ -16,6 +16,7 @@ compare evidence identities or reuse cursors across implementation versions.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import random
@@ -41,6 +42,10 @@ _RESULT_FIELDS = (
     "continuation_count",
     "continuation_truncated",
     "continuation_family",
+    "site_continued_page_shape_sha256",
+    "site_continuation_count",
+    "site_continuation_truncated",
+    "site_continuation_family",
     "observed_groups",
     "files_observed",
     "files_skipped",
@@ -50,6 +55,7 @@ _TIMINGS = {
     "replay": ("replay_median",),
     "wide": ("wide_request",),
     "continuation": ("continuation_median",),
+    "site_continuation": ("site_continuation_median",),
     "preindex": ("preindex",),
 }
 
@@ -119,11 +125,18 @@ def _run_checkout(args: argparse.Namespace, checkout: Path) -> dict[str, object]
         timeout=1200,
     )
     if result.returncode:
+        diagnostic = hashlib.sha256(result.stderr.encode("utf-8")).hexdigest()
         raise RuntimeError(
-            f"checkout {checkout.name} failed: exit={result.returncode} "
-            f"stderr={result.stderr[-1800:]}"
+            f"checkout {checkout.name} failed: exit={result.returncode}, "
+            f"stderr_sha256={diagnostic}"
         )
-    report = json.loads(result.stdout)
+    try:
+        report = json.loads(result.stdout)
+    except ValueError as exc:
+        diagnostic = hashlib.sha256(result.stdout.encode("utf-8")).hexdigest()
+        raise RuntimeError(
+            f"benchmark returned invalid JSON: stdout_sha256={diagnostic}"
+        ) from exc
     if report.get("schema") != "hashmarks.navigation-profile-end-to-end.v1":
         raise ValueError("capture returned unrecognized benchmark schema")
     return cast("dict[str, object]", report)
@@ -234,7 +247,7 @@ def _build_report(
         "runs": trials,
         "limitations": [
             "A first profile is measured after a separate initial index sync.",
-            "Only source-bound group cursor pages are timed, not site cursors.",
+            "Both bounded group and site cursor continuations are measured.",
             "Python and OS caches may vary between paired process executions.",
             "No source edit is induced; source drift is covered by regression tests.",
             "Version-neutral shape fingerprints omit implementation and cursor hashes.",
