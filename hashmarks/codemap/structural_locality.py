@@ -919,7 +919,7 @@ class RepositoryStructure(ReadScopeOwner):
         return ordered_nodes, edges, unresolved_calls, external_calls
 
     @operation_response("navigation_profile")
-    def navigation_profile(
+    def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds
         self,
         targets: Sequence[str] | None = None,
         *,

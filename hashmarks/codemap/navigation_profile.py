@@ -264,7 +264,10 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     overlap_file_limit: int | None = None,
     overlap_preview: str | None = None,
 ) -> dict[str, object]:
-    from .navigation_overlap import validate_overlap_file_limit, validate_overlap_preview
+    from .navigation_overlap import (
+        validate_overlap_file_limit,
+        validate_overlap_preview,
+    )
 
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")

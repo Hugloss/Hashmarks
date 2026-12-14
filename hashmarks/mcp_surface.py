@@ -1017,7 +1017,7 @@ class HashmarksMcpSurface:
 
         return self._read(project)
 
-    def navigation_profile(
+    def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds
         self,
         targets: list[str] | None = None,
         *,
