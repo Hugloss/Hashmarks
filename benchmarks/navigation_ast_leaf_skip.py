@@ -23,6 +23,8 @@ import time
 from collections import deque
 from pathlib import Path
 
+from hashmarks.python_ast_cache import iter_python_statement_contexts
+
 _LEAVES = (
     ast.Assign,
     ast.AnnAssign,
@@ -64,6 +66,35 @@ def _declarations(
     return tuple(records)
 
 
+
+def _old_statement_walk(tree: ast.Module) -> tuple[tuple[str, str, int, str], ...]:
+    return _declarations(tree, skip_leaves=False)
+
+
+def _new_statement_walk(tree: ast.Module) -> tuple[tuple[str, str, int, str], ...]:
+    return _declarations(tree, skip_leaves=True)
+
+
+def _old_function_index(
+    tree: ast.Module,
+) -> dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]]:
+    index: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            index.setdefault(node.name, []).append(node)
+    return index
+
+
+def _new_function_index(
+    tree: ast.Module,
+) -> dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]]:
+    index: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
+    for node, _owner in iter_python_statement_contexts(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            index.setdefault(node.name, []).append(node)
+    return index
+
+
 def _two_cores() -> list[int]:
     if not hasattr(os, "sched_getaffinity") or not hasattr(os, "sched_setaffinity"):
         raise RuntimeError("two-CPU affinity requires Linux")
@@ -78,9 +109,13 @@ def _two_cores() -> list[int]:
 def _corpus(root: Path, limit: int) -> tuple[list[ast.Module], int, int]:
     trees: list[ast.Module] = []
     total_bytes = skipped = 0
+    excluded = {".venv", "venv", ".git", "node_modules", "dist", "build", "__pycache__"}
     for path in sorted(root.rglob("*.py")):
         if len(trees) >= limit:
             break
+        if any(part in excluded for part in path.relative_to(root).parts):
+            skipped += 1
+            continue
         try:
             raw = path.read_bytes()
             if len(raw) > 120_000:
@@ -101,21 +136,28 @@ def _corpus(root: Path, limit: int) -> tuple[list[ast.Module], int, int]:
     return trees, total_bytes, skipped
 
 
-def _paired(trees: list[ast.Module], rounds: int, iterations: int) -> dict[str, float]:
+def _paired(
+    trees: list[ast.Module], rounds: int, iterations: int, mode: str
+) -> dict[str, float]:
     samples: dict[str, list[float]] = {"previous": [], "optimized": []}
+    modes = (
+        [("previous", _old_function_index), ("optimized", _new_function_index)]
+        if mode == "function-index"
+        else [("previous", _old_statement_walk), ("optimized", _new_statement_walk)]
+    )
     rng = random.Random(44)
     gc.collect()
     enabled = gc.isenabled()
     gc.disable()
     try:
         for _ in range(rounds):
-            modes = [("previous", False), ("optimized", True)]
-            rng.shuffle(modes)
-            for label, skip in modes:
+            ordered = list(modes)
+            rng.shuffle(ordered)
+            for label, operation in ordered:
                 start = time.perf_counter_ns()
                 for _ in range(iterations):
                     for tree in trees:
-                        _declarations(tree, skip_leaves=skip)
+                        operation(tree)
                 samples[label].append(
                     (time.perf_counter_ns() - start) / iterations / 1e6
                 )
@@ -134,6 +176,10 @@ def _paired(trees: list[ast.Module], rounds: int, iterations: int) -> dict[str, 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--workspace", type=Path, required=True)
+    parser.add_argument(
+        "--mode", choices=("statement-leaves", "function-index"),
+        default="statement-leaves",
+    )
     parser.add_argument("--max-files", type=int, default=110)
     parser.add_argument("--rounds", type=int, default=24)
     parser.add_argument("--iterations", type=int, default=8)
@@ -142,18 +188,23 @@ def main() -> None:
         parser.error("max-files, rounds and iterations must be positive")
     cores = _two_cores()
     trees, total_bytes, skipped = _corpus(args.workspace, args.max_files)
+    if args.mode == "function-index":
+        for tree in trees:
+            if _old_function_index(tree) != _new_function_index(tree):
+                raise AssertionError("function-index order differed")
     report = {
         "schema": "hashmarks.navigation-ast-leaf-benchmark.v1",
         "python": sys.version.split()[0],
         "workspace": str(args.workspace.resolve()),
         "cpu_affinity": cores,
         "source_files_read_once": len(trees),
+        "mode": args.mode,
         "total_source_bytes": total_bytes,
         "skipped_files": skipped,
         "paired_rounds": args.rounds,
         "iterations_per_round": args.iterations,
-        "timings": _paired(trees, args.rounds, args.iterations),
-        "scope": "AST discovery only; parsing and repository operations excluded",
+        "timings": _paired(trees, args.rounds, args.iterations, args.mode),
+        "scope": "AST discovery/indexing only; parsing and repository operations excluded",
     }
     sys.stdout.write(json.dumps(report, indent=2, sort_keys=True) + "\n")
 

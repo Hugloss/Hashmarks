@@ -526,3 +526,37 @@ sample is Python standard-library code. The included
 on a chosen real source tree without executing source or re-reading files
 inside the timed runs. A full two-CPU CodeMap navigation comparison on
 `classification-engine` remains outstanding.
+
+
+## Follow-up — share the statement walk with the public Python AST snapshot
+
+The snapshot's public `function_definitions_by_name` cache was still
+scanning every expression node with `ast.walk`, independently of the
+optimized navigation observer. The now-public pure helper
+`hashmarks.python_ast_cache.iter_python_statement_contexts(tree)`
+yields one breadth-first stream of statement/suite nodes with lexical owner
+names. Both the overlap observer and the existing lazy, reusable snapshot
+function-name index consume this same declaration-discovery algorithm. Its
+known-leaf skip set is owned in one place; unfamiliar future statement
+kinds retain conservative traversal. No extra source bytes are read.
+
+A frozen-reference regression compares the **actual public cached function
+index** against `ast.walk` on nested, duplicated, async, `if`, `try` and
+`match` declarations, including exact AST-node ordering and object identity.
+The existing complete navigation-packet reference test remains unchanged.
+The public `function_definitions_by_qualname` property preserves its
+existing depth-first ordering and lazy construction; merging it into the
+breadth-first stream without preserving its ordering would be a regression.
+This helper is pure syntax discovery, not repository freshness, scope
+qualification or semantic equivalence.
+
+The preliminary local Python 3.13.5 two-CPU **equivalent-code index-scan**
+benchmark, using the same real 110-file standard-library sample (1.74 MB),
+measured **174.303 ms** for the `ast.walk` name-index scan versus
+**32.275 ms** for statement-only leaf-pruned discovery, a **5.40x isolated
+speedup**. The first 2/10/40-file samples produced 11.72x/7.48x/6.05x.
+These are not full CodeMap timings or `classification-engine` results.
+Run `python benchmarks/navigation_ast_leaf_skip.py --workspace
+../classification-engine --mode function-index` for a reproducible
+paired two-core comparison on a checked-out consumer. This benchmark
+does not measure parsing, repository synchronization, or `ast.dump`.

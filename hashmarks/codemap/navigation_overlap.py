@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -11,7 +11,11 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from hashmarks.producer_identity import native_producer_implementation_identity
-from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.python_ast_cache import (
+    _DECLARATION_FREE_STATEMENTS,
+    iter_python_statement_contexts,
+    parse_python_ast,
+)
 
 from .model import qualified_symbol_span, symbol_occurrence_parts
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
@@ -48,25 +52,6 @@ _REUSE_MAX_SITES = 32768
 _REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
 _MAX_RETAINED_NAME_KEYS = 4096
 
-# Parsed leaf statements cannot contain nested declarations. Only skip known
-# leaf types; new Python statement forms retain the conservative full walk.
-_DECLARATION_FREE_STATEMENTS: tuple[type[ast.stmt], ...] = (
-    ast.Assign,
-    ast.AnnAssign,
-    ast.AugAssign,
-    ast.Return,
-    ast.Raise,
-    ast.Delete,
-    ast.Assert,
-    ast.Expr,
-    ast.Import,
-    ast.ImportFrom,
-    ast.Pass,
-    ast.Break,
-    ast.Continue,
-    ast.Global,
-    ast.Nonlocal,
-)
 
 
 @dataclass(frozen=True)
@@ -190,12 +175,8 @@ class _Observations:
         return targets
 
     def python(self, path: str, tree: ast.Module, targets: _BodyTargets) -> None:
-        # Preserve breadth-first sampling while retaining the lexical parent.
-        pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
-        while pending:
-            node, owner = pending.popleft()
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                owner = f"{owner}.{node.name}" if owner else node.name
+        # Shared lexical BFS serves both overlap and snapshot consumers.
+        for node, owner in iter_python_statement_contexts(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for parameter, value in function_defaults(node):
                     self.default(
@@ -215,19 +196,6 @@ class _Observations:
                 )
             elif isinstance(node, (ast.ClassDef, ast.Module)):
                 self._fields(path, owner, node.body)
-            # Definitions only occur in statement suites. Expression children
-            # cannot contain FunctionDef/ClassDef, so do not queue every Name,
-            # Call, Constant, annotation or type argument from large bodies.
-            # ExceptHandler and match_case own statement suites without being
-            # ast.stmt subclasses; retaining both preserves nested declarations.
-            # Known leaf statements have no declaration-bearing children.
-            if isinstance(node, _DECLARATION_FREE_STATEMENTS):
-                continue
-            pending.extend(
-                (child, owner)
-                for child in ast.iter_child_nodes(node)
-                if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
-            )
 
     def _fields(self, path: str, owner: str, statements: list[ast.stmt]) -> None:
         kind = "class-member" if owner else "module-assignment"
