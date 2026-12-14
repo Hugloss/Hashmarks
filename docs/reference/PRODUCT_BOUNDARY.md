@@ -397,9 +397,15 @@ until their consumers explicitly migrate; do not silently reinterpret them.
 
 `validate_repository_intelligence_evidence` accepts historical
 `hashmarks.verification-plan.v1` packets that omit the target or authority
-fields. A supplied `verification_target` requires an available plan and
-must contain exactly the same path and test symbol as the plan, with a null
-symbol for a file or package. Supplied `command_intent_authority` and
+fields. An unavailable plan requires a nonblank reason. Only the
+`no-verification-surface` result can omit the path, as there is no selected
+repository member to name. An explicit null or blank path remains invalid.
+
+A supplied `verification_target` requires an available plan and must match
+its path and test symbol. A `test-node` scope requires a nonblank symbol.
+File, Go package and TypeScript project plans cannot claim a node even if
+both symbol fields agree. A Go plan can omit the scope while retaining
+its package-level `go-test` runner. Supplied `command_intent_authority` and
 `execution_authority` must be `advisory-only` and `external`, respectively.
 This checks consistency within the packet without deriving a target from argv
 or authorizing execution.
