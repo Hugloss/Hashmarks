@@ -497,6 +497,38 @@ class RepositoryImports:
             return None
         return snapshot
 
+    def python_direct_callable(
+        self,
+        path: str,
+        binding: PythonExportBinding,
+        witnesses: set[tuple[str, str]] | None = None,
+    ) -> bool:
+        """Qualify the published declaration for a direct call, never member lookup."""
+        if binding.unwrapped_declaration:
+            return True
+        node = binding.declaration
+        if not isinstance(node, ast.ClassDef):
+            return False
+        snapshot = self._python_binding_snapshot(path, node.name)
+        if snapshot is None or node not in snapshot.tree.body:
+            return False
+        local = python_local_call_bindings(snapshot)
+        if (
+            node.lineno not in local.dataclass_constructors
+            or local.dataclass_decorator_may_change()
+        ):
+            return False
+        # A local module or ambiguous import cannot establish stdlib semantics.
+        owners, uncertain = self._resolve_import_owner_evidence(path, "dataclasses")
+        if owners or uncertain:
+            return False
+        return all(
+            (witness := self._python_binding_snapshot(source, name)) is not None
+            and not python_local_call_bindings(witness).dataclass_decorator_may_change()
+            for source, name in witnesses or ()
+            if source != path
+        )
+
     def _field_binding_current(self, path: str, name: str, field_name: str) -> bool:
         """Check each witnessed export for rebinding or mutation of this field."""
         snapshot = self._python_binding_snapshot(path, name)

@@ -33,6 +33,7 @@ from .source_binding_contract import (
 
 _ImportKey = tuple[str, str | None, int, tuple[str, ...]]
 _ImportWrite = tuple[int, tuple[str, ...]]
+_ImportWrites = dict[_ImportWrite, ast.AST]
 _SymbolicKey = tuple[ast.AST, tuple[str, ...]]
 _ATTRIBUTE_WRITERS = {
     ("setattr",),
@@ -103,7 +104,7 @@ class _Value:
         key = _import_key(self.target)
         return key is not None and key == _import_key(other.target)
 
-    def imported_base(self) -> str | None:
+    def imported_declaration(self) -> str | None:
         """Name one imported declaration without inferring submodule loads."""
         key = _import_key(self.target)
         if self.qualification != "qualified" or key is None or not key[3]:
@@ -115,12 +116,8 @@ class _Value:
             return "." * level + (module + "." if module else "") + parts[0]
         # A dotted reference must name the module that the import loaded.
         receiver = ".".join((module, *parts[:-1]))
-        if any(
-            isinstance(node, ast.alias) and node.name == receiver
-            for node in self.support
-        ):
-            return f"{receiver}.{parts[-1]}"
-        return None
+        loaded = (node.name for node in self.support if isinstance(node, ast.alias))
+        return f"{receiver}.{parts[-1]}" if receiver in loaded else None
 
 
 def _require_complete_mutation(value: _Value) -> None:
@@ -136,17 +133,13 @@ def _require_complete_mutation(value: _Value) -> None:
 def _import_target(binding: PythonBinding) -> dict[str, object]:
     alias = cast(ast.alias, binding.node)
     imported = binding.imported
+    origin = imported if isinstance(imported, ast.ImportFrom) else None
+    module = alias.name if alias.asname else alias.name.split(".")[0]
     return {
         "kind": "import",
-        "module": (
-            imported.module or ""
-            if isinstance(imported, ast.ImportFrom)
-            else alias.name
-            if alias.asname
-            else alias.name.split(".")[0]
-        ),
-        "name": alias.name if isinstance(imported, ast.ImportFrom) else None,
-        "level": imported.level if isinstance(imported, ast.ImportFrom) else 0,
+        "module": (origin.module or "") if origin else module,
+        "name": alias.name if origin else None,
+        "level": origin.level if origin else 0,
         "properties": [],
         "module_resolution": "not-performed",
     }
@@ -194,15 +187,9 @@ def _import_key(target: dict[str, object] | None) -> _ImportKey | None:
     if target is None or target.get("kind") != "import":
         return None
     name = cast(str | None, target["name"])
-    return (
-        str(target["module"]),
-        None,
-        int(cast(int, target["level"])),
-        (
-            *((name,) if name is not None else ()),
-            *cast(list[str], target["properties"]),
-        ),
-    )
+    properties = tuple(cast(list[str], target["properties"]))
+    parts = properties if name is None else (name, *properties)
+    return str(target["module"]), None, int(cast(int, target["level"])), parts
 
 
 def _import_path(module: str, properties: tuple[str, ...]) -> tuple[str, ...]:
@@ -217,7 +204,7 @@ class PythonBindings:
         self.syntax = PythonScopes(tree)
         self.rows: list[dict[str, object]] = []
         self._parameter_calls: dict[ast.AST, list[tuple[ast.Call, _Value]]] = {}
-        self._property_mutations: dict[_ImportWrite, ast.AST] = {}
+        self._property_mutations: _ImportWrites = {}
         self._write_depths: tuple[int, ...] = ()
         self._symbolic_mutations: dict[_SymbolicKey, ast.AST] = {}
         self._custom_builtins = self._has_custom_builtins()
@@ -843,6 +830,7 @@ class PythonBindings:
         # Collect competing writes before qualifying calls to builtin writers.
         # Neither the source order nor a same-spelled local binding proves an alias.
         self.class_member_writes: set[tuple[ast.ClassDef, str | None]] = set()
+        self.uncertain_member_writes: set[str | None] = set()
         self.initializer_member_writes: set[tuple[ast.FunctionDef, str | None]] = set()
         candidates: list[ast.Call] = []
         direct: list[_PropertyWrite] = []
@@ -921,20 +909,32 @@ class PythonBindings:
                 if site := self._initializer_member_write(call, key):
                     self.initializer_member_writes.add(site)
 
+    def _record_member_write(
+        self, write: _PropertyWrite, base: _Value, mutations: _ImportWrites
+    ) -> None:
+        key = _import_key(base.target)
+        name = write.name
+        if key is not None:
+            path = _import_path(key[0], key[3])
+            mutations[key[2], path if name is None else (*path, name)] = write.node
+        elif isinstance(base.declaration, ast.ClassDef):
+            self.class_member_writes.add((base.declaration, name))
+        elif not {
+            "competing-bindings",
+            "conditional-or-unsupported-binding",
+            "dynamic-or-external-binding-write",
+        }.isdisjoint(base.reasons):
+            self.uncertain_member_writes.add(name)
+
     def _record_property_writes(self, writes: list[_PropertyWrite]) -> None:
-        mutations: dict[_ImportWrite, ast.AST] = {}
+        mutations: _ImportWrites = {}
         symbolic: dict[_SymbolicKey, ast.AST] = {}
         for write in writes:
             node, target, name = write.node, write.target, write.name
             scope = self.syntax.owners[target]
             base = self.resolve(target, scope)
             if not write.container:
-                key = _import_key(base.target)
-                if key is not None:
-                    path = _import_path(key[0], key[3])
-                    mutations[key[2], path if name is None else (*path, name)] = node
-                elif isinstance(base.declaration, ast.ClassDef):
-                    self.class_member_writes.add((base.declaration, name))
+                self._record_member_write(write, base, mutations)
             source_key = self._symbolic_mutation_base(target, scope)
             # A bounded receiver is not evidence that an imported member was
             # untouched, even when the symbolic fallback found no source key.

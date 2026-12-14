@@ -499,6 +499,21 @@ Member calls through a class name or inherited base require each class on the
 lookup path to have an unwrapped declaration. Methods authored inside a
 decorated class still retain their source-local calls to independent functions.
 
+A direct call to a top-level class can still identify its authored declaration
+when the sole decorator binds to the absolute import `dataclasses.dataclass`.
+This includes qualified aliases and literal Boolean options such as
+`@dataclass(frozen=True)`. The observer checks the current repository for a
+competing module and checks the defining file, caller and re-export chain for
+writes to the decorator. A competing or ambiguous module, an uncertain writer
+for that member, or an exhausted binding search leaves the call unresolved.
+
+The [standard decorator](https://docs.python.org/3/library/dataclasses.html#dataclasses.dataclass)
+can return a replacement class with `slots=True`. This form, stacked decorators,
+positional arguments, expanded or dynamic options and unsupported keywords
+remain unresolved. Constructor evidence applies only to the class declaration.
+It supplies no generated initializer, method, field or inherited target and
+does not establish that the call succeeds at runtime.
+
 ## Forwarding-only syntax
 
 For supported Python symbols, Hashmarks reports whether the function body is syntactically just one call/return-call after an optional docstring. This is a structural observation only.
