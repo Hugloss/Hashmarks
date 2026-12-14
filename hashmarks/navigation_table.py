@@ -99,9 +99,14 @@ def _row(target: dict[str, object]) -> str:
 
 
 def _site_name(site: dict[str, object]) -> str:
+    if "qualname" in site:
+        target = site.get("target")
+        if isinstance(target, str):
+            return _safe(target.partition("::")[2])
+        return f"{_safe(site['qualname'])} (syntax only)"
     owner = f" in {site['owner']}" if site.get("owner") else ""
     role = f" ({site['kind']}{owner})" if "kind" in site else ""
-    return _safe(f"{site.get('qualname', site['name'])}{role}")
+    return _safe(f"{site['name']}{role}")
 
 
 def _syntax_annotation(group: dict[str, object]) -> str:
@@ -169,13 +174,19 @@ def _overlap_scope(
     lines = [
         f"Overlap in {detail['files_observed']} files, {detail['files_skipped']} skipped"
         + (" (file limit reached)" if detail["more_files"] else "")
-        + f", {detail['body_limit_count']} bodies over the limit"
+        + f", {detail['body_limit_count']} exact bodies over the limit"
     ]
     if scanned:
         lines.append("Scanned " + " .. ".join(_safe(p) for p in scanned))
     if reasons:
         lines.append(
             "Skipped: " + ", ".join(f"{n} {_safe(k)}" for k, n in reasons.items())
+        )
+    excluded = cast("dict[str,int]", detail.get("body_shape_exclusions", {}))
+    if excluded:
+        lines.append(
+            "Excluded from Python body shapes — "
+            + ", ".join(f"{n} {_safe(k)}" for k, n in sorted(excluded.items()))
         )
     if prefix:
         lines.append(f"Locations relative to {_safe(prefix)}")
@@ -213,15 +224,20 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
     lines, prefix = _overlap_scope(
         detail, cast("dict[str,object]", packet["selection"])
     )
+    bounds = cast("dict[str,object]", packet.get("bounds", {}))
+    if "overlap_file_limit" in bounds:
+        lines.append(
+            f"Sample bound --overlap-file-limit {_safe(bounds['overlap_file_limit'])}"
+        )
+    if detail.get("negative_evidence_admissible") is False:
+        lines.append("This sample cannot establish absence.")
     if detail.get("cursor_prefix"):
         lines.append(
             f"For --overlap-cursor append a suffix below to {_safe(detail['cursor_prefix'])}"
         )
     requested = cast(
         "dict[str,object]",
-        cast("dict[str,object]", packet.get("bounds", {})).get(
-            "overlap_continuation", {}
-        ),
+        bounds.get("overlap_continuation", {}),
     )
     if requested:
         lines.append(
@@ -229,9 +245,7 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
         )
     lines.extend(_overlap_family_rows(detail, requested, prefix))
     if detail["more_files"]:
-        lines.append(
-            "Partial file sample. Increase --overlap-file-limit, narrow --path or compare exact targets with --overlap."
-        )
+        lines.append("Partial file sample. Continuations cover only the scanned files.")
     return lines
 
 

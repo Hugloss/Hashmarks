@@ -213,3 +213,80 @@ def test_exception_binding_and_async_call_patterns_keep_local_roles() -> None:
     )
     assert left.shape == right.shape and left.shape is not None
     assert left.identifiers != right.identifiers
+
+
+def test_parameter_reassignment_does_not_match_a_new_local() -> None:
+    reassigned = _function(
+        "def first(items, last=None):\n    for last in items: pass\n    return last\n"
+    )
+    local = _function(
+        "def second(rows):\n    for item in rows: pass\n    return item\n"
+    )
+    assert observe_python_body(reassigned).shape != observe_python_body(local).shape
+
+
+def test_unused_trailing_parameters_do_not_renumber_body_locals() -> None:
+    original = observe_python_body(
+        _function("def first(item):\n    value = item + 1\n    return value\n")
+    )
+    other = observe_python_body(
+        _function("def second(item, extra):\n    value = item + 2\n    return value\n")
+    )
+    assert original.shape == other.shape and original.shape is not None
+    assert original.identifiers == other.identifiers
+    assert original.literals != other.literals
+
+
+def test_deleted_function_local_is_not_a_free_name() -> None:
+    text = "def first():\n    del item\n    return 42\n"
+    original = observe_python_body(_function(text))
+    renamed = observe_python_body(_function(text.replace("item", "other")))
+    assert original.shape == renamed.shape and original.shape is not None
+    assert original.identifiers != renamed.identifiers
+
+
+def test_nonunique_parameters_preserve_only_exact_syntax() -> None:
+    node = _function("def edit(x, x):\n    value = x + 1\n    return value\n")
+    observed = observe_python_body(node)
+    assert observed.shape is None and observed.shape_state == "unsupported-scope"
+    assert observed.exact is not None
+
+
+@pytest.mark.skipif(
+    not hasattr(ast, "TypeAlias"), reason="requires native type alias syntax"
+)
+def test_type_alias_annotation_scope_does_not_collapse_onto_a_parameter() -> None:
+    for source in (
+        "def first(T):\n    type Alias[T] = list[T]\n    return Alias\n",
+        "def second(value):\n    type Other[T] = list[value]\n    return Other\n",
+    ):
+        observation = observe_python_body(_function(source))
+        assert observation.exact is not None
+        assert (
+            observation.shape is None and observation.shape_state == "unsupported-scope"
+        )
+
+
+@pytest.mark.skipif(not hasattr(ast, "TemplateStr"), reason="requires native templates")
+def test_template_expression_text_has_no_normalized_shape() -> None:
+    observation = observe_python_body(
+        _function('def first(value):\n    label = t"cost {value}"\n    return label\n')
+    )
+    assert observation.exact is not None
+    assert observation.shape is None and observation.shape_state == "unsupported-syntax"
+
+
+def test_shape_budget_failure_preserves_successful_exact_observation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from hashmarks.codemap import navigation_body_shape
+
+    def exhausted(*args: object) -> bytes:
+        raise RecursionError
+
+    node = _function("def example(x):\n    value = x + 1\n    return value\n")
+    expected = observe_python_body(node).exact
+    monkeypatch.setattr(navigation_body_shape, "_digest", exhausted)
+    observed = observe_python_body(node)
+    assert observed.state == "observed" and observed.exact == expected
+    assert observed.shape_state == "syntax-limit" and observed.shape is None

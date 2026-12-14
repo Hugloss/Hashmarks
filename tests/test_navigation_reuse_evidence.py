@@ -96,7 +96,7 @@ def test_method_sites_feed_existing_qualified_locality_consumer(tmp_path: Path) 
         sites = assert_records(group["sites"])
         assert {site["qualname"] for site in sites} == {"One.compute", "Two.calculate"}
         for site in sites:
-            target = f"{site['path']}::{site['qualname']}"
+            target = assert_text(site["target"])
             locality = cm.structure.locality(target, max_depth=1)
             assert assert_records(locality["nodes"])[0]["symbol_id"] == target
 
@@ -150,3 +150,30 @@ def test_terminal_shape_evidence_keeps_uncertainty_visible(
     assert "Similar Python body syntax" in table
     assert "literals different" in table
     assert "semantic equivalence not established" in table
+
+
+def test_shape_exclusions_and_file_sample_are_visible_in_the_table(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.navigation_table import navigation_table
+
+    arguments = ",".join(f"a{i}" for i in range(513))
+    for name in ("left", "right"):
+        _write(
+            tmp_path,
+            name + ".py",
+            "def collect(items):\n    values = [i for i in items]\n    return values\n"
+            f"def wide({arguments}):\n    value = a0\n    return value\n",
+        )
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(overlap=True, overlap_file_limit=2)
+    detail = assert_object(packet["overlap"])
+    assert detail["body_shape_exclusions"] == {
+        "parameter-limit": 2,
+        "unsupported-scope": 2,
+    }
+    assert detail["body_limit_count"] == 0
+    table = navigation_table(packet)
+    assert "2 parameter-limit" in table and "2 unsupported-scope" in table
+    assert "--overlap-file-limit 2" in table
+    assert "absence" in table.lower()

@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import parse_python_ast
 
-from .model import qualified_symbol_span
+from .model import qualified_symbol_span, symbol_occurrence_parts
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
 from .navigation_overlap_projection import (
     OverlapCursor,
@@ -25,8 +25,12 @@ from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
 from .repository_source import indexed_line_count, indexed_python_line_basis
+from .structural_locality import _symbol_id
+from .structural_locality_model import locality_target_parts
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping, Sequence
+
     from .structural_locality import RepositoryStructure
 
 _MAX_FILES = 256
@@ -46,6 +50,19 @@ def validate_overlap_file_limit(value: int | None) -> int:
             f"overlap_file_limit must be between 1 and {MAX_OVERLAP_FILES}"
         )
     return value
+
+
+_BodyTargets = dict[tuple[str, str, int, int], str]
+
+
+def _body_target(path: str, row: Mapping[str, object]) -> str:
+    """Only hand off exact selectors that survive the locality parser unchanged."""
+    target = _symbol_id(row)
+    try:
+        parts = locality_target_parts(target, strict=True)
+    except ValueError:
+        return ""
+    return target if parts == (path, row["qualname"]) else ""
 
 
 @dataclass
@@ -84,7 +101,35 @@ class _Observations:
         )
         self.defaults[site.name.casefold()].append((site, literal))
 
-    def python(self, path: str, tree: ast.Module) -> None:
+    def indexed_symbols(
+        self,
+        path: str,
+        rows: Sequence[Mapping[str, object]],
+        *,
+        line_count: int,
+        python: bool,
+    ) -> _BodyTargets:
+        """Use the same qualified rows for name sites and Python body handoff."""
+        targets: _BodyTargets = {}
+        for row in rows:
+            if row["kind"] not in {"function", "method", "class"}:
+                continue
+            span = qualified_symbol_span(
+                row["start_line"], row["end_line"], line_count=line_count
+            )
+            if span is None:
+                self.invalid_symbol_span_count += 1
+                continue
+            name = str(row["name"])
+            self.name("symbol", OverlapSite(path, span[0], name))
+            if python and row["kind"] != "class":
+                lexical, _ = symbol_occurrence_parts(str(row["qualname"]))
+                key = (lexical, name, *span)
+                # A second indexed claim at this site defeats unique correspondence.
+                targets[key] = "" if key in targets else _body_target(path, row)
+        return targets
+
+    def python(self, path: str, tree: ast.Module, targets: _BodyTargets) -> None:
         # Preserve breadth-first sampling while retaining the lexical parent.
         pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
         while pending:
@@ -99,8 +144,14 @@ class _Observations:
                         ),
                         value,
                     )
+                target = targets.get(
+                    (owner, node.name, node.lineno, node.end_lineno or 0), ""
+                )
                 self._body(
-                    OverlapSite(path, node.lineno, node.name, qualname=owner), node
+                    OverlapSite(
+                        path, node.lineno, node.name, qualname=owner, target=target
+                    ),
+                    node,
                 )
             elif isinstance(node, (ast.ClassDef, ast.Module)):
                 self._fields(path, owner, node.body)
@@ -227,29 +278,24 @@ def _observe_file(
     row = structure.reads.file_row(path)
     if not row or row.get("parse_error") is not None:
         return consumed, "syntax-unavailable"
+    tree = None
     if row["language"] == "python":
         try:
             tree = parse_python_ast(raw, filename=path)
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
-        facts.python(path, tree)
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
     line_count = indexed_line_count(
         raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
     )
-    for item in structure.reads.symbols_for_path(path):
-        if item["kind"] not in {"function", "method", "class"}:
-            continue
-        span = qualified_symbol_span(
-            item["start_line"], item["end_line"], line_count=line_count
-        )
-        if span is None:
-            facts.invalid_symbol_span_count += 1
-            continue
-        facts.name(
-            "symbol",
-            OverlapSite(path, span[0], str(item["name"])),
-        )
+    targets = facts.indexed_symbols(
+        path,
+        structure.reads.symbols_for_path(path),
+        line_count=line_count,
+        python=tree is not None,
+    )
+    if tree is not None:
+        facts.python(path, tree, targets)
     return consumed, None
 
 

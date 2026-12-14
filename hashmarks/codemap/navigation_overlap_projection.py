@@ -28,6 +28,7 @@ class OverlapSite(NamedTuple):
     kind: str = ""
     owner: str = ""
     qualname: str = ""
+    target: str = ""
 
     def record(self) -> dict[str, object]:
         record: dict[str, object] = {
@@ -39,6 +40,8 @@ class OverlapSite(NamedTuple):
             record.update(kind=self.kind, owner=self.owner or None)
         if self.qualname:
             record["qualname"] = self.qualname
+        if self.target:
+            record["target"] = self.target
         return record
 
 

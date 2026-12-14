@@ -23,7 +23,11 @@ not copied into this public qualification note. Synthetic fixtures in
 
 ## Observed changes
 
-All three observations use the same frozen source bytes. The sample is ordered
+All three observations use the same frozen source bytes. The candidate numbers
+below refer to the original observer at `47d65aa`. Subsequent corrections to
+binding positions, shape exclusions and indexed locations are covered by
+repository fixtures. The private corpus counts have not been remeasured.
+The sample is ordered
 by eligible file path. Group counts describe bounded syntax observations, not
 accepted refactorings or a count of all duplication in the repository.
 
@@ -69,8 +73,8 @@ later files. Keep the same file bound when following a cursor. Changing source
 or observation bounds invalidates the cursor. `--limit` bounds the ordinary
 navigation targets, not the overlap file sample.
 
-For inspection, use the returned `path` and `qualname` with the existing
-`structure.locality` API. Default-parameter overlap and source reads remain
+For inspection, pass the site's `target` to `structure.locality` when available.
+Otherwise retain its path and line as a syntax location. Default-parameter overlap and source reads remain
 separate evidence when a body group does not cover signatures or decorators.
 
 ## Contract and validation

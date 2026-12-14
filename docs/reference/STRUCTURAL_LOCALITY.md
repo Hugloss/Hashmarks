@@ -242,8 +242,14 @@ entry points can identify files to compare even if their helper names differ.
   Every shape group reports `semantic_equivalence=not-established`: matching
   structure does not prove equivalent math, policy, units, side effects or errors.
   Defaults, annotations and decorators are outside this body comparison.
-  Unsupported nested scopes and bounded-out observations remain explicit in
-  `body_shape_exclusions`; they do not prove that no similar implementation exists.
+  Reassigning an ordered parameter remains distinct from creating a new local.
+  A local's position is independent of unused trailing parameters. Identifier
+  variation covers spellings in the body. Duplicate parameter names and
+  unsupported binding scopes, including type aliases, withhold shape evidence.
+  Template strings retain expression text and are compared only as exact
+  syntax. If only shape observation fails, an available exact comparison survives.
+  Both the packet and table report shape exclusions by reason. They do not
+  prove that no similar implementation exists.
 - **Python defaults.** Function parameter defaults, annotated module or
   class fields and uppercase assignments group by case-folded name.
   The output distinguishes matching constants, different constants and
@@ -281,11 +287,13 @@ A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
 
 Body sites retain their lexical `qualname`, including methods and nested
-functions. A consumer can combine `path` and `qualname` for the existing
-`structural-locality PATH::QUALNAME` query to inspect callers, dependencies
-and verification evidence. The selector still needs that query's qualification:
-repeated declarations with the same qualified name remain ambiguous. A syntax
-site is not a new symbol-resolution or ownership authority.
+functions. Use the optional `target` field directly with `structural-locality`
+to inspect the observed declaration. A later definition of `run` may have the
+indexed target `src/module.py::run@L12` even though its lexical name is `run`.
+The observer supplies a target only when the name and span match one indexed
+callable and the selector preserves the exact path and occurrence. Otherwise
+the table labels the site as syntax only. Constructing a selector from the
+lexical name could lead to a different definition.
 
 **Observer extension (OBSERVER).** The observed fact is bounded Python syntax
 correspondence and its identifier/literal variation. The authority is the

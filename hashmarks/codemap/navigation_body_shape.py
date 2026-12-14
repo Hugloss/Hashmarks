@@ -10,6 +10,7 @@ without manufacturing a normalized shape. Callers must keep fingerprints private
 from __future__ import annotations
 
 import ast
+import sys
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from hashlib import sha256
@@ -19,7 +20,7 @@ from .structural_locality import _body_without_docstring
 
 _MAX_NODES = 512
 _MIN_SINGLE_STATEMENT_NODES = 12
-_UNSUPPORTED_BINDINGS = (
+_UNSUPPORTED_BINDINGS: tuple[type[ast.AST], ...] = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,
     ast.ClassDef,
@@ -34,6 +35,8 @@ _UNSUPPORTED_BINDINGS = (
     ast.ImportFrom,
     ast.Match,
 )
+if sys.version_info >= (3, 12):
+    _UNSUPPORTED_BINDINGS += (ast.TypeAlias,)
 _IDENTIFIER_FIELDS = {
     ast.Name: "id",
     ast.Attribute: "attr",
@@ -69,17 +72,23 @@ def _arguments(node: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.arg
 
 def _local_bindings(
     parameters: Sequence[ast.arg], nodes: Sequence[ast.AST]
-) -> dict[str, int]:
-    # Seed actual parameter positions before encountering uses in the body.
-    bindings = {parameter.arg: index for index, parameter in enumerate(parameters)}
+) -> dict[str, tuple[str, int]]:
+    # A store to a parameter must not collapse onto a new local at the same
+    # ordinal. Unused trailing arguments also cannot shift local numbering.
+    bindings = {
+        parameter.arg: ("parameter", index)
+        for index, parameter in enumerate(parameters)
+    }
+    local_index = 0
     for node in nodes:
         name = None
-        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
             name = node.id
         elif isinstance(node, ast.ExceptHandler):
             name = node.name
         if name is not None and name not in bindings:
-            bindings[name] = len(bindings)
+            bindings[name] = ("local-binding", local_index)
+            local_index += 1
     return bindings
 
 
@@ -87,25 +96,25 @@ def _digest(value: object) -> bytes:
     return sha256(repr(value).encode("utf-8")).digest()
 
 
-def _identifiers(parameters: Sequence[ast.arg], nodes: Sequence[ast.AST]) -> bytes:
+def _identifiers(nodes: Sequence[ast.AST]) -> bytes:
     fields = [
         (type(node).__name__, getattr(node, field_name))
         for node in nodes
         if (field_name := _IDENTIFIER_FIELDS.get(type(node))) is not None
     ]
-    return _digest((tuple(parameter.arg for parameter in parameters), fields))
+    return _digest(fields)
 
 
 @dataclass(frozen=True)
 class _BodyShape:
-    bindings: dict[str, int]
+    bindings: dict[str, tuple[str, int]]
 
     def field(self, node: ast.AST, name: str, value: object) -> object:
         if (isinstance(node, ast.Name) and name == "id") or (
             isinstance(node, ast.ExceptHandler) and name == "name"
         ):
             if isinstance(value, str) and value in self.bindings:
-                return ("local-binding", self.bindings[value])
+                return self.bindings[value]
             return ("free-name", value)
         if isinstance(node, ast.Constant) and name == "value":
             if type(value) in _NORMALIZED_LITERAL_TYPES:
@@ -140,9 +149,18 @@ def _shape_observation(
         return BodySyntaxObservation(
             "observed", len(nodes), "parameter-limit", exact=exact
         )
-    if any(isinstance(item, _UNSUPPORTED_BINDINGS) for item in nodes):
+    if len({arg.arg for arg in parameters}) != len(parameters) or any(
+        isinstance(item, _UNSUPPORTED_BINDINGS) for item in nodes
+    ):
         return BodySyntaxObservation(
             "observed", len(nodes), "unsupported-scope", exact=exact
+        )
+    if sys.version_info >= (3, 14) and any(
+        isinstance(item, ast.TemplateStr) for item in nodes
+    ):
+        # A template retains authored expression text alongside its AST.
+        return BodySyntaxObservation(
+            "observed", len(nodes), "unsupported-syntax", exact=exact
         )
     shape = _BodyShape(_local_bindings(parameters, nodes)).value(block)
     literals = tuple(ast.dump(item) for item in nodes if isinstance(item, ast.Constant))
@@ -152,7 +170,7 @@ def _shape_observation(
         "observed",
         exact=exact,
         shape=_digest(shape),
-        identifiers=_identifiers(parameters, nodes),
+        identifiers=_identifiers(nodes),
         literals=_digest(literals),
     )
 
@@ -183,8 +201,14 @@ def observe_python_body(
         return BodySyntaxObservation("trivial", len(nodes), "trivial")
     try:
         exact = sha256(ast.dump(block).encode("utf-8")).digest()
-        return _shape_observation(node, block, nodes, exact, max_nodes)
     except (RecursionError, ValueError):
         # Deep trees and oversized decimal representations are bounded evidence,
         # not parser or source failure. Do not retain source-bearing exceptions.
         return BodySyntaxObservation("syntax-limit", len(nodes), "syntax-limit")
+    try:
+        return _shape_observation(node, block, nodes, exact, max_nodes)
+    except (RecursionError, ValueError):
+        # A shape-only bound cannot withdraw an already observed exact body.
+        return BodySyntaxObservation(
+            "observed", len(nodes), "syntax-limit", exact=exact
+        )
