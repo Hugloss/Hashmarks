@@ -65,6 +65,10 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [Method body observations](qualification/METHOD_BODY_OBSERVATIONS_20261214.md)
 - [Overlap preview costs](qualification/NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md)
 - [`qualification/NAVIGATION_OVERLAP_REUSE_ECONOMICS_20261214.md`](qualification/NAVIGATION_OVERLAP_REUSE_ECONOMICS_20261214.md) — revision-validated bounded overlap result reuse, saved group/digest work, unchanged source checks and negative controls.
+- [Sharing overlap evidence](qualification/NAVIGATION_OVERLAP_SHARED_EVIDENCE_20261214.md)
+- [Paired navigation benchmark](qualification/NAVIGATION_PROFILE_E2E_BENCHMARK_20261214.md)
+- [Navigation CPU attribution](qualification/NAVIGATION_PROFILE_CPU_ATTRIBUTION_20261214.md)
+- [Decoded navigation artifacts](qualification/NAVIGATION_ARTIFACT_DECODE_REUSE_20261214.md)
 - [`qualification/STABILIZATION_REPORT.md`](qualification/STABILIZATION_REPORT.md) — current stabilization evidence, source identity, complete checks and retained limitations; broad 5/5 research remains incomplete.
 - [`qualification/DIAGNOSTIC_CORRESPONDENCE.md`](qualification/DIAGNOSTIC_CORRESPONDENCE.md) — standalone HM-OBS-01..09 implementation, local fixture replay, contract changes and comparable read economics.
 - [`qualification/OPTIONAL_MCP_TESTS.md`](qualification/OPTIONAL_MCP_TESTS.md) — SDK-absent CI execution, preserved CLI coverage, SDK-present checks and inventory-independent economics assertions.

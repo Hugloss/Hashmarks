@@ -65,6 +65,24 @@ if TYPE_CHECKING:
         validate_native_consumer_bundle as validate_native_consumer_bundle,
     )
     from .identity import RepositoryIdentity as RepositoryIdentity
+    from .navigation_overlap_evidence import (
+        OVERLAP_EVIDENCE_FAMILIES as OVERLAP_EVIDENCE_FAMILIES,
+    )
+    from .navigation_overlap_evidence import (
+        NavigationOverlapEvidencePage as NavigationOverlapEvidencePage,
+    )
+    from .navigation_overlap_evidence import (
+        overlap_evidence_page as overlap_evidence_page,
+    )
+    from .navigation_overlap_evidence import (
+        overlap_evidence_pages as overlap_evidence_pages,
+    )
+    from .navigation_target_projection import (
+        NavigationTargetEvidence as NavigationTargetEvidence,
+    )
+    from .navigation_target_projection import (
+        navigation_target_evidence as navigation_target_evidence,
+    )
     from .producer_identity import (
         native_producer_implementation_identity as native_producer_implementation_identity,
     )
@@ -75,6 +93,12 @@ if TYPE_CHECKING:
 __all__ = [
     "__version__",
     "CodeMap",
+    "NavigationOverlapEvidencePage",
+    "OVERLAP_EVIDENCE_FAMILIES",
+    "overlap_evidence_page",
+    "overlap_evidence_pages",
+    "NavigationTargetEvidence",
+    "navigation_target_evidence",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
@@ -121,6 +145,12 @@ def __getattr__(name: str) -> object:
         "RepositoryIdentity",
         "RepositoryIdentityMode",
         "dependency_package_query_identity",
+        "NavigationOverlapEvidencePage",
+        "OVERLAP_EVIDENCE_FAMILIES",
+        "overlap_evidence_page",
+        "overlap_evidence_pages",
+        "NavigationTargetEvidence",
+        "navigation_target_evidence",
     }:
         from importlib import import_module
 
@@ -129,6 +159,12 @@ def __getattr__(name: str) -> object:
             "RepositoryIdentity": ".identity",
             "RepositoryIdentityMode": ".client",
             "dependency_package_query_identity": ".codemap.dependency_resolution_query",
+            "NavigationOverlapEvidencePage": ".navigation_overlap_evidence",
+            "OVERLAP_EVIDENCE_FAMILIES": ".navigation_overlap_evidence",
+            "overlap_evidence_page": ".navigation_overlap_evidence",
+            "overlap_evidence_pages": ".navigation_overlap_evidence",
+            "NavigationTargetEvidence": ".navigation_target_projection",
+            "navigation_target_evidence": ".navigation_target_projection",
         }[name]
         return getattr(import_module(owner, __name__), name)
     if name == "native_producer_implementation_identity":
