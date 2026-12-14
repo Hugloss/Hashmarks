@@ -171,7 +171,9 @@ def _numeric(result: dict[str, object], phase: str, clock: str) -> float | None:
         value = row.get(f"{clock}_ms") if isinstance(row, dict) else None
     else:
         value = result.get(f"{phase}_median_{clock}_ms")
-    return float(value) if type(value) in {int, float} else None
+    if isinstance(value, bool):
+        return None
+    return float(value) if isinstance(value, (int, float)) else None
 
 
 def _metrics(
@@ -295,7 +297,10 @@ def main() -> None:
     except (RuntimeError, ValueError, subprocess.TimeoutExpired) as exc:
         report = _build_report(trials, cores, refs)
         report["qualified"] = False
-        report["qualifier_failures"] = [*report["qualifier_failures"], str(exc)]
+        report["qualifier_failures"] = [
+            *cast("list[str]", report["qualifier_failures"]),
+            str(exc),
+        ]
         _record_report(report, args.output)
         raise SystemExit(1) from exc
     report = _build_report(trials, cores, refs)
