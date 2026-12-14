@@ -105,7 +105,7 @@
     "performance_claim": false,
     "public_api_schema_or_owner_changes": false
   },
-  "replay_script_sha256": "38a8d486057a87246384b0f017ee031eb889118174996528ed8715490d443d29",
+  "replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1",
   "schema": "hashmarks.dependency-query-refactor-preservation.v1",
   "scope_exclusions": [
     "batch preparation reuse or speedup claims",

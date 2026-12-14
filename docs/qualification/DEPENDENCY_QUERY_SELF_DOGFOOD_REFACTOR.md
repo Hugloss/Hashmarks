@@ -154,6 +154,12 @@ first full-v3 generator correctly failed observation admission because it paired
 complete coverage with truncated input. Only the test/generator was corrected.
 Neither event is hidden or counted as a product regression.
 
+A final typing check on the newly retained replay script found an inferred
+`object` counter at `+= 1`. An explicit `dict[str, int]` annotation corrected the
+qualification harness. Its full-v3 replay still produces the same outcome digest;
+production and frozen test bytes are unchanged. The initial artifact and failed
+typing observation are retained in the validation receipt.
+
 Local checks use the frozen `uv.lock`, Python 3.11.18, pytest 9.1.1 and CPU affinity
 `0,1`. Timings are diagnostic only. This is bounded source qualification, not a
 full-suite or release claim. The persistent candidate is also archived

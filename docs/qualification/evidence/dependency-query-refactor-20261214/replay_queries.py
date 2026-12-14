@@ -261,7 +261,7 @@ def _run_review(
     candidate: types.ModuleType,
     engine: types.ModuleType,
 ) -> dict[str, object]:
-    counts = {
+    counts: dict[str, int] = {
         "qualified_observations": 0,
         "equal_outcomes": 0,
         "equal_result_outcomes": 0,
