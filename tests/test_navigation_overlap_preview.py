@@ -101,7 +101,10 @@ def test_wide_preview_retains_all_groups_and_avoids_five_reobservations(
     assert assert_object(widened["bounds"])["overlap_preview"] == "wide"
     assert "overlap_preview" not in assert_object(first["bounds"])
     assert widened["repository_identity"] == first["repository_identity"]
-    assert widened["measurement_configuration_identity"] != first["measurement_configuration_identity"]
+    assert (
+        widened["measurement_configuration_identity"]
+        != first["measurement_configuration_identity"]
+    )
     assert all(
         assert_object(page["overlap"])["negative_evidence_admissible"] is False
         for page in compact_pages + wide_pages
@@ -125,10 +128,9 @@ def test_wide_site_preview_and_cursors_preserve_source_and_page_mode(
         assert len(assert_records(wide_group["sites"])) == 8
         assert wide_group["site_count"] == 10
         assert "next_sites_cursor" in wide_group
-        cursor = (
-            assert_text(assert_object(wide["overlap"])["cursor_prefix"])
-            + assert_text(wide_group["next_sites_cursor"])
-        )
+        cursor = assert_text(
+            assert_object(wide["overlap"])["cursor_prefix"]
+        ) + assert_text(wide_group["next_sites_cursor"])
         trailing = cm.structure.navigation_profile(
             path="src", overlap=True, overlap_preview="wide", overlap_cursor=cursor
         )
@@ -151,21 +153,21 @@ def test_wide_site_preview_and_cursors_preserve_source_and_page_mode(
             cm.structure.navigation_profile(
                 path="src", overlap=True, overlap_cursor=cursor
             )
-        compact_cursor = (
-            assert_text(assert_object(compact["overlap"])["cursor_prefix"])
-            + assert_text(compact_group["next_sites_cursor"])
-        )
+        compact_cursor = assert_text(
+            assert_object(compact["overlap"])["cursor_prefix"]
+        ) + assert_text(compact_group["next_sites_cursor"])
         with pytest.raises(ValueError, match="no longer matches"):
             cm.structure.navigation_profile(
-                path="src", overlap=True,
-                overlap_preview="wide", overlap_cursor=compact_cursor
+                path="src",
+                overlap=True,
+                overlap_preview="wide",
+                overlap_cursor=compact_cursor,
             )
         # Source drift must still invalidate the cursor with the same preview.
         _write(tmp_path, "src/settings_9.py", "TIMEOUT = 3\n")
         with pytest.raises(ValueError, match="no longer matches"):
             cm.structure.navigation_profile(
-                path="src", overlap=True,
-                overlap_preview="wide", overlap_cursor=cursor
+                path="src", overlap=True, overlap_preview="wide", overlap_cursor=cursor
             )
 
 
@@ -183,7 +185,9 @@ def test_bad_preview_rejected_before_sync_on_python_and_surface(
 
     surface = HashmarksMcpSurface(str(tmp_path), state_dir=str(tmp_path / "state"))
     try:
-        with patch.object(surface._map.index, "sync", wraps=surface._map.index.sync) as sync:
+        with patch.object(
+            surface._map.index, "sync", wraps=surface._map.index.sync
+        ) as sync:
             with pytest.raises(McpSurfaceError) as error:
                 surface.navigation_profile(
                     overlap=True, overlap_preview=cast("str", value)

@@ -283,6 +283,8 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
         raise ValueError("overlap_cursor requires overlap=True")
     publication = structure.index.sync()
     return structure.reads.observe(
-        lambda _scope: _profile(structure, selection, overlap, cursor, file_limit, preview),
+        lambda _scope: _profile(
+            structure, selection, overlap, cursor, file_limit, preview
+        ),
         expected_generation=publication.generation,
     )
