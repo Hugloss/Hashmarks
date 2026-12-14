@@ -389,3 +389,29 @@ end-to-end latency speedup.
 
 Negative controls retain matching exact output and source policy/revision
 validation; a real two-core application benchmark remains outstanding.
+
+
+### Isolated two-CPU AST traversal benchmark (2026-12-14)
+
+To put the visit-count result in perspective, a separate local Python **3.13.5**
+synthetic traversal-only benchmark generated **35 functions, each containing
+50 expression-heavy assignments**, parsed once before timing.
+The full AST contained **29,961 nodes**, of which **1,821** are
+module/statement/declaration-bearing containers. Both visitors returned the
+same ordered list of **35 function names**. In each of **24 randomized paired
+rounds**, the old and new BFS loops were executed **12 times each**; garbage
+collection was disabled during timing, the process was pinned to **CPU 0
+and CPU 1**, and the per-round median was recorded.
+
+| Isolated AST queue expansion | Median per traversal |
+| --- | ---: |
+| Full AST BFS (before) | 26.455 ms |
+| Statement-suite-only BFS | **2.516 ms** |
+| Speedup of this isolated step | **10.52×** |
+
+This benchmark times **only the BFS queue/owner expansion**. It excludes
+`CodeMap.index.sync`, source reads, parsing, `observe_python_body`, group
+construction, cursor hashing and response validation. The performance of
+**the complete navigation operation remains unknown**; an exact two-CPU
+real-repository comparison is still outstanding. Full packets are instead
+qualified by the original-BFS parity regression in the test suite.
