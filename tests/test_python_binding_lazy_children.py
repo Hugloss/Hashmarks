@@ -82,7 +82,7 @@ def test_lazy_binding_children_keep_exact_identity_and_order(
         expected = _original_children(node)
         actual = list(_binding_children(node))
         assert actual == expected
-        assert all(left is right for left, right in zip(actual, expected))
+        assert all(left is right for left, right in zip(actual, expected, strict=True))
         assert list(_binding_children(node)) == expected
         for annotation_targets_bind in (False, True):
             assert list(_binding_write_children(node, annotation_targets_bind)) == (
