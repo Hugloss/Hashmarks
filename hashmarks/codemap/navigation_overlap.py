@@ -395,16 +395,42 @@ def _estimated_group_bytes(group: OverlapGroup) -> int:
     return 128 + fields + sites
 
 
-def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
-    """Admit one bounded group snapshot; otherwise recompute on continuation."""
-    groups = sites = estimated_bytes = 0
-    for family in families.values():
-        for group in family:
-            groups += 1
+def _bounded_reuse(
+    families: dict[str, list[OverlapGroup]],
+    *,
+    encoded_group_sizes: Mapping[str, list[int]] | None = None,
+) -> bool:
+    """Admit only bounded derived snapshots, without a second source-site walk.
+
+    Already computed canonical JSON sizes are an upper estimate of each
+    group's stored string payload (after adding per-object overhead). A caller
+    with no group-size observations retains the original conservative path.
+    Incomplete or invalid size vectors cannot qualify for retained reuse.
+    """
+    if encoded_group_sizes is not None and (
+        encoded_group_sizes.keys() != families.keys()
+        or any(
+            len(encoded_group_sizes[key]) != len(groups)
+            for key, groups in families.items()
+        )
+    ):
+        return False
+
+    count = sites = estimated_bytes = 0
+    for key, family in families.items():
+        sizes = encoded_group_sizes[key] if encoded_group_sizes is not None else None
+        for index, group in enumerate(family):
+            count += 1
             sites += len(group.sites)
-            if groups > _REUSE_MAX_GROUPS or sites > _REUSE_MAX_SITES:
+            if count > _REUSE_MAX_GROUPS or sites > _REUSE_MAX_SITES:
                 return False
-            estimated_bytes += _estimated_group_bytes(group)
+            # This includes the serialized strings, canonical punctuation,
+            # and an allowance for retained Python groups, sites and hashes.
+            estimated_bytes += (
+                sizes[index] + 128 * (1 + len(group.sites))
+                if sizes is not None
+                else _estimated_group_bytes(group)
+            )
             if estimated_bytes > _REUSE_MAX_DERIVED_BYTES:
                 return False
     return True
@@ -544,14 +570,19 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         "observation": observation,
     }
     group_digests: dict[str, list[str]] = {}
+    encoded_group_sizes: dict[str, list[int]] = {}
     projected = OverlapProjection(group_limit, site_limit).project(
-        families, binding, cursor, group_digests=group_digests
+        families,
+        binding,
+        cursor,
+        group_digests=group_digests,
+        encoded_group_sizes=encoded_group_sizes,
     )
     prefix_token = projected.get("cursor_prefix")
     if (
         skipped.total() == 0
         and isinstance(prefix_token, str)
-        and _bounded_reuse(families)
+        and _bounded_reuse(families, encoded_group_sizes=encoded_group_sizes)
     ):
         structure._navigation_overlap_snapshot = _OverlapReuse(
             request, observation, families, binding, prefix_token, group_digests

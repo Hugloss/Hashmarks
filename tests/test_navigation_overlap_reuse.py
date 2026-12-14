@@ -418,8 +418,8 @@ def test_rebinding_cursor_does_not_rehash_groups(
         cm.structure._navigation_overlap_snapshot = None
         with patch.object(
             navigation_overlap_projection,
-            "packet_digest",
-            wraps=navigation_overlap_projection.packet_digest,
+            "packet_digest_with_size",
+            wraps=navigation_overlap_projection.packet_digest_with_size,
         ) as hashed:
             recomputed = cm.structure.navigation_profile(
                 path="src", overlap=True, overlap_preview=next_preview
@@ -478,3 +478,53 @@ def test_name_grouping_sorts_sites_only_once() -> None:
         ("b.py", 2),
         ("a.py", 3),
     ]
+
+
+def test_first_group_serialization_supplies_retention_bytes_without_second_walk(
+    tmp_path: Path,
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(
+                navigation_overlap,
+                "_estimated_group_bytes",
+                side_effect=AssertionError("group strings were walked twice"),
+            ),
+            patch.object(
+                navigation_overlap_projection,
+                "packet_digest_with_size",
+                wraps=navigation_overlap_projection.packet_digest_with_size,
+            ) as serialized,
+        ):
+            first = cm.structure.navigation_profile(path="src", overlap=True)
+            assert _family(first)["observed_groups"] == 54
+            assert cm.structure._navigation_overlap_snapshot is not None
+        assert serialized.call_count >= 54
+
+
+def test_canonical_encoded_sizes_keep_cursor_digest_and_memory_gate() -> None:
+    from hashmarks.codemap.repository_observation import (
+        packet_digest,
+        packet_digest_with_size,
+    )
+
+    group = navigation_overlap.OverlapGroup(
+        [navigation_overlap.OverlapSite("p.py", 1, "ångström" * 100)],
+        {"kind": "name"},
+    )
+    digest, size = packet_digest_with_size("navigation-overlap-group.v1", group)
+    assert digest == packet_digest("navigation-overlap-group.v1", group)
+    assert size > len("ångström" * 100)
+    family = {"file_names": [group]}
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 300):
+        assert not navigation_overlap._bounded_reuse(
+            family, encoded_group_sizes={"file_names": [size]}
+        )
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 10000):
+        assert navigation_overlap._bounded_reuse(
+            family, encoded_group_sizes={"file_names": [size]}
+        )
+    assert not navigation_overlap._bounded_reuse(
+        family, encoded_group_sizes={"file_names": []}
+    )

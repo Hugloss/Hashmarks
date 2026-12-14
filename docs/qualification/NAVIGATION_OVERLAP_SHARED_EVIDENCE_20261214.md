@@ -318,3 +318,41 @@ These are **instrumented operation-count improvements**, not a benchmarked
 CPU or latency speedup; failure and negative-result evidence is preserved.
 The group-digest vectors are private derived data and remain under the same
 source, policy, parser, byte and group/site admission boundaries.
+
+
+## Follow-up — one canonical group serialization for digest and retention
+
+The initial overlap sample still made two complete passes over string payloads:
+`OverlapProjection._prefix` serialized every `OverlapGroup` into canonical
+JSON to hash the complete sample, then `_bounded_reuse` traversed all site
+strings again to estimate retained cache memory. Both consume the same
+source-qualified, derived group data.
+
+The shared `packet_digest_with_size(domain, payload)` primitive now returns
+the **unchanged canonical packet digest and the length of the exact JSON
+bytes it hashed**, from one serialization. It is importable through
+`hashmarks.codemap.repository_observation` alongside the existing
+`packet_digest` function. It never authenticates input or reads a repository.
+
+On first observation, the overlap projection records these encoded byte
+lengths while calculating the group hashes it already needs for its cursor.
+Cache admission then traverses groups only to sum their **known** encoded
+lengths and a conservative constant overhead for group/site objects,
+without revisiting each path/name/qualname string. Independent group/site
+count ceilings and the 16 MiB retained-data ceiling still apply.
+Unqualified/incomplete size vectors fail closed rather than relaxing the
+budget, and the original `_estimated_group_bytes` remains available for
+independent small/diagnostic calls without recorded serialization.
+
+The 54-group two-file synthetic control asserts no call to the old
+string-walking estimator on the cold path, unchanged visible group counts,
+and 54+ single-pass group digest/size computations. Separate Unicode and
+oversized-budget controls confirm the exact digest format, byte lengths,
+and no cache admission when bounds cannot be established. Previous
+cross-preview and target-limit rebindings continue to reuse saved group
+fingerprints and never skip fresh per-request indexed source validation.
+
+**Result:** one canonical group serialization yields both digest and
+derived byte size. This is a work-count improvement; no measured CPU or
+overall wall-time speedup is claimed. Failed attempts, budget rejections,
+and other negative evidence remain in the CI history.

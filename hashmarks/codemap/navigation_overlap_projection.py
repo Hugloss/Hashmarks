@@ -11,7 +11,7 @@ from hashmarks.navigation_overlap_evidence import (
     OVERLAP_EVIDENCE_FAMILIES as _FAMILIES,
 )
 
-from .repository_observation import packet_digest
+from .repository_observation import packet_digest, packet_digest_with_size
 
 _CURSOR = re.compile(
     r"(o1\.[A-Za-z0-9_-]{43}\.)([0-4])\.(0|[1-9][0-9]{0,8})(?:\.([1-9][0-9]{0,8}))?"
@@ -107,18 +107,30 @@ def _prefix(
     families: dict[str, list[OverlapGroup]],
     *,
     group_digests: dict[str, list[str]] | None = None,
+    encoded_group_sizes: dict[str, list[int]] | None = None,
 ) -> str:
-    # A qualified source-group snapshot can rebind its cursor without hashing
-    # every retained site and group again. Only the binding digest changes.
+    # Qualified source groups can rebind their cursors without another walk.
+    # On a cold observation, collect canonical sizes while hashing each group
+    # once; the retention budget can consume these without reading sites again.
     if group_digests:
         identities = group_digests
     else:
-        identities = {
-            key: [
-                packet_digest("navigation-overlap-group.v1", group) for group in groups
-            ]
-            for key, groups in families.items()
-        }
+        identities: dict[str, list[str]] = {}
+        for key, groups in families.items():
+            hashes: list[str] = []
+            sizes: list[int] = []
+            for group in groups:
+                if encoded_group_sizes is None:
+                    hashes.append(packet_digest("navigation-overlap-group.v1", group))
+                else:
+                    digest, size = packet_digest_with_size(
+                        "navigation-overlap-group.v1", group
+                    )
+                    hashes.append(digest)
+                    sizes.append(size)
+            identities[key] = hashes
+            if encoded_group_sizes is not None:
+                encoded_group_sizes[key] = sizes
         if group_digests is not None:
             group_digests.update(identities)
     digest = packet_digest("navigation-overlap.v1", [binding, identities])
@@ -159,12 +171,18 @@ class OverlapProjection:
         *,
         precomputed_prefix: str | None = None,
         group_digests: dict[str, list[str]] | None = None,
+        encoded_group_sizes: dict[str, list[int]] | None = None,
     ) -> dict[str, object]:
         # Only the caller that validated the original complete sample may
         # supply its prior prefix; ordinary projections compute it anew.
         prefix = precomputed_prefix
         if cursor:
-            prefix = prefix or _prefix(binding, families, group_digests=group_digests)
+            prefix = prefix or _prefix(
+                binding,
+                families,
+                group_digests=group_digests,
+                encoded_group_sizes=encoded_group_sizes,
+            )
             if cursor.prefix != prefix:
                 raise ValueError("overlap cursor no longer matches this observation")
             cursor.validate(families[cursor.family], self.group_limit, self.site_limit)
@@ -173,7 +191,10 @@ class OverlapProjection:
             result[key], more = self._family(key, groups, cursor)
             if more:
                 prefix = prefix or _prefix(
-                    binding, families, group_digests=group_digests
+                    binding,
+                    families,
+                    group_digests=group_digests,
+                    encoded_group_sizes=encoded_group_sizes,
                 )
                 result["cursor_prefix"] = prefix
         return result
