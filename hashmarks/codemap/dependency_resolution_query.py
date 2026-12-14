@@ -445,7 +445,7 @@ def _predicate_package_selections(
         if classification["state"] == "match":
             matches.append(selection)
         if len(rows) < max_results:
-            rows.append({"selection": dict(selection), **classification})
+            rows.append({"selection": deepcopy(selection), **classification})
     complete = evidence["availability"] == "supported" and all(
         _coverage_complete(observation, context=context, kind="selection")
         for context in contexts
@@ -494,10 +494,15 @@ def _package_match(
             and row["context"] in contexts
         ],
     }
+    # The same edge or ownership claim can appear in several matches. Copy
+    # each retained row independently so edits cannot cross those boundaries.
     return {
-        "component": dict(component),
-        "selection": dict(selection),
-        **{kind: rows[:max_results] for kind, rows in evidence.items()},
+        "component": deepcopy(component),
+        "selection": deepcopy(selection),
+        **{
+            kind: [deepcopy(row) for row in rows[:max_results]]
+            for kind, rows in evidence.items()
+        },
         "omitted": {
             kind: max(0, len(rows) - max_results) for kind, rows in evidence.items()
         },
@@ -612,35 +617,33 @@ def dependency_package_query(
         or predicate is not None
         and bool(predicate["omitted_selection_count"])
     )
-    return deepcopy(
-        {
-            "selector": requested,
-            "package_identity": package_identity,
-            "match_count": len(selections),
-            "matches": matches,
-            "ambiguity": {
-                "multiple_selections": len(selections) > 1,
-                "multiple_versions": len({row["version"] for row in selections}) > 1,
-                "multiple_contexts": len(
-                    {
-                        context
-                        for row in selections
-                        for context in cast("Sequence[str]", row["contexts"])
-                        if context in contexts
-                    }
-                )
-                > 1,
-                "uniqueness": "not-established",
-            },
-            "contexts": inventory,
-            "truncation": "truncated" if truncated else "complete",
-            "bounds": {"max_results": max_results},
-            "evidence_scope": "retained-dependency-observation",
-            "authority": "qualified-external-observation",
-            "producer_authority": "caller-claimed",
-            **({"version_predicate": predicate} if predicate is not None else {}),
-        }
-    )
+    return {
+        "selector": requested,
+        "package_identity": package_identity,
+        "match_count": len(selections),
+        "matches": matches,
+        "ambiguity": {
+            "multiple_selections": len(selections) > 1,
+            "multiple_versions": len({row["version"] for row in selections}) > 1,
+            "multiple_contexts": len(
+                {
+                    context
+                    for row in selections
+                    for context in cast("Sequence[str]", row["contexts"])
+                    if context in contexts
+                }
+            )
+            > 1,
+            "uniqueness": "not-established",
+        },
+        "contexts": inventory,
+        "truncation": "truncated" if truncated else "complete",
+        "bounds": {"max_results": max_results},
+        "evidence_scope": "retained-dependency-observation",
+        "authority": "qualified-external-observation",
+        "producer_authority": "caller-claimed",
+        **({"version_predicate": predicate} if predicate is not None else {}),
+    }
 
 
 @dataclass(frozen=True)
