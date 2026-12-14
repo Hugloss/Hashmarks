@@ -1093,6 +1093,20 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def has_python_import_root(self, root: str) -> bool:
+        """Include namespace descendants and hidden files without exposing paths."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        self._count_read("has_python_import_root")
+        with self._lock:
+            row = self._db.execute(
+                """SELECT 1 FROM file_map WHERE language='python'
+                   AND substr(module_name,1,instr(module_name||'.','.')-1)=?
+                   LIMIT 1""",
+                (root,),
+            ).fetchone()
+        return row is not None
+
     def module_paths(self, module: str) -> list[str]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)

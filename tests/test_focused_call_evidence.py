@@ -20,8 +20,12 @@ def test_call_display_distinguishes_native_outcomes_before_the_row_cap(
 ) -> None:
     root = tmp_path / "source"
     root.mkdir()
+    # Competing repository owners make the aliased call unresolved.
+    (root / "service.py").write_text("def send(value): return value\n")
+    (root / "service").mkdir()
+    (root / "service" / "__init__.py").write_text("def send(value): return value\n")
     (root / "worker.py").write_text(
-        "from external import send as forward\n"
+        "from service import send as forward\n"
         "def local(value): return value\n"
         "def run(value):\n"
         "    print(value)\n"
@@ -57,6 +61,22 @@ def test_call_display_distinguishes_native_outcomes_before_the_row_cap(
             key: assert_object(edge["candidate_search"])[key]
             for key in ("completeness", "truncation")
         }
+
+
+def test_call_display_preserves_an_unindexed_import_without_claiming_a_target(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "worker.py").write_text(
+        "from external import send as forward\ndef run(value): return forward(value)\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality("worker.py::run", max_depth=1)
+    view = call_view(packet)
+    assert view["unresolved_calls"] == 0
+    assert view["external_or_unindexed_calls"] == 1
+    (row,) = _show(view["calls"])
+    assert row["resolution"] == "external-or-unindexed"
+    assert row["resolved_symbol_id"] is None
 
 
 def test_repeated_calls_keep_individual_sites_and_mixed_qualifications(

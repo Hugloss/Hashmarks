@@ -10,10 +10,10 @@ validation, traversal dispatch and two negative-evidence result shapes.
 This change keeps the existing module owner and public contracts. It separates
 request qualification, lookup evidence, graph evidence and result projection.
 The focused and broader behavior rings pass, and per-function complexity falls.
-**Complete structural-locality qualification remains OPEN:** decorated
-constructor calls remain unresolved, and the deeper navigation measurement grows.
-This is a reviewable contract-clarity improvement, not a closed navigation-cost
-or runtime-performance improvement.
+The [latest bounded recheck](#call-classification-recheck) has no unresolved
+repository calls on the reconstructed targets. The deeper navigation
+measurement grows. The original whole-repository fingerprint remains
+unconfirmed, and the native relationship sets remain incomparable.
 
 The parent and frozen analyzer are
 `4fe24182661cb5e97d2ddaec3a7d3692236d9f10`. The implementation/test snapshot is Git
@@ -88,7 +88,7 @@ increases by 40 lines and two call steps. All observed production context remain
 in one file. The same 174 verifier-file associations and six exact entry callers
 are retained; these counts do not claim sufficient behavioral coverage.
 
-### Structural qualification still open
+### Original structural qualification
 
 The same frozen analyzer, target and explicit call/reference limits of 1,024 were
 used before and after, at matched depths 1, 3 and 4. Bounds are complete; the
@@ -127,8 +127,8 @@ same bounds at depths 1, 3 and 4 and seven stage measurements at depth 1.
 The updated analyzer resolves both original calls to `_TopologyEdges` and all
 three new calls to `_QueryRequest` and `_QueryEvidence`. At depth 4 the class
 declarations now contribute to the observed context, which grows from 450
-to 507 lines across the refactor. The remaining 23 and 26 unresolved calls
-are `row.get` and `cast`. Complete structural locality remains **OPEN**.
+to 507 lines across the refactor. That analyzer still classified 23 and 26
+calls to `row.get` and `cast` as unresolved.
 
 The reconstructed trees and measured source identities match the frozen
 inputs. All 179 frozen focused tests passed on both trees, and all 294 broader
@@ -138,6 +138,33 @@ The after-state repository fingerprint differs from the original
 receipt, including when rerun with the original analyzer from `4fe2418`.
 The recheck records both identities and leaves the original whole-repository
 comparison unconfirmed.
+
+### Call classification recheck
+
+The [call recheck](evidence/dependency-query-refactor-20261214/locality-call-recheck.json)
+uses the same reconstructed targets, depths and bounds. Each measurement
+holds the analyzer fixed across the two targets. The control is `f213577`.
+
+| Depth 4 | Before refactor | After refactor |
+| --- | ---: | ---: |
+| Control unresolved repository calls | 23 | 26 |
+| Rechecked unresolved repository calls | 0 | 0 |
+| Rechecked external or unindexed calls | 180 | 178 |
+| Context lines | 450 | 507 |
+
+Both targets have 15 calls on comprehension receivers. The remaining eight
+and eleven calls respectively use a directly imported name with no indexed
+Python package root. The observer retains all of them in
+`external_or_unindexed_calls`. It infers neither an implementation for
+`row.get` nor the runtime origin of `cast`. The two analyzers returned
+identical nodes, edges, candidate IDs and verification paths across all 13
+packets. No new exact caller was inferred.
+
+The 179 focused tests passed on both trees and the 294 broader cases passed
+on the refactored tree. Repeating the measurement reproduced all 13 packets
+and three deltas byte for byte. This resolves the call classification issue
+for these inputs. The historical fingerprint and native relationship
+comparison limits above still apply.
 
 ## Behavior preservation and validation
 
