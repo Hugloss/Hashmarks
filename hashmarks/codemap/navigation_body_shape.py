@@ -70,39 +70,59 @@ def _arguments(node: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.arg
     )
 
 
-def _local_bindings(
+@dataclass(slots=True)
+class _BodyNodeFacts:
+    """Disposable bounded syntax facts shared by body-shape calculations."""
+
+    bindings: dict[str, tuple[str, int]]
+    identifiers: list[tuple[str, object]]
+    literals: list[ast.Constant]
+    unsupported_scope: bool = False
+    unsupported_syntax: bool = False
+
+
+def _collect_body_node_facts(
     parameters: Sequence[ast.arg], nodes: Sequence[ast.AST]
-) -> dict[str, tuple[str, int]]:
-    # A store to a parameter must not collapse onto a new local at the same
-    # ordinal. Unused trailing arguments also cannot shift local numbering.
-    bindings = {
-        parameter.arg: ("parameter", index)
-        for index, parameter in enumerate(parameters)
-    }
+) -> _BodyNodeFacts:
+    """Derive bindings, names, constants and exclusions in one node-list pass.
+
+    The body tree is already bounded by observe_python_body. This collector
+    does not walk another AST, interpret values, or retain any facts outside
+    that single body observation.
+    """
+    facts = _BodyNodeFacts(
+        bindings={
+            parameter.arg: ("parameter", index)
+            for index, parameter in enumerate(parameters)
+        },
+        identifiers=[],
+        literals=[],
+    )
     local_index = 0
     for node in nodes:
+        facts.unsupported_scope |= isinstance(node, _UNSUPPORTED_BINDINGS)
+        if sys.version_info >= (3, 14):
+            facts.unsupported_syntax |= isinstance(node, ast.TemplateStr)
+
+        field_name = _IDENTIFIER_FIELDS.get(type(node))
+        if field_name is not None:
+            facts.identifiers.append((type(node).__name__, getattr(node, field_name)))
+        if isinstance(node, ast.Constant):
+            facts.literals.append(node)
+
         name = None
         if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
             name = node.id
         elif isinstance(node, ast.ExceptHandler):
             name = node.name
-        if name is not None and name not in bindings:
-            bindings[name] = ("local-binding", local_index)
+        if name is not None and name not in facts.bindings:
+            facts.bindings[name] = ("local-binding", local_index)
             local_index += 1
-    return bindings
+    return facts
 
 
 def _digest(value: object) -> bytes:
     return sha256(repr(value).encode("utf-8")).digest()
-
-
-def _identifiers(nodes: Sequence[ast.AST]) -> bytes:
-    fields = [
-        (type(node).__name__, getattr(node, field_name))
-        for node in nodes
-        if (field_name := _IDENTIFIER_FIELDS.get(type(node))) is not None
-    ]
-    return _digest(fields)
 
 
 @dataclass(frozen=True)
@@ -149,28 +169,29 @@ def _shape_observation(
         return BodySyntaxObservation(
             "observed", len(nodes), "parameter-limit", exact=exact
         )
-    if len({arg.arg for arg in parameters}) != len(parameters) or any(
-        isinstance(item, _UNSUPPORTED_BINDINGS) for item in nodes
-    ):
+    if len({arg.arg for arg in parameters}) != len(parameters):
         return BodySyntaxObservation(
             "observed", len(nodes), "unsupported-scope", exact=exact
         )
-    if sys.version_info >= (3, 14) and any(
-        isinstance(item, ast.TemplateStr) for item in nodes
-    ):
+    facts = _collect_body_node_facts(parameters, nodes)
+    if facts.unsupported_scope:
+        return BodySyntaxObservation(
+            "observed", len(nodes), "unsupported-scope", exact=exact
+        )
+    if facts.unsupported_syntax:
         # A template retains authored expression text alongside its AST.
         return BodySyntaxObservation(
             "observed", len(nodes), "unsupported-syntax", exact=exact
         )
-    shape = _BodyShape(_local_bindings(parameters, nodes)).value(block)
-    literals = tuple(ast.dump(item) for item in nodes if isinstance(item, ast.Constant))
+    shape = _BodyShape(facts.bindings).value(block)
+    literals = tuple(ast.dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
         len(nodes),
         "observed",
         exact=exact,
         shape=_digest(shape),
-        identifiers=_identifiers(nodes),
+        identifiers=_digest(facts.identifiers),
         literals=_digest(literals),
     )
 
