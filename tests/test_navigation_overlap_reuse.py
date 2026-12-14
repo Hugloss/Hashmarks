@@ -79,8 +79,8 @@ def test_source_edit_rejects_reuse_and_old_cursor(tmp_path: Path) -> None:
         _write(tmp_path, "src/settings_1.py", updated)
         with patch.object(
             navigation_overlap,
-                "_observe_file",
-                wraps=navigation_overlap._observe_file,
+            "_observe_file",
+            wraps=navigation_overlap._observe_file,
         ) as observe:
             with pytest.raises(ValueError, match="no longer matches"):
                 cm.structure.navigation_profile(
@@ -212,8 +212,8 @@ def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
         old_cursor = _cursor(first)
         with patch.object(
             navigation_overlap,
-                "_observe_file",
-                wraps=navigation_overlap._observe_file,
+            "_observe_file",
+            wraps=navigation_overlap._observe_file,
         ) as observe:
             with pytest.raises(ValueError, match="no longer matches"):
                 cm.structure.navigation_profile(
@@ -238,8 +238,8 @@ def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) 
         scanned.append("injected/path.py")
         with patch.object(
             navigation_overlap,
-                "_observe_file",
-                wraps=navigation_overlap._observe_file,
+            "_observe_file",
+            wraps=navigation_overlap._observe_file,
         ) as observe:
             next_page = cm.structure.navigation_profile(
                 path="src", overlap=True, overlap_cursor=old_cursor
