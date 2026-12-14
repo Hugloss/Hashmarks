@@ -325,9 +325,9 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "navigation_profile",
         (
-            "Profile exact symbols or longest functions. overlap=true compares scoped "
-            "files; overlap_file_limit is 1–4096 (default 256). Continue with "
-            "overlap_cursor=cursor_prefix + next_cursor/next_sites_cursor."
+            "Profile symbols or longest functions. overlap_file_limit 1–4096. "
+            "overlap_preview=wide shows 32 groups/8 sites (default 8/4). "
+            "Continue using overlap_cursor and returned cursor_prefix+suffix."
         ),
         "navigation_profile",
     ),
