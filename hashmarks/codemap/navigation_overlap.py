@@ -52,7 +52,6 @@ _REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
 _MAX_RETAINED_NAME_KEYS = 4096
 
 
-
 @dataclass(frozen=True)
 class _OverlapReuse:
     """One bounded derived sample; no source bytes or syntax trees retained."""
