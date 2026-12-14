@@ -67,7 +67,7 @@ class ContextDisclosure(str, Enum):
         return None if index + 1 == len(order) else order[index + 1]
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class SymbolRecord:
     name: str
     qualname: str
@@ -103,7 +103,7 @@ class SymbolRecord:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class EdgeRecord:
     source: str | None
     kind: str
