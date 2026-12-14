@@ -37,9 +37,10 @@ def test_all_families_use_public_api_without_source_observation(tmp_path: Path) 
     assert defaults.observed_groups == 54
     assert len(defaults.groups) == 8
     assert defaults.repository_identity == packet["repository_identity"]
-    assert defaults.measurement_configuration_identity == packet[
-        "measurement_configuration_identity"
-    ]
+    assert (
+        defaults.measurement_configuration_identity
+        == packet["measurement_configuration_identity"]
+    )
     assert defaults.evidence_identity == packet["evidence_identity"]
     assert defaults.negative_evidence_admissible is False
     assert defaults.freshness == packet["freshness"]
