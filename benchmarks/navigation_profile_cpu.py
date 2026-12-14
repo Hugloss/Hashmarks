@@ -119,14 +119,18 @@ def summarize_profile(
     buckets: dict[str, float] = defaultdict(float)
     anchors: dict[str, dict[str, float | int]] = {}
     hot: list[dict[str, object]] = []
-    stats = pstats.Stats(profiler)
+    # pstats.Stats exposes the runtime map, but typeshed omits its attribute.
+    rows = cast(
+        "dict[tuple[str, int, str], tuple[int, int, float, float, object]]",
+        vars(pstats.Stats(profiler))["stats"],
+    )
     for (filename, _line, function), (
         _primitive,
         calls,
         own,
         cumulative,
         _callers,
-    ) in stats.stats.items():
+    ) in rows.items():
         module = _owned_module(filename, package_root)
         buckets[_owner_bucket(module)] += own
         if module is None:
