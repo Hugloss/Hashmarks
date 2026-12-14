@@ -45,6 +45,7 @@ _MAX_BODY_NODES = 512
 MAX_OVERLAP_FILES = 4096
 _REUSE_MAX_GROUPS = 8192
 _REUSE_MAX_SITES = 32768
+_REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
 
 
 @dataclass(frozen=True)
@@ -363,14 +364,44 @@ def _source_sample_still_current(
     return True
 
 
-def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
-    group_count = sum(len(groups) for groups in families.values())
-    if group_count > _REUSE_MAX_GROUPS:
-        return False
-    return (
-        sum(len(group.sites) for groups in families.values() for group in groups)
-        <= _REUSE_MAX_SITES
+def _estimated_group_bytes(group: OverlapGroup) -> int:
+    """Bound the retained strings and structural overhead, not only site counts."""
+    fields = sum(
+        len(value.encode("utf-8", "surrogatepass"))
+        for pair in group.facts.items()
+        for value in pair
     )
+    sites = sum(
+        128
+        + sum(
+            len(value.encode("utf-8", "surrogatepass"))
+            for value in (
+                site.path,
+                site.name,
+                site.kind,
+                site.owner,
+                site.qualname,
+                site.target,
+            )
+        )
+        for site in group.sites
+    )
+    return 128 + fields + sites
+
+
+def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
+    """Admit one bounded group snapshot; otherwise recompute on continuation."""
+    groups = sites = estimated_bytes = 0
+    for family in families.values():
+        for group in family:
+            groups += 1
+            sites += len(group.sites)
+            if groups > _REUSE_MAX_GROUPS or sites > _REUSE_MAX_SITES:
+                return False
+            estimated_bytes += _estimated_group_bytes(group)
+            if estimated_bytes > _REUSE_MAX_DERIVED_BYTES:
+                return False
+    return True
 
 
 def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
