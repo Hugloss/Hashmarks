@@ -1,0 +1,83 @@
+{
+  "scope": "Direct calls on the two reconstructed dependency-query trees at depth 4. Each measurement holds its analyzer fixed across both trees.",
+  "target": "hashmarks/codemap/dependency_resolution_query.py::dependency_query",
+  "control_commit": "f2135776f4aea3d47840aa0eeb69d26b4a53ce01",
+  "control_implementation": "sha256:c7e20be510bdd60b11634bbc719e1b34d865a94351f787ceee37e7b58e7943ce",
+  "recheck_implementation": "sha256:e5310297eda0ae07096109e4ff69e1ae7fbf719da984edc1f15476ca5f5bb38b",
+  "parser_provenance": {
+    "parser_configuration_identity": "sha256:d5ff80fd276026cfc9a91af126c3f7d387a23e10a4ba69ffa20035a4737e4a97",
+    "python_grammar": "hashmarks.python-source.v3:cpython:3.11.17"
+  },
+  "bounds": {
+    "call_limit_per_symbol": 1024,
+    "call_resolution": "unambiguous-indexed-symbol-only",
+    "max_depth": 4,
+    "ref_limit_per_symbol": 1024,
+    "refresh": true,
+    "target_resolution": "exact-path-qualname",
+    "verification_max_depth": 3
+  },
+  "before": {
+    "target_tree": "49564b5c2148fabbe4fb4fe2f8d2500993622616",
+    "repository_identity": "sha256:6d123d0200ed8bab2d3d9e2f22d14312cbdb85deaba69baa1abaccb154a5fbc8",
+    "source_identity": "sha256:8114304ff61dc6945f510a863014ceac7f0fe24fcea59f543609dd0969850170",
+    "control_evidence_identity": "sha256:ab1ef89a9e5207b30f4b1404567826c8388fc5248e61f1511eba8cdd59574ca6",
+    "recheck_evidence_identity": "sha256:5db319f50d47d61727b6e17c62ffde4b7f4736c055e4a46d6daaf107b21bf8bf",
+    "reclassified_calls": {
+      "row.get": 15,
+      "cast": 8
+    },
+    "unresolved_call_count": 0,
+    "external_or_unindexed_call_count": 180,
+    "context_lines": 450,
+    "target_exact_caller_count": 6
+  },
+  "after": {
+    "target_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
+    "repository_identity": "sha256:425476013a2350075b1ec77068b390cd308e74d8408f439a2fcaaa1c631e09a5",
+    "source_identity": "sha256:c20a18a948066f32fa69f6cc0946c954edc89971bb9041f811e4ddbf32524ef5",
+    "control_evidence_identity": "sha256:b8468d48746c67811d6fea6419b791b74e03e5473a92a10ac257bd4bca19f5f8",
+    "recheck_evidence_identity": "sha256:3228e4efe742a40185a9ab15edf7f0aa5b1496d36490a57e1189d79a6cba79dc",
+    "reclassified_calls": {
+      "row.get": 15,
+      "cast": 11
+    },
+    "unresolved_call_count": 0,
+    "external_or_unindexed_call_count": 178,
+    "context_lines": 507,
+    "target_exact_caller_count": 6
+  },
+  "comparisons": [
+    {
+      "depth": 1,
+      "evidence_identity": "sha256:c29e523b939cb16238f956ab8c56dee9a49b4938550cbe206ff8eb0eaa1b0a80"
+    },
+    {
+      "depth": 3,
+      "evidence_identity": "sha256:f7976005d9d58ba55d0905c07ca1c80fa3e4d2e6406a501b1b3697edf7c66fc2"
+    },
+    {
+      "depth": 4,
+      "evidence_identity": "sha256:c8dfe97c1c49be443f8063c7848bd8f2df442a1108ae93be71cbb5ac646e814d"
+    }
+  ],
+  "observations": {
+    "verified_packets": 13,
+    "stage_packets": 7,
+    "byte_identical_repeat_deltas": 3,
+    "byte_identical_repeat_packets": 13,
+    "all_candidate_and_reference_bounds_complete": true,
+    "unchanged_nodes_edges_candidates_and_verification_paths": true,
+    "direct_test_callers": 5
+  },
+  "frozen_tests": {
+    "rings": "manifest.json focused_ring on both trees and broader_ring on the refactored tree",
+    "before_passed": 179,
+    "after_passed": 473
+  },
+  "limits": [
+    "No runtime receiver or external implementation was resolved.",
+    "Native relationship sets remain incomparable.",
+    "This observation does not reproduce the original after-state repository identity."
+  ]
+}

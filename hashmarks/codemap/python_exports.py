@@ -7,7 +7,7 @@ from enum import Enum
 from itertools import chain
 from threading import RLock
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from weakref import WeakKeyDictionary
 
 from .model import symbol_occurrence_parts
@@ -338,69 +338,77 @@ def _comprehension_body(
         yield node.elt
 
 
-def _expression_bound_call(
-    node: ast.AST, name: str, line: int, bound: bool = False
-) -> bool:
+_ExpressionCallScope = Literal["outer", "local", "uncertain"]
+
+
+def _lambda_body_scope(
+    node: ast.Lambda, name: str, scope: _ExpressionCallScope
+) -> _ExpressionCallScope:
+    if scope == "uncertain":
+        return scope
+    if _arguments_bind(node.args, name):
+        return "local"
+    # A walrus shadows the outer binding even before its assignment.
+    return "uncertain" if _writes_name(node.body, name) else scope
+
+
+def _expression_children(
+    node: ast.AST, name: str, scope: _ExpressionCallScope
+) -> Iterator[tuple[ast.AST, _ExpressionCallScope]]:
+    """Evaluate defaults and the first iterable before entering expression scope."""
+    if isinstance(node, ast.Lambda):
+        for value in chain(node.args.defaults, node.args.kw_defaults):
+            if value is not None:
+                yield value, scope
+        yield node.body, _lambda_body_scope(node, name, scope)
+    elif isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
+        yield node.generators[0].iter, scope
+        if scope != "uncertain" and any(
+            _writes_name(generator.target, name) for generator in node.generators
+        ):
+            scope = "local"
+        # Assigning to an attribute or subscript evaluates its receiver here.
+        for value in chain(
+            (generator.target for generator in node.generators),
+            _comprehension_body(node),
+        ):
+            yield value, scope
+    else:
+        for child in _binding_children(node):
+            yield child, scope
+
+
+def _expression_call_scopes(
+    node: ast.AST, name: str, line: int, scope: _ExpressionCallScope = "outer"
+) -> Iterator[_ExpressionCallScope]:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        # Headers execute before their declaration publishes its binding. The
-        # final file binding therefore cannot qualify a self-named header call.
-        # Decorators may precede the declaration's own lineno.
-        return any(
-            _expression_bound_call(child, name, line, bound or node.name == name)
-            for child in _binding_children(node)
-        )
-    start = getattr(node, "lineno", None)
-    if start is not None and not start <= line <= (
-        getattr(node, "end_lineno", None) or start
-    ):
-        return False
+        # Headers execute before publication. Decorators may precede the
+        # declaration's own line, so inspect them before applying line bounds.
+        if node.name == name:
+            scope = "uncertain"
+    else:
+        start = getattr(node, "lineno", None)
+        if start is not None and not start <= line <= (
+            getattr(node, "end_lineno", None) or start
+        ):
+            return
     if (
         isinstance(node, ast.Call)
-        and bound
         and python_reference_line(node.func) == line
         and _call_uses_name(node, name)
     ):
-        return True
-    if isinstance(node, ast.Lambda):
-        defaults = [
-            *node.args.defaults,
-            *(value for value in node.args.kw_defaults if value is not None),
-        ]
-        return any(
-            _expression_bound_call(value, name, line, bound) for value in defaults
-        ) or _expression_bound_call(
-            node.body,
-            name,
-            line,
-            bound or _arguments_bind(node.args, name) or _writes_name(node.body, name),
-        )
-    if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
-        local = bound or any(
-            _writes_name(generator.target, name) for generator in node.generators
-        )
-        # Assigning to an attribute or subscript evaluates its receiver here.
-        expressions = chain(
-            (generator.target for generator in node.generators),
-            _comprehension_body(node),
-        )
-        return _expression_bound_call(
-            node.generators[0].iter, name, line, bound
-        ) or any(
-            _expression_bound_call(value, name, line, local) for value in expressions
-        )
-    return any(
-        _expression_bound_call(child, name, line, bound)
-        for child in _binding_children(node)
-    )
+        yield scope
+    for child, child_scope in _expression_children(node, name, scope):
+        yield from _expression_call_scopes(child, name, line, child_scope)
 
 
-def python_expression_call_binds(
+def python_expression_call_scope(
     snapshot: PythonAstSnapshot, source: str, name: str, line: int
-) -> bool:
-    """Observe call-site shadowing without leaking expression locals into their parent.
+) -> _ExpressionCallScope:
+    """Distinguish expression-local receivers from unresolved shadowing.
 
-    The compact call index has line coordinates only. A same-line collision
-    therefore preserves uncertainty for every call with that receiver spelling.
+    The compact index identifies calls by line. An outer and a local use of
+    the same receiver on that line cannot separately qualify either call.
     """
     body = snapshot.tree.body
     if source:
@@ -408,9 +416,16 @@ def python_expression_call_binds(
             snapshot.function_definitions_by_qualname, source
         )
         if len(functions) != 1:
-            return True
+            return "uncertain"
         body = functions[0].body
-    return any(_expression_bound_call(statement, name, line) for statement in body)
+    scopes: set[_ExpressionCallScope] = {
+        scope
+        for statement in body
+        for scope in _expression_call_scopes(statement, name, line)
+    }
+    if len(scopes) > 1:
+        return "uncertain"
+    return scopes.pop() if scopes else "outer"
 
 
 def python_source_functions(

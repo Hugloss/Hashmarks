@@ -60,10 +60,16 @@ class PythonLocalCallBindings:
     dataclass_constructors: frozenset[int]
     uncertain_member_writes: frozenset[str | None]
 
-    def dataclass_decorator_may_change(self) -> bool:
+    def member_write_uncertain(self, member: str) -> bool:
         # A later deletion or rebinding can obscure an earlier writer's origin.
-        return self.import_write_matches(0, ("dataclasses", "dataclass")) or not (
-            self.uncertain_member_writes.isdisjoint({"dataclass", None})
+        return (
+            member in self.uncertain_member_writes
+            or None in self.uncertain_member_writes
+        )
+
+    def dataclass_decorator_may_change(self) -> bool:
+        return self.import_write_matches(0, ("dataclasses", "dataclass")) or (
+            self.member_write_uncertain("dataclass")
         )
 
     def function_from_aliases(self, name: str) -> Iterator[tuple[str, str]]:

@@ -168,6 +168,7 @@ CACHE_OWNERS = {
             "_symbols_cache",
             "_file_row_cache",
             "_module_paths_cache",
+            "_python_import_root_cache",
             "_exact_symbols_cache",
             "_refs_cache",
             "_edges_from_cache",

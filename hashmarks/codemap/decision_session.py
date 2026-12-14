@@ -184,6 +184,7 @@ class DecisionScope:
         self._symbols_cache: dict[tuple[int, str], list[dict[str, object]]] = {}
         self._file_row_cache: dict[tuple[int, str], dict[str, object] | None] = {}
         self._module_paths_cache: dict[tuple[int, str], tuple[str, ...]] = {}
+        self._python_import_root_cache: dict[tuple[int, str], bool] = {}
         self._exact_symbols_cache: dict[
             tuple[int, tuple[str, ...]], tuple[int, tuple[dict[str, object], ...]]
         ] = {}
@@ -291,6 +292,7 @@ class DecisionScope:
         self._symbols_cache.clear()
         self._file_row_cache.clear()
         self._module_paths_cache.clear()
+        self._python_import_root_cache.clear()
         self._exact_symbols_cache.clear()
         self._refs_cache.clear()
         self._edges_from_cache.clear()
@@ -698,6 +700,17 @@ class DecisionScope:
         value = None if row is None else dict(row)
         self._file_row_cache[key] = value
         return value
+
+    def has_python_import_root(self, root: str) -> bool:
+        """Reuse only an indexed root observation in this decision generation."""
+        if self._depth <= 0 or self._generation is None:
+            return self._store.has_python_import_root(root)
+        key = self._generation, root
+        if key not in self._python_import_root_cache:
+            self._python_import_root_cache[key] = self._store.has_python_import_root(
+                root
+            )
+        return self._python_import_root_cache[key]
 
     def module_paths(self, module: str) -> list[str]:
         normalized = module.strip(".")
