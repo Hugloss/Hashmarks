@@ -79,7 +79,8 @@ def source_member_once(
     if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
         raise ValueError("max_bytes must be a non-negative integer or None")
     rel = normalize_relative_path(relpath, allow_root=False)
-    scope = source.reads.scope
+    read_owner = getattr(source, "reads", None)
+    scope = getattr(read_owner, "scope", None)
     memo = scope.source_member_reads if scope is not None else None
     cached = memo.get(rel) if memo is not None else None
     if cached is not None:
