@@ -37,6 +37,8 @@ _MAX_FILES = 256
 _MAX_BYTES = 8 * 1024 * 1024
 _MAX_GROUPS = 8
 _MAX_SITES = 4
+_WIDE_GROUPS = 32
+_WIDE_SITES = 8
 _MAX_BODY_NODES = 512
 MAX_OVERLAP_FILES = 4096
 
@@ -49,6 +51,13 @@ def validate_overlap_file_limit(value: int | None) -> int:
         raise ValueError(
             f"overlap_file_limit must be between 1 and {MAX_OVERLAP_FILES}"
         )
+    return value
+
+
+def validate_overlap_preview(value: str | None) -> str | None:
+    """Only an explicit wider projection changes the default preview budget."""
+    if value is not None and (type(value) is not str or value != "wide"):
+        raise ValueError("overlap_preview must be 'wide' when supplied")
     return value
 
 
@@ -323,9 +332,16 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
     repository_identity: str,
     cursor: OverlapCursor | None,
     file_limit: int | None = None,
+    preview: str | None = None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     file_limit = validate_overlap_file_limit(file_limit)
+    preview = validate_overlap_preview(preview)
+    group_limit, site_limit = (
+        (_WIDE_GROUPS, _WIDE_SITES)
+        if preview == "wide"
+        else (_MAX_GROUPS, _MAX_SITES)
+    )
     paths = (
         sorted({target.split("::", 1)[0] for target in targets})
         if targets
@@ -345,8 +361,9 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
         "bounds": {
             "files": file_limit,
             "bytes": _MAX_BYTES,
-            "groups_per_family": _MAX_GROUPS,
-            "sites_per_group": _MAX_SITES,
+            "groups_per_family": group_limit,
+            "sites_per_group": site_limit,
+            **({"preview": preview} if preview is not None else {}),
             "python_body_nodes": _MAX_BODY_NODES,
         },
         "scanned_path_range": [sample[0], sample[-1]] if sample else [],
@@ -372,7 +389,7 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
     }
     return {
         **observation,
-        **OverlapProjection(_MAX_GROUPS, _MAX_SITES).project(
+        **OverlapProjection(group_limit, site_limit).project(
             families,
             {
                 "repository_identity": repository_identity,
