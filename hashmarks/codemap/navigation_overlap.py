@@ -365,7 +365,7 @@ def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
     )
 
 
-def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and scan bounds
+def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bindings
     structure: RepositoryStructure,
     prefix: str,
     targets: tuple[str, ...],
