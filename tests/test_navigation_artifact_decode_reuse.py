@@ -185,8 +185,10 @@ def test_invalid_cache_budget_fails_explicitly(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, invalid: str
 ) -> None:
     monkeypatch.setenv("HASHMARKS_DECODE_REUSE_PAYLOAD_MIB", invalid)
+    database = tmp_path / "artifact.sqlite3"
     with pytest.raises(ValueError, match="integer from 0 to 64"):
-        ArtifactStore(tmp_path / "artifact.sqlite3")
+        ArtifactStore(database)
+    assert not database.exists()
 
 
 def test_cache_economics_invalidates_after_external_mutation(
