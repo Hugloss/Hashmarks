@@ -259,3 +259,23 @@ These controls address memory safety, not a measured runtime speedup.
 The canonical per-request source-byte memo is independently limited to
 8 MiB and 4,096 members. Both caches preserve their separate
 source/derived authority responsibilities.
+
+
+## Follow-up — prevent accidental raw-byte memo disclosure
+
+The read scope is an integration surface used by other CodeMap operations.
+A mutable `source_member_reads` field and the default dataclass
+`repr` previously made it easy for a caller to inspect or accidentally
+log retained source bytes. The memo is now a **private** read-scope
+implementation detail (`_source_member_reads`), its payload objects do
+not expose bytes in their representations, and mutation/lookup helpers
+are internal-only. The supported observable method is still the
+scalar-only `scope.source_statistics()`, which returns no path or raw
+content. This is ordinary Python API encapsulation, not an attempt to
+enforce a security boundary against arbitrary in-process introspection.
+Public target/overlap evidence adapters remain unchanged.
+
+The current candidate also retains the independent 4096-member and
+8 MiB byte limits for successful source observations, and a 16 MiB
+estimated derived-overlap payload limit. Exceeding any capacity
+continues to use the canonical source or group derivation path.

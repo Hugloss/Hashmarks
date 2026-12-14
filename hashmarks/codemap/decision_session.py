@@ -48,13 +48,13 @@ class ReadScope:
     indexed_line_counts: dict[tuple[str, str], int] = field(
         default_factory=dict, init=False, repr=False
     )
-    source_member_reads: SourceMemberReadReuse = field(
+    _source_member_reads: SourceMemberReadReuse = field(
         default_factory=SourceMemberReadReuse, init=False, repr=False
     )
 
     def source_statistics(self) -> dict[str, int | bool]:
         """Report bounded read reuse without exposing any retained source."""
-        return self.source_member_reads.statistics()
+        return self._source_member_reads.statistics()
 
 
 _P = ParamSpec("_P")
@@ -364,7 +364,7 @@ class DecisionScope:
                 self._diagnostics_last = self._decision_diagnostics_receipt()
         finally:
             if self._scope is not None:
-                self._scope.source_member_reads.clear()
+                self._scope._source_member_reads.clear()
             self._diagnostics_enabled = False
             self._generation = None
             self._scope = None
