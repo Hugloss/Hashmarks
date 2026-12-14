@@ -1,0 +1,157 @@
+{
+  "baseline": {
+    "focused_direct": {
+      "failed": 0,
+      "passed": 19,
+      "sha256": "8583c5e02e2db779fd7fe2382a8ea7fc0c023d59af680854a54cd4f84ed98db6",
+      "skipped": 0
+    },
+    "focused_existing": {
+      "failed": 0,
+      "output": "........................................................................ [ 45%]\n........................................................................ [ 90%]\n................                                                         [100%]\n160 passed in 4.42s\n",
+      "passed": 160,
+      "skipped": 0
+    }
+  },
+  "candidate": {
+    "broader": {
+      "failed": 0,
+      "file_count": 13,
+      "output": "........................................................................ [ 24%]\n........................................................................ [ 48%]\n........................................................................ [ 73%]\n........................................................................ [ 97%]\n......                                                                   [100%]\n294 passed in 51.32s\n",
+      "passed": 294,
+      "skipped": 0
+    },
+    "documentation": {
+      "failed": 0,
+      "output": "..                                                                       [100%]\n2 passed in 0.18s\n",
+      "passed": 2,
+      "skipped": 0
+    },
+    "focused": {
+      "failed": 0,
+      "output": "........................................................................ [ 40%]\n........................................................................ [ 80%]\n...................................                                      [100%]\n179 passed in 3.37s\n",
+      "passed": 179,
+      "skipped": 0
+    }
+  },
+  "distinct_candidate_test_cases": 475,
+  "frozen_test_bytes_preserved": true,
+  "implementation_test_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
+  "measured_repository_identity": "sha256:fcb646be7af8f8801be3b6eeee78eb919b150f5a6ced80a17155abd8e278319c",
+  "qualification_limits": [
+    "No full-suite or release claim",
+    "Supplementary differential outcomes are not pytest cases",
+    "Complete structural-locality gate remains open",
+    "Timings are diagnostic only",
+    "Final extracted-artifact replay is recorded in the PR"
+  ],
+  "retained_artifact_followup": {
+    "candidate_source_sha256_unchanged": true,
+    "commit": "02744ce2729f1632e01c1429e8c4314be2545a95",
+    "final_replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1",
+    "first_commit": "a2730adedda15e64df66a1c792790fe593bb0752",
+    "first_extraction": {
+      "failed": 0,
+      "passed": 181,
+      "skipped": 0,
+      "verified_git_blob_members": 1532
+    },
+    "first_tree": "a7eeb1f5efb116fdd1688887d45f3052c1ddcd87",
+    "first_zip_sha256": "60e48eb89b80104160bd660eca3a214d07dbe5baba73ca57b7c276110d5aca2f",
+    "focused_harness_typing": {
+      "output": "All checks passed!\n",
+      "status": "passed"
+    },
+    "harness_replay": {
+      "equal_outcomes": 7680,
+      "outcome_digest_unchanged": true
+    },
+    "initial_automatic_ci": {
+      "full_shards_at_observation": "in_progress",
+      "relevant_pytest_and_full_suite_admission": "success",
+      "run_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49226671059",
+      "scope": "Superseded first head; not final candidate CI proof",
+      "static_job": "failure"
+    },
+    "repair": "Annotate counts as dict[str, int]; no production or frozen test changes",
+    "typing_failure": {
+      "diagnostic": "unsupported-operator: Unsupported += operation; left operand inferred as object",
+      "line": 286,
+      "path": "docs/qualification/evidence/dependency-query-refactor-20261214/replay_queries.py",
+      "scope": "New retained qualification script, added after initial source-owner typecheck"
+    }
+  },
+  "schema": "hashmarks.dependency-query-refactor-validation.v1",
+  "source_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+  "static": {
+    "agent_finish": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1110 files left unchanged\n1110 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n",
+      "status": "passed"
+    },
+    "agent_preflight": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1110 files left unchanged\n1110 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n{\"by_root\": {}, \"excess\": 0, \"functions\": 0, \"max_python_file_lines\": 1600, \"oversized_files\": {}, \"rule_findings\": 0}\n",
+      "status": "passed"
+    },
+    "final_agent_preflight": {
+      "output": "=== AGENT FINISH ===\n=== PORTABLE REPOSITORY HYGIENE ===\nPORTABLE HYGIENE PASS\nAll checks passed!\n1112 files left unchanged\n1112 files already formatted\nAll checks passed!\nAGENT FORMAT STATUS: VERIFIED\nAGENT FULL RUFF STATUS: VERIFIED\n{\"by_root\": {}, \"excess\": 0, \"functions\": 0, \"max_python_file_lines\": 1600, \"oversized_files\": {}, \"rule_findings\": 0}\n",
+      "status": "passed"
+    },
+    "final_complete_tree_typecheck": {
+      "output": "All checks passed!\n0 errors, 0 warnings, 0 informations\n",
+      "status": "passed"
+    },
+    "source_compileall": {
+      "command": "taskset -c 0,1 .venv/bin/python -m compileall -q hashmarks scripts benchmarks tests",
+      "output": "",
+      "status": "passed"
+    },
+    "typecheck": {
+      "output": "All checks passed!\n0 errors, 0 warnings, 0 informations\n",
+      "status": "passed"
+    }
+  },
+  "type_sensitive_replay_controls": {
+    "negative_control": {
+      "candidate_sha256": "d0ba0a350f73d1eb75593dfdc5ba06f775178f5d81e2cd8774a97dc9b0cb4d54",
+      "corrected": {
+        "equal_outcomes": 2822,
+        "exit_code": 1,
+        "input_mutations": 5820,
+        "mismatch_count": 4858,
+        "status": "failed"
+      },
+      "edits": [
+        "Convert bounds.visited to float on every returned result.",
+        "Immediately after _query_request returns, convert request.max_results to float when present."
+      ],
+      "fixture_count": 120,
+      "original": {
+        "equal_outcomes": 7680,
+        "exit_code": 0,
+        "input_mutations": 0,
+        "mismatch_count": 0,
+        "status": "passed"
+      },
+      "outcomes_sha256": "20219c3d9a05033cbc8cdcd7d608d91f0b49b7026ae25186a18750c9f1ed0527",
+      "scope": "Temporary copy of the candidate query owner. Only the comparison changes between these two runs.",
+      "seed": 1729
+    },
+    "pytest": {
+      "corrected": {
+        "failed": 0,
+        "passed": 10
+      },
+      "original": {
+        "failed": 6,
+        "passed": 4
+      },
+      "path": "tests/test_dependency_query_replay.py"
+    },
+    "replay_script_sha256": "bb75b783ec509abdc726708e1e0c79a3792feaa1cf775925f7c3f4afba5fd329"
+  },
+  "unsuccessful_test_authoring": {
+    "cause": "pytest reserves the parameter name request",
+    "repair": "Renamed the parameter to query_request before final baseline run and test hash freeze. No production change.",
+    "status": "collection-error-before-frozen-test-candidate"
+  }
+}

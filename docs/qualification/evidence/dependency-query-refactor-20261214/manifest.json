@@ -1,0 +1,122 @@
+{
+  "base_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10",
+  "baseline_results": {
+    "direct_owner": {
+      "failed": 0,
+      "passed": 19,
+      "skipped": 0
+    },
+    "integration": {
+      "failed": 0,
+      "passed": 160,
+      "skipped": 0
+    }
+  },
+  "bounds": {
+    "cpus": [
+      0,
+      1
+    ]
+  },
+  "broader_ring": [
+    "tests/test_maven_dependency_adapter.py",
+    "tests/test_uv_dependency_adapter.py",
+    "tests/test_npm_dependency_adapter.py",
+    "tests/test_dependency_dogfood.py",
+    "tests/test_native_dependency_workflows.py",
+    "tests/test_dependency_package_query.py",
+    "tests/test_dependency_version_predicate_projection.py",
+    "tests/test_dependency_verification.py",
+    "tests/test_dependency_projection_requalification.py",
+    "tests/test_dependency_scope_explicit_queries.py",
+    "tests/test_dependency_retained_validation.py",
+    "tests/test_refactoring_policy_boundary.py",
+    "tests/test_semantic_ownership_architecture.py"
+  ],
+  "candidate_source_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+  "classification": "REFACTOR INTERNALLY",
+  "date": "2026-12-14",
+  "environment": {
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "materialization": "uv sync --frozen --python 3.11 --extra mcp --extra syntax --group test --group typing",
+    "pyright": "1.1.414",
+    "pytest": "9.1.1",
+    "python": "3.11.18",
+    "ruff": "0.16.8",
+    "tree_sitter_language_pack": "0.13.0",
+    "ty": "0.0.83"
+  },
+  "focused_ring": [
+    "tests/test_dependency_resolution_evidence.py",
+    "tests/test_dependency_query_contract_preservation.py"
+  ],
+  "frozen_files": {
+    "hashmarks/codemap/dependency_resolution_query.py": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+    "tests/test_dependency_dogfood.py": "c90f2b3d25a95b79e8882ce5959b4eacda0bd627dd1265c13804bdff1a41494c",
+    "tests/test_dependency_package_query.py": "05de34ff0c20cd022bec79aa89fb4fbfdab2e0584d996d9a229dcc801933fe84",
+    "tests/test_dependency_projection_requalification.py": "25d9eb8c6f787b5ab2c2df14fd145aafc4e3075c4c1f70bf742eb9e0dc7bd82a",
+    "tests/test_dependency_query_contract_preservation.py": "8583c5e02e2db779fd7fe2382a8ea7fc0c023d59af680854a54cd4f84ed98db6",
+    "tests/test_dependency_resolution_evidence.py": "e652d22f74ce5da0594b456b314172ea5e47bd13ab06f3bb027dabe2126263b4",
+    "tests/test_dependency_retained_validation.py": "317401e88515104f61ee7a7fe95c83f2b05e3258b34caa89295d3f27887bfe00",
+    "tests/test_dependency_scope_explicit_queries.py": "a0fd86db2b9dab4caca322c15a7d71175526801138cd88895dbe2db7c1ea4137",
+    "tests/test_dependency_verification.py": "c23b7789adee6e5ad0c5437cac14dadbd4c7830ade48cc530ed0887dce835515",
+    "tests/test_dependency_version_predicate_projection.py": "41ee54efd8a7c8f09dd597c11faeb99166e87c0f7c9c08109e93e1aa72a843d0",
+    "tests/test_maven_dependency_adapter.py": "a17123947c3e35c7fd05dde8976f8c5da0d2ccc4ab7c32c03a85abc377aa96b8",
+    "tests/test_native_dependency_workflows.py": "0169c87c72e21f439c16a4987e86853f9b8892d68273caa86195e8f76001e0b3",
+    "tests/test_npm_dependency_adapter.py": "60085f80709a25e8d7dbd1d4a62d285218d6f263675695c384dcaf79ad43a070",
+    "tests/test_refactoring_policy_boundary.py": "b15a8f11950e4fa46b00f58db86f285c15b2311872e58ca54c6800980ad79ff5",
+    "tests/test_semantic_ownership_architecture.py": "dec5fd80de3f3b17a5087dcaeb3f2031e8fc739b99496cbffff5922fde2c6836",
+    "tests/test_uv_dependency_adapter.py": "0fb0fd1c3464e570e5332f1ed022d76449c06d87d9706da181876eade3ccac5f",
+    "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+  },
+  "implementation_test_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
+  "measurement_snapshot": "Frozen source and test rings precede the report, replay script and replay control tests. The PR records the final archive and extraction separately.",
+  "observed_repository_identities": {
+    "after": "sha256:fcb646be7af8f8801be3b6eeee78eb919b150f5a6ced80a17155abd8e278319c",
+    "before": "sha256:6d123d0200ed8bab2d3d9e2f22d14312cbdb85deaba69baa1abaccb154a5fbc8"
+  },
+  "persistent_artifact_recipe": {
+    "command": "git archive --format=zip --mtime=1980-01-01T00:00:00Z --output=/absolute/output/candidate.zip FINAL_TREE_SHA",
+    "git_version": "2.56.1",
+    "qualification": "independent extraction; compare every archive member with the exact staged Git blob; assert imported package is inside extraction; replay focused tests and documentation checks",
+    "receipt_location": "PR body; avoids circular archive self-identity in tracked evidence"
+  },
+  "preservation_contract": [
+    "public imports and signatures",
+    "request field/bound/identifier validation and error precedence",
+    "result schemas, fields, identities and ordering",
+    "graph traversal, visited counts and omission order",
+    "coverage domains and negative evidence scope",
+    "observation/request non-mutation",
+    "batch order, bounds and per-query isolation"
+  ],
+  "production_scope": [
+    "hashmarks/codemap/dependency_resolution_query.py"
+  ],
+  "refactor_qualification": {
+    "behavior_preservation": "passed; 179 identical focused cases plus declared 294-case broader ring",
+    "complete_locality": "OPEN: decorated repository constructor targets unresolved",
+    "direct_owning_tests": "confirmed; five direct calling test functions observed by frozen analyzer",
+    "locality_dimension_comparability": "true at matched depths 1, 3 and 4",
+    "native_relationship_set_delta": "not comparable: producer-bindings-differ-or-unobserved",
+    "performance_claim": false,
+    "public_api_schema_or_owner_changes": false
+  },
+  "replay_controls": {
+    "path": "tests/test_dependency_query_replay.py",
+    "scope": "Harness only, outside the frozen product test rings",
+    "sha256": "f9998c45ff710196d564585e5b9385de0763c406ccfe03ea51e84a414d3cb2d7"
+  },
+  "replay_script_sha256": "bb75b783ec509abdc726708e1e0c79a3792feaa1cf775925f7c3f4afba5fd329",
+  "schema": "hashmarks.dependency-query-refactor-preservation.v1",
+  "scope_exclusions": [
+    "batch preparation reuse or speedup claims",
+    "navigation analyzer repair",
+    "candidate verifier refactor",
+    "mutation qualification"
+  ],
+  "structural_analyzer_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10"
+}

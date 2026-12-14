@@ -73,6 +73,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/REPOSITORY_QUALITY.md`](qualification/REPOSITORY_QUALITY.md) — repository-quality qualification semantics.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_37_0.md) — Hashmarks 0.37.0 navigation profiles of its own code, with findings on call resolution, overlap and physical line counts.
 - [`qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md`](qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md) — mutation qualification and original controls for Python imports, role and ownership projections, line counts and overlap display.
+- [`qualification/DEPENDENCY_QUERY_SELF_DOGFOOD_REFACTOR.md`](qualification/DEPENDENCY_QUERY_SELF_DOGFOOD_REFACTOR.md) — dependency-query responsibility stages, frozen behavior preservation, complexity improvements and retained deeper-navigation tradeoffs.
 - [`qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md`](qualification/NAVIGATION_PROFILE_MUTATION_FOLLOWUP.md) — post-integration module-call witness and computed-receiver bound repairs, with retained unsuccessful stages and qualification limits.
 - [`qualification/NAVIGATION_PROFILE_RETENTION_SWEEP.md`](qualification/NAVIGATION_PROFILE_RETENTION_SWEEP.md) — current-main self-dogfood and retained regressions, inherited initializer witnesses, composed builtin namespaces and qualified measurement counters.
 - [Navigation profile coverage](qualification/NAVIGATION_PROFILE_COVERAGE.md)

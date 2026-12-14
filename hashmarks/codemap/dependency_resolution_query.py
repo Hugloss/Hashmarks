@@ -642,10 +642,34 @@ def dependency_package_query(
     )
 
 
-def dependency_query(  # noqa: C901, PLR0912, PLR0914, PLR0915
+@dataclass(frozen=True)
+class _QueryRequest:
+    operation: str
+    node_id: str
+    target_id: str
+    component_id: str
+    context: str
+    module: str
+    max_depth: int
+    max_results: int
+    max_visits: int
+    declared_contexts: frozenset[str]
+
+
+@dataclass(frozen=True)
+class _QueryEvidence:
+    result: object
+    source_complete: bool
+    negative_evidence: str
+    omissions: list[dict[str, object]]
+    visited: int = 0
+
+
+def _query_request(
     observation: Mapping[str, object],
     request: Mapping[str, object],
-) -> dict[str, object]:
+) -> _QueryRequest:
+    """Qualify request syntax and declared scope before operation-specific checks."""
     operation = _text(
         request.get("operation"), label="dependency query operation", required=True
     )
@@ -668,18 +692,209 @@ def dependency_query(  # noqa: C901, PLR0912, PLR0914, PLR0915
     )
     context = _text(request.get("context"), label="dependency query context")
     module = _text(request.get("module"), label="dependency query module")
-    declared_contexts = {
+    declared_contexts = frozenset(
         str(value)
         for value in cast(Iterable, observation.get("contexts", ()))
         if str(value)
-    }
+    )
     if context and context not in declared_contexts:
         raise ValueError(f"unknown dependency query context: {context}")
-    omissions: list[dict[str, object]] = []
-    visited = 0
-    negative_evidence = "not-applicable"
-    source_complete = True
+    return _QueryRequest(
+        operation=operation,
+        node_id=node_id,
+        target_id=target_id,
+        component_id=component_id,
+        context=context,
+        module=module,
+        max_depth=max_depth,
+        max_results=max_results,
+        max_visits=max_visits,
+        declared_contexts=declared_contexts,
+    )
 
+
+def _require_selected_query_node(
+    selections: Mapping[str, Mapping[str, object]],
+    value: str,
+    *,
+    operation: str,
+    field: str = "node_id",
+) -> None:
+    """Keep required-node and unknown-node failures distinct and ordered."""
+    if not value:
+        raise ValueError(f"{operation} query requires {field}")
+    if value not in selections:
+        raise ValueError(f"unknown dependency query {field}: {value}")
+
+
+def _lookup_query(
+    observation: Mapping[str, object],
+    query: _QueryRequest,
+    selections: Mapping[str, Mapping[str, object]],
+) -> _QueryEvidence:
+    """Qualify lookup absence over all matching rows before limiting the preview."""
+    rows: Sequence[object]
+    absence_rows_complete = True
+    if query.operation == "component":
+        if not query.component_id:
+            raise ValueError("component query requires component_id")
+        rows = [
+            dict(row)
+            for row in cast(Iterable, observation.get("components", ()))
+            if isinstance(row, Mapping)
+            and str(row.get("component_id") or "") == query.component_id
+        ]
+        coverage_kind = "selection"
+        absent = not rows
+    elif query.operation == "inventory":
+        rows = [
+            dict(row)
+            for row in cast(Iterable, observation.get("inventory", ()))
+            if isinstance(row, Mapping)
+            and (not query.node_id or str(row.get("node_id") or "") == query.node_id)
+            and (not query.context or str(row.get("context") or "") == query.context)
+        ]
+        coverage_kind = "resolved-inventory"
+        absent = bool(query.node_id) and not rows
+    elif query.operation == "contexts":
+        _require_selected_query_node(
+            selections, query.node_id, operation=query.operation
+        )
+        rows = [
+            str(value)
+            for value in cast(Iterable, selections[query.node_id].get("contexts", ()))
+            if value
+        ]
+        coverage_kind = "selection"
+        absent = False
+    else:
+        if not query.module:
+            raise ValueError("module-owners query requires module")
+        ownership_rows = [
+            dict(row)
+            for row in cast(Iterable, observation.get("module_ownership", ()))
+            if isinstance(row, Mapping)
+            and str(row.get("module") or "") == query.module
+            and (not query.context or str(row.get("context") or "") == query.context)
+        ]
+        rows = ownership_rows
+        coverage_kind = "module-ownership"
+        absent = not any(row.get("owners") for row in ownership_rows)
+        absence_rows_complete = all(
+            row.get("completeness") == "complete" for row in ownership_rows
+        )
+    source_complete = _coverage_complete(
+        observation, context=query.context, kind=coverage_kind
+    )
+    negative_evidence = "not-applicable"
+    if absent:
+        negative_evidence = (
+            "admissible-within-declared-scope"
+            if source_complete and absence_rows_complete
+            else "not-admissible"
+        )
+    omissions: list[dict[str, object]] = []
+    return _QueryEvidence(
+        result=_limited(rows, max_results=query.max_results, omissions=omissions),
+        source_complete=source_complete,
+        negative_evidence=negative_evidence,
+        omissions=omissions,
+    )
+
+
+def _traverse_query(
+    query: _QueryRequest,
+    selections: Mapping[str, Mapping[str, object]],
+    outgoing: _TopologyEdges,
+    incoming: _TopologyEdges,
+) -> tuple[object, int, list[dict[str, object]]]:
+    """Select the bounded traversal owner without altering its rows or omissions."""
+    if query.operation in {"dependencies", "dependents"}:
+        return _walk(
+            query.node_id,
+            outgoing if query.operation == "dependencies" else incoming,
+            selections,
+            max_depth=query.max_depth,
+            max_results=query.max_results,
+            max_visits=query.max_visits,
+        )
+    if query.operation == "reachability":
+        return _reachability(
+            query.node_id,
+            query.target_id,
+            outgoing,
+            max_depth=query.max_depth,
+            max_visits=query.max_visits,
+        )
+    return _paths(
+        query.node_id,
+        query.target_id,
+        outgoing,
+        max_depth=query.max_depth,
+        max_results=query.max_results,
+        max_visits=query.max_visits,
+    )
+
+
+def _graph_query(
+    observation: Mapping[str, object],
+    query: _QueryRequest,
+    selections: Mapping[str, Mapping[str, object]],
+    relationships: Sequence[Mapping[str, object]],
+) -> _QueryEvidence:
+    """Qualify graph endpoints and coverage, retaining bounded traversal uncertainty."""
+    _require_selected_query_node(selections, query.node_id, operation=query.operation)
+    has_target = query.operation in {"reachability", "paths"}
+    if has_target:
+        _require_selected_query_node(
+            selections, query.target_id, operation=query.operation, field="target_id"
+        )
+    if not query.context and len(query.declared_contexts) > 1:
+        raise ValueError("graph query requires context for multi-context observation")
+    if query.context and query.context not in cast(
+        Iterable, selections[query.node_id].get("contexts", ())
+    ):
+        raise ValueError(
+            "dependency query node_id not selected in context: "
+            f"{query.node_id}:{query.context}"
+        )
+    source_complete = _coverage_complete(observation, context=query.context)
+    outgoing, incoming = _adjacency(relationships, selections)
+    if (
+        has_target
+        and query.context
+        and query.context
+        not in cast(Iterable, selections[query.target_id].get("contexts", ()))
+    ):
+        raise ValueError(
+            "dependency query target_id not selected in context: "
+            f"{query.target_id}:{query.context}"
+        )
+    result, visited, omissions = _traverse_query(query, selections, outgoing, incoming)
+    negative_evidence = "not-applicable"
+    if not result:
+        negative_evidence = (
+            "admissible-within-declared-scope"
+            if source_complete and not omissions
+            else "not-admissible"
+        )
+    if query.operation == "reachability":
+        result = {"reachable": result, "negative_evidence": negative_evidence}
+        negative_evidence = "not-applicable"
+    return _QueryEvidence(
+        result=result,
+        source_complete=source_complete,
+        negative_evidence=negative_evidence,
+        omissions=omissions,
+        visited=visited,
+    )
+
+
+def dependency_query(
+    observation: Mapping[str, object],
+    request: Mapping[str, object],
+) -> dict[str, object]:
+    query = _query_request(observation, request)
     selections = {
         str(row["node_id"]): row
         for row in cast(Iterable, observation.get("selections", ()))
@@ -689,173 +904,31 @@ def dependency_query(  # noqa: C901, PLR0912, PLR0914, PLR0915
         row
         for row in cast(Iterable, observation.get("relationships", ()))
         if isinstance(row, Mapping)
-        and (not context or str(row.get("context") or "") == context)
+        and (not query.context or str(row.get("context") or "") == query.context)
     ]
-
-    if operation == "component":
-        if not component_id:
-            raise ValueError("component query requires component_id")
-        rows = [
-            dict(row)
-            for row in cast(Iterable, observation.get("components", ()))
-            if isinstance(row, Mapping)
-            and str(row.get("component_id") or "") == component_id
-        ]
-        result: object = _limited(rows, max_results=max_results, omissions=omissions)
-        source_complete = _coverage_complete(observation, context="", kind="selection")
-        if not rows:
-            negative_evidence = (
-                "admissible-within-declared-scope"
-                if source_complete
-                else "not-admissible"
-            )
-    elif operation == "inventory":
-        rows = [
-            dict(row)
-            for row in cast(Iterable, observation.get("inventory", ()))
-            if isinstance(row, Mapping)
-            and (not node_id or str(row.get("node_id") or "") == node_id)
-            and (not context or str(row.get("context") or "") == context)
-        ]
-        result = _limited(rows, max_results=max_results, omissions=omissions)
-        source_complete = _coverage_complete(
-            observation, context=context, kind="resolved-inventory"
-        )
-        if node_id and not rows:
-            negative_evidence = (
-                "admissible-within-declared-scope"
-                if source_complete
-                else "not-admissible"
-            )
-    elif operation == "contexts":
-        if not node_id:
-            raise ValueError("contexts query requires node_id")
-        if node_id not in selections:
-            raise ValueError(f"unknown dependency query node_id: {node_id}")
-        result = _limited(
-            [str(value) for value in selections[node_id].get("contexts", ()) if value],
-            max_results=max_results,
-            omissions=omissions,
-        )
-        source_complete = _coverage_complete(observation, context="", kind="selection")
-    elif operation == "module-owners":
-        if not module:
-            raise ValueError("module-owners query requires module")
-        rows = [
-            dict(row)
-            for row in cast(Iterable, observation.get("module_ownership", ()))
-            if isinstance(row, Mapping)
-            and str(row.get("module") or "") == module
-            and (not context or str(row.get("context") or "") == context)
-        ]
-        result = _limited(rows, max_results=max_results, omissions=omissions)
-        source_complete = _coverage_complete(
-            observation, context=context, kind="module-ownership"
-        )
-        if not any(row.get("owners") for row in rows):
-            negative_evidence = (
-                "admissible-within-declared-scope"
-                if source_complete
-                and all(row.get("completeness") == "complete" for row in rows)
-                else "not-admissible"
-            )
+    if query.operation in {"component", "inventory", "contexts", "module-owners"}:
+        evidence = _lookup_query(observation, query, selections)
     else:
-        if not node_id:
-            raise ValueError(f"{operation} query requires node_id")
-        if node_id not in selections:
-            raise ValueError(f"unknown dependency query node_id: {node_id}")
-        if operation in {"reachability", "paths"}:
-            if not target_id:
-                raise ValueError(f"{operation} query requires target_id")
-            if target_id not in selections:
-                raise ValueError(f"unknown dependency query target_id: {target_id}")
-        if not context and len(declared_contexts) > 1:
-            raise ValueError(
-                "graph query requires context for multi-context observation"
-            )
-        if context and context not in selections[node_id].get("contexts", ()):
-            raise ValueError(
-                f"dependency query node_id not selected in context: {node_id}:{context}"
-            )
-        source_complete = _coverage_complete(observation, context=context)
-        outgoing, incoming = _adjacency(relationships, selections)
-        if operation in {"dependencies", "dependents"}:
-            result, visited, omissions = _walk(
-                node_id,
-                outgoing if operation == "dependencies" else incoming,
-                selections,
-                max_depth=max_depth,
-                max_results=max_results,
-                max_visits=max_visits,
-            )
-            if not result:
-                negative_evidence = (
-                    "admissible-within-declared-scope"
-                    if source_complete and not omissions
-                    else "not-admissible"
-                )
-        elif operation == "reachability":
-            if context and context not in selections[target_id].get("contexts", ()):
-                raise ValueError(
-                    "dependency query target_id not selected in context: "
-                    f"{target_id}:{context}"
-                )
-            found, visited, omissions = _reachability(
-                node_id,
-                target_id,
-                outgoing,
-                max_depth=max_depth,
-                max_visits=max_visits,
-            )
-            result = {
-                "reachable": found,
-                "negative_evidence": (
-                    "admissible-within-declared-scope"
-                    if not found
-                    and not omissions
-                    and _coverage_complete(observation, context=context)
-                    else "not-admissible"
-                    if not found
-                    else "not-applicable"
-                ),
-            }
-        else:
-            if context and context not in selections[target_id].get("contexts", ()):
-                raise ValueError(
-                    "dependency query target_id not selected in context: "
-                    f"{target_id}:{context}"
-                )
-            result, visited, omissions = _paths(
-                node_id,
-                target_id,
-                outgoing,
-                max_depth=max_depth,
-                max_results=max_results,
-                max_visits=max_visits,
-            )
-            if not result:
-                negative_evidence = (
-                    "admissible-within-declared-scope"
-                    if source_complete and not omissions
-                    else "not-admissible"
-                )
+        evidence = _graph_query(observation, query, selections, relationships)
 
     return {
         "schema": "hashmarks.dependency-query-result.v1",
-        "operation": operation,
-        "context": context or None,
-        "result": result,
+        "operation": query.operation,
+        "context": query.context or None,
+        "result": evidence.result,
         "bounds": {
-            "max_depth": max_depth,
-            "max_results": max_results,
-            "max_visits": max_visits,
-            "visited": visited,
+            "max_depth": query.max_depth,
+            "max_results": query.max_results,
+            "max_visits": query.max_visits,
+            "visited": evidence.visited,
         },
         "completeness": (
-            "complete" if not omissions and source_complete else "incomplete"
+            "complete"
+            if not evidence.omissions and evidence.source_complete
+            else "incomplete"
         ),
-        "negative_evidence": negative_evidence,
-        "omissions": omissions,
+        "negative_evidence": evidence.negative_evidence,
+        "omissions": evidence.omissions,
         "authority": "qualified-external-observation",
         "producer_authority": "caller-claimed",
         "causation": "not-inferred",
