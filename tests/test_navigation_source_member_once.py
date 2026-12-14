@@ -12,8 +12,8 @@ from test_navigation_overlap_preview import _group_pages
 from test_navigation_target_reuse import _fixture
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap.decision_session import DecisionRefreshRequired
 from hashmarks.codemap import source_member_reuse
+from hashmarks.codemap.decision_session import DecisionRefreshRequired
 
 
 def test_single_canonical_source_read_for_each_navigation_member(
@@ -21,9 +21,7 @@ def test_single_canonical_source_read_for_each_navigation_member(
 ) -> None:
     _fixture(tmp_path)
     with _codemap(tmp_path) as cm:
-        with patch.object(
-            cm.source, "member", wraps=cm.source.member
-        ) as member:
+        with patch.object(cm.source, "member", wraps=cm.source.member) as member:
             packet = cm.structure.navigation_profile(path="src", overlap=True)
         members = Counter(
             call.args[0]
@@ -131,9 +129,7 @@ def test_read_scope_cache_never_survives_a_new_decision(
     _write(tmp_path, "member.py", "def measure(): return 42\n")
     with _codemap(tmp_path) as cm:
         cm.index.sync()
-        with patch.object(
-            cm.source, "member", wraps=cm.source.member
-        ) as member:
+        with patch.object(cm.source, "member", wraps=cm.source.member) as member:
             with cm.structure.reads.session() as first:
                 source_member_reuse.source_member_once(cm.source, "member.py")
                 source_member_reuse.source_member_once(cm.source, "member.py")
