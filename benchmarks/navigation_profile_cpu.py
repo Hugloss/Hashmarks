@@ -26,8 +26,6 @@ from pathlib import Path
 from typing import cast
 
 import hashmarks
-from hashmarks.codemap import CodeMap
-
 from benchmarks.navigation_profile_e2e import (
     _check_request,
     _digest,
@@ -36,6 +34,7 @@ from benchmarks.navigation_profile_e2e import (
     _verify_package_owner,
     public_shape,
 )
+from hashmarks.codemap import CodeMap
 
 _SCHEMA = "hashmarks.navigation-profile-cpu-diagnostics.v1"
 _SOURCE_MODULES = frozenset(
@@ -93,21 +92,22 @@ def _owned_module(filename: str, package_root: Path) -> str | None:
 def _owner_bucket(module: str | None) -> str:
     """Group *exclusive* CPU by file ownership, not by call-stack phase."""
     if module is None:
-        return "external_stdlib_or_native"
-    if module.startswith("codemap/indexing_") or module == (
+        owner = "external_stdlib_or_native"
+    elif module.startswith("codemap/indexing_") or module == (
         "codemap/repository_index_store.py"
     ):
-        return "index_lifecycle_and_store"
-    if module in _SOURCE_MODULES:
-        return "source_qualification"
-    if module in _TARGET_MODULES:
-        return "target_evidence"
-    if module in _OVERLAP_MODULES:
-        return "overlap_derived_evidence"
-    if module in _PROJECTION_MODULES:
-        return "overlap_projection"
-    return "other_hashmarks"
-
+        owner = "index_lifecycle_and_store"
+    elif module in _SOURCE_MODULES:
+        owner = "source_qualification"
+    elif module in _TARGET_MODULES:
+        owner = "target_evidence"
+    elif module in _OVERLAP_MODULES:
+        owner = "overlap_derived_evidence"
+    elif module in _PROJECTION_MODULES:
+        owner = "overlap_projection"
+    else:
+        owner = "other_hashmarks"
+    return owner
 
 def summarize_profile(
     profiler: cProfile.Profile, *, package_root: Path, requests: int, top: int
