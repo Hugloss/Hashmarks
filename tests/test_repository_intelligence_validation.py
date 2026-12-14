@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from copy import deepcopy
+from pathlib import Path
 
 import pytest
 from contract_assertions import assert_array, assert_object
@@ -174,6 +175,10 @@ def produced_plans(
     (root / path).write_text("def test_widget(): pass\n", encoding="utf-8")
     (root / "tests/widget_test.go").write_text("package tests\n", encoding="utf-8")
     (root / "go.mod").write_text("module example.org/widget\n", encoding="utf-8")
+    (root / "tsconfig.json").write_text("{}\n", encoding="utf-8")
+    (root / "tests/widget.test.ts").write_text(
+        "export const widget = 1\n", encoding="utf-8"
+    )
     (root / "widget.py").write_text("x = 1\n", encoding="utf-8")
     with CodeMap(root) as cm:
         cm.index.sync()
@@ -181,6 +186,7 @@ def produced_plans(
             "node": dict(cm.verification.plan(path, symbol="test_widget")),
             "file": dict(cm.verification.plan(path)),
             "package": dict(cm.verification.plan("tests/widget_test.go")),
+            "project": dict(cm.verification.plan("tests/widget.test.ts")),
             "unavailable": dict(cm.verification.plan("widget.py")),
         }
 
@@ -274,6 +280,110 @@ def test_verification_target_cannot_add_a_symbol_or_strengthen_an_unavailable_pl
             {**plan, "test_symbol": invalid, "verification_target": target}
         )
         assert checked["valid"] is False
+
+
+def test_task_without_verification_surface_emits_valid_pathless_plan(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "widget.py").write_text("def widget(): return 1\n", encoding="utf-8")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        packet = cm.tasks.evidence("Change widget implementation")
+    plan = packet["verification"]["plan"]
+    assert plan["available"] is False
+    assert "path" not in plan
+    assert plan.get("reason") == "no-verification-surface"
+    checked = validate_repository_intelligence_evidence(plan)
+    assert checked["valid"] is True
+    assert assert_object(checked["normalized"])["available"] is False
+    assert checked["execution_authority"] == "external"
+    for path in (None, "", " ", 0):
+        malformed = validate_repository_intelligence_evidence({**plan, "path": path})
+        assert "invalid-verification-path" in assert_array(malformed["reasons"])
+
+
+def test_only_no_surface_plan_can_omit_its_path(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    for source in produced_plans.values():
+        packet = dict(source)
+        del packet["path"]
+        checked = validate_repository_intelligence_evidence(packet)
+        assert "invalid-verification-path" in assert_array(checked["reasons"])
+        assert checked["normalized"] is None
+
+
+def test_unavailable_verification_plan_requires_a_nonblank_reason(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    packet = dict(produced_plans["unavailable"])
+    del packet["reason"]
+    for change in ({}, {"reason": None}, {"reason": "  "}, {"reason": 7}):
+        checked = validate_repository_intelligence_evidence({**packet, **change})
+        assert "invalid-verification-reason" in assert_array(checked["reasons"])
+        assert checked["normalized"] is None
+
+
+@pytest.mark.parametrize("kind", ["file", "node", "package", "project"])
+def test_consistent_symbol_copies_must_still_match_verification_scope(
+    produced_plans: dict[str, dict[str, object]],
+    kind: str,
+) -> None:
+    packet = deepcopy(produced_plans[kind])
+    replacement = None if kind == "node" else "test_unrelated"
+    assert packet.get("test_symbol") != replacement
+    packet["test_symbol"] = replacement
+    assert_object(packet["verification_target"])["test_symbol"] = replacement
+    legacy = dict(packet)
+    del legacy["verification_target"]
+    for projection in (packet, legacy):
+        checked = validate_repository_intelligence_evidence(projection)
+        assert "verification-scope-symbol-mismatch" in assert_array(checked["reasons"])
+        assert checked["normalized"] is None
+        assert checked["execution_authority"] == "external"
+
+
+def test_explicit_malformed_verification_scope_is_not_a_legacy_omission(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    for scope in (None, "", [], "unknown"):
+        packet = {**produced_plans["file"], "scope": scope}
+        checked = validate_repository_intelligence_evidence(packet)
+        assert "invalid-verification-scope" in assert_array(checked["reasons"])
+        assert checked["normalized"] is None
+
+
+@pytest.mark.parametrize("kind", ["package", "project"])
+def test_package_and_project_plans_cannot_be_relabelled_as_nodes(
+    produced_plans: dict[str, dict[str, object]],
+    kind: str,
+) -> None:
+    packet = deepcopy(produced_plans[kind])
+    packet.pop("scope", None)
+    assert validate_repository_intelligence_evidence(packet)["valid"] is True
+    packet["test_symbol"] = "test_unrelated"
+    assert_object(packet["verification_target"])["test_symbol"] = "test_unrelated"
+    for projection in (packet, {**packet, "scope": "test-node"}):
+        checked = validate_repository_intelligence_evidence(projection)
+        assert "verification-scope-symbol-mismatch" in assert_array(checked["reasons"])
+        assert checked["execution_authority"] == "external"
+
+
+def test_legacy_available_plan_with_omitted_scope_ignores_advisory_argv(
+    produced_plans: dict[str, dict[str, object]],
+) -> None:
+    plan = dict(produced_plans["node"])
+    for key in (
+        "scope",
+        "verification_target",
+        "execution_authority",
+        "command_intent_authority",
+    ):
+        del plan[key]
+    plan["argv"] = ["historical-runner"]
+    checked = validate_repository_intelligence_evidence(plan)
+    assert checked["valid"] is True
+    assert checked["execution_authority"] == "external"
 
 
 def test_public_validator_checks_snapshot_and_delta_observer_authority() -> None:

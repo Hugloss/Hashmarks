@@ -230,6 +230,43 @@ def _change_impact(
     return {"codemap_generation": generation}
 
 
+def _verification_plan_location(
+    payload: Mapping[str, object], reasons: list[str]
+) -> None:
+    if payload.get("available") is False:
+        reason = payload.get("reason")
+        if not isinstance(reason, str) or not reason.strip():
+            reasons.append("invalid-verification-reason")
+        if reason == "no-verification-surface" and "path" not in payload:
+            return
+    path = payload.get("path")
+    if not isinstance(path, str) or not path.strip():
+        reasons.append("invalid-verification-path")
+
+
+def _verification_plan_scope(payload: Mapping[str, object], reasons: list[str]) -> None:
+    symbol = payload.get("test_symbol")
+    if symbol is not None and (not isinstance(symbol, str) or not symbol.strip()):
+        reasons.append("invalid-verification-test-symbol")
+        return
+    scope = payload.get("scope")
+    if "scope" in payload:
+        if scope not in ("test-node", "test-file", "go-package", "typescript-project"):
+            reasons.append("invalid-verification-scope")
+            return
+        if (scope == "test-node") != (symbol is not None):
+            reasons.append("verification-scope-symbol-mismatch")
+            return
+    # Go plans carry the package runner without an explicit scope. A missing
+    # scope cannot turn a file, package or project runner into a node selector.
+    if symbol is not None and (
+        payload.get("available") is False
+        or payload.get("runner")
+        in ("go-test", "typescript-compiler", "node-test", "vitest")
+    ):
+        reasons.append("verification-scope-symbol-mismatch")
+
+
 def _verification_plan_projection(
     payload: Mapping[str, object], reasons: list[str]
 ) -> None:
@@ -239,8 +276,6 @@ def _verification_plan_projection(
     if payload.get("command_intent_authority", "advisory-only") != "advisory-only":
         reasons.append("command-intent-authority-mismatch")
     symbol = payload.get("test_symbol")
-    if symbol is not None and (not isinstance(symbol, str) or not symbol.strip()):
-        reasons.append("invalid-verification-test-symbol")
     if "verification_target" in payload:
         target = payload["verification_target"]
         if (
@@ -255,9 +290,8 @@ def _verification_plan(
     payload: Mapping[str, object],
     reasons: list[str],
 ) -> dict[str, object]:
-    path = payload.get("path")
-    if not isinstance(path, str) or not path.strip():
-        reasons.append("invalid-verification-path")
+    _verification_plan_location(payload, reasons)
+    _verification_plan_scope(payload, reasons)
     _verification_plan_projection(payload, reasons)
     available = payload.get("available")
     if type(available) is not bool:
