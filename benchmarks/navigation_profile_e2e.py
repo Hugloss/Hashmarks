@@ -108,9 +108,7 @@ def public_shape(packet: Mapping[str, object]) -> dict[str, object]:
         "coverage": dict(_record(packet.get("coverage"), "coverage")),
         "selection": dict(_record(packet.get("selection"), "selection")),
         "summary": dict(_record(packet.get("summary"), "summary")),
-        "targets": [
-            dict(item) for item in _records(packet.get("targets"), "targets")
-        ],
+        "targets": [dict(item) for item in _records(packet.get("targets"), "targets")],
         "freshness": {
             "stale": freshness.get("stale"),
             "state": freshness.get("state"),
@@ -160,9 +158,10 @@ def _verify_package_owner() -> None:
     expected = os.environ.get("HASHMARKS_BENCH_EXPECTED_PACKAGE")
     if expected is not None:
         source_file = hashmarks.__file__
-        if source_file is None or Path(source_file).resolve().parent != Path(
-            expected
-        ).resolve():
+        if (
+            source_file is None
+            or Path(source_file).resolve().parent != Path(expected).resolve()
+        ):
             raise RuntimeError("benchmark imported a different Hashmarks checkout")
 
 
