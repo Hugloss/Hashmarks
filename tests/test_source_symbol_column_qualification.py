@@ -254,3 +254,137 @@ def test_upgrade_retires_coerced_and_lost_optional_columns(
         sync = warm.index.sync()
         assert sync.parsed_artifacts == 0 and sync.reused_artifacts == 2
         _assert_refused_columns(warm)
+
+
+_RUST_VALUE = "fn value() { /* 界\rcomment */ }"
+_RUST_LINE = _RUST_VALUE + " fn other() {}"
+_RUST_END = len(_RUST_VALUE.encode())
+
+
+@pytest.mark.parametrize(
+    "columns",
+    [
+        (False, _RUST_END),
+        (0, None),
+        (None, _RUST_END),
+        (0, _RUST_VALUE.encode().index("界".encode()) + 1),
+        (0, len(_RUST_LINE.encode()) + 1),
+    ],
+)
+def test_non_python_named_reads_reject_malformed_columns_without_losing_neighbors(
+    tmp_path: Path, columns: tuple[object, object]
+) -> None:
+    path = "source.rs"
+    (tmp_path / path).write_bytes((_RUST_LINE + "\r\nfn keep() {}\r\n").encode())
+    with CodeMap(tmp_path, range_provider=ColumnProvider(columns)) as cm:
+        cm.index.sync()
+        with pytest.raises(ValueError, match="invalid declaration byte columns"):
+            cm.source.read(f"{path}::value")
+        with pytest.raises(ValueError, match="invalid declaration byte columns"):
+            cm.source.slice(path, 1, 1, qualname="value")
+        assert cm.source.slice(path, 1, 1) == _RUST_LINE
+        assert cm.source.read(f"{path}::keep")["content"] == "fn keep() {}"
+        (hit,) = assert_records(cm.source.observe(path, literal="keep")["occurrences"])
+        assert hit["enclosing_symbol"] == "keep"
+
+
+@pytest.mark.parametrize("columns", [(0, _RUST_END), (None, None)])
+def test_non_python_columns_use_physical_lines_and_utf8_bytes(
+    tmp_path: Path, columns: tuple[object, object]
+) -> None:
+    path = "source.rs"
+    (tmp_path / path).write_bytes((_RUST_LINE + "\r\n").encode())
+    with CodeMap(tmp_path, range_provider=ColumnProvider(columns)) as cm:
+        cm.index.sync()
+        expected = _RUST_VALUE if columns[0] is not None else _RUST_LINE
+        assert cm.source.read(f"{path}::value")["content"] == expected
+        assert cm.source.slice(path, 1, 1, qualname="value") == expected
+
+
+@pytest.mark.parametrize("columns", [(0, 21), (False, 21), (0, 100)])
+def test_invalid_columns_cannot_remove_a_competing_literal_owner(
+    tmp_path: Path, columns: tuple[object, object]
+) -> None:
+    (tmp_path / "source.py").write_text(
+        "value, other = (1, 2); keep = 3\n", encoding="utf-8"
+    )
+    with CodeMap(tmp_path, range_provider=ColumnProvider(columns)) as cm:
+        cm.index.sync()
+        packet = cm.source.observe("source.py", literal="value")
+        assert packet["observed_match_count"] == 1
+        (hit,) = assert_records(packet["occurrences"])
+        assert hit["enclosing_symbol"] is None and hit["symbol_basis"] == "unknown"
+        assert cm.source.read("source.py::keep")["content"] == "keep = 3"
+
+
+@pytest.mark.parametrize("end_line", [2, 100])
+def test_invalid_child_span_cannot_promote_an_outer_symbol(
+    tmp_path: Path,
+    end_line: int,
+) -> None:
+    (tmp_path / "source.py").write_text(
+        "class Outer:\n    def value(self): return 1\n    def keep(self): return 2\n",
+        encoding="utf-8",
+    )
+    with CodeMap(
+        tmp_path, range_provider=ColumnProvider((4, 100), end_line=end_line)
+    ) as cm:
+        cm.index.sync()
+        (hit,) = assert_records(
+            cm.source.observe("source.py", literal="value")["occurrences"]
+        )
+        assert hit["enclosing_symbol"] is None and hit["symbol_basis"] == "unknown"
+        (header,) = assert_records(
+            cm.source.observe("source.py", literal="Outer")["occurrences"]
+        )
+        assert header["enclosing_symbol"] == "Outer"
+        if end_line == 2:
+            (neighbor,) = assert_records(
+                cm.source.observe("source.py", literal="keep")["occurrences"]
+            )
+            assert neighbor["enclosing_symbol"] == "Outer.keep"
+
+
+@pytest.mark.parametrize("partial", [False, True])
+def test_artifact_upgrade_invalidates_cached_source_even_with_the_same_provider(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, partial: bool
+) -> None:
+    from hashmarks.client import RepositoryObservation
+    from hashmarks.observation import ObservationState
+
+    def observe() -> RepositoryObservation:
+        # A stable byte observation cannot witness the index projection version.
+        return RepositoryObservation(ObservationState.CLEAN, 1, (), True, 0)
+
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    line = "value = 1; keep = 12345678901234567890"
+    (repo / "source.py").write_text(line + "\n", encoding="utf-8")
+    (repo / "note.py").write_text("# unrelated\n", encoding="utf-8")
+    provider = ColumnProvider(("0", str(len(line))))
+    with (
+        # The v5 scope used the unprefixed digest of grammar signatures.
+        patch.object(parsers, "_ARTIFACT_KEY_DOMAIN", b""),
+        patch.object(parsers, "_artifact_key", _previous_artifact_key),
+        patch.object(repository_index_store, "_stored_columns", lambda a, b: (a, b)),
+        _codemap(tmp_path, provider) as previous,
+    ):
+        monkeypatch.setattr(previous._observation_source, "observe", observe)
+        previous.index.sync()
+        original = previous.context.build("value", limit=1)
+        assert any(item.content == line for item in original.items)
+        assert previous.context.build("value", limit=1).cache_hit
+
+    with _codemap(tmp_path, provider) as upgraded:
+        monkeypatch.setattr(upgraded._observation_source, "observe", observe)
+        if partial:
+            assert upgraded.index.sync(["note.py"]).discovered == 2
+        current = upgraded.context.build("value", limit=1)
+        assert not current.cache_hit
+        assert current.generation > original.generation
+        assert not upgraded.index.needs_reconcile("source.py")
+        assert all("keep" not in item.content for item in current.items)
+        with pytest.raises(ValueError, match="invalid declaration byte columns"):
+            upgraded.source.read("source.py::value")
+        assert upgraded.context.build("value", limit=1).cache_hit
+        assert upgraded.index.sync(["note.py"]).discovered == 1
