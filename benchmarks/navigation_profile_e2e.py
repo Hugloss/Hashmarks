@@ -165,6 +165,25 @@ def _verify_package_owner() -> None:
             raise RuntimeError("benchmark imported a different Hashmarks checkout")
 
 
+def _next_site_cursor(packet: Mapping[str, object]) -> tuple[str | None, str]:
+    overlap = _record(packet.get("overlap"), "overlap")
+    prefix = overlap.get("cursor_prefix")
+    candidates: list[tuple[int, str, str]] = []
+    for family in OVERLAP_EVIDENCE_FAMILIES:
+        page = _record(overlap.get(family), family)
+        for group in _records(page.get("groups"), f"{family}.groups"):
+            suffix = group.get("next_sites_cursor")
+            count = group.get("site_count")
+            if isinstance(suffix, str) and type(count) is int:
+                candidates.append((count, family, suffix))
+    if not candidates:
+        return None, "no-site-continuation"
+    if not isinstance(prefix, str):
+        raise ValueError("a site continuation lacks its source-bound cursor prefix")
+    _count, family, suffix = max(candidates)
+    return prefix + suffix, family
+
+
 def _git_head(repo: Path) -> str:
     result = subprocess.run(
         ["git", "-C", str(repo), "rev-parse", "HEAD"],
@@ -220,10 +239,15 @@ def _replay_requests(
     )
 
 
-def _continue_groups(
-    request: Callable[[str], object], first: Mapping[str, object], page_cap: int
+def _continue_pages(
+    request: Callable[[str], object],
+    first: Mapping[str, object],
+    page_cap: int,
+    selector: Callable[[Mapping[str, object]], tuple[str | None, str]],
+    label: str,
 ) -> dict[str, object]:
-    cursor, family = _next_group_cursor(first)
+    """One bounded pagination loop for group and site cursor measurements."""
+    cursor, family = selector(first)
     observations: list[tuple[_Timing, str]] = []
     seen: set[str] = set()
     while cursor is not None and len(observations) < page_cap:
@@ -235,21 +259,40 @@ def _continue_groups(
         if page.get("repository_identity") != first.get("repository_identity"):
             raise ValueError("repository source identity drifted during pagination")
         observations.append((elapsed, _digest(public_shape(page))))
-        cursor, next_family = _next_group_cursor(page)
+        cursor, next_family = selector(page)
         if cursor is not None and next_family != family:
             raise ValueError("cursor continuation switched overlap family")
+    shape_key = (
+        "continued_page_shape_sha256"
+        if label == "continuation"
+        else "site_continued_page_shape_sha256"
+    )
     return {
-        "continuation_median_wall_ms": _median(
+        f"{label}_median_wall_ms": _median(
             [item.wall_ms for item, _digest_value in observations]
         ),
-        "continuation_median_cpu_ms": _median(
+        f"{label}_median_cpu_ms": _median(
             [item.cpu_ms for item, _digest_value in observations]
         ),
-        "continuation_count": len(observations),
-        "continuation_truncated": cursor is not None,
-        "continuation_family": family,
-        "continued_page_shape_sha256": [value for _timing, value in observations],
+        f"{label}_count": len(observations),
+        f"{label}_truncated": cursor is not None,
+        f"{label}_family": family,
+        shape_key: [value for _timing, value in observations],
     }
+
+
+def _continue_groups(
+    request: Callable[[str], object], first: Mapping[str, object], page_cap: int
+) -> dict[str, object]:
+    return _continue_pages(request, first, page_cap, _next_group_cursor, "continuation")
+
+
+def _continue_sites(
+    request: Callable[[str], object], first: Mapping[str, object], page_cap: int
+) -> dict[str, object]:
+    return _continue_pages(
+        request, first, page_cap, _next_site_cursor, "site_continuation"
+    )
 
 
 def _overlap_counts(packet: Mapping[str, object]) -> dict[str, object]:
@@ -286,6 +329,9 @@ def _run_requests(
     continuation = _continue_groups(
         lambda cursor: request(cursor=cursor), first, page_cap
     )
+    site_continuation = _continue_sites(
+        lambda cursor: request(cursor=cursor), first, page_cap
+    )
     return {
         "initial_request": cold.as_record(),
         "replay_median_wall_ms": replay_wall,
@@ -295,6 +341,7 @@ def _run_requests(
         "first_packet_shape_sha256": first_hash,
         "wide_packet_shape_sha256": wide_hash,
         **continuation,
+        **site_continuation,
         **_overlap_counts(first),
     }
 

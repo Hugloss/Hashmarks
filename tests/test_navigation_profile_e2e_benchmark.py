@@ -122,6 +122,10 @@ def test_cross_commit_parity_does_not_consider_implementation_identity() -> None
             "continuation_count": 0,
             "continuation_truncated": False,
             "continuation_family": "no-group-continuation",
+            "site_continued_page_shape_sha256": [],
+            "site_continuation_count": 0,
+            "site_continuation_truncated": False,
+            "site_continuation_family": "no-site-continuation",
             "observed_groups": {"python_defaults": 0},
             "files_observed": 0,
             "files_skipped": 0,
@@ -220,3 +224,68 @@ def test_pair_detects_changed_python_version() -> None:
     left: dict[str, object] = {"python": "3.11", "cpu_affinity": [0, 1], "result": {}}
     right: dict[str, object] = {"python": "3.13", "cpu_affinity": [0, 1], "result": {}}
     assert pair._parity([left, right]) == ["trial 1 changed Python interpreter version"]
+
+
+def test_site_continuation_uses_one_shared_bounded_cursor_loop() -> None:
+    first = _packet()
+    family = cast("dict[str, object]", _overlap(first)["python_defaults"])
+    group = cast("list[dict[str, object]]", family["groups"])[0]
+    group["site_count"] = 10
+    group["next_sites_cursor"] = "3.0.4"
+    assert bench._next_site_cursor(first) == (
+        "o1.dummy.3.0.4",
+        "python_defaults",
+    )
+    second = deepcopy(first)
+    second_group = cast(
+        "list[dict[str, object]]",
+        cast("dict[str, object]", _overlap(second)["python_defaults"])["groups"],
+    )[0]
+    second_group["next_sites_cursor"] = "3.0.8"
+    third = deepcopy(first)
+    third_group = cast(
+        "list[dict[str, object]]",
+        cast("dict[str, object]", _overlap(third)["python_defaults"])["groups"],
+    )[0]
+    third_group.pop("next_sites_cursor", None)
+    observed: list[str] = []
+
+    def reply(received: str) -> object:
+        observed.append(received)
+        return second if len(observed) == 1 else third
+
+    result = bench._continue_sites(reply, first, 3)
+    assert observed == ["o1.dummy.3.0.4", "o1.dummy.3.0.8"]
+    assert result["site_continuation_count"] == 2
+    assert result["site_continuation_family"] == "python_defaults"
+    assert result["site_continuation_truncated"] is False
+    digests = cast("list[str]", result["site_continued_page_shape_sha256"])
+    assert len(digests) == 2
+
+
+
+def test_failed_capture_does_not_expose_raw_stderr(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from argparse import Namespace
+    from subprocess import CompletedProcess
+
+    source = "SECRET SOURCE TEXT FROM PRIVATE REPOSITORY"
+    failure = CompletedProcess(
+        args=["python", "benchmark"],
+        returncode=1,
+        stdout="",
+        stderr=source,
+    )
+    monkeypatch.setattr(pair.subprocess, "run", lambda *args, **kwargs: failure)
+    params = Namespace(
+        workspace=tmp_path,
+        scope="src",
+        limit=1,
+        overlap_file_limit=2,
+        replays=1,
+        page_cap=2,
+    )
+    with pytest.raises(RuntimeError, match="stderr_sha256=") as failure_record:
+        pair._run_checkout(params, tmp_path)
+    assert source not in str(failure_record.value)
