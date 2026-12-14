@@ -81,7 +81,7 @@ def source_member_once(
     scope = getattr(read_owner, "scope", None)
     memo = scope.source_member_reads if scope is not None else None
     cached = memo.get(rel) if memo is not None else None
-    if cached is not None:
+    if cached is not None and memo is not None:
         # If the member drifted after its first stable read, discard the
         # complete decision and retry against the canonical source index.
         source.ensure_current(rel)
