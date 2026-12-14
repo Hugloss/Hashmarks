@@ -346,6 +346,22 @@ def _run_requests(
     }
 
 
+def _linux_peak_rss_kib() -> int | None:
+    """Optional Linux process high-water RSS; not a cache-specific measurement."""
+    if sys.platform != "linux":
+        return None
+    try:
+        lines = Path("/proc/self/status").read_text(encoding="ascii").splitlines()
+    except OSError:
+        return None
+    for line in lines:
+        if line.startswith("VmHWM:"):
+            fields = line.split()
+            if len(fields) > 1 and fields[1].isdigit():
+                return int(fields[1])
+    return None
+
+
 def run_capture(
     workspace: Path,
     *,
@@ -372,7 +388,11 @@ def run_capture(
                 replays=replays,
                 page_cap=page_cap,
             )
-    return {"preindex": index_time.as_record(), **phases}
+    return {
+        "preindex": index_time.as_record(),
+        "peak_process_rss_kib": _linux_peak_rss_kib(),
+        **phases,
+    }
 
 
 def main() -> None:

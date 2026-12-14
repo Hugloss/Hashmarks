@@ -288,3 +288,8 @@ def test_failed_capture_does_not_expose_raw_stderr(
     with pytest.raises(RuntimeError, match="stderr_sha256=") as failure_record:
         pair._run_checkout(params, tmp_path)
     assert source not in str(failure_record.value)
+
+
+def test_optional_linux_peak_rss_is_a_scalar_without_source_paths() -> None:
+    peak = bench._linux_peak_rss_kib()
+    assert peak is None or (type(peak) is int and peak > 0)

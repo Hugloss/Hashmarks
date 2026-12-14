@@ -55,3 +55,38 @@ negative controls and any unfavorable result. The 64 MiB payload budget is
 larger, and a production memory budget should be measured independently.
 
 **Evidence status:** this candidate has no measured production speedup yet.
+
+## First real-consumer verification of the candidate
+
+The direct two-core, three-pair private consumer benchmark completed:
+[run #49372199865](https://github.com/Hugloss/classification-engine/actions/runs/49372199865).
+**qualified: true, zero failures**. Baseline #572 commit `46ae1bc`, candidate
+`666341a`, identical pinned consumer `9dc61e1`.
+
+| Complete operation | Baseline wall median | Candidate wall median | Speedup |
+| --- | ---: | ---: | ---: |
+| Repeated navigation | 1162.5153 ms | **195.8793 ms** | **5.9349x** |
+| Wide preview | 1148.0560 ms | **202.1588 ms** | **5.6790x** |
+| Group continuation | 1180.4761 ms | **197.0888 ms** | **5.9896x** |
+| Site continuation | 1162.3369 ms | **199.6458 ms** | **5.8220x** |
+| First navigation | 3834.9552 ms | 4092.4258 ms | **0.9371x (regression)** |
+| Initial indexing | 16228.0867 ms | 15576.4874 ms | 1.0418x |
+
+The extra warm gain on top of the earlier #571→#572 ~2.6x is substantial,
+but **do not multiply ratios across independent runs as a qualified direct
+#571→new-#572 comparison**. The first-request regression is retained.
+
+The separately instrumented candidate profile reported index sync 1838.80 ms
+inclusive vs full navigation 2033.35 ms, and code-owner exclusive self CPU
+of index-store/lifecycle 85.17 ms versus 1871.95 ms in the previous profile.
+These CPU-profile absolute times contain overhead; treat them as diagnostic.
+
+[Complete before/after JSON](https://github.com/Hugloss/classification-engine/pull/1461#issuecomment-7711283509)
+and [instrumented CPU JSON](https://github.com/Hugloss/classification-engine/pull/1461#issuecomment-7711284450)
+are retained on the private consumer PR. Hashmarks
+[CI run #49372150324](https://github.com/Hugloss/Hashmarks/actions/runs/49372150324)
+passed 7/7 checks, including **9845 pytest tests** and 19 skips, plus
+8 isolated tests. The candidate's **resident-memory increase remains
+unmeasured** in this run. The follow-up benchmark now optionally records
+Linux peak process RSS for each subprocess; this is a high-water process
+measurement, not an attribution of memory to the decoded view alone.
