@@ -211,3 +211,29 @@ def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
                     overlap_cursor=old_cursor,
                 )
             assert observe.call_count == 2
+
+
+def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        first_overlap = assert_object(first["overlap"])
+        first_bounds = assert_object(first_overlap["bounds"])
+        first_bounds["files"] = -1
+        scanned = first_overlap["scanned_path_range"]
+        assert isinstance(scanned, list)
+        scanned.append("injected/path.py")
+        with patch.object(
+            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+        ) as observe:
+            next_page = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_cursor=old_cursor
+            )
+        assert observe.call_count == 0
+        next_overlap = assert_object(next_page["overlap"])
+        assert assert_object(next_overlap["bounds"])["files"] == 256
+        assert next_overlap["scanned_path_range"] == [
+            "src/settings_0.py",
+            "src/settings_1.py",
+        ]
