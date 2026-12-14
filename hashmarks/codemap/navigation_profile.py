@@ -202,11 +202,10 @@ def _validated_target_snapshot(
             path, include_bytes=True, max_bytes=structure.index.max_index_bytes
         )
         row = structure.reads.file_row(path)
+        if raw is None or member.get("index_state") != "indexed" or row is None:
+            return None
         if (
-            raw is None
-            or member.get("index_state") != "indexed"
-            or row is None
-            or row.get("parse_error") is not None
+            row.get("parse_error") is not None
             or row.get("evidence_visibility") != EvidenceVisibility.SOURCE.value
             or len(raw) != size
         ):

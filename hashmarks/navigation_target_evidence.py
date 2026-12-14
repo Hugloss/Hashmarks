@@ -46,11 +46,7 @@ class NavigationTargetEvidence:
         if not isinstance(selector, str) or not selector:
             raise ValueError("selector must be a non-empty path::qualname")
         return next(
-            (
-                deepcopy(row)
-                for row in self.targets
-                if row.get("target") == selector
-            ),
+            (deepcopy(row) for row in self.targets if row.get("target") == selector),
             None,
         )
 
