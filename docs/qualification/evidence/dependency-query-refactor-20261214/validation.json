@@ -47,6 +47,7 @@
   ],
   "retained_artifact_followup": {
     "candidate_source_sha256_unchanged": true,
+    "commit": "02744ce2729f1632e01c1429e8c4314be2545a95",
     "final_replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1",
     "first_commit": "a2730adedda15e64df66a1c792790fe593bb0752",
     "first_extraction": {
@@ -108,6 +109,45 @@
       "output": "All checks passed!\n0 errors, 0 warnings, 0 informations\n",
       "status": "passed"
     }
+  },
+  "type_sensitive_replay_controls": {
+    "negative_control": {
+      "candidate_sha256": "d0ba0a350f73d1eb75593dfdc5ba06f775178f5d81e2cd8774a97dc9b0cb4d54",
+      "corrected": {
+        "equal_outcomes": 2822,
+        "exit_code": 1,
+        "input_mutations": 5820,
+        "mismatch_count": 4858,
+        "status": "failed"
+      },
+      "edits": [
+        "Convert bounds.visited to float on every returned result.",
+        "Immediately after _query_request returns, convert request.max_results to float when present."
+      ],
+      "fixture_count": 120,
+      "original": {
+        "equal_outcomes": 7680,
+        "exit_code": 0,
+        "input_mutations": 0,
+        "mismatch_count": 0,
+        "status": "passed"
+      },
+      "outcomes_sha256": "20219c3d9a05033cbc8cdcd7d608d91f0b49b7026ae25186a18750c9f1ed0527",
+      "scope": "Temporary copy of the candidate query owner. Only the comparison changes between these two runs.",
+      "seed": 1729
+    },
+    "pytest": {
+      "corrected": {
+        "failed": 0,
+        "passed": 10
+      },
+      "original": {
+        "failed": 6,
+        "passed": 4
+      },
+      "path": "tests/test_dependency_query_replay.py"
+    },
+    "replay_script_sha256": "bb75b783ec509abdc726708e1e0c79a3792feaa1cf775925f7c3f4afba5fd329"
   },
   "unsuccessful_test_authoring": {
     "cause": "pytest reserves the parameter name request",

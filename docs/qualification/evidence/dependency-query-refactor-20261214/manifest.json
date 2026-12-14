@@ -73,7 +73,7 @@
     "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
   },
   "implementation_test_tree": "731bb13cf3a1cb32252969cfce49242131d676a3",
-  "measurement_snapshot": "Source and identical test bytes before adding the report, evidence, replay harness and documentation catalog entry. Final editorial additions are explicitly separate; final tree/ZIP/extraction receipt is in the PR.",
+  "measurement_snapshot": "Frozen source and test rings precede the report, replay script and replay control tests. The PR records the final archive and extraction separately.",
   "observed_repository_identities": {
     "after": "sha256:fcb646be7af8f8801be3b6eeee78eb919b150f5a6ced80a17155abd8e278319c",
     "before": "sha256:6d123d0200ed8bab2d3d9e2f22d14312cbdb85deaba69baa1abaccb154a5fbc8"
@@ -105,7 +105,12 @@
     "performance_claim": false,
     "public_api_schema_or_owner_changes": false
   },
-  "replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1",
+  "replay_controls": {
+    "path": "tests/test_dependency_query_replay.py",
+    "scope": "Harness only, outside the frozen product test rings",
+    "sha256": "f9998c45ff710196d564585e5b9385de0763c406ccfe03ea51e84a414d3cb2d7"
+  },
+  "replay_script_sha256": "bb75b783ec509abdc726708e1e0c79a3792feaa1cf775925f7c3f4afba5fd329",
   "schema": "hashmarks.dependency-query-refactor-preservation.v1",
   "scope_exclusions": [
     "batch preparation reuse or speedup claims",

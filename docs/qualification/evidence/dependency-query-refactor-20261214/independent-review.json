@@ -189,7 +189,41 @@
     }
   },
   "durable_replay_outcome_digest_matches_original": true,
-  "replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1",
+  "prior_replay": {
+    "artifact": "final-harness-replay-receipt.json",
+    "commit": "02744ce2729f1632e01c1429e8c4314be2545a95",
+    "replay_script_sha256": "735821008d4a847841a6e1bee76f8304cac1e086c510189a36133a8dbaf970a1"
+  },
+  "replay_script_sha256": "bb75b783ec509abdc726708e1e0c79a3792feaa1cf775925f7c3f4afba5fd329",
   "schema": "hashmarks.dependency-query-independent-review.v1",
-  "scope_note": "Original receipt filenames identify nested artifacts in this file. The durable replay_queries.py is a formatted responsibility-staged version of the qualification harness; it must retain the same full-v3 outcome digest."
+  "scope_note": "Original receipts remain under artifacts. The type-sensitive replay uses the same query owners and generator with stricter comparisons of outcomes and inputs.",
+  "type_sensitive_replay": {
+    "base_sha256": "54c6fe94589bca7f6e488bf6bf52eefc1bc02fad9d02cbb37cc14074a975620d",
+    "baseline_commit": "4fe24182661cb5e97d2ddaec3a7d3692236d9f10",
+    "baseline_source_unchanged": true,
+    "candidate_query_commit": "02744ce2729f1632e01c1429e8c4314be2545a95",
+    "candidate_sha256": "ddecc4d8f1153332a49e39e008db03e5ed7bc4efebd073c89a5b3e3f97c773a4",
+    "candidate_source_unchanged": true,
+    "comparison": "Sorted compact JSON bytes for outcomes and input mutations",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "equal_error_outcomes": 2822,
+    "equal_outcomes": 7680,
+    "equal_result_outcomes": 4858,
+    "fixture_count": 120,
+    "input_mutations": 0,
+    "mismatches": [],
+    "outcomes_sha256": "bbff274f264c168ccf2808c2669f6eef6e47fe82541135aa83c5eab1fc83af69",
+    "pytest_test_count": 0,
+    "python": "3.11.17",
+    "qualification": "Supplementary behavioral observation, not full-suite or complete-locality closure",
+    "qualified_observations": 120,
+    "scope": "Independent differential on full v3 observations qualified by CodeMap.dependencies.observe",
+    "seed": 1729,
+    "source_path": "hashmarks/codemap/dependency_resolution_query.py",
+    "status": "passed",
+    "supporting_imports": "Candidate source tree; only the query owner varies"
+  }
 }

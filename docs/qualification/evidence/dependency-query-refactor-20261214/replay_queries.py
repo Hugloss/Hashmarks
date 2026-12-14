@@ -225,6 +225,13 @@ def _query_request(operation: str, variant: int) -> dict[str, object]:
     return request
 
 
+def _json_bytes(value: object) -> bytes:
+    # Python equality collapses True, 1 and 1.0, even inside nested responses.
+    return json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
+
+
 def _query_outcome(
     module: types.ModuleType,
     observation: Mapping[str, object],
@@ -236,7 +243,10 @@ def _query_outcome(
         outcome = ("result", module.dependency_query(supplied, supplied_request))
     except ValueError as exc:
         outcome = ("error", type(exc).__name__, str(exc))
-    return outcome, supplied != observation or supplied_request != request
+    mutated = _json_bytes((supplied, supplied_request)) != _json_bytes(
+        (observation, request)
+    )
+    return outcome, mutated
 
 
 def _observed_queries(
@@ -281,7 +291,7 @@ def _run_review(
                     (baseline, candidate), observation
                 ):
                     counts["input_mutations"] += mutations
-                    if outcomes[0] == outcomes[1]:
+                    if _json_bytes(outcomes[0]) == _json_bytes(outcomes[1]):
                         counts["equal_outcomes"] += 1
                         counts[
                             "equal_error_outcomes"
@@ -297,13 +307,7 @@ def _run_review(
                                 "candidate": outcomes[1],
                             }
                         )
-                    digest.update(
-                        json.dumps(
-                            [fixture, request, outcomes],
-                            sort_keys=True,
-                            separators=(",", ":"),
-                        ).encode()
-                    )
+                    digest.update(_json_bytes([fixture, request, outcomes]))
     return {**counts, "mismatches": mismatches, "outcomes_sha256": digest.hexdigest()}
 
 
@@ -362,6 +366,7 @@ def main() -> None:
     receipt.update(
         {
             "scope": "Independent differential on full v3 observations qualified by CodeMap.dependencies.observe",
+            "comparison": "Sorted compact JSON bytes for outcomes and input mutations",
             "source_path": SOURCE_PATH,
             "baseline_source_root": str(roots["baseline"]),
             "candidate_source_root": str(roots["candidate"]),

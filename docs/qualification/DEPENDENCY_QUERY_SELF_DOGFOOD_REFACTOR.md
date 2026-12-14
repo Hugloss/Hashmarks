@@ -20,9 +20,9 @@ The parent and frozen analyzer are
 tree `731bb13cf3a1cb32252969cfce49242131d676a3`, before adding this report and its
 evidence. The analyzer implementation identity is
 `sha256:c38388b1151199af12ec0a4597dc3aad00512e4f1b3eb9b8166a7865850aee80`.
-Final publication adds documentation and reproducibility evidence; it does not
-change the frozen production or test bytes. Exact final artifact identity and
-extraction verification are recorded in the PR.
+Publication adds documentation, the replay script and separate tests of that
+script. The frozen production file and test rings retain their measured bytes.
+The PR records the final archive identity and extraction checks separately.
 
 ## Responsibility boundaries
 
@@ -128,8 +128,8 @@ input non-mutation, request-error precedence and the tricky absence boundaries.
 BP2 replays the same test bytes against the complete changed production scope,
 which contains one file. The retained preservation receipt binds the measured
 implementation/test snapshot, its native repository identity and source hashes.
-The final report/evidence additions are an explicit editorial delta; they are not
-misrepresented as identical repository observations.
+The following results describe that original qualification. Replay controls
+added after review are counted separately below.
 
 | Check | Result |
 | --- | --- |
@@ -160,11 +160,30 @@ qualification harness. Its full-v3 replay still produces the same outcome digest
 production and frozen test bytes are unchanged. The initial artifact and failed
 typing observation are retained in the validation receipt.
 
-Local checks use the frozen `uv.lock`, Python 3.11.18, pytest 9.1.1 and CPU affinity
+The original checks used the frozen `uv.lock`, Python 3.11.18, pytest 9.1.1 and CPU affinity
 `0,1`. Timings are diagnostic only. This is bounded source qualification, not a
 full-suite or release claim. The persistent candidate is also archived
 deterministically and its focused tests are replayed from an independent
 extraction; the PR records the exact final archive/tree and smoke result.
+
+## Replay controls added after review
+
+Python equality treated `True`, `1` and `1.0` as equal inside both results and
+supplied inputs. The replay now compares compact JSON bytes with sorted object
+keys for both checks. This preserves array order and distinguishes the three
+values. The outcome digest uses the same encoding.
+
+On Python 3.11.17 the stricter replay reproduced all 7,680 original outcomes
+and their digest with zero input mutations. A temporary candidate converted
+`bounds.visited` and supplied `max_results` values to floats. The old replay
+accepted it. The corrected replay exited with status 1 and reported 4,858
+mismatches and 5,820 input mutations. The validation receipt records this
+negative control separately from the real candidate.
+
+Six of the ten [replay controls](../../tests/test_dependency_query_replay.py)
+failed on the old script. All ten now pass, including mutation checks on
+successful and rejected requests. Run them with
+`.venv/bin/python -m pytest -q tests/test_dependency_query_replay.py`.
 
 ## Retained evidence and reproduction
 
