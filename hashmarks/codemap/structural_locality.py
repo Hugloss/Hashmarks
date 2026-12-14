@@ -142,6 +142,7 @@ class RepositoryStructure(ReadScopeOwner):
         self.index = source.index
         self.store = source.store
         self.workspace = source.workspace
+        self._navigation_overlap_snapshot: object | None = None  # Derived only.
         self.search_provider = (
             AstGrepSearchProvider(self.workspace)
             if search_provider is None
@@ -1514,8 +1515,7 @@ class RepositoryStructure(ReadScopeOwner):
             if mapped is None:
                 continue
             visibility = EvidenceVisibility(str(mapped["evidence_visibility"]))
-            # ast-grep's match text is implementation content, so outline-only
-            # files are intentionally not disclosed by this operation.
+            # Never disclose ast-grep match text in outline-only files.
             if visibility is not EvidenceVisibility.SOURCE:
                 continue
             range_value = row.get("range") if isinstance(row.get("range"), dict) else {}

@@ -61,7 +61,7 @@ def _keys(pages: list[dict[str, object]]) -> list[str]:
     ]
 
 
-def test_wide_preview_retains_all_groups_and_avoids_five_reobservations(
+def test_wide_preview_retains_all_groups_with_revision_validated_reuse(
     tmp_path: Path,
 ) -> None:
     _settings(tmp_path)
@@ -79,8 +79,8 @@ def test_wide_preview_retains_all_groups_and_avoids_five_reobservations(
 
     assert len(compact_pages) == 7
     assert len(wide_pages) == 2
-    assert compact_reads == 14  # 7 fresh observations of two source files
-    assert wide_reads == 4  # 2 fresh observations, without a cache
+    assert compact_reads == 2  # One full group computation; six validated replays
+    assert wide_reads == 2  # One computation followed by one validated replay
     expected = [f"option_{n:02d}" for n in range(54)]
     assert _keys(compact_pages) == _keys(wide_pages) == expected
     assert len(assert_records(_family(wide_pages[0])["groups"])) == 32
