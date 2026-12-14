@@ -381,7 +381,6 @@ def test_retention_rejects_long_unicode_site_even_when_counts_fit() -> None:
         assert navigation_overlap._bounded_reuse({"file_names": [group]})
 
 
-
 @pytest.mark.parametrize(
     ("first_preview", "next_preview"), [(None, "wide"), ("wide", None)]
 )
