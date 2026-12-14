@@ -13,6 +13,8 @@ from copy import deepcopy
 from dataclasses import dataclass
 from typing import cast
 
+from .operation_contract import operation_schema
+
 OVERLAP_EVIDENCE_FAMILIES = (
     "file_names",
     "symbol_names",
@@ -74,7 +76,7 @@ def _qualified_overlap(
     packet: Mapping[str, object], family: str
 ) -> tuple[Mapping[str, object], Mapping[str, object]]:
     if not isinstance(packet, Mapping) or packet.get("schema") != (
-        "hashmarks.navigation-profile.v1"
+        operation_schema("navigation_profile")
     ):
         raise ValueError("expected a public navigation-profile.v1 packet")
     if family not in OVERLAP_EVIDENCE_FAMILIES:
