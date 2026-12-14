@@ -111,8 +111,7 @@ def test_statement_walk_preserves_complete_packet_from_reference(
 
 def test_source_walk_skips_expression_only_subtrees() -> None:
     body = "\n".join(
-        f"    x_{i} = call(value_{i}, other_{i}) + (item_{i} * 17)"
-        for i in range(80)
+        f"    x_{i} = call(value_{i}, other_{i}) + (item_{i} * 17)" for i in range(80)
     )
     tree = parse_python_ast(
         ("def compute():\n" + body + "\n    return 42\n").encode("utf-8")
