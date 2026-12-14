@@ -52,6 +52,10 @@ class ReadScope:
         default_factory=SourceMemberReadReuse, init=False, repr=False
     )
 
+    def source_statistics(self) -> dict[str, int | bool]:
+        """Report bounded read reuse without exposing any retained source."""
+        return self.source_member_reads.statistics()
+
 
 _P = ParamSpec("_P")
 _R = TypeVar("_R")

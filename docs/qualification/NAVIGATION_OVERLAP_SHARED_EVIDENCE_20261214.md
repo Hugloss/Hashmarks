@@ -208,3 +208,30 @@ The **public data products** continue to be
 and `overlap_evidence_pages(packet)`. They expose already-derived,
 provenance-bound facts to consumers without encouraging direct access to
 private byte-storage internals.
+
+
+## Follow-up — bounded member cardinality and inspectable reuse
+
+The source-once read memo originally capped retained **raw bytes** at 8 MiB,
+but not its number of entries. A repository with many zero-byte files could
+therefore retain arbitrarily many metadata/path entries without consuming
+the byte budget. The memo now separately limits retained members to **4096**.
+This count limit is not a source sampling limit or an authorization decision:
+when it is reached, observations continue through the canonical source
+reader, with no silent missing evidence. The two independent limits
+apply to the same *disposable* read scope.
+
+Consumers with an explicit read scope can inspect
+`scope.source_statistics()`, while `SourceMemberReadReuse.statistics()`
+provides the same scalar accounting at the primitive owner. These report
+hits, misses, admission rejections, retained member count, retained byte count
+and active state, **never paths, raw bytes or authorization metadata**.
+Counters remain readable after scope cleanup, while retained members and
+bytes are immediately cleared and the memo is disabled.
+
+Controls cover zero-byte admission at a reduced test limit; real empty
+indexed files falling back to the canonical read; scalar-only diagnostics;
+equal-size source changes; and a symlink substitution between uses of a
+member. No execution-time gain is claimed for this *safety and
+observability* correction. On a normal three-file corpus the read-count
+economics remain the same.
