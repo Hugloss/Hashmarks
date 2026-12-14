@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ast
 from collections import Counter, defaultdict, deque
+from copy import deepcopy
 from dataclasses import dataclass, field
 from itertools import combinations
 from pathlib import PurePosixPath
@@ -41,6 +42,19 @@ _WIDE_GROUPS = 32
 _WIDE_SITES = 8
 _MAX_BODY_NODES = 512
 MAX_OVERLAP_FILES = 4096
+_REUSE_MAX_GROUPS = 8192
+_REUSE_MAX_SITES = 32768
+
+
+@dataclass(frozen=True)
+class _OverlapReuse:
+    """One bounded derived sample; no source bytes or syntax trees retained."""
+
+    request: tuple[object, ...]
+    observation: dict[str, object]
+    families: dict[str, list[OverlapGroup]]
+    binding: dict[str, object]
+    prefix: str
 
 
 def validate_overlap_file_limit(value: int | None) -> int:
@@ -323,7 +337,35 @@ def _provider_signatures(
     }
 
 
-def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and scan bounds
+def _source_sample_still_current(
+    structure: RepositoryStructure, sample: list[str]
+) -> bool:
+    """Revalidate every indexed byte member before reusing prior derived groups."""
+    used = 0
+    for path in sample:
+        meta, raw = structure.source.member(
+            path, include_bytes=True, max_bytes=_MAX_BYTES - used
+        )
+        if raw is None or meta.get("index_state") != "indexed":
+            return False
+        row = structure.reads.file_row(path)
+        if row is None or row.get("parse_error") is not None:
+            return False
+        used += len(raw)
+    return True
+
+
+def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
+    group_count = sum(len(groups) for groups in families.values())
+    if group_count > _REUSE_MAX_GROUPS:
+        return False
+    return (
+        sum(len(group.sites) for groups in families.values() for group in groups)
+        <= _REUSE_MAX_SITES
+    )
+
+
+def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bindings
     structure: RepositoryStructure,
     prefix: str,
     targets: tuple[str, ...],
@@ -345,10 +387,43 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
         if targets
         else structure.store.navigation_files(prefix, limit=file_limit + 1)
     )
+    sample = paths[:file_limit]
+    policy = structure.files.policy_fingerprint()
+    provider = native_producer_implementation_identity()
+    syntax = _provider_signatures(structure, sample)
+    request: tuple[object, ...] = (
+        structure.reads.generation,
+        repository_identity,
+        policy,
+        provider,
+        tuple(sorted(syntax.items())),
+        prefix,
+        targets,
+        selection_limit,
+        tuple(sample),
+        file_limit,
+        preview,
+    )
+    reused = structure._navigation_overlap_snapshot
+    if (
+        isinstance(reused, _OverlapReuse)
+        and reused.request == request
+        and _source_sample_still_current(structure, sample)
+    ):
+        return {
+            **deepcopy(reused.observation),
+            **OverlapProjection(group_limit, site_limit).project(
+                reused.families,
+                reused.binding,
+                cursor,
+                precomputed_prefix=reused.prefix,
+            ),
+        }
+    structure._navigation_overlap_snapshot = None
+
     facts = _Observations()
     used = 0
     skipped: Counter[str] = Counter()
-    sample = paths[:file_limit]
     for path in sample:
         consumed, reason = _observe_file(structure, facts, path, _MAX_BYTES - used)
         used += consumed
@@ -385,19 +460,26 @@ def navigation_overlap(  # noqa: PLR0913 - retain explicit source, selection and
         "python_defaults": _defaults(facts),
         "python_body_shapes": _shapes(facts),
     }
-    return {
-        **observation,
-        **OverlapProjection(group_limit, site_limit).project(
-            families,
-            {
-                "repository_identity": repository_identity,
-                "policy": structure.files.policy_fingerprint(),
-                "provider": native_producer_implementation_identity(),
-                "syntax": _provider_signatures(structure, sample),
-                "selection": (prefix, targets, selection_limit),
-                "sample": sample,
-                "observation": observation,
-            },
-            cursor,
-        ),
+    binding: dict[str, object] = {
+        "repository_identity": repository_identity,
+        "policy": policy,
+        "provider": provider,
+        "syntax": syntax,
+        "selection": (prefix, targets, selection_limit),
+        "sample": sample,
+        "observation": observation,
     }
+    projected = OverlapProjection(group_limit, site_limit).project(
+        families, binding, cursor
+    )
+    prefix_token = projected.get("cursor_prefix")
+    if (
+        skipped.total() == 0
+        and isinstance(prefix_token, str)
+        and _bounded_reuse(families)
+    ):
+        structure._navigation_overlap_snapshot = _OverlapReuse(
+            request, observation, families, binding, prefix_token
+        )
+    # Never hand out nested objects retained by a later replay.
+    return {**deepcopy(observation), **projected}
