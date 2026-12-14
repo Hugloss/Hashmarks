@@ -181,7 +181,16 @@ class _Observations:
                 )
             elif isinstance(node, (ast.ClassDef, ast.Module)):
                 self._fields(path, owner, node.body)
-            pending.extend((child, owner) for child in ast.iter_child_nodes(node))
+            # Definitions only occur in statement suites. Expression children
+            # cannot contain FunctionDef/ClassDef, so do not queue every Name,
+            # Call, Constant, annotation or type argument from large bodies.
+            # ExceptHandler and match_case own statement suites without being
+            # ast.stmt subclasses; retaining both preserves nested declarations.
+            pending.extend(
+                (child, owner)
+                for child in ast.iter_child_nodes(node)
+                if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
+            )
 
     def _fields(self, path: str, owner: str, statements: list[ast.stmt]) -> None:
         kind = "class-member" if owner else "module-assignment"
