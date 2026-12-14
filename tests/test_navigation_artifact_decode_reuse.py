@@ -152,6 +152,7 @@ def test_forged_payload_key_cannot_populate_a_different_lookup_key(
     finally:
         store.close()
 
+
 @pytest.mark.parametrize("mib", [0, 1, 16, 32, 64])
 def test_configured_decoded_budget_is_bounded_and_observable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mib: int
