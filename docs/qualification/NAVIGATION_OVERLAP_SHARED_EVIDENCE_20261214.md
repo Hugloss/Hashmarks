@@ -356,3 +356,36 @@ fingerprints and never skip fresh per-request indexed source validation.
 derived byte size. This is a work-count improvement; no measured CPU or
 overall wall-time speedup is claimed. Failed attempts, budget rejections,
 and other negative evidence remain in the CI history.
+
+
+## Follow-up — statement-only AST observation, not expression-tree traversal
+
+The original `_Observations.python` breadth-first source scan queued **every**
+AST child, including `Name`, `Call`, `Constant`, `Load`, operator, type
+annotation and other expression nodes. Yet this producer only acts on
+module/class statements, function definitions and their default parameter
+expressions; detailed body syntax is analyzed separately by the existing
+bounded `observe_python_body` method. Walking expression-only subtrees
+again to *discover declarations* did no useful work.
+
+The scanner now enqueues only `ast.stmt` descendants plus
+`ast.ExceptHandler` and `ast.match_case`, which contain statement suites
+but are not subclasses of `ast.stmt`. This preserves **breadth-first
+ordering, lexical parents, nested methods/functions, async declarations,
+try/except, with statements and match cases**, while avoiding the full
+expression-tree queue. Module/class assignment and parameter-default
+observations are unchanged. The parse and bounded body-shape owners are
+unchanged; no source files, parser rules, or public packet schemas change.
+
+The regression uses the **frozen original Python BFS visitor as reference**
+and demands byte-for-byte-equivalent public navigation packets (including
+five overlap families, cursor and evidence identity) for mirrored modules
+with nested async/if/try/except/match/with declarations and 54 shared default
+groups. A separate expression-heavy synthetic fixture counts calls to
+`ast.iter_child_nodes` and requires **one visit per declaration-bearing
+statement/container** rather than a visit for every AST node. This is a
+controlled visit-count improvement, not a claimed measured CPU or
+end-to-end latency speedup.
+
+Negative controls retain matching exact output and source policy/revision
+validation; a real two-core application benchmark remains outstanding.
