@@ -12,8 +12,8 @@ from test_navigation_overlap_preview import _settings
 from test_structural_locality import _codemap, _write
 
 from hashmarks import (
-    NavigationOverlapEvidencePage,
     OVERLAP_EVIDENCE_FAMILIES,
+    NavigationOverlapEvidencePage,
     overlap_evidence_page,
     overlap_evidence_pages,
 )
