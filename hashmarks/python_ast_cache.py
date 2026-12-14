@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 _FileIdentity = tuple[int, int, int, int, int]
 _MAX_SOURCE_TREES = 32
 _MAX_SOURCE_BYTES = 8 * 1024 * 1024
-_PHYSICAL_LINE = re.compile(rb"[^\\r\\n]*(?:\\r\\n?|\\n|$)")
+_PHYSICAL_LINE = re.compile(rb"[^\r\n]*(?:\r\n?|\n|$)")
 
 # Leaf statement types have no nested declaration suites. Unknown/future
 # statement kinds deliberately fall back to the complete filtered walk.

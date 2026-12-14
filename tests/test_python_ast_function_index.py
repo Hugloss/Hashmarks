@@ -54,20 +54,20 @@ def test_function_index_follows_same_size_source_changes_and_keeps_old_snapshot(
 
 def test_public_statement_contexts_preserve_frozen_bfs_function_index() -> None:
     source = (
-        "def first():\\n"
-        "    def repeated(): return 1\\n"
-        "    if True:\\n"
-        "        def repeated(): return 2\\n"
-        "    try:\\n"
-        "        raise ValueError()\\n"
-        "    except ValueError:\\n"
-        "        def repeated(): return 3\\n"
-        "    match 1:\\n"
-        "        case 1:\\n"
-        "            async def repeated(): return 4\\n"
-        "    return repeated()\\n"
-        "class Holder:\\n"
-        "    def repeated(self): return 5\\n"
+        "def first():\n"
+        "    def repeated(): return 1\n"
+        "    if True:\n"
+        "        def repeated(): return 2\n"
+        "    try:\n"
+        "        raise ValueError()\n"
+        "    except ValueError:\n"
+        "        def repeated(): return 3\n"
+        "    match 1:\n"
+        "        case 1:\n"
+        "            async def repeated(): return 4\n"
+        "    return repeated()\n"
+        "class Holder:\n"
+        "    def repeated(self): return 5\n"
     )
     tree = ast.parse(source)
     snapshot = PythonAstSnapshot(source, tree, (0, 0, len(source), 0, 0))
