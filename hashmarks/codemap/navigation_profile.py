@@ -160,6 +160,7 @@ def _profile(
     overlap: bool,
     cursor: OverlapCursor | None,
     file_limit: int,
+    overlap_preview: str | None,
 ) -> dict[str, object]:
     eligible, targets = selection.choose(structure)
     rows = []
@@ -193,6 +194,8 @@ def _profile(
     }
     if overlap:
         bounds["overlap_file_limit"] = file_limit
+        if overlap_preview is not None:
+            bounds["overlap_preview"] = overlap_preview
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
     parser_provenance = locality_parser_provenance(structure.index.range_provider)
@@ -245,6 +248,7 @@ def _profile(
             repository_identity="sha256:" + fingerprint,
             cursor=cursor,
             file_limit=file_limit,
+            preview=overlap_preview,
         )
     return {**packet, "evidence_identity": locality_identity(packet)}
 
@@ -258,20 +262,24 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     overlap: bool,
     overlap_cursor: str | None = None,
     overlap_file_limit: int | None = None,
+    overlap_preview: str | None = None,
 ) -> dict[str, object]:
-    from .navigation_overlap import validate_overlap_file_limit
+    from .navigation_overlap import validate_overlap_file_limit, validate_overlap_preview
 
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
     if overlap_file_limit is not None and not overlap:
         raise ValueError("overlap_file_limit requires overlap=True")
     file_limit = validate_overlap_file_limit(overlap_file_limit)
+    if overlap_preview is not None and not overlap:
+        raise ValueError("overlap_preview requires overlap=True")
+    preview = validate_overlap_preview(overlap_preview)
     selection = _selection(targets, path, limit)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")
     publication = structure.index.sync()
     return structure.reads.observe(
-        lambda _scope: _profile(structure, selection, overlap, cursor, file_limit),
+        lambda _scope: _profile(structure, selection, overlap, cursor, file_limit, preview),
         expected_generation=publication.generation,
     )

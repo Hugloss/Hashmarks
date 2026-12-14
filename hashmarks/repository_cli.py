@@ -609,6 +609,7 @@ def _navigation_profile_code(args: Namespace) -> int:
             overlap=args.overlap,
             overlap_cursor=args.overlap_cursor,
             overlap_file_limit=args.overlap_file_limit,
+            overlap_preview=args.overlap_preview,
         ),
     )
     if args.table:
@@ -1171,6 +1172,11 @@ def _add_navigation_profile_cli(
         "--overlap-file-limit",
         type=int,
         help="maximum files compared by --overlap (default 256, up to 4096; source byte bound unchanged)",
+    )
+    profile.add_argument(
+        "--overlap-preview",
+        choices=("wide",),
+        help="return up to 32 groups per overlap family and 8 sites per group (default 8/4); repeat on continuations",
     )
     display = profile.add_mutually_exclusive_group()
     display.add_argument(
