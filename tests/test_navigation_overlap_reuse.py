@@ -16,8 +16,7 @@ from test_navigation_overlap_preview import (
 )
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap import navigation_overlap
-from hashmarks.codemap import navigation_overlap_projection
+from hashmarks.codemap import navigation_overlap, navigation_overlap_projection
 
 
 @pytest.mark.parametrize(("preview", "expected_pages"), [(None, 7), ("wide", 2)])
@@ -172,3 +171,43 @@ def test_revalidation_failure_falls_back_to_full_observation(tmp_path: Path) -> 
             )
         assert observe.call_count == 2
         assert len(assert_records(_family(continued)["groups"])) == 8
+
+
+def test_policy_change_cannot_replay_prior_sample(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        with (
+            patch.object(
+                cm.structure.files,
+                "policy_fingerprint",
+                return_value="changed-policy-fingerprint",
+            ),
+            patch.object(
+                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            ) as observe,
+        ):
+            with pytest.raises(ValueError, match="no longer matches"):
+                cm.structure.navigation_profile(
+                    path="src", overlap=True, overlap_cursor=old_cursor
+                )
+            assert observe.call_count == 2
+
+
+def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        with patch.object(
+            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+        ) as observe:
+            with pytest.raises(ValueError, match="no longer matches"):
+                cm.structure.navigation_profile(
+                    path="src",
+                    overlap=True,
+                    overlap_preview="wide",
+                    overlap_cursor=old_cursor,
+                )
+            assert observe.call_count == 2
