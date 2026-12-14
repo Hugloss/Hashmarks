@@ -15,6 +15,7 @@ from hashmarks.python_ast_cache import python_ast_session
 
 from .providers import syntax_session
 from .repository_index_store import git_base_identity
+from .source_member_reuse import SourceMemberReadReuse
 from .store_queries import MAX_REFERENCE_QUERY_ROWS
 
 if TYPE_CHECKING:
@@ -47,6 +48,13 @@ class ReadScope:
     indexed_line_counts: dict[tuple[str, str], int] = field(
         default_factory=dict, init=False, repr=False
     )
+    _source_member_reads: SourceMemberReadReuse = field(
+        default_factory=SourceMemberReadReuse, init=False, repr=False
+    )
+
+    def source_statistics(self) -> dict[str, int | bool]:
+        """Report bounded read reuse without exposing any retained source."""
+        return self._source_member_reads.statistics()
 
 
 _P = ParamSpec("_P")
@@ -355,6 +363,8 @@ class DecisionScope:
                 self._diagnostics_last = None
                 self._diagnostics_last = self._decision_diagnostics_receipt()
         finally:
+            if self._scope is not None:
+                self._scope._source_member_reads.clear()
             self._diagnostics_enabled = False
             self._generation = None
             self._scope = None

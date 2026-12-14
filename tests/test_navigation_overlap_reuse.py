@@ -208,7 +208,7 @@ def test_policy_change_cannot_replay_prior_sample(tmp_path: Path) -> None:
             assert observe.call_count == 2
 
 
-def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
+def test_preview_change_rejects_old_cursor_without_reobserving(tmp_path: Path) -> None:
     _settings(tmp_path)
     with _codemap(tmp_path) as cm:
         first = cm.structure.navigation_profile(path="src", overlap=True)
@@ -225,7 +225,7 @@ def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
                     overlap_preview="wide",
                     overlap_cursor=old_cursor,
                 )
-            assert observe.call_count == 2
+            assert observe.call_count == 0
 
 
 def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) -> None:
@@ -254,3 +254,277 @@ def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) 
             "src/settings_0.py",
             "src/settings_1.py",
         ]
+
+
+@pytest.mark.parametrize(
+    ("first_preview", "next_preview"), [(None, "wide"), ("wide", None)]
+)
+def test_cross_preview_reuses_groups_but_rebinds_cursor(
+    tmp_path: Path, first_preview: str | None, next_preview: str | None
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(
+            path="src", overlap=True, overlap_preview=first_preview
+        )
+        with (
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observe,
+            patch.object(
+                navigation_overlap,
+                "_source_sample_still_current",
+                wraps=navigation_overlap._source_sample_still_current,
+            ) as revalidate,
+            patch.object(
+                navigation_overlap_projection,
+                "_prefix",
+                wraps=navigation_overlap_projection._prefix,
+            ) as digest,
+        ):
+            second = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            assert observe.call_count == 0
+            assert revalidate.call_count == 1
+            assert digest.call_count == 1
+        assert first["repository_identity"] == second["repository_identity"]
+        assert (
+            first["measurement_configuration_identity"]
+            != second["measurement_configuration_identity"]
+        )
+        assert _family(first)["observed_groups"] == _family(second)["observed_groups"]
+        assert len(assert_records(_family(second)["groups"])) == (
+            32 if next_preview == "wide" else 8
+        )
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src",
+                overlap=True,
+                overlap_preview=next_preview,
+                overlap_cursor=_cursor(first),
+            )
+        following = cm.structure.navigation_profile(
+            path="src",
+            overlap=True,
+            overlap_preview=next_preview,
+            overlap_cursor=_cursor(second),
+        )
+        assert len(assert_records(_family(following)["groups"])) == (
+            22 if next_preview == "wide" else 8
+        )
+
+
+def test_different_target_preview_limits_reuse_same_source_sample(
+    tmp_path: Path,
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True, limit=1)
+        with (
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observe,
+            patch.object(
+                navigation_overlap_projection,
+                "_prefix",
+                wraps=navigation_overlap_projection._prefix,
+            ) as digest,
+        ):
+            second = cm.structure.navigation_profile(path="src", overlap=True, limit=2)
+            assert observe.call_count == 0
+            assert digest.call_count == 1
+        assert (
+            first["measurement_configuration_identity"]
+            == second["measurement_configuration_identity"]
+        )
+        # Selection participates in the cursor even though the same sample was reused.
+        assert _cursor(first) != _cursor(second)
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src", overlap=True, limit=2, overlap_cursor=_cursor(first)
+            )
+
+
+def test_bounded_derived_payload_falls_back_without_truncating_groups(
+    tmp_path: Path,
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 0),
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observed,
+        ):
+            pages = _group_pages(cm, None)
+        assert cm.structure._navigation_overlap_snapshot is None
+    assert len(pages) == 7
+    assert observed.call_count == 14
+    assert _keys(pages) == [f"option_{n:02d}" for n in range(54)]
+
+
+def test_retention_rejects_long_unicode_site_even_when_counts_fit() -> None:
+    group = navigation_overlap.OverlapGroup(
+        [navigation_overlap.OverlapSite("path.py", 1, "x" * 800)],
+        {"kind": "name"},
+    )
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 300):
+        assert not navigation_overlap._bounded_reuse({"file_names": [group]})
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 4096):
+        assert navigation_overlap._bounded_reuse({"file_names": [group]})
+
+
+@pytest.mark.parametrize(
+    ("first_preview", "next_preview"), [(None, "wide"), ("wide", None)]
+)
+def test_rebinding_cursor_does_not_rehash_groups(
+    tmp_path: Path, first_preview: str | None, next_preview: str | None
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(
+            path="src", overlap=True, overlap_preview=first_preview
+        )
+        assert _family(first)["observed_groups"] == 54
+
+        with (
+            patch.object(
+                navigation_overlap_projection,
+                "packet_digest",
+                wraps=navigation_overlap_projection.packet_digest,
+            ) as hashed,
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observed,
+        ):
+            switched = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            assert observed.call_count == 0
+            domains = [call.args[0] for call in hashed.call_args_list]
+            assert domains == ["navigation-overlap.v1"]
+
+        # A forced uncached re-observation must produce the exact same
+        # cursor and public evidence identity.
+        cm.structure._navigation_overlap_snapshot = None
+        with patch.object(
+            navigation_overlap_projection,
+            "packet_digest_with_size",
+            wraps=navigation_overlap_projection.packet_digest_with_size,
+        ) as hashed:
+            recomputed = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            domains = [call.args[0] for call in hashed.call_args_list]
+            assert domains.count("navigation-overlap-group.v1") >= 54
+        assert switched == recomputed
+        assert first["repository_identity"] == switched["repository_identity"]
+
+
+def test_rebinding_target_limit_uses_existing_group_digests(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", limit=1, overlap=True)
+        with patch.object(
+            navigation_overlap_projection,
+            "packet_digest",
+            wraps=navigation_overlap_projection.packet_digest,
+        ) as hashed:
+            second = cm.structure.navigation_profile(path="src", limit=2, overlap=True)
+        assert [call.args[0] for call in hashed.call_args_list] == [
+            "navigation-overlap.v1"
+        ]
+        assert _cursor(first) != _cursor(second)
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src", limit=2, overlap=True, overlap_cursor=_cursor(first)
+            )
+
+
+def test_name_grouping_sorts_sites_only_once() -> None:
+    facts = navigation_overlap._Observations()
+    site = navigation_overlap.OverlapSite
+    facts.names["symbol", "shared key"] = [
+        site("b.py", 2, "useSharedKey"),
+        site("a.py", 3, "useSharedKey"),
+        site("a.py", 1, "useSharedKey"),
+    ]
+    with (
+        patch.object(
+            navigation_overlap,
+            "_group",
+            side_effect=AssertionError("name groups must not re-sort sites"),
+        ),
+        patch.object(
+            navigation_overlap,
+            "_group_ordered",
+            wraps=navigation_overlap._group_ordered,
+        ) as ordered,
+    ):
+        groups = navigation_overlap._names(facts, "symbol")
+        ordered.assert_called_once()
+    assert len(groups) == 1
+    assert [(s.path, s.line) for s in groups[0].sites] == [
+        ("a.py", 1),
+        ("b.py", 2),
+        ("a.py", 3),
+    ]
+
+
+def test_first_group_serialization_supplies_retention_bytes_without_second_walk(
+    tmp_path: Path,
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(
+                navigation_overlap,
+                "_estimated_group_bytes",
+                side_effect=AssertionError("group strings were walked twice"),
+            ),
+            patch.object(
+                navigation_overlap_projection,
+                "packet_digest_with_size",
+                wraps=navigation_overlap_projection.packet_digest_with_size,
+            ) as serialized,
+        ):
+            first = cm.structure.navigation_profile(path="src", overlap=True)
+            assert _family(first)["observed_groups"] == 54
+            assert cm.structure._navigation_overlap_snapshot is not None
+        assert serialized.call_count >= 54
+
+
+def test_canonical_encoded_sizes_keep_cursor_digest_and_memory_gate() -> None:
+    from hashmarks.codemap.repository_observation import (
+        packet_digest,
+        packet_digest_with_size,
+    )
+
+    group = navigation_overlap.OverlapGroup(
+        [navigation_overlap.OverlapSite("p.py", 1, "ångström" * 100)],
+        {"kind": "name"},
+    )
+    digest, size = packet_digest_with_size("navigation-overlap-group.v1", group)
+    assert digest == packet_digest("navigation-overlap-group.v1", group)
+    assert size > len("ångström" * 100)
+    family = {"file_names": [group]}
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 300):
+        assert not navigation_overlap._bounded_reuse(
+            family, encoded_group_sizes={"file_names": [size]}
+        )
+    with patch.object(navigation_overlap, "_REUSE_MAX_DERIVED_BYTES", 10000):
+        assert navigation_overlap._bounded_reuse(
+            family, encoded_group_sizes={"file_names": [size]}
+        )
+    assert not navigation_overlap._bounded_reuse(
+        family, encoded_group_sizes={"file_names": []}
+    )

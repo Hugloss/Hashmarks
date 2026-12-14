@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 from hashmarks.paths import canonical_host_path
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
+from .artifact_decode_reuse import ParsedArtifactReadReuse
 from .derived import derive_file_nodes
 from .model import (
     EdgeRecord,
@@ -252,6 +253,8 @@ class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
     def __init__(self, db_path: Path) -> None:
+        # Validate cache configuration before creating a persistent SQLite file.
+        self._decoded_reuse = ParsedArtifactReadReuse()
         self.db_path = canonical_host_path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self._db = sqlite3.connect(self.db_path, check_same_thread=False)
@@ -264,17 +267,21 @@ class ArtifactStore:
 
     def close(self) -> None:
         with self._lock:
+            self._decoded_reuse.clear()
             self._db.close()
 
     def get(self, key: str) -> ParsedArtifact | None:
         with self._lock:
+            cached, token = self._decoded_reuse.get(self._db, key)
+            if cached is not None:
+                return cached
             row = self._db.execute(
                 "SELECT payload FROM artifact WHERE artifact_key=?", (key,)
             ).fetchone()
         if row is None:
             return None
         value = json.loads(row[0])
-        return ParsedArtifact(
+        artifact = ParsedArtifact(
             artifact_key=str(value["artifact_key"]),
             file_digest=str(value["file_digest"]),
             language=str(value["language"]),
@@ -291,6 +298,9 @@ class ArtifactStore:
             if value.get("parse_error") is None
             else str(value["parse_error"]),
         )
+        with self._lock:
+            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
+        return artifact
 
     def put(self, artifact: ParsedArtifact) -> None:
         payload = json.dumps(artifact.as_dict(), separators=(",", ":"), sort_keys=True)
@@ -300,22 +310,30 @@ class ArtifactStore:
                 (artifact.artifact_key, payload, time.time()),
             )
             self._db.commit()
+            self._decoded_reuse.clear()
 
     def delete(self, key: str) -> None:
         with self._lock:
             self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
             self._db.commit()
+            self._decoded_reuse.clear()
 
     def clear(self) -> int:
         with self._lock:
             count = int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
             self._db.execute("DELETE FROM artifact")
             self._db.commit()
+            self._decoded_reuse.clear()
         return count
 
     def count(self) -> int:
         with self._lock:
             return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
+
+    def decoded_reuse_economics(self) -> dict[str, int]:
+        """Inspect disposable cache occupancy without exposing repository paths."""
+        with self._lock:
+            return self._decoded_reuse.economics(self._db)
 
 
 class WorkspaceMapStore(WorkspaceMapQueryMixin):

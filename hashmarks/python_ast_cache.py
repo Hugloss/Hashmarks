@@ -7,7 +7,7 @@ import re
 import sys
 import tokenize
 from codecs import BOM_UTF8
-from collections import OrderedDict
+from collections import OrderedDict, deque
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -24,6 +24,27 @@ _FileIdentity = tuple[int, int, int, int, int]
 _MAX_SOURCE_TREES = 32
 _MAX_SOURCE_BYTES = 8 * 1024 * 1024
 _PHYSICAL_LINE = re.compile(rb"[^\r\n]*(?:\r\n?|\n|$)")
+
+# Leaf statement types have no nested declaration suites. Unknown/future
+# statement kinds deliberately fall back to the complete filtered walk.
+_DECLARATION_FREE_STATEMENTS: tuple[type[ast.stmt], ...] = (
+    ast.Assign,
+    ast.AnnAssign,
+    ast.AugAssign,
+    ast.Return,
+    ast.Raise,
+    ast.Delete,
+    ast.Assert,
+    ast.Expr,
+    ast.Import,
+    ast.ImportFrom,
+    ast.Pass,
+    ast.Break,
+    ast.Continue,
+    ast.Global,
+    ast.Nonlocal,
+)
+
 UNQUALIFIED_SOURCE_ENCODING = "python-source-encoding-unqualified"
 
 
@@ -141,6 +162,28 @@ def parse_python_ast(source: str | bytes, *, filename: str = "<unknown>") -> ast
     return tree
 
 
+def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, str]]:
+    """Yield parsed statement/suite nodes in BFS order with lexical owners.
+
+    This public, read-free syntax primitive can be shared by declaration
+    indexes and overlap observers. It does not qualify source freshness,
+    symbol bindings, or behavior. Unknown statement kinds are traversed.
+    """
+    pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
+    while pending:
+        node, owner = pending.popleft()
+        if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+            owner = f"{owner}.{node.name}" if owner else node.name
+        yield node, owner
+        if isinstance(node, _DECLARATION_FREE_STATEMENTS):
+            continue
+        pending.extend(
+            (child, owner)
+            for child in ast.iter_child_nodes(node)
+            if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
+        )
+
+
 @contextmanager
 def python_ast_session() -> Iterator[None]:
     """Bound source-tree reuse to the existing outer observation lifetime."""
@@ -187,7 +230,7 @@ class PythonAstSnapshot:
         ambiguity and repository freshness; the index is not symbol authority.
         """
         definitions: dict[str, list[ast.FunctionDef | ast.AsyncFunctionDef]] = {}
-        for node in ast.walk(self.tree):
+        for node, _owner in iter_python_statement_contexts(self.tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 definitions.setdefault(node.name, []).append(node)
         return MappingProxyType(
@@ -210,6 +253,10 @@ class PythonAstSnapshot:
                 scope = (*scope, node.name)
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                     definitions.setdefault(".".join(scope), []).append(node)
+            # The public qualified-name index retains its original DFS order,
+            # but a known statement leaf cannot contain a nested declaration.
+            if isinstance(node, _DECLARATION_FREE_STATEMENTS):
+                return
             # Definitions occur only in statement suites, including handlers
             # and match cases. Expressions cannot introduce a def or class.
             for child in ast.iter_child_nodes(node):
@@ -314,6 +361,7 @@ __all__ = [
     "UnstablePythonSourceError",
     "ast_cache_info",
     "clear_ast_cache",
+    "iter_python_statement_contexts",
     "parse_python_ast",
     "python_ast_session",
     "python_ast_signature",

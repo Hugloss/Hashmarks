@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import ast
-from collections import Counter, defaultdict, deque
+from collections import Counter, defaultdict
 from copy import deepcopy
 from dataclasses import dataclass, field
 from itertools import combinations
@@ -11,7 +11,10 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from hashmarks.producer_identity import native_producer_implementation_identity
-from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.python_ast_cache import (
+    iter_python_statement_contexts,
+    parse_python_ast,
+)
 
 from .model import qualified_symbol_span, symbol_occurrence_parts
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
@@ -26,6 +29,7 @@ from .providers import source_grammar
 from .python_ast import identifier_terms
 from .python_binding_scope import function_defaults
 from .repository_source import indexed_line_count, indexed_python_line_basis
+from .source_member_reuse import source_member_once
 from .structural_locality import _symbol_id
 from .structural_locality_model import locality_target_parts
 
@@ -44,6 +48,8 @@ _MAX_BODY_NODES = 512
 MAX_OVERLAP_FILES = 4096
 _REUSE_MAX_GROUPS = 8192
 _REUSE_MAX_SITES = 32768
+_REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
+_MAX_RETAINED_NAME_KEYS = 4096
 
 
 @dataclass(frozen=True)
@@ -55,6 +61,7 @@ class _OverlapReuse:
     families: dict[str, list[OverlapGroup]]
     binding: dict[str, object]
     prefix: str
+    group_digests: dict[str, list[str]]
 
 
 def validate_overlap_file_limit(value: int | None) -> int:
@@ -88,6 +95,16 @@ def _body_target(path: str, row: Mapping[str, object]) -> str:
     return target if parts == (path, row["qualname"]) else ""
 
 
+def _normalized_name_keys(name: str) -> tuple[str, ...]:
+    """Derive overlap key spellings once, preserving the original term order."""
+    terms = sorted(set(identifier_terms(name)) - {name.lower()})
+    if len(terms) >= 2:
+        return tuple(" ".join(pair) for pair in combinations(terms[:6], 2))
+    if len(name) >= 5 and not name.startswith("__"):
+        return (name.lower(),)
+    return ()
+
+
 @dataclass
 class _Observations:
     body_limit_count: int = 0
@@ -105,15 +122,18 @@ class _Observations:
     defaults: dict[str, list[tuple[OverlapSite, tuple[type, object] | None]]] = field(
         default_factory=lambda: defaultdict(list)
     )
+    _name_keys: dict[str, tuple[str, ...]] = field(default_factory=dict, repr=False)
 
     def name(self, kind: str, site: OverlapSite) -> None:
+        """Reuse only private, bounded derived spelling keys in this observation."""
         name = site.name
-        terms = sorted(set(identifier_terms(name)) - {name.lower()})
-        if len(terms) >= 2:
-            for pair in combinations(terms[:6], 2):
-                self.names[kind, " ".join(pair)].append(site)
-        elif len(name) >= 5 and not name.startswith("__"):
-            self.names[kind, name.lower()].append(site)
+        keys = self._name_keys.get(name)
+        if keys is None:
+            keys = _normalized_name_keys(name)
+            if len(self._name_keys) < _MAX_RETAINED_NAME_KEYS:
+                self._name_keys[name] = keys
+        for key in keys:
+            self.names[kind, key].append(site)
 
     def default(self, site: OverlapSite, value: ast.expr) -> None:
         # Compare syntax locally. No authored values or their digests leave this read.
@@ -153,12 +173,8 @@ class _Observations:
         return targets
 
     def python(self, path: str, tree: ast.Module, targets: _BodyTargets) -> None:
-        # Preserve breadth-first sampling while retaining the lexical parent.
-        pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
-        while pending:
-            node, owner = pending.popleft()
-            if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
-                owner = f"{owner}.{node.name}" if owner else node.name
+        # Shared lexical BFS serves both overlap and snapshot consumers.
+        for node, owner in iter_python_statement_contexts(tree):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 for parameter, value in function_defaults(node):
                     self.default(
@@ -178,7 +194,6 @@ class _Observations:
                 )
             elif isinstance(node, (ast.ClassDef, ast.Module)):
                 self._fields(path, owner, node.body)
-            pending.extend((child, owner) for child in ast.iter_child_nodes(node))
 
     def _fields(self, path: str, owner: str, statements: list[ast.stmt]) -> None:
         kind = "class-member" if owner else "module-assignment"
@@ -214,16 +229,20 @@ class _Observations:
             self.shape_exclusions[observation.shape_state] += 1
 
 
-def _group(sites: list[OverlapSite], **facts: str) -> OverlapGroup:
+def _group_ordered(sites: Sequence[OverlapSite], **facts: str) -> OverlapGroup:
     # Show distinct files first even when one member declares the name repeatedly.
     first: dict[str, OverlapSite] = {}
     rest = []
-    for site in sorted(sites):
+    for site in sites:
         if site.path in first:
             rest.append(site)
         else:
             first[site.path] = site
     return OverlapGroup([*first.values(), *rest], facts)
+
+
+def _group(sites: list[OverlapSite], **facts: str) -> OverlapGroup:
+    return _group_ordered(sorted(sites), **facts)
 
 
 def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
@@ -234,18 +253,25 @@ def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
             continue
         identity = tuple(sorted(sites))
         if identity not in seen:
-            groups.append(_group(sites, kind=kind, shared_terms=terms))
+            # The duplicate-detection key already contains sorted sites.
+            groups.append(_group_ordered(identity, kind=kind, shared_terms=terms))
             seen.add(identity)
     return groups
 
 
 def _defaults(facts: _Observations) -> list[OverlapGroup]:
+    """Build default-value groups in one pass over their occurrence records."""
     groups = []
     for key, occurrences in sorted(facts.defaults.items()):
-        sites = [site for site, _ in occurrences]
-        if len({site.path for site in sites}) < 2:
+        sites: list[OverlapSite] = []
+        paths: set[str] = set()
+        literals: set[tuple[type, object] | None] = set()
+        for site, value in occurrences:
+            sites.append(site)
+            paths.add(site.path)
+            literals.add(value)
+        if len(paths) < 2:
             continue
-        literals = {value for _, value in occurrences}
         state = "matching-literals" if len(literals) == 1 else "different-literals"
         groups.append(
             _group(
@@ -258,29 +284,32 @@ def _defaults(facts: _Observations) -> list[OverlapGroup]:
 
 
 def _shapes(facts: _Observations) -> list[OverlapGroup]:
-    """Expose syntax similarity and variation, never behavioral equivalence."""
+    """Qualify sites and exact differences before deriving shape details."""
     groups = []
     for occurrences in facts.shapes.values():
-        sites = [site for site, _ in occurrences]
-        observations = [observation for _, observation in occurrences]
-        if len({site.path for site in sites}) < 2:
-            continue
-        if len({item.exact for item in observations}) == 1:
-            continue  # The exact-body family already describes these sites.
+        sites: list[OverlapSite] = []
+        paths: set[str] = set()
+        exact: set[bytes | None] = set()
+        for site, observation in occurrences:
+            sites.append(site)
+            paths.add(site.path)
+            exact.add(observation.exact)
+        if len(paths) < 2 or len(exact) == 1:
+            continue  # Single-file or exact-body groups provide no shape evidence.
+
+        identifiers: set[bytes | None] = set()
+        literals: set[bytes | None] = set()
+        for _site, observation in occurrences:
+            identifiers.add(observation.identifiers)
+            literals.add(observation.literals)
         groups.append(
             _group(
                 sites,
                 syntax="identifier-and-literal-normalized",
                 identifier_spellings=(
-                    "matching"
-                    if len({item.identifiers for item in observations}) == 1
-                    else "different"
+                    "matching" if len(identifiers) == 1 else "different"
                 ),
-                literal_values=(
-                    "matching"
-                    if len({item.literals for item in observations}) == 1
-                    else "different"
-                ),
+                literal_values="matching" if len(literals) == 1 else "different",
                 semantic_equivalence="not-established",
             )
         )
@@ -292,9 +321,11 @@ def _observe_file(
     facts: _Observations,
     path: str,
     remaining: int,
+    *,
+    indexed_line_bound: int | None = None,
 ) -> tuple[int, str | None]:
     """Keep consumed source bytes separate from post-read qualification."""
-    meta, raw = structure.source.member(path, include_bytes=True, max_bytes=remaining)
+    meta, raw = source_member_once(structure.source, path, max_bytes=remaining)
     consumed = len(raw) if raw is not None else 0
     if raw is None or meta.get("index_state") != "indexed":
         return consumed, str(meta.get("reason", "unindexed"))
@@ -308,8 +339,13 @@ def _observe_file(
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
-    line_count = indexed_line_count(
-        raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+    # The profile may already have qualified this same indexed revision.
+    line_count = (
+        indexed_line_bound
+        if indexed_line_bound is not None
+        else indexed_line_count(
+            raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+        )
     )
     targets = facts.indexed_symbols(
         path,
@@ -343,8 +379,8 @@ def _source_sample_still_current(
     """Revalidate every indexed byte member before reusing prior derived groups."""
     used = 0
     for path in sample:
-        meta, raw = structure.source.member(
-            path, include_bytes=True, max_bytes=_MAX_BYTES - used
+        meta, raw = source_member_once(
+            structure.source, path, max_bytes=_MAX_BYTES - used
         )
         if raw is None or meta.get("index_state") != "indexed":
             return False
@@ -355,17 +391,73 @@ def _source_sample_still_current(
     return True
 
 
-def _bounded_reuse(families: dict[str, list[OverlapGroup]]) -> bool:
-    group_count = sum(len(groups) for groups in families.values())
-    if group_count > _REUSE_MAX_GROUPS:
-        return False
-    return (
-        sum(len(group.sites) for groups in families.values() for group in groups)
-        <= _REUSE_MAX_SITES
+def _estimated_group_bytes(group: OverlapGroup) -> int:
+    """Bound the retained strings and structural overhead, not only site counts."""
+    fields = sum(
+        len(value.encode("utf-8", "surrogatepass"))
+        for pair in group.facts.items()
+        for value in pair
     )
+    sites = sum(
+        128
+        + sum(
+            len(value.encode("utf-8", "surrogatepass"))
+            for value in (
+                site.path,
+                site.name,
+                site.kind,
+                site.owner,
+                site.qualname,
+                site.target,
+            )
+        )
+        for site in group.sites
+    )
+    return 128 + fields + sites
 
 
-def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bindings
+def _bounded_reuse(
+    families: dict[str, list[OverlapGroup]],
+    *,
+    encoded_group_sizes: Mapping[str, list[int]] | None = None,
+) -> bool:
+    """Admit only bounded derived snapshots, without a second source-site walk.
+
+    Already computed canonical JSON sizes are an upper estimate of each
+    group's stored string payload (after adding per-object overhead). A caller
+    with no group-size observations retains the original conservative path.
+    Incomplete or invalid size vectors cannot qualify for retained reuse.
+    """
+    if encoded_group_sizes is not None and (
+        encoded_group_sizes.keys() != families.keys()
+        or any(
+            len(encoded_group_sizes[key]) != len(groups)
+            for key, groups in families.items()
+        )
+    ):
+        return False
+
+    count = sites = estimated_bytes = 0
+    for key, family in families.items():
+        sizes = encoded_group_sizes[key] if encoded_group_sizes is not None else None
+        for index, group in enumerate(family):
+            count += 1
+            sites += len(group.sites)
+            if count > _REUSE_MAX_GROUPS or sites > _REUSE_MAX_SITES:
+                return False
+            # This includes the serialized strings, canonical punctuation,
+            # and an allowance for retained Python groups, sites and hashes.
+            estimated_bytes += (
+                sizes[index] + 128 * (1 + len(group.sites))
+                if sizes is not None
+                else _estimated_group_bytes(group)
+            )
+            if estimated_bytes > _REUSE_MAX_DERIVED_BYTES:
+                return False
+    return True
+
+
+def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     structure: RepositoryStructure,
     prefix: str,
     targets: tuple[str, ...],
@@ -375,6 +467,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
     cursor: OverlapCursor | None,
     file_limit: int | None = None,
     preview: str | None = None,
+    indexed_line_bounds: Mapping[str, int] | None = None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     file_limit = validate_overlap_file_limit(file_limit)
@@ -397,12 +490,10 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         policy,
         provider,
         tuple(sorted(syntax.items())),
-        prefix,
-        targets,
-        selection_limit,
         tuple(sample),
         file_limit,
-        preview,
+        bool(targets),
+        len(paths) > file_limit,
     )
     reused = structure._navigation_overlap_snapshot
     if (
@@ -410,22 +501,52 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         and reused.request == request
         and _source_sample_still_current(structure, sample)
     ):
-        return {
-            **deepcopy(reused.observation),
-            **OverlapProjection(group_limit, site_limit).project(
-                reused.families,
-                reused.binding,
-                cursor,
-                precomputed_prefix=reused.prefix,
-            ),
+        # The admitted groups do not depend on presentation. Rebind the
+        # cursor to the *requested* projection, preserving cross-mode rejection.
+        observation = deepcopy(reused.observation)
+        bounds = observation["bounds"]
+        assert isinstance(bounds, dict)
+        bounds["groups_per_family"] = group_limit
+        bounds["sites_per_group"] = site_limit
+        bounds.pop("preview", None)
+        if preview is not None:
+            bounds["preview"] = preview
+        binding = {
+            **reused.binding,
+            "selection": (prefix, targets, selection_limit),
+            "observation": observation,
         }
+        same_presentation = reused.binding == binding
+        projected = OverlapProjection(group_limit, site_limit).project(
+            reused.families,
+            binding,
+            cursor,
+            precomputed_prefix=reused.prefix if same_presentation else None,
+            group_digests=reused.group_digests,
+        )
+        next_prefix = projected.get("cursor_prefix")
+        if isinstance(next_prefix, str):
+            structure._navigation_overlap_snapshot = _OverlapReuse(
+                request,
+                observation,
+                reused.families,
+                binding,
+                next_prefix,
+                reused.group_digests,
+            )
+        return {**observation, **projected}
     structure._navigation_overlap_snapshot = None
 
     facts = _Observations()
     used = 0
     skipped: Counter[str] = Counter()
     for path in sample:
-        consumed, reason = _observe_file(structure, facts, path, _MAX_BYTES - used)
+        bound = (
+            indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
+        )
+        consumed, reason = _observe_file(
+            structure, facts, path, _MAX_BYTES - used, indexed_line_bound=bound
+        )
         used += consumed
         if reason is not None:
             skipped[reason] += 1
@@ -469,17 +590,23 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914 - explicit source and cache bi
         "sample": sample,
         "observation": observation,
     }
+    group_digests: dict[str, list[str]] = {}
+    encoded_group_sizes: dict[str, list[int]] = {}
     projected = OverlapProjection(group_limit, site_limit).project(
-        families, binding, cursor
+        families,
+        binding,
+        cursor,
+        group_digests=group_digests,
+        encoded_group_sizes=encoded_group_sizes,
     )
     prefix_token = projected.get("cursor_prefix")
     if (
         skipped.total() == 0
         and isinstance(prefix_token, str)
-        and _bounded_reuse(families)
+        and _bounded_reuse(families, encoded_group_sizes=encoded_group_sizes)
     ):
         structure._navigation_overlap_snapshot = _OverlapReuse(
-            request, observation, families, binding, prefix_token
+            request, observation, families, binding, prefix_token, group_digests
         )
     # Never hand out nested objects retained by a later replay.
     return {**deepcopy(observation), **projected}

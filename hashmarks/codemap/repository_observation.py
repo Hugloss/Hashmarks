@@ -54,7 +54,13 @@ def evidence_identity(schema: str, value: Mapping[str, object]) -> str:
     return f"sha256:{digest}"
 
 
-def packet_digest(domain: str, payload: object) -> str:
+def packet_digest_with_size(domain: str, payload: object) -> tuple[str, int]:
+    """Derive a canonical digest and encoded byte count in one serialization.
+
+    The byte count describes this canonical JSON representation, not the
+    in-memory size of the original Python objects. Consumers must apply
+    their own independent container/memory overhead bounds.
+    """
     encoded = json.dumps(
         payload,
         sort_keys=True,
@@ -62,7 +68,13 @@ def packet_digest(domain: str, payload: object) -> str:
         ensure_ascii=False,
         allow_nan=False,
     ).encode("utf-8")
-    return hashlib.sha256(domain.encode("utf-8") + b"\0" + encoded).hexdigest()
+    digest = hashlib.sha256(domain.encode("utf-8") + b"\0" + encoded).hexdigest()
+    return digest, len(encoded)
+
+
+def packet_digest(domain: str, payload: object) -> str:
+    """Preserve the existing canonical packet identity contract."""
+    return packet_digest_with_size(domain, payload)[0]
 
 
 def _observer_descriptor() -> dict[str, object]:

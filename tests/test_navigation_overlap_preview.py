@@ -80,7 +80,7 @@ def test_wide_preview_retains_all_groups_with_revision_validated_reuse(
     assert len(compact_pages) == 7
     assert len(wide_pages) == 2
     assert compact_reads == 2  # One full group computation; six validated replays
-    assert wide_reads == 2  # One computation followed by one validated replay
+    assert wide_reads == 0  # Reuse the earlier validated default-mode groups
     expected = [f"option_{n:02d}" for n in range(54)]
     assert _keys(compact_pages) == _keys(wide_pages) == expected
     assert len(assert_records(_family(wide_pages[0])["groups"])) == 32
