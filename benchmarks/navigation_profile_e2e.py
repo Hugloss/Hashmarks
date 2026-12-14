@@ -195,7 +195,9 @@ def _check_request(packet: object) -> Mapping[str, object]:
     if overlap.get("negative_evidence_admissible") is not False:
         raise ValueError("overlap unexpectedly claims admissible negative evidence")
     freshness = _record(value.get("freshness"), "freshness")
-    if freshness.get("stale") is not False or freshness.get("state") != "current":
+    # The canonical stale flag is nullable when external continuity is
+    # unavailable. Preserve unknown, but reject explicit stale observations.
+    if freshness.get("stale") is True or freshness.get("state") != "current":
         raise ValueError("navigation benchmark requires current source evidence")
     return value
 

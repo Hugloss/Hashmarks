@@ -130,3 +130,11 @@ omitted public fact and require the comparison to reject it.
 
 These are safety and measurement-quality repairs. **No new latency speedup
 has been measured** on the private classification-engine checkout.
+
+The freshness scalar `stale` is nullable when external continuity is
+unavailable. The benchmark requires public `freshness.state="current"`
+and rejects `stale=True`, while retaining `stale=None` as **unknown**
+in the comparison digest. This is not a new guarantee of independent
+source freshness: CodeMap's own per-request indexed member and revision
+qualifications remain the authority. A regression with `stale=None`
+prevents treating unknown as an explicit negative fact.
