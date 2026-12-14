@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_text
+from contract_assertions import assert_object, assert_records, assert_text
 from test_navigation_overlap_preview import _settings
 from test_structural_locality import _codemap, _write
 
@@ -93,7 +93,7 @@ def test_public_evidence_returns_full_site_cursor(tmp_path: Path) -> None:
         next_view = overlap_evidence_page(continued, "python_defaults")
         assert len(next_view.groups) == 1
         assert next_view.groups[0]["site_count"] == 10
-        assert len(next_view.groups[0]["sites"]) == 4
+        assert len(assert_records(next_view.groups[0]["sites"])) == 4
 
 
 def test_public_adapter_rejects_bad_or_unqualified_packets(tmp_path: Path) -> None:
