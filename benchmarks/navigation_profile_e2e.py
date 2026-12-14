@@ -250,7 +250,9 @@ def _run_requests(
     replay_wall, replay_cpu = _replay_requests(request, first_hash, replays)
     wide_raw, wide_timing = _time_call(lambda: request(preview="wide"))
     wide_hash = _digest(public_shape(_check_request(wide_raw)))
-    continuation = _continue_groups(lambda cursor: request(cursor=cursor), first, page_cap)
+    continuation = _continue_groups(
+        lambda cursor: request(cursor=cursor), first, page_cap
+    )
     return {
         "initial_request": cold.as_record(),
         "replay_median_wall_ms": replay_wall,

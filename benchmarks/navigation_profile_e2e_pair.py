@@ -88,12 +88,18 @@ def _command(args: argparse.Namespace) -> list[str]:
     return [
         sys.executable,
         str(Path(__file__).with_name("navigation_profile_e2e.py").resolve()),
-        "--workspace", str(args.workspace.resolve()),
-        "--scope", args.scope,
-        "--limit", str(args.limit),
-        "--overlap-file-limit", str(args.overlap_file_limit),
-        "--replays", str(args.replays),
-        "--page-cap", str(args.page_cap),
+        "--workspace",
+        str(args.workspace.resolve()),
+        "--scope",
+        args.scope,
+        "--limit",
+        str(args.limit),
+        "--overlap-file-limit",
+        str(args.overlap_file_limit),
+        "--replays",
+        str(args.replays),
+        "--page-cap",
+        str(args.page_cap),
     ]
 
 
@@ -156,7 +162,11 @@ def _parity(trials: list[dict[str, object]]) -> list[str]:
 
 def _numeric(result: dict[str, object], phase: str, clock: str) -> float | None:
     if phase in {"first", "wide", "preindex"}:
-        key = {"first": "initial_request", "wide": "wide_request", "preindex": "preindex"}[phase]
+        key = {
+            "first": "initial_request",
+            "wide": "wide_request",
+            "preindex": "preindex",
+        }[phase]
         row = result.get(key)
         value = row.get(f"{clock}_ms") if isinstance(row, dict) else None
     else:
@@ -164,7 +174,9 @@ def _numeric(result: dict[str, object], phase: str, clock: str) -> float | None:
     return float(value) if type(value) in {int, float} else None
 
 
-def _metrics(trials: list[dict[str, object]], phase: str, clock: str) -> dict[str, float] | None:
+def _metrics(
+    trials: list[dict[str, object]], phase: str, clock: str
+) -> dict[str, float] | None:
     grouped: dict[str, list[float]] = {"baseline": [], "candidate": []}
     for trial in trials:
         if not isinstance((result := trial.get("result")), dict):
@@ -201,12 +213,11 @@ def _build_report(
             errors.append("candidate did not execute the expected checkout commit")
     timings = (
         {
-            phase: {
-                clock: _metrics(trials, phase, clock) for clock in ("wall", "cpu")
-            }
+            phase: {clock: _metrics(trials, phase, clock) for clock in ("wall", "cpu")}
             for phase in _TIMINGS
         }
-        if not errors else {}
+        if not errors
+        else {}
     )
     return {
         "schema": _SCHEMA,
@@ -248,7 +259,16 @@ def _parse_args() -> argparse.Namespace:
     parser.add_argument("--seed", type=int, default=44)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    if min(args.rounds, args.limit, args.overlap_file_limit, args.replays, args.page_cap) < 1:
+    if (
+        min(
+            args.rounds,
+            args.limit,
+            args.overlap_file_limit,
+            args.replays,
+            args.page_cap,
+        )
+        < 1
+    ):
         parser.error("rounds, limit, file-limit, replays and page-cap must be positive")
     return args
 
