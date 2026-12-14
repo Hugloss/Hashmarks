@@ -86,7 +86,47 @@ and [instrumented CPU JSON](https://github.com/Hugloss/classification-engine/pul
 are retained on the private consumer PR. Hashmarks
 [CI run #49372150324](https://github.com/Hugloss/Hashmarks/actions/runs/49372150324)
 passed 7/7 checks, including **9845 pytest tests** and 19 skips, plus
-8 isolated tests. The candidate's **resident-memory increase remains
-unmeasured** in this run. The follow-up benchmark now optionally records
-Linux peak process RSS for each subprocess; this is a high-water process
-measurement, not an attribution of memory to the decoded view alone.
+8 isolated tests. The candidate's **resident-memory increase was not measured in that
+initial run**. A follow-up benchmark records Linux peak process RSS for each
+subprocess; this is a high-water process measurement, not an attribution of
+memory to the decoded view alone.
+
+## Direct combined #571→optimized #572 replication and memory evidence
+
+A third independently qualified three-round, two-core consumer run compared
+#571 `e869b7c` **directly** against decoded-artifact #572 `a7a3811`:
+[run #49373581478](https://github.com/Hugloss/classification-engine/actions/runs/49373581478).
+The consumer was fixed at `d76e2ffe`, public evidence was identical, and
+**qualified: true, zero failures**.
+
+| Complete operation | #571 baseline median | Optimized #572 median | Speedup |
+| --- | ---: | ---: | ---: |
+| Repeated navigation | 2730.1098 ms | **177.1424 ms** | **15.4119x** |
+| Wide preview | 3111.7625 ms | **177.6907 ms** | **17.5122x** |
+| Group continuation | 2742.8912 ms | **176.6613 ms** | **15.5263x** |
+| Site continuation | 2751.8445 ms | **177.2324 ms** | **15.5268x** |
+| First navigation | 3520.2691 ms | 3653.2074 ms | **0.9636x (negative)** |
+| Initial indexing | 12343.5914 ms | 11841.3244 ms | 1.0424x |
+
+**Important memory trade-off:** Linux peak process RSS (whole subprocess,
+including Python, indexing, the code map and decoded artifacts) was
+123788 / 122040 / 122060 KiB in baseline paired rounds, compared with
+328904 / 352820 / 352916 KiB in optimized rounds. Median RSS was
+**approximately 119 MiB vs 345 MiB**, an **~225 MiB increase**. The
+64 Mi-character serialized payload limit does not directly bound Python RSS.
+The speed advantage is independently verified, but a smaller retention budget
+could provide a more memory-efficient operating point; this has **not** been
+benchmarked and must not be presented as an improvement.
+
+[Complete direct comparison and memory receipt](https://github.com/Hugloss/classification-engine/pull/1461#issuecomment-7711500043)
+and [instrumented CPU receipt](https://github.com/Hugloss/classification-engine/pull/1461#issuecomment-7711500940)
+are retained in the consumer PR conversation.
+
+## Post-benchmark robustness follow-up
+
+Commit `c236af6` adds a targeted key-identity gate: a corrupt persisted
+artifact payload with a different embedded key cannot populate an in-memory
+entry for a different SQLite lookup key. The regression test retains the
+canonical database read behavior while proving no cross-key cache poisoning.
+This guard does **not** change the valid, content-addressed artifact workload
+measured at `a7a3811`. Its complete CI status is tracked separately.
