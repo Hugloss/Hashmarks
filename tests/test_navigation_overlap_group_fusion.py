@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from pathlib import Path
-from typing import Iterator, TypeVar
+from typing import TypeVar
 from unittest.mock import patch
 
 from test_navigation_overlap_preview import _settings
@@ -115,14 +116,58 @@ def test_shape_group_only_rescans_when_cross_file_exact_bodies_differ() -> None:
     syntax = overlap.BodySyntaxObservation
     distinct = _CountedOccurrences(
         [
-            (site("a.py", 3, "run"), syntax("observed", 30, "observed", exact=b"1", shape=b"s", identifiers=b"a", literals=b"l")),
-            (site("b.py", 7, "run"), syntax("observed", 30, "observed", exact=b"2", shape=b"s", identifiers=b"b", literals=b"l")),
+            (
+                site("a.py", 3, "run"),
+                syntax(
+                    "observed",
+                    30,
+                    "observed",
+                    exact=b"1",
+                    shape=b"s",
+                    identifiers=b"a",
+                    literals=b"l",
+                ),
+            ),
+            (
+                site("b.py", 7, "run"),
+                syntax(
+                    "observed",
+                    30,
+                    "observed",
+                    exact=b"2",
+                    shape=b"s",
+                    identifiers=b"b",
+                    literals=b"l",
+                ),
+            ),
         ]
     )
     same = _CountedOccurrences(
         [
-            (site("a.py", 10, "run"), syntax("observed", 30, "observed", exact=b"3", shape=b"t", identifiers=b"a", literals=b"l")),
-            (site("b.py", 11, "run"), syntax("observed", 30, "observed", exact=b"3", shape=b"t", identifiers=b"a", literals=b"l")),
+            (
+                site("a.py", 10, "run"),
+                syntax(
+                    "observed",
+                    30,
+                    "observed",
+                    exact=b"3",
+                    shape=b"t",
+                    identifiers=b"a",
+                    literals=b"l",
+                ),
+            ),
+            (
+                site("b.py", 11, "run"),
+                syntax(
+                    "observed",
+                    30,
+                    "observed",
+                    exact=b"3",
+                    shape=b"t",
+                    identifiers=b"a",
+                    literals=b"l",
+                ),
+            ),
         ]
     )
     facts.shapes[b"distinct"] = distinct

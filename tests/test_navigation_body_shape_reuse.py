@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
 from hashlib import sha256
 from itertools import islice
-from typing import Iterator
 
 import pytest
 
@@ -13,7 +13,7 @@ from hashmarks.codemap import navigation_body_shape as shape
 from hashmarks.python_ast_cache import parse_python_ast
 
 
-def _reference_observe(
+def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
     node: ast.FunctionDef | ast.AsyncFunctionDef, *, max_nodes: int = 512
 ) -> shape.BodySyntaxObservation:
     """The original independent scans, retained to qualify exact digest parity."""
@@ -63,7 +63,9 @@ def _reference_observe(
                 bindings[name] = ("local-binding", local_index)
                 local_index += 1
         normalized = shape._BodyShape(bindings).value(block)
-        literals = tuple(ast.dump(item) for item in nodes if isinstance(item, ast.Constant))
+        literals = tuple(
+            ast.dump(item) for item in nodes if isinstance(item, ast.Constant)
+        )
         fields = [
             (type(item).__name__, getattr(item, field_name))
             for item in nodes
