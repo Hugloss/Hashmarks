@@ -68,7 +68,7 @@ def _clean_ref(path: Path) -> str:
     if not path.is_dir():
         raise ValueError(f"missing checkout: {path}")
     result = subprocess.run(
-        ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=no"],
+        ["git", "-C", str(path), "status", "--porcelain", "--untracked-files=normal"],
         capture_output=True,
         text=True,
         check=True,
@@ -108,6 +108,7 @@ def _run_checkout(args: argparse.Namespace, checkout: Path) -> dict[str, object]
     # The script is from #572 but its hashmarks imports must resolve only
     # against the selected checkout, including the #571 baseline.
     env["PYTHONPATH"] = str(checkout.resolve())
+    env["HASHMARKS_BENCH_EXPECTED_PACKAGE"] = str(checkout.resolve() / "hashmarks")
     result = subprocess.run(
         _command(args),
         cwd=checkout,
@@ -136,6 +137,8 @@ def _trial_mismatches(
     failures: list[str] = []
     if observed.get("cpu_affinity") != expected.get("cpu_affinity"):
         failures.append(f"trial {index} changed allowed CPU cores")
+    if observed.get("python") != expected.get("python"):
+        failures.append(f"trial {index} changed Python interpreter version")
     for field in _FIELDS:
         if observed.get(field) != expected.get(field):
             failures.append(f"trial {index} changed {field}")

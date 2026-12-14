@@ -104,3 +104,29 @@ medians separately, including null/unavailable and regression cases.
 Preserve the complete JSON receipt. Only modify another production code path
 when a repeatable, materially beneficial consumer bottleneck is isolated and
 the implementation retains output, source freshness and memory bounds.
+
+
+## Follow-up — full disclosed target parity, freshness and import provenance
+
+The first paired harness compared overlap group records and selected target
+names, but omitted each returned target's dimensions, call-analysis coverage,
+file byte/line facts and verifier paths. Those are user-visible results, so
+a regression could have been mislabeled as a successful optimization.
+The benchmark's version-neutral packet fingerprint now includes the **full
+target records**, top-level coverage, parser provenance, bounds, disclosed
+freshness status, execution/negative-evidence state and pagination suffixes.
+Only known version-bound producer/evidence identity digests and raw cursor
+prefixes are intentionally excluded from *cross-version* comparisons.
+The fingerprint remains local to the runner: it never publishes paths or
+source facts into the JSON receipts.
+
+The benchmark also rejects stale packets, compares the Python runtime
+version, refuses dirty/untracked checked-out source files, and uses an
+explicit imported-package path check to ensure a baseline subprocess
+actually imports the baseline Hashmarks package rather than a previously
+installed candidate. The original source-identity, policy and memory
+invariants are untouched. Regression tests deliberately alter each formerly
+omitted public fact and require the comparison to reject it.
+
+These are safety and measurement-quality repairs. **No new latency speedup
+has been measured** on the private classification-engine checkout.

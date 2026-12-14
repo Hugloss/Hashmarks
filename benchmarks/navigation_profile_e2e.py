@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import cast
 
+import hashmarks
 from hashmarks.codemap import CodeMap
 
 # Keep this benchmark runnable against #571, before the #572 public adapter.
@@ -91,16 +92,32 @@ def public_shape(packet: Mapping[str, object]) -> dict[str, object]:
                 "observed_groups"
             ),
             "groups": _records(page.get("groups"), f"{family}.groups"),
+            "next_cursor": page.get("next_cursor"),
         }
         for family in OVERLAP_EVIDENCE_FAMILIES
     }
-    selection = _record(packet.get("selection"), "selection")
-    targets = _records(packet.get("targets"), "targets")
+    freshness = _record(packet.get("freshness"), "freshness")
     return {
+        "schema": packet.get("schema"),
+        "provider": packet.get("provider"),
+        "parser_provenance": dict(
+            _record(packet.get("parser_provenance"), "parser provenance")
+        ),
         "repository_identity": packet.get("repository_identity"),
-        "selection": dict(selection),
+        "bounds": dict(_record(packet.get("bounds"), "bounds")),
+        "coverage": dict(_record(packet.get("coverage"), "coverage")),
+        "selection": dict(_record(packet.get("selection"), "selection")),
         "summary": dict(_record(packet.get("summary"), "summary")),
-        "target_selectors": [target.get("target") for target in targets],
+        "targets": [
+            dict(item) for item in _records(packet.get("targets"), "targets")
+        ],
+        "freshness": {
+            "stale": freshness.get("stale"),
+            "state": freshness.get("state"),
+            "basis": freshness.get("basis"),
+        },
+        "negative_evidence_admissible": packet.get("negative_evidence_admissible"),
+        "execution_effect": packet.get("execution_effect"),
         "overlap": {
             "scope": overlap.get("scope"),
             "bounds": dict(_record(overlap.get("bounds"), "bounds")),
@@ -114,6 +131,7 @@ def public_shape(packet: Mapping[str, object]) -> dict[str, object]:
             ),
             "invalid_symbol_span_count": overlap.get("invalid_symbol_span_count"),
             "negative_evidence_admissible": overlap.get("negative_evidence_admissible"),
+            "cursor_present": "cursor_prefix" in overlap,
             "families": groups,
         },
     }
@@ -135,6 +153,17 @@ def _next_group_cursor(packet: Mapping[str, object]) -> tuple[str | None, str]:
         raise ValueError("a group continuation lacks its source-bound cursor prefix")
     _count, family, suffix = max(candidates)
     return prefix + suffix, family
+
+
+def _verify_package_owner() -> None:
+    """Refuse measurements against an accidentally imported third version."""
+    expected = os.environ.get("HASHMARKS_BENCH_EXPECTED_PACKAGE")
+    if expected is not None:
+        source_file = hashmarks.__file__
+        if source_file is None or Path(source_file).resolve().parent != Path(
+            expected
+        ).resolve():
+            raise RuntimeError("benchmark imported a different Hashmarks checkout")
 
 
 def _git_head(repo: Path) -> str:
@@ -165,6 +194,9 @@ def _check_request(packet: object) -> Mapping[str, object]:
     overlap = _record(value.get("overlap"), "overlap")
     if overlap.get("negative_evidence_admissible") is not False:
         raise ValueError("overlap unexpectedly claims admissible negative evidence")
+    freshness = _record(value.get("freshness"), "freshness")
+    if freshness.get("stale") is not False or freshness.get("state") != "current":
+        raise ValueError("navigation benchmark requires current source evidence")
     return value
 
 
@@ -311,6 +343,7 @@ def main() -> None:
         parser.error("limit must be 1..16 and overlap-file-limit 1..4096")
     if args.replays < 1 or args.page_cap < 1:
         parser.error("replays and page-cap must be positive")
+    _verify_package_owner()
     cores = _two_cpu_affinity()
     report = {
         "schema": "hashmarks.navigation-profile-end-to-end.v1",
