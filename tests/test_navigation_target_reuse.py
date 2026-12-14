@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_object, assert_records, assert_text
 from test_navigation_overlap_preview import _family, _group_pages, _settings
 from test_structural_locality import _codemap, _write
 
@@ -177,7 +177,7 @@ def test_public_target_evidence_reuses_packet_without_reobservation(
             assert len(view.targets) == 3
             assert view.evidence_identity == packet["evidence_identity"]
             assert view.negative_evidence_admissible is False
-            selector = assert_records(packet["targets"])[0]["target"]
+            selector = assert_text(assert_records(packet["targets"])[0]["target"])
             selected = view.target(selector)
             assert selected is not None and selected["target"] == selector
             assert view.target("missing.py::unknown") is None
