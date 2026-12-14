@@ -17,6 +17,7 @@ from test_navigation_overlap_preview import (
 from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import navigation_overlap, navigation_overlap_projection
+from hashmarks.codemap.structural_locality import RepositoryStructure
 
 
 @pytest.mark.parametrize(("preview", "expected_pages"), [(None, 7), ("wide", 2)])
@@ -99,12 +100,12 @@ def test_change_during_revalidation_cannot_replay_stale_group(tmp_path: Path) ->
         old_cursor = _cursor(first)
         original = navigation_overlap._source_sample_still_current
 
-        def change_before_validation(structure: object, sample: list[str]) -> bool:
+        def change_before_validation(structure: RepositoryStructure, sample: list[str]) -> bool:
             updated = "".join(
                 f"OPTION_{n:02d} = {999 if n == 0 else n}\n" for n in range(54)
             )
             _write(tmp_path, "src/settings_1.py", updated)
-            return original(structure, sample)  # type: ignore[arg-type]
+            return original(structure, sample)
 
         with patch.object(
             navigation_overlap,
