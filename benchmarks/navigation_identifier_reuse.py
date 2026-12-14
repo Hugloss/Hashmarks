@@ -104,8 +104,7 @@ def main() -> None:
             for number in range(_UNIQUE_NAMES)
         ]
         results[str(repetitions)] = _paired(sites)
-    print(
-        json.dumps(
+    report = json.dumps(
             {
                 "schema": "hashmarks.navigation-name-reuse-benchmark.v1",
                 "python": sys.version.split()[0],
@@ -118,8 +117,8 @@ def main() -> None:
             },
             indent=2,
             sort_keys=True,
-        )
     )
+    sys.stdout.write(report + "\n")
 
 
 if __name__ == "__main__":
