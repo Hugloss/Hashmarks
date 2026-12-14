@@ -1,0 +1,426 @@
+{
+  "base": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "cases": [
+    {
+      "columns": [
+        0,
+        9
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 9,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 0,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "value = 1",
+        "end_byte_column": 9,
+        "estimated_tokens": 3,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 0,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "columns": [
+        false,
+        9
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 9,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 0,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "value = 1",
+        "end_byte_column": 9,
+        "estimated_tokens": 3,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 0,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "bool",
+        "int"
+      ]
+    },
+    {
+      "columns": [
+        0.0,
+        9.0
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 9,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 0,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "value = 1",
+        "end_byte_column": 9,
+        "estimated_tokens": 3,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 0,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "float",
+        "float"
+      ]
+    },
+    {
+      "columns": [
+        "0",
+        "9"
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 9,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 0,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "value = 1",
+        "end_byte_column": 9,
+        "estimated_tokens": 3,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 0,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "str",
+        "str"
+      ]
+    },
+    {
+      "columns": [
+        0,
+        100
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 100,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 0,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "value = 1; other = 2",
+        "end_byte_column": 100,
+        "estimated_tokens": 5,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 0,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "columns": [
+        -1,
+        9
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 9,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": -1,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "",
+        "end_byte_column": 9,
+        "estimated_tokens": 0,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": -1,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "columns": [
+        9,
+        0
+      ],
+      "outline": [
+        {
+          "body_tokens": 3,
+          "end_byte_column": 20,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "other",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "other",
+          "signature": "other = 2",
+          "signature_tokens": 3,
+          "start_byte_column": 11,
+          "start_line": 1
+        },
+        {
+          "body_tokens": 3,
+          "end_byte_column": 0,
+          "end_line": 1,
+          "kind": "binding",
+          "name": "value",
+          "parent": null,
+          "path": "owner.py",
+          "qualname": "value",
+          "signature": "value = 1",
+          "signature_tokens": 3,
+          "start_byte_column": 9,
+          "start_line": 1
+        }
+      ],
+      "read": {
+        "budget": 4000,
+        "content": "",
+        "end_byte_column": 0,
+        "estimated_tokens": 0,
+        "lines": [
+          1,
+          1
+        ],
+        "path": "owner.py",
+        "qualname": "value",
+        "query": "owner.py::value",
+        "schema": "hashmarks.source.v1",
+        "signature": "value = 1",
+        "start_byte_column": 9,
+        "symbol_id": "owner.py::value",
+        "too_large": false
+      },
+      "types": [
+        "int",
+        "int"
+      ]
+    },
+    {
+      "columns": [
+        0,
+        18446744073709551616
+      ],
+      "error": {
+        "message": "Python int too large to convert to SQLite INTEGER",
+        "type": "OverflowError"
+      },
+      "types": [
+        "int",
+        "int"
+      ]
+    }
+  ],
+  "source": "value = 1; other = 2\n"
+}

@@ -16,3 +16,9 @@
 *.html text eol=lf
 *.sh   text eol=lf
 *.md   text eol=lf
+
+# Keep generated sweep receipts available without expanding them by default in review.
+docs/qualification/evidence/navigation-dogfood-resweep/** linguist-generated=true
+docs/qualification/evidence/learning-app-navigation-resweep/** linguist-generated=true
+docs/qualification/evidence/navigation-retention-20261213/** linguist-generated=true
+docs/qualification/evidence/oh-goon-resweep-20261213/** linguist-generated=true

@@ -1,0 +1,1888 @@
+FFFFFFFFFFFFFFFFFFFFFFFFFFFFFF............                               [100%]
+=================================== FAILURES ===================================
+____ test_method_parameter_and_body_do_not_shadow_computed_key[-class-cjs] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99ff6350>
+suffix = 'cjs', kind = 'class', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99ff6350>
+suffix = 'cjs'
+source = "class Example { [require('../src/owner.cjs')](require) {  } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_method_parameter_and_body_do_not_shadow_computed_key[-class-ts] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99fbf090>
+suffix = 'ts', kind = 'class', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99fbf090>
+suffix = 'ts'
+source = "class Example { [require('../src/owner.cjs')](require) {  } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+____ test_method_parameter_and_body_do_not_shadow_computed_key[-class-tsx] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a0285d0>
+suffix = 'tsx', kind = 'class', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a0285d0>
+suffix = 'tsx'
+source = "class Example { [require('../src/owner.cjs')](require) {  } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+____ test_method_parameter_and_body_do_not_shadow_computed_key[-object-cjs] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a06ad90>
+suffix = 'cjs', kind = 'object', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a06ad90>
+suffix = 'cjs'
+source = "const example = { [require('../src/owner.cjs')](require) {  } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+____ test_method_parameter_and_body_do_not_shadow_computed_key[-object-ts] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a035a90>
+suffix = 'ts', kind = 'object', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a035a90>
+suffix = 'ts'
+source = "const example = { [require('../src/owner.cjs')](require) {  } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+____ test_method_parameter_and_body_do_not_shadow_computed_key[-object-tsx] ____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a06bf10>
+suffix = 'tsx', kind = 'object', body = ''
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a06bf10>
+suffix = 'tsx'
+source = "const example = { [require('../src/owner.cjs')](require) {  } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-cjs] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body6')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e3d0>
+suffix = 'cjs', kind = 'class', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body6')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e3d0>
+suffix = 'cjs'
+source = "class Example { [require('../src/owner.cjs')](require) { eval(text); } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-ts] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body7')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a028e90>
+suffix = 'ts', kind = 'class', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body7')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a028e90>
+suffix = 'ts'
+source = "class Example { [require('../src/owner.cjs')](require) { eval(text); } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-tsx] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body8')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00f250>
+suffix = 'tsx', kind = 'class', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body8')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00f250>
+suffix = 'tsx'
+source = "class Example { [require('../src/owner.cjs')](require) { eval(text); } }"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-cjs] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body9')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99feadd0>
+suffix = 'cjs', kind = 'object', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body9')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99feadd0>
+suffix = 'cjs'
+source = "const example = { [require('../src/owner.cjs')](require) { eval(text); } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-ts] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body10')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a03d310>
+suffix = 'ts', kind = 'object', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body10')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a03d310>
+suffix = 'ts'
+source = "const example = { [require('../src/owner.cjs')](require) { eval(text); } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_ test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-tsx] _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body11')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a129e50>
+suffix = 'tsx', kind = 'object', body = 'eval(text);'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("body", ["", "eval(text);"])
+    def test_method_parameter_and_body_do_not_shadow_computed_key(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        body: str,
+    ) -> None:
+        source = _method(kind, "require('../src/owner.cjs')", "require", body)
+>       _assert_relationship(tmp_path, native, suffix, source, related=True)
+
+tests/test_ecmascript_computed_method_scope.py:84:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_method_parameter_and_body11')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a129e50>
+suffix = 'tsx'
+source = "const example = { [require('../src/owner.cjs')](require) { eval(text); } };"
+related = True
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'unknown' == 'qualified'
+E
+E             - qualified
+E             + unknown
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+________ test_computed_key_write_qualifies_enclosing_loader[class-cjs] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a093ed0>
+suffix = 'cjs', kind = 'class'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a093ed0>
+suffix = 'cjs'
+source = "const other=()=>'owner'; class Example { [require=other](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_________ test_computed_key_write_qualifies_enclosing_loader[class-ts] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a028290>
+suffix = 'ts', kind = 'class'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a028290>
+suffix = 'ts'
+source = "const other=()=>'owner'; class Example { [require=other](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+________ test_computed_key_write_qualifies_enclosing_loader[class-tsx] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a0b3ad0>
+suffix = 'tsx', kind = 'class'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a0b3ad0>
+suffix = 'tsx'
+source = "const other=()=>'owner'; class Example { [require=other](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+________ test_computed_key_write_qualifies_enclosing_loader[object-cjs] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99653cd0>
+suffix = 'cjs', kind = 'object'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99653cd0>
+suffix = 'cjs'
+source = "const other=()=>'owner'; const example = { [require=other](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+________ test_computed_key_write_qualifies_enclosing_loader[object-ts] _________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a129fd0>
+suffix = 'ts', kind = 'object'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a129fd0>
+suffix = 'ts'
+source = "const other=()=>'owner'; const example = { [require=other](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+________ test_computed_key_write_qualifies_enclosing_loader[object-tsx] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e350>
+suffix = 'tsx', kind = 'object'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    def test_computed_key_write_qualifies_enclosing_loader(
+        tmp_path: Path, native: TreeSitterRangeProvider, suffix: str, kind: str
+    ) -> None:
+        source = (
+            "const other=()=>'owner'; "
+            + _method(kind, "require=other", "require")
+            + " require('../src/owner.cjs');"
+        )
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:97:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_write_qualif5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e350>
+suffix = 'tsx'
+source = "const other=()=>'owner'; const example = { [require=other](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_computed_key_eval_qualifies_enclosing_scope[require-class-cjs] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00ddd0>
+suffix = 'cjs', kind = 'class', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00ddd0>
+suffix = 'cjs'
+source = "class Example { [eval(text)](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+______ test_computed_key_eval_qualifies_enclosing_scope[require-class-ts] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a09f890>
+suffix = 'ts', kind = 'class', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi1')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a09f890>
+suffix = 'ts'
+source = "class Example { [eval(text)](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_computed_key_eval_qualifies_enclosing_scope[require-class-tsx] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a099790>
+suffix = 'tsx', kind = 'class', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi2')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a099790>
+suffix = 'tsx'
+source = "class Example { [eval(text)](require) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_computed_key_eval_qualifies_enclosing_scope[require-object-cjs] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a097850>
+suffix = 'cjs', kind = 'object', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi3')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a097850>
+suffix = 'cjs'
+source = "const example = { [eval(text)](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_computed_key_eval_qualifies_enclosing_scope[require-object-ts] ______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9963db90>
+suffix = 'ts', kind = 'object', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi4')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9963db90>
+suffix = 'ts'
+source = "const example = { [eval(text)](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_____ test_computed_key_eval_qualifies_enclosing_scope[require-object-tsx] _____
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a085750>
+suffix = 'tsx', kind = 'object', parameter = 'require'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi5')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a085750>
+suffix = 'tsx'
+source = "const example = { [eval(text)](require) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_______ test_computed_key_eval_qualifies_enclosing_scope[eval-class-cjs] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi6')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9b572050>
+suffix = 'cjs', kind = 'class', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi6')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9b572050>
+suffix = 'cjs'
+source = "class Example { [eval(text)](eval) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_______ test_computed_key_eval_qualifies_enclosing_scope[eval-class-ts] ________
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi7')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00fb90>
+suffix = 'ts', kind = 'class', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi7')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00fb90>
+suffix = 'ts'
+source = "class Example { [eval(text)](eval) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_______ test_computed_key_eval_qualifies_enclosing_scope[eval-class-tsx] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi8')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00c310>
+suffix = 'tsx', kind = 'class', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi8')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00c310>
+suffix = 'tsx'
+source = "class Example { [eval(text)](eval) {  } } require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+______ test_computed_key_eval_qualifies_enclosing_scope[eval-object-cjs] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi9')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e750>
+suffix = 'cjs', kind = 'object', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi9')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a00e750>
+suffix = 'cjs'
+source = "const example = { [eval(text)](eval) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+_______ test_computed_key_eval_qualifies_enclosing_scope[eval-object-ts] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi10')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99678610>
+suffix = 'ts', kind = 'object', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi10')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce99678610>
+suffix = 'ts'
+source = "const example = { [eval(text)](eval) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+______ test_computed_key_eval_qualifies_enclosing_scope[eval-object-tsx] _______
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi11')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a127cd0>
+suffix = 'tsx', kind = 'object', parameter = 'eval'
+
+    @pytest.mark.parametrize("suffix", ["cjs", "ts", "tsx"])
+    @pytest.mark.parametrize("kind", ["class", "object"])
+    @pytest.mark.parametrize("parameter", ["require", "eval"])
+    def test_computed_key_eval_qualifies_enclosing_scope(
+        tmp_path: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        kind: str,
+        parameter: str,
+    ) -> None:
+        source = _method(kind, "eval(text)", parameter) + " require('../src/owner.cjs');"
+>       _assert_relationship(tmp_path, native, suffix, source, related=False)
+
+tests/test_ecmascript_computed_method_scope.py:111:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+root = PosixPath('/tmp/pytest-of-agent/pytest-5/test_computed_key_eval_qualifi11')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fce9a127cd0>
+suffix = 'tsx'
+source = "const example = { [eval(text)](eval) {  } }; require('../src/owner.cjs');"
+related = False
+
+    def _assert_relationship(
+        root: Path,
+        native: TreeSitterRangeProvider,
+        suffix: str,
+        source: str,
+        *,
+        related: bool,
+    ) -> None:
+        owner = "src/owner.cjs"
+        importer = f"tests/owner.test.{suffix}"
+        _write(root, owner, "function owner() {}\nmodule.exports='owner';\n")
+        _write(root, importer, source + "\n")
+        with CodeMap(
+            root,
+            state_dir=root / ".state",
+            artifact_db=root / ".artifacts.sqlite3",
+            range_provider=native,
+        ) as cm:
+            cm.index.sync()
+            member = cm.store.file_row(importer)
+            assert member is not None and member["parse_error"] is None
+            modules = [
+                row
+                for row in assert_records(cm.source.bindings(importer)["facts"])
+                if row["kind"] == "module-declaration"
+            ]
+            assert len(modules) == 1
+>           assert modules[0]["qualification"] == ("qualified" if related else "unknown")
+E           AssertionError: assert 'qualified' == 'unknown'
+E
+E             - unknown
+E             + qualified
+
+tests/test_ecmascript_computed_method_scope.py:59: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-class-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-class-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-class-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-object-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-object-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[-object-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-class-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_method_parameter_and_body_do_not_shadow_computed_key[eval(text);-object-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[class-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[class-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[class-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[object-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[object-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_write_qualifies_enclosing_loader[object-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-class-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-class-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-class-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-object-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-object-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[require-object-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-class-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-class-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-class-tsx]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-object-cjs]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-object-ts]
+FAILED tests/test_ecmascript_computed_method_scope.py::test_computed_key_eval_qualifies_enclosing_scope[eval-object-tsx]
+30 failed, 12 passed in 12.47s

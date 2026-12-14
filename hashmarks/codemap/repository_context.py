@@ -22,7 +22,7 @@ from .python_ast import estimate_tokens
 from .query_primitives import _TASK_EVIDENCE_FAMILIES, _TASK_GOVERNANCE_CUES, _WORD_RE
 from .query_router import route_query
 from .repository_domains import is_test_path
-from .repository_source import SourceSymbolNotFound
+from .repository_source import SourceRangeError, SourceSymbolNotFound
 from .signature_preview import outline_disclosure, signature_disclosure
 from .singleflight import SingleFlight
 from .work_context import WorkContextProjection
@@ -749,7 +749,7 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
             # Native definitions supply their own source coordinates.
             locator = None if hit.kind == "native-definition" else hit.qualname
             body = self.source.slice(hit.path, start, end, qualname=locator)
-        except (OSError, SourceSymbolNotFound):
+        except (OSError, SourceSymbolNotFound, SourceRangeError):
             return None
         body_tokens = estimate_tokens(body)
         if not body or (

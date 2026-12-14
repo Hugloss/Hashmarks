@@ -1,0 +1,60 @@
+{
+  "files": {
+    "REPRODUCE.md": {
+      "bytes": 9603,
+      "sha256": "82ceb80c5f61d59dfb3d71227522be16db81a86d7080ffea0966c1629eef7952"
+    },
+    "agent-finish.log": {
+      "bytes": 235,
+      "sha256": "f8d3feb69afbb46af8804c8997bc7e2176ed5cd8ac8ef891981bc9892005eec3"
+    },
+    "agent-preflight.log": {
+      "bytes": 354,
+      "sha256": "3ccf95902c75d60d187422be2ff84968692c3bb80e4d3a6c12143c0476a16484"
+    },
+    "archive-first-attempt.json": {
+      "bytes": 3281,
+      "sha256": "a4e531d17a2daae29e6965ce0a6becc211da41fac08596ea9a75c835db623c9d"
+    },
+    "candidate-validation.json": {
+      "bytes": 13346,
+      "sha256": "03ca12d7a7c430d6dca817cb0e47b40f3e3c70127cc0ac47a705e63eebcdcacc"
+    },
+    "compileall.log": {
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "independent-review.json": {
+      "bytes": 107185,
+      "sha256": "ec7b1b3529dfc00cbbd1f6d92559f2470706a529eec4941aac712a837dc3aa09"
+    },
+    "new-regressions.json": {
+      "bytes": 47264,
+      "sha256": "bf84868f0c5226c4b536e5e1b2a35118086d09d01e6a028bd97dd758fec89868"
+    },
+    "reproduction-selection.json": {
+      "bytes": 3401,
+      "sha256": "1e6077153daad3a1b1f1cc0ad52058b6430c072b5b686256bacb8a877f52d315"
+    },
+    "retained-regressions.json": {
+      "bytes": 23970,
+      "sha256": "da89b1e24714084a6c1426d8c857a4946f13c0eef7b4992ed663e5cd5cbb442a"
+    },
+    "self-baseline.json": {
+      "bytes": 70815,
+      "sha256": "2bcb4918abe0a2e1bdf6d95d651cee9647725d171ada6521f6b599f842a07ff5"
+    },
+    "self-candidate.json": {
+      "bytes": 68012,
+      "sha256": "e41abc0d8d37ff7826843c46fcc08aa30d72fbdf63cef6a3742d82b315ca3175"
+    },
+    "typecheck.log": {
+      "bytes": 56,
+      "sha256": "13e0e42521a7025e22a8b1fb2b5c21ebcebd9fbf20dd3fad23e31b5bb875dc6a"
+    }
+  },
+  "initial_baseline": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "integrated_parent": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "logs": "Log copies strip trailing line whitespace for repository hygiene; exact raw output hashes remain in run receipts where supplied. Empty compileall output is normal on success; exit status is recorded separately in final validation.",
+  "projection_note": "Compact independent receipts retain exact fixture sources and the fields used for each verdict; omitted raw packet fields are explicitly identified there. Temporary paths describe the original execution environment."
+}

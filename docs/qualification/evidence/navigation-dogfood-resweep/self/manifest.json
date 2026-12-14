@@ -1,0 +1,124 @@
+{
+  "automatic_limit": 4,
+  "deps_path": "tests/test_ecmascript_commonjs_relationships.py",
+  "explicit_targets": [
+    "hashmarks/codemap/parsers.py::parse_source",
+    "hashmarks/codemap/providers.py::TreeSitterRangeProvider.enrich",
+    "hashmarks/codemap/ecmascript_binding_scope.py::BindingInventory._direct_eval",
+    "hashmarks/codemap/repository_source.py::RepositorySource.slice",
+    "hashmarks/codemap/repository_index_store.py::_symbol_from",
+    "hashmarks/codemap/model.py::qualified_symbol_span"
+  ],
+  "file_count": 16,
+  "files": [
+    {
+      "bytes": 9306,
+      "git_blob_sha1": "c154290956fdbc0c5f780a3ac6134e8fe125ee10",
+      "path": "hashmarks/codemap/model.py",
+      "source_sha256": "baaa320b411660c0ac4ff0d6ae71c80231b69efbe7bc3fa39329f806e0c81914"
+    },
+    {
+      "bytes": 12032,
+      "git_blob_sha1": "d1dbc976f7ce828e3031bd81d66e1cf1f2e7bc0a",
+      "path": "hashmarks/codemap/parsers.py",
+      "source_sha256": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829"
+    },
+    {
+      "bytes": 25525,
+      "git_blob_sha1": "a450e72f7c3e873d77fa5776cace0bf296028aa6",
+      "path": "hashmarks/codemap/providers.py",
+      "source_sha256": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237"
+    },
+    {
+      "bytes": 22271,
+      "git_blob_sha1": "2e85f140e441365d29a02bf7a3ab12b8ab1c2ac0",
+      "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+      "source_sha256": "46511413f81c76d2dc159714a08c3696fa03e380a1d944db23ae8529bbca51f7"
+    },
+    {
+      "bytes": 17865,
+      "git_blob_sha1": "5def3f02402f91dafa146f75383de07bf392ef90",
+      "path": "hashmarks/codemap/ecmascript_syntax.py",
+      "source_sha256": "dbcb41239c6d8a916623e40c69335d65bf60fe7d37820f794e97b9cbe7b68b75"
+    },
+    {
+      "bytes": 891,
+      "git_blob_sha1": "539c4c6ec9b822661c336d19bd72b735dc86e258",
+      "path": "hashmarks/codemap/source_binding_contract.py",
+      "source_sha256": "cdfc140d3eea0cbafebaa5e3764178d9078b0178ce5e773fc261107f17a6e4e9"
+    },
+    {
+      "bytes": 59521,
+      "git_blob_sha1": "4ca658ec909ddb5365192f761154147e1baab804",
+      "path": "hashmarks/codemap/repository_source.py",
+      "source_sha256": "100210dfb84629903846ae77272aae5b26799c919808377e4392d0d3a65ea841"
+    },
+    {
+      "bytes": 60165,
+      "git_blob_sha1": "0dca48d506ed14c8ac3c23e6a723cf48863a531b",
+      "path": "hashmarks/codemap/repository_index_store.py",
+      "source_sha256": "be1f6ec833726504e1e948469acd501c331738ef6d0611205aba56faca7ddc1a"
+    },
+    {
+      "bytes": 23846,
+      "git_blob_sha1": "b9ea8c06951a88a09445fd68d343bb9940069c6b",
+      "path": "hashmarks/codemap/python_ast.py",
+      "source_sha256": "fe213acc7a577092c73d5d29b874a560ede49439051336de6e2f8dc7d5c0f220"
+    },
+    {
+      "bytes": 5153,
+      "git_blob_sha1": "1280bf682bf681e94f64637aa0ddfa6cf952ed15",
+      "path": "hashmarks/codemap/navigation_coverage.py",
+      "source_sha256": "a98be8fbecedadfdb7be5e9d95a26588c1fe08e719ea7e54e81106735eefa8cf"
+    },
+    {
+      "bytes": 10050,
+      "git_blob_sha1": "79b5c07810e562d8b02252e021f64eaffe5987c1",
+      "path": "hashmarks/codemap/navigation_profile.py",
+      "source_sha256": "50244a7e2b89e89898db68e2329f72033901ae70c0ecd6f05c8607dbb292b9fc"
+    },
+    {
+      "bytes": 11387,
+      "git_blob_sha1": "1f2d159739bc2fe9c78569b1b3b4bf1937ae6d52",
+      "path": "hashmarks/python_ast_cache.py",
+      "source_sha256": "66a4d0a9bbdddb3cc0f7dc51a1ebf14293293e85cf519a4f1c4f74d85a20d43d"
+    },
+    {
+      "bytes": 7190,
+      "git_blob_sha1": "9a0a33de6ab9c67a39ee4b31ff55318ebd8d1d6e",
+      "path": "tests/test_navigation_profile_coverage.py",
+      "source_sha256": "89fa6de19548286d7c622ea6ad5dc0e72113ea9a305ec4ef337026d6a93a3e97"
+    },
+    {
+      "bytes": 9841,
+      "git_blob_sha1": "f43f87ecd62c07853e14d8ec9a40828e1459144e",
+      "path": "tests/test_python_statement_source.py",
+      "source_sha256": "148c1a95f86739a466e513fede7abd6ad5298e6a274465234175a24349689a03"
+    },
+    {
+      "bytes": 13443,
+      "git_blob_sha1": "201a14340c30c10a3c2c5c5f73561bb3b91e4cae",
+      "path": "tests/test_python_source_syntax.py",
+      "source_sha256": "e236562f5a38978a30202b081e9edc6661bdf161e416403285e923f03758647d"
+    },
+    {
+      "bytes": 16504,
+      "git_blob_sha1": "73d854cdb4eed3d7f905de69f4ee81317ea290a3",
+      "path": "tests/test_ecmascript_commonjs_relationships.py",
+      "source_sha256": "f687c198734079381d2c8dcb91ecdd9071318b8dea308874cf14248bcabdaaac"
+    }
+  ],
+  "limits": [
+    "Exactly sixteen selected public source files, preserving their original relative paths and bytes.",
+    "This is a bounded corpus observation, not Hashmarks repository completeness.",
+    "Imports outside the selected corpus remain outside scope; dependencies and target source are not executed.",
+    "The published executable and frozen source use different runtime/distribution inputs; no same-runtime or performance claim.",
+    "The source corpus remains immutable when the observing implementation changes.",
+    "A bounded or empty projection never establishes repository-negative evidence by itself."
+  ],
+  "read_target": "hashmarks/codemap/ecmascript_binding_scope.py::BindingInventory._direct_eval",
+  "source_bytes": 304990,
+  "source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "source_tree": "00c5afcc0fca60b74879cd0dfa6c7b2d03741966",
+  "upstream_repository": "https://github.com/Hugloss/Hashmarks"
+}

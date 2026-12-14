@@ -521,3 +521,59 @@ def test_grep_uses_canonical_physical_lines_across_lexical_artifact_families(
         assert matches[0]["range"] == [line - 1, line]
         assert matches[0]["content"] == header + "\n" + declaration
     assert (tmp_path / filename).read_bytes() == raw
+
+
+def test_bad_symbol_columns_do_not_abort_optional_context_upgrades(
+    tmp_path: Path,
+) -> None:
+    from test_source_symbol_column_qualification import ColumnProvider
+
+    (tmp_path / "setting.py").write_text(
+        "def value(): return 42\ndef keep():\n    return 'kept source'\n"
+    )
+    with CodeMap(tmp_path, range_provider=ColumnProvider((False, 9))) as cm:
+        cm.index.sync()
+        with pytest.raises(ValueError, match="invalid declaration byte columns"):
+            cm.source.read("setting.py::value")
+        packet = cm.context.build("value keep")
+        rows = {item.symbol: item for item in packet.items}
+        assert rows["value"].representation == "signature"
+        assert "return 42" not in rows["value"].content
+        assert rows["keep"].representation == "source-range"
+        assert "kept source" in rows["keep"].content
+
+
+def test_bad_coordinates_leave_task_owner_source_unavailable(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from test_source_symbol_column_qualification import ColumnProvider
+    from test_task_evidence import _semantic_repo, _task
+
+    from hashmarks.codemap.model import ParsedArtifact
+
+    class BadColumns(ColumnProvider):
+        def enrich(
+            self, artifact: ParsedArtifact, source: str | bytes, language: str
+        ) -> ParsedArtifact:
+            return replace(
+                artifact,
+                symbols=tuple(
+                    replace(row, start_byte_column=-1, end_byte_column=1)
+                    if row.name == "normalize_widget"
+                    else row
+                    for row in artifact.symbols
+                ),
+            )
+
+    _semantic_repo(tmp_path)
+    with CodeMap(tmp_path, range_provider=BadColumns((-1, 1))) as cm:
+        cm.index.sync()
+        ownership = cm.tasks.evidence(_task())["ownership"]
+        owner = ownership["owner"]
+        assert owner is not None and owner["path"] == "src/engine.py"
+        assert ownership["source_evidence"] is None
+        pending = ownership["next_read"]
+        assert (
+            pending is not None
+            and pending["reason"] == "exact-source-range-unavailable"
+        )

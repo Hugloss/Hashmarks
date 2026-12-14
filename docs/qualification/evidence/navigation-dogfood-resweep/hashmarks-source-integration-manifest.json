@@ -1,0 +1,500 @@
+{
+  "candidate_commit": "cec1367645816df6307d8f61590c64fcf7722612",
+  "integrated_main": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "python": "3.11.18",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "source_sha256": {
+    "hashmarks/codemap/model.py": "740cc9d13caa56c05b8ea23b8e672a3f66fc9e52714839db2a6e0571cc3527be",
+    "hashmarks/codemap/parsers.py": "c58fb241c9a13170175163d9ac80f5557baf24715bd09f76a795797da71d0834",
+    "hashmarks/codemap/repository_index_store.py": "0b4b7996ade8ff1b0f5050addc5c33fb188eb861756831af3ce410a1b795fd66",
+    "hashmarks/codemap/repository_source.py": "1f134487aa900b8e5648e6f02039627fda81e955b4c9365c64040c2b7383f3cd",
+    "hashmarks/codemap/scoped_source_literals.py": "7f4842507e8ae9651595d709836e3fdeb29c052ddfae42ecc76eebcf9b437ed5",
+    "hashmarks/codemap/store_queries.py": "4b2af74e15205c1bc3f65fd255273e57161b3378326ab191be8b3bd672ead45e",
+    "tests/test_source_symbol_column_qualification.py": "c36f6a2bc760d6e11680219e4db8d277b532eff7cb5d83e4fe0602d6674364a6"
+  },
+  "source_hashes_unchanged_from_previous_candidate": true,
+  "test_files": [
+    "tests/test_source_symbol_column_qualification.py",
+    "tests/test_indexed_symbol_extent.py",
+    "tests/test_backend_changed_line_evidence.py"
+  ],
+  "test_counts": {
+    "passed": 91,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "seconds": 52.718,
+  "test_nodes": [
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns0]",
+      "outcome": "passed",
+      "seconds": 0.065
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns1]",
+      "outcome": "passed",
+      "seconds": 0.02
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns2]",
+      "outcome": "passed",
+      "seconds": 0.022
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns3]",
+      "outcome": "passed",
+      "seconds": 0.013
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns4]",
+      "outcome": "passed",
+      "seconds": 0.019
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns5]",
+      "outcome": "passed",
+      "seconds": 0.015
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns6]",
+      "outcome": "passed",
+      "seconds": 0.025
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns7]",
+      "outcome": "passed",
+      "seconds": 0.019
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns8]",
+      "outcome": "passed",
+      "seconds": 0.018
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns9]",
+      "outcome": "passed",
+      "seconds": 0.009
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns10]",
+      "outcome": "passed",
+      "seconds": 0.02
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns11]",
+      "outcome": "passed",
+      "seconds": 0.024
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns12]",
+      "outcome": "passed",
+      "seconds": 0.016
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns13]",
+      "outcome": "passed",
+      "seconds": 0.015
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_artifact_retains_optional_column_values_and_types[columns14]",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns0]",
+      "outcome": "passed",
+      "seconds": 2.012
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns1]",
+      "outcome": "passed",
+      "seconds": 1.462
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns2]",
+      "outcome": "passed",
+      "seconds": 1.89
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns3]",
+      "outcome": "passed",
+      "seconds": 1.12
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns4]",
+      "outcome": "passed",
+      "seconds": 1.054
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns5]",
+      "outcome": "passed",
+      "seconds": 0.992
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns6]",
+      "outcome": "passed",
+      "seconds": 0.579
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns7]",
+      "outcome": "passed",
+      "seconds": 0.554
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns8]",
+      "outcome": "passed",
+      "seconds": 1.047
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns9]",
+      "outcome": "passed",
+      "seconds": 0.608
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns10]",
+      "outcome": "passed",
+      "seconds": 1.477
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns11]",
+      "outcome": "passed",
+      "seconds": 1.221
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_invalid_columns_cannot_disclose_source_or_claim_literal_ownership[columns12]",
+      "outcome": "passed",
+      "seconds": 1.291
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_beyond_eof_lines_cannot_claim_literal_ownership",
+      "outcome": "passed",
+      "seconds": 0.373
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns0]",
+      "outcome": "passed",
+      "seconds": 0.771
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_valid_or_absent_columns_keep_source_reuse[columns1]",
+      "outcome": "passed",
+      "seconds": 0.728
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\n]",
+      "outcome": "passed",
+      "seconds": 0.283
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r\\n]",
+      "outcome": "passed",
+      "seconds": 0.195
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_multiline_utf8_columns_keep_independent_boundary_line_offsets[\\r]",
+      "outcome": "passed",
+      "seconds": 0.303
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns0]",
+      "outcome": "passed",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_byte_columns_cannot_split_a_utf8_character[columns1]",
+      "outcome": "passed",
+      "seconds": 0.223
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns0]",
+      "outcome": "passed",
+      "seconds": 1.158
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[state-columns1]",
+      "outcome": "passed",
+      "seconds": 0.825
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns0]",
+      "outcome": "passed",
+      "seconds": 0.857
+    },
+    {
+      "nodeid": "tests.test_source_symbol_column_qualification::test_upgrade_retires_coerced_and_lost_optional_columns[fresh-state-columns1]",
+      "outcome": "passed",
+      "seconds": 0.848
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator0]",
+      "outcome": "passed",
+      "seconds": 1.023
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator1]",
+      "outcome": "passed",
+      "seconds": 0.703
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator2]",
+      "outcome": "passed",
+      "seconds": 0.421
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator3]",
+      "outcome": "passed",
+      "seconds": 0.715
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator4]",
+      "outcome": "passed",
+      "seconds": 0.419
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_candidate_does_not_establish_a_location[locator5]",
+      "outcome": "passed",
+      "seconds": 0.51
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_missing_coordinates_cannot_supply_a_symbol_binding[span0]",
+      "outcome": "passed",
+      "seconds": 0.183
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_missing_coordinates_cannot_supply_a_symbol_binding[span1]",
+      "outcome": "passed",
+      "seconds": 0.188
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_bad_symbol_cannot_enclose_an_unrelated_literal",
+      "outcome": "passed",
+      "seconds": 0.275
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_invalid_declaration_cannot_support_impact_or_decorator_association",
+      "outcome": "passed",
+      "seconds": 0.523
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_extent_follows_the_bound_revision_and_coordinate_basis[2]",
+      "outcome": "passed",
+      "seconds": 1.583
+    },
+    {
+      "nodeid": "tests.test_indexed_symbol_extent::test_extent_follows_the_bound_revision_and_coordinate_basis[3]",
+      "outcome": "passed",
+      "seconds": 0.637
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_direct_changed_lines_preserve_owner_and_verifier_surfaces",
+      "outcome": "passed",
+      "seconds": 1.136
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\n-3]",
+      "outcome": "passed",
+      "seconds": 0.456
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\r\\n-3]",
+      "outcome": "passed",
+      "seconds": 0.454
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_use_exact_python_coordinates[\\r-2]",
+      "outcome": "passed",
+      "seconds": 0.385
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_one_physical_span_keeps_each_intersecting_python_symbol",
+      "outcome": "passed",
+      "seconds": 0.472
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_intersections_clip_both_ends_before_mapping_back",
+      "outcome": "passed",
+      "seconds": 0.196
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mixed_newline_overlap_preserves_the_unfiltered_budget",
+      "outcome": "passed",
+      "seconds": 0.243
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_are_not_implicit_at_file_scope",
+      "outcome": "passed",
+      "seconds": 0.277
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_changed_lines_outside_source_never_claim_missing_symbol",
+      "outcome": "passed",
+      "seconds": 0.274
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[src/backend.py:2:3]",
+      "outcome": "passed",
+      "seconds": 0.076
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans1]",
+      "outcome": "passed",
+      "seconds": 0.099
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans2]",
+      "outcome": "passed",
+      "seconds": 0.108
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans3]",
+      "outcome": "passed",
+      "seconds": 0.082
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans4]",
+      "outcome": "passed",
+      "seconds": 0.097
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans5]",
+      "outcome": "passed",
+      "seconds": 0.259
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans6]",
+      "outcome": "passed",
+      "seconds": 0.148
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans7]",
+      "outcome": "passed",
+      "seconds": 0.15
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans8]",
+      "outcome": "passed",
+      "seconds": 0.219
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans9]",
+      "outcome": "passed",
+      "seconds": 0.167
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_bad_spans_fail_before_sync[spans10]",
+      "outcome": "passed",
+      "seconds": 0.242
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_order_is_deterministic_and_max_span_count_is_inclusive",
+      "outcome": "passed",
+      "seconds": 0.006
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_source_denial_does_not_expose_symbol_names",
+      "outcome": "passed",
+      "seconds": 0.786
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_sparse_source_or_unsupported_file_has_unknown_coverage",
+      "outcome": "passed",
+      "seconds": 0.733
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_overlap_is_bounded_with_excess_reported",
+      "outcome": "passed",
+      "seconds": 1.526
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mcp_native_and_compact_reuse_same_source_owner",
+      "outcome": "passed",
+      "seconds": 0.822
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_is_explicit_and_leaves_proof_to_core",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:2]",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:x:2]",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_cli_span_parser_rejects_malformed_bounds_without_new_exception_owner[src/backend.py:-1:2]",
+      "outcome": "passed",
+      "seconds": 0.023
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_route_decorator_maps_to_handler_without_false_symbol_overlap",
+      "outcome": "passed",
+      "seconds": 1.644
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_nested_method_decorator_is_not_confused_with_enclosing_class",
+      "outcome": "passed",
+      "seconds": 0.282
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_association_is_bounded_and_never_negative",
+      "outcome": "passed",
+      "seconds": 0.383
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_evidence_absent_when_source_is_denied",
+      "outcome": "passed",
+      "seconds": 0.182
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_python_decorator_parse_bound_is_explicit",
+      "outcome": "passed",
+      "seconds": 0.025
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_changed_auth_decorator_shows_adjacent_route_syntax",
+      "outcome": "passed",
+      "seconds": 1.296
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_call_arguments_preserve_dynamic_and_unpacking",
+      "outcome": "passed",
+      "seconds": 0.797
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_context_prioritizes_edited_under_bound",
+      "outcome": "passed",
+      "seconds": 0.445
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_backend_decorator_context_does_not_expose_literals_in_outline",
+      "outcome": "passed",
+      "seconds": 0.278
+    },
+    {
+      "nodeid": "tests.test_backend_changed_line_evidence::test_mcp_backend_decorator_context_tracks_current_source_after_edit",
+      "outcome": "passed",
+      "seconds": 0.954
+    }
+  ],
+  "baseline_disposition": {
+    "column_coercion": "still-reproduced",
+    "out-of-bounds-column-disclosure": "still-reproduced",
+    "oversized-column-sqlite-overflow": "still-reproduced",
+    "split-utf8-source": "still-reproduced",
+    "eof-line-filtering": "already-fixed-upstream-NO_CHANGE"
+  },
+  "evidence_sha256": {
+    "hashmarks-source-integration-baseline.json": "4d99f5d91d5fbb218849ab64c63998d932c27a02f03e102413d08ee276ea336f",
+    "hashmarks-source-integration-tests.log": "a17e9cf5dcc6aa5649b54785fcf585a6a74601e0f1145cc03c717019a54dbb7f",
+    "hashmarks-source-integration-tests.xml": "6a0a4fdd26433906d1257992eb395974a11b1b4e60a5671958fd33cb1be4b2a7"
+  }
+}

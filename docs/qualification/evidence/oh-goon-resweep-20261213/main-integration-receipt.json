@@ -1,0 +1,108 @@
+{
+  "schema": "hashmarks-dogfood-main-integration.v1",
+  "base_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "base_tree": "699936916ad9fc7effa49ffe7587a5d634521611",
+  "included_upstream_merges": [
+    {
+      "pr": 553,
+      "commit": "1835e422dbf229a367066f4f3e7ce05fb5b0165f"
+    },
+    {
+      "pr": 554,
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4"
+    }
+  ],
+  "source_change_commit": "5f03c6544c962c06d034354c46422426988652a9",
+  "source_change_parent": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "source_change_tree": "882038b7b800fb3b915e262e49ed44c2b5891f86",
+  "combined_tree": "c7d12b8b4b58a03065384fe3b0b55476c1f560f5",
+  "combined_head": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "state": "detached base HEAD with exactly eight staged source-change files",
+  "changed_files": [
+    "docs/reference/SOURCE_BINDINGS.md",
+    "docs/reference/STRUCTURAL_LOCALITY.md",
+    "hashmarks/codemap/ecmascript_binding_scope.py",
+    "hashmarks/codemap/source_binding_contract.py",
+    "hashmarks/codemap/structural_locality.py",
+    "hashmarks/codemap/structural_locality_measurement.py",
+    "tests/test_ecmascript_computed_method_scope.py",
+    "tests/test_locality_forwarding_source_binding.py"
+  ],
+  "patch": {
+    "file": "resweep-source-only.patch",
+    "sha256": "de25216948b80cbe4323aca72c87db448ace35e763396c07ff20b2550c70558b",
+    "git_apply_check_exit": 0,
+    "git_apply_exit": 0
+  },
+  "execution": {
+    "worktree": "/workspace/scratch/78f17a3e3b18/Hashmarks-main-integration",
+    "python_executable": "/workspace/scratch/78f17a3e3b18/Hashmarks-resweep-candidate/.venv/bin/python",
+    "python_version": "3.11.18",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "explicit_pythonpath": "/workspace/scratch/78f17a3e3b18/Hashmarks-main-integration",
+    "source_import_assertion_exit": 0,
+    "source_import_assertions": [
+      "hashmarks",
+      "hashmarks.codemap.structural_locality_measurement",
+      "hashmarks.codemap.ecmascript_binding_scope"
+    ],
+    "command": "PYTHONPATH=/workspace/scratch/78f17a3e3b18/Hashmarks-main-integration taskset -c 0,1 /workspace/scratch/78f17a3e3b18/Hashmarks-resweep-candidate/.venv/bin/python -m pytest -q --maxfail=1 --junitxml=/workspace/scratch/78f17a3e3b18/main-integration-tests.xml tests/test_ecmascript_computed_method_scope.py tests/test_locality_forwarding_source_binding.py tests/test_backend_changed_line_evidence.py tests/test_indexed_symbol_extent.py tests/test_structural_locality_delta_inventory.py tests/test_repository_intelligence_validation.py tests/test_mcp_endpoint_comparison.py",
+    "exit_code": 0,
+    "passed": 182,
+    "seconds": 75.89,
+    "per_file": {
+      "tests/test_ecmascript_computed_method_scope.py": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_locality_forwarding_source_binding.py": {
+        "tests": 7,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_backend_changed_line_evidence.py": {
+        "tests": 39,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_indexed_symbol_extent.py": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_structural_locality_delta_inventory.py": {
+        "tests": 46,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_repository_intelligence_validation.py": {
+        "tests": 25,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "tests/test_mcp_endpoint_comparison.py": {
+        "tests": 14,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    },
+    "log": "main-integration-tests.log",
+    "junit": "main-integration-tests.xml"
+  },
+  "post_execution": {
+    "combined_tree_unchanged": true,
+    "unstaged_diff_exit": 0
+  },
+  "scope": "Focused local post-merge integration check only. No source ZIP, full suite, remote merge or modification of the frozen replay worktree."
+}

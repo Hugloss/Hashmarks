@@ -1,0 +1,50 @@
+{
+  "node": "v24.24.0",
+  "observations": [
+    {
+      "name": "object-computed-write",
+      "calls": [
+        [
+          "replacement",
+          "./owner.cjs"
+        ]
+      ]
+    },
+    {
+      "name": "class-computed-write",
+      "calls": [
+        [
+          "replacement",
+          "./owner.cjs"
+        ]
+      ]
+    },
+    {
+      "name": "object-body-write-control",
+      "calls": [
+        [
+          "original",
+          "./owner.cjs"
+        ]
+      ]
+    },
+    {
+      "name": "object-computed-read",
+      "calls": [
+        [
+          "outer",
+          "./owner.cjs"
+        ]
+      ]
+    },
+    {
+      "name": "object-computed-eval",
+      "calls": [
+        [
+          "replacement",
+          "./owner.cjs"
+        ]
+      ]
+    }
+  ]
+}

@@ -1,0 +1,164 @@
+{
+  "baselines": {
+    "neutral": {
+      "file": "native-resweep-observations.json",
+      "navigation_identity": {
+        "evidence_identity": "sha256:f21261331711d50942fbf7f1f62718301e77a31c2afa0066dc767cbbc6be2086",
+        "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+        "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:d90198dc62d36cc619453ba93240fbf8736001af35eb416358f5dbae0a6e8d47"
+      },
+      "source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "source_python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]"
+    },
+    "public": {
+      "automatic_profile_identity": {
+        "evidence_identity": "sha256:580e410de2c718d18c41413832fb3f8823f67ec0d058c875377fa1733afdb07c",
+        "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+        "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee"
+      },
+      "explicit_profile_identity": {
+        "evidence_identity": "sha256:47c2d6c53411bdb40f7ab48055809a7612090a68ce8b3fc85408dd12ca584b3d",
+        "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+        "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+        "provider_version": "0.37.0",
+        "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee"
+      },
+      "file": "main.json",
+      "implementation": {
+        "cpu_affinity": [
+          0,
+          1
+        ],
+        "imported_from": "/workspace/scratch/0f5cb8c9617d/Hashmarks-main-baseline/hashmarks/__init__.py",
+        "kind": "frozen-source",
+        "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+        "source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00"
+      }
+    }
+  },
+  "candidate_identities": {
+    "neutral_navigation": {
+      "evidence_identity": "sha256:3bbe9c65704b5eb0aef805d03aa09fefaeeb5a601998f5c0a1c9e63135ad6bd2",
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:d90198dc62d36cc619453ba93240fbf8736001af35eb416358f5dbae0a6e8d47"
+    },
+    "public_automatic_profile": {
+      "evidence_identity": "sha256:59faeaaacf25fdfaf563e6ab1465eea6f587c7f6e9a98da417eb92a85192b791",
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee"
+    },
+    "public_explicit_profile": {
+      "evidence_identity": "sha256:2b848b2b41a9748691e1113cbf088039d21097f60421ee07c6546ff4df4ebf99",
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee"
+    }
+  },
+  "comparison_method": "Direct canonical-JSON equality against main.json and native-resweep-observations.json, using sort_keys, compact separators and allow_nan=False. Each observation retains its own implementation and evidence identity; those identities are recorded separately rather than stripped from source files.",
+  "implementation": {
+    "corpus_source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "imported_from": "/workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/__init__.py",
+    "integration_parent_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "kind": "candidate-source",
+    "modified_package_source_sha256": {},
+    "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+    "source_commit": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+    "tracked_package_source_manifest_sha256": "c52e38f12a57e7d39c55cf626dd38f6e8f0531d166b28d834714ba9a3c75a8b0"
+  },
+  "implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+  "input_sha256": {
+    "candidate.json": "654cebc60f1999a600b5578a65c00b67dca4e4132138828e916a291b4ca65998",
+    "main.json": "ccf7fb54be7196a3a147c416478f4ef7668f2ad7254ca8581a805bf25e95909a",
+    "manifest.json": "80ce6a47cc4d23d8e5083fef840b88158fbe9691a08ff2b1f3f31139a6f949b7",
+    "native-resweep-candidate.json": "881793c9439bcea922ff88e5ea60dc428efa4907ecabc9e58004eba5e4e0b6c3",
+    "native-resweep-observations.json": "8358276c0c02608f7e0c145908812f205ad58ad1157687223be55809801e9f65"
+  },
+  "limits": [
+    "Exactly sixteen selected public source files, preserving their original relative paths and bytes.",
+    "This is a bounded corpus observation, not Hashmarks repository completeness.",
+    "Imports outside the selected corpus remain outside scope; dependencies and target source are not executed.",
+    "The published executable and frozen source use different runtime/distribution inputs; no same-runtime or performance claim.",
+    "The source corpus remains immutable when the observing implementation changes.",
+    "A bounded or empty projection never establishes repository-negative evidence by itself."
+  ],
+  "neutral_corpus": {
+    "baseline_source_target_count": 10,
+    "candidate_target_count": 10,
+    "direct_equality_checks": {
+      "all_outline_packets_equal": true,
+      "bounds_equal": true,
+      "coverage_equal": true,
+      "exact_fixture_inputs_equal": true,
+      "native_syntax_results_equal": true,
+      "negative_evidence_admissible_equal": true,
+      "repository_identity_equal": true,
+      "selection_equal": true,
+      "summary_equal": true,
+      "targets_equal": true
+    },
+    "fixture_count": 14,
+    "published_binary_python": "not observed",
+    "published_binary_sha256": "f3496b0e14b5b4b085fdee7b21fc5fa98f2d114661bf912c615421b4ee7d0929",
+    "published_executable_target_count": 3
+  },
+  "package_snapshot_equal_across_two_independent_observers": true,
+  "public_corpus": {
+    "automatic_selection": {
+      "basis": "longest-indexed-callables",
+      "eligible_count": 370,
+      "limit": 4,
+      "omitted_count": 366,
+      "path": ".",
+      "selected_count": 4
+    },
+    "dependency_edge_count": 202,
+    "direct_equality_checks": {
+      "automatic_profile": {
+        "bounds_equal": true,
+        "coverage_equal": true,
+        "negative_evidence_admissible_equal": true,
+        "repository_identity_equal": true,
+        "selection_equal": true,
+        "summary_equal": true,
+        "targets_equal": true
+      },
+      "dependency_packet_equal": true,
+      "explicit_profile": {
+        "bounds_equal": true,
+        "coverage_equal": true,
+        "negative_evidence_admissible_equal": true,
+        "repository_identity_equal": true,
+        "selection_equal": true,
+        "summary_equal": true,
+        "targets_equal": true
+      },
+      "source_read_matches_exact_corpus_lines": true,
+      "source_read_packet_equal": true
+    },
+    "explicit_summary": {
+      "context_lines": 674,
+      "file_count": 7,
+      "symbol_count": 30,
+      "verifier_file_count": 4
+    },
+    "file_count": 16,
+    "original_source_and_git_blob_bytes_reverified": true,
+    "source_bytes": 304990,
+    "source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00"
+  },
+  "replay_baseline_source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "status": "final-pinned-source-candidate-controls-retained"
+}

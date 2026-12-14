@@ -60,6 +60,7 @@ class _PropertyWrite:
     target: ast.expr
     name: str | None = None
     container: bool = False
+    builtin: tuple[str, ...] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -606,6 +607,8 @@ class PythonBindings:
     def _attribute_writer(self, call: ast.Call) -> bool:
         # A dotted use retains its final member name. Bare calls may use
         # arbitrary local aliases, so their spelling alone cannot exclude them.
+        if len(call.args) < 2:
+            return False
         if isinstance(call.func, ast.Attribute) and call.func.attr not in _WRITER_NAMES:
             return False
         return self._mutation_builtin_path(call.func) in _ATTRIBUTE_WRITERS
@@ -783,11 +786,9 @@ class PythonBindings:
         """An unknown key may change any property of this receiver only."""
 
         def literal(key: ast.expr | None) -> str | None:
-            return (
-                None
-                if key is None
-                else self.resolve(key, self.syntax.owners[key]).literal
-            )
+            if key is None:
+                return None
+            return self.resolve(key, self.syntax.owners[key]).literal
 
         if isinstance(node, ast.Subscript):
             return [literal(node.slice)]
@@ -802,6 +803,10 @@ class PythonBindings:
         return [literal(node.args[0]) if node.args else None]
 
     def _builtin_target(self, node: ast.expr, properties: tuple[str, ...] = ()) -> bool:
+        if properties == ("__dict__",):
+            namespace = self._namespace_receiver(node)
+            if namespace is not None and namespace[1] == "vars":
+                node, properties = namespace[0], ()
         value = self.resolve(node, self.syntax.owners[node])
         return _import_key(value.target) == ("builtins", None, 0, properties)
 
@@ -815,10 +820,7 @@ class PythonBindings:
         if namespace is None:
             return [_PropertyWrite(node, target, container=True)]
         receiver, operation = namespace
-        if deferred is not None and (
-            operation == "getattr"
-            or (operation == "vars" and not self._builtin_target(receiver))
-        ):
+        if deferred is not None and operation in {"getattr", "vars"}:
             deferred.append((node, target))
             return []
         if operation == "getattr":
@@ -831,8 +833,10 @@ class PythonBindings:
             # Keep the whole expression's alias and supporting-range budgets.
             _require_complete_mutation(self.resolve(target, self.syntax.owners[target]))
             receiver = receiver.args[0]
+        builtin = (operation,) if operation else None
         return [
-            _PropertyWrite(node, receiver, name) for name in self._namespace_keys(node)
+            _PropertyWrite(node, receiver, name, builtin=builtin)
+            for name in self._namespace_keys(node)
         ]
 
     def _observe_property_writes(self) -> None:
@@ -858,26 +862,36 @@ class PythonBindings:
             elif node.args:
                 candidates.append(node)
         self._record_property_writes(direct)
-        writers = [
-            call
-            for call in candidates
-            if len(call.args) >= 2 and self._attribute_writer(call)
+        writers = [call for call in candidates if self._attribute_writer(call)]
+        # Observe self-rewrites, then vars namespaces, before builtin writers.
+        builtin_writes = [
+            self._attribute_write(call)
+            for call in writers
+            if self._builtin_target(call.args[0])
+        ] + [
+            write
+            for node, target in deferred
+            if self._builtin_target(target, ("__dict__",))
+            for write in self._container_writes(node, target)
         ]
-        # Competing builtin writes through calls and getter namespaces must be
-        # visible before either operation can qualify another receiver's write.
-        self._record_property_writes(
-            [
-                self._attribute_write(call)
-                for call in writers
-                if self._builtin_target(call.args[0])
-            ]
-            + [
-                write
-                for node, target in deferred
-                if self._builtin_target(target, ("__dict__",))
-                for write in self._container_writes(node, target)
-            ]
-        )
+        self_rewriters = {
+            write.node
+            for write in builtin_writes
+            if write.builtin and write.name in {None, write.builtin[0]}
+        }
+        for writes in (
+            [write for write in builtin_writes if write.node in self_rewriters],
+            [write for write in builtin_writes if write.builtin == ("vars",)],
+            builtin_writes,
+        ):
+            self._record_property_writes(
+                [
+                    write
+                    for write in writes
+                    if not write.builtin
+                    or self.import_member_write("builtins", write.builtin) is None
+                ]
+            )
         self._record_property_writes(
             [
                 self._attribute_write(call)
@@ -896,7 +910,9 @@ class PythonBindings:
 
     def _attribute_write(self, call: ast.Call) -> _PropertyWrite:
         name = self.resolve(call.args[1], self.syntax.owners[call]).literal
-        return _PropertyWrite(call, call.args[0], name)
+        return _PropertyWrite(
+            call, call.args[0], name, builtin=self._mutation_builtin_path(call.func)
+        )
 
     def _record_bound_writer_calls(self, candidates: list[ast.Call]) -> None:
         for call in candidates:
@@ -981,21 +997,11 @@ class PythonBindings:
                 return self._symbolic_mutation_base(
                     binding.value, binding.scope, depth + 1
                 )
-        if isinstance(node, ast.Call):
-            return self._symbolic_namespace_base(node, scope, depth)
-        return None
-
-    def _symbolic_namespace_base(
-        self, node: ast.Call, scope: PythonScope, depth: int
-    ) -> _SymbolicKey | None:
-        if (
-            isinstance(node.func, ast.Name)
-            and node.func.id == "vars"
-            and self.syntax.lookup("vars", scope) is None
-            and len(node.args) == 1
-            and not node.keywords
-        ):
-            return self._symbolic_mutation_base(node.args[0], scope, depth + 1)
+        namespace = (
+            self._namespace_receiver(node) if isinstance(node, ast.Call) else None
+        )
+        if namespace is not None and namespace[1] == "vars":
+            return self._symbolic_mutation_base(namespace[0], scope, depth + 1)
         return None
 
     def row(

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import re
 from collections.abc import Mapping, Sequence
+from typing import TypeGuard
 
 from hashmarks.operation_contract import operation_response
 from hashmarks.paths import normalize_relative_path
@@ -15,6 +16,27 @@ from .structural_locality_model import (
     locality_measurement_identity,
     locality_node_span,
 )
+
+
+def _qualified_digest(value: object) -> TypeGuard[str]:
+    return (
+        isinstance(value, str)
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", value) is not None
+    )
+
+
+def _matching_text(left: object, right: object) -> bool:
+    return isinstance(left, str) and bool(left.strip()) and left == right
+
+
+def _current_endpoint(freshness: object) -> bool:
+    if not isinstance(freshness, Mapping) or freshness.get("state") != "current":
+        return False
+    # Explicit sync can establish a current read without an identity daemon.
+    stale = freshness.get("stale")
+    return stale is False or (
+        stale is None and freshness.get("basis") == "explicit-sync"
+    )
 
 
 def _parser_provenance_fields(packet: Mapping[str, object]) -> dict[str, str] | None:
@@ -36,10 +58,7 @@ def _parser_provenance_fields(packet: Mapping[str, object]) -> dict[str, str] | 
         is None
     ):
         return None
-    if (
-        not isinstance(identity, str)
-        or re.fullmatch(r"sha256:[0-9a-f]{64}", identity) is None
-    ):
+    if not _qualified_digest(identity):
         return None
     return {"python_grammar": grammar, "parser_configuration_identity": identity}
 
@@ -49,9 +68,13 @@ def _parser_provenance_qualified(packet: Mapping[str, object]) -> bool:
     bounds = packet.get("bounds")
     if provenance is None or not isinstance(bounds, Mapping):
         return False
-    return packet.get(
-        "measurement_configuration_identity"
-    ) == locality_measurement_identity(bounds, provenance)
+    if not all(isinstance(key, str) for key in bounds):
+        return False
+    try:
+        measured = locality_measurement_identity(bounds, provenance)
+    except (TypeError, ValueError):
+        return False
+    return packet.get("measurement_configuration_identity") == measured
 
 
 def _packet_identity_valid(packet: Mapping[str, object]) -> bool:
@@ -61,7 +84,11 @@ def _packet_identity_valid(packet: Mapping[str, object]) -> bool:
     semantic = {
         str(key): value for key, value in packet.items() if key != "evidence_identity"
     }
-    return identity == locality_identity(semantic)
+    try:
+        return identity == locality_identity(semantic)
+    except (TypeError, ValueError):
+        # A caller-supplied non-JSON object cannot have this content identity.
+        return False
 
 
 def _declaration_spans_valid(packet: Mapping[str, object]) -> bool:
@@ -86,18 +113,29 @@ def _delta_incomparability_reasons(
         ("after-provider", after.get("provider") == "hashmarks"),
         (
             "provider-version",
-            before.get("provider_version") == after.get("provider_version"),
+            _matching_text(
+                before.get("provider_version"), after.get("provider_version")
+            ),
         ),
         (
             "provider-implementation",
-            before.get("provider_implementation_identity")
+            _qualified_digest(before.get("provider_implementation_identity"))
+            and before.get("provider_implementation_identity")
             == after.get("provider_implementation_identity"),
         ),
         ("before-evidence-identity", _packet_identity_valid(before)),
         ("after-evidence-identity", _packet_identity_valid(after)),
         ("before-declaration-spans", _declaration_spans_valid(before)),
         ("after-declaration-spans", _declaration_spans_valid(after)),
-        ("target", before.get("target") == after.get("target")),
+        ("target", _matching_text(before.get("target"), after.get("target"))),
+        (
+            "before-repository-identity",
+            _qualified_digest(before.get("repository_identity")),
+        ),
+        (
+            "after-repository-identity",
+            _qualified_digest(after.get("repository_identity")),
+        ),
         (
             "measurement-configuration",
             before.get("measurement_configuration_identity")
@@ -124,8 +162,7 @@ def _delta_incomparability_reasons(
     ):
         issues.append("parser-configuration-changed")
     for label, packet in (("before", before), ("after", after)):
-        freshness = packet.get("freshness")
-        if not isinstance(freshness, Mapping) or freshness.get("state") != "current":
+        if not _current_endpoint(packet.get("freshness")):
             issues.append(f"{label}-freshness")
         if not isinstance(packet.get("evidence_identity"), str):
             issues.append(f"{label}-identity")
@@ -182,11 +219,15 @@ def _inventory_changes(
     before: set[str] | None,
     after: set[str] | None,
     *,
-    name: str,
-    count_key: str,
+    inventory: tuple[str, str],
     dimensions: dict[str, int],
+    unqualified_counts: set[str],
     issues: list[str],
 ) -> tuple[list[str], list[str]]:
+    name, count_key = inventory
+    # This owner qualifies its count against the inventory's actual members.
+    # Other counters remain independently qualified by the dimension owner.
+    unqualified_counts.discard(count_key)
     if before is None:
         issues.append(f"before-{name}-inventory")
     if after is None:
@@ -200,20 +241,26 @@ def _inventory_changes(
 
 def _integer_dimension_delta(
     before: object, after: object
-) -> tuple[dict[str, int], bool]:
+) -> tuple[dict[str, int], set[str], bool]:
     if not isinstance(before, Mapping) or not isinstance(after, Mapping):
-        return {}, False
+        return {}, set(), False
+    before_keys = {key for key in before if isinstance(key, str)}
+    after_keys = {key for key in after if isinstance(key, str)}
+    shape_valid = (
+        bool(before)
+        and bool(after)
+        and len(before_keys) == len(before)
+        and len(after_keys) == len(after)
+    )
+    unqualified = before_keys ^ after_keys
     delta: dict[str, int] = {}
-    for key in sorted(set(before) & set(after)):
-        left, right = before.get(key), after.get(key)
-        if (
-            isinstance(left, int)
-            and not isinstance(left, bool)
-            and isinstance(right, int)
-            and not isinstance(right, bool)
-        ):
-            delta[str(key)] = right - left
-    return delta, True
+    for key in sorted(before_keys & after_keys):
+        left, right = before[key], after[key]
+        if type(left) is not int or type(right) is not int or left < 0 or right < 0:
+            unqualified.add(key)
+        else:
+            delta[key] = right - left
+    return delta, unqualified, shape_valid
 
 
 def _native_relation_evidence(
@@ -280,27 +327,27 @@ def structural_locality_delta(
 ) -> dict[str, object]:
     """Compare two structural-locality packets without interpreting the tradeoff."""
     issues = _delta_incomparability_reasons(before, after)
-    dimension_delta, dimensions_valid = _integer_dimension_delta(
-        before.get("dimensions"), after.get("dimensions")
+    dimension_delta, unqualified_counts, dimension_shape_valid = (
+        _integer_dimension_delta(before.get("dimensions"), after.get("dimensions"))
     )
-    if not dimensions_valid:
-        issues.append("dimensions")
     introduced, removed = _inventory_changes(
         _symbol_inventory(before),
         _symbol_inventory(after),
-        name="symbol",
-        count_key="symbol_count",
+        inventory=("symbol", "symbol_count"),
         dimensions=dimension_delta,
+        unqualified_counts=unqualified_counts,
         issues=issues,
     )
     verifiers_added, verifiers_removed = _inventory_changes(
         _verifier_inventory(before),
         _verifier_inventory(after),
-        name="verifier",
-        count_key="verifier_file_count",
+        inventory=("verifier", "verifier_file_count"),
         dimensions=dimension_delta,
+        unqualified_counts=unqualified_counts,
         issues=issues,
     )
+    if not dimension_shape_valid or unqualified_counts:
+        issues.append("dimensions")
     native_delta = _native_relationship_delta(before, after, issues)
     # No comparable producer at either endpoint means no absence claim.
     semantic = {

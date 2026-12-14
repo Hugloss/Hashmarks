@@ -1,0 +1,3399 @@
+{
+  "implementation": {
+    "corpus_source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "imported_from": "/workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/__init__.py",
+    "integration_parent_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "kind": "candidate-source",
+    "modified_package_source_sha256": {},
+    "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+    "source_commit": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+    "tracked_package_source_manifest_sha256": "c52e38f12a57e7d39c55cf626dd38f6e8f0531d166b28d834714ba9a3c75a8b0"
+  },
+  "limits": [
+    "Exactly sixteen selected public source files, preserving their original relative paths and bytes.",
+    "This is a bounded corpus observation, not Hashmarks repository completeness.",
+    "Imports outside the selected corpus remain outside scope; dependencies and target source are not executed.",
+    "The published executable and frozen source use different runtime/distribution inputs; no same-runtime or performance claim.",
+    "The source corpus remains immutable when the observing implementation changes.",
+    "A bounded or empty projection never establishes repository-negative evidence by itself."
+  ],
+  "observations": {
+    "automatic_profile": {
+      "bounds": {
+        "call_limit_per_symbol": 64,
+        "max_depth": 1,
+        "overlap": false,
+        "ref_limit_per_symbol": 256,
+        "verification_max_depth": 3,
+        "verification_preview_per_target": 3
+      },
+      "coverage": {
+        "admitted_files": 16,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {},
+        "indexed_files": 16,
+        "languages": [
+          {
+            "builtin_call_extraction": "python-ast",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "python-ast",
+            "files_without_parse_error": 16,
+            "indexed_call_edges": 2301,
+            "indexed_callables": 370,
+            "indexed_files": 16,
+            "indexed_import_edges": 318,
+            "indexed_symbols": 471,
+            "language": "python",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 16,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "scoped-files",
+        "selection_state": "targets-observed"
+      },
+      "evidence_identity": "sha256:59faeaaacf25fdfaf563e6ab1465eea6f587c7f6e9a98da417eb92a85192b791",
+      "execution_effect": "none",
+      "freshness": {
+        "basis": "explicit-sync",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "state": "current"
+      },
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "negative_evidence_admissible": false,
+      "parser_provenance": {
+        "parser_configuration_identity": "sha256:fdab1ccf382b47e7dc40ee642e9f4aa67b80e9dd3437b5b236d660d00ac09f98",
+        "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18"
+      },
+      "provider": "hashmarks",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee",
+      "schema": "hashmarks.navigation-profile.v1",
+      "selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 370,
+        "limit": 4,
+        "omitted_count": 366,
+        "path": ".",
+        "selected_count": 4
+      },
+      "summary": {
+        "context_lines": 768,
+        "file_count": 4,
+        "symbol_count": 13,
+        "verifier_file_count": 0
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 242,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 8,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 3,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 2,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 60165,
+            "lines": 1529
+          },
+          "language": "python",
+          "lines": [
+            306,
+            464
+          ],
+          "source_identity": "sha256:14a8f47db25485e184028a2b8254f9966d7cb3425fd8686b9b083b2d2c251857",
+          "span_lines": 159,
+          "target": "hashmarks/codemap/repository_index_store.py::WorkspaceMapStore.__init__",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 157,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 28,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 3,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 2,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 60165,
+            "lines": 1529
+          },
+          "language": "python",
+          "lines": [
+            927,
+            1057
+          ],
+          "source_identity": "sha256:ec103254651ab27536f8660a1c418ebb52a9c00a19fa7da4aea337e5808049b9",
+          "span_lines": 131,
+          "target": "hashmarks/codemap/repository_index_store.py::WorkspaceMapStore.set_file",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 188,
+            "cross_file_symbol_count": 1,
+            "external_or_unindexed_call_count": 20,
+            "file_count": 2,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 3,
+            "target_exact_caller_count": 1,
+            "unresolved_call_count": 7,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 10050,
+            "lines": 267
+          },
+          "language": "python",
+          "lines": [
+            157,
+            245
+          ],
+          "source_identity": "sha256:143045f6d3b54015aacee16ed342ca048e03b7df6a69b7316c065ebcb0a8c021",
+          "span_lines": 89,
+          "target": "hashmarks/codemap/navigation_profile.py::_profile",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 181,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 4,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 4,
+            "target_exact_caller_count": 3,
+            "unresolved_call_count": 1,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 59521,
+            "lines": 1528
+          },
+          "language": "python",
+          "lines": [
+            424,
+            505
+          ],
+          "source_identity": "sha256:1ec0163196ac0d8378dab56e9a746954cd04dc1e189f718a2cc06bf1f3654f9d",
+          "span_lines": 82,
+          "target": "hashmarks/codemap/repository_source.py::RepositorySource.member",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        }
+      ]
+    },
+    "dependencies": {
+      "edges": [
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 3,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "__future__.annotations",
+          "target_short": "annotations"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 5,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "pathlib.Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 7,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "module-import",
+          "target": "pytest",
+          "target_short": "pytest"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 8,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "contract_assertions.assert_integer",
+          "target_short": "assert_integer"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 8,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "contract_assertions.assert_object",
+          "target_short": "assert_object"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 8,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "contract_assertions.assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 9,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "test_structural_locality._write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 11,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "hashmarks.codemap.CodeMap",
+          "target_short": "CodeMap"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 11,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/ecmascript_binding_scope.py"
+          ],
+          "resolved_symbols": [],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "hashmarks.codemap.ecmascript_binding_scope",
+          "target_short": "ecmascript_binding_scope"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 12,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/ecmascript_syntax.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_syntax.py",
+              "qualname": "module_declarations",
+              "signature": "def module_declarations(tree: StructuralTree, raw: bytes) -> list[dict[str, object]]"
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "qualified-import",
+          "target": "hashmarks.codemap.ecmascript_syntax.module_declarations",
+          "target_short": "module_declarations"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 13,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/model.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/model.py",
+              "qualname": "EdgeRecord",
+              "signature": "class EdgeRecord"
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "qualified-import",
+          "target": "hashmarks.codemap.model.EdgeRecord",
+          "target_short": "EdgeRecord"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 14,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/parsers.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/parsers.py",
+              "qualname": "parse_source",
+              "signature": "def parse_source(source: str | bytes, *, file_digest: str, language: str, range_provider: SourceRangeProvider | None=None, path: str | None=None) -> ParsedArtifact"
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "qualified-import",
+          "target": "hashmarks.codemap.parsers.parse_source",
+          "target_short": "parse_source"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 15,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/providers.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "StructuralTree",
+              "signature": "class StructuralTree(Protocol)"
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "qualified-import",
+          "target": "hashmarks.codemap.providers.StructuralTree",
+          "target_short": "StructuralTree"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 15,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/providers.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "qualified-import",
+          "target": "hashmarks.codemap.providers.TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static",
+          "kind": "import",
+          "line": 16,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [
+            "hashmarks/codemap/source_binding_contract.py"
+          ],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/source_binding_contract.py",
+              "qualname": "BINDING_INTERPRETER_SIGNATURE",
+              "signature": "BINDING_INTERPRETER_SIGNATURE = \"hashmarks.source-binding-interpreter.v7\""
+            }
+          ],
+          "source": null,
+          "symbol_resolution": "unresolved",
+          "target": "hashmarks.codemap.source_binding_contract.BINDING_INTERPRETER_SIGNATURE",
+          "target_short": "BINDING_INTERPRETER_SIGNATURE"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 20,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "native",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 21,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "native",
+          "target": "pytest.importorskip",
+          "target_short": "importorskip"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 22,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider.auto",
+              "signature": "def auto(cls) -> TreeSitterRangeProvider"
+            }
+          ],
+          "source": "native",
+          "target": "TreeSitterRangeProvider.auto",
+          "target_short": "auto"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 27,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_codemap",
+          "target": "CodeMap",
+          "target_short": "CodeMap"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 27,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_codemap",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 27,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "_codemap",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 28,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_codemap",
+          "target": "CodeMap",
+          "target_short": "CodeMap"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 36,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_owner",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 37,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "_owner",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 44,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "CodeMap",
+          "target_short": "CodeMap"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 44,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "list",
+          "target_short": "list"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 44,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 45,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/navigation_profile.py",
+              "qualname": "navigation_profile",
+              "signature": "def navigation_profile(structure: RepositoryStructure, targets: Sequence[str] | None, *, path: str | None, limit: int | None, overlap: bool, overlap_cursor: str | None=None) -> dict[str, object]"
+            }
+          ],
+          "source": "_assert_navigation",
+          "target": "cm.structure.navigation_profile",
+          "target_short": "navigation_profile"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 46,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 49,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "assert_object",
+          "target_short": "assert_object"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 50,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "len",
+          "target_short": "len"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 53,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "_assert_navigation",
+          "target": "assert_object",
+          "target_short": "assert_object"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 57,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "target": "pytest.mark.parametrize",
+          "target_short": "parametrize"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 92,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 92,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 92,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 92,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 94,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 95,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "<expression>.encode",
+          "target_short": "encode"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 97,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 98,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "<expression>.write_bytes",
+          "target_short": "write_bytes"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 99,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 100,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 101,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 104,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 107,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "len",
+          "target_short": "len"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 115,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_object",
+          "target_short": "assert_object"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 117,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_integer",
+          "target_short": "assert_integer"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 117,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_integer",
+          "target_short": "assert_integer"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 118,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "call.encode",
+          "target_short": "encode"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 121,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 121,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 126,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.relationships.affected",
+          "target_short": "affected"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 127,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 128,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 129,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "cm.source.ecmascript",
+          "target_short": "ecmascript"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 130,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "any",
+          "target_short": "any"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 132,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_qualified_commonjs_references_agree_across_source_and_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 136,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "target": "pytest.mark.parametrize",
+          "target_short": "parametrize"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 176,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 176,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 176,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 178,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 180,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 181,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 182,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 183,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/repository_index_store.py",
+              "qualname": "WorkspaceMapStore.file_row",
+              "signature": "def file_row(self, path: str) -> sqlite3.Row | None"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "cm.store.file_row",
+          "target_short": "file_row"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 186,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 186,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 187,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "all",
+          "target_short": "all"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 188,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 189,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_unqualified_or_unsupported_calls_do_not_acquire_commonjs_associations",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 192,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "target": "pytest.mark.parametrize",
+          "target_short": "parametrize"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 206,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 206,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 206,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 206,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 208,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 210,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 210,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "scope.replace",
+          "target_short": "replace"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 211,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 212,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 215,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 215,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 220,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 221,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "cm.relationships.affected",
+          "target_short": "affected"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 222,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 223,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_dynamic_scope_and_named_modules_withhold_commonjs_relationships",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 226,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": null,
+          "target": "pytest.mark.parametrize",
+          "target_short": "parametrize"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 239,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 239,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 239,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 239,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 241,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 243,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 243,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "scope.replace",
+          "target_short": "replace"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 244,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 245,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 248,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 248,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 252,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 252,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 255,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 256,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_unrelated_scopes_do_not_hide_qualified_commonjs_relationships",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 260,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 260,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 262,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 264,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 265,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 266,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 267,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 268,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 271,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 272,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_recovered_syntax_cannot_restore_an_earlier_require_reference",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 276,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 276,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 276,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "pytest.MonkeyPatch",
+          "target_short": "MonkeyPatch"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 278,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 279,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 281,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 286,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "monkeypatch.setattr",
+          "target_short": "setattr"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 287,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 288,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 292,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 292,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 294,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 295,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 296,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 298,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 298,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/repository_source.py",
+              "qualname": "RepositorySource.outline",
+              "signature": "def outline(self, relpath: str) -> dict[str, object]"
+            }
+          ],
+          "source": "test_binding_bound_preserves_independent_esm_declarations_and_symbols",
+          "target": "cm.source.outline",
+          "target_short": "outline"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 303,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 303,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 305,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 306,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 308,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 313,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 314,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 315,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 315,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 320,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 321,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "attribute-type",
+          "line": 322,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "list",
+          "target_short": "list"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "attribute-type",
+          "line": 322,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 323,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_association_does_not_become_native_compiler_input",
+          "target": "cm.native._typescript_inputs",
+          "target_short": "_typescript_inputs"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 330,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 330,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 332,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 334,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 337,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "<expression>.join",
+          "target_short": "join"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 337,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "range",
+          "target_short": "range"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 340,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 341,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 342,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "cm.source.bindings",
+          "target_short": "bindings"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 344,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "any",
+          "target_short": "any"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 346,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 348,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 349,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "assert_records",
+          "target_short": "assert_records"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 349,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_index_observes_late_require_without_public_binding_projection_clipping",
+          "target": "cm.relationships.deps",
+          "target_short": "deps"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 353,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "inherits",
+          "line": 355,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 358,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "StructuralTree",
+              "signature": "class StructuralTree(Protocol)"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+          "target": "StructuralTree",
+          "target_short": "StructuralTree"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 358,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+          "target": "bytes",
+          "target_short": "bytes"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 358,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 360,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider._parse_syntax",
+              "signature": "def _parse_syntax(self, source: bytes, language: str) -> StructuralTree"
+            },
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+              "signature": "def _parse_syntax(self, source: bytes, language: str) -> StructuralTree"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+          "target": "<expression>._parse_syntax",
+          "target_short": "_parse_syntax"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 360,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider._parse_syntax",
+          "target": "super",
+          "target_short": "super"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 362,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "test_commonjs_projection_reuses_the_already_admitted_native_tree.CountingProvider",
+              "signature": "class CountingProvider(TreeSitterRangeProvider)"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree",
+          "target": "CountingProvider",
+          "target_short": "CountingProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 367,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/parsers.py",
+              "qualname": "parse_source",
+              "signature": "def parse_source(source: str | bytes, *, file_digest: str, language: str, range_provider: SourceRangeProvider | None=None, path: str | None=None) -> ParsedArtifact"
+            }
+          ],
+          "source": "test_commonjs_projection_reuses_the_already_admitted_native_tree",
+          "target": "parse_source",
+          "target_short": "parse_source"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 379,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "Path",
+          "target_short": "Path"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 379,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "inherits",
+          "line": 381,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider",
+              "signature": "class TreeSitterRangeProvider"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider",
+          "target": "TreeSitterRangeProvider",
+          "target_short": "TreeSitterRangeProvider"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 382,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 382,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 383,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "SourceRangeProvider.signature",
+              "signature": "def signature(self, language: str) -> str | None: ..."
+            },
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "SourceSyntaxProvider.signature",
+              "signature": "def signature(self, language: str) -> str | None: ..."
+            },
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "TreeSitterRangeProvider.signature",
+              "signature": "def signature(self, language: str) -> str | None"
+            },
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+              "signature": "def signature(self, language: str) -> str | None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+          "target": "<expression>.signature",
+          "target_short": "signature"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 383,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+          "target": "super",
+          "target_short": "super"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 387,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider.signature",
+          "target": "signature.removesuffix",
+          "target_short": "removesuffix"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 391,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "tuple",
+          "target_short": "tuple"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "return-type",
+          "line": 391,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/model.py",
+              "qualname": "EdgeRecord",
+              "signature": "class EdgeRecord"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "EdgeRecord",
+          "target_short": "EdgeRecord"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 391,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/providers.py",
+              "qualname": "StructuralTree",
+              "signature": "class StructuralTree(Protocol)"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "StructuralTree",
+          "target_short": "StructuralTree"
+        },
+        {
+          "confidence": "annotation",
+          "kind": "parameter-type",
+          "line": 391,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "bytes",
+          "target_short": "bytes"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 392,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "tuple",
+          "target_short": "tuple"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 393,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/model.py",
+              "qualname": "EdgeRecord",
+              "signature": "class EdgeRecord"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "EdgeRecord",
+          "target_short": "EdgeRecord"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 396,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "str",
+          "target_short": "str"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 397,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "assert_integer",
+          "target_short": "assert_integer"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 400,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_syntax.py",
+              "qualname": "module_declarations",
+              "signature": "def module_declarations(tree: StructuralTree, raw: bytes) -> list[dict[str, object]]"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "module_declarations",
+          "target_short": "module_declarations"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 401,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider._module_edges",
+          "target": "isinstance",
+          "target_short": "isinstance"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 404,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_owner",
+              "signature": "def _owner(root: Path) -> None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_owner",
+          "target_short": "_owner"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 406,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+              "qualname": "BindingInventory._write",
+              "signature": "def _write(self, node: StructuralNode, scope: LexicalScope) -> None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_write",
+          "target_short": "_write"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 407,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes.StaticDeclarationsProvider",
+              "signature": "class StaticDeclarationsProvider(TreeSitterRangeProvider)"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "StaticDeclarationsProvider",
+          "target_short": "StaticDeclarationsProvider"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 412,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 413,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 414,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/repository_index_store.py",
+              "qualname": "WorkspaceMapStore.file_row",
+              "signature": "def file_row(self, path: str) -> sqlite3.Row | None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.store.file_row",
+          "target_short": "file_row"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 416,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "dict",
+          "target_short": "dict"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 417,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 418,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 419,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 420,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "hashmarks/codemap/repository_index_store.py",
+              "qualname": "WorkspaceMapStore.file_row",
+              "signature": "def file_row(self, path: str) -> sqlite3.Row | None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.store.file_row",
+          "target_short": "file_row"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 422,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "dict",
+          "target_short": "dict"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 426,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 427,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_assert_navigation",
+              "signature": "def _assert_navigation(cm: CodeMap, paths: list[str]) -> None"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_assert_navigation",
+          "target_short": "_assert_navigation"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 428,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [
+            {
+              "path": "tests/test_ecmascript_commonjs_relationships.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            },
+            {
+              "path": "tests/test_navigation_profile_coverage.py",
+              "qualname": "_codemap",
+              "signature": "def _codemap(root: Path, provider: TreeSitterRangeProvider) -> CodeMap"
+            }
+          ],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "_codemap",
+          "target_short": "_codemap"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 429,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.index.sync",
+          "target_short": "sync"
+        },
+        {
+          "confidence": "static-name",
+          "kind": "call",
+          "line": 431,
+          "path": "tests/test_ecmascript_commonjs_relationships.py",
+          "resolved_paths": [],
+          "resolved_symbols": [],
+          "source": "test_reopening_legacy_artifacts_requalifies_commonjs_without_source_changes",
+          "target": "cm.relationships.tests",
+          "target_short": "tests"
+        }
+      ],
+      "generation": 1,
+      "identity_generation": null,
+      "native_edges": [],
+      "native_file_edges": [],
+      "query": "tests/test_ecmascript_commonjs_relationships.py",
+      "schema": "hashmarks.deps.v1",
+      "stale": null
+    },
+    "explicit_profile": {
+      "bounds": {
+        "call_limit_per_symbol": 64,
+        "max_depth": 1,
+        "overlap": false,
+        "ref_limit_per_symbol": 256,
+        "verification_max_depth": 3,
+        "verification_preview_per_target": 3
+      },
+      "coverage": {
+        "admitted_files": 6,
+        "basis": "source-visible-indexed-files",
+        "excluded_files": {},
+        "indexed_files": 6,
+        "languages": [
+          {
+            "builtin_call_extraction": "python-ast",
+            "call_evidence_basis": "indexed-call-edges",
+            "declaration_basis": "python-ast",
+            "files_without_parse_error": 6,
+            "indexed_call_edges": 1329,
+            "indexed_callables": 234,
+            "indexed_files": 6,
+            "indexed_import_edges": 167,
+            "indexed_symbols": 289,
+            "language": "python",
+            "parse_error_files": 0,
+            "reference_basis": "bounded-indexed-edge-name-candidates",
+            "relationship_completeness": "not-established",
+            "syntax_qualified_files": 6,
+            "syntax_unavailable_files": 0,
+            "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers"
+          }
+        ],
+        "negative_evidence_admissible": false,
+        "scope": "target-files",
+        "selection_state": "targets-observed"
+      },
+      "evidence_identity": "sha256:2b848b2b41a9748691e1113cbf088039d21097f60421ee07c6546ff4df4ebf99",
+      "execution_effect": "none",
+      "freshness": {
+        "basis": "explicit-sync",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null,
+        "state": "current"
+      },
+      "measurement_configuration_identity": "sha256:6b34eceb937d90ddd4d62a0c175c9c68d2f8a3e156d6e60736c0ef52597d42ed",
+      "negative_evidence_admissible": false,
+      "parser_provenance": {
+        "parser_configuration_identity": "sha256:fdab1ccf382b47e7dc40ee642e9f4aa67b80e9dd3437b5b236d660d00ac09f98",
+        "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18"
+      },
+      "provider": "hashmarks",
+      "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+      "provider_version": "0.37.0",
+      "repository_identity": "sha256:cb01210467c82a27c1c99f068f6a341344b7be2afeeff969483622503bbfaeee",
+      "schema": "hashmarks.navigation-profile.v1",
+      "selection": {
+        "basis": "explicit",
+        "eligible_count": 6,
+        "limit": 6,
+        "omitted_count": 0,
+        "path": null,
+        "selected_count": 6
+      },
+      "summary": {
+        "context_lines": 674,
+        "file_count": 7,
+        "symbol_count": 30,
+        "verifier_file_count": 4
+      },
+      "targets": [
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 294,
+            "cross_file_symbol_count": 2,
+            "external_or_unindexed_call_count": 3,
+            "file_count": 3,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 9,
+            "target_exact_caller_count": 3,
+            "unresolved_call_count": 3,
+            "verifier_file_count": 2
+          },
+          "exact_test_caller_files": 2,
+          "file": {
+            "bytes": 12032,
+            "lines": 360
+          },
+          "language": "python",
+          "lines": [
+            303,
+            360
+          ],
+          "source_identity": "sha256:effdde34de027365dc6abed93082f5af361bdc583ea963dbd0c13a778be0f4e4",
+          "span_lines": 58,
+          "target": "hashmarks/codemap/parsers.py::parse_source",
+          "verification_path_reasons": [
+            [
+              "file-impact",
+              "exact-caller"
+            ],
+            [
+              "file-impact",
+              "exact-caller"
+            ]
+          ],
+          "verification_paths": [
+            "tests/test_ecmascript_commonjs_relationships.py",
+            "tests/test_python_source_syntax.py"
+          ],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 237,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 5,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 1,
+            "max_navigation_depth": 1,
+            "symbol_count": 8,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 2,
+            "verifier_file_count": 3
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 25525,
+            "lines": 696
+          },
+          "language": "python",
+          "lines": [
+            634,
+            689
+          ],
+          "source_identity": "sha256:e6573812bc111e1b62e3f24271566e8105db217acfac104ab0f42ce366e45bcc",
+          "span_lines": 56,
+          "target": "hashmarks/codemap/providers.py::TreeSitterRangeProvider.enrich",
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ],
+            [
+              "file-impact"
+            ],
+            [
+              "file-impact"
+            ]
+          ],
+          "verification_paths": [
+            "tests/test_ecmascript_commonjs_relationships.py",
+            "tests/test_navigation_profile_coverage.py",
+            "tests/test_python_source_syntax.py"
+          ],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 30,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 4,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 3,
+            "target_exact_caller_count": 1,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 1
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 22271,
+            "lines": 643
+          },
+          "language": "python",
+          "lines": [
+            611,
+            621
+          ],
+          "source_identity": "sha256:f7fd1b00b77949c65e26f1dad33a38a54592caf63eb5b43e21d561c6f63417e2",
+          "span_lines": 11,
+          "target": "hashmarks/codemap/ecmascript_binding_scope.py::BindingInventory._direct_eval",
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ]
+          ],
+          "verification_paths": [
+            "tests/test_ecmascript_commonjs_relationships.py"
+          ],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 1
+          },
+          "dimensions": {
+            "context_lines": 95,
+            "cross_file_symbol_count": 4,
+            "external_or_unindexed_call_count": 14,
+            "file_count": 3,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 2,
+            "max_navigation_depth": 1,
+            "symbol_count": 9,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 3,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 59521,
+            "lines": 1528
+          },
+          "language": "python",
+          "lines": [
+            1429,
+            1471
+          ],
+          "source_identity": "sha256:56745cfd8f36780df7a4d1fbfb1f64362f20d2f2632c7be270e7fc4c752930b0",
+          "span_lines": 43,
+          "target": "hashmarks/codemap/repository_source.py::RepositorySource.slice",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 18,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 15,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 1,
+            "unresolved_call_count": 7,
+            "verifier_file_count": 0
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 60165,
+            "lines": 1529
+          },
+          "language": "python",
+          "lines": [
+            193,
+            210
+          ],
+          "source_identity": "sha256:9ebcd8f6be54eb452a046652f96e951c3b5211d51db075eaeb93d01fab5142ed",
+          "span_lines": 18,
+          "target": "hashmarks/codemap/repository_index_store.py::_symbol_from",
+          "verification_path_reasons": [],
+          "verification_paths": [],
+          "verification_paths_omitted": 0
+        },
+        {
+          "coverage": {
+            "call_analysis": "bounded-static",
+            "call_limit_reached": false,
+            "caller_reference_bound_complete": true,
+            "candidate_search_bounded": false,
+            "unresolved_caller_candidates": 0
+          },
+          "dimensions": {
+            "context_lines": 9,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 2,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 1,
+            "target_exact_caller_count": 2,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 4
+          },
+          "exact_test_caller_files": 0,
+          "file": {
+            "bytes": 9306,
+            "lines": 301
+          },
+          "language": "python",
+          "lines": [
+            21,
+            29
+          ],
+          "source_identity": "sha256:c5815e609e83bf97f1ee85d9a1cdf41d04d50727a6e6c1ab6a92d131e90a7f27",
+          "span_lines": 9,
+          "target": "hashmarks/codemap/model.py::qualified_symbol_span",
+          "verification_path_reasons": [
+            [
+              "file-impact"
+            ],
+            [
+              "file-impact"
+            ],
+            [
+              "file-impact"
+            ]
+          ],
+          "verification_paths": [
+            "tests/test_ecmascript_commonjs_relationships.py",
+            "tests/test_navigation_profile_coverage.py",
+            "tests/test_python_source_syntax.py"
+          ],
+          "verification_paths_omitted": 1
+        }
+      ]
+    },
+    "source_read": {
+      "budget": 2000,
+      "content": "    def _direct_eval(self, node: StructuralNode) -> bool:\n        # Parentheses and transparent type wrappers preserve a direct reference.\n        # A sequence expression, property lookup or optional call does not.\n        callee = node.child_by_field_name(\"function\")\n        while callee is not None and callee.type in WRAPPED_EXPRESSIONS:\n            callee = self.projection.wrapped_child(callee)\n        return (\n            self.projection.name(callee) == \"eval\"\n            and not self.projection.optional(node)\n            and not self.lookup(\"eval\", self.scope(node))[0]\n        )",
+      "estimated_tokens": 148,
+      "lines": [
+        611,
+        621
+      ],
+      "path": "hashmarks/codemap/ecmascript_binding_scope.py",
+      "qualname": "BindingInventory._direct_eval",
+      "query": "hashmarks/codemap/ecmascript_binding_scope.py::BindingInventory._direct_eval",
+      "schema": "hashmarks.source.v1",
+      "signature": "def _direct_eval(self, node: StructuralNode) -> bool",
+      "symbol_id": "hashmarks/codemap/ecmascript_binding_scope.py::BindingInventory._direct_eval",
+      "too_large": false
+    }
+  }
+}

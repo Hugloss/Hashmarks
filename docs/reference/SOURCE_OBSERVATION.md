@@ -31,6 +31,18 @@ identify the class while leaving several methods possible. In that case the
 result reports `ambiguous` with the matching symbol IDs and no selected body.
 Each returned `symbol_id` can be read directly.
 
+For any language, a named source read or slice checks supplied start and end
+byte columns against the captured declaration's boundary lines. Each offset
+must fall on a UTF-8 character boundary. A malformed or incomplete pair
+prevents the named read. When both columns are absent, source disclosure
+retains whole-line behavior. Non-Python declarations use LF-delimited lines
+even when a bare CR occurs inside a line.
+
+If an optional source upgrade encounters invalid coordinates, context retains
+the existing signature and may still include other qualified bodies. Task
+evidence keeps its independent owner and reports `exact-source-range-unavailable`
+for the missing body. Direct named reads continue to reject the range.
+
 ## Exact source occurrence and physical source shape (H1 + H3)
 
 Python API:
@@ -61,7 +73,10 @@ completeness claim. The observer:
   bytes, and Python syntax lines recognize bare CR as well as LF and CRLF.
   Reported literal coordinates always refer to the original LF-delimited source.
   Equal spans (for example, two names in one unpacking assignment) leave the
-  enclosing symbol unknown. The location and match count remain available.
+  enclosing symbol unknown. The same applies on lines covered by a competing
+  declaration with invalid byte columns or an end past EOF. Dropping that
+  candidate could incorrectly select a sibling or enclosing class. The literal
+  location, match count and owners on disjoint lines remain available.
 - When native Python syntax is unavailable, symbol source reads use the optional
   range provider's LF-delimited rows. A bare CR inside one of those rows does
   not shift the disclosed body. The native parse diagnostic remains on the outline.

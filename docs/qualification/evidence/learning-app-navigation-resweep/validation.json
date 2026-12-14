@@ -1,0 +1,586 @@
+{
+  "schema": "hashmarks.qualification.learning-app-navigation-resweep.v1",
+  "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "candidate_proof_before_main_integration": {
+    "base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "distinct_passing_pytest_cases": 688,
+    "batches": [
+      131,
+      492,
+      65
+    ],
+    "earlier_baseline_492_overlap_with_candidate": 492,
+    "baseline_failures_are_intentional_regression_reproductions": true,
+    "probe_observations_and_warm_repeats_are_not_extra_pytest_cases": true
+  },
+  "runtime": {
+    "python": "3.11.18",
+    "packages": {
+      "pytest": "9.1.1",
+      "tree-sitter": "0.26.0",
+      "tree-sitter-language-pack": "0.13.0",
+      "ty": "0.0.83",
+      "pyright": "1.1.414"
+    },
+    "uv_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "timings_are_diagnostic_only": true
+  },
+  "changed_owner_and_test_hashes": {
+    "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+    "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+    "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+    "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+    "docs/reference/SOURCE_BINDINGS.md": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f"
+  },
+  "baseline_same_test_bytes": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "tracked_source_clean": true,
+    "test_file": "tests/test_ecmascript_method_evaluation_scope.py",
+    "test_sha256": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+    "imported_owner": "hashmarks/codemap/ecmascript_binding_scope.py"
+  },
+  "negative_output": {
+    "retained_file": "baseline-regressions.txt",
+    "sha256": "7dccc12311faebfc8072b64890e4825067db552a6a6ce1afb1d4e3741f015c97",
+    "raw_output_sha256": "b53ecc3898b1d757769fcabf4fb5d1a06744578a66622e0c606f9521bb496666",
+    "normalization": "ordinary trailing whitespace removed, final newline retained"
+  },
+  "runs": [
+    {
+      "label": "main-retention",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_ecmascript_commonjs_relationships.py",
+        "tests/test_dependency_visibility.py",
+        "tests/test_ecmascript_dependency_qualification.py",
+        "tests/test_cross_language_reverse_impact.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_ecmascript_import_path_boundaries.py",
+        "tests/test_ecmascript_import_url_boundaries.py",
+        "tests/test_navigation_combined_relationships.py",
+        "tests/test_navigation_profile_target_qualification.py",
+        "tests/test_navigation_profile_source_bounds.py",
+        "tests/test_navigation_overlap_source_bounds.py",
+        "tests/test_navigation_overlap_byte_budget.py",
+        "tests/test_locality_parser_provenance.py",
+        "tests/test_workspace_symbol_coordinate_preservation.py",
+        "tests/test_ecmascript_bindings.py",
+        "tests/test_source_ecmascript.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_table.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep-baseline",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 202.099881,
+      "phase": "pristine-c54-baseline",
+      "raw_receipt_sha256": "c341f4256d41b3bbc18dd1d6369ed50724b41cbd0ed60e0339d9c01324c94e23",
+      "test_counts": {
+        "passed": 492
+      },
+      "raw_output_sha256": "03c68f9c4dabe73eaf7313e964a1be15dd48710153f4394943626181aeb40f99",
+      "output_summary": [
+        "........................................................................ [ 73%]",
+        "........................................................................ [ 87%]",
+        "............................................................             [100%]",
+        "492 passed in 188.12s (0:03:08)"
+      ]
+    },
+    {
+      "label": "new-tests-baseline",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_ecmascript_method_evaluation_scope.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep-baseline",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 1,
+      "elapsed_seconds_diagnostic_only": 21.955643,
+      "phase": "pristine-c54-baseline",
+      "raw_receipt_sha256": "d06911d8681d28e74cabcce79b109f725c70c5234c9848368348c2ef2b32d4a5",
+      "test_counts": {
+        "failed": 94,
+        "passed": 37
+      },
+      "raw_output_sha256": "b53ecc3898b1d757769fcabf4fb5d1a06744578a66622e0c606f9521bb496666",
+      "output_summary": [
+        "FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-source-tsx]",
+        "FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-ts]",
+        "FAILED tests/test_ecmascript_method_evaluation_scope.py::test_parameter_decorator_scope_reaches_only_qualified_file_relationships[outer-loader-alias-outline-tsx]",
+        "94 failed, 37 passed in 14.71s"
+      ]
+    },
+    {
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_ecmascript_method_evaluation_scope.py"
+      ],
+      "returncode": 0,
+      "seconds": 37.561,
+      "affinity": [
+        0,
+        1
+      ],
+      "source_hashes": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+        "docs/reference/SOURCE_BINDINGS.md": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f"
+      },
+      "output_path": "<workspace>/sweep5-data/relationships/method_scope_candidate_pytest.txt",
+      "output_sha256": "15a184bf9c644531ea452ff6625430c97f20862071b4d881be728284b9f3665f",
+      "phase": "c54-plus-scope-repair",
+      "raw_receipt_sha256": "0d8f8a21fa2301f3d3b1a8dd35472f91c2591d6a0382b8c45137e89a271ad391",
+      "test_counts": {
+        "passed": 131
+      },
+      "raw_output_sha256": "15a184bf9c644531ea452ff6625430c97f20862071b4d881be728284b9f3665f",
+      "output_summary": [
+        "........................................................................ [ 54%]",
+        "...........................................................              [100%]",
+        "131 passed in 29.61s"
+      ]
+    },
+    {
+      "label": "candidate_retained_relationship_navigation",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_ecmascript_commonjs_relationships.py",
+        "tests/test_dependency_visibility.py",
+        "tests/test_ecmascript_dependency_qualification.py",
+        "tests/test_cross_language_reverse_impact.py",
+        "tests/test_relationship_visibility.py",
+        "tests/test_navigation_profile_coverage.py",
+        "tests/test_ecmascript_import_path_boundaries.py",
+        "tests/test_ecmascript_import_url_boundaries.py",
+        "tests/test_navigation_combined_relationships.py",
+        "tests/test_navigation_profile_target_qualification.py",
+        "tests/test_navigation_profile_source_bounds.py",
+        "tests/test_navigation_overlap_source_bounds.py",
+        "tests/test_navigation_overlap_byte_budget.py",
+        "tests/test_locality_parser_provenance.py",
+        "tests/test_workspace_symbol_coordinate_preservation.py",
+        "tests/test_ecmascript_bindings.py",
+        "tests/test_source_ecmascript.py",
+        "tests/test_navigation_coverage.py",
+        "tests/test_navigation_index_coverage.py",
+        "tests/test_navigation_overlap_continuation.py",
+        "tests/test_navigation_table.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 101.416583,
+      "test_counts": {
+        "passed": 492
+      },
+      "source_bytes_unchanged_during_execution": true,
+      "stdout_path": "<workspace>/sweep5-data/relationships/candidate_retained_relationship_navigation.txt",
+      "stdout_sha256": "1954dc94a97c5f8617a1c1732eedc93a844aa3fa1865bc51abba3c00d5ed2ae6",
+      "overlap_with_earlier_492": 492,
+      "earlier_492_receipt": "<workspace>/sweep5-data/validation/main-retention.json",
+      "overlap_with_new_131": 0,
+      "phase": "c54-plus-scope-repair",
+      "raw_receipt_sha256": "f9e15a7a4d698092eec97cc856eca6a820479a6923c7e20bf8dd6272edd94abf",
+      "qualified_source_hashes": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/ecmascript_bindings.py": "c7ce269af91329fa238cd0fc88e5df6338420f86081618a030d01a56d11e8774",
+        "hashmarks/codemap/indexing_lifecycle.py": "7533fe09ff213137e8ea5dd965f63b87b5c4129c14c894863adac0f4b03c54de",
+        "hashmarks/codemap/parsers.py": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "tests/test_cross_language_reverse_impact.py": "c492bf8b72b990ade64b1ebf07e5bd57745c7c3f73ba1ff75c7e6295bae2225d",
+        "tests/test_dependency_visibility.py": "c88adccc3261cd31c8e1b51b9f4e7f1829634648bb48216e3419a4b166f8651e",
+        "tests/test_ecmascript_bindings.py": "14adc5201a8b274186564cbdd06d58e32d618ce7d8dc1f3820f301cb2a07893d",
+        "tests/test_ecmascript_commonjs_relationships.py": "f687c198734079381d2c8dcb91ecdd9071318b8dea308874cf14248bcabdaaac",
+        "tests/test_ecmascript_dependency_qualification.py": "6ae19c3c6792681c1a33fe92352abe3bf5633d04d3d70add617a663198c64279",
+        "tests/test_ecmascript_import_path_boundaries.py": "16afa27975e5d99909c52be30a31be58fe08ae0b0b7ab1db33f488aaf963d493",
+        "tests/test_ecmascript_import_url_boundaries.py": "8d42c1aee6ba27b9fe98b4cc5bb9e719d2054e307d5f146b5926a1f5d42c7849",
+        "tests/test_locality_parser_provenance.py": "f7bacee4396a766cfdd493f93e7483337fe032263effe7e2d7ebc3256afd162b",
+        "tests/test_navigation_combined_relationships.py": "5aef79ab8644437fc66794255f649ef132f1c04ba1561342ffa0f0618b6d1700",
+        "tests/test_navigation_coverage.py": "a101fa7100417ca26c4b05f16e449cac1def845bdb718d1d0b89983115d95ea1",
+        "tests/test_navigation_index_coverage.py": "2ba7cd3feea33172017aded9937380bca5db970ddac72e5365069c93f3657f95",
+        "tests/test_navigation_overlap_byte_budget.py": "daae83b4a0cab464308a7bcb3570c4c71843b7524cafc564bbddc70f580d13bd",
+        "tests/test_navigation_overlap_continuation.py": "09802b2ebe58f1845e2a8041ddf230f7ab74565694e2093dcf9c8be08210d304",
+        "tests/test_navigation_overlap_source_bounds.py": "332fc94e786fef55a5b654b0a919def500b1b2f9323113d378c6df8a48cde093",
+        "tests/test_navigation_profile_coverage.py": "89fa6de19548286d7c622ea6ad5dc0e72113ea9a305ec4ef337026d6a93a3e97",
+        "tests/test_navigation_profile_source_bounds.py": "179b711579ccac59801bc1c857d36e8a209d24a01fa608b78a3ed36b13242b9f",
+        "tests/test_navigation_profile_target_qualification.py": "1d5c80ddeff8ebd114f98400929bfaf5a95cabcb00a5770750a51895761893b0",
+        "tests/test_navigation_table.py": "4d4920eb78ba917e1aa42e8601a66fdadc3815f98ac75eafba9135c9cc5c018e",
+        "tests/test_relationship_visibility.py": "df97e70ed2e16683b521e17a2abd59918cbb746240d5e440048f96ea075cc548",
+        "tests/test_source_ecmascript.py": "35cf913d422913f886e6a8a7ade90617d882a5d28c3cdbfc82169570803033d6",
+        "tests/test_workspace_symbol_coordinate_preservation.py": "00f0d5ce8bdfe7f5be7ddc52f2f1d1bcb69145f40abb8d8a92b793e5cf78443d"
+      },
+      "raw_output_sha256": "1954dc94a97c5f8617a1c1732eedc93a844aa3fa1865bc51abba3c00d5ed2ae6",
+      "output_summary": [
+        "........................................................................ [ 73%]",
+        "........................................................................ [ 87%]",
+        "............................................................             [100%]",
+        "492 passed in 95.65s (0:01:35)"
+      ]
+    },
+    {
+      "label": "candidate_binding_identity_freshness",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_ecmascript_index_ssot.py",
+        "tests/test_source_bindings.py",
+        "tests/test_python_conditional_call_bindings.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "base_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 23.717864,
+      "test_counts": {
+        "passed": 65
+      },
+      "source_bytes_unchanged_during_execution": true,
+      "stdout_path": "<workspace>/sweep5-data/relationships/candidate_binding_identity_freshness.txt",
+      "stdout_sha256": "b1f532cf9640248ec6e3f1470d391e919e4b579d0bcb9b6185f5694742dced1d",
+      "overlap_with_earlier_492": 0,
+      "earlier_492_receipt": "<workspace>/sweep5-data/validation/main-retention.json",
+      "overlap_with_new_131": 0,
+      "phase": "c54-plus-scope-repair",
+      "raw_receipt_sha256": "aaacabd3c4939b0c298dda694f2f96156899dcb36864a734130078f62de6baf3",
+      "qualified_source_hashes": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/ecmascript_bindings.py": "c7ce269af91329fa238cd0fc88e5df6338420f86081618a030d01a56d11e8774",
+        "hashmarks/codemap/indexing_lifecycle.py": "7533fe09ff213137e8ea5dd965f63b87b5c4129c14c894863adac0f4b03c54de",
+        "hashmarks/codemap/parsers.py": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "tests/test_ecmascript_index_ssot.py": "26b9fe500e8e3d768f346444e7fae313ce8d51a76d584aa651e47aab5be3c9e1",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+        "tests/test_source_bindings.py": "334007daff5e71238e3c95df7d47d2a15c7ba98716bbd44b99757e389ea333b9"
+      },
+      "raw_output_sha256": "b1f532cf9640248ec6e3f1470d391e919e4b579d0bcb9b6185f5694742dced1d",
+      "output_summary": [
+        ".................................................................        [100%]",
+        "65 passed in 18.45s"
+      ]
+    },
+    {
+      "command": [
+        "make",
+        "typecheck",
+        "UV_RUN=uv run --frozen --no-sync"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "base_commit_when_started": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "status": "interrupted-incomplete-non-authoritative",
+      "termination": "Ctrl-C through original command session",
+      "termination_exit_code": 130,
+      "ty": "passed before checkout transition",
+      "pyright": "no completion or diagnostic output observed",
+      "blocking_stage": "not observed",
+      "network_blocker_established": false,
+      "original_session_id": 46821,
+      "stdout_path": "<workspace>/sweep5-data/relationships/candidate_typecheck_original_partial.txt",
+      "source_identity_provenance": [
+        "candidate_binding_identity_freshness.json",
+        "method_scope_candidate_pytest.json"
+      ],
+      "source_hashes_from_preexisting_frozen_validation": {
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/ecmascript_bindings.py": "c7ce269af91329fa238cd0fc88e5df6338420f86081618a030d01a56d11e8774",
+        "hashmarks/codemap/indexing_lifecycle.py": "7533fe09ff213137e8ea5dd965f63b87b5c4129c14c894863adac0f4b03c54de",
+        "hashmarks/codemap/parsers.py": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829",
+        "hashmarks/codemap/providers.py": "500bf1b544e9453abe05cfcbe3eab7d8944cb26d2bd6d111bbf36e4725a34237",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "tests/test_ecmascript_index_ssot.py": "26b9fe500e8e3d768f346444e7fae313ce8d51a76d584aa651e47aab5be3c9e1",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+        "tests/test_source_bindings.py": "334007daff5e71238e3c95df7d47d2a15c7ba98716bbd44b99757e389ea333b9",
+        "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+        "docs/reference/SOURCE_BINDINGS.md": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f"
+      },
+      "checkout_transition": "root integrated a new base during incomplete typecheck; this run supplies no final-source typecheck proof",
+      "failed_capture": "A fresh capture attempted during checkout transition found the new regression file temporarily absent and aborted; these are prior validation hashes, not a contemporaneous capture.",
+      "version_diagnostics": [
+        "candidate_typecheck_version_diagnostic.json",
+        "candidate_typecheck_default_version_diagnostic.json"
+      ],
+      "capture_unix_time": 1797194607.5818758,
+      "phase": "interrupted-incomplete-check-on-earlier-base",
+      "raw_receipt_sha256": "b36f952a769e9126888d194f47db5d344c7bc2b81c5d379c559c6d67af98e453",
+      "raw_output_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "output_summary": [
+        "All checks passed!"
+      ]
+    },
+    {
+      "label": "final_typecheck",
+      "command": [
+        "make",
+        "typecheck",
+        "UV_RUN=uv run --frozen --no-sync"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "base_commit_when_started": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "environment_overrides": {
+        "PYRIGHT_PYTHON_IGNORE_WARNINGS": "1",
+        "PYRIGHT_PYTHON_DEBUG": "1"
+      },
+      "environment_sync": "disabled-by-uv-no-sync",
+      "timeout_seconds": 300,
+      "status": "timed-out-incomplete",
+      "returncode": 124,
+      "elapsed_seconds_diagnostic_only": 300.648365,
+      "source_bytes_unchanged_during_execution": true,
+      "base_commit_when_finished": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "stdout_path": "<workspace>/sweep5-data/relationships/final_typecheck.txt",
+      "stdout_sha256": "03b4d60f89764f9b9144c316bd7931883c05442475eecb4ca609d412fde29a35",
+      "script_sha256": "61ee57c13a281a4de91767daa854bbba2d24834c2c417c344564896f918ebe55",
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "db419946d3a064a6af49e675504abd1a9faea49e044cc46e1a6f7c8e1f1e2136",
+      "qualified_source_hashes": {
+        "Makefile": "71ec3c8fcf9058c14be51d5c0fdb6c72a79dbe8525c4a4111cf701ca9cf40e8e",
+        "pyproject.toml": "3baccf1235a93a260609634e0a1bb008537848dc7b9c7ebbe20d57df6112ced8",
+        "uv.lock": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889",
+        "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+        "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+        "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+        "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a",
+        "docs/reference/SOURCE_BINDINGS.md": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f"
+      },
+      "raw_output_sha256": "03b4d60f89764f9b9144c316bd7931883c05442475eecb4ca609d412fde29a35",
+      "output_summary": [
+        "2026-12-13 21:46:18,929 - DEBUG - pyright.node - Global binary exists at: /opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+        "2026-12-13 21:46:18,929 - DEBUG - pyright.node - Using global node binary",
+        "2026-12-13 21:46:18,929 - DEBUG - pyright.node - Running global node command with args: ['/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node', '<workspace>/Hashmarks-sweep/.venv/lib/python3.11/site-packages/pyright/dist/index.js']",
+        "make: *** [Makefile:253: pyright-check] Error 143"
+      ]
+    },
+    {
+      "label": "final-preflight",
+      "command": [
+        "make",
+        "agent-preflight",
+        "UV_RUN=uv run --frozen --no-sync"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 2.51587,
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "ce6f96cad8175e648c5e444fcd2f05fb59e93651ce63561611f569e27dd39b15",
+      "raw_output_sha256": "321b5b75fd5756338a5eba6462f0963f20e9c8f3d1fc09bfdd786803ec2c0baf",
+      "output_summary": [
+        "AGENT FORMAT STATUS: VERIFIED",
+        "AGENT FULL RUFF STATUS: VERIFIED",
+        "{\"by_root\": {}, \"excess\": 0, \"functions\": 0, \"max_python_file_lines\": 1600, \"oversized_files\": {}, \"rule_findings\": 0}",
+        "1111 files already formatted"
+      ]
+    },
+    {
+      "label": "final-integration",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "--tb=short",
+        "tests/test_backend_changed_line_evidence.py",
+        "tests/test_indexed_symbol_extent.py",
+        "tests/test_mcp_endpoint_comparison.py",
+        "tests/test_repository_intelligence_validation.py",
+        "tests/test_structural_locality_delta_inventory.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 100.987837,
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "3930b45aa07ed770726250cb7680dbaddf53523780f54bfb47c589a6485d4e99",
+      "raw_output_sha256": "0e8efdd19c340b01acf47f70e43a909a1a084fba1e09afebf968ce81a232a8a0",
+      "output_summary": [
+        "........................................................................ [ 52%]",
+        "................................................................         [100%]",
+        "136 passed in 77.82s (0:01:17)"
+      ],
+      "test_counts": {
+        "passed": 136
+      }
+    },
+    {
+      "label": "final-compile",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "compileall",
+        "-q",
+        "hashmarks",
+        "scripts",
+        "benchmarks",
+        "tests"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 32.000489,
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "1d4402563260ec58b6b23791b6b6c442e88c40d79b11ff0586a4fa02d346b39d",
+      "raw_output_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "output_summary": []
+    },
+    {
+      "label": "documentation-initial",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_documentation_links.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 1,
+      "elapsed_seconds_diagnostic_only": 10.982465,
+      "test_counts": {
+        "failed": 1,
+        "passed": 1
+      },
+      "finding": "The documentation link regex read computed method syntax in a fenced JavaScript example as a relative Markdown link. A space between the computed name and parameter list prevents that false match without changing the JavaScript meaning.",
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "9bfe8445a0aa66c5347c278398a83696313a4eb74b4c9ccce1aa3f53cab313de",
+      "raw_output_sha256": "fb8d70d076f30b334100d2465ab69a6218cfa5b4ee8f3d138cde9a8f45417763",
+      "output_summary": [
+        "tests/test_documentation_links.py:82: AssertionError",
+        "=========================== short test summary info ============================",
+        "FAILED tests/test_documentation_links.py::test_repository_local_markdown_links_resolve",
+        "1 failed, 1 passed in 2.99s"
+      ]
+    },
+    {
+      "label": "final-documentation",
+      "command": [
+        "<workspace>/Hashmarks-sweep/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_documentation_links.py"
+      ],
+      "cwd": "<workspace>/Hashmarks-sweep",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "returncode": 0,
+      "elapsed_seconds_diagnostic_only": 8.468158,
+      "phase": "integrated-final-candidate",
+      "raw_receipt_sha256": "bfa69537b9746ff48a03b2c669087f36adea778a58703c049f1d9bf72d76c11a",
+      "raw_output_sha256": "f3b9137dfc4957a4e594e1c7d62446f14a824bcdde98fe26ca93893cd684f869",
+      "output_summary": [
+        "..                                                                       [100%]",
+        "2 passed in 1.40s"
+      ],
+      "test_counts": {
+        "passed": 2
+      }
+    }
+  ],
+  "final_base_integration": {
+    "initial_base": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "final_base": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "upstream_pull_requests": [
+      553,
+      554
+    ],
+    "upstream_changed_files": [
+      "docs/integration/MCP.md",
+      "docs/reference/EVIDENCE_CORRELATION.md",
+      "docs/reference/PRODUCT_BOUNDARY.md",
+      "docs/reference/STRUCTURAL_LOCALITY.md",
+      "hashmarks/codemap/change_decorator_evidence.py",
+      "hashmarks/codemap/change_line_evidence.py",
+      "hashmarks/codemap/decision_session.py",
+      "hashmarks/codemap/evidence_correlation.py",
+      "hashmarks/codemap/evidence_correlation_model.py",
+      "hashmarks/codemap/repository_evidence_bindings.py",
+      "hashmarks/codemap/repository_source.py",
+      "hashmarks/codemap/scoped_source_literals.py",
+      "hashmarks/codemap/structural_locality_delta.py",
+      "hashmarks/repository_intelligence_validation.py",
+      "tests/test_backend_changed_line_evidence.py",
+      "tests/test_indexed_symbol_extent.py",
+      "tests/test_mcp_endpoint_comparison.py",
+      "tests/test_repository_intelligence_validation.py",
+      "tests/test_structural_locality_delta_inventory.py"
+    ],
+    "patch_overlap": [],
+    "candidate_bytes_preserved": true,
+    "preserved_hashes": {
+      "docs/README.md": "9bd0e8fbe429f76d16dcde9fefa83e2256ed40566f44c1df6c1bd670844cbdac",
+      "docs/qualification/LEARNING_APP_NAVIGATION_RESWEEP.md": "43fe0cf9fda6ffae522ff822bb6ef67f9f32a8ae838ebec472f8ddcabe9958c0",
+      "docs/qualification/evidence/learning-app-navigation-resweep/baseline-regressions.txt": "7dccc12311faebfc8072b64890e4825067db552a6a6ce1afb1d4e3741f015c97",
+      "docs/qualification/evidence/learning-app-navigation-resweep/cache-transition.json": "bfa7e1e71f1a51ea9f5622012afdf7c1e9d389d3025cd303e767aecf204e29c3",
+      "docs/qualification/evidence/learning-app-navigation-resweep/navigation-controls.json": "eb25178d3cb8463058afedda97c050f52209f0adf8cc08ae8011c986ea99415e",
+      "docs/qualification/evidence/learning-app-navigation-resweep/runtime-witness.cjs": "d12ef225d7b90d3f56f75cb847ce97cb1a359abf0f1d59cc3543ca16452b0fce",
+      "docs/qualification/evidence/learning-app-navigation-resweep/runtime-witness.json": "ab97837736ca565998f79032cd55ad3a53be39c8bbcf91ec668ca369b1dd903c",
+      "docs/qualification/evidence/learning-app-navigation-resweep/validation.json": "6757696190fd20a437ed67c4c2dc7f5715f0d3723e792c3dc3b5ab4cd50fb9fb",
+      "docs/reference/SOURCE_BINDINGS.md": "cba2584c7b234275473cc7cf1d1c3e826867b7c67baeab206d26c3433c326c3f",
+      "hashmarks/codemap/ecmascript_binding_scope.py": "44934d13f24c277c4fa9ec2a12285aeaa684a83cd39649893ca04f0e2fa85bfc",
+      "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+      "tests/test_ecmascript_method_evaluation_scope.py": "0f9f28232fd5d25a342a53377425693bb1ebf9eecd9132d32f9d2f254631c5e5",
+      "tests/test_python_conditional_call_bindings.py": "c11f266de8d96a6c48deede782f0640561f0a8f6e4601ae99bed58ef62b9b10a"
+    },
+    "integration": "fast-forward current base with unchanged scoped repair restored",
+    "broad_preintegration_proofs_remain_bound_to_initial_base": true
+  }
+}

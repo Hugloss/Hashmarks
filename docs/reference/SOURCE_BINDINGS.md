@@ -33,7 +33,7 @@ contract. Its syntax facts do not gain the qualification of this operation.
 Schema: `hashmarks.source-bindings.v1`.
 
 The additive consumer-evidence fields below are produced by
-`hashmarks.source-binding-interpreter.v7`. Consumers bind the actual producer
+`hashmarks.source-binding-interpreter.v9`. Consumers bind the actual producer
 identity and supported interpreter contract; the schema name alone does not
 prove that a released installation supplies these fields.
 
@@ -166,6 +166,14 @@ proof can authorize another object's namespace mutation. A rewrite through
 `getattr(builtins, "__dict__")` also competes with dependent calls to
 `setattr`, `delattr` and `vars`, regardless of source order. Those calls
 require the same builtin proof as their direct and aliased spellings.
+The bounded observer qualifies direct competing writes first, then retains
+builtin-callee provenance through its self-rewrite, `vars` namespace and
+remaining-writer phases. A rejected namespace call cannot re-enter through a separate
+lexical-only symbolic fallback. Writes from one admitted namespace operation
+stay together when it names both its own builtin and another property.
+Remaining cross-operation staging defects and their exact examples are retained
+in the [retention sweep](../qualification/NAVIGATION_PROFILE_RETENTION_SWEEP.md#four-cross-operation-cases-remain-open);
+the bounded phases do not establish complete interacting-write semantics.
 A known string key
 names the affected property. A computed key or whole-namespace update can invalidate
 all properties on the observed receiver. Reading the mapping or mutating a
@@ -338,13 +346,25 @@ including supported aliases. Each row retains its `declaration_kind`, `source`,
 Unsupported specifiers or shadowed loaders stay unknown. Type-only imports do
 not become runtime call or reference facts.
 
-The interpreter checks the enclosing execution scope for direct `eval` calls.
-Parentheses and transparent TypeScript wrappers preserve direct references.
-A direct `eval` with no known local binding keeps lexical resolution unknown
-in that scope. An optional or indirect call such as `(0, eval)(text)` does
-not establish this condition. TypeScript `module require { ... }` shadows
-the loader just as `namespace require { ... }` does. A quoted ambient module
+A possible direct `eval` call leaves lexical resolution unknown in its
+execution scope. A local binding named `eval` may hold the intrinsic
+evaluator. Parentheses and transparent TypeScript wrappers preserve direct
+references. Optional and indirect calls such as `(0, eval)(text)` do not
+establish this condition. TypeScript `module require { ... }` shadows the
+loader just as `namespace require { ... }` does. A quoted ambient module
 name introduces no local identifier.
+
+Computed method keys, method decorators and admitted method-parameter
+decorators retain the enclosing lexical scope. A method parameter named
+`require` cannot shadow an enclosing loader used in a computed key. A write
+or possible direct `eval` in the key can affect the enclosing binding evidence.
+Method parameters, defaults and bodies keep their own scope, as do nested
+functions and classes inside definition expressions.
+
+The combined interpreter advances to v9 because earlier v8 candidates
+interpreted these expressions differently. On a signature change, the
+index requalifies unchanged importers before publishing reverse references,
+including when the caller syncs only the imported file.
 
 The ECMAScript CodeMap index consumes a narrow projection of qualified,
 value-syntax `require-call` module observations from this same interpreter.

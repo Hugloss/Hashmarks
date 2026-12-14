@@ -1,0 +1,2679 @@
+{
+  "driver": {
+    "bytes": 9495,
+    "path": "retention/compact_review_evidence.py",
+    "sha256": "01ff099929b4ca950ad918d21ce52819486cc2c70bc0dcc85edc76f81dd27107"
+  },
+  "final_independent_review": {
+    "atomic_scope": "The four raw phase probes did not predeclare an atomic expected target and are not counted as passes. Final source review finds same-operation grouping preserves all named writes from one namespace operation; the two separately authored regression tests in test_one_namespace_operation_retains_all_its_observed_builtin_writes assert that semantic expectation. The independent update/__ior__ observations are retained separately.",
+    "candidate_base_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "delta_controls": {
+      "cases": 9,
+      "passed": 9
+    },
+    "initializer_branch_controls": {
+      "cases": 6,
+      "forward_passed": 6,
+      "reverse_passed": 6
+    },
+    "introduced_interim_regressions_restored": [
+      "vars_rejects_setter_then_getter__reverse_False",
+      "vars_rejects_setter_then_getter__reverse_True"
+    ],
+    "observation_only_atomic_controls": [
+      "atomic_getattr___ior___self_and_sibling",
+      "atomic_getattr_update_self_and_sibling",
+      "atomic_vars___ior___self_and_sibling",
+      "atomic_vars_update_self_and_sibling"
+    ],
+    "original_binding_controls": {
+      "cases": 18,
+      "forward_passed": 18,
+      "reverse_passed": 18
+    },
+    "preexisting_false_exact_cases_still_open": [
+      "getter_rejects_vars_then_setter__reverse_False",
+      "getter_rejects_vars_then_setter__reverse_True",
+      "setter_rejects_vars_then_getter__reverse_False",
+      "setter_rejects_vars_then_getter__reverse_True"
+    ],
+    "source_sha256": {
+      "hashmarks/codemap/python_bindings.py": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95",
+      "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+      "hashmarks/codemap/structural_locality.py": "9d7f196c8fc9293b47ccfee471ed12f06d6ca9aa5c6ed027005c7efca6deb0a0",
+      "hashmarks/codemap/structural_locality_delta.py": "98a5395fedfee1a278a24998c788e1a4b83b1ecc5516cf6fb420c7bf20566755"
+    },
+    "verdict": "Selected repaired controls pass; the four concrete preexisting cross-operation false-exact cases remain explicitly OPEN."
+  },
+  "fixtures": {
+    "builtin_phases": {
+      "atomic_getattr___ior___self_and_sibling": {
+        "expected_target": "not-adjudicated",
+        "reason": "One supported container operation names both the builtin used to obtain its namespace and another builtin; compare which writes survive staging.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\ngetattr(builtins, '__dict__').__ior__({'getattr': noop, 'setattr': noop})\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "atomic_getattr_update_self_and_sibling": {
+        "expected_target": "not-adjudicated",
+        "reason": "One supported container operation names both the builtin used to obtain its namespace and another builtin; compare which writes survive staging.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\ngetattr(builtins, '__dict__').update({'getattr': noop, 'setattr': noop})\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "atomic_vars___ior___self_and_sibling": {
+        "expected_target": "not-adjudicated",
+        "reason": "One supported container operation names both the builtin used to obtain its namespace and another builtin; compare which writes survive staging.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins).__ior__({'vars': noop, 'getattr': noop})\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "atomic_vars_update_self_and_sibling": {
+        "expected_target": "not-adjudicated",
+        "reason": "One supported container operation names both the builtin used to obtain its namespace and another builtin; compare which writes survive staging.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins).update({'vars': noop, 'getattr': noop})\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "getter_rejects_vars_then_setter__reverse_False": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\ngetattr(builtins, '__dict__')['vars'] = noop\nvars(builtins)['setattr'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "getter_rejects_vars_then_setter__reverse_True": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['setattr'] = noop\ngetattr(builtins, '__dict__')['vars'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "setter_rejects_vars_then_getter__reverse_False": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nsetattr(builtins, 'vars', noop)\nvars(builtins)['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "setter_rejects_vars_then_getter__reverse_True": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['getattr'] = noop\nsetattr(builtins, 'vars', noop)\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "vars_rejects_setter_then_getter__reverse_False": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['setattr'] = noop\nsetattr(builtins, 'getattr', noop)\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      },
+      "vars_rejects_setter_then_getter__reverse_True": {
+        "expected_target": null,
+        "reason": "A supported cross-builtin rewrite rejects the middle namespace/writer; that rejected operation cannot invent a competing builtin write.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nsetattr(builtins, 'getattr', noop)\nvars(builtins)['setattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        }
+      }
+    },
+    "delta_counts": {
+      "additional_native_negative_delta_control": {
+        "expected_comparable": true,
+        "expected_context_lines_delta": -2,
+        "sources": {
+          "after": "def helper(): return 1\ndef run(): return helper()\n",
+          "before": "def helper():\n    return 1\ndef run():\n    return helper()\n"
+        }
+      },
+      "cases": {
+        "boolean": {
+          "after_dimensions": {
+            "context_lines": true,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:1c5776ce688beaeaae955a8b9cc96fe40c91719d9925b335abe839f9a0738ae7"
+        },
+        "empty_dimensions": {
+          "after_dimensions": {},
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:3dfe9f0a91738f5ae58d2273a99b715ebe79b5cdfee89c321f43314e50dd7153"
+        },
+        "integral_float": {
+          "after_dimensions": {
+            "context_lines": 2.0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:c6bdc9dcb401d352d247c926b51751f48bfdc32fbb7e0d107d20e68223ea66e2"
+        },
+        "missing_count": {
+          "after_dimensions": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:d5c56085d71d4e8f30023ec795b1ea7a319396dd5f4aed6db213430cd48754c6"
+        },
+        "negative_count": {
+          "after_dimensions": {
+            "context_lines": -1,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:1dc257dae325e1138063b9afbdae9b53c697fdcde36823176896f2807096b406"
+        },
+        "null_count": {
+          "after_dimensions": {
+            "context_lines": null,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:7c3eb5858b8052aab751255d971529d6d6a147937cafe45e91353f6d51936930"
+        },
+        "numeric_string": {
+          "after_dimensions": {
+            "context_lines": "2",
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "resealed_after_evidence_identity": "sha256:f79117532c1497afe1ccf19780d71f2a545d5e7bbf0be3830462b95af23bcf7e"
+        },
+        "valid_integer_control": {
+          "after_dimensions": {
+            "context_lines": 2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": true,
+          "resealed_after_evidence_identity": "sha256:2147a2bcf1c27b29be9ab38cbad5e7e17763a99b049905538507b109d1433f8a"
+        }
+      },
+      "native_after_dimensions": {
+        "context_lines": 2,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 0,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 1,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 0
+      },
+      "native_after_evidence_identity": "sha256:2147a2bcf1c27b29be9ab38cbad5e7e17763a99b049905538507b109d1433f8a",
+      "native_before_dimensions": {
+        "context_lines": 2,
+        "cross_file_symbol_count": 0,
+        "external_or_unindexed_call_count": 0,
+        "file_count": 1,
+        "forwarding_only_symbol_count": 1,
+        "forwarding_unknown_symbol_count": 0,
+        "max_navigation_depth": 1,
+        "symbol_count": 2,
+        "target_exact_caller_count": 0,
+        "unresolved_call_count": 0,
+        "verifier_file_count": 0
+      },
+      "native_before_evidence_identity": "sha256:d79e81fa0ce39905905563ac1c0e1bce4a4f9fed30699b940167c79e70184c95",
+      "sources": {
+        "after": "def helper(): return 1\ndef run(): return helper()\n# unrelated source change\n",
+        "before": "def helper(): return 1\ndef run(): return helper()\n"
+      }
+    },
+    "initializer_branches": {
+      "diamond_initializer_write": {
+        "expected_callers": [],
+        "expected_target": null,
+        "reason": "Both admitted initializer branches lead to the same mutated base without treating the diamond as a cycle.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .left import Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\n",
+          "pkg/right.py": "from .base import Base\nclass Right(Base):\n    pass\n"
+        }
+      },
+      "later_candidate_initializer_write": {
+        "expected_callers": [],
+        "expected_target": null,
+        "reason": "A supported competing initializer keeps its possible instance write without choosing runtime MRO.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\nright.Right.__init__ = replacement\nfrom .left import Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\n",
+          "pkg/right.py": "class Right:\n    pass\n"
+        }
+      },
+      "own_initializer_stops_both_branches": {
+        "expected_callers": [
+          [
+            "pkg/consumer.py",
+            "Worker.invoke"
+          ]
+        ],
+        "expected_target": "pkg/base.py::Base.helper",
+        "reason": "The caller class has an own nondelegating initializer, so neither base initializer is used as evidence.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\nright.Right.__init__ = replacement\nfrom .left import Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def __init__(self): pass\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\n",
+          "pkg/right.py": "class Right:\n    pass\n"
+        }
+      },
+      "own_intermediate_initializer_stops_only_its_ancestor": {
+        "expected_callers": [
+          [
+            "pkg/consumer.py",
+            "Worker.invoke"
+          ]
+        ],
+        "expected_target": "pkg/base.py::Base.helper",
+        "reason": "The method lookup reaches Base, while the independent initializer branch stops at Left.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .left import Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    def __init__(self): pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\n",
+          "pkg/right.py": "class Right:\n    pass\n"
+        }
+      },
+      "publishing_witness_initializer_write": {
+        "expected_callers": [],
+        "expected_target": null,
+        "reason": "The admitted publisher of an intermediate base changes the inherited initializer at the defining base.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\n\nfrom .publisher import PublishedLeft as Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\nimport pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\n",
+          "pkg/right.py": "class Right:\n    pass\n"
+        }
+      },
+      "publishing_witness_sibling_property_control": {
+        "expected_callers": [
+          [
+            "pkg/consumer.py",
+            "Worker.invoke"
+          ]
+        ],
+        "expected_target": "pkg/base.py::Base.helper",
+        "reason": "A publisher's sibling-property write does not qualify as a change to the requested initializer or helper.",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/consumer.py": "import pkg.base as base\nimport pkg.right as right\ndef replacement(self): self.helper = lambda: 'replacement'\n\nfrom .publisher import PublishedLeft as Left\nfrom .right import Right\nclass Worker(Left, Right):\n    def invoke(self): return self.helper()\n",
+          "pkg/left.py": "from .base import Base\nclass Left(Base):\n    pass\n",
+          "pkg/publisher.py": "from .left import Left as PublishedLeft\nimport pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.other = replacement\n",
+          "pkg/right.py": "class Right:\n    pass\n"
+        }
+      }
+    },
+    "original_bindings": {
+      "initializer_absolute_direct_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom pkg.base import Base as Parent\nclass Worker(Parent):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_cls_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": "pkg/base.py::Base.helper",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .middle import Middle\nclass Worker(Middle):\n    @classmethod\n    def invoke(cls): return cls.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "cls.helper"
+      },
+      "initializer_direct_base_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .base import Base as Parent\nclass Worker(Parent):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_facade_base": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .facade import Exported as Parent\nclass Worker(Parent):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_intermediate_base": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .middle import Middle\nclass Worker(Middle):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_own_override_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": "pkg/base.py::Base.helper",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.__init__ = replacement\nfrom .middle import Middle\nclass Worker(Middle):\n    def __init__(self): pass\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_sibling_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": "pkg/base.py::Base.helper",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\nbase.Base.other = replacement\nfrom .middle import Middle\nclass Worker(Middle):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "initializer_unmodified_control": {
+        "callee": "pkg/base.py::Base.helper",
+        "caller": "pkg/consumer.py::Worker.invoke",
+        "expected": "pkg/base.py::Base.helper",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/base.py": "class Base:\n    def helper(self): return 'original'\n",
+          "pkg/bridge.py": "from .base import Base as Published\n",
+          "pkg/consumer.py": "import pkg.base as base\ndef replacement(self): self.helper = lambda: 'replacement'\n\nfrom .middle import Middle\nclass Worker(Middle):\n    def invoke(self): return self.helper()\n",
+          "pkg/facade.py": "from .bridge import Published as Exported\n",
+          "pkg/middle.py": "from .facade import Exported as Parent\nclass Middle(Parent): pass\n"
+        },
+        "target": "self.helper"
+      },
+      "lexically_shadowed_vars_control": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\ndef vars(obj): return {}\nvars(builtins)['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "qualified_vars_really_rewrites_getter": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": "pkg/impl.py::build",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "qualified_vars_really_rewrites_setter": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": "pkg/impl.py::build",
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['setattr'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_alias_invents_getter_write": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\nnamespace = vars(builtins)\nnamespace['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_copy_control": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\nvars(builtins).copy()['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_invents_getter_write": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\nvars(builtins)['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_invents_setter_write": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\nvars(builtins)['setattr'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_no_transitive_write": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_sibling_control": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nbuiltins.vars = noop\nvars(builtins)['different'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      },
+      "rejected_vars_source_order_reverse": {
+        "callee": "pkg/impl.py::build",
+        "caller": "pkg/consumer.py::invoke",
+        "expected": null,
+        "sources": {
+          "pkg/__init__.py": "",
+          "pkg/consumer.py": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nnamespace = vars(builtins)\nnamespace['getattr'] = noop\nbuiltins.vars = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+          "pkg/impl.py": "def build(): return 'original'\n"
+        },
+        "target": "build"
+      }
+    }
+  },
+  "initial_baseline_retention": {
+    "baseline_tracked_tree_clean": true,
+    "counts": {
+      "deselected": 0,
+      "failed": 0,
+      "passed": 572,
+      "skipped": 0
+    },
+    "per_file_passed": {
+      "tests/test_documentation_links.py": 2,
+      "tests/test_ecmascript_commonjs_relationships.py": 43,
+      "tests/test_locality_parser_provenance.py": 35,
+      "tests/test_navigation_combined_relationships.py": 7,
+      "tests/test_navigation_overlap_byte_budget.py": 8,
+      "tests/test_navigation_overlap_source_bounds.py": 5,
+      "tests/test_navigation_profile.py": 30,
+      "tests/test_navigation_profile_source_bounds.py": 26,
+      "tests/test_navigation_profile_target_qualification.py": 18,
+      "tests/test_navigation_projection_ownership.py": 20,
+      "tests/test_navigation_table.py": 4,
+      "tests/test_python_decorated_function_calls.py": 3,
+      "tests/test_python_getattr_mutation_bounds.py": 43,
+      "tests/test_python_getattr_namespace_mutations.py": 63,
+      "tests/test_python_import_mutation_bounds.py": 36,
+      "tests/test_python_inherited_import_mutations.py": 51,
+      "tests/test_structural_locality_function_imports.py": 62,
+      "tests/test_structural_locality_import_mutations.py": 26,
+      "tests/test_structural_locality_module_import_mutations.py": 26,
+      "tests/test_workspace_symbol_coordinate_preservation.py": 64
+    },
+    "receipt": {
+      "bytes": 6487,
+      "path": "retention/receipt.json",
+      "sha256": "303f461e9d526849a7390a493a22b0ab5f540c4657ab0a032acfdc612e30f08a"
+    },
+    "scope": "The exact 20-file retention ring on initial main c54e29338ea195a531f407b51d72753c3f72cf00; no release or latest-main equivalence is inferred.",
+    "selection": {
+      "bytes": 3821,
+      "path": "retention/selection.json",
+      "sha256": "3defe2bb6e71d45b4bcf36208291efee5791f37b1d6c7fd0971eedbc83d5a7f6"
+    }
+  },
+  "input_receipts": [
+    {
+      "bytes": 1129964,
+      "path": "bindings/before-expanded.json",
+      "sha256": "b60b509b0c91e710c17f8545f28c705607829a6d238e61423c11cd7fc3b63f2a"
+    },
+    {
+      "bytes": 95728,
+      "path": "navigation/delta-dimensions-before.json",
+      "sha256": "c73a5e66bd01a7f0abb0088c7efcce06b8a548cdf4f10a0c7fabaae72dc59eee"
+    },
+    {
+      "bytes": 5301,
+      "path": "retention/independent_review.py",
+      "sha256": "b7b232a41c3f5481f03241c15980084b955c5935d39bee9b20a9680cec07968f"
+    },
+    {
+      "bytes": 7218,
+      "path": "retention/initializer_branch_review.py",
+      "sha256": "6727a015aee19a2782fceee847efc1dbae22bec768d2a8e1f0cd7703de96bedd"
+    },
+    {
+      "bytes": 4986,
+      "path": "retention/builtin_phase_review.py",
+      "sha256": "34936b516d9996ab4dc76a8b31e9a4a44cf6f459ae947eec8471cdb063ecd72d"
+    }
+  ],
+  "kind": "Explicit compact projection of independently retained public observations",
+  "qualification": "Exact fixture source text and selected expected/observed fields are retained here. Full repeated observer packets, per-node support arrays, timing, and unrelated fields are omitted from this projection; original receipts are identified by their byte hashes. Initial baseline, failed interim candidate, and final integrated candidate runs remain distinct. The four atomic self-and-sibling probes are diagnostic observations without an adjudicated expectation.",
+  "runs": {
+    "builtin-phase-before.json": {
+      "cases": {
+        "atomic_getattr___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_getattr_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": true,
+          "exact_callers": [],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": true,
+          "exact_callers": [],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "34936b516d9996ab4dc76a8b31e9a4a44cf6f459ae947eec8471cdb063ecd72d",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 687891,
+        "path": "retention/builtin-phase-before.json",
+        "sha256": "9ae4e95f23e634c1b3405ab8e91221070cf0fa598d4bf35e0a041d736235206c"
+      },
+      "source_owner_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/python_bindings.py": "c00e3cde94d4a9f434650afe5d4eed90e6b350ff4a01abe2d04f20e7d14886e8"
+      }
+    },
+    "builtin-phase-candidate-initial.json": {
+      "cases": {
+        "atomic_getattr___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_getattr_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "34936b516d9996ab4dc76a8b31e9a4a44cf6f459ae947eec8471cdb063ecd72d",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 687243,
+        "path": "retention/builtin-phase-candidate-initial.json",
+        "sha256": "8def46d5b7f5fe12ac5132bf782cfebb9f67dc256f5f78c0ff27b25aa9da6243"
+      },
+      "source_owner_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/python_bindings.py": "a21a80b8d5289782d4e4069634c33a211cdfc6649c3fa0f73067fcdae07d8493"
+      }
+    },
+    "builtin-phase-final.json": {
+      "cases": {
+        "atomic_getattr___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_getattr_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars___ior___self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "atomic_vars_update_self_and_sibling": {
+          "caller_reference_bound_complete": true,
+          "correct": null,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": "not-adjudicated",
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "getter_rejects_vars_then_setter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "setter_rejects_vars_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": false,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_False": {
+          "caller_reference_bound_complete": true,
+          "correct": true,
+          "exact_callers": [],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        },
+        "vars_rejects_setter_then_getter__reverse_True": {
+          "caller_reference_bound_complete": true,
+          "correct": true,
+          "exact_callers": [],
+          "expected_target": null,
+          "negative_evidence": "not-admissible",
+          "observed_targets": [
+            null
+          ],
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "34936b516d9996ab4dc76a8b31e9a4a44cf6f459ae947eec8471cdb063ecd72d",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 687889,
+        "path": "retention/builtin-phase-final.json",
+        "sha256": "9e66791158b6ce3e8101ec19c483d9736938753890ab2e6147f9cf67283e38d8"
+      },
+      "source_owner_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/python_bindings.py": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95"
+      }
+    },
+    "independent-before.json": {
+      "binding_cases": {
+        "initializer_absolute_direct_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_cls_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 7,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_direct_base_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "initializer_facade_base": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "initializer_intermediate_base": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "initializer_own_override_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 7,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_sibling_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_unmodified_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "lexically_shadowed_vars_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "qualified_vars_really_rewrites_getter": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/impl.py::build",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "qualified_vars_really_rewrites_setter": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/impl.py::build",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_alias_invents_getter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 11,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_copy_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_invents_getter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_invents_setter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 10,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_no_transitive_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_sibling_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_source_order_reverse": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 11,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": false,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "delta_cases": {
+        "boolean": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "empty_dimensions": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {},
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "integral_float": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "missing_count": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "negative_count": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "context_lines": -3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "null_count": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "numeric_string": {
+          "comparable": true,
+          "correct": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "valid_integer_control": {
+          "comparable": true,
+          "correct": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": true,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "valid_negative_delta_from_native_nonnegative_counts": {
+          "after_dimensions": {
+            "context_lines": 2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "before_dimensions": {
+            "context_lines": 4,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "comparable": true,
+          "correct": true,
+          "dimension_delta": {
+            "context_lines": -2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": true
+        }
+      },
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline",
+      "input_sha256": {
+        "bindings/before-expanded.json": "b60b509b0c91e710c17f8545f28c705607829a6d238e61423c11cd7fc3b63f2a",
+        "navigation/delta-dimensions-before.json": "c73a5e66bd01a7f0abb0088c7efcce06b8a548cdf4f10a0c7fabaae72dc59eee"
+      },
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline/hashmarks/__init__.py",
+      "projection_kind": "Explicitly selected public fields; full authored fixture inputs remain in the hashed input receipts",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 15892,
+        "path": "retention/independent-before.json",
+        "sha256": "efd3a543e70f846f560f2cb2d80a5be8f16fd2222da8b8e388723f5f949c90b8"
+      },
+      "source_sha256": {
+        "hashmarks/codemap/python_bindings.py": "c00e3cde94d4a9f434650afe5d4eed90e6b350ff4a01abe2d04f20e7d14886e8",
+        "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+        "hashmarks/codemap/structural_locality.py": "5358217f2fe596f4c6c71532cfbdf6fe5f0e0232377be264e65636bec6df15e0",
+        "hashmarks/codemap/structural_locality_delta.py": "a4948d434e2e645e36b61f7a4e91d4d584b49e82a28df726cf06ab05e08de376"
+      }
+    },
+    "independent-final.json": {
+      "binding_cases": {
+        "initializer_absolute_direct_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_cls_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 7,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_direct_base_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_facade_base": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_intermediate_base": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_own_override_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 7,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_sibling_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "initializer_unmodified_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 6,
+              "path": "pkg/consumer.py",
+              "source": "Worker.invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "lexically_shadowed_vars_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "qualified_vars_really_rewrites_getter": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/impl.py::build",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "qualified_vars_really_rewrites_setter": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [
+            {
+              "confidence": "static-name",
+              "line": 9,
+              "path": "pkg/consumer.py",
+              "source": "invoke"
+            }
+          ],
+          "expected_exact_caller_count": 1,
+          "expected_target": "pkg/impl.py::build",
+          "forward_correct": true,
+          "observed_targets": [
+            "pkg/impl.py::build"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_alias_invents_getter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_copy_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_invents_getter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_invents_setter_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_no_transitive_write": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_sibling_control": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "rejected_vars_source_order_reverse": {
+          "caller_reference_bound_complete": true,
+          "exact_callers": [],
+          "expected_exact_caller_count": 0,
+          "expected_target": null,
+          "forward_correct": true,
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "delta_cases": {
+        "boolean": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "empty_dimensions": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {},
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "after-symbol-inventory",
+            "after-verifier-inventory",
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "integral_float": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "missing_count": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "negative_count": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "null_count": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "numeric_string": {
+          "comparable": false,
+          "correct": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": false,
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "inputs_unchanged": true
+        },
+        "valid_integer_control": {
+          "comparable": true,
+          "correct": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": true,
+          "incomparability_reasons": [],
+          "inputs_unchanged": true
+        },
+        "valid_negative_delta_from_native_nonnegative_counts": {
+          "after_dimensions": {
+            "context_lines": 2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "before_dimensions": {
+            "context_lines": 4,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 1,
+            "forwarding_only_symbol_count": 1,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 1,
+            "symbol_count": 2,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "comparable": true,
+          "correct": true,
+          "dimension_delta": {
+            "context_lines": -2,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "expected_comparable": true
+        }
+      },
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "input_sha256": {
+        "bindings/before-expanded.json": "b60b509b0c91e710c17f8545f28c705607829a6d238e61423c11cd7fc3b63f2a",
+        "navigation/delta-dimensions-before.json": "c73a5e66bd01a7f0abb0088c7efcce06b8a548cdf4f10a0c7fabaae72dc59eee"
+      },
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "projection_kind": "Explicitly selected public fields; full authored fixture inputs remain in the hashed input receipts",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 14887,
+        "path": "retention/independent-final.json",
+        "sha256": "5d56199a2a714e4f8266611f82de824b5ca016753a24fce05f766e0839971c81"
+      },
+      "source_sha256": {
+        "hashmarks/codemap/python_bindings.py": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95",
+        "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+        "hashmarks/codemap/structural_locality.py": "9d7f196c8fc9293b47ccfee471ed12f06d6ca9aa5c6ed027005c7efca6deb0a0",
+        "hashmarks/codemap/structural_locality_delta.py": "98a5395fedfee1a278a24998c788e1a4b83b1ecc5516cf6fb420c7bf20566755"
+      }
+    },
+    "initializer-branches-after.json": {
+      "cases": {
+        "diamond_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "later_candidate_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "own_initializer_stops_both_branches": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "own_intermediate_initializer_stops_only_its_ancestor": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_sibling_property_control": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "6727a015aee19a2782fceee847efc1dbae22bec768d2a8e1f0cd7703de96bedd",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 361306,
+        "path": "retention/initializer-branches-after.json",
+        "sha256": "eba9d1e164cf09c82d8eeb8bf3d3bf3b63c879f3ddc068b10bd08aac39dcebc1"
+      },
+      "source_owners_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "fe7d012df079002aff39f4a5c4b989ca6c19d3ee8cdc1a21523a36f196474522",
+        "hashmarks/codemap/python_bindings.py": "a21a80b8d5289782d4e4069634c33a211cdfc6649c3fa0f73067fcdae07d8493",
+        "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+        "hashmarks/codemap/structural_locality.py": "9d7f196c8fc9293b47ccfee471ed12f06d6ca9aa5c6ed027005c7efca6deb0a0"
+      }
+    },
+    "initializer-branches-before.json": {
+      "cases": {
+        "diamond_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": false,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "later_candidate_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": false,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "own_initializer_stops_both_branches": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "own_intermediate_initializer_stops_only_its_ancestor": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": false,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": false,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_sibling_property_control": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "6727a015aee19a2782fceee847efc1dbae22bec768d2a8e1f0cd7703de96bedd",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 362064,
+        "path": "retention/initializer-branches-before.json",
+        "sha256": "d411c3e79c9f18603809b3fbad061d62bec9b42e03716f451a8d458166b91d05"
+      },
+      "source_owners_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "fe7d012df079002aff39f4a5c4b989ca6c19d3ee8cdc1a21523a36f196474522",
+        "hashmarks/codemap/python_bindings.py": "c00e3cde94d4a9f434650afe5d4eed90e6b350ff4a01abe2d04f20e7d14886e8",
+        "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+        "hashmarks/codemap/structural_locality.py": "5358217f2fe596f4c6c71532cfbdf6fe5f0e0232377be264e65636bec6df15e0"
+      }
+    },
+    "initializer-branches-final.json": {
+      "cases": {
+        "diamond_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "later_candidate_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "own_initializer_stops_both_branches": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "own_intermediate_initializer_stops_only_its_ancestor": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_initializer_write": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [],
+          "expected_target": null,
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [],
+          "observed_targets": [
+            null
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        },
+        "publishing_witness_sibling_property_control": {
+          "caller_reference_bound_complete": true,
+          "expected_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "expected_target": "pkg/base.py::Base.helper",
+          "forward_correct": true,
+          "negative_evidence": "not-admissible",
+          "observed_callers": [
+            [
+              "pkg/consumer.py",
+              "Worker.invoke"
+            ]
+          ],
+          "observed_targets": [
+            "pkg/base.py::Base.helper"
+          ],
+          "reverse_correct": true,
+          "source_binding_availability": "observed"
+        }
+      },
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "driver_sha256": "6727a015aee19a2782fceee847efc1dbae22bec768d2a8e1f0cd7703de96bedd",
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "raw_receipt": {
+        "bytes": 361306,
+        "path": "retention/initializer-branches-final.json",
+        "sha256": "9af907b97188027df12d216d948282eab0d80ded321f28cd29a0b69f1a0e223a"
+      },
+      "source_owners_unchanged_during_replay": true,
+      "source_sha256": {
+        "hashmarks/codemap/import_resolution.py": "fe7d012df079002aff39f4a5c4b989ca6c19d3ee8cdc1a21523a36f196474522",
+        "hashmarks/codemap/python_bindings.py": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95",
+        "hashmarks/codemap/python_call_bindings.py": "c7e9d206fa0b86c0b808689b5a079f4bb0aa19360164c8242810e79d9b745add",
+        "hashmarks/codemap/structural_locality.py": "9d7f196c8fc9293b47ccfee471ed12f06d6ca9aa5c6ed027005c7efca6deb0a0"
+      }
+    }
+  }
+}

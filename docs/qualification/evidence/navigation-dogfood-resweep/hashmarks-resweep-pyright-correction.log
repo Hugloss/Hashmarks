@@ -1,0 +1,28 @@
+Loading pyproject.toml file at /workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/pyproject.toml
+Auto-excluding **/node_modules
+Auto-excluding **/__pycache__
+Auto-excluding **/.*
+Auto-excluding **/__editable__.*
+Found 1 source file
+[FG] Long operation: parsing: file:///workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/codemap/repository_source.py (3038ms)
+[FG] Long operation: parsing: file:///workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/.venv/lib/python3.11/site-packages/pyright/dist/dist/typeshed-fallback/stdlib/builtins.pyi (2244ms)
+[FG] Long operation: binding: file:///workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/.venv/lib/python3.11/site-packages/pyright/dist/dist/typeshed-fallback/stdlib/builtins.pyi (2111ms)
+[FG] Long operation: checking: file:///workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/codemap/repository_source.py (39997ms)
+[FG] Long operation: analyzing: file:///workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/codemap/repository_source.py (48585ms)
+pyright 1.1.414
+0 errors, 0 warnings, 0 informations
+Completed in 50.822sec
+
+Analysis stats
+Total files parsed and bound: 112
+Total files checked: 1
+
+Timing stats
+Find Source Files:    0sec
+Read Source Files:    0.2sec
+Tokenize:             3.91sec
+Parse:                5.61sec
+Resolve Imports:      1.42sec
+Bind:                 8.11sec
+Check:                28.54sec
+Detect Cycles:        0sec

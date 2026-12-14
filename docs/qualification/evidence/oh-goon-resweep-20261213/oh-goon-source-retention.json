@@ -1,0 +1,293 @@
+{
+  "schema": "oh-goon-dogfood-source-retention.v1",
+  "repository": "oh-goon/oh-goon",
+  "commit": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd",
+  "tree": "86ca7a93da0988ad683bbfbd46ee218df27687e5",
+  "prior_corpus": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+  "consumer_fix_pr": {
+    "url": "https://github.com/oh-goon/oh-goon/pull/286",
+    "state": "merged",
+    "merge_commit": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd"
+  },
+  "verification": {
+    "kind": "pinned-source-inspection",
+    "consumer_tests_executed": false,
+    "claim": "Retained implementation and regression declarations; not a fresh consumer test-suite result."
+  },
+  "dependency": {
+    "hashmarks_version": "0.37.0",
+    "wheel_sha256": "f5d8e9fe1a764c7a7f454cf7457d5de6527bff842f5bf66d1cb5b34298a6a96b",
+    "refs": [
+      {
+        "path": "backend/pyproject.toml",
+        "lines": [
+          11,
+          11
+        ],
+        "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/pyproject.toml#L11",
+        "sha256": "6a7ecc9fe33e88936c3d78ded71ad5a5d806c5ca9701a0e9c4e70bf5584bf350"
+      },
+      {
+        "path": "backend/uv.lock",
+        "lines": [
+          284,
+          299
+        ],
+        "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/uv.lock#L284-L299",
+        "sha256": "acbb7e127902d8335ee5f656186126d5e6334c44e1c0794bf32fd9b5633a8e21"
+      }
+    ]
+  },
+  "findings": [
+    {
+      "id": "O1",
+      "status": "retained-in-source",
+      "summary": "Terminal Run projection uses its live lifecycle owner; dormant Run mappings remain removed from execution_ledger.",
+      "source_refs": [
+        {
+          "path": "backend/src/oh_goon/core/execution_ledger.py",
+          "lines": [
+            75,
+            96
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/core/execution_ledger.py#L75-L96",
+          "sha256": "66a32e6434895ec63f7b8fa3c36d0b442c2299645b6632ee85f06b36130c3c94"
+        },
+        {
+          "path": "backend/src/oh_goon/core/execution_lifecycle_ledger.py",
+          "lines": [
+            345,
+            355
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/core/execution_lifecycle_ledger.py#L345-L355",
+          "sha256": "fe914815c47f0117c3b5942ebdfb046da0b10bc0f918786265e129fa3a4806cc"
+        },
+        {
+          "path": "backend/src/oh_goon/core/execution_lifecycle_ledger.py",
+          "lines": [
+            429,
+            456
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/core/execution_lifecycle_ledger.py#L429-L456",
+          "sha256": "fe914815c47f0117c3b5942ebdfb046da0b10bc0f918786265e129fa3a4806cc"
+        }
+      ],
+      "regression_refs": [
+        {
+          "path": "backend/tests/unit/core/test_game_tape_projection.py",
+          "lines": [
+            779,
+            823
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/unit/core/test_game_tape_projection.py#L779-L823",
+          "sha256": "13e20c32590dc3229245737eeb09ead5325ea834e0b5ef094d248c5b67fa9f45"
+        }
+      ],
+      "checks": [
+        "All five terminal Run statuses map to their live event types and messages.",
+        "Live owner rejects nonterminal Run values.",
+        "Repository and Step terminal-boundary assertions remain."
+      ]
+    },
+    {
+      "id": "O2",
+      "status": "retained-in-source",
+      "summary": "Guided relationships bind the selected visible hit by path, qualified name and source span; search and relationship bounds remain separate.",
+      "source_refs": [
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py",
+          "lines": [
+            16,
+            62
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_exploration.py#L16-L62",
+          "sha256": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0"
+        },
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py",
+          "lines": [
+            84,
+            109
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_exploration.py#L84-L109",
+          "sha256": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0"
+        }
+      ],
+      "regression_refs": [
+        {
+          "path": "backend/tests/integration/api/test_catalog_showcase.py",
+          "lines": [
+            232,
+            254
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/integration/api/test_catalog_showcase.py#L232-L254",
+          "sha256": "7c54ba877a1f8903de9eae2764c8ac59d4abdbe1ea984b6e2edbd97ec35bad71"
+        },
+        {
+          "path": "backend/tests/integration/api/test_catalog_showcase.py",
+          "lines": [
+            257,
+            360
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/integration/api/test_catalog_showcase.py#L257-L360",
+          "sha256": "7c54ba877a1f8903de9eae2764c8ac59d4abdbe1ea984b6e2edbd97ec35bad71"
+        }
+      ],
+      "checks": [
+        "Repeated qualified declarations require explicit selection.",
+        "The returned locality target must match path, qualified name and lines.",
+        "Outside-window or denied choices are refused; stale captured source returns a conflict.",
+        "A nontruncated search does not erase relationship call-limit qualification."
+      ]
+    },
+    {
+      "id": "O3",
+      "status": "retained-in-source",
+      "summary": "Both initial and follow-up prompts share loaded-producer and captured-source verification through _prompt_provenance.",
+      "source_refs": [
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py",
+          "lines": [
+            334,
+            396
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/agent_tools.py#L334-L396",
+          "sha256": "ac021a789473bbe9c9df26ae94919890167bb6a6d18727af4e9e4eeb8fbb3d73"
+        },
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py",
+          "lines": [
+            398,
+            463
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/agent_tools.py#L398-L463",
+          "sha256": "ac021a789473bbe9c9df26ae94919890167bb6a6d18727af4e9e4eeb8fbb3d73"
+        }
+      ],
+      "regression_refs": [
+        {
+          "path": "backend/tests/unit/integrations/test_hashmarks_agent_tools.py",
+          "lines": [
+            413,
+            428
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/unit/integrations/test_hashmarks_agent_tools.py#L413-L428",
+          "sha256": "a9642abc3610a493a28cf7f329f2c8854d90541ac756827086179f0e66ac76ef"
+        },
+        {
+          "path": "backend/tests/unit/integrations/test_hashmarks_agent_tools.py",
+          "lines": [
+            493,
+            519
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/unit/integrations/test_hashmarks_agent_tools.py#L493-L519",
+          "sha256": "a9642abc3610a493a28cf7f329f2c8854d90541ac756827086179f0e66ac76ef"
+        }
+      ],
+      "checks": [
+        "Producer implementation identity must match the loaded native runtime.",
+        "Capture identity must match the admitted source.",
+        "Both prompts preserve producer, producer_version, producer_implementation_identity, capture_identity, path_prefix and repository_absence.",
+        "Native presentation/source and budget validation remain in their corresponding prompt paths."
+      ]
+    }
+  ],
+  "known_limitations": [
+    {
+      "id": "consumer-version",
+      "disposition": "adoption-separate-from-producer-replay",
+      "summary": "Current consumer dependency remains 0.37.0. Running newer Hashmarks against this source does not establish consumer dependency adoption."
+    },
+    {
+      "id": "unaddressable-locator",
+      "disposition": "NO_CHANGE",
+      "summary": "Existing catalog fixture jobs::queue.py remains unsupported by locality. Current producer automatic profiling excludes unaddressable paths before selection and preserves valid siblings; explicit profile rejects whitespace aliases and unavailable locators. Oh-Goon verifies the returned target.",
+      "refs": [
+        {
+          "path": "backend/tests/integration/api/test_catalog_showcase.py",
+          "lines": [
+            307,
+            316
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/tests/integration/api/test_catalog_showcase.py#L307-L316",
+          "sha256": "7c54ba877a1f8903de9eae2764c8ac59d4abdbe1ea984b6e2edbd97ec35bad71"
+        },
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py",
+          "lines": [
+            43,
+            61
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_exploration.py#L43-L61",
+          "sha256": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0"
+        }
+      ]
+    },
+    {
+      "id": "bounded-selection",
+      "disposition": "intentional-boundary",
+      "summary": "Guided search limit8, locality depth1, call/ref limits8. Exact selections remain within the observed search window; bounded omission is not absence.",
+      "refs": [
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py",
+          "lines": [
+            29,
+            50
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_exploration.py#L29-L50",
+          "sha256": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0"
+        },
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_exploration.py",
+          "lines": [
+            97,
+            105
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_exploration.py#L97-L105",
+          "sha256": "f92062a0c79e3522bd21b565af3a26e143cdf263d021b280e95545a8ba1679a0"
+        }
+      ]
+    },
+    {
+      "id": "profile-entrypoint",
+      "disposition": "adoption-surface",
+      "summary": "Inspected CodeMap construction and guided/agent entrypoints do not explicitly select navigation_profile; direct current-producer replay is a distinct measurement.",
+      "refs": [
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/repository_scope.py",
+          "lines": [
+            164,
+            170
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/repository_scope.py#L164-L170",
+          "sha256": "7e448cc1e4421abeec54f3419a5100efee4f9a13cc311768366249d84ab2e441"
+        },
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/agent_tools.py",
+          "lines": [
+            466,
+            472
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/agent_tools.py#L466-L472",
+          "sha256": "ac021a789473bbe9c9df26ae94919890167bb6a6d18727af4e9e4eeb8fbb3d73"
+        }
+      ]
+    },
+    {
+      "id": "detailed-producer-provenance",
+      "disposition": "optional-interface-remains-unavailable",
+      "summary": "Detailed producer provenance returns None pending a supported producer API. Loaded identity itself uses the native Hashmarks owner.",
+      "refs": [
+        {
+          "path": "backend/src/oh_goon/integrations/hashmarks/runtime_contract.py",
+          "lines": [
+            20,
+            66
+          ],
+          "url": "https://github.com/oh-goon/oh-goon/blob/3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd/backend/src/oh_goon/integrations/hashmarks/runtime_contract.py#L20-L66",
+          "sha256": "70cc142df20e1541db86b04362ff1e1dcd0b7f2ab0fc48ce9e94e92a57ed898f"
+        }
+      ]
+    }
+  ]
+}

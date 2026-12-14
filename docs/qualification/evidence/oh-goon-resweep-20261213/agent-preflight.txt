@@ -1,0 +1,16 @@
+=== AGENT FINISH ===
+=== PORTABLE REPOSITORY HYGIENE ===
+PORTABLE HYGIENE PASS
+All checks passed!
+1109 files left unchanged
+1109 files already formatted
+All checks passed!
+AGENT FORMAT STATUS: VERIFIED
+AGENT FULL RUFF STATUS: VERIFIED
+Using CPython 3.11.18
+Creating virtual environment at: .ruff-venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 1 package in 260ms
+{"by_root": {}, "excess": 0, "functions": 0, "max_python_file_lines": 1600, "oversized_files": {}, "rule_findings": 0}

@@ -1,0 +1,30 @@
+F....................................................................... [ 81%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+_____________ test_syntax_smoke_exercises_real_profile_and_source ______________
+
+capsys = <_pytest.capture.CaptureFixture object at 0x7f04fd1925d0>
+
+    @pytest.mark.host_console_script
+    def test_syntax_smoke_exercises_real_profile_and_source(
+        capsys: pytest.CaptureFixture[str],
+    ) -> None:
+        executable = "hashmarks.exe" if os.name == "nt" else "hashmarks"
+        path = Path(sys.executable).with_name(executable)
+        assert (
+            release_contract.main(["standalone-syntax-smoke", "--artifact", str(path)]) == 0
+        )
+        evidence = json.loads(capsys.readouterr().out)
+>       assert (
+            evidence.pop("provider_implementation_identity")
+            == native_producer_implementation_identity()
+        )
+E       AssertionError: assert 'sha256:67793...b7f1ff23fcd00' == 'sha256:99cd2...c3c154d2d532e'
+E
+E         - sha256:99cd225fe88db52c589b7155f1ec23b86af80dfb792b80d094ec3c154d2d532e
+E         + sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00
+
+tests/test_standalone_syntax_smoke.py:25: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_standalone_syntax_smoke.py::test_syntax_smoke_exercises_real_profile_and_source
+1 failed, 87 passed in 17.29s

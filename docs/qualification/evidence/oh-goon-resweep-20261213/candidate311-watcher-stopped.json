@@ -1,0 +1,12 @@
+{
+  "phase": "candidate311-watcher",
+  "classification": "stopped-unqualified-runtime-attempt",
+  "exit_code": 130,
+  "code_map_opened": false,
+  "navigation_observations": 0,
+  "reason": "Replaced with matched Python3.12 corpus replay. Admitted Oh-Goon requires Python>=3.12,<3.15 and contains PEP695 type aliases.",
+  "driver": "dogfood_candidate_replay.py",
+  "log": "dogfood-candidate-replay-output.txt",
+  "replacement": "dogfood_replay312.py",
+  "qualification": "No candidate3.11 packet exists and none is counted as a pass."
+}

@@ -1,0 +1,2247 @@
+{
+  "producer_version": "0.37.0",
+  "head": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "cases": [
+    {
+      "name": "delimiter",
+      "members": {
+        "jobs::queue.py": "def entry():\n    a = 1\n    b = 2\n    return a + b\n",
+        "valid.py": "def entry():\n    return 7\n"
+      },
+      "operations": {
+        "search": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.find.v2",
+            "query": "entry",
+            "query_intent": "identifier",
+            "results": [
+              {
+                "path": "jobs::queue.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  4
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "valid.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "jobs::queue.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "valid.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              }
+            ],
+            "truncated": false,
+            "generation": 1,
+            "identity_generation": null,
+            "freshness": "unknown",
+            "scope": "indexed-visible-symbol-surface",
+            "completeness": "complete",
+            "observed_exact_match_count": 2,
+            "negative_evidence": "not-applicable",
+            "uniqueness_evidence": "not-applicable",
+            "omissions": [],
+            "admissibility_reasons": [
+              "repository-freshness-unknown"
+            ]
+          }
+        },
+        "automatic_limit_1": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:2ecbb7a01e6038fae177d7584eed67f6a328547477222238c54bbbc93a7794bb",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 1,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "valid.py::entry",
+                "language": "python",
+                "source_identity": "sha256:1f42cb9fccf9558dd6b21fd0cfae707729aaa35febfc1822f4eeed40a7e7ecea",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:11a50a78d47af380beda561c93cd67ab5228ab075c37ed09cbbb821c61dad9e5"
+          }
+        },
+        "automatic_full": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:2ecbb7a01e6038fae177d7584eed67f6a328547477222238c54bbbc93a7794bb",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 5,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "valid.py::entry",
+                "language": "python",
+                "source_identity": "sha256:1f42cb9fccf9558dd6b21fd0cfae707729aaa35febfc1822f4eeed40a7e7ecea",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:6410c54abad905962598313856d9747def744e3d6241f1269cea3846b6a35d1b"
+          }
+        },
+        "automatic_exact_path": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:2ecbb7a01e6038fae177d7584eed67f6a328547477222238c54bbbc93a7794bb",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "no-eligible-callables-observed",
+              "indexed_files": 1,
+              "admitted_files": 1,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 1,
+                  "files_without_parse_error": 1,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 1,
+                  "indexed_callables": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 1,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": "jobs::queue.py",
+              "limit": 5,
+              "eligible_count": 0,
+              "selected_count": 0,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 0,
+              "file_count": 0,
+              "context_lines": 0,
+              "verifier_file_count": 0
+            },
+            "targets": [],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:9f4ee75ab75b2a111b18f6fd6de528c877931a6b4cecac4a5b9d08fdb5d8d20e"
+          }
+        },
+        "explicit_profile": {
+          "status": "raised",
+          "exception": "KeyError",
+          "message": "'symbol not found: jobs::queue.py::entry'"
+        },
+        "explicit_locality": {
+          "status": "raised",
+          "exception": "KeyError",
+          "message": "'symbol not found: jobs::queue.py::entry'"
+        }
+      }
+    },
+    {
+      "name": "leading_space",
+      "members": {
+        " padded.py": "def entry():\n    a = 1\n    b = 2\n    return a + b\n",
+        "padded.py": "def entry():\n    return 7\n"
+      },
+      "operations": {
+        "search": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.find.v2",
+            "query": "entry",
+            "query_intent": "identifier",
+            "results": [
+              {
+                "path": " padded.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  4
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "padded.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": " padded.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "padded.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              }
+            ],
+            "truncated": false,
+            "generation": 1,
+            "identity_generation": null,
+            "freshness": "unknown",
+            "scope": "indexed-visible-symbol-surface",
+            "completeness": "complete",
+            "observed_exact_match_count": 2,
+            "negative_evidence": "not-applicable",
+            "uniqueness_evidence": "not-applicable",
+            "omissions": [],
+            "admissibility_reasons": [
+              "repository-freshness-unknown"
+            ]
+          }
+        },
+        "automatic_limit_1": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:e5fd7be1c0330643ec2c3c50f69997d367c8055ebe0c2dfea15b4164022ba900",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 1,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "padded.py::entry",
+                "language": "python",
+                "source_identity": "sha256:9de31fa8c061b709aae117433e2f686f388d3e73e14a6aa234f17b2675059d30",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:a1ca886285166e35805e6094d87ad4eb086f1832c18bcb85d411db15c542513b"
+          }
+        },
+        "automatic_full": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:e5fd7be1c0330643ec2c3c50f69997d367c8055ebe0c2dfea15b4164022ba900",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 5,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "padded.py::entry",
+                "language": "python",
+                "source_identity": "sha256:9de31fa8c061b709aae117433e2f686f388d3e73e14a6aa234f17b2675059d30",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:2f012e8a4646b512f62cefdf89770165d82eadc0bb78a7037dda43d5b07205cc"
+          }
+        },
+        "automatic_exact_path": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:e5fd7be1c0330643ec2c3c50f69997d367c8055ebe0c2dfea15b4164022ba900",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "no-eligible-callables-observed",
+              "indexed_files": 1,
+              "admitted_files": 1,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 1,
+                  "files_without_parse_error": 1,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 1,
+                  "indexed_callables": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 1,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": " padded.py",
+              "limit": 5,
+              "eligible_count": 0,
+              "selected_count": 0,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 0,
+              "file_count": 0,
+              "context_lines": 0,
+              "verifier_file_count": 0
+            },
+            "targets": [],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:9c2b8261afac1967f28c7eedda7ff93d35e8c0c5a722c59760a50a935da86c4f"
+          }
+        },
+        "explicit_profile": {
+          "status": "raised",
+          "exception": "ValueError",
+          "message": "navigation target components cannot have surrounding whitespace"
+        },
+        "explicit_locality": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.structural-locality.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:e5fd7be1c0330643ec2c3c50f69997d367c8055ebe0c2dfea15b4164022ba900",
+            "source_identity": "sha256:9de31fa8c061b709aae117433e2f686f388d3e73e14a6aa234f17b2675059d30",
+            "measurement_configuration_identity": "sha256:ef6409e5ff3cb02e693729146a3753e2e4cca5fd0a12980c8a10da44f40d09c7",
+            "target": " padded.py::entry",
+            "target_symbol_id": "padded.py::entry",
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "bounds": {
+              "max_depth": 2,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "target_resolution": "exact-path-qualname",
+              "call_resolution": "unambiguous-indexed-symbol-only",
+              "refresh": true
+            },
+            "nodes": [
+              {
+                "symbol_id": "padded.py::entry",
+                "path": "padded.py",
+                "qualname": "entry",
+                "name": "entry",
+                "kind": "function",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "navigation_depth": 0,
+                "file_digest": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6",
+                "forwarding_only": false,
+                "forwarding_provider": "python-ast",
+                "exact_callers": [],
+                "exact_caller_count": 0,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": [],
+                "symbol_source_identity": "sha256:9de31fa8c061b709aae117433e2f686f388d3e73e14a6aa234f17b2675059d30",
+                "symbol_evidence_identity": "sha256:2affb6a55f1027afa7e24c9e2af7260b55e22d3cb3527be152ff8e4cf6b9051c"
+              }
+            ],
+            "edges": [],
+            "unresolved_calls": [],
+            "external_or_unindexed_calls": [],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 2,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "claims": {
+              "refactor_recommendation": false,
+              "semantic_responsibility_inferred": false,
+              "ambiguous_calls_promoted_to_exact": false,
+              "execution_authority": false
+            },
+            "native_semantic_relationships": {
+              "authority": "scip-producer-claim-only",
+              "scope": "target-definition-start-line-only",
+              "producer_bindings": [],
+              "provider_capabilities": [],
+              "provider_status_truncated": false,
+              "target_resolution_truncated": false,
+              "target_resolutions": [],
+              "source_revision": {
+                "observed_at_import": [],
+                "observed_current": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6",
+                "same_as_current_observation": null,
+                "producer_claimed_revision": null,
+                "producer_claim_state": "not-captured-by-scip-adapter",
+                "binding_state": "unknown"
+              },
+              "observation_coverage": {
+                "state": "no-provider-observation",
+                "definition_scope": "exact-admitted-path-display-name-start-line",
+                "definitions_observed": 0,
+                "definition_limit": 128,
+                "relationship_limit_per_definition": 64,
+                "truncated": false,
+                "producer_response_completeness": "unknown",
+                "negative_evidence_admissible": false
+              },
+              "truncated": false,
+              "negative_evidence_admissible": false,
+              "relationships": []
+            },
+            "resource_lifecycle": {
+              "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+              "repository_identity": "sha256:e5fd7be1c0330643ec2c3c50f69997d367c8055ebe0c2dfea15b4164022ba900",
+              "generation": 1,
+              "stale": null,
+              "producer": {
+                "version": "0.37.0",
+                "rules": "python-filesystem-source-bindings.v1",
+                "implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00"
+              },
+              "scope": [
+                "padded.py"
+              ],
+              "bounds": {
+                "max_depth": 2,
+                "calls_per_symbol": 64,
+                "references_per_symbol": 256,
+                "symbols_per_anchor": 256,
+                "candidate_paths": 10000,
+                "observations": 256
+              },
+              "source_revisions": {
+                "padded.py": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6"
+              },
+              "coverage": {
+                "completeness": "complete-within-supported-scope",
+                "truncated": false,
+                "negative_evidence_admissible": false,
+                "runtime_protection": "unverified"
+              },
+              "operations": [],
+              "observations": [],
+              "unresolved": [],
+              "accounting": {
+                "requested_paths": 1,
+                "considered_paths": 1,
+                "bounded_paths": 0,
+                "analyzed_paths": 1,
+                "failed_paths": 0,
+                "observed": 0,
+                "returned": 0,
+                "omitted": 0
+              },
+              "authority": "repository-evidence-only",
+              "execution_effect": "none",
+              "observation_identity": "sha256:9ea7ac3b0b7b0d1d25a2b0da32c2e8b169c8fc6b44a7eec97a017d9e74e3c4a8"
+            },
+            "evidence_identity": "sha256:3d926811e4d9ab19d360be16e6e25f4aa196ec409a55b95cada602595eca739d"
+          }
+        }
+      }
+    },
+    {
+      "name": "unicode_leading_space",
+      "members": {
+        " wide.py": "def entry():\n    a = 1\n    b = 2\n    return a + b\n",
+        "wide.py": "def entry():\n    return 7\n"
+      },
+      "operations": {
+        "search": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.find.v2",
+            "query": "entry",
+            "query_intent": "identifier",
+            "results": [
+              {
+                "path": "wide.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": " wide.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  4
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "wide.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              },
+              {
+                "path": " wide.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              }
+            ],
+            "truncated": false,
+            "generation": 1,
+            "identity_generation": null,
+            "freshness": "unknown",
+            "scope": "indexed-visible-symbol-surface",
+            "completeness": "complete",
+            "observed_exact_match_count": 2,
+            "negative_evidence": "not-applicable",
+            "uniqueness_evidence": "not-applicable",
+            "omissions": [],
+            "admissibility_reasons": [
+              "repository-freshness-unknown"
+            ]
+          }
+        },
+        "automatic_limit_1": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:b0363fe5e3e2e31578f922945e1e8ca1f6b7ae4bc87cd914cacc8644802ff63e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 1,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "wide.py::entry",
+                "language": "python",
+                "source_identity": "sha256:6956cc32f6953e69a1eb4a92373c5c94305f6565ac95d1eb5adf70cb54078c9d",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:dcba9fc4867b93e5919e6de5a8182898991539a2681e73a1b83071300a5d0e06"
+          }
+        },
+        "automatic_full": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:b0363fe5e3e2e31578f922945e1e8ca1f6b7ae4bc87cd914cacc8644802ff63e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 5,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 2,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "wide.py::entry",
+                "language": "python",
+                "source_identity": "sha256:6956cc32f6953e69a1eb4a92373c5c94305f6565ac95d1eb5adf70cb54078c9d",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:9a42b0fa0b271e1e6a56725877f7b29a29dcc0c19fe7205e586b489f345bd246"
+          }
+        },
+        "automatic_exact_path": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:b0363fe5e3e2e31578f922945e1e8ca1f6b7ae4bc87cd914cacc8644802ff63e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "no-eligible-callables-observed",
+              "indexed_files": 1,
+              "admitted_files": 1,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 1,
+                  "files_without_parse_error": 1,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 1,
+                  "indexed_callables": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 1,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": " wide.py",
+              "limit": 5,
+              "eligible_count": 0,
+              "selected_count": 0,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 0,
+              "file_count": 0,
+              "context_lines": 0,
+              "verifier_file_count": 0
+            },
+            "targets": [],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:5388034dab346a428ed79c4246fef8fbd95c538ac2613470fd386d64dc04262c"
+          }
+        },
+        "explicit_profile": {
+          "status": "raised",
+          "exception": "ValueError",
+          "message": "navigation target components cannot have surrounding whitespace"
+        },
+        "explicit_locality": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.structural-locality.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:b0363fe5e3e2e31578f922945e1e8ca1f6b7ae4bc87cd914cacc8644802ff63e",
+            "source_identity": "sha256:6956cc32f6953e69a1eb4a92373c5c94305f6565ac95d1eb5adf70cb54078c9d",
+            "measurement_configuration_identity": "sha256:ef6409e5ff3cb02e693729146a3753e2e4cca5fd0a12980c8a10da44f40d09c7",
+            "target": " wide.py::entry",
+            "target_symbol_id": "wide.py::entry",
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "bounds": {
+              "max_depth": 2,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "target_resolution": "exact-path-qualname",
+              "call_resolution": "unambiguous-indexed-symbol-only",
+              "refresh": true
+            },
+            "nodes": [
+              {
+                "symbol_id": "wide.py::entry",
+                "path": "wide.py",
+                "qualname": "entry",
+                "name": "entry",
+                "kind": "function",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "navigation_depth": 0,
+                "file_digest": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6",
+                "forwarding_only": false,
+                "forwarding_provider": "python-ast",
+                "exact_callers": [],
+                "exact_caller_count": 0,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": [],
+                "symbol_source_identity": "sha256:6956cc32f6953e69a1eb4a92373c5c94305f6565ac95d1eb5adf70cb54078c9d",
+                "symbol_evidence_identity": "sha256:fb360d3f73d7ac616afe9a1ea81b663a230272a52752417a664b05360c43807a"
+              }
+            ],
+            "edges": [],
+            "unresolved_calls": [],
+            "external_or_unindexed_calls": [],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 2,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "claims": {
+              "refactor_recommendation": false,
+              "semantic_responsibility_inferred": false,
+              "ambiguous_calls_promoted_to_exact": false,
+              "execution_authority": false
+            },
+            "native_semantic_relationships": {
+              "authority": "scip-producer-claim-only",
+              "scope": "target-definition-start-line-only",
+              "producer_bindings": [],
+              "provider_capabilities": [],
+              "provider_status_truncated": false,
+              "target_resolution_truncated": false,
+              "target_resolutions": [],
+              "source_revision": {
+                "observed_at_import": [],
+                "observed_current": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6",
+                "same_as_current_observation": null,
+                "producer_claimed_revision": null,
+                "producer_claim_state": "not-captured-by-scip-adapter",
+                "binding_state": "unknown"
+              },
+              "observation_coverage": {
+                "state": "no-provider-observation",
+                "definition_scope": "exact-admitted-path-display-name-start-line",
+                "definitions_observed": 0,
+                "definition_limit": 128,
+                "relationship_limit_per_definition": 64,
+                "truncated": false,
+                "producer_response_completeness": "unknown",
+                "negative_evidence_admissible": false
+              },
+              "truncated": false,
+              "negative_evidence_admissible": false,
+              "relationships": []
+            },
+            "resource_lifecycle": {
+              "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+              "repository_identity": "sha256:b0363fe5e3e2e31578f922945e1e8ca1f6b7ae4bc87cd914cacc8644802ff63e",
+              "generation": 1,
+              "stale": null,
+              "producer": {
+                "version": "0.37.0",
+                "rules": "python-filesystem-source-bindings.v1",
+                "implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00"
+              },
+              "scope": [
+                "wide.py"
+              ],
+              "bounds": {
+                "max_depth": 2,
+                "calls_per_symbol": 64,
+                "references_per_symbol": 256,
+                "symbols_per_anchor": 256,
+                "candidate_paths": 10000,
+                "observations": 256
+              },
+              "source_revisions": {
+                "wide.py": "188ed86691bdefa30fe2732ba222e5fa1c8853f85481250766bea9c5ba6988e6"
+              },
+              "coverage": {
+                "completeness": "complete-within-supported-scope",
+                "truncated": false,
+                "negative_evidence_admissible": false,
+                "runtime_protection": "unverified"
+              },
+              "operations": [],
+              "observations": [],
+              "unresolved": [],
+              "accounting": {
+                "requested_paths": 1,
+                "considered_paths": 1,
+                "bounded_paths": 0,
+                "analyzed_paths": 1,
+                "failed_paths": 0,
+                "observed": 0,
+                "returned": 0,
+                "omitted": 0
+              },
+              "authority": "repository-evidence-only",
+              "execution_effect": "none",
+              "observation_identity": "sha256:1f66c4c71789b1a0552c015211239c58601986611fdd178b523167443cdc4304"
+            },
+            "evidence_identity": "sha256:b44de0fcf769dda136414809fdbdb4ba7c606d0d6e62f68881e8d912ea5703d6"
+          }
+        }
+      }
+    },
+    {
+      "name": "interior_space",
+      "members": {
+        "with space.py": "def entry():\n    a = 1\n    b = 2\n    return a + b\n",
+        "valid.py": "def entry():\n    return 7\n"
+      },
+      "operations": {
+        "search": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.find.v2",
+            "query": "entry",
+            "query_intent": "identifier",
+            "results": [
+              {
+                "path": "valid.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  2
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "with space.py",
+                "score": 390.0,
+                "kind": "function",
+                "name": "entry",
+                "qualname": "entry",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  4
+                ],
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "valid.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              },
+              {
+                "path": "with space.py",
+                "score": 36.0,
+                "kind": "file",
+                "name": null,
+                "qualname": null,
+                "signature": null,
+                "lines": null,
+                "evidence_visibility": "source"
+              }
+            ],
+            "truncated": false,
+            "generation": 1,
+            "identity_generation": null,
+            "freshness": "unknown",
+            "scope": "indexed-visible-symbol-surface",
+            "completeness": "complete",
+            "observed_exact_match_count": 2,
+            "negative_evidence": "not-applicable",
+            "uniqueness_evidence": "not-applicable",
+            "omissions": [],
+            "admissibility_reasons": [
+              "repository-freshness-unknown"
+            ]
+          }
+        },
+        "automatic_limit_1": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 1,
+              "eligible_count": 2,
+              "selected_count": 1,
+              "omitted_count": 1
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 4,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "with space.py::entry",
+                "language": "python",
+                "source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+                "lines": [
+                  1,
+                  4
+                ],
+                "span_lines": 4,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 4,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 4,
+                  "bytes": 50
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:f260658dc6f14c74fd275c11e02f3373a96b9f4c8918c99ef5a2577aff8e95bc"
+          }
+        },
+        "automatic_full": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 2,
+              "admitted_files": 2,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 2,
+                  "files_without_parse_error": 2,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 2,
+                  "indexed_callables": 2,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 2,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": ".",
+              "limit": 5,
+              "eligible_count": 2,
+              "selected_count": 2,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 2,
+              "file_count": 2,
+              "context_lines": 6,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "with space.py::entry",
+                "language": "python",
+                "source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+                "lines": [
+                  1,
+                  4
+                ],
+                "span_lines": 4,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 4,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 4,
+                  "bytes": 50
+                }
+              },
+              {
+                "target": "valid.py::entry",
+                "language": "python",
+                "source_identity": "sha256:1f42cb9fccf9558dd6b21fd0cfae707729aaa35febfc1822f4eeed40a7e7ecea",
+                "lines": [
+                  1,
+                  2
+                ],
+                "span_lines": 2,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 2,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 2,
+                  "bytes": 26
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:f7fbc53b3f0fdbfbedf002caf86a6c4c8a83b76d7d527ad991d9c1bef7660383"
+          }
+        },
+        "automatic_exact_path": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "scoped-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 1,
+              "admitted_files": 1,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 1,
+                  "files_without_parse_error": 1,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 1,
+                  "indexed_callables": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 1,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "longest-indexed-callables",
+              "path": "with space.py",
+              "limit": 5,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 4,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "with space.py::entry",
+                "language": "python",
+                "source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+                "lines": [
+                  1,
+                  4
+                ],
+                "span_lines": 4,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 4,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 4,
+                  "bytes": 50
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:2f8705c89c5a351568d4e3b9613c1aee710231a7c311a55150c8f3b238093da2"
+          }
+        },
+        "explicit_profile": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.navigation-profile.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+            "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+            "bounds": {
+              "max_depth": 1,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "verification_preview_per_target": 3,
+              "overlap": false
+            },
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "coverage": {
+              "scope": "target-files",
+              "basis": "source-visible-indexed-files",
+              "selection_state": "targets-observed",
+              "indexed_files": 1,
+              "admitted_files": 1,
+              "excluded_files": {},
+              "languages": [
+                {
+                  "language": "python",
+                  "indexed_files": 1,
+                  "files_without_parse_error": 1,
+                  "syntax_unavailable_files": 0,
+                  "parse_error_files": 0,
+                  "indexed_symbols": 1,
+                  "indexed_callables": 1,
+                  "indexed_call_edges": 0,
+                  "indexed_import_edges": 0,
+                  "declaration_basis": "python-ast",
+                  "syntax_qualified_files": 1,
+                  "builtin_call_extraction": "python-ast",
+                  "call_evidence_basis": "indexed-call-edges",
+                  "reference_basis": "bounded-indexed-edge-name-candidates",
+                  "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+                  "relationship_completeness": "not-established"
+                }
+              ],
+              "negative_evidence_admissible": false
+            },
+            "selection": {
+              "basis": "explicit",
+              "path": null,
+              "limit": 1,
+              "eligible_count": 1,
+              "selected_count": 1,
+              "omitted_count": 0
+            },
+            "summary": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "context_lines": 4,
+              "verifier_file_count": 0
+            },
+            "targets": [
+              {
+                "target": "with space.py::entry",
+                "language": "python",
+                "source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+                "lines": [
+                  1,
+                  4
+                ],
+                "span_lines": 4,
+                "dimensions": {
+                  "symbol_count": 1,
+                  "file_count": 1,
+                  "max_navigation_depth": 0,
+                  "forwarding_only_symbol_count": 0,
+                  "forwarding_unknown_symbol_count": 0,
+                  "context_lines": 4,
+                  "verifier_file_count": 0,
+                  "cross_file_symbol_count": 0,
+                  "unresolved_call_count": 0,
+                  "external_or_unindexed_call_count": 0,
+                  "target_exact_caller_count": 0
+                },
+                "coverage": {
+                  "call_analysis": "bounded-static",
+                  "call_limit_reached": false,
+                  "candidate_search_bounded": false,
+                  "caller_reference_bound_complete": true,
+                  "unresolved_caller_candidates": 0
+                },
+                "verification_paths": [],
+                "verification_path_reasons": [],
+                "exact_test_caller_files": 0,
+                "verification_paths_omitted": 0,
+                "file": {
+                  "lines": 4,
+                  "bytes": 50
+                }
+              }
+            ],
+            "negative_evidence_admissible": false,
+            "execution_effect": "none",
+            "evidence_identity": "sha256:c8b760906f207f2cf05f3e8a39b85ee6c88bb889d72aa6a4151c5e9c288a90f0"
+          }
+        },
+        "explicit_locality": {
+          "status": "returned",
+          "packet": {
+            "schema": "hashmarks.structural-locality.v1",
+            "provider": "hashmarks",
+            "provider_version": "0.37.0",
+            "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+            "parser_provenance": {
+              "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+              "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+            },
+            "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+            "source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+            "measurement_configuration_identity": "sha256:ef6409e5ff3cb02e693729146a3753e2e4cca5fd0a12980c8a10da44f40d09c7",
+            "target": "with space.py::entry",
+            "target_symbol_id": "with space.py::entry",
+            "freshness": {
+              "generation": 1,
+              "identity_generation": null,
+              "stale": null,
+              "state": "current",
+              "basis": "explicit-sync"
+            },
+            "bounds": {
+              "max_depth": 2,
+              "call_limit_per_symbol": 64,
+              "ref_limit_per_symbol": 256,
+              "verification_max_depth": 3,
+              "target_resolution": "exact-path-qualname",
+              "call_resolution": "unambiguous-indexed-symbol-only",
+              "refresh": true
+            },
+            "nodes": [
+              {
+                "symbol_id": "with space.py::entry",
+                "path": "with space.py",
+                "qualname": "entry",
+                "name": "entry",
+                "kind": "function",
+                "signature": "def entry()",
+                "lines": [
+                  1,
+                  4
+                ],
+                "navigation_depth": 0,
+                "file_digest": "dd0df6ceddee3e3a0fef8e7e72b21aee65ca7bcde8b095641c7190a48c5e7cf1",
+                "forwarding_only": false,
+                "forwarding_provider": "python-ast",
+                "exact_callers": [],
+                "exact_caller_count": 0,
+                "caller_reference_bound_complete": true,
+                "unresolved_caller_candidates": [],
+                "symbol_source_identity": "sha256:dd8f8489067ed855bb2d1cbd2aa3260f966d9eceb4adc45e168ba272dd7c771d",
+                "symbol_evidence_identity": "sha256:1f5aa6e26314ecc6d06aef6cd107d64d935d4f172b258cf17ebea565cbdfdc7c"
+              }
+            ],
+            "edges": [],
+            "unresolved_calls": [],
+            "external_or_unindexed_calls": [],
+            "verification_paths": [],
+            "verification_path_reasons": [],
+            "dimensions": {
+              "symbol_count": 1,
+              "file_count": 1,
+              "max_navigation_depth": 0,
+              "forwarding_only_symbol_count": 0,
+              "forwarding_unknown_symbol_count": 0,
+              "context_lines": 4,
+              "verifier_file_count": 0,
+              "cross_file_symbol_count": 0,
+              "unresolved_call_count": 0,
+              "external_or_unindexed_call_count": 0,
+              "target_exact_caller_count": 0
+            },
+            "claims": {
+              "refactor_recommendation": false,
+              "semantic_responsibility_inferred": false,
+              "ambiguous_calls_promoted_to_exact": false,
+              "execution_authority": false
+            },
+            "native_semantic_relationships": {
+              "authority": "scip-producer-claim-only",
+              "scope": "target-definition-start-line-only",
+              "producer_bindings": [],
+              "provider_capabilities": [],
+              "provider_status_truncated": false,
+              "target_resolution_truncated": false,
+              "target_resolutions": [],
+              "source_revision": {
+                "observed_at_import": [],
+                "observed_current": "dd0df6ceddee3e3a0fef8e7e72b21aee65ca7bcde8b095641c7190a48c5e7cf1",
+                "same_as_current_observation": null,
+                "producer_claimed_revision": null,
+                "producer_claim_state": "not-captured-by-scip-adapter",
+                "binding_state": "unknown"
+              },
+              "observation_coverage": {
+                "state": "no-provider-observation",
+                "definition_scope": "exact-admitted-path-display-name-start-line",
+                "definitions_observed": 0,
+                "definition_limit": 128,
+                "relationship_limit_per_definition": 64,
+                "truncated": false,
+                "producer_response_completeness": "unknown",
+                "negative_evidence_admissible": false
+              },
+              "truncated": false,
+              "negative_evidence_admissible": false,
+              "relationships": []
+            },
+            "resource_lifecycle": {
+              "schema": "hashmarks.python-filesystem-lifecycle-observation.v1",
+              "repository_identity": "sha256:308d4a91180789bbe632c67ece9a301ed92878a05ecf352e296366797ec6828e",
+              "generation": 1,
+              "stale": null,
+              "producer": {
+                "version": "0.37.0",
+                "rules": "python-filesystem-source-bindings.v1",
+                "implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00"
+              },
+              "scope": [
+                "with space.py"
+              ],
+              "bounds": {
+                "max_depth": 2,
+                "calls_per_symbol": 64,
+                "references_per_symbol": 256,
+                "symbols_per_anchor": 256,
+                "candidate_paths": 10000,
+                "observations": 256
+              },
+              "source_revisions": {
+                "with space.py": "dd0df6ceddee3e3a0fef8e7e72b21aee65ca7bcde8b095641c7190a48c5e7cf1"
+              },
+              "coverage": {
+                "completeness": "complete-within-supported-scope",
+                "truncated": false,
+                "negative_evidence_admissible": false,
+                "runtime_protection": "unverified"
+              },
+              "operations": [],
+              "observations": [],
+              "unresolved": [],
+              "accounting": {
+                "requested_paths": 1,
+                "considered_paths": 1,
+                "bounded_paths": 0,
+                "analyzed_paths": 1,
+                "failed_paths": 0,
+                "observed": 0,
+                "returned": 0,
+                "omitted": 0
+              },
+              "authority": "repository-evidence-only",
+              "execution_effect": "none",
+              "observation_identity": "sha256:7353798eeaa540752f32594f2300ba9c9139293ec1acd984f89707b685d1b756"
+            },
+            "evidence_identity": "sha256:f7a5bcd8fe98c8aa61a6942ab7006695d0061ab311a535c290e8450be8639c1a"
+          }
+        }
+      }
+    }
+  ]
+}

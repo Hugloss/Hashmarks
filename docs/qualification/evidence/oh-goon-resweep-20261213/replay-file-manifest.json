@@ -1,0 +1,112 @@
+{
+  "scope": "completed matched-Python3.12.16 real Oh-Goon navigation resweep",
+  "candidate_source_commit": "5f03c6544c962c06d034354c46422426988652a9",
+  "candidate_source_tree": "882038b7b800fb3b915e262e49ed44c2b5891f86",
+  "baseline_source_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "consumer_revisions": {
+    "frozen": "9dd7f9a1de0ee29f3f9f324cc4eb3ef5c704f025",
+    "current": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd"
+  },
+  "results": {
+    "complete_raw_receipts": 4,
+    "profile_packets": 12,
+    "paired_profile_comparisons": 6,
+    "selected_target_comparisons": 44,
+    "semantic_changed_fields": 0,
+    "selected_source_hashes_equal": true,
+    "producer_python_bytes_unchanged": true,
+    "consumer_status_before_after_clean": true
+  },
+  "qualified_raw_receipts": [
+    "dogfood-sweep-evidence/baseline312-frozen-replay.json",
+    "dogfood-sweep-evidence/candidate312-frozen-replay.json",
+    "dogfood-sweep-evidence/baseline312-current-replay.json",
+    "dogfood-sweep-evidence/candidate312-current-replay.json"
+  ],
+  "comparisons": [
+    "dogfood-sweep-evidence/replay-comparison.json",
+    "dogfood-sweep-evidence/frozen-comparison-312.json",
+    "dogfood-sweep-evidence/historical-comparison-312.json"
+  ],
+  "diagnostic_and_recovery_records": [
+    "dogfood-sweep-evidence/baseline-frozen-replay.json",
+    "dogfood-sweep-evidence/candidate311-watcher-stopped.json",
+    "dogfood-sweep-evidence/candidate312-frozen-preparation-attempt1.json"
+  ],
+  "drivers": [
+    "dogfood_sweep_replay.py",
+    "dogfood_candidate_replay.py",
+    "dogfood_replay312_initial.py",
+    "dogfood_replay312_before_directory_copy.py",
+    "dogfood_replay312.py",
+    "dogfood_replay312_sequence.py",
+    "dogfood_replay312_resume.py",
+    "dogfood_replay_compare.py"
+  ],
+  "logs": [
+    "dogfood-sweep-replay-output.txt",
+    "dogfood-candidate-replay-output.txt",
+    "dogfood-replay312-sequence-output.txt",
+    "dogfood-replay312-resume-output.txt",
+    "dogfood-baseline312-frozen-output.txt",
+    "dogfood-candidate312-frozen-preparation-attempt1-output.txt",
+    "dogfood-candidate312-frozen-output.txt",
+    "dogfood-baseline312-current-output.txt",
+    "dogfood-candidate312-current-output.txt"
+  ],
+  "declared_provenance_exclusion_paths": [
+    "/provider_implementation_identity",
+    "/parser_provenance",
+    "/measurement_configuration_identity",
+    "/evidence_identity",
+    "/freshness/generation",
+    "/overlap/cursor_prefix"
+  ],
+  "observed_provenance_change_paths": [
+    "/provider_implementation_identity",
+    "/parser_provenance/parser_configuration_identity",
+    "/measurement_configuration_identity",
+    "/evidence_identity",
+    "/freshness/generation",
+    "/overlap/cursor_prefix"
+  ],
+  "comparison_authority_retained": "Repository/source identities, source byte hashes, bounds, counts, coverage states, selection, all target facts and overlap facts; no arbitrary identity removal.",
+  "revision_transition_proof": "baseline312-current-replay.json#/revision_transition records native Git9dd7f9a→3594bda after both frozen CodeMaps closed; candidate312-current repeats that record. Both current phases copied their own prior-phase state and used ordinary sync.",
+  "workspace_final_state": {
+    "path": "/workspace/scratch/78f17a3e3b18/Oh-Goon-frozen",
+    "sha": "3594bda5f7c60ba2f4f357c217efd9dfb5dbf9dd",
+    "status": "clean"
+  },
+  "diagnostic_limitations": [
+    "Python3.11 frozen baseline has3 diagnostic packets. It is not final qualification because Oh-Goon requires>=3.12 and contains PEP695 syntax.",
+    "No baseline-current-replay.json exists: no complete current3.11 observation is claimed.",
+    "The candidate3.11 watcher was stopped with exit130 before opening CodeMap or producing a profile packet.",
+    "Candidate3.12 preparation attempt1 exited1 on an empty context-cas directory before opening CodeMap. Its log/record are preserved. Normal directory copying repaired the harness; candidate-frozen and both current phases then exited0 without rerunning the completed baseline.",
+    "Repeated faulthandler Timeout(0:03:00) lines are diagnostic stack snapshots, not process deadlines or test failures.",
+    "Historical3.14 and present3.12 have identical selected semantic fields in the two original frozen requests; no timing comparison is made."
+  ],
+  "workspace_only_state": "SQLite index/artifact databases and the partial preparation backup are reproducible workspace state, not PR artifacts. Backup methods and digests are retained in raw receipts.",
+  "retained_file_mapping": {
+    "dogfood-sweep-evidence/baseline312-frozen-replay.json": "baseline312-frozen-replay.json",
+    "dogfood-sweep-evidence/candidate312-frozen-replay.json": "candidate312-frozen-replay.json",
+    "dogfood-sweep-evidence/baseline312-current-replay.json": "baseline312-current-replay.json",
+    "dogfood-sweep-evidence/candidate312-current-replay.json": "candidate312-current-replay.json",
+    "dogfood-sweep-evidence/replay-comparison.json": "replay-comparison.json",
+    "dogfood-sweep-evidence/frozen-comparison-312.json": "frozen-comparison-312.json",
+    "dogfood-sweep-evidence/historical-comparison-312.json": "historical-comparison-312.json",
+    "dogfood-sweep-evidence/baseline-frozen-replay.json": "diagnostic-python311-frozen.json",
+    "dogfood-sweep-evidence/candidate311-watcher-stopped.json": "candidate311-watcher-stopped.json",
+    "dogfood-sweep-evidence/candidate312-frozen-preparation-attempt1.json": "candidate312-frozen-preparation-attempt1.json",
+    "dogfood-sweep-replay-output.txt": "diagnostic-python311-output.txt",
+    "dogfood-candidate-replay-output.txt": "dogfood-candidate-replay-output.txt",
+    "dogfood-replay312-sequence-output.txt": "dogfood-replay312-sequence-output.txt",
+    "dogfood-replay312-resume-output.txt": "dogfood-replay312-resume-output.txt",
+    "dogfood-baseline312-frozen-output.txt": "dogfood-baseline312-frozen-output.txt",
+    "dogfood-candidate312-frozen-preparation-attempt1-output.txt": "dogfood-candidate312-frozen-preparation-attempt1-output.txt",
+    "dogfood-candidate312-frozen-output.txt": "dogfood-candidate312-frozen-output.txt",
+    "dogfood-baseline312-current-output.txt": "dogfood-baseline312-current-output.txt",
+    "dogfood-candidate312-current-output.txt": "dogfood-candidate312-current-output.txt"
+  },
+  "retained_driver_container": "reproduction-drivers.json#/drivers",
+  "retained_driver_hashes": "reproduction-drivers.json#/driver_sha256"
+}
