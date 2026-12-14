@@ -287,7 +287,12 @@ Instead, project the already-produced public packet with the supported,
 read-only Python adapter:
 
 ```python
-from hashmarks import CodeMap, overlap_evidence_page, overlap_evidence_pages
+from hashmarks import (
+    CodeMap,
+    navigation_target_evidence,
+    overlap_evidence_page,
+    overlap_evidence_pages,
+)
 
 with CodeMap(".") as repository:
     packet = repository.structure.navigation_profile(
@@ -304,6 +309,9 @@ with CodeMap(".") as repository:
             overlap_cursor=defaults.next_group_cursor,
         )
     all_families = overlap_evidence_pages(packet)
+    target_details = navigation_target_evidence(packet)
+    for row in target_details.targets:
+        print(row["target"], row["dimensions"])
 ```
 
 `overlap_evidence_page(packet, family)` and
@@ -316,6 +324,19 @@ packet or prove its freshness. The consumer must obtain a new source-qualified
 profile when current evidence is required. The five family names live in
 `hashmarks.OVERLAP_EVIDENCE_FAMILIES`; no private fingerprints or authored
 literal values are added to the public API.
+
+Navigation target details (one-hop calls, measured spans, bounded verification
+witnesses and their qualifications) are available from the same public packet
+through `navigation_target_evidence(packet)`, returning a detached
+`NavigationTargetEvidence` with `targets`, `summary`, `selection`, `coverage`,
+`freshness`, and the repository/measurement/evidence identities. Use
+`.target("path.py::qualname")` or `.target_records()` for independent copies.
+These offline accessors do **not** make a stored packet fresh. A live CodeMap
+instance can reuse one bounded set of target calculations across requests
+after **re-reading** its contributing indexed source revisions. It does not
+reuse source bytes, ASTs or final packet identities. Overlap scanning may also
+reuse line counts already derived from the exact indexed revision within that
+request, after its own canonical source read; no file revision check is removed.
 
 The scan defaults to 256 files in path order and up to 8 MiB of source.
 An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can

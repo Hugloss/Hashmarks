@@ -112,3 +112,37 @@ A CLI process started for each request does not share the live in-memory group
 snapshot. The public offline adapter *can* reuse saved, previously received
 packets without I/O, but a saved packet alone cannot authorize a fresh source
 claim. Consumers own their decisions, including extracting generic methods.
+
+## Follow-up — target-locality reuse and shared line observations
+
+Further inspection found that group pagination also repeatedly calls the
+one-hop target graph and verification measurements, even when the target
+selection and repository evidence are unchanged. The new bounded per-structure
+`_NavigationTargetSnapshot` retains *only* derived public target rows, summary,
+source byte sizes and line bounds (never raw bytes or AST trees). It requires
+matching generation, full workspace fingerprint, policy, producer, grammar,
+selection, eligible count and target list. Before replay, each contributor
+file passes canonical `ensure_current` and `member(...include_bytes=True)`
+checks against the indexed revision. A failed check causes remeasurement.
+The cache is bypassed when more than 64 source contributors were measured or
+any contributor's source bytes/line bound could not be qualified.
+
+The first overlap pass can reuse the line counts already derived by target
+measurement for *identical indexed source revisions*, after the overlap's
+independent canonical byte read. No source-file read or freshness check is
+skipped. A consumer-accessible `navigation_target_evidence(packet)` adapter
+projects target rows, summary, coverage, selection, freshness and identities
+from a previously produced profile; it does not fetch current evidence or
+access private caches.
+
+An instrumented 2-settings/1-worker fixture containing 54 shared default
+groups and three genuine target functions asserts a 7-page default navigation
+sequence now performs **3** target measurements rather than **21**, while
+still synchronizing the repository seven times and rereading target source
+on every continuation. The first overlap pass avoids **one** duplicate
+line-count derivation for the worker file (two settings remain). The public
+packet output is compared exactly against uncached remeasurement. These are
+**work counts**, not measured latency improvements. Source drift, mutation,
+cache-bound fallback and unavailable-observation fallback retain negative
+controls. A cached packet alone never certifies current source or behavioral
+equivalence.
