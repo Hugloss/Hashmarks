@@ -257,12 +257,18 @@ def _names(facts: _Observations, family: str) -> list[OverlapGroup]:
 
 
 def _defaults(facts: _Observations) -> list[OverlapGroup]:
+    """Build default-value groups in one pass over their occurrence records."""
     groups = []
     for key, occurrences in sorted(facts.defaults.items()):
-        sites = [site for site, _ in occurrences]
-        if len({site.path for site in sites}) < 2:
+        sites: list[OverlapSite] = []
+        paths: set[str] = set()
+        literals: set[tuple[type, object] | None] = set()
+        for site, value in occurrences:
+            sites.append(site)
+            paths.add(site.path)
+            literals.add(value)
+        if len(paths) < 2:
             continue
-        literals = {value for _, value in occurrences}
         state = "matching-literals" if len(literals) == 1 else "different-literals"
         groups.append(
             _group(
@@ -275,29 +281,32 @@ def _defaults(facts: _Observations) -> list[OverlapGroup]:
 
 
 def _shapes(facts: _Observations) -> list[OverlapGroup]:
-    """Expose syntax similarity and variation, never behavioral equivalence."""
+    """Qualify sites and exact differences before deriving shape details."""
     groups = []
     for occurrences in facts.shapes.values():
-        sites = [site for site, _ in occurrences]
-        observations = [observation for _, observation in occurrences]
-        if len({site.path for site in sites}) < 2:
-            continue
-        if len({item.exact for item in observations}) == 1:
-            continue  # The exact-body family already describes these sites.
+        sites: list[OverlapSite] = []
+        paths: set[str] = set()
+        exact: set[bytes | None] = set()
+        for site, observation in occurrences:
+            sites.append(site)
+            paths.add(site.path)
+            exact.add(observation.exact)
+        if len(paths) < 2 or len(exact) == 1:
+            continue  # Single-file or exact-body groups provide no shape evidence.
+
+        identifiers: set[bytes | None] = set()
+        literals: set[bytes | None] = set()
+        for _site, observation in occurrences:
+            identifiers.add(observation.identifiers)
+            literals.add(observation.literals)
         groups.append(
             _group(
                 sites,
                 syntax="identifier-and-literal-normalized",
                 identifier_spellings=(
-                    "matching"
-                    if len({item.identifiers for item in observations}) == 1
-                    else "different"
+                    "matching" if len(identifiers) == 1 else "different"
                 ),
-                literal_values=(
-                    "matching"
-                    if len({item.literals for item in observations}) == 1
-                    else "different"
-                ),
+                literal_values="matching" if len(literals) == 1 else "different",
                 semantic_equivalence="not-established",
             )
         )
