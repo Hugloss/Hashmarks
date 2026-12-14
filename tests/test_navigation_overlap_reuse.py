@@ -208,7 +208,7 @@ def test_policy_change_cannot_replay_prior_sample(tmp_path: Path) -> None:
             assert observe.call_count == 2
 
 
-def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
+def test_preview_change_rejects_old_cursor_without_reobserving(tmp_path: Path) -> None:
     _settings(tmp_path)
     with _codemap(tmp_path) as cm:
         first = cm.structure.navigation_profile(path="src", overlap=True)
@@ -225,7 +225,7 @@ def test_preview_change_cannot_replay_cached_page(tmp_path: Path) -> None:
                     overlap_preview="wide",
                     overlap_cursor=old_cursor,
                 )
-            assert observe.call_count == 2
+            assert observe.call_count == 0
 
 
 def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) -> None:
@@ -254,3 +254,91 @@ def test_public_packet_mutation_cannot_poison_retained_evidence(tmp_path: Path) 
             "src/settings_0.py",
             "src/settings_1.py",
         ]
+
+
+@pytest.mark.parametrize(("first_preview", "next_preview"), [(None, "wide"), ("wide", None)])
+def test_cross_preview_reuses_groups_but_rebinds_cursor(
+    tmp_path: Path, first_preview: str | None, next_preview: str | None
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(
+            path="src", overlap=True, overlap_preview=first_preview
+        )
+        with (
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observe,
+            patch.object(
+                navigation_overlap,
+                "_source_sample_still_current",
+                wraps=navigation_overlap._source_sample_still_current,
+            ) as revalidate,
+            patch.object(
+                navigation_overlap_projection,
+                "_prefix",
+                wraps=navigation_overlap_projection._prefix,
+            ) as digest,
+        ):
+            second = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_preview=next_preview
+            )
+            assert observe.call_count == 0
+            assert revalidate.call_count == 1
+            assert digest.call_count == 1
+        assert first["repository_identity"] == second["repository_identity"]
+        assert first["measurement_configuration_identity"] != second[
+            "measurement_configuration_identity"
+        ]
+        assert _family(first)["observed_groups"] == _family(second)["observed_groups"]
+        assert len(assert_records(_family(second)["groups"])) == (
+            32 if next_preview == "wide" else 8
+        )
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src",
+                overlap=True,
+                overlap_preview=next_preview,
+                overlap_cursor=_cursor(first),
+            )
+        following = cm.structure.navigation_profile(
+            path="src",
+            overlap=True,
+            overlap_preview=next_preview,
+            overlap_cursor=_cursor(second),
+        )
+        assert len(assert_records(_family(following)["groups"])) == (
+            22 if next_preview == "wide" else 8
+        )
+
+
+def test_different_target_preview_limits_reuse_same_source_sample(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True, limit=1)
+        with (
+            patch.object(
+                navigation_overlap,
+                "_observe_file",
+                wraps=navigation_overlap._observe_file,
+            ) as observe,
+            patch.object(
+                navigation_overlap_projection,
+                "_prefix",
+                wraps=navigation_overlap_projection._prefix,
+            ) as digest,
+        ):
+            second = cm.structure.navigation_profile(path="src", overlap=True, limit=2)
+            assert observe.call_count == 0
+            assert digest.call_count == 1
+        assert first["measurement_configuration_identity"] == second[
+            "measurement_configuration_identity"
+        ]
+        # Selection participates in the cursor even though the same sample was reused.
+        assert _cursor(first) != _cursor(second)
+        with pytest.raises(ValueError, match="no longer matches"):
+            cm.structure.navigation_profile(
+                path="src", overlap=True, limit=2, overlap_cursor=_cursor(first)
+            )
