@@ -27,6 +27,7 @@ from .decision_session import (
     decision_scoped,
 )
 from .model import EvidenceVisibility, qualified_symbol_span
+from .parsers import artifact_key_for
 from .providers import source_grammar
 from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol_bytes
 from .query_primitives import _WORD_RE
@@ -59,9 +60,13 @@ class SourceSymbolNotFound(KeyError):
     """An explicit source locator has no occurrence in the observed index."""
 
 
+class SourceRangeError(ValueError):
+    """The indexed declaration cannot be sliced from the admitted bytes."""
+
+
 @dataclass(frozen=True, slots=True)
 class _SourceSymbolRange:
-    symbol: str
+    symbol: str | None
     start: tuple[int, int]
     end: tuple[int, int]
 
@@ -72,7 +77,7 @@ def _enclosing_symbol(
     """Only a unique innermost range containing the complete literal qualifies."""
     start, end = (line, left), (line, right)
     containing = [r for r in ranges if r.start <= start and end <= r.end]
-    if not containing:
+    if not containing or any(r.symbol is None for r in containing):
         return None
     inner_start = max(r.start for r in containing)
     inner_end = min(r.end for r in containing)
@@ -101,6 +106,14 @@ def indexed_line_count(
         breaks += raw.count(b"\r") - raw.count(b"\r\n")
         endings = (b"\n", b"\r")
     return breaks + int(bool(raw) and not raw.endswith(endings))
+
+
+def _indexed_source_byte_lines(
+    raw: bytes, line_basis: Literal["python-universal", "physical-lf"]
+) -> list[bytes]:
+    if line_basis == "python-universal":
+        return python_source_byte_lines(raw)
+    return raw.replace(b"\r\n", b"\n").split(b"\n")
 
 
 def _literal_source_lines(
@@ -150,18 +163,55 @@ def _python_token_kind(token: tokenize.TokenInfo, previous: str) -> str | None:
 
 def _symbol_columns(row: Mapping[str, object]) -> tuple[int, int] | None:
     start, end = row.get("start_byte_column"), row.get("end_byte_column")
-    if isinstance(start, int) and isinstance(end, int):
+    if type(start) is int and type(end) is int:
         return start, end
     return None
 
 
+def _utf8_byte_boundary(line: bytes, column: int) -> bool:
+    return 0 <= column <= len(line) and (
+        column == len(line) or line[column] & 0xC0 != 0x80
+    )
+
+
+def _valid_source_columns(
+    row: Mapping[str, object], lines: Sequence[bytes], start: int, end: int
+) -> bool:
+    columns = _symbol_columns(row)
+    if columns is None:
+        return (
+            row.get("start_byte_column") is None and row.get("end_byte_column") is None
+        )
+    left, right = columns
+    return (
+        _utf8_byte_boundary(lines[start - 1], left)
+        and _utf8_byte_boundary(lines[end - 1], right)
+        and (start < end or left < right)
+    )
+
+
+def _indexed_symbol_source(
+    raw: bytes,
+    row: Mapping[str, object],
+    line_basis: Literal["python-universal", "physical-lf"],
+) -> str:
+    """Qualify optional columns on the captured first and last declaration lines."""
+    start, end = cast("int", row["start_line"]), cast("int", row["end_line"])
+    lines = _indexed_source_byte_lines(raw, line_basis)
+    if not _valid_source_columns(row, lines, start, end):
+        raise SourceRangeError(
+            f"invalid declaration byte columns: {row['path']}::{row['qualname']}"
+        )
+    return python_symbol_bytes(lines, start, end, _symbol_columns(row)).decode(
+        "utf-8", errors="replace"
+    )
+
+
 def _column_fields(row: Mapping[str, object]) -> dict[str, int]:
     columns = _symbol_columns(row)
-    return (
-        {"start_byte_column": columns[0], "end_byte_column": columns[1]}
-        if columns
-        else {}
-    )
+    if columns is None:
+        return {}
+    return {"start_byte_column": columns[0], "end_byte_column": columns[1]}
 
 
 def _public_symbol(row: Mapping[str, object]) -> dict[str, object]:
@@ -541,21 +591,39 @@ class RepositorySource(
         if member.get("index_state") != "indexed" or not isinstance(revision, str):
             return []
         path = str(member["path"])
+        indexed = self.reads.file_row(path)
+        if indexed is None:
+            return []
         # With a bare CR, Python's line coordinates can diverge from those
         # of a fallback provider. Only native Python ranges qualify there.
-        python = source_grammar(path) == "python"
-        require_parsed = python and raw.count(b"\r") != raw.count(b"\r\n")
-        line_count = indexed_line_count(
-            raw, line_basis="python-universal" if require_parsed else "physical-lf"
+        line_basis = (
+            "python-universal" if source_grammar(path) == "python" else "physical-lf"
         )
+        require_parsed = line_basis == "python-universal" and raw.count(
+            b"\r"
+        ) != raw.count(b"\r\n")
+        lines = _indexed_source_byte_lines(raw, line_basis)
+        line_count = indexed_line_count(raw, line_basis=line_basis)
         ranges = []
         for row in self.store.source_symbol_ranges(
-            path, revision, require_parsed=require_parsed
+            path,
+            revision,
+            artifact_key=artifact_key_for(
+                revision,
+                str(indexed["language"]),
+                range_provider=self.index.range_provider,
+                path=path,
+            ),
+            require_parsed=require_parsed,
         ):
-            span = qualified_symbol_span(
-                row["start_line"], row["end_line"], line_count=line_count
-            )
+            span = qualified_symbol_span(row["start_line"], row["end_line"])
             if span is None:
+                continue
+            if span[1] > line_count or not _valid_source_columns(row, lines, *span):
+                # Dropping an uncertain overlap could manufacture a unique owner.
+                ranges.append(
+                    _SourceSymbolRange(None, (span[0], 0), (span[1], sys.maxsize))
+                )
                 continue
             left, right = _symbol_columns(row) or (0, sys.maxsize)
             ranges.append(
@@ -1445,33 +1513,29 @@ class RepositorySource(
             raise PermissionError(
                 f"source body is not visible under the evidence policy: {path}"
             )
-        columns = None
+        current = None
         if qualname is not None:
             current = self.store.symbol_at(path, qualname)
             if current is None:
                 raise SourceSymbolNotFound(f"symbol not found: {path}::{qualname}")
             span = qualified_symbol_span(current["start_line"], current["end_line"])
             if span is None:
-                raise ValueError(f"invalid declaration span: {path}::{qualname}")
+                raise SourceRangeError(f"invalid declaration span: {path}::{qualname}")
             start, end = span
-            columns = _symbol_columns(current)
         raw = self._slice_bytes(path)
         python_basis = indexed_python_line_basis(row)
         if qualname is not None and end > indexed_line_count(
             raw, line_basis=python_basis or "physical-lf"
         ):
-            raise ValueError(f"declaration span exceeds source: {path}::{qualname}")
-        if qualname is not None and python_basis is not None:
-            # CPython counts bare CR as a newline. The advisory range provider
-            # counts LF rows, so keep embedded CR bytes in that coordinate space.
-            lines = (
-                python_source_byte_lines(raw)
-                if python_basis == "python-universal"
-                else raw.replace(b"\r\n", b"\n").split(b"\n")
+            raise SourceRangeError(
+                f"declaration span exceeds source: {path}::{qualname}"
             )
-            return python_symbol_bytes(lines, start, end, columns).decode(
-                "utf-8", errors="replace"
-            )
+        if current is not None and (
+            python_basis is not None
+            or current.get("start_byte_column") is not None
+            or current.get("end_byte_column") is not None
+        ):
+            return _indexed_symbol_source(raw, current, python_basis or "physical-lf")
         return "\n".join(
             line.decode("utf-8", errors="replace").removesuffix("\n").removesuffix("\r")
             for line in self._physical_lines(raw)[start - 1 : end]

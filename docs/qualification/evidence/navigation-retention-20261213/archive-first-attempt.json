@@ -1,0 +1,45 @@
+{
+  "correction": "Added the new reproduction guide to docs/README.md. Production and test bytes remain unchanged. The replacement archive and its exact tree/digest/result are reported in the PR description.",
+  "failure": "tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog",
+  "raw_output": "........................................................................ [ 30%]\n........................................................................ [ 60%]\n........................................................................ [ 91%]\n....................F                                                    [100%]\n=================================== FAILURES ===================================\n_____________ test_docs_readme_is_the_single_complete_docs_catalog _____________\ntests/test_documentation_links.py:115: in test_docs_readme_is_the_single_complete_docs_catalog\n    assert sorted(indexed) == expected\nE   AssertionError: assert ['GETTING_STA...EMAP.md', ...] == ['GETTING_STA...EMAP.md', ...]\nE     \nE     At index 37 diff: 'reference/AGENT_NATIVE_EVIDENCE.md' != 'qualification/evidence/navigation-retention-20261213/REPRODUCE.md'\nE     Right contains one more item: 'reference/VERIFICATION_MEMBERSHIP_HANDOFF.md'\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog\n1 failed, 236 passed in 41.25s\n",
+  "receipt": {
+    "archive_bytes": 4837012,
+    "archive_members_verified_against_staged_blobs": 1538,
+    "archive_sha256": "5055d542b7a003336f2be71e0fb6ad2a2e9b9a93b7064e488c532490722e2dc6",
+    "command": [
+      "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/.venv/bin/python",
+      "-m",
+      "pytest",
+      "-q",
+      "--tb=short",
+      "tests/test_python_builtin_namespace_compositions.py",
+      "tests/test_python_inherited_initializer_mutations.py",
+      "tests/test_structural_locality_delta_dimensions.py",
+      "tests/test_structural_locality_delta_inventory.py",
+      "tests/test_mcp_endpoint_comparison.py",
+      "tests/test_documentation_links.py",
+      "--junitxml=/workspace/scratch/669dfa5a47c1/sweep2-evidence/artifact-final/results.xml"
+    ],
+    "counts": {
+      "errors": 0,
+      "failures": 1,
+      "skipped": 0,
+      "tests": 237
+    },
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "independent_extraction_verified": true,
+    "junit_sha256": "82e655c9c422e182b80ff6b5d76d5efa4ed058262589a1b5674b63ba0318cd5c",
+    "package": "/workspace/scratch/669dfa5a47c1/sweep2-evidence/artifact-final/extracted/hashmarks-source/hashmarks/__init__.py",
+    "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+    "raw_output_sha256": "34c777cadf908d35302feda1c561a4b429e132ff26827c66c7ead5055b40661a",
+    "returncode": 1,
+    "seconds_not_a_benchmark": 44.06091322500015,
+    "staged_tree_sha": "256bc858af11aaf8f1f6b7a3a54998b8aa0859c9",
+    "zip_compression": "deflate level 9",
+    "zip_timestamp": "2026-12-13T00:00:00Z"
+  },
+  "result": "236 passed, 1 failed: central documentation catalog omitted the newly added REPRODUCE.md. All 175 new product cases and other selected product checks passed."
+}

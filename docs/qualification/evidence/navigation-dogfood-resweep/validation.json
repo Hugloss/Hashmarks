@@ -1,0 +1,250 @@
+{
+  "date": "2026-12-13",
+  "replay_baseline": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "integration_parent": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "local_source_checkpoint": "721bbd91605f2beb2be397ae5cd7db7004798271",
+  "local_source_checkpoint_tree": "2dcf53958a0636e5bc9708ca1ea0bf62f90e60a8",
+  "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+  "package_manifest_sha256": "c52e38f12a57e7d39c55cf626dd38f6e8f0531d166b28d834714ba9a3c75a8b0",
+  "environment": {
+    "python": "CPython 3.11.18",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "dependencies": "frozen uv.lock",
+    "uv_lock_sha256": "8467daa70aa8b03e04a75094fea5a879db1b07019ba3965577042b8ceff6f889"
+  },
+  "changed_source_and_tests_sha256": {
+    "hashmarks/codemap/ecmascript_binding_scope.py": "3df91dd9bb89c8c6f3d7698478bdfd854028be858eb1e08c421f0a314472d247",
+    "hashmarks/codemap/model.py": "740cc9d13caa56c05b8ea23b8e672a3f66fc9e52714839db2a6e0571cc3527be",
+    "hashmarks/codemap/parsers.py": "c58fb241c9a13170175163d9ac80f5557baf24715bd09f76a795797da71d0834",
+    "hashmarks/codemap/repository_index_store.py": "0b4b7996ade8ff1b0f5050addc5c33fb188eb861756831af3ce410a1b795fd66",
+    "hashmarks/codemap/repository_source.py": "d3af5d60b27911850341eb1e7de08d9e61ab529e3b9a87c6f17ab980eb73686d",
+    "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758",
+    "hashmarks/codemap/store_queries.py": "4b2af74e15205c1bc3f65fd255273e57161b3378326ab191be8b3bd672ead45e",
+    "scripts/agent-hygiene.sh": "33811e02fea2817dc9d910bfb50df4a7dc80162e680fefd0d439e40bf96d73b5",
+    "tests/test_agent_hygiene.py": "a2b9f501cc5b864cdbe8024b2e80923fae5f288982eddb7b5b813b7415c144b9",
+    "tests/test_ecmascript_commonjs_relationships.py": "340492bfa5daaabb4140e48d20574218d82d1f1ac83c92fb236bfed354bbbab7",
+    "tests/test_python_conditional_call_bindings.py": "15f133de8da9629ab1a9c7ddd24d4d9667ae44557b284213bfca1c9c72b5c839",
+    "tests/test_source_symbol_column_qualification.py": "c36f6a2bc760d6e11680219e4db8d277b532eff7cb5d83e4fe0602d6674364a6"
+  },
+  "candidate_unique_results": {
+    "counts": {
+      "passed": 495,
+      "skipped": 2,
+      "environment-blocked": 1
+    },
+    "distinct_nodes": 498,
+    "membership": "hashmarks-resweep-effective-tests.json",
+    "scope": "Distinct passing cases across repair/integration phases; final affected owners replayed from independent final source extraction. Baseline tests and repeats are not added."
+  },
+  "integration": {
+    "tests": 91,
+    "passed": 91,
+    "receipt": "hashmarks-source-integration-manifest.json"
+  },
+  "baseline_replays": {
+    "native_standalone_mcp_passed": 134,
+    "relationships_passed": 114,
+    "counted_as_candidate_tests": false
+  },
+  "static_checks": {
+    "agent_preflight": {
+      "command": "taskset -c 0,1 make agent-preflight",
+      "exit_code": 0,
+      "receipt": "hashmarks-resweep-final-preflight.log"
+    },
+    "ty": {
+      "command": "taskset -c 0,1 make ty-check UV_RUN='uv run --frozen --no-sync'",
+      "scope": "full project",
+      "exit_code": 0,
+      "receipt": "hashmarks-resweep-final-ty.log"
+    },
+    "pyright": {
+      "initial_full_project_diagnostics": 1,
+      "initial_receipt": "hashmarks-resweep-typecheck.log",
+      "diagnostic": "repository_source.py: Source.slice selected row was possibly unbound",
+      "repair": "Initialize current=None and branch on current is not None; selected-source behavior preserved.",
+      "correction_command": "taskset -c 0,1 .venv/bin/pyright hashmarks/codemap/repository_source.py --stats",
+      "correction_scope": "one affected source owner; 112 files parsed/bound, 1 checked",
+      "correction_exit_code": 0,
+      "correction_errors": 0,
+      "correction_warnings": 0,
+      "correction_receipt": "hashmarks-resweep-pyright-correction.log",
+      "second_full_project_run_claimed": false
+    },
+    "compileall": {
+      "command": "taskset -c 0,1 .venv/bin/python -m compileall -q hashmarks scripts benchmarks tests",
+      "exit_code": 0,
+      "receipt": "hashmarks-resweep-final-compileall.log"
+    },
+    "followup": {
+      "scope": "tests/test_agent_hygiene.py and tests/test_python_conditional_call_bindings.py",
+      "ty": {
+        "exit_code": 0,
+        "receipt": "hashmarks-resweep-ci-followup-ty.log"
+      },
+      "pyright": {
+        "exit_code": 0,
+        "errors": 0,
+        "warnings": 0,
+        "receipt": "hashmarks-resweep-ci-followup-pyright.log"
+      },
+      "compileall": {
+        "exit_code": 0,
+        "receipt": "hashmarks-resweep-ci-followup-compileall.log"
+      }
+    }
+  },
+  "source_archive": {
+    "source_checkpoint_commit": "721bbd91605f2beb2be397ae5cd7db7004798271",
+    "integration_parent": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "archive_file": "Hashmarks-navigation-resweep-source.zip",
+    "sha256": "f77606c69fc59451f70bbad45dfc1f6b52f90cd33ad63ac7e15a53b31fc0f13c",
+    "bytes": 5014717,
+    "members": 1742,
+    "format": "git archive ZIP with commit-owned deterministic timestamps",
+    "scope": "Complete source checkpoint including the hygiene and CI bookkeeping follow-up. Final evidence is refreshed afterward; the PR validation record is the final qualification summary.",
+    "provider_implementation_identity": "sha256:5b1e9e52e9536e19e1083eb47a4fc6849d651805cb9beda06a3ac0f0ef9c5ffa",
+    "package_bytes_unchanged_from": "909c76cead6e7b4f2d5453c3788842b3fa8d2250"
+  },
+  "independent_extraction": {
+    "tests": 129,
+    "passed": 129,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "source_import_path_verified": true,
+    "implementation_identity_matches_working_source": true,
+    "log": "hashmarks-resweep-extraction.log",
+    "junit": "hashmarks-resweep-extraction.xml",
+    "counted_as_new_cases": false,
+    "source_checkpoint": "721bbd91605f2beb2be397ae5cd7db7004798271"
+  },
+  "retained_limits": [
+    "The public natural-source corpus has sixteen selected files, not full-repository completeness.",
+    "Four neutral language fixtures have no declaration projection; no language-wide absence is inferred.",
+    "Build preflight has fourteen grammars; installed positive CLI/MCP fixtures have five. No new standalone artifact was built.",
+    "One watcher test is environment-blocked by AF_UNIX permission; two interpreter-feature tests skip under Python3.11."
+  ],
+  "historical_attempts": [
+    "A scoped multi-literal caller mismatch was found and corrected; its exact node passed afterward.",
+    "A new relationship cache assertion imposed the wrong coverage label; corrected test passed without changing production semantics.",
+    "Initial mutable self-profile observations were interrupted and discarded; no comparison or timing claim comes from them.",
+    "A source archive was read before its first generation completed; the incomplete read was discarded. Completed archive and extraction succeeded, and final source was rearchived after the type-flow correction.",
+    "First PR static job stopped at git diff --check because two preserved failure receipts contained trailing horizontal whitespace. Evidence copies were normalized; the staged-preflight omission was investigated separately.",
+    "First PR full-test shards also exposed an omitted documentation catalog entry and an outdated v7 test expectation. Both were corrected; the affected files passed nineteen tests, then the independent source archive passed all 129 focused tests."
+  ],
+  "publication": "Neutral fixtures and public Hashmarks source only. Raw environment-bearing watcher output and the local producer harness are intentionally omitted; sanitized per-node outcomes remain available.",
+  "evidence_sha256": {
+    "hashmarks-ci-bookkeeping-receipt.json": "316c8c8d8b170fa9224ea8dbdb07be048a9b41ce620deadf3064640cb8fbf98e",
+    "hashmarks-ci-bookkeeping-tests.log": "9db8ebbecb9658c4244f4d52627ee1b599fe42a1a514d1f028af12676014d954",
+    "hashmarks-ci-bookkeeping-tests.xml": "0f56abed78ef04e3f720478a35c690d631428e27a0af7a8f3405b61eb096d465",
+    "hashmarks-resweep-agent-hygiene.json": "8132c1bbc7514c1957b4564d6e5b05856f47361715843d2b83fec33d8b83b406",
+    "hashmarks-resweep-agent-hygiene.log": "698857960888a8b7dfacbbedaa34caceac2111f4575220562fe736c8ada79c50",
+    "hashmarks-resweep-agent-hygiene.xml": "4bfad67364f11c31916ecf102dd12dfdc927fab4432e317c34bc596c65555531",
+    "hashmarks-resweep-archive.json": "d79d01fa76b1c1477e8b484aa9f241e5d170f58ca45469e03048ba45fa3605e7",
+    "hashmarks-resweep-byte-columns-before.json": "2776b2534c28c1e89a2b091599ce3d53c0e1db314adc2b31bf03b1e0ee3fb313",
+    "hashmarks-resweep-ci-followup-compileall.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hashmarks-resweep-ci-followup-pyright.log": "6d88a1b220adb7a3d62092b6e38431f0b3fe8babe9864fab90e5849766260332",
+    "hashmarks-resweep-ci-followup-ty.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "hashmarks-resweep-effective-tests.json": "d3f244e21cde6b7c4caebe4995b414c03978220e08f9b990cd161168d6f2cac3",
+    "hashmarks-resweep-eval-binding-after.json": "00245c0e092f4399ec89d6a34810c440433bd041c3078370fbecea7ff6c64acc",
+    "hashmarks-resweep-eval-binding-before.json": "b6823456e326932987140273d339b644307349d22f22cfad2d50062afb11455f",
+    "hashmarks-resweep-extraction.log": "86f7b0032a916153f60488bee69771ea1b6d10642cb6f31835ceb90b77fec2eb",
+    "hashmarks-resweep-extraction.xml": "3291d227d856339fb6f3e62060de2f410752f430aa252c6632fe1e3a59c0b0ba",
+    "hashmarks-resweep-final-compileall.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hashmarks-resweep-final-preflight.log": "86e6c97a40714108476b2b42d55ee0bad831d9ab571fd33bbe172e4d703c53c1",
+    "hashmarks-resweep-final-ty.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+    "hashmarks-resweep-integration-compileall.log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "hashmarks-resweep-integration-preflight.log": "afa4b003d2f6bb7bdf96af9b32a50345b4abf2924a314b15ac70f1b9b5c8201d",
+    "hashmarks-resweep-pyright-correction.log": "84c7274c76319ac4e27c49a9b33edaae7ac2eda22182e41f8909ace1db000f7a",
+    "hashmarks-resweep-relationship-cache-retry.log": "3dc8f3be27e79658b1c7b799ed965e8273c5213ee0a57ee63cf3dcb7eda44f0a",
+    "hashmarks-resweep-relationship-cache-retry.xml": "cc3bfeb9f572d0056fb476b4cf628ed654e71120ec7fd2bcb81c1b47bbf6bec6",
+    "hashmarks-resweep-relationship-fix.log": "bf00c53d0a7748205b59eaef1717281323885d72ecf51005c4ae62695e10af5f",
+    "hashmarks-resweep-relationship-fix.xml": "2e1ca98b2506add13b622abfebca58a8d98be9e07a895faac52ccf2613aa18ae",
+    "hashmarks-resweep-relationship-proof-summary.json": "9989a996655ef7072c013e524722b06f8c593676d9ce5c3e2929ceac70cde33b",
+    "hashmarks-resweep-relationship-replay.log": "1ce78c9956f265403d6e412eed8c66ec42521a47b46b5fdc109a6e793fd4f771",
+    "hashmarks-resweep-relationship-replay.xml": "55b079427251ee0b8e215c241b2933a0f6e65ba07dc67e29d92fbf5c7ae9d6aa",
+    "hashmarks-resweep-source-boundary-controls.json": "d31d1568907b0d5ec278792ff1e2902765c0305e260d62b50714b6559450d9a0",
+    "hashmarks-resweep-source-literal-before.json": "017370ec486cdb1d74669bddb0d34b105760a97425d0d0c91f8c1529d0e7244f",
+    "hashmarks-resweep-source-literal-unindexed-control.json": "3d45273b8d2c24673e91f100b33db8b4cf370205d56c542e6a84b73221735fbb",
+    "hashmarks-resweep-typecheck.log": "788ee5cf13827e20b34102138860a95115f8f2abbb6433f79caeb47c454cd638",
+    "hashmarks-source-column-after.json": "16256df50fad2c9f9a0a936865ff417c12669985e77a2ee870eb90290f2eb283",
+    "hashmarks-source-column-manifest.json": "036c75ee5b4f43dfb8c1aeca32f879ad6cfcb83314f3bef7d145dfdfeea3e812",
+    "hashmarks-source-integration-baseline.json": "4d99f5d91d5fbb218849ab64c63998d932c27a02f03e102413d08ee276ea336f",
+    "hashmarks-source-integration-manifest.json": "d35a0f19ed618edbdf1530f409a5ede3e45f75f225fc4fa6a0f12e71f2311d2e",
+    "hashmarks-source-integration-tests.log": "a17e9cf5dcc6aa5649b54785fcf585a6a74601e0f1145cc03c717019a54dbb7f",
+    "hashmarks-source-integration-tests.xml": "6a0a4fdd26433906d1257992eb395974a11b1b4e60a5671958fd33cb1be4b2a7",
+    "hashmarks-source-socket-capability.json": "84d39000862f6c17ef5c1062f3375cf8785dce69415b03a0fed97dab2d9f22d3",
+    "native-resweep-candidate.json": "881793c9439bcea922ff88e5ea60dc428efa4907ecabc9e58004eba5e4e0b6c3",
+    "native-resweep-observations.json": "8358276c0c02608f7e0c145908812f205ad58ad1157687223be55809801e9f65",
+    "native-resweep-tests.log": "85821e5d1e3e93c12e8d5fd5aebede6e17f2bb18ec641e2847176d1d33f224f2",
+    "native-resweep-tests.xml": "20c380c42c7eb734adb9a27e9aa6895b5cff87749f6f99fae7919350f1d1ec5d",
+    "self/candidate-comparison.json": "043848d13c649685ab2c947b70d41a0beb8aeb375f22107cbfece426897e43f4",
+    "self/candidate.json": "654cebc60f1999a600b5578a65c00b67dca4e4132138828e916a291b4ca65998",
+    "self/comparison.json": "5983a277f92ab32d207ff81215d9e97da066302e676f5679f9a6d67542b2c98d",
+    "self/main.json": "ccf7fb54be7196a3a147c416478f4ef7668f2ad7254ca8581a805bf25e95909a",
+    "self/manifest.json": "80ce6a47cc4d23d8e5083fef840b88158fbe9691a08ff2b1f3f31139a6f949b7",
+    "self/release.json": "5768b43d690241bfbbe2dd81bae550963e0d90cf744bb97f0e531fb60e72b871"
+  },
+  "evidence_text_normalization": [
+    {
+      "path": "hashmarks-resweep-relationship-fix.log",
+      "raw_sha256": "ae0bd4f99b1b8d342fdb41ce36b9514bff065e7bcd5f725d066fd45f7a0c218f",
+      "published_sha256": "bf00c53d0a7748205b59eaef1717281323885d72ecf51005c4ae62695e10af5f",
+      "transformation": "Removed trailing horizontal whitespace only; outcomes and failure content retained."
+    },
+    {
+      "path": "hashmarks-resweep-relationship-fix.xml",
+      "raw_sha256": "69c3c1f922ac438bed5e83f4010cc9685b71e357c9f4aab9bd74b7439d064262",
+      "published_sha256": "2e1ca98b2506add13b622abfebca58a8d98be9e07a895faac52ccf2613aa18ae",
+      "transformation": "Removed trailing horizontal whitespace only; outcomes and failure content retained."
+    }
+  ],
+  "first_ci_whitespace_failure": {
+    "head": "4628600d7d142fe5de45c786df14b69f5264e8b1",
+    "job_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49162633907/job/151234862347",
+    "stage": "git diff --check HEAD^1 HEAD",
+    "product_tests_reached_in_this_job": false
+  },
+  "observer_source_checkpoint": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+  "package_bytes_unchanged_from": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+  "previous_source_archive": {
+    "source_checkpoint_commit": "909c76cead6e7b4f2d5453c3788842b3fa8d2250",
+    "integration_parent": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "archive_file": "Hashmarks-navigation-resweep-source.zip",
+    "sha256": "da8baf221009750bbe531d2fe72aad53458ba513279689d3f066ee6b19d73043",
+    "bytes": 4880159,
+    "members": 1687,
+    "format": "git archive ZIP with commit-owned deterministic timestamps",
+    "scope": "Complete final local source checkpoint; this sweep report and its evidence-only files are added after source qualification.",
+    "prior_phase": "Earlier cec1367 archive/extraction preserved separately before explicit selected-row initialization for Pyright."
+  },
+  "publication_followup": {
+    "initial_ci_head": "4628600d7d142fe5de45c786df14b69f5264e8b1",
+    "workflow_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49162633907",
+    "hygiene": {
+      "passed": 4,
+      "receipt": "hashmarks-resweep-agent-hygiene.json"
+    },
+    "bookkeeping": {
+      "passed": 19,
+      "receipt": "hashmarks-ci-bookkeeping-receipt.json"
+    },
+    "initial_test_failures": [
+      {
+        "node": "tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog",
+        "job_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49162633907/job/151235041636",
+        "repair": "Catalog the new qualification report in docs/README.md."
+      },
+      {
+        "node": "tests/test_python_conditional_call_bindings.py::test_public_conditional_rows_bind_original_member_parser_and_fact_identity",
+        "job_url": "https://github.com/Hugloss/Hashmarks/actions/runs/49162633907/job/151235041673",
+        "repair": "Compare the public interpreter identity with its canonical signature owner while preserving the semantic/provenance assertions."
+      }
+    ],
+    "package_implementation_unchanged": true
+  }
+}

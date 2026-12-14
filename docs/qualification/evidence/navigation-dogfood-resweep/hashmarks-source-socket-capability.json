@@ -1,0 +1,8 @@
+{
+  "operation": "AF_UNIX socket creation and local temporary bind",
+  "execution_scope": "environment qualification only",
+  "availability": "unavailable",
+  "error": "PermissionError",
+  "errno": 1,
+  "message": "Operation not permitted"
+}

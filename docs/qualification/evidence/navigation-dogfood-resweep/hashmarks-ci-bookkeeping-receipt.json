@@ -1,0 +1,136 @@
+{
+  "base_head_commit": "4628600d7d142fe5de45c786df14b69f5264e8b1",
+  "python": "3.11.18",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "scope": "existing documentation catalog and public conditional-binding provenance regressions",
+  "changed_files": [
+    "docs/README.md",
+    "tests/test_python_conditional_call_bindings.py"
+  ],
+  "source_sha256": {
+    "docs/README.md": "33e3727684dbc012e037396e7079d59115220ab74becb6060ca1bd535def4229",
+    "tests/test_documentation_links.py": "53596d83ce453bb069c8dd07b6bf596fb3bf2786a0e5aa9f59832dd9ff58646d",
+    "tests/test_python_conditional_call_bindings.py": "15f133de8da9629ab1a9c7ddd24d4d9667ae44557b284213bfca1c9c72b5c839",
+    "hashmarks/codemap/source_binding_contract.py": "4829fbff1897602130a6421d0943e2c5d1f5f9e6312934ce856ce381478e4758"
+  },
+  "test_counts": {
+    "passed": 19,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0
+  },
+  "seconds": 0.883,
+  "nodes": [
+    {
+      "nodeid": "tests/test_documentation_links.py::test_repository_local_markdown_links_resolve",
+      "outcome": "passed",
+      "seconds": 0.142
+    },
+    {
+      "nodeid": "tests/test_documentation_links.py::test_docs_readme_is_the_single_complete_docs_catalog",
+      "outcome": "passed",
+      "seconds": 0.008
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_callable_default_has_a_conditional_use_but_the_call_stays_unknown",
+      "outcome": "passed",
+      "seconds": 0.005
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_single_helper_input_and_aliased_parameter_use_retain_one_edge",
+      "outcome": "passed",
+      "seconds": 0.004
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_unused_defaults_and_foreign_same_named_parameters_are_not_joined",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    provider=other\\n    provider.Server()\\n]",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider=native):\\n    alias=provider\\n    alias=other\\n    alias.Server()\\n]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(native)\\nexecute(other)\\n]",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef execute(provider):\\n    provider.Server()\\nexecute(*values)\\n]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_ambiguous_dynamic_or_multihop_inputs_do_not_gain_a_target[import native\\ndef inner(provider):\\n    provider.Server()\\ndef outer(value):\\n    inner(value)\\nouter(native)\\n]",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_later_property_writes_withdraw_the_conditional_target[provider.Server=other]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_later_property_writes_withdraw_the_conditional_target[del provider.Server]",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_later_property_writes_withdraw_the_conditional_target[setattr(provider, 'Server', other)]",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_later_property_writes_withdraw_the_conditional_target[native.Server=other]",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_defaults_and_supplied_inputs_remain_separate_conditional_alternatives",
+      "outcome": "passed",
+      "seconds": 0.003
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_support_bound_preserves_conditions_without_a_qualified_target",
+      "outcome": "passed",
+      "seconds": 0.002
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_conditional_use_bound_qualifies_full_scope_before_projection",
+      "outcome": "passed",
+      "seconds": 0.001
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_public_conditional_rows_bind_original_member_parser_and_fact_identity",
+      "outcome": "passed",
+      "seconds": 0.031
+    },
+    {
+      "nodeid": "tests/test_python_conditional_call_bindings.py::test_projection_limit_keeps_full_conditional_observation_count_and_denies_absence",
+      "outcome": "passed",
+      "seconds": 0.019
+    }
+  ],
+  "evidence_sha256": {
+    "hashmarks-ci-bookkeeping-tests.log": "9db8ebbecb9658c4244f4d52627ee1b599fe42a1a514d1f028af12676014d954",
+    "hashmarks-ci-bookkeeping-tests.xml": "0f56abed78ef04e3f720478a35c690d631428e27a0af7a8f3405b61eb096d465"
+  },
+  "preserved_assertions": [
+    "availability and completeness",
+    "fact evidence identity",
+    "original member revision",
+    "canonical binding interpreter identity",
+    "conditional fact coverage",
+    "conditional qualification",
+    "runtime target remains not established"
+  ]
+}

@@ -1,0 +1,5 @@
+All checks passed!
+/workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/codemap/repository_source.py
+  /workspace/scratch/0f5cb8c9617d/Hashmarks-resweep/hashmarks/codemap/repository_source.py:1528:47 - error: "current" is possibly unbound (reportPossiblyUnboundVariable)
+1 error, 0 warnings, 0 informations
+make: *** [Makefile:253: pyright-check] Error 1

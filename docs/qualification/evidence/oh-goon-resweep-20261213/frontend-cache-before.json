@@ -1,0 +1,289 @@
+{
+  "phase": "before",
+  "interpreter_signature": "hashmarks.source-binding-interpreter.v7",
+  "fixtures": {
+    "src/owner.cjs": "function owner() {}\nmodule.exports='owner';\n",
+    "tests/key.test.cjs": "const obj = { [require('../src/owner.cjs')](require) {} };\n",
+    "tests/write.test.cjs": "const other=()=>'owner'; const obj = { [require=other](require) {} }; require('../src/owner.cjs');\n"
+  },
+  "sync": {
+    "generation": 1,
+    "discovered": 3,
+    "indexed": 3,
+    "reused_artifacts": 0,
+    "parsed_artifacts": 3,
+    "removed": 0,
+    "skipped": 0,
+    "parse_errors": 0,
+    "seconds": 0.0647595899999942,
+    "workspace_fingerprint": "6a8d1726ce52e4c52df691df5fb83addf522488a41885c72e634fc13b9f55b64",
+    "identity_generation": null,
+    "derived_surfaces_changed": 15,
+    "derived_surfaces_preserved": 0,
+    "semantic_invalidation_shields": 0,
+    "base_snapshot_reused": 0,
+    "base_identity": null,
+    "overlay_paths": 0,
+    "warnings": [],
+    "preflight": {
+      "schema": "hashmarks.codemap-index-preflight.v1",
+      "indexable_files": 3,
+      "measured_files": 3,
+      "source_bytes": 202,
+      "languages": {
+        "javascript": {
+          "files": 3,
+          "bytes": 202
+        }
+      },
+      "surfaces": {
+        "other": {
+          "files": 1,
+          "bytes": 44
+        },
+        "test": {
+          "files": 2,
+          "bytes": 158
+        }
+      },
+      "work_class": "small",
+      "work_class_basis": {
+        "small": "<=250 files and <=8 MiB",
+        "medium": "<=1000 files and <=32 MiB",
+        "large": "<=2500 files and <=128 MiB",
+        "very-large": "above the large threshold"
+      },
+      "estimated_lexical_rows": null,
+      "estimated_lexical_rows_reason": "not guessed before parsing",
+      "observation_coverage": {
+        "scope": "discovered-policy-admitted-indexable-members",
+        "admitted_member_count": 3,
+        "known_pruned_directory_classes": [
+          ".coverage",
+          ".git",
+          ".hashmarks",
+          ".mypy_cache",
+          ".next",
+          ".nox",
+          ".pytest_cache",
+          ".ruff_cache",
+          ".tox",
+          ".venv",
+          "__pycache__",
+          "build",
+          "coverage",
+          "dist",
+          "node_modules",
+          "target",
+          "venv"
+        ],
+        "pruned_member_count": null,
+        "unreadable_member_count": null,
+        "repository_wide_completeness": "not-claimed",
+        "absence_outside_admitted_scope": "not-admissible",
+        "basis": "canonical-repository-file-discovery"
+      }
+    },
+    "economics": {
+      "schema": "hashmarks.codemap-index-economics.v1",
+      "cache_state": "cold",
+      "seconds": 0.0647595899999942,
+      "files_per_second": 46.32518519651327,
+      "source_bytes_per_second": 3119.2291365652263,
+      "source_bytes": 202,
+      "workspace_map_bytes": 214248,
+      "workspace_map_to_source_ratio": 1060.6336633663366,
+      "lexical_occurrences": 18,
+      "files": 3,
+      "parse_errors": 0,
+      "persistence_batch_files": 32,
+      "persisted_file_writes": 3,
+      "surfaces": {
+        "other": {
+          "files_with_lexical_evidence": 1,
+          "lexical_occurrences": 5
+        },
+        "test": {
+          "files_with_lexical_evidence": 2,
+          "lexical_occurrences": 13
+        }
+      },
+      "deadline_policy": null,
+      "retry_policy": null
+    },
+    "build_state": "COMPLETE"
+  },
+  "relationships": {
+    "schema": "hashmarks.codemap-tests.v1",
+    "query": "src/owner.cjs",
+    "generation": 1,
+    "identity_generation": null,
+    "stale": null,
+    "roots": [
+      "src/owner.cjs"
+    ],
+    "tests": [
+      "tests/write.test.cjs"
+    ],
+    "affected_files": [
+      "tests/write.test.cjs"
+    ],
+    "evidence": "static import graph plus retained native/manifest project graph when available; advisory and conservative"
+  },
+  "navigation": {
+    "schema": "hashmarks.navigation-profile.v1",
+    "provider": "hashmarks",
+    "provider_version": "0.37.0",
+    "provider_implementation_identity": "sha256:67793c5dcd2e8ee0652e15a9aaba2f3eb986837ec1b308e8cedb7f1ff23fcd00",
+    "parser_provenance": {
+      "python_grammar": "hashmarks.python-source.v3:cpython:3.11.18",
+      "parser_configuration_identity": "sha256:2b5a4a11e25d87f86ab266ef2b7f240cae8cf94d1c0890fd255c9dbddedb61cd"
+    },
+    "repository_identity": "sha256:6a8d1726ce52e4c52df691df5fb83addf522488a41885c72e634fc13b9f55b64",
+    "measurement_configuration_identity": "sha256:ffad99d5801e913d3baed9eb41239d72d6238fccaba652c00273ed3e2b513ea8",
+    "bounds": {
+      "max_depth": 1,
+      "call_limit_per_symbol": 64,
+      "ref_limit_per_symbol": 256,
+      "verification_max_depth": 3,
+      "verification_preview_per_target": 3,
+      "overlap": false
+    },
+    "freshness": {
+      "generation": 1,
+      "identity_generation": null,
+      "stale": null,
+      "state": "current",
+      "basis": "explicit-sync"
+    },
+    "coverage": {
+      "scope": "target-files",
+      "basis": "source-visible-indexed-files",
+      "selection_state": "targets-observed",
+      "indexed_files": 1,
+      "admitted_files": 1,
+      "excluded_files": {},
+      "languages": [
+        {
+          "language": "javascript",
+          "indexed_files": 1,
+          "files_without_parse_error": 1,
+          "syntax_unavailable_files": 0,
+          "parse_error_files": 0,
+          "indexed_symbols": 1,
+          "indexed_callables": 1,
+          "indexed_call_edges": 0,
+          "indexed_import_edges": 0,
+          "declaration_basis": "native-syntax",
+          "syntax_qualified_files": 1,
+          "builtin_call_extraction": "not-emitted",
+          "call_evidence_basis": "indexed-call-edges",
+          "reference_basis": "bounded-indexed-edge-name-candidates",
+          "verification_basis": "bounded-reverse-file-relationships-and-indexed-callers",
+          "relationship_completeness": "not-established"
+        }
+      ],
+      "negative_evidence_admissible": false
+    },
+    "selection": {
+      "basis": "explicit",
+      "path": null,
+      "limit": 1,
+      "eligible_count": 1,
+      "selected_count": 1,
+      "omitted_count": 0
+    },
+    "summary": {
+      "symbol_count": 1,
+      "file_count": 1,
+      "context_lines": 1,
+      "verifier_file_count": 1
+    },
+    "targets": [
+      {
+        "target": "src/owner.cjs::owner",
+        "language": "javascript",
+        "source_identity": "sha256:12356e7fcaf109862cbd971f117b42c12f6af0e06af9e46b064e886a24e69daa",
+        "lines": [
+          1,
+          1
+        ],
+        "span_lines": 1,
+        "dimensions": {
+          "symbol_count": 1,
+          "file_count": 1,
+          "max_navigation_depth": 0,
+          "forwarding_only_symbol_count": 0,
+          "forwarding_unknown_symbol_count": 1,
+          "context_lines": 1,
+          "verifier_file_count": 1,
+          "cross_file_symbol_count": 0,
+          "unresolved_call_count": 0,
+          "external_or_unindexed_call_count": 0,
+          "target_exact_caller_count": 0
+        },
+        "coverage": {
+          "call_analysis": "unavailable",
+          "call_limit_reached": false,
+          "candidate_search_bounded": false,
+          "caller_reference_bound_complete": true,
+          "unresolved_caller_candidates": 0
+        },
+        "verification_paths": [
+          "tests/write.test.cjs"
+        ],
+        "verification_path_reasons": [
+          [
+            "file-impact"
+          ]
+        ],
+        "exact_test_caller_files": 0,
+        "verification_paths_omitted": 0,
+        "file": {
+          "lines": 2,
+          "bytes": 44
+        }
+      }
+    ],
+    "negative_evidence_admissible": false,
+    "execution_effect": "none",
+    "evidence_identity": "sha256:1d0ac759e857a614894d84594b9bdf30ca9c7db8388216440af42c4d0bec7b53"
+  },
+  "dependencies": {
+    "tests/key.test.cjs": {
+      "schema": "hashmarks.deps.v1",
+      "query": "tests/key.test.cjs",
+      "generation": 1,
+      "identity_generation": null,
+      "stale": null,
+      "edges": [],
+      "native_edges": [],
+      "native_file_edges": []
+    },
+    "tests/write.test.cjs": {
+      "schema": "hashmarks.deps.v1",
+      "query": "tests/write.test.cjs",
+      "generation": 1,
+      "identity_generation": null,
+      "stale": null,
+      "edges": [
+        {
+          "path": "tests/write.test.cjs",
+          "source": null,
+          "kind": "import",
+          "target": "../src/owner.cjs",
+          "target_short": "cjs",
+          "line": 1,
+          "confidence": "source-binding",
+          "symbol_resolution": "unresolved",
+          "resolved_paths": [
+            "src/owner.cjs"
+          ],
+          "resolved_symbols": []
+        }
+      ],
+      "native_edges": [],
+      "native_file_edges": []
+    }
+  }
+}

@@ -1,0 +1,942 @@
+{
+  "baseline": "2d02c355576f02002729721fa90f7aac681c66e4",
+  "python": "3.11.18",
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "loaded_from_frozen_baseline": true,
+  "source_sha256": {
+    "hashmarks/codemap/model.py": "baaa320b411660c0ac4ff0d6ae71c80231b69efbe7bc3fa39329f806e0c81914",
+    "hashmarks/codemap/parsers.py": "0ca068defbfb81005eda2adf1be94cc695edf8fb3f450ac7727a8772ce078829",
+    "hashmarks/codemap/repository_index_store.py": "be1f6ec833726504e1e948469acd501c331738ef6d0611205aba56faca7ddc1a",
+    "hashmarks/codemap/repository_source.py": "98dcca72d45e4f03dd4698ffa37a9e2899a09b10e8c3a0bc7b61e42274feb7c2"
+  },
+  "cases": [
+    {
+      "case": "valid-columns",
+      "source": "value = 1; other = 2\n",
+      "columns": [
+        0,
+        9
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 1,
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 9,
+          "estimated_tokens": 3,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = 1",
+          "content": "value = 1"
+        }
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "full_tokens": 6,
+        "outline": "value = 1  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 9,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 11,
+            "end_byte_column": 20
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = 1",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 0,
+            "end_byte_column": 9
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:a479a4c35527601a590d39721682041d5a49b9a51f380144344649e9853369dd"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:02d8e6622fd1b4298375f2f712700f47646c20c5f556fb147d96cea8858aca91"
+      }
+    },
+    {
+      "case": "coerced-boolean",
+      "source": "value = 1; other = 2\n",
+      "columns": [
+        false,
+        9
+      ],
+      "column_types": [
+        "bool",
+        "int"
+      ],
+      "end_line": 1,
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 9,
+          "estimated_tokens": 3,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = 1",
+          "content": "value = 1"
+        }
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "full_tokens": 6,
+        "outline": "value = 1  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 9,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 11,
+            "end_byte_column": 20
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = 1",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 0,
+            "end_byte_column": 9
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:a479a4c35527601a590d39721682041d5a49b9a51f380144344649e9853369dd"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:02d8e6622fd1b4298375f2f712700f47646c20c5f556fb147d96cea8858aca91"
+      }
+    },
+    {
+      "case": "outside-current-line",
+      "source": "value = 1; other = 2\n",
+      "columns": [
+        0,
+        100
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 1,
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 100,
+          "estimated_tokens": 5,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = 1",
+          "content": "value = 1; other = 2"
+        }
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "full_tokens": 6,
+        "outline": "value = 1  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 9,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 11,
+            "end_byte_column": 20
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = 1",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 0,
+            "end_byte_column": 100
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": "value",
+            "symbol_basis": "indexed-containing-range",
+            "evidence_identity": "sha256:0d726c0f5b995a66c900a0defd4dd39a811297b81e2e02547a3a6b0f20c22615"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:0f9bd59e826ea6166b670d7dc5b20ab987a5e3723933e933b9d49220bf9365de"
+      }
+    },
+    {
+      "case": "oversized-integer",
+      "source": "value = 1; other = 2\n",
+      "columns": [
+        0,
+        18446744073709551616
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 1,
+      "index_error": {
+        "error": "OverflowError",
+        "message": "Python int too large to convert to SQLite INTEGER"
+      }
+    },
+    {
+      "case": "valid-utf8",
+      "source": "value = \"界\"; other = 2\n",
+      "columns": [
+        0,
+        13
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 1,
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 0,
+          "end_byte_column": 13,
+          "estimated_tokens": 4,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = \"界\"",
+          "content": "value = \"界\""
+        }
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+        "full_tokens": 7,
+        "outline": "value = \"界\"  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 10,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 15,
+            "end_byte_column": 24
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = \"界\"",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 4,
+            "body_tokens": 4,
+            "parent": null,
+            "start_byte_column": 0,
+            "end_byte_column": 13
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 25,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 24,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+            "line": 1,
+            "column": 12,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:57475bf181ee734e18c7886167532982e84401ba11ed7d7bec2c7891e9ba58a3"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 25,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:ecbe80de6f36624eb0284b25ed449131bd4cf028c4196eaf430bdfa3c61f37d9"
+        },
+        "observation_identity": "sha256:05869869a28a5e94a652ba39b5040114a77117408d27781c856e902417ddc9af"
+      }
+    },
+    {
+      "case": "split-utf8",
+      "source": "value = \"界\"; other = 2\n",
+      "columns": [
+        10,
+        13
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 1,
+      "read": {
+        "packet": {
+          "schema": "hashmarks.source.v1",
+          "query": "owner.py::value",
+          "symbol_id": "owner.py::value",
+          "path": "owner.py",
+          "qualname": "value",
+          "lines": [
+            1,
+            1
+          ],
+          "start_byte_column": 10,
+          "end_byte_column": 13,
+          "estimated_tokens": 2,
+          "budget": 4000,
+          "too_large": false,
+          "signature": "value = \"界\"",
+          "content": "��\""
+        }
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+        "full_tokens": 7,
+        "outline": "value = \"界\"  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 10,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 15,
+            "end_byte_column": 24
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = \"界\"",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 4,
+            "body_tokens": 4,
+            "parent": null,
+            "start_byte_column": 10,
+            "end_byte_column": 13
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 25,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 24,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+            "line": 1,
+            "column": 12,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:57475bf181ee734e18c7886167532982e84401ba11ed7d7bec2c7891e9ba58a3"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ed5e5529edfcdc942d8a970b63224aeac1b2d395f1617d0d4577ad5741ff29e1",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 25,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:ecbe80de6f36624eb0284b25ed449131bd4cf028c4196eaf430bdfa3c61f37d9"
+        },
+        "observation_identity": "sha256:05869869a28a5e94a652ba39b5040114a77117408d27781c856e902417ddc9af"
+      }
+    },
+    {
+      "case": "eof-no-change",
+      "source": "value = 1; other = 2\n",
+      "columns": [
+        0,
+        9
+      ],
+      "column_types": [
+        "int",
+        "int"
+      ],
+      "end_line": 100,
+      "read": {
+        "error": "ValueError",
+        "message": "declaration span exceeds source: owner.py::value"
+      },
+      "outline": {
+        "schema": "hashmarks.outline.v1",
+        "path": "owner.py",
+        "language": "python",
+        "file_digest": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+        "full_tokens": 6,
+        "outline": "value = 1  [1-1]\nother = 2  [1-1]",
+        "outline_tokens": 9,
+        "symbols": [
+          {
+            "path": "owner.py",
+            "name": "other",
+            "qualname": "other",
+            "kind": "binding",
+            "signature": "other = 2",
+            "start_line": 1,
+            "end_line": 1,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 11,
+            "end_byte_column": 20
+          },
+          {
+            "path": "owner.py",
+            "name": "value",
+            "qualname": "value",
+            "kind": "binding",
+            "signature": "value = 1",
+            "start_line": 1,
+            "end_line": 100,
+            "signature_tokens": 3,
+            "body_tokens": 3,
+            "parent": null,
+            "start_byte_column": 0,
+            "end_byte_column": 9
+          }
+        ],
+        "parse_error": null,
+        "evidence_visibility": "source",
+        "generation": 1,
+        "identity_generation": null,
+        "stale": null
+      },
+      "literal_separator": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:a479a4c35527601a590d39721682041d5a49b9a51f380144344649e9853369dd"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:02d8e6622fd1b4298375f2f712700f47646c20c5f556fb147d96cea8858aca91"
+      }
+    }
+  ]
+}

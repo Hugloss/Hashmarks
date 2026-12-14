@@ -1,0 +1,1205 @@
+{
+  "builtin_namespaces": {
+    "base_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "boundaries": [
+      "No fixed-point propagation, runtime-order model, global resolver, new public packet fields, or broader unknown-write policy.",
+      "This repair closes direct competing writes and same-operation self rewrites; arbitrary chains among distinct builtin writers remain unsupported.",
+      "A complete caller-reference scan does not prove complete semantic resolution; the four open controls still expose false exact caller promotion."
+    ],
+    "changed_files": [
+      "hashmarks/codemap/python_bindings.py",
+      "tests/test_python_builtin_namespace_compositions.py"
+    ],
+    "controls": {
+      "atomic_self_and_sibling_container_operation": 2,
+      "direct_copy_sibling_shadow_parameter_unknown_key_update_clear": 8,
+      "preserved_baseline_vars_to_setattr_priority_both_source_orders": 2,
+      "qualified_and_rejected_vars_form_writer_and_source_order_combinations_with_changed_scope_refresh": 36,
+      "vars_getattr_setattr_self_rewrite_alias_and_source_order": 12
+    },
+    "final_baseline": {
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-integrated-baseline",
+      "outcomes": {
+        "call:failed": 51,
+        "call:passed": 9
+      },
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-integrated-baseline/hashmarks/__init__.py",
+      "pytest_exit_code": 1,
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "source_and_tests_unchanged_during_replay": true,
+      "source_owner": "hashmarks/codemap/python_bindings.py",
+      "source_sha256": "c00e3cde94d4a9f434650afe5d4eed90e6b350ff4a01abe2d04f20e7d14886e8",
+      "test_file": "/workspace/scratch/669dfa5a47c1/sweep2-evidence/bindings/regression/test_python_builtin_namespace_compositions.py",
+      "test_sha256": "c7307463996c1dfc4222e65f2960c632e8d05016f391be7041d4b80f76592fa9"
+    },
+    "final_candidate": {
+      "commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "outcomes": {
+        "call:passed": 60
+      },
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "pytest_exit_code": 0,
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "source_and_tests_unchanged_during_replay": true,
+      "source_owner": "hashmarks/codemap/python_bindings.py",
+      "source_sha256": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95",
+      "test_file": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/tests/test_python_builtin_namespace_compositions.py",
+      "test_sha256": "c7307463996c1dfc4222e65f2960c632e8d05016f391be7041d4b80f76592fa9"
+    },
+    "independent_review": {
+      "atomic_update_and_ior": "4 retain complete same-operation observations",
+      "original_binding_controls": "18 passed, forward and reverse",
+      "phase_receipt": "retention/builtin-phase-final.json",
+      "recovered_candidate_regressions": "2 passed"
+    },
+    "intermediate_failure_history": [
+      "Initial 44-case repair: baseline 39 failed / 5 passed; candidate 44 passed.",
+      "Self-rewrite extension: 12 additional cases RED before self-operation phase; subsequently GREEN.",
+      "Atomic-operation grouping: 2 new cases RED before preserving sibling writes; subsequently GREEN.",
+      "Independent review found 2 newly false-exact vars-to-setattr controls; added regression cases were RED and then GREEN after priority restoration.",
+      "All final 60 test bytes were replayed on integrated baseline and final candidate; earlier partial counts are not the final result."
+    ],
+    "open_cases": {
+      "getter_rejects_vars_then_setter__reverse_False": {
+        "expected_target": null,
+        "observed_targets": [
+          "pkg/impl.py::build"
+        ],
+        "source": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\ngetattr(builtins, '__dict__')['vars'] = noop\nvars(builtins)['setattr'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+        "status": "preexisting false-exact result remains OPEN"
+      },
+      "getter_rejects_vars_then_setter__reverse_True": {
+        "expected_target": null,
+        "observed_targets": [
+          "pkg/impl.py::build"
+        ],
+        "source": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['setattr'] = noop\ngetattr(builtins, '__dict__')['vars'] = noop\nsetattr(impl, 'build', replacement)\ndef invoke():\n    from .impl import build\n    return build()\n",
+        "status": "preexisting false-exact result remains OPEN"
+      },
+      "setter_rejects_vars_then_getter__reverse_False": {
+        "expected_target": null,
+        "observed_targets": [
+          "pkg/impl.py::build"
+        ],
+        "source": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nsetattr(builtins, 'vars', noop)\nvars(builtins)['getattr'] = noop\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+        "status": "preexisting false-exact result remains OPEN"
+      },
+      "setter_rejects_vars_then_getter__reverse_True": {
+        "expected_target": null,
+        "observed_targets": [
+          "pkg/impl.py::build"
+        ],
+        "source": "import builtins\nimport pkg.impl as impl\ndef noop(*args): return {}\ndef replacement(): return 'replacement'\nvars(builtins)['getattr'] = noop\nsetattr(builtins, 'vars', noop)\ngetattr(impl, '__dict__')['build'] = replacement\ndef invoke():\n    from .impl import build\n    return build()\n",
+        "status": "preexisting false-exact result remains OPEN"
+      }
+    },
+    "repair": [
+      "Defer qualified vars namespaces with getter namespaces until pure direct competing writes are known.",
+      "Carry request-local builtin callee provenance on property writes and recheck it between bounded observation phases.",
+      "Retain all writes supplied by one admitted self-rewriting container operation, including sibling literal keys.",
+      "Observe qualified self-operation writes, then qualified vars namespace writes, then remaining builtin writers.",
+      "Use qualified namespace provenance in the symbolic vars fallback instead of a second lexical-name-only recognizer.",
+      "Keep the attribute-writer minimum-argument requirement in its existing qualification owner."
+    ],
+    "source_lines": 1600,
+    "source_sha256": "3cde667b527df23f7984ba09929c96691c85908672fa38597bb4ca426db6ae95",
+    "test_sha256": "c7307463996c1dfc4222e65f2960c632e8d05016f391be7041d4b80f76592fa9"
+  },
+  "dimension_counts": {
+    "baseline_commit": "2d02c355576f02002729721fa90f7aac681c66e4",
+    "boundary": "Matching nonempty string-key counter sets and genuine nonnegative endpoint integers. Independently qualified differences remain raw diagnostic evidence when endpoints are incomparable. This is not a fixed exhaustive native-field schema or authentication of measurement truth.",
+    "classification": "FIX",
+    "current_probe_result_counts": {
+      "empty_mapping_already_incomparable_now_adds_dimensions_reason": 1,
+      "false_comparability_repaired": 6,
+      "valid_integer_control_retained": 1
+    },
+    "evidence_files": {
+      "delta-integrated-dimensions-after.json": "c13950f947cd9af1933c062eff1e4f580e3af71d2ab762b02ccf00a4b1379d06",
+      "delta-integrated-dimensions-before.json": "5352253012255569ec3916b5b0197af7658c2b59e6702902ce3afaff6d417de4",
+      "delta-integrated-regressions-green.json": "8f0a6c6c253ea09a49c02d74f16467323fc7f1f26cd8c31c387d010c4229f777",
+      "delta-integrated-regressions-green.log": "eb5fb8e45a0ace86b3b29ca1bba5798117c39ab13627d9eb1c25cc6495a21190",
+      "delta-integrated-regressions-red.json": "d766962ad717faf835eb413ef4fe66520224f77dddd64665bde6ef4d3d7aca55",
+      "delta-integrated-regressions-red.log": "3c8d2fbe5c444778d30a40d1c942b5c3ea61b667a230a9b00365569e4505af21",
+      "pre-integration/source-manifest.json": "73a3b47cf9cd66ec5d9d46142b4ecf2de9826afeb3870920f61c58b21460717e",
+      "probe_delta_dimensions.py": "3d7e6b9a7b70fb93b7ac62255602566344fb580f69993ff190835528741b3445",
+      "run_delta_regressions.py": "4b2e0c5fa9611ffebaf7c1505b9693a61e4b282c54a15fdd7d3abc5a58d6a767"
+    },
+    "frozen_files": {
+      "hashmarks/codemap/structural_locality_delta.py": {
+        "lines": 344,
+        "sha256": "98a5395fedfee1a278a24998c788e1a4b83b1ecc5516cf6fb420c7bf20566755"
+      },
+      "tests/test_structural_locality_delta_dimensions.py": {
+        "lines": 298,
+        "sha256": "77cd4845630c07be3db6bedf69a28d01742c8e1f5f884b67b31b87a61438b99b"
+      }
+    },
+    "integration_decision": "Incoming #554 owns symbol/verifier inventory qualification, specific inventory reasons, and withholding unsupported inventory counts while retaining independent counters. The repair preserves those owners; only remaining counter failures and malformed dimension container/key shape add dimensions.",
+    "normalization": {
+      "authoring_correction": "An initial seven-argument inventory helper triggered the configured Ruff limit; grouping inventory name/count-key metadata restored six arguments before candidate tests. No suppression or test assertion changed.",
+      "git_diff_check": "passed",
+      "scoped_ruff_check": "passed",
+      "scoped_ruff_format": "passed",
+      "scoped_ty_check": "passed"
+    },
+    "owner_scope": "locality delta counter-shape/type qualification; existing inventory owners retain count qualification",
+    "prior_baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "prior_stage_evidence": "delta-handoff.json",
+    "prior_stage_source_manifest": "pre-integration/source-manifest.json",
+    "public_probe_transitions": {
+      "boolean": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "empty_dimensions": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "after-symbol-inventory",
+            "after-verifier-inventory",
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "after-symbol-inventory",
+            "after-verifier-inventory"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        }
+      },
+      "integral_float": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "missing_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "negative_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": -3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "null_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "numeric_string": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "valid_integer_control": {
+        "after": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      }
+    },
+    "regression_baseline": {
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-integrated-baseline",
+      "owner_sha256": "855eba2e93581199ee00c7bdeaa7e5f081aa4cbd73088988c66256f3db9446a9",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-integrated-baseline/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "returncode": 1,
+      "test": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/tests/test_structural_locality_delta_dimensions.py",
+      "test_sha256": "77cd4845630c07be3db6bedf69a28d01742c8e1f5f884b67b31b87a61438b99b"
+    },
+    "regression_baseline_result_breakdown": {
+      "failures": {
+        "cli_paths": 4,
+        "empty_mapping_endpoints": 3,
+        "field_set_mismatches": 4,
+        "malformed_endpoint_values": 27,
+        "mcp_presentations": 3,
+        "mixed_inventory_and_independent_invalid_counts": 3,
+        "mixed_key_endpoints": 9,
+        "native_relationship_propagation": 1
+      },
+      "passes": {
+        "already_rejected_missing_or_non_mapping_containers": 12,
+        "valid_controls": 2
+      }
+    },
+    "regression_baseline_summary": "54 failed, 14 passed in 15.41s",
+    "regression_candidate": {
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "owner_sha256": "98a5395fedfee1a278a24998c788e1a4b83b1ecc5516cf6fb420c7bf20566755",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "returncode": 0,
+      "test": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/tests/test_structural_locality_delta_dimensions.py",
+      "test_sha256": "77cd4845630c07be3db6bedf69a28d01742c8e1f5f884b67b31b87a61438b99b"
+    },
+    "regression_candidate_summary": "68 passed in 6.05s",
+    "source_fixture_sha256": {
+      "after": "909ec737986d808d3192b35617ec87b8813ed83b769c15a7f4681d6f496e0aad",
+      "before": "8d4217ca46829a0a67d99f991b4db6d5d5a90b770010ee4908d2657f01b497d8"
+    },
+    "sources": {
+      "after": "def helper(): return 1\ndef run(): return helper()\n# unrelated source change\n",
+      "before": "def helper(): return 1\ndef run(): return helper()\n"
+    }
+  },
+  "inherited_initializers": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "baseline_result": {
+      "failed": 32,
+      "output": "baseline-red.log",
+      "passed": 15
+    },
+    "candidate_result": {
+      "output": "candidate-green.log",
+      "passed": 47
+    },
+    "candidate_source": "hashmarks/codemap/structural_locality.py",
+    "candidate_source_sha256": "9d7f196c8fc9293b47ccfee471ed12f06d6ca9aa5c6ed027005c7efca6deb0a0",
+    "change": "Retain canonical import witnesses across the existing initializer inheritance walk; source-visible __init__ replacements withdraw instance-call certainty without treating an external base or an unreachable ancestor initializer as a proven write.",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "test_file": "tests/test_python_inherited_initializer_mutations.py",
+    "test_sha256": "12af513af33e4a7d37ded3eca2257eb46be013e9f1ef5e65e308b7c39bbc5184"
+  },
+  "initial_dimension_stage": {
+    "baseline_commit": "c54e29338ea195a531f407b51d72753c3f72cf00",
+    "boundary": "Matching nonempty string-key counter sets and genuine nonnegative endpoint integers; not a fixed exhaustive native-field schema or authentication of measurement truth.",
+    "classification": "FIX",
+    "evidence_files": {
+      "delta-dimensions-after.json": "be0570a0d171c80bcc070a2b9bc8cf8d86bed8fc6abe8fa0c4eccb3b3ae8ca16",
+      "delta-dimensions-before.json": "c73a5e66bd01a7f0abb0088c7efcce06b8a548cdf4f10a0c7fabaae72dc59eee",
+      "delta-regressions-green.json": "28d09393d42a7dfc5aaf2caf4e300c62da1b33a8c84bb427468bb2d4e84bb3ce",
+      "delta-regressions-green.log": "40524aef274c567ef08b79b824f14163e2b7cb738467a6c5f04b725d0014e1a1",
+      "delta-regressions-red.json": "b1464c7c9560a9a8eae2487b7c388780acc2152157dd61296ffe04ea5ccbcd74",
+      "delta-regressions-red.log": "09b4b4a8675727d5036ba67a3a6fbdee751f7a78ce16815331a69a9c0e6ba1f6",
+      "duplicate-before.json": "6568182f4db75a1b5864c2f49f7080e7a1f56dcd1e538007e7d83df1c78080f9",
+      "probe_delta_dimensions.py": "3d7e6b9a7b70fb93b7ac62255602566344fb580f69993ff190835528741b3445",
+      "probe_duplicate_navigation.py": "481cbd2ac71ab444320456ce387bdd54846bc8dd475ba9220cb5817ec5d6624a",
+      "run_delta_regressions.py": "4b2e0c5fa9611ffebaf7c1505b9693a61e4b282c54a15fdd7d3abc5a58d6a767",
+      "typecheck-draft-correction.txt": "18cacfa97cc9c9e4ced30afb3dd82fa695ec799adb5c052eacf983649eb04094",
+      "typecheck-final.log": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18"
+    },
+    "frozen_files": {
+      "hashmarks/codemap/structural_locality_delta.py": {
+        "lines": 274,
+        "sha256": "825deda8b6cc7f3bf41cce85bf86da2fb3bd817f4934822678a38d981182fa1d"
+      },
+      "tests/test_structural_locality_delta_dimensions.py": {
+        "lines": 232,
+        "sha256": "2f13249c3c545ecdd405dfd7e267be17bef492363abc26281005952f6a7beedb"
+      }
+    },
+    "owner_scope": "locality delta counter-shape/type qualification",
+    "public_probe_transitions": {
+      "boolean": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "empty_dimensions": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {},
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "integral_float": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "missing_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "negative_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": -3,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "null_count": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "numeric_string": {
+        "after": {
+          "comparable": false,
+          "dimension_delta": {},
+          "incomparability_reasons": [
+            "dimensions"
+          ],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved",
+            "structural-endpoints-incomparable"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      },
+      "valid_integer_control": {
+        "after": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        },
+        "before": {
+          "comparable": true,
+          "dimension_delta": {
+            "context_lines": 0,
+            "cross_file_symbol_count": 0,
+            "external_or_unindexed_call_count": 0,
+            "file_count": 0,
+            "forwarding_only_symbol_count": 0,
+            "forwarding_unknown_symbol_count": 0,
+            "max_navigation_depth": 0,
+            "symbol_count": 0,
+            "target_exact_caller_count": 0,
+            "unresolved_call_count": 0,
+            "verifier_file_count": 0
+          },
+          "incomparability_reasons": [],
+          "native_relationships_comparable": false,
+          "native_relationships_incomparability_reasons": [
+            "producer-bindings-differ-or-unobserved"
+          ]
+        }
+      }
+    },
+    "regression_baseline": {
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline",
+      "owner_sha256": "a4948d434e2e645e36b61f7a4e91d4d584b49e82a28df726cf06ab05e08de376",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-baseline/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "returncode": 1,
+      "test": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/tests/test_structural_locality_delta_dimensions.py",
+      "test_sha256": "2f13249c3c545ecdd405dfd7e267be17bef492363abc26281005952f6a7beedb"
+    },
+    "regression_baseline_result_breakdown": {
+      "failures": {
+        "cli_paths": 4,
+        "empty_mapping_endpoints": 3,
+        "field_set_mismatches": 4,
+        "malformed_endpoint_values": 27,
+        "mixed_key_endpoints": 9,
+        "native_relationship_propagation": 1
+      },
+      "passes": {
+        "already_rejected_missing_or_non_mapping_containers": 12,
+        "valid_controls": 2
+      }
+    },
+    "regression_baseline_summary": "48 failed, 14 passed in 11.63s",
+    "regression_candidate": {
+      "cpu_affinity": [
+        0,
+        1
+      ],
+      "implementation": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current",
+      "owner_sha256": "825deda8b6cc7f3bf41cce85bf86da2fb3bd817f4934822678a38d981182fa1d",
+      "package": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/hashmarks/__init__.py",
+      "python": "3.11.18 (main, Dec  1 2026, 15:54:26) [Clang 23.1.3 ]",
+      "returncode": 0,
+      "test": "/workspace/scratch/669dfa5a47c1/Hashmarks-sweep-current/tests/test_structural_locality_delta_dimensions.py",
+      "test_sha256": "2f13249c3c545ecdd405dfd7e267be17bef492363abc26281005952f6a7beedb"
+    },
+    "regression_candidate_summary": "62 passed in 3.99s",
+    "retained_no_change": {
+      "conditional": {
+        "automatic_selection": {
+          "basis": "longest-indexed-callables",
+          "eligible_count": 4,
+          "limit": 4,
+          "omitted_count": 0,
+          "path": "example.py",
+          "selected_count": 4
+        },
+        "automatic_targets": [
+          {
+            "lines": [
+              6,
+              8
+            ],
+            "target": "example.py::repeated@L6"
+          },
+          {
+            "lines": [
+              1,
+              1
+            ],
+            "target": "example.py::leaf_a"
+          },
+          {
+            "lines": [
+              2,
+              2
+            ],
+            "target": "example.py::leaf_b"
+          },
+          {
+            "lines": [
+              4,
+              4
+            ],
+            "target": "example.py::repeated"
+          }
+        ],
+        "classification": "NO_CHANGE",
+        "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+        "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\nif unknown:\n    def repeated(): return leaf_a()\nelse:\n    def repeated():\n        value = leaf_b()\n        return value\n",
+        "source_sha256": "4971cf90ddf7e078e12098951b258a40cac7cd19373a693b74e947c189ad1881"
+      },
+      "redefined": {
+        "automatic_selection": {
+          "basis": "longest-indexed-callables",
+          "eligible_count": 4,
+          "limit": 4,
+          "omitted_count": 0,
+          "path": "example.py",
+          "selected_count": 4
+        },
+        "automatic_targets": [
+          {
+            "lines": [
+              4,
+              6
+            ],
+            "target": "example.py::repeated@L4"
+          },
+          {
+            "lines": [
+              1,
+              1
+            ],
+            "target": "example.py::leaf_a"
+          },
+          {
+            "lines": [
+              2,
+              2
+            ],
+            "target": "example.py::leaf_b"
+          },
+          {
+            "lines": [
+              3,
+              3
+            ],
+            "target": "example.py::repeated"
+          }
+        ],
+        "classification": "NO_CHANGE",
+        "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+        "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\ndef repeated(): return leaf_a()\ndef repeated():\n    value = leaf_b()\n    return value\n",
+        "source_sha256": "ea1bceccc793e359426863548c145c18218e25835bbaa6da0ec229a9a9adf6b3"
+      },
+      "unique_control": {
+        "automatic_selection": {
+          "basis": "longest-indexed-callables",
+          "eligible_count": 4,
+          "limit": 4,
+          "omitted_count": 0,
+          "path": "example.py",
+          "selected_count": 4
+        },
+        "automatic_targets": [
+          {
+            "lines": [
+              4,
+              6
+            ],
+            "target": "example.py::repeated"
+          },
+          {
+            "lines": [
+              1,
+              1
+            ],
+            "target": "example.py::leaf_a"
+          },
+          {
+            "lines": [
+              2,
+              2
+            ],
+            "target": "example.py::leaf_b"
+          },
+          {
+            "lines": [
+              3,
+              3
+            ],
+            "target": "example.py::first"
+          }
+        ],
+        "classification": "NO_CHANGE",
+        "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+        "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\ndef first(): return leaf_a()\ndef repeated():\n    value = leaf_b()\n    return value\n",
+        "source_sha256": "4851118dacfedcc2f990fc45c1ca8097d5b77a57b9512b0f68817b6a359fedd1"
+      }
+    },
+    "source_fixture_sha256": {
+      "after": "909ec737986d808d3192b35617ec87b8813ed83b769c15a7f4681d6f496e0aad",
+      "before": "8d4217ca46829a0a67d99f991b4db6d5d5a90b770010ee4908d2657f01b497d8"
+    },
+    "sources": {
+      "after": "def helper(): return 1\ndef run(): return helper()\n# unrelated source change\n",
+      "before": "def helper(): return 1\ndef run(): return helper()\n"
+    }
+  },
+  "no_change_declaration_controls": {
+    "conditional": {
+      "automatic_selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 4,
+        "limit": 4,
+        "omitted_count": 0,
+        "path": "example.py",
+        "selected_count": 4
+      },
+      "automatic_targets": [
+        {
+          "lines": [
+            6,
+            8
+          ],
+          "target": "example.py::repeated@L6"
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "target": "example.py::leaf_a"
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "target": "example.py::leaf_b"
+        },
+        {
+          "lines": [
+            4,
+            4
+          ],
+          "target": "example.py::repeated"
+        }
+      ],
+      "classification": "NO_CHANGE",
+      "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+      "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\nif unknown:\n    def repeated(): return leaf_a()\nelse:\n    def repeated():\n        value = leaf_b()\n        return value\n",
+      "source_sha256": "4971cf90ddf7e078e12098951b258a40cac7cd19373a693b74e947c189ad1881"
+    },
+    "redefined": {
+      "automatic_selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 4,
+        "limit": 4,
+        "omitted_count": 0,
+        "path": "example.py",
+        "selected_count": 4
+      },
+      "automatic_targets": [
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "target": "example.py::repeated@L4"
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "target": "example.py::leaf_a"
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "target": "example.py::leaf_b"
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "target": "example.py::repeated"
+        }
+      ],
+      "classification": "NO_CHANGE",
+      "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+      "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\ndef repeated(): return leaf_a()\ndef repeated():\n    value = leaf_b()\n    return value\n",
+      "source_sha256": "ea1bceccc793e359426863548c145c18218e25835bbaa6da0ec229a9a9adf6b3"
+    },
+    "unique_control": {
+      "automatic_selection": {
+        "basis": "longest-indexed-callables",
+        "eligible_count": 4,
+        "limit": 4,
+        "omitted_count": 0,
+        "path": "example.py",
+        "selected_count": 4
+      },
+      "automatic_targets": [
+        {
+          "lines": [
+            4,
+            6
+          ],
+          "target": "example.py::repeated"
+        },
+        {
+          "lines": [
+            1,
+            1
+          ],
+          "target": "example.py::leaf_a"
+        },
+        {
+          "lines": [
+            2,
+            2
+          ],
+          "target": "example.py::leaf_b"
+        },
+        {
+          "lines": [
+            3,
+            3
+          ],
+          "target": "example.py::first"
+        }
+      ],
+      "classification": "NO_CHANGE",
+      "scope": "Distinct repeated/conditional declaration coordinates remain addressable; no production edit required.",
+      "source": "def leaf_a(): return 1\ndef leaf_b(): return 2\ndef first(): return leaf_a()\ndef repeated():\n    value = leaf_b()\n    return value\n",
+      "source_sha256": "4851118dacfedcc2f990fc45c1ca8097d5b77a57b9512b0f68817b6a359fedd1"
+    }
+  },
+  "prior_stage_status": "The first delta candidate predates main #554 and withheld the whole malformed vector. The integrated candidate preserves independently qualified diagnostics and inventory ownership.",
+  "scope": "Final exact test bytes against the named immutable baselines and source candidate; broader candidate results are separate.",
+  "total_new_cases": 175
+}

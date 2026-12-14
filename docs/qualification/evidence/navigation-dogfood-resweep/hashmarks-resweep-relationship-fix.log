@@ -1,0 +1,94 @@
+.....................................................F.................. [ 40%]
+........................................................................ [ 80%]
+....................................                                     [100%]
+=================================== FAILURES ===================================
+_ test_reopening_v7_eval_artifacts_retires_relationships_without_source_changes _
+
+tmp_path = PosixPath('/tmp/pytest-of-agent/pytest-21/test_reopening_v7_eval_artifac0')
+native = <hashmarks.codemap.providers.TreeSitterRangeProvider object at 0x7fad0514bd90>
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x7fad0528d150>
+
+    def test_reopening_v7_eval_artifacts_retires_relationships_without_source_changes(
+        tmp_path: Path, native: TreeSitterRangeProvider, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        class V7BindingProvider(TreeSitterRangeProvider):
+            def signature(self, language: str) -> str | None:
+                signature = super().signature(language)
+                return (
+                    None
+                    if signature is None
+                    else signature.replace(
+                        BINDING_INTERPRETER_SIGNATURE,
+                        "hashmarks.source-binding-interpreter.v7",
+                    )
+                )
+
+        potential_direct_eval = (
+            ecmascript_binding_scope.BindingInventory._potential_direct_eval
+        )
+
+        def v7_direct_eval(
+            inventory: ecmascript_binding_scope.BindingInventory, node: StructuralNode
+        ) -> bool:
+            return (
+                potential_direct_eval(inventory, node)
+                and not inventory.lookup("eval", inventory.scope(node))[0]
+            )
+
+        _owner(tmp_path)
+        path = "tests/owner.test.cjs"
+        _write(
+            tmp_path,
+            path,
+            "function check(eval) {\n"
+            "  eval(\"var require = () => 'shadow-loader'\");\n"
+            "  return require('../src/owner.cjs');\n"
+            "}\nmodule.exports = check(globalThis.eval);\n",
+        )
+        old = V7BindingProvider(
+            native._parser_factory,
+            version=native.version,
+            binding_version=native._binding_version,
+        )
+        with monkeypatch.context() as legacy:
+            legacy.setattr(
+                ecmascript_binding_scope.BindingInventory,
+                "_potential_direct_eval",
+                v7_direct_eval,
+            )
+            with _codemap(tmp_path, old) as cm:
+                cm.index.sync()
+                previous = cm.store.file_row(path)
+                assert previous is not None
+                before = dict(previous)
+                (edge,) = assert_records(cm.relationships.deps(path)["edges"])
+                assert edge["confidence"] == "source-binding"
+                assert edge["resolved_paths"] == ["src/owner.cjs"]
+                assert cm.relationships.tests("src/owner.cjs")["tests"] == [path]
+>               _assert_navigation(cm, [path])
+
+tests/test_ecmascript_commonjs_relationships.py:508:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+cm = <hashmarks.codemap.engine.CodeMap object at 0x7fad0528cb50>
+paths = ['tests/owner.test.cjs']
+
+    def _assert_navigation(cm: CodeMap, paths: list[str]) -> None:
+        packet = cm.structure.navigation_profile(["src/owner.cjs::owner"])
+        target = assert_records(packet["targets"])[0]
+        assert target["verification_paths"] == paths
+        assert target["verification_path_reasons"] == [["file-impact"] for _ in paths]
+        dimensions = assert_object(target["dimensions"])
+        assert dimensions["verifier_file_count"] == len(paths)
+        assert dimensions["target_exact_caller_count"] == 0
+        assert dimensions["cross_file_symbol_count"] == 0
+>       assert assert_object(target["coverage"])["call_analysis"] == "unavailable"
+E       AssertionError: assert 'unknown' == 'unavailable'
+E
+E         - unavailable
+E         + unknown
+
+tests/test_ecmascript_commonjs_relationships.py:57: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_ecmascript_commonjs_relationships.py::test_reopening_v7_eval_artifacts_retires_relationships_without_source_changes
+1 failed, 179 passed in 24.30s

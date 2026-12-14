@@ -10,7 +10,10 @@ import pytest
 from hashmarks import CodeMap
 from hashmarks.codemap import python_bindings as interpreter
 from hashmarks.codemap.python_bindings import python_bindings
-from hashmarks.codemap.source_binding_contract import BindingObservationBound
+from hashmarks.codemap.source_binding_contract import (
+    BINDING_INTERPRETER_SIGNATURE,
+    BindingObservationBound,
+)
 from hashmarks.python_ast_cache import parse_python_ast
 
 
@@ -185,7 +188,7 @@ def test_public_conditional_rows_bind_original_member_parser_and_fact_identity(
     assert _mapping(packet["member"])["member_revision"]
     assert (
         _mapping(packet["producer"])["binding_interpreter"]
-        == "hashmarks.source-binding-interpreter.v7"
+        == BINDING_INTERPRETER_SIGNATURE
     )
     assert "conditional-call-binding" in _strings(
         _mapping(packet["coverage"])["fact_kinds"]

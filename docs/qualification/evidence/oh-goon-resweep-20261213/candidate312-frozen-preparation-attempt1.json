@@ -1,0 +1,12 @@
+{
+  "phase": "candidate312-frozen",
+  "classification": "external-dogfood-harness-preparation-error",
+  "error": "unexpected completed state directory context-cas; directory was empty",
+  "code_map_opened": false,
+  "navigation_observations": 0,
+  "exit_code": 1,
+  "baseline_reused_without_rerun": true,
+  "preserved_partial_state": "/workspace/scratch/78f17a3e3b18/dogfood-sweep-evidence/candidate312-frozen-preparation-attempt1-state",
+  "driver_sha256_before_repair": "8629d43628921bc9f0cd8e83d212845bd24a83e4362de0f757a45f4f9a3bd746",
+  "repair": "copy completed state directories normally; SQLite files still use connection backup; no identity or parser metadata edits"
+}

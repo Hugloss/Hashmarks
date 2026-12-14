@@ -6,6 +6,8 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, cast
 
+from hashmarks.python_ast_cache import parse_python_ast
+
 from .model import EvidenceVisibility, qualified_symbol_span
 from .repository_source import indexed_line_count, indexed_python_line_basis
 
@@ -13,18 +15,30 @@ if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
     from .structural_locality_model import LocalityNode
 
+_ForwardingFacts = dict[tuple[int, str], bool | None]
+
 
 def locality_file_metrics(
     structure: RepositoryStructure,
     path: str,
     *,
     line_basis: Literal["python-universal", "physical-lf"] | None = None,
+    python_forwarding: dict[str, _ForwardingFacts | None] | None = None,
 ) -> dict[str, object]:
     meta, raw = structure.source.member(
         path, include_bytes=True, max_bytes=structure.index.max_index_bytes
     )
     if raw is None or meta.get("index_state") != "indexed":
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
+    if python_forwarding is not None:
+        try:
+            tree = parse_python_ast(raw, filename=path)
+        except (SyntaxError, ValueError, RecursionError):
+            python_forwarding[path] = None
+        else:
+            # Keep only values derived from the admitted bytes. The bounded
+            # Python AST cache remains free to evict the entire module.
+            python_forwarding[path] = structure._python_forwarding_facts(tree)
     metrics: dict[str, object] = {
         "lines": indexed_line_count(raw, line_basis="python-universal"),
         "bytes": len(raw),
@@ -46,6 +60,18 @@ class LocalityReadReuse:
     nodes: dict[tuple[str, str, int, int], LocalityNode] = field(default_factory=dict)
     impacts: dict[str, frozenset[str]] = field(default_factory=dict)
     files: dict[str, dict[str, object]] = field(default_factory=dict)
+    python_forwarding: dict[str, _ForwardingFacts | None] = field(default_factory=dict)
+
+    def forwarding_only(
+        self, path: str, *, start_line: int, name: str
+    ) -> tuple[bool | None, str]:
+        facts = self.python_forwarding.get(path)
+        if facts is None:
+            return None, "python-ast-unavailable"
+        forwarding = facts.get((start_line, name))
+        if forwarding is None:
+            return None, "python-symbol-node-ambiguous"
+        return forwarding, "python-ast"
 
     def declaration_span(
         self, structure: RepositoryStructure, symbol: Mapping[str, object]
@@ -70,10 +96,14 @@ class LocalityReadReuse:
         if span is None:
             raise ValueError(f"expected a valid declaration span: {target!r}")
         if path not in self.files:
+            python_basis = indexed_python_line_basis(row)
             self.files[path] = locality_file_metrics(
                 structure,
                 path,
-                line_basis=indexed_python_line_basis(row) or "physical-lf",
+                line_basis=python_basis or "physical-lf",
+                python_forwarding=self.python_forwarding
+                if python_basis is not None
+                else None,
             )
         line_count = cast("int | None", self.files[path].get("_line_bound"))
         if line_count is not None and span[1] > line_count:

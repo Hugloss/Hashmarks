@@ -232,6 +232,22 @@ def _stored_span(start: object, end: object) -> tuple[int, int]:
     return span if span is not None and span[1] <= 2**63 - 1 else (0, 0)
 
 
+def _stored_columns(start: object, end: object) -> tuple[int | None, int | None]:
+    """Keep absent columns distinct from malformed producer byte coordinates."""
+    if start is None and end is None:
+        return None, None
+    if (
+        type(start) is int
+        and type(end) is int
+        and 0 <= start <= 2**63 - 1
+        and 0 <= end <= 2**63 - 1
+    ):
+        return start, end
+    # The artifact retains the original values; NULL would grant whole-line
+    # source authority. Source qualifies the remaining geometry against bytes.
+    return -1, -1
+
+
 class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
@@ -999,8 +1015,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                             s.signature_tokens,
                             s.body_tokens,
                             s.parent,
-                            s.start_byte_column,
-                            s.end_byte_column,
+                            *_stored_columns(s.start_byte_column, s.end_byte_column),
                         )
                         for s in artifact.symbols
                     ],

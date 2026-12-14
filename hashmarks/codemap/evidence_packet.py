@@ -24,7 +24,7 @@ from .evidence_decision_packet import (
 from .model import EvidenceVisibility
 from .python_ast import estimate_tokens
 from .repository_observation import packet_digest
-from .repository_source import SourceSymbolNotFound
+from .repository_source import SourceRangeError, SourceSymbolNotFound
 from .task_action_projection import TASK_ACTION_DEFAULT_OPTIONS
 from .task_evidence_discrimination import (
     STRUCTURAL_SELECTION_BASIS,
@@ -562,7 +562,7 @@ class TaskEvidencePacketMixin(
     ) -> tuple[TaskSourceEvidence | None, SourceReadPending | None]:
         try:
             item, pending = self._task_evidence_source_range(evidence, token_budget)
-        except SourceSymbolNotFound:
+        except (SourceSymbolNotFound, SourceRangeError):
             return None, {
                 "role": evidence.role,
                 "path": evidence.path,

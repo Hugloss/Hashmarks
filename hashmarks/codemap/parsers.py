@@ -32,6 +32,7 @@ NODE_PARSER = "hashmarks.ecmascript-syntax.v7"
 GO_PARSER = "hashmarks.go-outline.v4"
 RUST_PARSER = "hashmarks.rust-outline.v4"
 PATH_ONLY_PARSER = "hashmarks.path-only.v4"
+_ARTIFACT_KEY_DOMAIN = b"hashmarks.codemap-artifact.v6\0"
 
 
 def parser_id(language: str) -> str:
@@ -78,7 +79,9 @@ def parser_configuration_identity(provider: SourceRangeProvider) -> str:
     encoded = json.dumps(
         signatures, sort_keys=True, separators=(",", ":"), ensure_ascii=False
     ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+    # A storage projection change can invalidate unrequested members and
+    # cached disclosures even when the provider signatures have not changed.
+    return "sha256:" + hashlib.sha256(_ARTIFACT_KEY_DOMAIN + encoded).hexdigest()
 
 
 def artifact_key_for(
@@ -109,8 +112,8 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
-    # Retire workspace rows with coerced, non-positive or reversed coordinates.
-    return hashlib.sha256(b"hashmarks.codemap-artifact.v5\0" + payload).hexdigest()
+    # Retire workspace rows with coerced, invalid or lost source coordinates.
+    return hashlib.sha256(_ARTIFACT_KEY_DOMAIN + payload).hexdigest()
 
 
 def _symbol(

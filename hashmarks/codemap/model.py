@@ -97,6 +97,7 @@ class SymbolRecord:
                     "end_byte_column": self.end_byte_column,
                 }
                 if self.start_byte_column is not None
+                or self.end_byte_column is not None
                 else {}
             ),
         }

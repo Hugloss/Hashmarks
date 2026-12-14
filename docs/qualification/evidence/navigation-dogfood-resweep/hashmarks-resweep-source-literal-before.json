@@ -1,0 +1,424 @@
+{
+  "base": "c54e29338ea195a531f407b51d72753c3f72cf00",
+  "source": "value = 1; other = 2\n",
+  "indexed": true,
+  "cases": [
+    {
+      "columns": [
+        0,
+        9
+      ],
+      "end_line": 1,
+      "observation": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": null,
+            "symbol_basis": "unknown",
+            "evidence_identity": "sha256:a479a4c35527601a590d39721682041d5a49b9a51f380144344649e9853369dd"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:02d8e6622fd1b4298375f2f712700f47646c20c5f556fb147d96cea8858aca91"
+      }
+    },
+    {
+      "columns": [
+        0,
+        100
+      ],
+      "end_line": 1,
+      "observation": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": "value",
+            "symbol_basis": "indexed-containing-range",
+            "evidence_identity": "sha256:0d726c0f5b995a66c900a0defd4dd39a811297b81e2e02547a3a6b0f20c22615"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:0f9bd59e826ea6166b670d7dc5b20ab987a5e3723933e933b9d49220bf9365de"
+      }
+    },
+    {
+      "columns": [
+        null,
+        9
+      ],
+      "end_line": 1,
+      "observation": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": "value",
+            "symbol_basis": "indexed-containing-range",
+            "evidence_identity": "sha256:0d726c0f5b995a66c900a0defd4dd39a811297b81e2e02547a3a6b0f20c22615"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:0f9bd59e826ea6166b670d7dc5b20ab987a5e3723933e933b9d49220bf9365de"
+      }
+    },
+    {
+      "columns": [
+        0,
+        null
+      ],
+      "end_line": 1,
+      "observation": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": "value",
+            "symbol_basis": "indexed-containing-range",
+            "evidence_identity": "sha256:0d726c0f5b995a66c900a0defd4dd39a811297b81e2e02547a3a6b0f20c22615"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:0f9bd59e826ea6166b670d7dc5b20ab987a5e3723933e933b9d49220bf9365de"
+      }
+    },
+    {
+      "columns": null,
+      "end_line": 100,
+      "observation": {
+        "schema": "hashmarks.source-observation.v1",
+        "member": {
+          "path": "owner.py",
+          "state": "known-present",
+          "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+          "evidence_visibility": "source",
+          "index_state": "indexed"
+        },
+        "generation": 1,
+        "identity_generation": null,
+        "freshness": "unknown",
+        "observation_scope": "exact-admitted-repository-member",
+        "limits": {
+          "max_bytes": 1048576,
+          "results": 50
+        },
+        "long_line_threshold": 2000,
+        "availability": "observed",
+        "completeness": "complete",
+        "source_shape": {
+          "bytes": 21,
+          "physical_lines": 1,
+          "lf_terminators": 1,
+          "crlf_terminators": 0,
+          "final_lf": true,
+          "utf8_bom": false,
+          "maximum_physical_line_bytes": 20,
+          "long_line_threshold_bytes": 2000,
+          "long_line_count": 0,
+          "basis": "stable-canonical-member-bytes"
+        },
+        "literal_query": ";",
+        "requested_lines": [],
+        "line_anchors": [],
+        "line_coverage": "not-requested",
+        "occurrences": [
+          {
+            "occurrence_kind": "unknown",
+            "kind_basis": "unknown",
+            "path": "owner.py",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "line": 1,
+            "column": 10,
+            "column_unit": "unicode-codepoint",
+            "literal": ";",
+            "enclosing_symbol": "value",
+            "symbol_basis": "indexed-containing-range",
+            "evidence_identity": "sha256:0d726c0f5b995a66c900a0defd4dd39a811297b81e2e02547a3a6b0f20c22615"
+          }
+        ],
+        "observed_match_count": 1,
+        "truncation": "complete",
+        "negative_evidence": "not-admissible",
+        "authority": "repository-evidence-only",
+        "execution_effect": "none",
+        "content": {
+          "schema": "hashmarks.source-content.v1",
+          "source_member": {
+            "path": "owner.py",
+            "state": "known-present",
+            "member_revision": "ece55327e24211eee400e64fd2e4dd66309f403356817903bca33ded3193ae79",
+            "evidence_visibility": "source",
+            "index_state": "indexed"
+          },
+          "state": "observed",
+          "kind": "text",
+          "byte_count": 21,
+          "media_type": null,
+          "media_type_basis": "not-established",
+          "integrity": "not-validated",
+          "lfs": null,
+          "reason": null,
+          "evidence_identity": "sha256:3f80ec2080b0ff2cc71ddce136aecec7a5388d181d9612713316ba621e486758"
+        },
+        "observation_identity": "sha256:0f9bd59e826ea6166b670d7dc5b20ab987a5e3723933e933b9d49220bf9365de"
+      }
+    }
+  ]
+}

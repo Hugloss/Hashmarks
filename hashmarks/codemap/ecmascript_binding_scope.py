@@ -229,7 +229,7 @@ class BindingInventory:
     def _collect_scopes(self) -> None:
         for visit in self.visits:
             node = visit.node
-            parent = self.scopes.get(node_key(visit.parent)) if visit.parent else None
+            parent = self._parent_scope(visit)
             kind = (
                 "function"
                 if node.type in CALLABLE_SCOPES
@@ -249,6 +249,33 @@ class BindingInventory:
                 )
             assert parent is not None
             self.scopes[node_key(node)] = parent
+
+    def _parent_scope(self, visit: SyntaxVisit) -> LexicalScope | None:
+        if visit.parent is None:
+            return None
+        parent = self.scopes[node_key(visit.parent)]
+        # Keys and decorators are evaluated in the enclosing scope before
+        # entering the method's own parameters, defaults and body.
+        if self._method_definition_expression(visit, parent):
+            return parent.parent
+        return parent
+
+    @staticmethod
+    def _method_definition_expression(visit: SyntaxVisit, scope: LexicalScope) -> bool:
+        if scope.node.type != "method_definition" or visit.parent is None:
+            return False
+        if node_key(visit.parent) == node_key(scope.node):
+            return visit.node.type in {"computed_property_name", "decorator"}
+        if visit.node.type != "decorator" or visit.parent.type not in {
+            "required_parameter",
+            "optional_parameter",
+        }:
+            return False
+        parameters = scope.node.child_by_field_name("parameters")
+        return parameters is not None and any(
+            node_key(parameter) == node_key(visit.parent)
+            for parameter in parameters.named_children
+        )
 
     @staticmethod
     def _block_kind(visit: SyntaxVisit) -> str:
@@ -608,16 +635,16 @@ class BindingInventory:
             else:
                 self.global_writes.add(name)
 
-    def _direct_eval(self, node: StructuralNode) -> bool:
+    def _potential_direct_eval(self, node: StructuralNode) -> bool:
         # Parentheses and transparent type wrappers preserve a direct reference.
         # A sequence expression, property lookup or optional call does not.
+        # A local binding named eval can still hold the intrinsic evaluator;
+        # lexical lookup alone cannot prove that the call is not direct eval.
         callee = node.child_by_field_name("function")
         while callee is not None and callee.type in WRAPPED_EXPRESSIONS:
             callee = self.projection.wrapped_child(callee)
-        return (
-            self.projection.name(callee) == "eval"
-            and not self.projection.optional(node)
-            and not self.lookup("eval", self.scope(node))[0]
+        return self.projection.name(callee) == "eval" and not self.projection.optional(
+            node
         )
 
     def _collect_writes(self) -> None:
@@ -639,5 +666,5 @@ class BindingInventory:
                 target = None
             if target is not None:
                 self._write(target, self.scope(node))
-            if node.type == "call_expression" and self._direct_eval(node):
+            if node.type == "call_expression" and self._potential_direct_eval(node):
                 self.scope(node).execution().dynamic = True

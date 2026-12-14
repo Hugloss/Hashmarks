@@ -32,3 +32,5 @@ while IFS= read -r -d '' file; do
 done
 
 git diff --check
+# The index may still contain whitespace that the working tree no longer has.
+git diff --cached --check
