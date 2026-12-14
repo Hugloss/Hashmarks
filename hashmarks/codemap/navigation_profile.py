@@ -210,7 +210,11 @@ def _validated_target_snapshot(
             or len(raw) != size
         ):
             return None
-    return deepcopy(list(cached.rows)), deepcopy(cached.summary), dict(cached.line_bounds)
+    return (
+        deepcopy(list(cached.rows)),
+        deepcopy(cached.summary),
+        dict(cached.line_bounds),
+    )
 
 
 def _target_measurements(

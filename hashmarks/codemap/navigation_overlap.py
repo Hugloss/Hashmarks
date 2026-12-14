@@ -450,7 +450,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     used = 0
     skipped: Counter[str] = Counter()
     for path in sample:
-        bound = indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
+        bound = (
+            indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
+        )
         consumed, reason = _observe_file(
             structure, facts, path, _MAX_BYTES - used, indexed_line_bound=bound
         )
