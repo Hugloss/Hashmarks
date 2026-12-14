@@ -1,0 +1,174 @@
+"""Revision-qualified in-memory overlap reuse without stale-page authority."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from contract_assertions import assert_object, assert_records
+from test_navigation_overlap_preview import (
+    _cursor,
+    _family,
+    _group_pages,
+    _keys,
+    _settings,
+)
+from test_structural_locality import _codemap, _write
+
+from hashmarks.codemap import navigation_overlap
+from hashmarks.codemap import navigation_overlap_projection
+
+
+@pytest.mark.parametrize(("preview", "expected_pages"), [(None, 7), ("wide", 2)])
+def test_pages_reuse_grouping_and_digest_but_recheck_current_source(
+    tmp_path: Path, preview: str | None, expected_pages: int
+) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(cm.index, "sync", wraps=cm.index.sync) as sync,
+            patch.object(
+                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            ) as observe,
+            patch.object(
+                navigation_overlap,
+                "_source_sample_still_current",
+                wraps=navigation_overlap._source_sample_still_current,
+            ) as revalidate,
+            patch.object(
+                navigation_overlap_projection,
+                "_prefix",
+                wraps=navigation_overlap_projection._prefix,
+            ) as digest,
+            patch.object(
+                cm.structure.source, "member", wraps=cm.structure.source.member
+            ) as source_member,
+        ):
+            pages = _group_pages(cm, preview)
+
+    assert len(pages) == expected_pages
+    assert _keys(pages) == [f"option_{n:02d}" for n in range(54)]
+    assert sync.call_count == expected_pages  # Fresh index qualification stays.
+    assert observe.call_count == 2  # Groups computed only for the first page.
+    assert revalidate.call_count == expected_pages - 1
+    assert digest.call_count == 1  # The complete-sample cursor is also reused.
+    # Reuse avoids derived computation, NOT authoritative byte observations.
+    byte_reads = [
+        call
+        for call in source_member.call_args_list
+        if call.kwargs.get("include_bytes") is True
+    ]
+    assert len(byte_reads) >= 2 * expected_pages
+    assert all(
+        assert_object(page["overlap"])["files_observed"] == 2 for page in pages
+    )
+    assert all(
+        assert_object(page["overlap"])["negative_evidence_admissible"] is False
+        for page in pages
+    )
+
+
+def test_source_edit_rejects_reuse_and_old_cursor(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        updated = "".join(
+            f"OPTION_{n:02d} = {999 if n == 0 else n}\n" for n in range(54)
+        )
+        _write(tmp_path, "src/settings_1.py", updated)
+        with patch.object(
+            navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+        ) as observe:
+            with pytest.raises(ValueError, match="no longer matches"):
+                cm.structure.navigation_profile(
+                    path="src", overlap=True, overlap_cursor=old_cursor
+                )
+        assert observe.call_count == 2
+        # A fresh request establishes new, revision-qualified evidence.
+        fresh = cm.structure.navigation_profile(path="src", overlap=True)
+        assert _family(fresh)["observed_groups"] == 54
+
+
+def test_change_during_revalidation_cannot_replay_stale_group(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        original = navigation_overlap._source_sample_still_current
+
+        def change_before_validation(structure: object, sample: list[str]) -> bool:
+            updated = "".join(
+                f"OPTION_{n:02d} = {999 if n == 0 else n}\n" for n in range(54)
+            )
+            _write(tmp_path, "src/settings_1.py", updated)
+            return original(structure, sample)  # type: ignore[arg-type]
+
+        with patch.object(
+            navigation_overlap,
+            "_source_sample_still_current",
+            side_effect=change_before_validation,
+        ):
+            with pytest.raises(ValueError, match="no longer matches"):
+                cm.structure.navigation_profile(
+                    path="src", overlap=True, overlap_cursor=old_cursor
+                )
+
+
+def test_bounded_cache_falls_back_to_original_observer(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        with (
+            patch.object(navigation_overlap, "_REUSE_MAX_SITES", 0),
+            patch.object(
+                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            ) as observe,
+        ):
+            pages = _group_pages(cm, None)
+        assert cm.structure._navigation_overlap_snapshot is None
+
+    assert len(pages) == 7
+    assert observe.call_count == 14
+    assert _keys(pages) == [f"option_{n:02d}" for n in range(54)]
+
+
+def test_parser_authority_change_forces_new_observation(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        old_cursor = _cursor(first)
+        with (
+            patch.object(
+                navigation_overlap,
+                "_provider_signatures",
+                return_value={"python": "changed-parser-signature"},
+            ),
+            patch.object(
+                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            ) as observe,
+        ):
+            with pytest.raises(ValueError, match="no longer matches"):
+                cm.structure.navigation_profile(
+                    path="src", overlap=True, overlap_cursor=old_cursor
+                )
+            assert observe.call_count == 2
+
+
+def test_revalidation_failure_falls_back_to_full_observation(tmp_path: Path) -> None:
+    _settings(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        with (
+            patch.object(
+                navigation_overlap, "_source_sample_still_current", return_value=False
+            ),
+            patch.object(
+                navigation_overlap, "_observe_file", wraps=navigation_overlap._observe_file
+            ) as observe,
+        ):
+            continued = cm.structure.navigation_profile(
+                path="src", overlap=True, overlap_cursor=_cursor(first)
+            )
+        assert observe.call_count == 2
+        assert len(assert_records(_family(continued)["groups"])) == 8
