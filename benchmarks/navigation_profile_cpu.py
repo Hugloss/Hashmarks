@@ -109,6 +109,7 @@ def _owner_bucket(module: str | None) -> str:
         owner = "other_hashmarks"
     return owner
 
+
 def summarize_profile(
     profiler: cProfile.Profile, *, package_root: Path, requests: int, top: int
 ) -> dict[str, object]:
@@ -119,9 +120,13 @@ def summarize_profile(
     anchors: dict[str, dict[str, float | int]] = {}
     hot: list[dict[str, object]] = []
     stats = pstats.Stats(profiler)
-    for (filename, _line, function), (_primitive, calls, own, cumulative, _callers) in (
-        stats.stats.items()
-    ):
+    for (filename, _line, function), (
+        _primitive,
+        calls,
+        own,
+        cumulative,
+        _callers,
+    ) in stats.stats.items():
         module = _owned_module(filename, package_root)
         buckets[_owner_bucket(module)] += own
         if module is None:

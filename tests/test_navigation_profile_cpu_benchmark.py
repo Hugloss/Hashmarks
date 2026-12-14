@@ -36,10 +36,18 @@ def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
     private = tmp_path / "private-source" / "secret.py"
     rows = {
         (str(root / "codemap" / "indexing_lifecycle.py"), 1234, "sync"): (
-            2, 2, 0.02, 0.08, {}
+            2,
+            2,
+            0.02,
+            0.08,
+            {},
         ),
         (str(root / "codemap" / "navigation_overlap.py"), 10, "navigation_overlap"): (
-            2, 2, 0.04, 0.10, {}
+            2,
+            2,
+            0.04,
+            0.10,
+            {},
         ),
         (str(private), 1, "SECRET_CONSUMER_NAME"): (2, 2, 0.03, 0.03, {}),
     }
@@ -69,13 +77,9 @@ def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
 def test_profile_requires_positive_bounded_receipt(tmp_path: Path) -> None:
     profiler = cProfile.Profile()
     with pytest.raises(ValueError, match="requests"):
-        cpu.summarize_profile(
-            profiler, package_root=tmp_path, requests=0, top=10
-        )
+        cpu.summarize_profile(profiler, package_root=tmp_path, requests=0, top=10)
     with pytest.raises(ValueError, match="top"):
-        cpu.summarize_profile(
-            profiler, package_root=tmp_path, requests=1, top=101
-        )
+        cpu.summarize_profile(profiler, package_root=tmp_path, requests=1, top=101)
 
 
 def test_profiled_navigation_replays_complete_public_request(
