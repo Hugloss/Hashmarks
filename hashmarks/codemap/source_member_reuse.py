@@ -44,9 +44,7 @@ class SourceMemberReadReuse:
             return None
         return self.members.get(path)
 
-    def retain(
-        self, path: str, metadata: dict[str, object], raw: bytes
-    ) -> None:
+    def retain(self, path: str, metadata: dict[str, object], raw: bytes) -> None:
         if (
             not self.active
             or path in self.members
