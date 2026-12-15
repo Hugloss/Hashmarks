@@ -8,7 +8,11 @@ from typing import cast
 import packaging
 from packaging.utils import canonicalize_name
 
-from .dependency_resolution_contract import _MAX_TEXT_CHARS, normalized_text
+from .dependency_resolution_contract import (
+    _MAX_TEXT_CHARS,
+    normalized_identifier,
+    normalized_text,
+)
 from .dependency_version_predicates import (
     normalize_version_predicate,
     prepare_version_predicate,
@@ -94,13 +98,11 @@ class _TopologyEdges:
     conditional_nodes: frozenset[str]
 
 
-def _text(value: object, *, label: str, required: bool = False) -> str:
-    if value is not None and not isinstance(value, str):
-        raise ValueError(f"{label} must be a string")
-    text = (value or "").strip()
-    if required and not text:
-        raise ValueError(f"{label} must not be empty")
-    return text
+def _query_identifier(request: Mapping[str, object], field: str) -> str:
+    """Only omission leaves a filter unset or defers a required-field check."""
+    if field not in request:
+        return ""
+    return normalized_identifier(request[field], label=f"dependency query {field}")
 
 
 def _bounds(request: Mapping[str, object]) -> tuple[int, int, int]:
@@ -674,7 +676,7 @@ def _query_request(
     request: Mapping[str, object],
 ) -> _QueryRequest:
     """Qualify request syntax and declared scope before operation-specific checks."""
-    operation = _text(
+    operation = normalized_text(
         request.get("operation"), label="dependency query operation", required=True
     )
     if operation not in _OPERATION_QUERY_FIELDS:
@@ -689,13 +691,15 @@ def _query_request(
             f"{operation}: {irrelevant_fields[0]}"
         )
     max_depth, max_results, max_visits = _bounds(request)
-    node_id = _text(request.get("node_id"), label="dependency query node_id")
-    target_id = _text(request.get("target_id"), label="dependency query target_id")
-    component_id = _text(
-        request.get("component_id"), label="dependency query component_id"
+    node_id = _query_identifier(request, "node_id")
+    target_id = _query_identifier(request, "target_id")
+    component_id = _query_identifier(request, "component_id")
+    context = _query_identifier(request, "context")
+    module = normalized_text(
+        request.get("module"),
+        label="dependency query module",
+        required="module" in request,
     )
-    context = _text(request.get("context"), label="dependency query context")
-    module = _text(request.get("module"), label="dependency query module")
     declared_contexts = frozenset(
         str(value)
         for value in cast(Iterable, observation.get("contexts", ()))
