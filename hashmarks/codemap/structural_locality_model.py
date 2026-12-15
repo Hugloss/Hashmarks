@@ -4,13 +4,13 @@ from __future__ import annotations
 
 import hashlib
 import json
-from collections.abc import Callable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
-from hashmarks.paths import normalize_relative_path
+from hashmarks.paths import is_canonical_member_path, normalize_relative_path
 
 from .model import SignatureDisclosure, qualified_symbol_span
 from .parsers import parser_configuration_identity
@@ -51,6 +51,11 @@ class LocalityNode(LocalityNodeFacts):
 class LocalityVerification:
     impact: frozenset[str]
     callers: frozenset[str]
+
+    @staticmethod
+    def members(paths: Iterable[str]) -> frozenset[str]:
+        """Only issue verifier paths that address the indexed member unchanged."""
+        return frozenset(path for path in paths if is_canonical_member_path(path))
 
     def paths(self) -> list[str]:
         return sorted(self.impact | self.callers)

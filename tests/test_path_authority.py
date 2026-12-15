@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
@@ -8,7 +9,12 @@ from hashmarks.cas import CAS
 from hashmarks.directory_store import DirectoryDigestStore
 from hashmarks.file_store import FileDigestStore
 from hashmarks.merkle import MerklePathScope, MerkleTree
-from hashmarks.paths import canonical_event_relative_path, canonical_host_path
+from hashmarks.paths import (
+    canonical_event_relative_path,
+    canonical_host_path,
+    normalize_relative_path,
+    normalize_relative_pattern,
+)
 
 
 def _make_dir_symlink(link: Path, target: Path) -> None:
@@ -244,3 +250,14 @@ def test_direct_primitives_and_identity_engine_share_path_semantics(
 
     direct_store.close()
     engine.close()
+
+
+@pytest.mark.parametrize(
+    "normalize", [normalize_relative_path, normalize_relative_pattern]
+)
+@pytest.mark.parametrize("value", ["./a:b.py", r".\a:\entry.py", "././C:/entry.py"])
+def test_normalization_cannot_expose_a_drive_prefix(
+    normalize: Callable[[str], str], value: str
+) -> None:
+    with pytest.raises(ValueError, match="relative to workspace"):
+        normalize(value)

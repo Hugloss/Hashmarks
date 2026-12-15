@@ -1555,11 +1555,11 @@ class RepositoryStructure(ReadScopeOwner):
         impacts = reuse.impacts if reuse is not None else {}
         if path not in impacts:
             result = self.relationships.tests(path, max_depth=VERIFICATION_MAX_DEPTH)
-            impacts[path] = frozenset(map(str, cast("Sequence[str]", result["tests"])))
+            tests = cast("Sequence[str]", result["tests"])
+            impacts[path] = LocalityVerification.members(tests)
         callers = (str(row["path"]) for row in node["exact_callers"])
-        return LocalityVerification(
-            impacts[path], frozenset(p for p in callers if is_test_path(p))
-        )
+        direct = LocalityVerification.members(filter(is_test_path, callers))
+        return LocalityVerification(impacts[path], direct)
 
 
 def _candidate_search_contract(complete: bool) -> dict[str, object]:
