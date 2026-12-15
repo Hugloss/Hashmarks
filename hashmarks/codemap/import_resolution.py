@@ -201,49 +201,55 @@ class _CallReferenceSearch:
     frontier: deque[tuple[str, int]]
     visited: set[str] = field(default_factory=set)
     rows: list[dict[str, object]] = field(default_factory=list)
-    complete: bool = True
+    reasons: set[str] = field(default_factory=set)
 
     def _aliases(self, path: str, name: str, local: bool, depth: int) -> None:
-        aliases, complete = self.resolver._python_reverse_import_aliases(
+        aliases, reasons = self.resolver._python_reverse_import_aliases(
             path, name, self.target, include_local=local
         )
-        self.complete &= complete
+        self.reasons.update(reasons)
         for alias in aliases:
             if alias in self.visited:
                 continue
             if depth >= 8:
-                self.complete = False
+                self.reasons.add("alias-depth-limit")
             else:
                 self.frontier.append((alias, depth + 1))
 
     def _read(self, name: str, depth: int) -> None:
-        refs = self.resolver.store.refs(name, limit=min(1024, self.remaining + 1))
-        if len(refs) >= self.remaining or len(refs) == 1024:
-            self.complete = False
+        # The shared reference reader supports one lookahead row even at 1,024.
+        # Charge the observed prefix before filtering kinds or visibility.
+        refs = self.resolver.reads.refs_many(
+            [name], limit_per_target=self.remaining + 1
+        )[name]
+        if len(refs) > self.remaining:
+            self.reasons.add("reference-limit")
         selected = refs[: self.remaining]
         self.remaining -= len(selected)
         imports: dict[str, bool] = {}
         for row in selected:
             path = str(row["path"])
             if str(row.get("evidence_visibility")) != "source":
-                self.complete = False
+                self.reasons.add("source-unavailable")
                 continue
             if row.get("kind") == "call":
-                self.rows.append(dict(row))
-            elif row.get("kind") == "import":
+                self.rows.append(row)
+            elif row.get("kind") == "import" and self.target[0].endswith(".py"):
                 imports[path] = imports.get(path, False) or bool(row.get("source"))
         for path, local in imports.items():
             self._aliases(path, name, local, depth)
 
-    def run(self) -> tuple[list[dict[str, object]], bool]:
-        while self.frontier and self.remaining:
+    def run(self) -> tuple[list[dict[str, object]], list[str]]:
+        while self.frontier:
             name, depth = self.frontier.popleft()
-            if name not in self.visited:
-                self.visited.add(name)
-                self._read(name, depth)
-        if self.frontier:
-            self.complete = False
-        return self.rows, self.complete
+            if name in self.visited:
+                continue
+            if not self.remaining:
+                self.reasons.add("reference-limit")
+                break
+            self.visited.add(name)
+            self._read(name, depth)
+        return self.rows, sorted(self.reasons)
 
 
 class RepositoryImports:
@@ -293,10 +299,7 @@ class RepositoryImports:
 
     def _python_call_reference_candidates(
         self, row: Mapping[str, object], limit: int
-    ) -> tuple[list[dict[str, object]], bool]:
-        if not str(row["path"]).endswith(".py"):
-            refs = [dict(ref) for ref in self.store.refs(str(row["name"]), limit=limit)]
-            return refs, len(refs) < limit
+    ) -> tuple[list[dict[str, object]], list[str]]:
         search = _CallReferenceSearch(
             self,
             (str(row["path"]), str(row["qualname"])),
@@ -307,43 +310,67 @@ class RepositoryImports:
 
     def _python_reverse_import_aliases(
         self, path: str, name: str, target: tuple[str, str], *, include_local: bool
-    ) -> tuple[list[str], bool]:
+    ) -> tuple[list[str], set[str]]:
         decision = self.files.decide(path)
         if (
             not path.endswith(".py")
             or not decision.index
             or decision.evidence_visibility.value != "source"
         ):
-            return [], False
+            return [], {"source-unavailable"}
         try:
             snapshot = read_python_ast(self.workspace / path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
-            return [], False
+            return [], {"source-unavailable"}
         candidates = python_import_alias_targets(snapshot.tree, name)
         module_count = len(candidates)
-        available = True
+        reasons: set[str] = set()
         # A file has one occurrence budget across all functions. Probe the
         # seventeenth occurrence before deduplicating repeated alias spellings.
         if include_local and module_count <= 16:
             facts = python_local_call_bindings(snapshot)
-            available = facts.imported_member_writes is not None
+            if facts.imported_member_writes is None:
+                reasons.add("binding-unavailable")
             candidates.extend(
                 islice(facts.function_from_aliases(name), 17 - module_count)
             )
-        complete = available and len(candidates) <= 16
+        if len(candidates) > 16:
+            reasons.add("alias-occurrence-limit")
+        aliases, unresolved = self._qualified_reverse_aliases(
+            path, target, candidates[:16], module_count
+        )
+        if unresolved:
+            reasons.add("alias-unresolved")
+        return aliases, reasons
+
+    def _qualified_reverse_aliases(
+        self,
+        path: str,
+        target: tuple[str, str],
+        candidates: Sequence[tuple[str, str]],
+        module_count: int,
+    ) -> tuple[list[str], bool]:
+        """Only follow module aliases whose current export still identifies the target."""
         aliases = []
-        for index, (alias, imported) in enumerate(candidates[:16]):
+        uncertain = False
+        for index, (alias, imported) in enumerate(candidates):
             symbols, unresolved = self._resolve_import_symbol_evidence(path, imported)
             if unresolved:
-                complete = False
+                uncertain = True
+                continue
+            if symbols != [target]:
+                continue
             # Local aliases nominate calls only. The forward resolver must
             # still prove the binding at each call site in its own scope.
-            elif symbols == [target] and (
-                index >= module_count
-                or self._python_export_binding(path, alias) == ("reexport", [imported])
-            ):
+            if index >= module_count:
                 aliases.append(alias)
-        return sorted(set(aliases)), complete
+                continue
+            kind, targets = self._python_export_binding(path, alias)
+            if kind == "reexport" and targets == [imported]:
+                aliases.append(alias)
+            elif kind in {"ambiguous", "unknown", "star"}:
+                uncertain = True
+        return sorted(set(aliases)), uncertain
 
     def _python_imported_call_name(self, source_path: str, called_name: str) -> str:
         """Nominate the declared imported spelling; this alone proves no owner."""

@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Navigation profiles flag limited searches for incoming callers. Structural locality now counts unresolved call sites consistently with the profile when traversal reaches its call limit.
+- Caller searches distinguish a full page from an actual cutoff and report why evidence is incomplete. Non-Python targets now withhold caller locations from files without source visibility.
+- Python call evidence recognizes writes to a dictionary created and used inside one branch. A write after the branches merge can still leave an imported target uncertain.
+- CodeMap excludes nested Python virtual environments with custom directory names. Incremental scans preserve repository files when a similarly named sibling sorts before the directory's contents.
+- Overlap recognizes chained uppercase defaults and shows excluded symbol locations separately from skipped files. The Python evidence readers retain measurement bounds, sample exclusions and continuation offsets.
+
 ## 0.38.0 — 2026-12-15
 
 - Compare substantial single-statement Python bodies and spot functions that differ only in local names or scalar literals. Comprehensions and generators keep all identifier spellings in `literal-normalized` comparisons. A shape match alone cannot establish equivalent behavior.

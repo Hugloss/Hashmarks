@@ -716,15 +716,12 @@ class RepositoryStructure(ReadScopeOwner):
 
     def _locality_callers(
         self, row: Mapping[str, object], *, ref_limit: int
-    ) -> tuple[list[dict[str, object]], bool, list[dict[str, object]]]:
+    ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = _symbol_id(row)
-        raw_refs, reference_bound_complete = (
-            self.imports._python_call_reference_candidates(row, ref_limit)
-        )
-        raw = [ref for ref in raw_refs if str(ref.get("kind") or "") == "call"]
+        refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
-        for ref in raw:
+        for ref in refs:
             (
                 resolved,
                 candidates,
@@ -761,7 +758,7 @@ class RepositoryStructure(ReadScopeOwner):
             }
         return (
             [callers[key] for key in sorted(callers)],
-            reference_bound_complete,
+            reasons,
             sorted(
                 unresolved,
                 key=lambda item: (
@@ -817,8 +814,8 @@ class RepositoryStructure(ReadScopeOwner):
                 start_line=start,
                 name=str(row["name"]),
             )
-        callers, caller_reference_bound_complete, unresolved_callers = (
-            self._locality_callers(row, ref_limit=ref_limit)
+        callers, reasons, unresolved_callers = self._locality_callers(
+            row, ref_limit=ref_limit
         )
         source_semantic = {
             "path": path,
@@ -839,9 +836,11 @@ class RepositoryStructure(ReadScopeOwner):
             "forwarding_provider": forwarding_provider,
             "exact_callers": callers,
             "exact_caller_count": len(callers),
-            "caller_reference_bound_complete": caller_reference_bound_complete,
+            "caller_reference_bound_complete": not reasons,
             "unresolved_caller_candidates": unresolved_callers,
         }
+        if reasons:
+            semantic["caller_reference_incomplete_reasons"] = reasons
         node: LocalityNode = {
             "symbol_id": _symbol_id(row),
             **semantic,
@@ -1411,7 +1410,7 @@ class RepositoryStructure(ReadScopeOwner):
         dimensions = locality_dimensions(
             ordered_nodes,
             target_node,
-            unresolved_count=len(unresolved_calls),
+            unresolved_calls=unresolved_calls,
             external_count=len(external_or_unindexed_calls),
             verifier_count=len(verification_paths),
         )

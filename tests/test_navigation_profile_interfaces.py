@@ -163,3 +163,47 @@ def test_native_mcp_continues_groups_and_sites_and_keeps_json_mirror(
         asyncio.run(exercise())
     finally:
         close_sdk_server(server)
+
+
+def test_caller_limit_reasons_survive_cli_and_mcp_without_disclosing_paths(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from hashmarks.evidence_inspection import call_view
+    from hashmarks.navigation_table import navigation_table
+
+    _write(tmp_path, "owner.py", "def publish(): pass\n")
+    _write(tmp_path, "private.py", "def secret(): publish()\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="private.py"\nvisibility="deny"\n',
+    )
+    target = "owner.py::publish"
+    args = ["--workspace", str(tmp_path), "navigation-profile", target]
+    assert main(args) == 0
+    packet = json.loads(capsys.readouterr().out)
+    assert main([*args, "--table"]) == 0
+    text = capsys.readouterr().out
+    assert "limited: refs (source-unavailable)" in text
+    assert text.strip() == navigation_table(packet)
+    surface = HashmarksMcpSurface(str(tmp_path), state_dir=str(tmp_path / "mcp-state"))
+    try:
+        mirrored = surface.navigation_profile(targets=[target])
+    finally:
+        surface.close()
+    with _codemap(tmp_path) as cm:
+        view = call_view(cm.structure.locality(target, max_depth=1))
+    key = "caller_reference_incomplete_reasons"
+    for item in (packet, mirrored):
+        (row,) = assert_records(item["targets"])
+        coverage = assert_object(row["coverage"])
+        assert coverage[key] == view[key] == ["source-unavailable"]
+        assert coverage["caller_reference_bound_complete"] is False
+        assert item["negative_evidence_admissible"] is False
+    assert "private.py" not in json.dumps([packet, mirrored, view])
+    # Old packets keep a generic marker without inventing a cause.
+    del packet["targets"][0]["coverage"][key]
+    assert "[limited: refs]" in navigation_table(packet)
+    packet["targets"][0]["coverage"][key] = ["untrusted\n\x1b"]
+    assert "untrusted\\n\\u001b" in navigation_table(packet)

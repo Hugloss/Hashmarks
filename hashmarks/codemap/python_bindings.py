@@ -746,6 +746,9 @@ class PythonBindings:
                 binding is not None
                 and binding.kind == "unknown"
                 and binding.name in binding.scope.possible_namespace_aliases
+                and (
+                    depth or not self.syntax.branch_dictionary_receiver(target, binding)
+                )
             ):
                 # The alias could still refer to a namespace. An uncertain
                 # receiver must never prove that a builtin was overwritten.

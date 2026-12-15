@@ -165,6 +165,34 @@ def test_repeated_settings_keep_same_line_occurrences_and_show_other_files(
     assert {s["path"] for s in assert_records(group["sites"])} == {"a.py", "b.py"}
 
 
+def test_chained_defaults_retain_each_direct_name_and_shared_expression(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "a.py",
+        "LIMIT = 1\nLIMIT = OTHER = 2\n"
+        "class Settings:\n    COUNT = lower = read_count()\n"
+        "    LEFT, RIGHT = pair = (1, 2)\n",
+    )
+    _write(tmp_path, "b.py", "LIMIT = 1\nOTHER = COUNT = 1\nLOWER = LEFT = RIGHT = 2\n")
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(overlap=True)
+    groups = _groups(assert_object(packet["overlap"]), "python_defaults")
+    assert [(g["key"], g["syntax"], g["site_count"]) for g in groups] == [
+        ("count", "expression-present", 2),
+        ("limit", "different-literals", 3),
+        ("other", "different-literals", 2),
+    ]
+    assert assert_records(groups[0]["sites"])[0] == {
+        "kind": "class-member",
+        "owner": "Settings",
+        "name": "COUNT",
+        "path": "a.py",
+        "line": 4,
+    }
+
+
 def test_large_hex_constants_need_no_decimal_conversion(tmp_path: Path) -> None:
     for name in ("left", "right"):
         _write(
