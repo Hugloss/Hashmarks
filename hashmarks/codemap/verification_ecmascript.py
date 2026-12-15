@@ -19,11 +19,9 @@ from .source_binding_contract import MAX_BINDING_RESULTS
 
 if TYPE_CHECKING:
     from .decision_session import ReadScope
-    from .evidence_verification import (
-        RepositoryVerification,
-        _VerificationRelevanceState,
-    )
+    from .evidence_verification import RepositoryVerification
     from .providers import StructuralNode
+    from .verification_relevance_model import _VerificationRelevanceState
 
 _SUFFIXES = frozenset({".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"})
 

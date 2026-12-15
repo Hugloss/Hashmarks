@@ -135,6 +135,18 @@ def test_readers_preserve_json_values_and_extension_evidence(
         (
             "action",
             read_task_action_map,
+            ("verification_relevance", "verifier_identity_ambiguity_sources"),
+            "import",
+        ),
+        (
+            "packet",
+            read_task_evidence,
+            ("verification", "relevance", "verifier_identity_ambiguity_sources"),
+            [False],
+        ),
+        (
+            "action",
+            read_task_action_map,
             ("verification_relevance", "verifier_identity_ambiguous"),
             1,
         ),

@@ -19,6 +19,19 @@ from .verification_relevance_model import verification_without_edit_owner
 if TYPE_CHECKING:
     from .ownership_graph import RepositoryOwnership
     from .ownership_relation_types import StructuralOwnerResolution
+    from .task_evidence_types import VerificationRelevance
+
+
+def _verifier_identity_reason(relevance: VerificationRelevance) -> str:
+    """Explain the existing veto without interpreting a bounded list of paths."""
+    sources = relevance.get("verifier_identity_ambiguity_sources", [])
+    if relevance.get("verifier_identity_ambiguous") and "import" not in sources:
+        if "direct-reference" in sources:
+            return "unresolved-direct-reference-identity"
+        if "indirect-reference" in sources:
+            return "unresolved-indirect-reference-identity"
+    # Preserve the original reason for unscoped and legacy observations.
+    return "unresolved-qualified-import-identity"
 
 
 class OwnershipNominationMixin:
@@ -731,7 +744,7 @@ class OwnershipNominationMixin:
                         multi_structural_owner_ambiguity,
                     ),
                     (
-                        "unresolved-qualified-import-identity",
+                        _verifier_identity_reason(choices.verification_relevance),
                         verifier_identity_ambiguity,
                     ),
                     (

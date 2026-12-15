@@ -27,6 +27,7 @@ def verification_qualification(
         "truncation",
         "qualified_identity_ambiguous",
         "verifier_identity_ambiguous",
+        "verifier_identity_ambiguity_sources",
         "candidate_count",
         "selection_reason",
     )

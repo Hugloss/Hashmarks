@@ -414,6 +414,48 @@ restoration. Fresh and incremental maps agreed on stored facts. Comparing
 search scores also required supplying the same recently changed paths to
 both maps, since those paths contribute to existing retrieval ranking.
 
+## Ownership follow-up after PR #592
+
+The [frozen checkout](https://github.com/Hugloss/Hashmarks/commit/d238c5b247c1ce2c90e3d2fcd04ade40b91f02ef)
+reproduced the same misleading reason for two different tasks. In each case
+`find` returned the requested declaration first. The task action map nominated
+the same declaration with or without the explicit file path. Both maps
+reported `unresolved-qualified-import-identity`, although no unresolved test
+imports contributed to either result.
+
+| Selected declaration | Uncertainty in the bounded observation | Corrected reason |
+| --- | --- | --- |
+| `WorkspaceMapStore.set_file` | Eleven distinct direct call sites across four test files use receivers such as `store` and `index.store`. The receiver type is unproven. | `unresolved-direct-reference-identity` |
+| `lexical_records` | The direct test in `tests/test_lexical_record_reuse.py` is qualified. The indirect scan through `verification_assets.py` encountered 37 distinct unresolved test-domain sites for `_AssetConsumers.add` and `_AssetConsumers.scope` across 20 paths. | `unresolved-indirect-reference-identity` |
+
+These are observed sites after deduplicating repeated reads of the same
+endpoint, path, source, target, kind and line. The indirect observation is
+file-scoped. A call such as `seen.add(...)` does not prove a call to
+`_AssetConsumers.add` or to `lexical_records`. The lexical and indirect
+search limits remain visible. Both tasks retain their nominated edit and
+require discrimination. Neither supplies an admitted edit or a unique
+verifier merely because the caller named an exact path.
+
+### Smaller controls
+
+- Adding a second file with a resolved import could erase uncertainty about
+  an unresolved import in the first test. In one case this manufactured
+  a unique verifier. Resolution now stays with its referring path and
+  imported target. Calls on the same line can have different lexical
+  bindings. A qualified use and a shadowed use retain their separate facts.
+- A class re-export could conceal a valid method reference. The existing
+  bounded class-origin walk now supplies the alias witnesses. The declared
+  member and indexed occurrence must also agree. Conditional, replaced,
+  inherited-only or shadowed members remain uncertain. A warm change to
+  the re-export and its restoration agreed with freshly built maps.
+
+**Observer ownership (OBSERVER).** The new
+[`verifier_identity_ambiguity_sources` qualifier](../reference/API_STABILITY.md)
+reports the kinds of unresolved repository evidence seen before disclosure.
+The existing verification observation owns the fact. The task projection
+explains its existing discrimination result. Consumers still decide how
+to investigate it and whether to run any test.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
