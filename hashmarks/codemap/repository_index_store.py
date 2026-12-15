@@ -17,6 +17,7 @@ from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transa
 from .artifact_decode_reuse import ParsedArtifactReadReuse
 from .derived import derive_file_nodes
 from .model import (
+    ArtifactBinding,
     EdgeRecord,
     EvidenceVisibility,
     LexicalRecord,
@@ -271,9 +272,23 @@ class ArtifactStore:
             self._db.close()
 
     def get(self, key: str) -> ParsedArtifact | None:
+        artifact = self._lookup(key, binding_only=False)
+        assert not isinstance(artifact, ArtifactBinding)
+        return artifact
+
+    def binding(self, key: str) -> ArtifactBinding | None:
+        """Read identity fields without retaining a full decode for a map hit."""
+        value = self._lookup(key, binding_only=True)
+        return value.binding() if isinstance(value, ParsedArtifact) else value
+
+    def _lookup(
+        self, key: str, *, binding_only: bool
+    ) -> ParsedArtifact | ArtifactBinding | None:
         with self._lock:
             cached, token = self._decoded_reuse.get(self._db, key)
-            if cached is not None:
+            if cached is not None and (
+                binding_only or not isinstance(cached, ArtifactBinding)
+            ):
                 return cached
             row = self._db.execute(
                 "SELECT payload FROM artifact WHERE artifact_key=?", (key,)
@@ -299,7 +314,9 @@ class ArtifactStore:
             else str(value["parse_error"]),
         )
         with self._lock:
-            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
+            self._decoded_reuse.retain(
+                self._db, token, key, artifact, len(row[0]), binding_only=binding_only
+            )
         return artifact
 
     def put(self, artifact: ParsedArtifact) -> None:

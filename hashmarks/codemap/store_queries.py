@@ -1180,6 +1180,24 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def base_snapshot_files(self) -> dict[str, dict[str, str]]:
+        """Read the base projection together, without materializing file outlines."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT path,file_digest,artifact_key,language,evidence_visibility FROM file_map"
+            )
+            return {
+                path: {
+                    "file_digest": digest,
+                    "artifact_key": key,
+                    "language": language,
+                    "evidence_visibility": visibility,
+                }
+                for path, digest, key, language, visibility in rows
+            }
+
     def all_file_rows(self) -> list[dict]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
