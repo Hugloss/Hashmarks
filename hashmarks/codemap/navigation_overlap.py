@@ -207,13 +207,16 @@ class _Observations:
                     OverlapSite(path, stmt.value.lineno, stmt.target.id, kind, owner),
                     stmt.value,
                 )
-            elif isinstance(stmt, ast.Assign) and len(stmt.targets) == 1:
-                target = stmt.targets[0]
-                if isinstance(target, ast.Name) and target.id.isupper():
-                    self.default(
-                        OverlapSite(path, stmt.value.lineno, target.id, kind, owner),
-                        stmt.value,
-                    )
+            elif isinstance(stmt, ast.Assign):
+                # Direct names in a chain share the RHS. Unpacked names do not.
+                for target in stmt.targets:
+                    if isinstance(target, ast.Name) and target.id.isupper():
+                        self.default(
+                            OverlapSite(
+                                path, stmt.value.lineno, target.id, kind, owner
+                            ),
+                            stmt.value,
+                        )
 
     def _body(
         self, site: OverlapSite, node: ast.FunctionDef | ast.AsyncFunctionDef

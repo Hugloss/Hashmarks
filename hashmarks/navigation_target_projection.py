@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from .operation_contract import operation_schema
 
@@ -40,6 +40,7 @@ class NavigationTargetEvidence:
     measurement_configuration_identity: str
     evidence_identity: str
     negative_evidence_admissible: bool
+    bounds: dict[str, object] = field(default_factory=dict)
 
     def target(self, selector: str) -> dict[str, object] | None:
         """Return a detached already-observed row, never a new source decision."""
@@ -78,6 +79,7 @@ def navigation_target_evidence(
         coverage=deepcopy(_object(packet.get("coverage"), "coverage")),
         selection=deepcopy(_object(packet.get("selection"), "selection")),
         freshness=deepcopy(_object(packet.get("freshness"), "freshness")),
+        bounds=deepcopy(_object(packet.get("bounds", {}), "bounds")),
         repository_identity=_identity(packet, "repository_identity"),
         measurement_configuration_identity=_identity(
             packet, "measurement_configuration_identity"

@@ -176,6 +176,7 @@ def test_public_target_evidence_reuses_packet_without_reobservation(
             assert isinstance(view, NavigationTargetEvidence)
             assert len(view.targets) == 3
             assert view.evidence_identity == packet["evidence_identity"]
+            assert view.bounds == packet["bounds"]
             assert view.negative_evidence_admissible is False
             selector = assert_text(assert_records(packet["targets"])[0]["target"])
             selected = view.target(selector)
@@ -193,11 +194,16 @@ def test_public_target_evidence_is_detached_and_fails_closed(tmp_path: Path) -> 
     view = navigation_target_evidence(packet)
     view.targets[0]["target"] = "forged"
     view.summary["file_count"] = -1
+    view.bounds["call_limit_per_symbol"] = -1
     selected = view.target_records()
     selected[0]["target"] = "another-forgery"
     new_view = navigation_target_evidence(packet)
     assert new_view.targets[0]["target"] != "forged"
     assert new_view.summary["file_count"] != -1
+    assert new_view.bounds["call_limit_per_symbol"] == 64
+    legacy = dict(packet)
+    del legacy["bounds"]
+    assert navigation_target_evidence(legacy).bounds == {}
 
     with pytest.raises(ValueError):
         view.target("")
@@ -206,6 +212,7 @@ def test_public_target_evidence_is_detached_and_fails_closed(tmp_path: Path) -> 
         {"targets": 0},
         {"negative_evidence_admissible": True},
         {"freshness": None},
+        {"bounds": None},
     ):
         changed = deepcopy(packet)
         changed.update(invalid)

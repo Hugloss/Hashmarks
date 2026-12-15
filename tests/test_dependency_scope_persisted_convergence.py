@@ -129,6 +129,42 @@ def test_context_policy_change_retires_historical_rows_on_reopen(
         }
 
 
+def test_unrelated_partial_sync_retires_environment_rows_on_scope_upgrade(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap import repository_file_discovery as discovery
+
+    root = tmp_path / "repo"
+    state = tmp_path / "state"
+    env = root / "tools"
+    (env / "bin").mkdir(parents=True)
+    _write(env / "pyvenv.cfg", "home = /external/python\n")
+    _write(env / "pyproject.toml", '[tool.setuptools.package-dir]\n"" = "src"\n')
+    _write(env / "src/worker.py", "def worker(): pass\n")
+    _write(root / "tools-copy.py", "def copy(): pass\n")
+    _write(root / "kept.py", "def kept(): pass\n")
+
+    # Persist a genuine map with a discovery rule that admitted this layout.
+    with monkeypatch.context() as previous:
+        previous.setattr(discovery, "_VENV_SCRIPT_DIRS", ())
+        with CodeMap(root, state_dir=state) as old:
+            old.index.sync()
+            assert "tools/src/worker.py" in old.store.paths()
+            assert old.index.python_import_roots == ("tools/src",)
+
+    with CodeMap(root, state_dir=state) as cm:
+        cm.index.sync(paths=["kept.py"])
+        # Inspect the rows before a navigation request can trigger full sync.
+        assert cm.store.paths() == {"kept.py", "tools-copy.py"}
+        assert cm.index.python_import_roots == ()
+        assert cm.index.sync(paths=["kept.py"]).discovered == 1
+
+    with CodeMap(env, state_dir=tmp_path / "selected") as selected:
+        selected.index.sync()
+        row = selected.store.file_row("src/worker.py")
+        assert row is not None and row["module_name"] == "worker"
+
+
 def test_live_context_policy_deny_converges_without_reopening_codemap(
     tmp_path: Path,
 ) -> None:

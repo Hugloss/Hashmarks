@@ -541,6 +541,15 @@ def call_view(packet: Mapping[str, Any]) -> dict[str, object]:
                 )
             },
             "caller_reference_bound_complete": node["caller_reference_bound_complete"],
+            **(
+                {
+                    "caller_reference_incomplete_reasons": node[
+                        "caller_reference_incomplete_reasons"
+                    ]
+                }
+                if "caller_reference_incomplete_reasons" in node
+                else {}
+            ),
             "exact_callers": _sample(node["exact_callers"]),
             "unresolved_caller_candidates": _call_rows(
                 node["unresolved_caller_candidates"]

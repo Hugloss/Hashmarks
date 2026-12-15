@@ -34,6 +34,39 @@ _PRUNE_DIRS = {
     ".coverage",
 }
 
+_VENV_CONFIG = "pyvenv.cfg"
+_VENV_SCRIPT_DIRS = ("bin", "Scripts")
+
+
+def _marker_exists(directory: Path, name: str) -> bool:
+    """Avoid constructing Path objects for absent markers on every ancestor."""
+    try:
+        os.stat(os.path.join(directory, name))
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+    except OSError:
+        # Preserve the host's Path.exists behaviour for other filesystem errors.
+        return (directory / name).exists()
+    return True
+
+
+def _separate_tree(directory: Path) -> bool:
+    """Stop before entering a nested checkout or a Python environment."""
+    if _marker_exists(directory, ".git"):
+        return True
+    if not _marker_exists(directory, _VENV_CONFIG):
+        return False
+    config = directory / _VENV_CONFIG
+    # A config template alone does not establish an environment layout.
+    return (
+        config.is_file()
+        and not config.is_symlink()
+        and any(
+            entry.is_dir() and not entry.is_symlink()
+            for entry in (directory / name for name in _VENV_SCRIPT_DIRS)
+        )
+    )
+
 
 def _is_pruned_relative_path(rel: str) -> bool:
     """Return whether repository discovery must stop at any path segment."""
@@ -118,22 +151,39 @@ class RepositoryFiles:
             "basis": "canonical-repository-file-discovery",
         }
 
-    def _inside_nested_repository(self, rel: str) -> bool:
+    def discovery_prefix(self, path: str | Path) -> str:
+        """A changed environment marker can admit or exclude its entire parent."""
+        rel = normalize_relative_path(path, allow_root=False)
+        parent, _, name = rel.rpartition("/")
+        if parent and (
+            name == _VENV_CONFIG
+            or (
+                name in _VENV_SCRIPT_DIRS
+                and (self._workspace / parent / _VENV_CONFIG).is_file()
+            )
+        ):
+            return parent
+        return rel
+
+    def _inside_separate_tree(self, rel: str) -> bool:
         directory = self._workspace
         for part in PurePosixPath(rel).parts:
             directory /= part
-            if (directory / ".git").exists():
+            if _separate_tree(directory):
                 return True
         return False
 
     def is_admitted(self, rel: str) -> bool:
         return self._is_admitted(normalize_relative_path(rel))
 
-    def _is_admitted(self, rel: str) -> bool:
+    def _is_admitted(self, rel: str, *, regular_file: bool = False) -> bool:
+        # The leaf cannot contain a directory marker when this exact path was
+        # just observed as a regular file. Always recheck its ancestors.
+        directory = rel.rpartition("/")[0] if regular_file else rel
         return (
             not self._is_internal(rel)
             and not _is_pruned_relative_path(rel)
-            and not self._inside_nested_repository(rel)
+            and not self._inside_separate_tree(directory)
             and self.decide(rel).index
         )
 
@@ -152,7 +202,7 @@ class RepositoryFiles:
             if name not in _PRUNE_DIRS
             and (key := member_lookup_path(f"{root_rel}/{name}".strip("/"))) is not None
             and not self._is_internal(key)
-            and not (root_path / name / ".git").exists()
+            and not _separate_tree(root_path / name)
         )
 
     def _admitted_repository_file(
@@ -167,7 +217,7 @@ class RepositoryFiles:
         # Policy needs a valid lookup key. Keep the actual filesystem spelling
         # on the index row so distinct POSIX members never collapse into one.
         key = member_lookup_path(rel)
-        if key is None or not self._is_admitted(key):
+        if key is None or not self._is_admitted(key, regular_file=key == rel):
             return None
         decision = self.decide(rel)
         return _AdmittedRepositoryFile(
