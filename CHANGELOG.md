@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.38.0 — 2026-12-15
 
 - Compare substantial single-statement Python bodies and spot functions that differ only in local names or scalar literals. Comprehensions and generators keep all identifier spellings in `literal-normalized` comparisons. A shape match alone cannot establish equivalent behavior.
 - Use `--overlap-preview wide` to see up to 32 groups per family and eight sites per group. Follow a group or site cursor to inspect more of the same sample. Use `--overlap-file-limit` to expand the default 256-file sample within the existing byte and syntax limits.
