@@ -506,14 +506,15 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     ):
         # The admitted groups do not depend on presentation. Rebind the
         # cursor to the *requested* projection, preserving cross-mode rejection.
-        observation = deepcopy(reused.observation)
-        bounds = observation["bounds"]
+        bounds = reused.observation["bounds"]
         assert isinstance(bounds, dict)
+        bounds = bounds.copy()
         bounds["groups_per_family"] = group_limit
         bounds["sites_per_group"] = site_limit
         bounds.pop("preview", None)
         if preview is not None:
             bounds["preview"] = preview
+        observation = {**reused.observation, "bounds": bounds}
         binding = {
             **reused.binding,
             "selection": (prefix, targets, selection_limit),
@@ -537,7 +538,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
                 next_prefix,
                 reused.group_digests,
             )
-        return {**observation, **projected}
+        # A cursor-bearing page can retain this observation just like a cold
+        # read. Detach the metadata at the return boundary in both paths.
+        return {**deepcopy(observation), **projected}
     structure._navigation_overlap_snapshot = None
 
     facts = _Observations()

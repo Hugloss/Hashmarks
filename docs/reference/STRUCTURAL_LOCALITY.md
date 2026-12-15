@@ -238,19 +238,22 @@ entry points can identify files to compare even if their helper names differ.
   consistently renames ordered parameters and simple local bindings and
   normalizes numeric/text literal values. Operators, external names, attribute
   names, call keywords and literal types remain distinct. Bodies containing
-  comprehensions or generator expressions can use `literal-normalized` instead:
-  this mode normalizes literals while preserving every identifier spelling and
-  the authored AST structure. It does not resolve or rename comprehension
-  bindings. Different modes cannot share a group. Groups expose whether
-  identifier spellings and literal values differ, without publishing those
-  values or their fingerprints. Exact-only groups remain in `python_bodies`.
-  Every shape group reports `semantic_equivalence=not-established`: matching
-  structure does not prove equivalent math, policy, units, side effects or errors.
-  Defaults, annotations and decorators are outside this body comparison.
-  Reassigning an ordered parameter remains distinct from creating a new local.
-  A local's position is independent of unused trailing parameters. Identifier
-  variation covers spellings in the body. The literal-only mode does not remove
-  the other exclusions: duplicate parameter names, nested declarations, lambdas,
+  comprehensions or generator expressions can use `literal-normalized`.
+  This mode normalizes literals while preserving each identifier as stored
+  in the Python AST. Python can normalize Unicode identifiers during parsing.
+  The mode makes no correspondence claim about local or parameter bindings,
+  even when two names have the same spelling. Different modes cannot share a
+  group. Groups expose whether identifier spellings and literal values
+  differ, without publishing those values or their fingerprints. Exact-only
+  groups remain in `python_bodies`. Every shape group reports
+  `semantic_equivalence=not-established`. Matching structure does not prove
+  equivalent math, policy, units, side effects or errors.
+  Defaults, annotations and decorators on the enclosing function are outside
+  this comparison. An annotated assignment inside the body remains part of its
+  syntax. In the identifier-and-literal mode, reassigning an ordered parameter
+  remains distinct from creating a new local. A local's position is independent
+  of unused trailing parameters. Identifier variation covers spellings in the
+  body. In both modes, duplicate parameter names, nested declarations, lambdas,
   imports, global/nonlocal declarations, pattern matching and type aliases still
   withhold shape evidence. Parameter and body-node bounds apply to both modes.
   Template strings retain expression text and are compared only as exact
@@ -281,7 +284,9 @@ policy and parser identity. The same groups can serve both preview modes and
 compatible selections of the same file sample. The complete-sample cursor
 digest is reused only when the exact selection and preview binding match; a
 changed presentation or selection receives a newly qualified cursor. Index
-synchronization and source-byte checks still occur on each page. The cache
+synchronization and source-byte checks still occur on each page. Returned
+metadata and preview rows are detached on both cold and warm reads. Editing
+a response cannot change the bounds, exclusions or paths on later pages. The cache
 holds no source bytes, is discarded on qualification failure, and is never
 persisted to disk.
 

@@ -4,11 +4,14 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records, assert_text
+from contract_assertions import assert_array, assert_object, assert_records, assert_text
 from test_structural_locality import _codemap, _write
 
+from hashmarks import overlap_evidence_page
+from hashmarks.codemap import navigation_overlap
 from hashmarks.navigation_table import navigation_table
 
 
@@ -34,6 +37,50 @@ def _assert_literal_group(group: dict[str, object]) -> None:
     assert group["identifier_spellings"] == "matching"
     assert group["literal_values"] == "different"
     assert group["semantic_equivalence"] == "not-established"
+
+
+@pytest.mark.parametrize("preview", [None, "wide"])
+def test_cached_literal_pages_cannot_rewrite_subsequent_observations(
+    tmp_path: Path, preview: str | None
+) -> None:
+    for i in range(10):
+        body = _validation("x < 0 for x in items", f"private {i}")
+        _write(tmp_path, f"source_{i}.py", body + "def trivial(): return None\n")
+    family = "python_body_shapes"
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        cold = profile(overlap=True, overlap_preview=preview)
+        expected = overlap_evidence_page(cold, family)
+        cursor = assert_text(expected.site_cursor(0))
+        with patch.object(
+            navigation_overlap, "_observe_file", side_effect=AssertionError
+        ):
+            cached = profile(overlap=True, overlap_preview=preview)
+            assert cached == cold
+            detail = assert_object(cached["overlap"])
+            assert_object(detail["bounds"])["files"] = 1
+            assert_array(detail["scanned_path_range"]).clear()
+            assert_object(detail["skip_reasons"])["invented"] = 9
+            assert_object(detail["body_shape_exclusions"]).clear()
+            group = assert_records(_family(cached, family)["groups"])[0]
+            assert_array(group["sites"]).clear()
+            group["syntax"] = "invented"
+
+            again = profile(overlap=True, overlap_preview=preview)
+            assert again == cold
+            assert overlap_evidence_page(again, family) == expected
+            continued = profile(
+                overlap=True, overlap_preview=preview, overlap_cursor=cursor
+            )
+            page = overlap_evidence_page(continued, family)
+            _assert_literal_group(page.groups[0])
+            assert page.bounds == expected.bounds
+            assert page.negative_evidence_admissible is False
+            for key in ("scanned_path_range", "skip_reasons", "body_shape_exclusions"):
+                assert (
+                    assert_object(continued["overlap"])[key]
+                    == assert_object(cold["overlap"])[key]
+                )
 
 
 @pytest.mark.parametrize(

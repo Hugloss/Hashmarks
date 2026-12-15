@@ -1,9 +1,9 @@
 """Bounded observations of exact and locally renamed Python body syntax.
 
-These are inspection keys, never behavioral equivalence. Signatures, defaults,
-annotations and decorators are outside the body. Free-name spelling and member
+These are inspection keys, never behavioral equivalence. The enclosing function's
+signature and decorators are outside the body. Free-name spelling and member
 names are retained, but their bindings, runtime values and effects are unknown.
-Comprehensions retain literal-only shapes without renaming their identifiers.
+Comprehensions retain literal-only shapes without renaming AST identifiers.
 Other unsupported binding syntax retains exact observations without manufacturing
 a normalized shape. Callers must keep fingerprints private.
 """
@@ -220,7 +220,7 @@ def observe_python_body(
     member names and free-name spelling remain significant. Numeric/text literal
     values may differ; private difference keys let the consumer disclose that
     fact without returning values or hashes. Bodies containing comprehensions
-    preserve every identifier spelling and normalize only literals; no binding
+    preserve every AST identifier and normalize only literals. No binding
     correspondence is inferred. Other unsupported binding syntax or a bounded
     signature can withhold shape evidence while exact body evidence remains.
     """

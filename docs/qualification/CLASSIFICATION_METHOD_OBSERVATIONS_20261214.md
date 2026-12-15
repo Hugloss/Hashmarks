@@ -27,9 +27,9 @@ All three observations use the same frozen source bytes. The candidate numbers
 below refer to the original observer at `47d65aa`. Subsequent corrections to
 binding positions, shape exclusions and indexed locations are covered by
 repository fixtures. Fresh-main remeasurement is recorded separately below.
-The sample is ordered
-by eligible file path. Group counts describe bounded syntax observations, not
-accepted refactorings or a count of all duplication in the repository.
+The sample is ordered by eligible file path. Group counts describe bounded
+syntax observations. They establish neither accepted refactorings nor the
+total amount of duplication in the repository.
 
 | Observer and explicit scope | Files observed | More eligible files | Exact body groups | Normalized body-shape groups |
 | --- | ---: | --- | ---: | ---: |
@@ -150,7 +150,7 @@ dynamic callback and external exception constructor remained unindexed; the
 observer did not invent repository owners for them. That consumer cohort is
 not included in the frozen-main overlap counts above.
 
-### Remaining comprehension gap
+### Original comprehension gap
 
 Fresh main withheld all normalized evidence from a body containing a
 comprehension or generator expression. Consequently, two otherwise identical
@@ -165,8 +165,8 @@ digest validators with different fixed messages and four key-admission helpers
 with different numeric caps. These are inspection leads; the differing policy
 values still require an explicit consumer contract.
 
-The new `literal-normalized` mode keeps every identifier spelling and the
-authored AST structure. It compares the existing scalar literal categories
+The new `literal-normalized` mode keeps each identifier as stored by the
+Python parser and retains the body AST structure. It compares the existing scalar literal categories
 without renaming parameters, local variables, comprehension targets or free
 names. A renamed comprehension variable therefore remains a nonmatch. The
 other unsupported scopes, duplicate-parameter checks, template-string handling,
@@ -174,7 +174,7 @@ parameter limit and 512-node body bound retain their existing handling. The
 mode participates in the private comparison identity and the emitted group,
 and every group still reports `semantic_equivalence: not-established`.
 
-The completed candidate replay used the same corpus and a two-CPU affinity:
+The initial replay at `250f180` used the same corpus and a two-CPU affinity.
 
 | Scope | Fresh-main exact groups | Candidate exact groups | Fresh-main shape groups | Candidate shape groups |
 | --- | ---: | ---: | ---: | ---: |
@@ -205,22 +205,21 @@ all remained distinct. Its 53 exact-key comparisons against fresh main matched,
 including changed literals and excluded scopes. Neither review nor tests execute
 the observed corpus code.
 
-### Remaining pagination cost
+### Historical pagination cost
 
-An expanded overlap continuation re-observes the selected sample to preserve
-freshness. On the frozen corpus, single unprofiled continuation requests took
+Before the navigation reuse changes, an expanded overlap continuation repeated
+the observation of the selected sample. On the frozen corpus, individual requests took
 13.57 and 15.62 wall seconds with a two-CPU affinity under shared-host scheduling.
 A separate instrumented request confirmed repeated work across 616 files and
 6228 body observations; the overlap scan dominated, followed by detailed target
 inspection. The instrumented duration is not an ordinary latency measurement.
 
-This establishes a consumer cost worth investigating, not a correctness defect
-or a measured optimization. A future paired experiment can compare bounded
-larger group/site previews against repeated small pages. Any improvement must
-retain source-bound continuation and the canonical observation owners. This
-change adds no persistent cache, additional index, or pagination tuning option.
+The [wide preview](NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md) and
+[source-bound reuse](NAVIGATION_OVERLAP_REUSE_ECONOMICS_20261214.md) work
+subsequently changed this path. The earlier timings describe the original
+observer only.
 
-### Resweep validation
+### Original resweep validation
 
 The candidate passed 748 tests in the bounded navigation, locality, ownership,
 product-boundary and documentation ring; two tests for newer Python syntax were
@@ -228,3 +227,35 @@ skipped under Python 3.11.18. Full Ruff checks, `ty`, `pyright`, and source
 `compileall` also passed. Extracted-source smoke and final candidate identity
 are recorded in the PR. These are Hashmarks observation-contract checks, not
 classification accuracy results or a full classification-engine test run.
+
+## Post-review comparison
+
+The [paired replay](evidence/classification-resweep-20261214/post-review.json)
+uses the original frozen corpus. It follows every group and site cursor for
+both body families under the same file bound. Within each mode, it compares
+the ordered site records, including inspection targets, and all group facts
+after removing pagination handles. The public receipt retains only aggregates.
+
+The expanded replay compares the original baseline `c24a94b` and PR head
+`250f180` with the integration base `213aaad` and the updated observer.
+Both baselines produced the same groups. Both candidates also agreed. The
+256-file comparison uses the integration base and the updated observer.
+
+| File bound | Admitted files observed | Exact groups retained | Ordinary shape groups retained | Additional literal-only groups |
+| --- | ---: | ---: | ---: | ---: |
+| 256 | 256 | 9 of 9 | 11 of 11 | 1 |
+| 1024 | 616 | 38 of 38 | 51 of 51 | 3 |
+
+At the expanded bound the exact groups retained 111 sites and the ordinary
+shape groups retained 166. The three literal-only groups added ten sites.
+Every site carried an inspection target. On the integrated observer the
+default and wide previews returned identical groups, ordering, site records
+and variation fields in 27 and 6 requests respectively. These counts cover
+both body families together and do not measure elapsed time.
+
+The integration keeps the single traversal of bounded body nodes and the
+existing group collector. A regression test edits a cached response's bounds,
+scanned paths, exclusions, skip reasons and sites. Repeating the request and
+continuing with the original cursor now preserve the source observation in
+both preview modes. The four original parse failures and the limits on
+absence and semantic equivalence still apply.

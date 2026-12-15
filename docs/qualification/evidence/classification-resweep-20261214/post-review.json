@@ -1,0 +1,111 @@
+{
+  "scope": "Complete pagination of python_bodies and python_body_shapes on the original frozen corpus. Compare group facts and ordered site records, including targets, within each normalization mode. Exclude cursor handles.",
+  "corpus_commit": "3522a0955a3c06686ed304dc981e91576dfed3ab",
+  "corpus_tree": "71cc2a9fe4fd1f0c79c1665451a4d6bac807ca9a",
+  "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+  "python": "3.11.17",
+  "affinity": [
+    0,
+    1
+  ],
+  "python_files": 620,
+  "parse_failures": 4,
+  "negative_evidence_admissible": false,
+  "baseline_commit": "c24a94b2c7c80ff8866684c06a644b3d8da1772d",
+  "original_pr_head": "250f180fc680d1011f8c511b2eff9a5f79bc2227",
+  "integration_base": "213aaadecfba534371be156aec1d3a938b80fa46",
+  "integration_base_provider": "sha256:725685c6cb80f55fd6fae42b0142c460a28d7c35773561a359bbd166722fe1b5",
+  "integrated_provider": "sha256:5dc4e7941bcc7d37e6109e161ba6075e976ebc021c385d6ed4d754f53c75fd93",
+  "integrated_runtime_sha256": {
+    "hashmarks/codemap/navigation_body_shape.py": "039b0b097a76e2b08c478c5e40115a94e01626d580f7f702de828c50f1aeae25",
+    "hashmarks/codemap/navigation_overlap.py": "fcafcb316f71ad612464a19c6ea4fc89db1075979d8409f89a9246c84f64eeef"
+  },
+  "file_bound_256": {
+    "files_observed": 256,
+    "files_skipped": 0,
+    "body_shape_exclusions_before": {
+      "node-limit": 120,
+      "trivial": 54,
+      "unsupported-scope": 435
+    },
+    "body_shape_exclusions_after": {
+      "node-limit": 120,
+      "trivial": 54,
+      "unsupported-scope": 121
+    },
+    "membership": {
+      "exact": {
+        "baseline_groups": 9,
+        "candidate_groups": 9,
+        "retained_groups": 9,
+        "candidate_sites": 18,
+        "sites_with_targets": 18
+      },
+      "identifier-and-literal-normalized": {
+        "baseline_groups": 11,
+        "candidate_groups": 11,
+        "retained_groups": 11,
+        "candidate_sites": 31,
+        "sites_with_targets": 31
+      },
+      "literal-normalized": {
+        "baseline_groups": 0,
+        "candidate_groups": 1,
+        "retained_groups": 0,
+        "candidate_sites": 2,
+        "sites_with_targets": 2
+      }
+    }
+  },
+  "file_bound_1024": {
+    "files_observed": 616,
+    "files_skipped": 0,
+    "body_shape_exclusions_before": {
+      "node-limit": 143,
+      "trivial": 751,
+      "unsupported-scope": 2022
+    },
+    "body_shape_exclusions_after": {
+      "node-limit": 143,
+      "trivial": 751,
+      "unsupported-scope": 1298
+    },
+    "membership": {
+      "exact": {
+        "baseline_groups": 38,
+        "candidate_groups": 38,
+        "retained_groups": 38,
+        "candidate_sites": 111,
+        "sites_with_targets": 111
+      },
+      "identifier-and-literal-normalized": {
+        "baseline_groups": 51,
+        "candidate_groups": 51,
+        "retained_groups": 51,
+        "candidate_sites": 166,
+        "sites_with_targets": 166
+      },
+      "literal-normalized": {
+        "baseline_groups": 0,
+        "candidate_groups": 3,
+        "retained_groups": 0,
+        "candidate_sites": 10,
+        "sites_with_targets": 10
+      }
+    }
+  },
+  "expanded_replay": {
+    "original_baseline_matches_integration_base": true,
+    "original_pr_matches_integrated_observer": true,
+    "integrated_default_and_wide_memberships_match": true,
+    "default_preview_requests": 27,
+    "wide_preview_requests": 6,
+    "baseline_shape_groups_fully_compared": 51,
+    "baseline_exact_groups_fully_compared": 38
+  },
+  "limits": [
+    "No inference of semantic equivalence, classification accuracy or absence.",
+    "Counts cover admitted syntax only. A site may occur in multiple families.",
+    "Request counts cover both body families together and do not establish a timing improvement."
+  ]
+}

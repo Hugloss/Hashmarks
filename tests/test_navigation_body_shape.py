@@ -384,6 +384,23 @@ def test_literal_only_comprehension_does_not_rename_outer_parameters() -> None:
     assert left.shape != right.shape and left.identifiers != right.identifiers
 
 
+def test_literal_only_mode_keeps_body_syntax_without_inferring_binding_roles() -> None:
+    source = (
+        "def collect(items, total):\n"
+        "    total: Literal[1] = sum(x for x in items)\n"
+        "    return total\n"
+    )
+    parameter = observe_python_body(_function(source))
+    local = observe_python_body(
+        _function(source.replace("items, total", "items").replace("[1]", "[2]"))
+    )
+    assert parameter.normalization == local.normalization == "literal-normalized"
+    assert parameter.shape == local.shape and parameter.shape is not None
+    assert parameter.identifiers == local.identifiers
+    assert parameter.literals != local.literals
+    assert parameter.exact != local.exact
+
+
 def test_comprehension_boolean_flags_and_async_iteration_stay_distinct() -> None:
     source = (
         "async def calc(items):\n"
