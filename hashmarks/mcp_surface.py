@@ -142,6 +142,13 @@ def _source_result_limit(limit: int, result_mode: str) -> int:
     return limit
 
 
+def _validate_source_literal(value: str) -> None:
+    """Validate the exact source spelling, including any surrounding whitespace."""
+    _bounded_text(value, name="literal", maximum=256, strip=False)
+    if "\n" in value or "\r" in value:
+        raise McpSurfaceError("literal must be an exact single-line string")
+
+
 def _source_context_request(
     context_lines: int | dict[str, object],
     *,
@@ -645,7 +652,11 @@ class HashmarksMcpSurface:
                 expected_type=dict,
             )
         if member_path is not None:
-            member_path = _bounded_text(member_path, name="member_path", maximum=2_048)
+            member_path = _bounded_text(
+                member_path, name="member_path", maximum=2_048, strip=False
+            )
+            if member_path.isspace():
+                raise McpSurfaceError("member_path must not be empty")
         profile = _bounded_text(profile, name="profile", maximum=16)
         presentation = _bounded_text(presentation, name="presentation", maximum=16)
 
@@ -669,21 +680,12 @@ class HashmarksMcpSurface:
 
     @staticmethod
     def _validate_source_literals(literals: list[str] | None) -> None:
-        if (
-            not isinstance(literals, list)
-            or not 1 <= len(literals) <= 8
-            or any(
-                not isinstance(value, str)
-                or not value
-                or len(value) > 256
-                or "\n" in value
-                or "\r" in value
-                for value in literals
-            )
-        ):
+        if not isinstance(literals, list) or not 1 <= len(literals) <= 8:
             raise McpSurfaceError(
                 "literals must contain 1 to 8 exact single-line strings"
             )
+        for value in literals:
+            _validate_source_literal(value)
         if len(set(literals)) != len(literals):
             raise McpSurfaceError("literals must be distinct")
 
@@ -750,7 +752,7 @@ class HashmarksMcpSurface:
     ) -> dict[str, object]:
         self._validate_source_request(paths, literal, result_mode, literals)
         if literal is not None:
-            literal = _bounded_text(literal, name="literal", maximum=_MAX_QUERY_CHARS)
+            _validate_source_literal(literal)
         limit = _source_result_limit(limit, result_mode)
         coordinates = self._source_byte_request(result_mode, byte_range, max_bytes)
         literal_context, requested_lines, anchor_context = _source_context_request(
