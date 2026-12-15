@@ -11,7 +11,9 @@ from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from types import MappingProxyType
-from typing import TYPE_CHECKING, cast
+from typing import cast
+
+from hashmarks.python_ast_cache import PythonAstSnapshot
 
 from . import python_binding_scope
 from .model import symbol_occurrence_parts
@@ -25,10 +27,6 @@ from .python_exports import (
     python_source_functions,
 )
 from .source_binding_contract import BindingObservationBound
-
-if TYPE_CHECKING:
-    from hashmarks.python_ast_cache import PythonAstSnapshot
-
 
 # Keys are scoped to one admitted source and grammar. Each definition starts
 # on its own line. Bases on the same line need the UTF-8 start column too.
@@ -242,7 +240,7 @@ def _call_facts(
     source: python_binding_scope.PythonBindingSource,
 ) -> PythonLocalCallBindings:
     snapshot = source.snapshot()
-    assert snapshot is not None
+    assert isinstance(snapshot, PythonAstSnapshot)
     return _observe_calls(snapshot)
 
 

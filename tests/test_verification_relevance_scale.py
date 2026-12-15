@@ -1,12 +1,12 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 from contract_assertions import assert_object, is_available_plan
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.evidence_verification import RepositoryVerification
-from hashmarks.python_ast_cache import PythonAstSnapshot
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -608,36 +608,29 @@ def test_verification_candidate_projection_avoids_unqualified_pytest_probe(
 
 
 def test_verification_reference_projection_reads_each_candidate_snapshot_once(
-    tmp_path: Path, monkeypatch: MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     task, _ = _build_repetitive_verification_repo(tmp_path, distractors=80)
-    import hashmarks.codemap.evidence_verification as verification_module
+    import hashmarks.codemap.evidence_verification as verifier
 
-    calls = 0
-    original = verification_module.read_python_ast
-
-    def counted(
-        path: str | Path,
-        *,
-        encoding: str = "utf-8",
-        errors: str = "strict",
-        max_attempts: int = 3,
-    ) -> PythonAstSnapshot:
-        nonlocal calls
-        calls += 1
-        return original(
-            path, encoding=encoding, errors=errors, max_attempts=max_attempts
-        )
-
-    monkeypatch.setattr(verification_module, "read_python_ast", counted)
-    with CodeMap(tmp_path) as codemap:
+    with (
+        patch.object(
+            verifier, "read_python_source", wraps=verifier.read_python_source
+        ) as reads,
+        patch.object(
+            verifier, "read_python_ast", wraps=verifier.read_python_ast
+        ) as eager,
+        CodeMap(tmp_path) as codemap,
+    ):
         codemap.index.sync()
         action = codemap.tasks.action_map(task, limit=20)
 
     assert "candidate_count" in action["verification_relevance"]
     candidate_count = action["verification_relevance"]["candidate_count"]
     assert candidate_count == 81
-    assert calls == candidate_count
+    assert reads.call_count == candidate_count
+    assert len({call.args[0] for call in reads.call_args_list}) == candidate_count
+    eager.assert_not_called()
 
 
 def test_file_target_keeps_module_declarations_visible_after_many_nested_helpers(

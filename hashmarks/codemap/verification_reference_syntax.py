@@ -9,6 +9,8 @@ from functools import lru_cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, TypeVar
 
+from hashmarks.python_ast_cache import PythonSourceSnapshot
+
 from .python_ast import _target_name
 from .python_binding_scope import (
     PythonBindingSource,
@@ -617,7 +619,7 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
 
 
 def verification_reference_index(
-    snapshot: PythonAstSnapshot, *, typing_guards: bool = True
+    snapshot: PythonAstSnapshot | PythonSourceSnapshot, *, typing_guards: bool = True
 ) -> VerificationReferenceIndex:
     """Reuse only detached facts. Oversized or unkeyed inputs still get a full scan."""
     source = PythonBindingSource.from_snapshot(snapshot)
@@ -636,8 +638,10 @@ def _reference_facts(
 
 
 def _observe_references(
-    snapshot: PythonAstSnapshot, typing_guards: bool
+    snapshot: PythonAstSnapshot | PythonSourceSnapshot, typing_guards: bool
 ) -> VerificationReferenceIndex:
+    if isinstance(snapshot, PythonSourceSnapshot):
+        snapshot = snapshot.parsed
     tree = snapshot.tree
     visitor = _VerificationReferenceIndexVisitor(
         PythonBindings(tree, snapshot.source.encode("utf-8")),
