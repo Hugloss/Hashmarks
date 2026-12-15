@@ -835,12 +835,12 @@ class WorkspaceMapQueryMixin:
                      SELECT s.path,COUNT(*) AS symbol_count,
                             SUM(s.kind IN ('function','method','class')) AS declarations,
                             SUM(s.kind IN ('function','method')) AS callable_count
-                     FROM symbol s JOIN scoped f ON f.path=s.path
+                     FROM symbol s WHERE s.path IN (SELECT path FROM scoped)
                      GROUP BY s.path
                    ), edges AS (
                      SELECT e.path,SUM(e.kind='call') AS call_count,
                             SUM(e.kind='import') AS import_count
-                     FROM edge e JOIN scoped f ON f.path=e.path
+                     FROM edge e WHERE e.path IN (SELECT path FROM scoped)
                      GROUP BY e.path
                    )
                    SELECT f.language,COUNT(*) AS indexed_files,
