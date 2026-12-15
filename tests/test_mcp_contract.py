@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -502,6 +502,35 @@ def test_mcp_query_surface_projection_rejects_invalid_authority() -> None:
             ("find",),
             query_surfaces=("freshness",),
         )
+
+
+def test_projection_identity_and_instructions_use_the_same_surface_selection() -> None:
+    class ChangingSurfaces(list[str]):
+        def __iter__(self) -> Iterator[str]:
+            yield from super().__iter__()
+            self[:] = ["snapshot"]
+
+    canonical: dict[str, object] = {"contract_identity": "sha256:example"}
+    tools = ("repository_intelligence_query",)
+    requested = ChangingSurfaces(["freshness"])
+    observed = mcp_projection_summary(canonical, tools, query_surfaces=requested)
+    assert requested == ["snapshot"]
+    assert observed == mcp_projection_summary(
+        canonical, tools, query_surfaces=("freshness",)
+    )
+
+
+def test_explicit_all_surfaces_preserves_the_projection_identity_distinction() -> None:
+    canonical: dict[str, object] = {"contract_identity": "sha256:example"}
+    implicit = mcp_projection_summary(canonical, MCP_TOOL_NAMES)
+    surfaces = normalize_mcp_query_surfaces(None)
+    explicit = mcp_projection_summary(
+        canonical, MCP_TOOL_NAMES, query_surfaces=surfaces
+    )
+    assert implicit["instructions"] == MCP_SERVER_INSTRUCTIONS
+    assert "repository_intelligence_query_surfaces" not in implicit
+    assert explicit["repository_intelligence_query_surfaces"] == list(surfaces)
+    assert explicit["projection_identity"] != implicit["projection_identity"]
 
 
 def test_query_surface_projection_does_not_change_legacy_tool_projection() -> None:

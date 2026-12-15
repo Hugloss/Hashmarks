@@ -11,9 +11,39 @@ from contract_assertions import assert_array, assert_object
 import hashmarks.cli as cli
 import hashmarks.mcp_readiness as readiness
 from hashmarks.codemap.repository_intelligence_query import QUERY_SURFACES
-from hashmarks.mcp_contract import MCP_TOOL_NAMES
+from hashmarks.mcp_contract import MCP_TOOL_NAMES, mcp_projection_instructions
 from hashmarks.mcp_readiness import MCP_READINESS_SCHEMA, mcp_readiness
 from hashmarks.mcp_sdk_server import close_sdk_server
+
+
+def test_mutation_during_server_construction_cannot_change_advertised_selection(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    pytest.importorskip("mcp")
+    from hashmarks import mcp_server
+    from hashmarks.mcp_surface import HashmarksMcpSurface
+
+    tools = ("repository_intelligence_query",)
+    requested = ["freshness"]
+
+    def open_surface(workspace: str, *, state_dir: str | None) -> HashmarksMcpSurface:
+        instance = HashmarksMcpSurface(workspace, state_dir=state_dir)
+        requested[:] = ["snapshot"]
+        return instance
+
+    monkeypatch.setattr(mcp_server, "HashmarksMcpSurface", open_surface)
+    server = mcp_server.build_server(
+        tmp_path, tool_names=tools, query_surfaces=requested
+    )
+    try:
+        (tool,) = asyncio.run(server.list_tools())
+        assert tool.input_schema["properties"]["surface_name"]["const"] == "freshness"
+        assert server.instructions == mcp_projection_instructions(
+            tools, query_surfaces=("freshness",)
+        )
+    finally:
+        close_sdk_server(server)
 
 
 def test_native_server_advertises_restricted_query_surface(
@@ -335,6 +365,43 @@ def test_mcp_readiness_fails_closed_on_query_surface_observation_drift(
     assert assert_object(result["projection"])[
         "observed_repository_intelligence_query_surfaces"
     ] == ["freshness"]
+
+
+def test_readiness_binds_requested_projection_before_inspecting_the_contract(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    requested_tools = ["repository_intelligence_query"]
+    requested_surfaces = ["freshness"]
+
+    def inspect(*_args: object, **_kwargs: object) -> dict[str, object]:
+        requested_tools.append("find")
+        requested_surfaces[:] = ["snapshot"]
+        return {
+            "tools": list(MCP_TOOL_NAMES),
+            "server_version": "0.test",
+            "contract_identity": "sha256:contract",
+            "operation_contract_identity": "sha256:operations",
+        }
+
+    async def observed(*_args: object, **kwargs: object) -> tuple[object, object]:
+        return kwargs["tool_names"], kwargs["query_surfaces"]
+
+    monkeypatch.setattr(readiness, "current_contract_summary", inspect)
+    monkeypatch.setattr(readiness, "_observed_projection", observed)
+    report = mcp_readiness(
+        tmp_path, tool_names=requested_tools, query_surfaces=requested_surfaces
+    )
+    assert report["ready"] is True
+    projection = assert_object(report["projection"])
+    assert projection["tools"] == ["repository_intelligence_query"]
+    assert projection["repository_intelligence_query_surfaces"] == ["freshness"]
+    assert assert_array(assert_object(report["launch"])["args"])[-4:] == [
+        "--tool",
+        "repository_intelligence_query",
+        "--query-surface",
+        "freshness",
+    ]
 
 
 def test_mcp_readiness_checks_default_query_surface_schema(
