@@ -1,0 +1,124 @@
+"""Reusing repository path spellings must leave live admission checks intact."""
+
+import os
+from pathlib import Path, PureWindowsPath
+from unittest.mock import patch
+
+import pytest
+
+from hashmarks import CodeMap
+from hashmarks.codemap import repository_file_discovery as discovery
+from hashmarks.codemap.repository_file_discovery import RepositoryFiles
+from hashmarks.paths import normalize_relative_path
+
+
+def test_sibling_probes_share_parents_and_skip_impossible_leaf_markers(
+    tmp_path: Path,
+) -> None:
+    parent = tmp_path / "tests"
+    parent.mkdir()
+    (parent / "pytest.ini").write_text("[pytest]\n")
+    files = RepositoryFiles(tmp_path)
+    with (
+        patch.object(
+            discovery, "_directory_chain", wraps=discovery._directory_chain
+        ) as chains,
+        patch.object(
+            discovery, "_marker_exists", wraps=discovery._marker_exists
+        ) as markers,
+    ):
+        for name in ("pyproject.toml", "pytest.ini", ".pytest.ini"):
+            assert files.is_admitted(f"tests/{name}")
+
+    assert chains.call_count == 1
+    assert [call.args for call in markers.call_args_list] == [
+        (parent, ".git"),
+        (parent, "pyvenv.cfg"),
+    ] * 3
+
+
+def test_absent_leaf_can_become_a_separate_tree(tmp_path: Path) -> None:
+    files = RepositoryFiles(tmp_path)
+    assert files.is_admitted("tools")
+    tools = tmp_path / "tools"
+    tools.mkdir()
+    (tools / ".git").write_text("gitdir: ../nested\n")
+    assert not files.is_admitted("tools")
+    (tools / ".git").unlink()
+    (tools / "pyvenv.cfg").write_text("home = /example\n")
+    assert files.is_admitted("tools")
+    (tools / "bin").mkdir()
+    assert not files.is_admitted("tools")
+
+
+def test_parent_checks_survive_marker_permission_and_symlink_changes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rel = "tests/pytest.ini"
+    parent = tmp_path / "tests"
+    parent.mkdir()
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            earlier, _ = cm.source.member(rel)
+            assert earlier["state"] == "known-absent"
+            marker = parent / ".git"
+            marker.mkdir()
+            excluded, _ = cm.source.member(rel)
+            assert excluded["reason"] == "repository-evidence-not-admitted"
+            marker.rmdir()
+            assert cm.source.member(rel)[0] == earlier
+
+            lstat = Path.lstat
+
+            def blocked(path: Path) -> os.stat_result:
+                if path == parent:
+                    raise PermissionError("cannot inspect current parent")
+                return lstat(path)
+
+            with monkeypatch.context() as limited:
+                limited.setattr(Path, "lstat", blocked)
+                assert cm.source.member(rel)[0]["state"] == "unknown"
+            parent.rmdir()
+            parent.symlink_to("missing", target_is_directory=True)
+            assert cm.source.member(rel)[0]["reason"] == "symlink-evidence-not-observed"
+
+
+def test_qualification_rechecks_policy_after_a_missing_member(tmp_path: Path) -> None:
+    rel = "tests/pytest.ini"
+    with CodeMap(tmp_path) as cm:
+        absent, _ = cm.source.member(rel)
+        assert absent["state"] == "known-absent"
+        policy = tmp_path / ".hashmarks-context.toml"
+        policy.write_text(f"[[rule]]\npattern='{rel}'\nindex=false\n")
+        denied, _ = cm.source.member(rel)
+        assert denied["reason"] == "repository-evidence-denied"
+        policy.unlink()
+        assert cm.source.member(rel)[0] == absent
+
+
+def test_directory_prefixes_keep_the_workspace_drive() -> None:
+    root = PureWindowsPath("C:/workspace")
+    assert tuple(discovery._directory_chain(root, "src/d:child")) == (
+        root / "src",
+        root / "src/d:child",
+    )
+
+
+def test_path_reuse_does_not_change_validation_or_truncate_deep_inputs(
+    tmp_path: Path,
+) -> None:
+    assert normalize_relative_path("./") == ""
+    with pytest.raises(ValueError, match="must not be empty"):
+        normalize_relative_path("./", allow_root=False)
+    assert normalize_relative_path(Path("Tests/test.py")) == "Tests/test.py"
+    assert normalize_relative_path(Path("tests/test.py")) == "tests/test.py"
+    files = RepositoryFiles(tmp_path)
+    with pytest.raises(ValueError, match="must not contain"):
+        files._member_ancestors("tests/../test.py")
+    parent = "/".join(["x" * 60] * 18)
+    path = f"{parent}/pytest.ini"
+    assert normalize_relative_path(path) == path
+    ancestors = tuple(files._member_ancestors(path))
+    assert len(ancestors) == 18
+    assert ancestors[-1] == tmp_path / parent

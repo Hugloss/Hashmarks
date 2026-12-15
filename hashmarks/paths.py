@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+from functools import lru_cache
 from pathlib import Path, PurePosixPath, PureWindowsPath
 
 _GLOB_CHARS = frozenset("*?[")
@@ -69,8 +70,7 @@ def canonical_event_relative_path(
     return normalize_relative_path(rel)
 
 
-def _normalized_relative(value: str | Path) -> str:
-    raw = _raw_path(value)
+def _normalize_spelling(raw: str) -> str:
     path = PurePosixPath(raw)
     # Check the final spelling. Removing a leading "./" can expose a drive.
     normalized = "/".join(path.parts)
@@ -79,6 +79,18 @@ def _normalized_relative(value: str | Path) -> str:
     if ".." in path.parts:
         raise ValueError(f"input path must not contain '..': {raw}")
     return normalized
+
+
+# Cache only the exact lexical input. Path objects can compare equal despite
+# different spellings, and allow_root remains a per-call constraint.
+_cached_spelling = lru_cache(maxsize=512)(_normalize_spelling)
+
+
+def _normalized_relative(value: str | Path) -> str:
+    raw = _raw_path(value)
+    if type(raw) is str and len(raw) <= 1024:
+        return _cached_spelling(raw)
+    return _normalize_spelling(raw)
 
 
 def normalize_relative_path(value: str | Path, *, allow_root: bool = True) -> str:
