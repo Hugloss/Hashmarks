@@ -65,6 +65,14 @@ _PROJECTION_MODULES = frozenset(
         "navigation_overlap_evidence.py",
     }
 )
+_BINDING_MODULES = frozenset(
+    {
+        "codemap/python_exports.py",
+        "codemap/python_binding_scope.py",
+        "codemap/python_bindings.py",
+        "codemap/python_call_bindings.py",
+    }
+)
 # Inclusive anchors may overlap: they are *not* additive stage percentages.
 _ANCHORS = {
     "index_sync": ("codemap/indexing_lifecycle.py", "sync"),
@@ -99,6 +107,8 @@ def _owner_bucket(module: str | None) -> str:
         owner = "index_lifecycle_and_store"
     elif module in _SOURCE_MODULES:
         owner = "source_qualification"
+    elif module in _BINDING_MODULES:
+        owner = "python_binding_observation"
     elif module in _TARGET_MODULES:
         owner = "target_evidence"
     elif module in _OVERLAP_MODULES:
