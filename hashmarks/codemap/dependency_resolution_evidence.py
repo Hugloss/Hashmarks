@@ -15,6 +15,7 @@ from hashmarks.operation_contract import (
 from hashmarks.paths import normalize_relative_path
 
 from . import dependency_resolution_contract as _contract
+from .dependency_resolution_contract import normalized_identifier as _identifier
 from .dependency_resolution_contract import normalized_text as _text
 from .dependency_resolution_contract import object_rows as _objects
 from .dependency_resolution_correlation import DependencyResolutionCorrelationMixin
@@ -31,7 +32,6 @@ _MAX_EDGES = 16384
 _MAX_ROOTS = 256
 _MAX_INPUTS = 256
 _MAX_MODULE_OWNERSHIP = 4096
-_MAX_ID_CHARS = 512
 _MAX_REQUEST_BYTES = 1_048_576
 _MAX_OBSERVATION_BYTES = 4_194_304
 _SHA256 = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -96,17 +96,6 @@ def _dependency_identities_v3(packet: Mapping[str, object]) -> tuple[str, str, s
         "hashmarks.dependency-resolution-observation.v3", observation_payload
     )
     return definition_identity, resolution_identity, observation_identity
-
-
-def _identifier(value: object, *, label: str) -> str:
-    if not isinstance(value, str):
-        raise ValueError(f"{label} must be a string")
-    text = value.strip()
-    if not text:
-        raise ValueError(f"{label} must not be empty")
-    if len(text) > _MAX_ID_CHARS:
-        raise ValueError(f"{label} exceeds {_MAX_ID_CHARS} characters")
-    return text
 
 
 class DependencyResolutionEvidenceMixin(DependencyResolutionCorrelationMixin):

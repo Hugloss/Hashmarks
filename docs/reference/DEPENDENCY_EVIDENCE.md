@@ -389,7 +389,18 @@ Coverage `kind` is a semantic domain, not a producer/source format. The current 
 
 `selection` coverage owns exhaustiveness of selected-node/context membership and therefore bounds `contexts` query completeness. Graph coverage owns graph traversal/absence, inventory coverage owns inventory membership/absence, and module-ownership coverage owns module-owner absence. One domain must not stand in for another merely because a current producer emits them together.
 
-Dependency query requests are fail-closed for both unknown fields and fields that are known globally but irrelevant to the selected operation. Each operation therefore accepts only the identifiers and bounds that affect its semantics; an ignored-but-accepted argument is a contract defect. Supplied query identifiers must be strings and bounds must be integers, not coercible text, floats, or booleans. Graph traversal never crosses declared context boundaries: an observation with multiple contexts requires an explicit context. Within one context, marker-qualified relationships and edges incident to marker-qualified selections remain facts but are not flattened into unconditional node topology. Traversal follows unconditional edges only and reports reachable conditional edges as `conditional-edge` omissions; a query starting from a marker-qualified selection reports `conditional-selection` unless it asks for the trivial zero-length identity path. Such omissions make the result incomplete and prevent authoritative negative evidence. Relationship multiplicity by marker/effective scope remains in the observation and delta, while unconditional node-topology traversal collapses duplicate source-target edges.
+Each dependency query accepts only fields used by its operation. Bounds must
+be integers. Supplied identifiers must be nonblank strings. After trimming
+surrounding whitespace, node, target and component IDs and contexts have the
+same 512-character limit as their observation fields. Module names have a
+4,096-character limit.
+
+Omit an optional filter to leave that dimension unrestricted. For example,
+`{"operation": "inventory"}` enumerates the inventory within the result bound.
+An explicit `null`, empty string or whitespace-only filter rejects the query
+batch, even when the observation has only one context.
+
+Graph traversal never crosses declared context boundaries: an observation with multiple contexts requires an explicit context. Within one context, marker-qualified relationships and edges incident to marker-qualified selections remain facts but are not flattened into unconditional node topology. Traversal follows unconditional edges only and reports reachable conditional edges as `conditional-edge` omissions; a query starting from a marker-qualified selection reports `conditional-selection` unless it asks for the trivial zero-length identity path. Such omissions make the result incomplete and prevent authoritative negative evidence. Relationship multiplicity by marker/effective scope remains in the observation and delta, while unconditional node-topology traversal collapses duplicate source-target edges.
 
 Each result in a dependency query batch owns its returned rows, including
 nested evidence references, module owners and graph selections. Consumers may
