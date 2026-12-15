@@ -15,7 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from hashmarks.paths import normalize_relative_path
+from hashmarks.paths import is_canonical_member_path
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource
@@ -85,32 +85,39 @@ def source_member_once(
 ) -> tuple[dict[str, object], bytes | None]:
     """Read an indexed member once in one decision; otherwise use the canonical read.
 
-    The first read always calls RepositorySource.member. A reused result is
-    accepted only after source.ensure_current rechecks the indexed revision
-    and admission. Smaller byte budgets are applied even to cached bytes.
-    A new decision/reconciliation attempt starts with an empty memo.
+    RepositorySource.member supplies the first read. Before reusing bytes,
+    source.ensure_current rechecks admission and the indexed revision.
+    Smaller byte budgets apply even to cached bytes. Each reconciliation
+    attempt starts with an empty memo.
     """
     if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
         raise ValueError("max_bytes must be a non-negative integer or None")
-    rel = normalize_relative_path(relpath, allow_root=False)
+    # Check indexed paths before consulting the memo. On POSIX a literal
+    # backslash can otherwise select a different member's bytes.
+    if not is_canonical_member_path(relpath):
+        return {
+            "path": relpath,
+            "state": "unsupported",
+            "reason": "noncanonical-source-path",
+        }, None
     read_owner = getattr(source, "reads", None)
     scope = getattr(read_owner, "scope", None)
     memo = scope._source_member_reads if scope is not None else None
-    cached = memo._get(rel) if memo is not None else None
+    cached = memo._get(relpath) if memo is not None else None
     if cached is not None and memo is not None:
         # If the member drifted after its first stable read, discard the
         # complete decision and retry against the canonical source index.
-        source.ensure_current(rel)
+        source.ensure_current(relpath)
         if max_bytes is not None and len(cached.raw) > max_bytes:
             return {
-                "path": rel,
+                "path": relpath,
                 "state": "unknown",
                 "reason": "source-size-bound",
             }, None
         memo.hits += 1
         return dict(cached.metadata), cached.raw
 
-    metadata, raw = source.member(rel, include_bytes=True, max_bytes=max_bytes)
+    metadata, raw = source.member(relpath, include_bytes=True, max_bytes=max_bytes)
     if memo is not None:
         memo.misses += 1
         if (
@@ -119,5 +126,5 @@ def source_member_once(
             and metadata.get("index_state") == "indexed"
             and metadata.get("evidence_visibility") == "source"
         ):
-            memo._retain(rel, metadata, raw)
+            memo._retain(relpath, metadata, raw)
     return metadata, raw

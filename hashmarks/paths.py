@@ -69,40 +69,42 @@ def canonical_event_relative_path(
     return normalize_relative_path(rel)
 
 
-def _reject_absolute(raw: str) -> None:
-    if (
-        Path(raw).is_absolute()
-        or PureWindowsPath(raw).is_absolute()
-        or PureWindowsPath(raw).drive
-    ):
+def _normalized_relative(value: str | Path) -> str:
+    raw = _raw_path(value)
+    path = PurePosixPath(raw)
+    # Check the final spelling. Removing a leading "./" can expose a drive.
+    normalized = "/".join(path.parts)
+    if path.is_absolute() or PureWindowsPath(normalized).drive:
         raise ValueError(f"input path must be relative to workspace: {raw}")
-
-
-def _reject_parent_escape(raw: str) -> None:
-    if ".." in PurePosixPath(raw).parts:
+    if ".." in path.parts:
         raise ValueError(f"input path must not contain '..': {raw}")
+    return normalized
 
 
 def normalize_relative_path(value: str | Path, *, allow_root: bool = True) -> str:
     """Normalize a non-glob workspace-relative path without following symlinks."""
-    raw = _raw_path(value)
-    _reject_absolute(raw)
-    _reject_parent_escape(raw)
-
-    parts = tuple(part for part in PurePosixPath(raw).parts if part not in ("", "."))
-    normalized = "/".join(parts)
+    normalized = _normalized_relative(value)
     if not normalized and not allow_root:
         raise ValueError("input path must not be empty")
     return normalized
 
 
+def member_lookup_path(path: str) -> str | None:
+    """Return a repository lookup key when an observed name can be represented."""
+    try:
+        return normalize_relative_path(path, allow_root=False)
+    except ValueError:
+        return None
+
+
+def is_canonical_member_path(path: str) -> bool:
+    """An indexed member must survive source lookup without changing identity."""
+    return member_lookup_path(path) == path
+
+
 def normalize_relative_pattern(value: str | Path) -> str:
     """Validate and normalize a workspace-relative literal/glob pattern."""
-    raw = _raw_path(value)
-    _reject_absolute(raw)
-    _reject_parent_escape(raw)
-    parts = tuple(part for part in PurePosixPath(raw).parts if part not in ("", "."))
-    normalized = "/".join(parts)
+    normalized = _normalized_relative(value)
     if not normalized:
         raise ValueError("input pattern must not be empty")
     return normalized

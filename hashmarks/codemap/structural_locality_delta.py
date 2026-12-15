@@ -7,7 +7,7 @@ from collections.abc import Mapping, Sequence
 from typing import TypeGuard
 
 from hashmarks.operation_contract import operation_response
-from hashmarks.paths import normalize_relative_path
+from hashmarks.paths import is_canonical_member_path
 
 from .structural_locality_model import (
     LOCALITY_DELTA_SCHEMA,
@@ -205,14 +205,7 @@ def _verifier_inventory(packet: Mapping[str, object]) -> set[str] | None:
         reasons = packet["verification_path_reasons"]
         if not isinstance(reasons, list) or len(reasons) != len(paths):
             return None
-    try:
-        if any(
-            normalize_relative_path(path, allow_root=False) != path for path in paths
-        ):
-            return None
-    except ValueError:
-        return None
-    return paths
+    return paths if all(map(is_canonical_member_path, paths)) else None
 
 
 def _inventory_changes(
