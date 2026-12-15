@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repeated task-evidence requests reuse immutable Python test references after syntax trees leave the parser cache. This reduces memory use and repeat scans while preserving repository-specific import and ownership checks.
 - Task evidence distinguishes unresolved imports from uncertain direct and indirect test references. Python verification now checks each import and call site separately and can follow a class re-export to a proven method declaration.
 - Cold indexing reuses identifier splits within each file and groups SQLite writes by token. Existing indexes, line-level search evidence and derived identities remain compatible.
 - First and reopened navigation profiles spend less time checking shared artifacts, resolving local Python names and comparing Python bodies. Oversized bodies stop at the existing syntax bound even when a single expression has thousands of children.

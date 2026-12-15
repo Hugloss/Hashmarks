@@ -3,12 +3,15 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass
 from functools import lru_cache
+from types import MappingProxyType
+from typing import TYPE_CHECKING, TypeVar
 
 from .python_ast import _target_name
 from .python_binding_scope import (
+    PythonBindingSource,
     PythonReferenceVisitor,
     annotated_assignment_expressions,
     annotations_are_deferred,
@@ -20,7 +23,13 @@ from .python_bindings import PythonBindings
 from .python_exports import python_reference_line
 from .source_binding_contract import MAX_BINDING_EXPRESSION_DEPTH
 
+if TYPE_CHECKING:
+    from hashmarks.python_ast_cache import PythonAstSnapshot
+
 MAX_KEYWORD_IDENTIFIER_CHARS = 128
+_MAX_RETAINED_MEMBER_BYTES = 128 * 1024
+_Key = TypeVar("_Key")
+_Value = TypeVar("_Value")
 
 
 def is_pytest_fixture(
@@ -223,7 +232,11 @@ def possible_boolean_operands(node: ast.BoolOp) -> Iterator[ast.expr]:
             break
 
 
-@dataclass(frozen=True)
+def _freeze_groups(groups: dict[_Key, set[_Value]]) -> Mapping[_Key, frozenset[_Value]]:
+    return MappingProxyType({key: frozenset(values) for key, values in groups.items()})
+
+
+@dataclass(frozen=True, slots=True)
 class AttributeUse:
     imported: str
     suffix: str
@@ -231,15 +244,17 @@ class AttributeUse:
     module_scope_receiver: str | None
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class VerificationReferenceIndex:
-    guards: dict[str, set[str | None]]
-    uncertain_imports: set[str]
-    name_uses: dict[str, set[str | None]]
-    attributes: dict[tuple[str, int], set[AttributeUse]]
-    bare_calls: dict[tuple[str, int], set[str | None]]
-    unresolved_attribute_calls: set[tuple[str, int]]
-    flat_tests: set[str]
+    """Immutable syntax only. Paths and repository qualification stay with the caller."""
+
+    guards: Mapping[str, frozenset[str | None]]
+    uncertain_imports: frozenset[str]
+    name_uses: Mapping[str, frozenset[str | None]]
+    attributes: Mapping[tuple[str, int], frozenset[AttributeUse]]
+    bare_calls: Mapping[tuple[str, int], frozenset[str | None]]
+    unresolved_attribute_calls: frozenset[tuple[str, int]]
+    flat_tests: frozenset[str]
     used_typing_guard: bool
     keyword_arguments: tuple[tuple[str, int, int], ...]
 
@@ -264,7 +279,7 @@ class VerificationReferenceIndex:
 
     def imported_attribute(self, target: str, line: int) -> AttributeUse | None:
         """Retain the lexical binding at the indexed reference site."""
-        uses = self.attributes.get((target, line), set())
+        uses = self.attributes.get((target, line), ())
         return next(iter(uses)) if len(uses) == 1 else None
 
 
@@ -586,13 +601,13 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
                     )
                 )
         return VerificationReferenceIndex(
-            self.guards,
-            self.uncertain_imports,
-            names,
-            attributes,
-            self.bare_calls,
-            self.unresolved_attribute_calls,
-            self.flat_tests,
+            _freeze_groups(self.guards),
+            frozenset(self.uncertain_imports),
+            _freeze_groups(names),
+            _freeze_groups(attributes),
+            _freeze_groups(self.bare_calls),
+            frozenset(self.unresolved_attribute_calls),
+            frozenset(self.flat_tests),
             self.used_typing_guard,
             tuple(
                 (name, start, end)
@@ -601,17 +616,31 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         )
 
 
-@lru_cache(maxsize=4096)
 def verification_reference_index(
-    absolute_path: str,
-    identity: tuple[int, int, int, int, int],
-    tree: ast.Module,
-    source: str,
-    typing_guards: bool = True,
+    snapshot: PythonAstSnapshot, *, typing_guards: bool = True
 ) -> VerificationReferenceIndex:
-    """Project the existing source snapshot without rereading or reparsing the member."""
+    """Reuse only detached facts. Oversized or unkeyed inputs still get a full scan."""
+    source = PythonBindingSource.from_snapshot(snapshot)
+    if source is None or snapshot.size_bytes > _MAX_RETAINED_MEMBER_BYTES:
+        return _observe_references(snapshot, typing_guards)
+    return _reference_facts(source, typing_guards)
+
+
+@lru_cache(maxsize=1024)
+def _reference_facts(
+    source: PythonBindingSource, typing_guards: bool
+) -> VerificationReferenceIndex:
+    snapshot = source.snapshot()
+    assert snapshot is not None
+    return _observe_references(snapshot, typing_guards)
+
+
+def _observe_references(
+    snapshot: PythonAstSnapshot, typing_guards: bool
+) -> VerificationReferenceIndex:
+    tree = snapshot.tree
     visitor = _VerificationReferenceIndexVisitor(
-        PythonBindings(tree, source.encode("utf-8")),
+        PythonBindings(tree, snapshot.source.encode("utf-8")),
         typing_guards,
         deferred_annotations=annotations_are_deferred(tree),
     )

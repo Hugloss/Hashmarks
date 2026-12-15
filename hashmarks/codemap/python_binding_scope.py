@@ -12,6 +12,8 @@ from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING
+from weakref import ReferenceType, ref
 
 from .python_exports import _binding_children, _binding_nodes, _binding_writes
 from .source_binding_contract import (
@@ -20,12 +22,32 @@ from .source_binding_contract import (
     BindingObservationBound,
 )
 
+if TYPE_CHECKING:
+    from hashmarks.python_ast_cache import PythonAstSnapshot
+
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
 SubmoduleImport = tuple[str, tuple[int, int] | None]
 _BuiltinPath = Callable[[ast.expr], tuple[str, ...] | None]
 _ScopeNames = set[str] | frozenset[str]
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+@dataclass(frozen=True, slots=True)
+class PythonBindingSource:
+    """Key detached binding facts by exact source, grammar and observation bound."""
+
+    syntax_key: tuple[str, bytes]
+    node_bound: int
+    # A miss borrows the caller's admitted tree. Neither the key nor the
+    # cached facts may extend the lifetime of the snapshot or its nodes.
+    snapshot: ReferenceType[PythonAstSnapshot] = field(compare=False, repr=False)
+
+    @classmethod
+    def from_snapshot(cls, snapshot: PythonAstSnapshot) -> PythonBindingSource | None:
+        if snapshot.syntax_key is None:
+            return None
+        return cls(snapshot.syntax_key, MAX_BINDING_NODES, ref(snapshot))
 
 
 def _record_scope_names(names: _ScopeNames, additions: Iterable[str]) -> set[str]:

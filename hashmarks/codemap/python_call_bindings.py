@@ -8,11 +8,10 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from functools import cached_property, lru_cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, cast
-from weakref import ReferenceType, ref
 
 from . import python_binding_scope
 from .model import symbol_occurrence_parts
@@ -238,17 +237,10 @@ def _base_origins(
     return MappingProxyType(origins), frozenset(object_bases)
 
 
-@dataclass(frozen=True, slots=True)
-class _CallSource:
-    syntax_key: tuple[str, bytes]
-    node_bound: int
-    # The miss path borrows this exact admitted tree. Cache keys and results
-    # must not keep modules or individual function bodies alive.
-    snapshot: ReferenceType[PythonAstSnapshot] = field(compare=False)
-
-
 @lru_cache(maxsize=256)
-def _call_facts(source: _CallSource) -> PythonLocalCallBindings:
+def _call_facts(
+    source: python_binding_scope.PythonBindingSource,
+) -> PythonLocalCallBindings:
     snapshot = source.snapshot()
     assert snapshot is not None
     return _observe_calls(snapshot)
@@ -256,13 +248,10 @@ def _call_facts(source: _CallSource) -> PythonLocalCallBindings:
 
 def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     """Retain only immutable source coordinates and names across tree eviction."""
-    if snapshot.syntax_key is None:
+    source = python_binding_scope.PythonBindingSource.from_snapshot(snapshot)
+    if source is None:
         return _observe_calls(snapshot)
-    return _call_facts(
-        _CallSource(
-            snapshot.syntax_key, python_binding_scope.MAX_BINDING_NODES, ref(snapshot)
-        )
-    )
+    return _call_facts(source)
 
 
 def _function_imports(
