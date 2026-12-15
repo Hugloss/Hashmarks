@@ -178,6 +178,7 @@ class VerificationRelevanceFields(TypedDict):
     current_canonical_verify: NotRequired[str | None]
     qualified_identity_ambiguous: NotRequired[bool]
     verifier_identity_ambiguous: NotRequired[bool]
+    verifier_identity_ambiguity_sources: NotRequired[list[str]]
     unresolved_import_identity_paths: NotRequired[list[str]]
     unresolved_reference_identity_paths: NotRequired[list[str]]
     unresolved_reference_identity_omitted_paths: NotRequired[int]

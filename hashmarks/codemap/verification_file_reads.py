@@ -42,10 +42,8 @@ from .verification_reference_syntax import (
 )
 
 if TYPE_CHECKING:
-    from .evidence_verification import (
-        RepositoryVerification,
-        _VerificationRelevanceState,
-    )
+    from .evidence_verification import RepositoryVerification
+    from .verification_relevance_model import _VerificationRelevanceState
 
 
 def _binding_name(node: ast.AST) -> str | None:

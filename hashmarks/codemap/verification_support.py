@@ -27,10 +27,8 @@ from .verification_plan import _UnqualifiedNominationMember
 from .verification_reference_syntax import python_test_declarations
 
 if TYPE_CHECKING:
-    from .evidence_verification import (
-        RepositoryVerification,
-        _VerificationRelevanceState,
-    )
+    from .evidence_verification import RepositoryVerification
+    from .verification_relevance_model import _VerificationRelevanceState
 
 _SUPPORT_SCAN_LIMIT = 512
 _INI_CONFIG = {

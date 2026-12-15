@@ -293,6 +293,7 @@ def _relevance(value: object, path: str) -> None:
         _locator(locator, f"{path}.candidates")
     for key in (
         "search_bound_reasons",
+        "verifier_identity_ambiguity_sources",
         "unresolved_import_identity_paths",
         "unresolved_reference_identity_paths",
     ):

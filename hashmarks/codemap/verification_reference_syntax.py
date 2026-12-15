@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
 
+from .python_ast import _target_name
 from .python_binding_scope import (
     PythonReferenceVisitor,
     annotated_assignment_expressions,
@@ -227,6 +228,7 @@ class AttributeUse:
     imported: str
     suffix: str
     test: str | None
+    module_scope_receiver: str | None
 
 
 @dataclass(frozen=True)
@@ -235,6 +237,8 @@ class VerificationReferenceIndex:
     uncertain_imports: set[str]
     name_uses: dict[str, set[str | None]]
     attributes: dict[tuple[str, int], set[AttributeUse]]
+    bare_calls: dict[tuple[str, int], set[str | None]]
+    unresolved_attribute_calls: set[tuple[str, int]]
     flat_tests: set[str]
     used_typing_guard: bool
     keyword_arguments: tuple[tuple[str, int, int], ...]
@@ -282,6 +286,9 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         self.guards: dict[str, set[str | None]] = {}
         self.uncertain_imports: set[str] = set()
         self.loads: list[ast.Name | ast.Attribute] = []
+        self.callees: set[ast.expr] = set()
+        self.bare_calls: dict[tuple[str, int], set[str | None]] = {}
+        self.unresolved_attribute_calls: set[tuple[str, int]] = set()
         self.keyword_arguments: dict[str, tuple[int, int]] = {}
         self.flat_tests = python_flat_tests(bindings)
 
@@ -475,6 +482,11 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
             )
         self.generic_visit(node)
 
+    def visit_Call(self, node: ast.Call) -> None:
+        if self.guard is None:
+            self.callees.add(node.func)
+        self.generic_visit(node)
+
     def visit_Name(self, node: ast.Name) -> None:
         if self.guard is None and isinstance(node.ctx, ast.Load):
             self.loads.append(node)
@@ -519,14 +531,43 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         return target, suffix
 
     def _unresolved_use(self, node: ast.Name | ast.Attribute) -> None:
+        if node in self.callees and isinstance(node, ast.Attribute):
+            target = _target_name(node)
+            if target:
+                self.unresolved_attribute_calls.add(
+                    (target, python_reference_line(node))
+                )
         if isinstance(node, ast.Name) and self._test(node) is not None:
             self.uncertain_imports.update(self.by_name.get(node.id, ()))
+
+    def _bare_call(self, node: ast.Name, alias: ast.alias | None) -> None:
+        # A line can have multiple calls with the same spelling in different
+        # scopes. A known local declaration contributes no import or uncertainty.
+        targets = self.bare_calls.setdefault(
+            (node.id, python_reference_line(node)), set()
+        )
+        if alias is not None and alias in self.imports:
+            targets.add(self.imports[alias])
+            return
+        scope = self.bindings.syntax.owners[node]
+        value = self.bindings.resolve(node, scope)
+        if value.qualification != "qualified" or value.declaration is None:
+            targets.add(None)
+
+    def _module_scope_receiver(self, target: str, alias: ast.alias) -> str | None:
+        """Only the same import can witness a receiver through module exports."""
+        receiver = target.rpartition(".")[0]
+        syntax = self.bindings.syntax
+        root = syntax.lookup(receiver.partition(".")[0], syntax.root)
+        return receiver if root is not None and root.node is alias else None
 
     def index(self) -> VerificationReferenceIndex:
         names: dict[str, set[str | None]] = {}
         attributes: dict[tuple[str, int], set[AttributeUse]] = {}
         for node in self.loads:
             alias = self.bindings.imported_alias(node)
+            if node in self.callees and isinstance(node, ast.Name):
+                self._bare_call(node, alias)
             if alias is None or alias not in self.imports:
                 self._unresolved_use(node)
                 continue
@@ -537,13 +578,20 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
             elif pair := self._attribute(node, alias, imported):
                 target, suffix = pair
                 attributes.setdefault((target, python_reference_line(node)), set()).add(
-                    AttributeUse(imported, suffix, test)
+                    AttributeUse(
+                        imported,
+                        suffix,
+                        test,
+                        self._module_scope_receiver(target, alias),
+                    )
                 )
         return VerificationReferenceIndex(
             self.guards,
             self.uncertain_imports,
             names,
             attributes,
+            self.bare_calls,
+            self.unresolved_attribute_calls,
             self.flat_tests,
             self.used_typing_guard,
             tuple(

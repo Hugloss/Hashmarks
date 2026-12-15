@@ -89,6 +89,18 @@ def test_only_unresolved_verifiers_veto_an_independent_owner(
     assert qualification["qualified_identity_ambiguous"] is True
     assert qualification["verifier_identity_ambiguous"] is unknown_verifier
     assert qualification["negative_evidence_admissible"] is False
+    if unknown_verifier:
+        assert relevance.get("verifier_identity_ambiguity_sources") == [
+            "direct-reference"
+        ]
+        assert qualification["verifier_identity_ambiguity_sources"] == [
+            "direct-reference"
+        ]
+        assert action["ambiguity"]["reason"] == "unresolved-direct-reference-identity"
+        assert action["admitted_edit"] is None
+    else:
+        assert "verifier_identity_ambiguity_sources" not in relevance
+        assert "verifier_identity_ambiguity_sources" not in qualification
 
 
 @pytest.mark.parametrize("unknown_verifier", [False, True])
@@ -118,6 +130,84 @@ def test_identity_scope_is_qualified_before_path_and_candidate_projection(
         assert (
             "tests/test_unknown.py" not in narrow["unresolved_reference_identity_paths"]
         )
+        for result in (narrow, wide):
+            assert result.get("verifier_identity_ambiguity_sources") == [
+                "direct-reference"
+            ]
+
+
+@pytest.mark.parametrize("direct", [False, True])
+def test_bridge_reference_retains_each_uncertain_hop_before_disclosure(
+    tmp_path: Path, direct: bool
+) -> None:
+    _repository(tmp_path, unknown_verifier=direct)
+    (tmp_path / "bridge.py").write_text(
+        "from catalog import EntryCatalog\n"
+        "def collect_entries(prefix):\n"
+        "    return EntryCatalog.entries_beneath(None, prefix)\n"
+    )
+    # The same verifier can have uncertain calls to both the owner and its
+    # consumer. Its path falls outside the disclosed reference sample.
+    with (tmp_path / "tests/test_unknown.py").open("a", encoding="utf-8") as file:
+        file.write("def test_bridge(client):\n    client.collect_entries('a')\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        action = cm.tasks.action_map(_TASK)
+        packet = cm.tasks.evidence(_TASK)
+
+    sources = ["indirect-reference"]
+    reason = "unresolved-indirect-reference-identity"
+    if direct:
+        sources.insert(0, "direct-reference")
+        reason = "unresolved-direct-reference-identity"
+    relevance = action["verification_relevance"]
+    assert relevance.get("verifier_identity_ambiguity_sources") == sources
+    assert relevance.get("unresolved_import_identity_paths") == []
+    assert "tests/test_unknown.py" not in relevance.get(
+        "unresolved_reference_identity_paths", []
+    )
+    assert relevance.get("unresolved_reference_identity_omitted_paths", 0) > 0
+    assert relevance.get("negative_evidence_admissible") is False
+    assert "unique" not in relevance["selection_reason"]
+    assert action["ambiguity"]["reason"] == reason
+    assert action["ownership_authority"]["reason"] == reason
+    assert action["admitted_edit"] is None
+    assert packet["ownership"]["ambiguity"]["reason"] == reason
+    assert packet["ownership"]["status"] == "ambiguous"
+    assert packet["ownership"]["owner"] is None
+
+
+@pytest.mark.parametrize("dynamic", [False, True])
+def test_unresolved_import_keeps_priority_over_reference_uncertainty(
+    tmp_path: Path, dynamic: bool
+) -> None:
+    (tmp_path / "owner.py").write_text("def lookup_entry(): return 1\n")
+    (tmp_path / "bridge.py").write_text(
+        "from owner import lookup_entry\ndef collect_entries(): return lookup_entry()\n"
+    )
+    (tmp_path / "facade.py").write_text(
+        "if flag:\n    from owner import lookup_entry\n"
+    )
+    (tmp_path / "tests").mkdir()
+    extra = (
+        "def test_dynamic(reader): reader.lookup_entry()\n"
+        "def test_indirect(reader): reader.collect_entries()\n"
+        if dynamic
+        else ""
+    )
+    (tmp_path / "tests/test_entry.py").write_text(
+        "from facade import lookup_entry\ndef test_entry(): lookup_entry()\n" + extra
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        action = cm.tasks.action_map("Change lookup_entry in owner.py")
+    assert action["ambiguity"]["reason"] == "unresolved-qualified-import-identity"
+    assert action["admitted_edit"] is None
+    assert action["verification_relevance"].get(
+        "verifier_identity_ambiguity_sources"
+    ) == (
+        ["direct-reference", "import", "indirect-reference"] if dynamic else ["import"]
+    )
 
 
 def test_unresolved_production_references_do_not_prove_verifier_absence(
@@ -138,10 +228,11 @@ def test_unresolved_production_references_do_not_prove_verifier_absence(
     assert packet["ownership"]["status"] == "resolved"
 
 
-def test_missing_scoped_qualification_keeps_the_aggregate_veto(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("legacy_scope", [False, True])
+def test_missing_identity_qualifiers_keep_the_legacy_veto(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, legacy_scope: bool
 ) -> None:
-    _repository(tmp_path)
+    _repository(tmp_path, unknown_verifier=not legacy_scope)
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
         original = codemap.verification.for_owner
@@ -150,7 +241,9 @@ def test_missing_scoped_qualification_keeps_the_aggregate_veto(
             request: VerificationRequest, *, limit: int
         ) -> VerificationRelevance:
             result = original(request, limit=limit)
-            result.pop("verifier_identity_ambiguous")
+            result.pop("verifier_identity_ambiguity_sources", None)
+            if legacy_scope:
+                result.pop("verifier_identity_ambiguous")
             return result
 
         monkeypatch.setattr(codemap.verification, "for_owner", without_scope)
@@ -160,10 +253,11 @@ def test_missing_scoped_qualification_keeps_the_aggregate_veto(
     assert read_task_action_map(json.loads(json.dumps(action))) == action
 
 
+@pytest.mark.parametrize("unknown_verifier", [False, True])
 def test_identity_scope_survives_python_cli_mcp_and_initial_projection(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], unknown_verifier: bool
 ) -> None:
-    _repository(tmp_path)
+    _repository(tmp_path, unknown_verifier=unknown_verifier)
     state = tmp_path / ".hashmarks"
     with CodeMap(tmp_path, state_dir=state) as codemap:
         codemap.index.sync()
@@ -180,8 +274,20 @@ def test_identity_scope_survives_python_cli_mcp_and_initial_projection(
     for result in (packet, cli, mcp, decoded):
         relevance = result["verification"]["relevance"]
         assert relevance.get("qualified_identity_ambiguous") is True
-        assert relevance.get("verifier_identity_ambiguous") is False
+        assert relevance.get("verifier_identity_ambiguous") is unknown_verifier
         assert relevance.get("negative_evidence_admissible") is False
+        if unknown_verifier:
+            assert relevance.get("verifier_identity_ambiguity_sources") == [
+                "direct-reference"
+            ]
+            assert (
+                result["ownership"]["ambiguity"]["reason"]
+                == "unresolved-direct-reference-identity"
+            )
+            assert result["ownership"]["status"] == "ambiguous"
+            assert result["ownership"]["owner"] is None
+            continue
+        assert "verifier_identity_ambiguity_sources" not in relevance
         assert result["ownership"]["status"] == "resolved"
         assert result["ownership"]["owner"] is not None
         assert result["ownership"]["owner"]["path"] == "catalog.py"
