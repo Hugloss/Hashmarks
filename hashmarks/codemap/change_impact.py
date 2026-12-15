@@ -139,6 +139,7 @@ class _ImpactState:
         }
     )
     by_role_path: dict[tuple[str, str], dict[str, object]] = field(default_factory=dict)
+    adjacency: dict[str, dict[str, str | None]] = field(default_factory=dict)
     impacted_projects: set[str] = field(default_factory=set)
     project_roots: set[str] = field(default_factory=set)
     project_depths: dict[str, int] = field(default_factory=dict)
@@ -154,9 +155,12 @@ class _ImpactState:
             is not EvidenceVisibility.DENY
         )
 
+    def _eligible(self, path: str) -> bool:
+        return bool(path) and path not in self.changed and self.visible(path)
+
     def add(self, candidate: _ImpactCandidate) -> None:
         path = candidate.path
-        if not path or path in self.changed or not self.visible(path):
+        if not self._eligible(path):
             return
         roles = (
             (candidate.force_role,)
@@ -208,7 +212,29 @@ class _ImpactState:
             if key[0] and key[1]:
                 self.project_edges[key] = dict(row)
 
-    def _bound_reverse_surface(self, role: str) -> None:
+    def _observe_route(self, role: str, row: Mapping[str, object]) -> None:
+        path = str(row.get("path") or "")
+        depth = row.get("depth")
+        if type(depth) is not int or depth < 1:
+            return
+        provenance = row.get("provenance")
+        relation = str(row.get("relation") or "") or None
+        if provenance == "reverse-file-graph":
+            self.add(
+                _ImpactCandidate(
+                    path, depth, "reverse-impact", relation=relation, force_role=role
+                )
+            )
+        elif (
+            provenance == "task-graph-adjacency" and depth == 1 and self._eligible(path)
+        ):
+            adjacent = self.adjacency.setdefault(role, {})
+            # Different roots may supply different relations for the same path.
+            if path in adjacent and adjacent[path] != relation:
+                relation = None
+            adjacent[path] = relation
+
+    def _bound_surface_routes(self, role: str) -> None:
         # Merge one bounded root at a time. A later, nearer observation can
         # displace an earlier row without retaining every root's candidates.
         surface = self.surfaces[role]
@@ -216,8 +242,12 @@ class _ImpactState:
         for omitted in surface[self.per_surface_limit :]:
             del self.by_role_path[role, str(omitted["path"])]
         del surface[self.per_surface_limit :]
+        if adjacent := self.adjacency.get(role):
+            self.adjacency[role] = dict(
+                sorted(adjacent.items())[: self.per_surface_limit]
+            )
 
-    def merge_reverse_impact(self, impact: dict[str, Any]) -> None:
+    def merge_impact(self, impact: dict[str, Any]) -> None:
         self.impacted_projects.update(
             str(value) for value in impact.get("affected_projects", [])
         )
@@ -228,21 +258,23 @@ class _ImpactState:
             if role not in self.surfaces or not isinstance(rows, list):
                 continue
             for row in rows:
-                if (
-                    isinstance(row, dict)
-                    and type(row.get("depth")) is int
-                    and row["depth"] > 0
-                ):
-                    self.add(
-                        _ImpactCandidate(
-                            str(row.get("path") or ""),
-                            row["depth"],
-                            "reverse-impact",
-                            relation=str(row.get("relation") or "") or None,
-                            force_role=role,
-                        )
+                if isinstance(row, dict):
+                    self._observe_route(role, row)
+            self._bound_surface_routes(role)
+
+    def fill_from_adjacency(self) -> None:
+        """One-hop neighbors can fill unused slots, never supply reverse distances."""
+        for role, adjacent in self.adjacency.items():
+            for path, relation in adjacent.items():
+                self.add(
+                    _ImpactCandidate(
+                        path,
+                        1,
+                        "task-graph-adjacency",
+                        relation=relation,
+                        force_role=role,
                     )
-            self._bound_reverse_surface(role)
+                )
 
     def project_impact(self, encoding: str) -> dict[str, object] | None:
         if not self.project_depths:
@@ -381,7 +413,7 @@ class ChangeImpactMixin(ReadScopeOwner):
                 )
             except KeyError:
                 continue
-            state.merge_reverse_impact(impact)
+            state.merge_impact(impact)
         return state
 
     def _change_impact_owner_cache_key(
@@ -692,6 +724,7 @@ class ChangeImpactMixin(ReadScopeOwner):
             self._apply_selected_verification_impact(
                 state, edit_path, verify, verify_path, chain
             )
+            state.fill_from_adjacency()
             result = self._project_change_impact(
                 state, scope.generation, options, declared_refresh
             )

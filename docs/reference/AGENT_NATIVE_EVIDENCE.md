@@ -530,6 +530,14 @@ supply that distance. Missing `reverse_depth` on an owner row leaves reverse
 reachability unknown, including for historical packets. Verification selection
 and execution decisions remain with their existing owners.
 
+Only `reverse-file-graph` observations supply reverse distances. After reverse
+routes, task owner paths and selected verification, one-hop neighbors can fill
+remaining surface slots in path order with `via=task-graph-adjacency`. For
+example, a module imported by a changed file can appear as an adjacent path.
+Its `depth=1` describes that adjacency. It cannot shorten a reverse route or
+supply `reverse_depth`. When the observed relations disagree across changed
+roots, the adjacency row omits `relation`.
+
 ## Backend changed-line evidence: direct correlation without impact inference
 
 The existing `change_impact` owner can optionally include
