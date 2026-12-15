@@ -1,4 +1,4 @@
-"""Frozen reference controls for one-pass Python body-shape fact extraction."""
+"""Independent multi-pass controls for one-pass Python body-shape fact extraction."""
 
 from __future__ import annotations
 
@@ -14,10 +14,10 @@ from hashmarks.codemap import navigation_body_shape as shape
 from hashmarks.python_ast_cache import parse_python_ast
 
 
-def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
+def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass control
     node: ast.FunctionDef | ast.AsyncFunctionDef, *, max_nodes: int = 512
 ) -> shape.BodySyntaxObservation:
-    """The original independent scans, retained to qualify exact digest parity."""
+    """Reconstruct both modes from independent scans of the admitted nodes."""
     body = shape._body_without_docstring(node)
     block = ast.Module(body=body, type_ignores=[])
     nodes = tuple(islice(ast.walk(block), max_nodes + 1))
@@ -63,7 +63,18 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
             if name is not None and name not in bindings:
                 bindings[name] = ("local-binding", local_index)
                 local_index += 1
-        normalized = shape._BodyShape(bindings).value(block)
+        literal_only = any(
+            isinstance(
+                item, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+            )
+            for item in nodes
+        )
+        mode = (
+            "literal-normalized"
+            if literal_only
+            else "identifier-and-literal-normalized"
+        )
+        normalized = shape._BodyShape(None if literal_only else bindings).value(block)
         literals = tuple(
             ast.dump(item) for item in nodes if isinstance(item, ast.Constant)
         )
@@ -76,8 +87,9 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
             "observed",
             len(nodes),
             "observed",
+            normalization=mode,
             exact=exact,
-            shape=shape._digest(normalized),
+            shape=shape._digest((mode, normalized)),
             identifiers=shape._digest(fields),
             literals=shape._digest(literals),
         )
@@ -96,6 +108,10 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - frozen old algorithm
         "def f(callback, *args, **kw):\n    result = callback(*args, **kw)\n    return result\n",
         "async def f(callback):\n    try:\n        value = await callback()\n    except ValueError as error:\n        value = str(error)\n    return value\n",
         "def f(items):\n    values = [value * 2 for value in items]\n    return values\n",
+        "def f(items):\n    values = {value: 2 for value in items}\n    return values\n",
+        "def f(items):\n    values = {value + 1 for value in items}\n    return values\n",
+        "def f(items):\n    values = any(value < 2 for value in items)\n    return values\n",
+        "def f(items):\n    values = [lambda: item for item in items]\n    return values\n",
         "def f():\n    import math\n    return math.pi\n",
         "def f():\n    def nested():\n        return 2\n    return nested()\n",
         "def f(value):\n    match value:\n        case 1:\n            return value\n        case _:\n            return 0\n",
@@ -119,15 +135,22 @@ class _CountedNodeList(list[ast.AST]):
         return super().__iter__()
 
 
-def test_bounded_node_facts_are_collected_in_one_iteration() -> None:
+@pytest.mark.parametrize(
+    ("expression", "literal_only"),
+    [("value + 1", False), ("[x + 1 for x in value]", True)],
+)
+def test_bounded_node_facts_are_collected_in_one_iteration(
+    expression: str, literal_only: bool
+) -> None:
     node = parse_python_ast(
-        "def f(value):\n    total = value + 1\n    return total * 2\n"
+        f"def f(value):\n    total = {expression}\n    return total * 2\n"
     ).body[0]
     assert isinstance(node, ast.FunctionDef)
     block = ast.Module(body=node.body, type_ignores=[])
     nodes = _CountedNodeList(ast.walk(block))
     facts = shape._collect_body_node_facts(tuple(node.args.args), nodes)
     assert nodes.passes == 1
+    assert facts.has_comprehension is literal_only
     assert facts.bindings["value"] == ("parameter", 0)
     assert facts.bindings["total"] == ("local-binding", 0)
     assert len(facts.identifiers) > 0

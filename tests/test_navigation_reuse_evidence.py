@@ -162,7 +162,7 @@ def test_shape_exclusions_and_file_sample_are_visible_in_the_table(
         _write(
             tmp_path,
             name + ".py",
-            "def collect(items):\n    values = [i for i in items]\n    return values\n"
+            "def collect(items):\n    values = lambda: items\n    return values()\n"
             f"def wide({arguments}):\n    value = a0\n    return value\n",
         )
     with _codemap(tmp_path) as cm:

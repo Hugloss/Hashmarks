@@ -43,7 +43,7 @@ def _reference_defaults(facts: overlap._Observations) -> list[overlap.OverlapGro
 
 def _reference_shapes(facts: overlap._Observations) -> list[overlap.OverlapGroup]:
     groups = []
-    for occurrences in facts.shapes.values():
+    for (mode, _), occurrences in facts.shapes.items():
         sites = [site for site, _ in occurrences]
         observations = [observation for _, observation in occurrences]
         if len({site.path for site in sites}) < 2:
@@ -53,7 +53,7 @@ def _reference_shapes(facts: overlap._Observations) -> list[overlap.OverlapGroup
         groups.append(
             overlap._group(
                 sites,
-                syntax="identifier-and-literal-normalized",
+                syntax=mode,
                 identifier_spellings=(
                     "matching"
                     if len({item.identifiers for item in observations}) == 1
@@ -75,12 +75,14 @@ def test_fused_groups_preserve_complete_public_evidence_packet(tmp_path: Path) -
     _write(
         tmp_path,
         "src/left.py",
-        "def process(value):\n    result = value + 1\n    return result * 2\n",
+        "def process(value):\n    result = value + 1\n    return result * 2\n"
+        "def keep(rows):\n    items = [x for x in rows if x > 1]\n    return items\n",
     )
     _write(
         tmp_path,
         "src/right.py",
-        "def process(item):\n    answer = item + 3\n    return answer * 2\n",
+        "def process(item):\n    answer = item + 3\n    return answer * 2\n"
+        "def keep(rows):\n    items = [x for x in rows if x > 3]\n    return items\n",
     )
     with _codemap(tmp_path) as cm:
         optimized = cm.structure.navigation_profile(path="src", overlap=True)
@@ -172,8 +174,8 @@ def test_shape_group_only_rescans_when_cross_file_exact_bodies_differ() -> None:
             ),
         ]
     )
-    facts.shapes[b"distinct"] = distinct
-    facts.shapes[b"same"] = same
+    facts.shapes["identifier-and-literal-normalized", b"distinct"] = distinct
+    facts.shapes["identifier-and-literal-normalized", b"same"] = same
     groups = overlap._shapes(facts)
     assert distinct.passes == 2
     assert same.passes == 1
