@@ -42,6 +42,8 @@ from .structural_locality_model import (
     DEFAULT_REF_LIMIT,
     LOCALITY_SCHEMA,
     VERIFICATION_MAX_DEPTH,
+    LocalityCallTarget,
+    LocalityCandidateSearch,
     LocalityNode,
     LocalityNodeFacts,
     LocalityVerification,
@@ -662,13 +664,11 @@ class RepositoryStructure(ReadScopeOwner):
             )
         return None, candidate_ids, kind in {"local", "ambiguous", "star"}, True
 
-    def _resolve_call_target(
-        self, edge: Mapping[str, object]
-    ) -> tuple[dict[str, object] | None, list[str], bool, bool]:
+    def _resolve_call_target(self, edge: Mapping[str, object]) -> LocalityCallTarget:
         target = str(edge.get("target") or "").strip()
         short = target.rsplit(".", 1)[-1]
         if not short:
-            return None, [], False, True
+            return None, [], False, LocalityCandidateSearch()
         source_path = str(edge.get("path") or "")
         evidence = self._visible_named_symbol_candidates(
             self.imports._python_imported_call_name(source_path, short)
@@ -691,28 +691,34 @@ class RepositoryStructure(ReadScopeOwner):
             else "uncertain"
         )
         if scope == "outer" and target != short:
-            binding = self._python_qualified_call_binding(
-                source_path=source_path,
-                source_qualname=source_qualname,
-                line=line,
-                target=target,
-                candidates=evidence.rows,
+            resolved, ids, unresolved, receiver_qualified = (
+                self._python_qualified_call_binding(
+                    source_path=source_path,
+                    source_qualname=source_qualname,
+                    line=line,
+                    target=target,
+                    candidates=evidence.rows,
+                )
             )
-            if binding[0] is not None or evidence.complete:
-                return binding
-            return None, binding[1], True, False
+            search = LocalityCandidateSearch(
+                truncated=resolved is None and not evidence.complete,
+                receiver_unresolved=not receiver_qualified,
+            )
+            return resolved, ids, unresolved or search.truncated, search
         if snapshot is not None and scope == "outer":
             resolved, ids, unresolved = self._python_plain_call_binding(
                 edge, short, evidence, snapshot
             )
             if resolved is not None:
-                return resolved, ids, False, True
-            return None, ids, unresolved or not evidence.complete, evidence.complete
+                return resolved, ids, False, LocalityCandidateSearch()
+            search = LocalityCandidateSearch(truncated=not evidence.complete)
+            return None, ids, unresolved or search.truncated, search
         # An unrelated class's same-named member cannot own a local receiver.
-        candidate_ids = sorted(_symbol_id(row) for row in evidence.rows)
+        ids = sorted(_symbol_id(row) for row in evidence.rows)
         dynamic = scope == "local" and target != short
-        unresolved = not evidence.complete or (bool(candidate_ids) and not dynamic)
-        return None, candidate_ids, unresolved, evidence.complete
+        search = LocalityCandidateSearch(truncated=not evidence.complete)
+        unresolved = search.truncated or (bool(ids) and not dynamic)
+        return None, ids, unresolved, search
 
     def _locality_callers(
         self, row: Mapping[str, object], *, ref_limit: int
@@ -726,15 +732,15 @@ class RepositoryStructure(ReadScopeOwner):
                 resolved,
                 candidates,
                 repository_unresolved,
-                candidate_search_complete,
+                search,
             ) = self._resolve_call_target(ref)
             if resolved is None or _symbol_id(resolved) != target_id:
                 candidate_ids = list(candidates)
-                if not candidate_search_complete and target_id not in candidate_ids:
+                if not search.complete and target_id not in candidate_ids:
                     candidate_ids.append(target_id)
                     candidate_ids.sort()
                 if repository_unresolved and (
-                    target_id in candidate_ids or not candidate_search_complete
+                    target_id in candidate_ids or not search.complete
                 ):
                     unresolved.append(
                         {
@@ -743,9 +749,7 @@ class RepositoryStructure(ReadScopeOwner):
                             "line": ref.get("line"),
                             "target": ref.get("target"),
                             "candidate_symbol_ids": candidate_ids,
-                            "candidate_search": _candidate_search_contract(
-                                candidate_search_complete
-                            ),
+                            "candidate_search": search.contract(),
                         }
                     )
                 continue
@@ -892,14 +896,14 @@ class RepositoryStructure(ReadScopeOwner):
                     resolved,
                     candidates,
                     repository_unresolved,
-                    candidate_search_complete,
+                    search,
                 ) = self._resolve_call_target(edge)
                 record = _locality_edge_record(
                     symbol_id,
                     edge,
                     resolved,
                     candidates,
-                    candidate_search_complete=candidate_search_complete,
+                    search=search,
                 )
                 edges.append(record)
                 if resolved is not None:
@@ -1561,22 +1565,13 @@ class RepositoryStructure(ReadScopeOwner):
         return LocalityVerification(impacts[path], direct)
 
 
-def _candidate_search_contract(complete: bool) -> dict[str, object]:
-    return {
-        "completeness": "complete" if complete else "incomplete",
-        "truncation": "complete" if complete else "truncated",
-        "negative_evidence_admissible": complete,
-        "uniqueness_admissible": complete,
-    }
-
-
 def _locality_edge_record(
     source_symbol_id: str,
     edge: Mapping[str, object],
     resolved: Mapping[str, object] | None,
     candidates: list[str],
     *,
-    candidate_search_complete: bool,
+    search: LocalityCandidateSearch,
 ) -> dict[str, object]:
     return {
         "source_symbol_id": source_symbol_id,
@@ -1586,7 +1581,7 @@ def _locality_edge_record(
         "confidence": str(edge.get("confidence") or ""),
         "resolved_symbol_id": None if resolved is None else _symbol_id(resolved),
         "candidate_symbol_ids": candidates,
-        "candidate_search": _candidate_search_contract(candidate_search_complete),
+        "candidate_search": search.contract(),
     }
 
 

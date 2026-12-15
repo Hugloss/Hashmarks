@@ -42,8 +42,8 @@ class TaskEvidenceScopedMethodMixin:
         targets: dict[str, dict[str, object]] = {}
         resolved_calls = 0
         for edge in calls[:64]:
-            target, _, _, complete = codemap.structure._resolve_call_target(edge)
-            if not complete or target is None or target.get("path") != path:
+            target, _, _, search = codemap.structure._resolve_call_target(edge)
+            if not search.complete or target is None or target.get("path") != path:
                 continue
             if target.get("kind") not in {"function", "method"}:
                 continue

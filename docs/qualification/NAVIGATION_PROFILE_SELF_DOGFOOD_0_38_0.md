@@ -124,7 +124,7 @@ general binding and the existing import and mutation limits intact.
 | --- | ---: | ---: | --- |
 | `navigation_overlap` | 488 | 547 | Both constructor sites reach the same 59-line `OverlapProjection` declaration. Its reverse view identifies one distinct caller. |
 | `navigation_profile` in `codemap/navigation_profile.py` | 154 | 165 | The call to `parse_overlap_cursor` reaches its 11-line declaration. |
-| `build_server` | 1,471 | 1,471 | One incoming search still hit the candidate bound. |
+| `build_server` | 1,471 | 1,471 | One incoming search was reported as bounded. The subsequent replay below corrects that interpretation. |
 | `WorkspaceMapStore.__init__` | 242 | 242 | Eleven incoming searches still hit the candidate bound. |
 
 On the identical release export, the root sample still covered 2,919 lines.
@@ -166,6 +166,26 @@ Separate one-hop reads measured five lines for
 The constructor had one unresolved call. These results support keeping the
 registration owner cohesive. The observer changes make additional repository
 evidence available without changing the responsibility of the reviewed code.
+
+## Correction after PR #587
+
+The [merged input](https://github.com/Hugloss/Hashmarks/commit/b060a1afcd3f0598eb0c9c5f9da77e27ed947eb6)
+exposed a distinction the first report missed. In
+`tests/test_mcp_surface.py`, the call to `mcp_server.build_server` had a
+single same-named candidate. The imported receiver remained unqualified.
+The earlier observer used one flag for both incomplete qualification and
+truncation, so it reported a cutoff. The replay removes that warning while
+retaining all three unresolved caller observations for `build_server`.
+The eleven clipped caller searches for `WorkspaceMapStore.__init__` still
+report truncation. Controls at 1, 64 and 65 candidates exercise both directions.
+
+Small package fixtures also reproduced false exact callers when a loaded
+submodule and a package function had the same name. The fixes qualify
+explicit loads and parent publications in the existing Python import owner.
+The unresolved aliases in the Hashmarks package still do not supply exact
+callers. Separate sibling-file controls cover a locality selector that
+previously lost a leading space and a pair of MCP changed paths that could
+collapse to a single file.
 
 ## Reproduce the comparison
 

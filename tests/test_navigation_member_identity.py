@@ -11,8 +11,61 @@ from contract_assertions import assert_object, assert_records
 from test_navigation_overlap_preview import _cursor, _family
 from test_structural_locality import _codemap, _write
 
+from hashmarks.cli import main
 from hashmarks.codemap import navigation_overlap
 from hashmarks.codemap.source_member_reuse import source_member_once
+from hashmarks.mcp_surface import HashmarksMcpSurface, McpSurfaceError
+
+
+@pytest.mark.parametrize("mode", ["default", "relationships"])
+@pytest.mark.parametrize("visibility", ["source", "outline", "deny"])
+def test_locality_cannot_trim_a_selector_into_a_different_member(
+    tmp_path: Path, mode: str, visibility: str
+) -> None:
+    _write(tmp_path, "entry.py", "def run(): return 1\n")
+    _write(tmp_path, " entry.py", "def run():\n    value = 2\n    return value\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        f'[[rule]]\npattern=" entry.py"\nvisibility="{visibility}"\n',
+    )
+    with _codemap(tmp_path) as cm:
+        clean = cm.structure.locality("./entry.py::run", result_mode=mode)
+        assert clean.get("target_symbol_id", clean["target"]) == "entry.py::run"
+        for selector in (
+            " entry.py::run",
+            "./ entry.py::run",
+            "entry.py ::run",
+            "entry.py:: run",
+            "entry.py::run\u2002",
+        ):
+            with pytest.raises(ValueError, match="surrounding whitespace"):
+                cm.structure.navigation_profile([selector])
+            with pytest.raises(ValueError, match="surrounding whitespace"):
+                cm.structure.locality(selector, result_mode=mode, refresh=False)
+
+
+@pytest.mark.parametrize("mode", ["default", "relationships"])
+def test_cli_and_mcp_preserve_exact_locality_target_inputs(
+    tmp_path: Path, mode: str
+) -> None:
+    _write(tmp_path, "some file.py", "def run(): return 1\n")
+    target = "some file.py::run"
+    args = ["--workspace", str(tmp_path), "structural-locality", "--result-mode", mode]
+    surface = HashmarksMcpSurface(str(tmp_path), state_dir=str(tmp_path / ".hashmarks"))
+    try:
+        clean = surface.structural_locality(target, result_mode=mode)
+        assert clean["target"] == target
+        for selector in (" " + target, target + "\u2002"):
+            with pytest.raises(SystemExit, match="surrounding whitespace"):
+                main([*args, selector])
+            with pytest.raises(
+                McpSurfaceError, match="surrounding whitespace"
+            ) as error:
+                surface.structural_locality(selector, result_mode=mode)
+            assert error.value.reason == "invalid-request"
+    finally:
+        surface.close()
 
 
 @pytest.mark.parametrize("spelling", [r"pkg\entry.py", "pkg/./entry.py", "../entry.py"])

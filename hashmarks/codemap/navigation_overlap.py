@@ -89,7 +89,7 @@ def _body_target(path: str, row: Mapping[str, object]) -> str:
     """Only hand off exact selectors that survive the locality parser unchanged."""
     target = _symbol_id(row)
     try:
-        parts = locality_target_parts(target, strict=True)
+        parts = locality_target_parts(target)
     except ValueError:
         return ""
     return target if parts == (path, row["qualname"]) else ""

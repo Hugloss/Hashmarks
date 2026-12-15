@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation distinguishes an unresolved Python receiver from a clipped symbol search. An explicit submodule load can prevent a same-named package function from gaining an exact caller.
+- Structural locality rejects surrounding whitespace in exact selectors across Python, CLI and MCP. MCP preserves spaces in reported filenames so distinct changed files stay distinct.
 - Navigation profiles flag limited searches for incoming callers. Structural locality now counts unresolved call sites consistently with the profile when traversal reaches its call limit.
 - Caller searches distinguish a full page from an actual cutoff and report why evidence is incomplete. Non-Python targets now withhold caller locations from files without source visibility.
 - Python call evidence recognizes writes to a dictionary created and used inside one branch. A write after the branches merge can still leave an imported target uncertain.

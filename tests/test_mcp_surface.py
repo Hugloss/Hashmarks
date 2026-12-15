@@ -6,7 +6,7 @@ import sys
 import types
 from collections.abc import Callable
 from pathlib import Path
-from typing import Never, NoReturn
+from typing import Never, NoReturn, cast
 
 import pytest
 from contract_assertions import assert_array, assert_object, assert_records, assert_text
@@ -171,6 +171,27 @@ def test_mcp_surface_rejects_unbounded_or_empty_inputs(tmp_path: Path) -> None:
             surface.post_change("task", ["src/feature.py"], huge)
         with pytest.raises((ValueError, McpSurfaceError)):
             surface.change_impact("task", ["../escape.py"])
+    finally:
+        surface.close()
+
+
+def test_mcp_preserves_distinct_reported_paths_and_rejects_non_strings(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    paths = [" entry.py", "entry.py"]
+    for path in paths:
+        (root / path).write_text("def run(): pass\n")
+    surface = HashmarksMcpSurface(str(root), state_dir=str(tmp_path / "state"))
+    try:
+        packet = surface.change_impact("inspect run", paths)
+        assert [row["path"] for row in assert_records(packet["changed"])] == paths
+        assert assert_object(packet["changed_evidence"])["accounted_for"] == 2
+        with pytest.raises(McpSurfaceError, match="must be a string"):
+            surface.change_impact("inspect run", [cast("str", None)])
+        with pytest.raises(McpSurfaceError, match="must not be empty"):
+            surface.change_impact("inspect run", ["  "])
     finally:
         surface.close()
 

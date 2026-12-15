@@ -86,9 +86,7 @@ def _selection(
         raise ValueError(f"provide 1 to {MAX_NAVIGATION_TARGETS} exact targets")
     if not all(isinstance(item, str) for item in targets):
         raise ValueError("targets must be path::qualname strings")
-    canonical = tuple(
-        "::".join(locality_target_parts(item, strict=True)) for item in targets
-    )
+    canonical = tuple("::".join(locality_target_parts(item)) for item in targets)
     if len(set(canonical)) != len(canonical):
         raise ValueError("duplicate navigation target")
     return _Selection(canonical, "", len(canonical))
@@ -148,8 +146,8 @@ def _measure(
                     item.get("reason") == "call-limit-reached" for item in unresolved
                 ),
                 "candidate_search_bounded": any(
-                    cast("dict[str, object]", site["candidate_search"])["completeness"]
-                    != "complete"
+                    cast("dict[str, object]", site["candidate_search"])["truncation"]
+                    == "truncated"
                     for site in chain(edges, root["unresolved_caller_candidates"])
                 ),
                 "caller_reference_bound_complete": root[
