@@ -77,6 +77,13 @@ version-neutral disclosed navigation facts across ALL rounds and versions:
 target selectors, summary, overlap sample boundaries, skip reasons, every
 observed group record and group continuation page.
 
+After the [Hashmarks pagination review](NAVIGATION_PROFILE_SELF_DOGFOOD_0_38_0.md#pagination-after-pr-589),
+the comparison includes both endpoints of `scanned_path_range` in the local
+digest. Reports retain hashes without exporting the sampled paths. A missing
+repository identity or a change between the first request and wide preview
+also invalidates a run. Use the same benchmark script on both observers.
+Older shape hashes omit the range and cannot be compared directly.
+
 The benchmark does NOT compare evidence_identity, producer implementation
 hashes, or cursor prefixes between versions: those are correctly bound to the
 version and must be different when their owner changes. No cursor crosses a
