@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from hashmarks.codemap import artifact_decode_reuse
+from hashmarks.codemap import artifact_decode_reuse, repository_index_store
 from hashmarks.codemap.model import (
     EdgeRecord,
     LexicalRecord,
@@ -211,13 +211,20 @@ def test_cache_economics_invalidates_after_external_mutation(
 
 
 def test_binding_projection_is_never_returned_as_a_full_artifact(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     store = ArtifactStore(tmp_path / "artifact.sqlite3")
     try:
         frozen = _artifact()
         store.put(frozen)
-        assert store.binding(frozen.artifact_key) == frozen.binding()
+
+        def unexpected_record(*args: object, **kwargs: object) -> None:
+            pytest.fail("A binding read materialized a full artifact record")
+
+        with monkeypatch.context() as bounded:
+            bounded.setattr(repository_index_store, "LexicalRecord", unexpected_record)
+            bounded.setattr(repository_index_store, "EdgeRecord", unexpected_record)
+            assert store.binding(frozen.artifact_key) == frozen.binding()
         assert store.binding("other") is None
         assert (
             store.decoded_reuse_economics()["payload_chars"]
@@ -232,6 +239,42 @@ def test_binding_projection_is_never_returned_as_a_full_artifact(
             store.decoded_reuse_economics()["payload_chars"]
             > frozen.binding().payload_chars()
         )
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize(
+    ("field", "corrupt", "error"),
+    [
+        ("full_tokens", "bad", ValueError),
+        ("symbols", [{"name": "partial"}], KeyError),
+        ("edges", [{"kind": "calls"}], KeyError),
+        ("edges", [{"kind": "calls", "target": "other", "line": "bad"}], ValueError),
+        ("lexical", [{"line": 1}], KeyError),
+        ("lexical", [{"token": "entry", "line": "bad"}], ValueError),
+        ("lexical", None, TypeError),
+    ],
+)
+def test_binding_checks_record_conversions_before_retaining_any_evidence(
+    tmp_path: Path, field: str, corrupt: object, error: type[Exception]
+) -> None:
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        key = frozen.artifact_key
+        malformed = {**frozen.as_dict(), field: corrupt}
+        with store._db:
+            store._db.execute(
+                "UPDATE artifact SET payload=? WHERE artifact_key=?",
+                (json.dumps(malformed), key),
+            )
+        with pytest.raises(error) as compact:
+            store.binding(key)
+        with pytest.raises(error) as full:
+            store.get(key)
+        assert compact.value.args == full.value.args
+        assert store.decoded_reuse_economics()["entries"] == 0
     finally:
         store.close()
 
