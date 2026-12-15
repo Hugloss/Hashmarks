@@ -272,8 +272,16 @@ the consumer. Unsupported reference syntax and ordinary mentions can remain
 `literal-only`; computed paths, dynamic loaders and files outside the maintained
 index are not an exhaustively observed consumer set.
 
-A source-qualified write to `pathlib.Path` through a module alias leaves the
-constructor's identity uncertain under other import spellings in that member.
+The reader checks the shared Python binding evidence for writes to
+`pathlib.Path` across import spellings in the same source file. A write through
+`vars(module)`, `module.__dict__` or an alias of `setattr` can replace the
+constructor even if the writer alias is later deleted. A conditional
+reassignment can leave a namespace alias pointing at `pathlib`. A write that
+may affect `Path`, an unknown key in that namespace or a binding search that
+reaches its limit withholds both the path declaration and the read. A literal
+mention can still appear as `literal-only`. Writes to a different member or a
+copy of the namespace leave an otherwise qualified constructor intact.
+
 Function exits bound that function's suite. Module-level path declarations and
 reads following the function definition retain their own source locations.
 

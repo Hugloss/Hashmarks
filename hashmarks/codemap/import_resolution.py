@@ -392,12 +392,6 @@ class RepositoryImports:
             or self.reads.has_python_import_root(root)
         ):
             return True
-        bindings = python_local_call_bindings(caller)
-        if any(
-            bindings.member_write_uncertain(part)
-            for part in (*module.split(".")[1:], name)
-        ):
-            return True
         return python_import_member_changed(
             caller,
             module,
@@ -419,13 +413,10 @@ class RepositoryImports:
         """Expose exact declaration leaves from the existing bounded import walk."""
         paths = self._python_from_target_paths(source_path, target)
         name = target.lstrip(".").rsplit(".", 1)[-1]
-        writes = (
-            ()
-            if caller is None
-            else python_local_call_bindings(caller).imported_member_writes
-        )
-        if writes is None:
+        bindings = python_local_call_bindings(caller) if caller is not None else None
+        if bindings is not None and bindings.imported_member_writes is None:
             return [], True
+        writes = bindings is not None and bindings.may_have_import_writes()
         supporting: set[tuple[str, str]] | None = (
             set() if writes or supporting_bindings is not None else None
         )
@@ -462,9 +453,9 @@ class RepositoryImports:
         """Check writes to any witness, relative to the source making the write."""
         if snapshot is None:
             return True
-        writes = python_local_call_bindings(snapshot).imported_member_writes
-        if not writes:
-            return writes is None
+        bindings = python_local_call_bindings(snapshot)
+        if not bindings.may_have_import_writes():
+            return False
         rows = self.reads.file_rows(path for path, _ in supporting)
         for path, exported in supporting:
             module = str(rows.get(path, {}).get("module_name") or "")
