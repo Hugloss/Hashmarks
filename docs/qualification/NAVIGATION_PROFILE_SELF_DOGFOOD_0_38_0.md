@@ -514,6 +514,42 @@ Those calls used 3.50 of 6.29 and 3.86 of 6.00 CPU seconds respectively.
 Both repeats had zero reference cache misses. Any further reuse still
 needs to prove current source, grammar and repository qualification.
 
+## Repeated Python parsing after PR #594
+
+On the [merged checkout](https://github.com/Hugloss/Hashmarks/commit/32465e5d1ca1f226f9082074cdb896c6af955b3a)
+the verifier often built a fresh Python tree just to discover that it
+already had the immutable reference facts. The stable file read now
+supplies the exact byte digest and grammar before tree construction. A
+miss parses that same input. Eager callers still receive a parsed snapshot
+or a syntax or encoding error.
+
+The four requests above ran on independent copies of one closed index
+of the 1,652-file checkout. Times are medians of two fresh Linux processes
+per version on CPython 3.14.8. A separate diagnostic counted native
+`ast.parse` calls inside the verifier's reference lookup on the same inputs.
+
+| Request | #594 seconds | Updated seconds | #594 parses | Updated parses |
+| --- | ---: | ---: | ---: | ---: |
+| `WorkspaceMapStore.set_file` | 11.53 | 9.98 | 725 | 521 |
+| Repeat | 6.10 | 2.60 | 725 | 1 |
+| `lexical_records` | 7.00 | 3.57 | 714 | 122 |
+| Repeat | 5.82 | 2.06 | 714 | 0 |
+
+Total request time fell from 30.45 to 18.22 seconds. Median peak RSS
+fell from 144.2 to 132.1 MiB. Both versions performed 2,884 verifier
+file reads and 5,776 metadata checks. Each recorded 2,244 reference hits
+and 640 misses. The existing 128 KiB retention threshold still excluded
+eight lookups. The single native parse on the first repeat came from a
+file above that threshold. These measurements describe this workload.
+
+The full packets matched after validating each producer's context and
+packet digest, then recomputing those two identities for the changed
+implementation. CLI and MCP agreed on both tasks. All nine qualification
+controls matched. Tests also cover a grammar change during a read with
+warm facts, a change during parsing, invalid replacements and local typing
+shadowing. No cached reference can turn a failed observation into a
+qualified absence.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
