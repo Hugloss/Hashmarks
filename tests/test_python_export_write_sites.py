@@ -51,9 +51,7 @@ def test_indexed_lookup_matches_canonical_full_scan_at_every_line(
     for name in ("Public", "unused_000", "unused_023", "Other", "*"):
         for before in (None, 1, 10, 25, 30, 200):
             observed = indexed.binding(name, before_line=before)
-            expected = exports._export_binding(
-                tree.body, name, before_line=before
-            )
+            expected = exports._export_binding(tree.body, name, before_line=before)
             assert observed == expected, (source, name, before)
 
 
@@ -61,9 +59,7 @@ def test_lookup_uses_only_admitted_write_sites(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     tree = _module("from .other import *\nfrom .impl import Public")
-    indexed = exports.python_export_bindings(
-        "/repo/fast.py", (1, 2, 3, 4, 5), tree
-    )
+    indexed = exports.python_export_bindings("/repo/fast.py", (1, 2, 3, 4, 5), tree)
     before = exports._statement_export_binding
     observed: list[ast.stmt] = []
 
@@ -95,9 +91,7 @@ def test_small_and_oversized_indexes_fall_back_to_full_scan() -> None:
     too_wide = ast.parse(
         "".join(f"name_{index:05d} = {index}\n" for index in range(4200))
     )
-    large = exports.python_export_bindings(
-        "/repo/wide.py", (1, 2, 3, 4, 5), too_wide
-    )
+    large = exports.python_export_bindings("/repo/wide.py", (1, 2, 3, 4, 5), too_wide)
     assert large.write_site_economics()["indexed"] is False
     assert large.binding("name_04199").kind == "local"
     assert large.binding("missing").kind == "unknown"
@@ -105,9 +99,7 @@ def test_small_and_oversized_indexes_fall_back_to_full_scan() -> None:
 
 def test_revalidation_is_owned_by_snapshots_and_source_only_api() -> None:
     first_tree = _module("from .left import Public")
-    first = exports.python_export_bindings(
-        "/repo/mod.py", (1, 2, 3, 4, 5), first_tree
-    )
+    first = exports.python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), first_tree)
     assert (
         exports.python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), first_tree)
         is first
