@@ -427,6 +427,24 @@ initial projections and `verification_qualification`. Integers are not booleans 
 the JSON boundary. A missing scoped qualifier retains the aggregate ambiguity
 veto in task-owner projection.
 
+When verifier identity is uncertain, `verifier_identity_ambiguity_sources`
+lists the observed causes in sorted order. The optional list is computed
+before candidate and path limits. It travels with verification relevance
+and its qualification summary, including the initial task view.
+
+| Source | Meaning | Ownership ambiguity reason |
+| --- | --- | --- |
+| `import` | An observed test import could not be qualified. | `unresolved-qualified-import-identity` |
+| `direct-reference` | A test reference to the selected declaration could not be qualified. | `unresolved-direct-reference-identity` |
+| `indirect-reference` | A test reference to a symbol in a source file that references the selected declaration could not be qualified. | `unresolved-indirect-reference-identity` |
+
+When verifier identity determines the reason, an import takes precedence
+over a direct reference, which takes precedence over an indirect reference.
+The list retains all observed causes. A missing list leaves the cause unknown
+and preserves the original import reason for older ambiguous packets.
+The diagnostic does not establish a runtime call chain or change ownership
+by itself.
+
 An unresolved production receiver call remains disclosed and prevents qualified
 verification absence or uniqueness; it does not by itself veto an independently
 established edit owner. Unresolved verifier identity still requires owner

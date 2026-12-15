@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Task evidence distinguishes unresolved imports from uncertain direct and indirect test references. Python verification now checks each import and call site separately and can follow a class re-export to a proven method declaration.
 - Cold indexing reuses identifier splits within each file and groups SQLite writes by token. Existing indexes, line-level search evidence and derived identities remain compatible.
 - First and reopened navigation profiles spend less time checking shared artifacts, resolving local Python names and comparing Python bodies. Oversized bodies stop at the existing syntax bound even when a single expression has thousands of children.
 - Repeated navigation profiles spend less time rechecking Git-backed indexes and counting symbols and edges within a scope. Each page still synchronizes the repository and revalidates the sampled source.
