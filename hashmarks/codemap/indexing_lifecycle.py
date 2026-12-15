@@ -203,14 +203,14 @@ def _minimal_path_prefixes(paths: Sequence[str]) -> tuple[str, ...]:
 
 def _sorted_paths_under(sorted_paths: Sequence[str], rel: str) -> set[str]:
     """Return exact/descendant members without rescanning unrelated paths."""
-    start = bisect_left(sorted_paths, rel)
+    exact = bisect_left(sorted_paths, rel)
     prefix = rel.rstrip("/") + "/"
-    current: set[str] = set()
-    for path in sorted_paths[start:]:
-        if path == rel or path.startswith(prefix):
-            current.add(path)
-            continue
-        break
+    # A sibling such as tools-copy.py sorts after tools but before tools/.
+    start = bisect_left(sorted_paths, prefix, lo=exact)
+    end = bisect_left(sorted_paths, rel.rstrip("/") + "0", lo=start)
+    current = set(sorted_paths[start:end])
+    if exact < len(sorted_paths) and sorted_paths[exact] == rel:
+        current.add(rel)
     return current
 
 
@@ -279,6 +279,10 @@ class RepositoryIndex(IndexWatchMixin):
         return {
             "schema": _ANALYSIS_SCOPE_CONFORMANCE_SCHEMA,
             "pruned_segments": sorted(repository_file_discovery._PRUNE_DIRS),
+            "python_environment": {
+                "config": repository_file_discovery._VENV_CONFIG,
+                "script_directories": list(repository_file_discovery._VENV_SCRIPT_DIRS),
+            },
             "source_languages": dict(sorted(SOURCE_LANGUAGES.items())),
             "parser_configuration_identity": parser_configuration_identity(
                 self.range_provider
@@ -657,9 +661,7 @@ class RepositoryIndex(IndexWatchMixin):
             discovered, discovered_warnings = self._discover()
             warnings.extend(discovered_warnings)
             return _SyncDiscovery(discovered, True, ())
-        requested_paths = tuple(
-            normalize_relative_path(raw, allow_root=False) for raw in paths
-        )
+        requested_paths = tuple(self.files.discovery_prefix(raw) for raw in paths)
         discovered: list[_DiscoveredFile] = []
         seen: set[str] = set()
         for rel in requested_paths:
@@ -1085,7 +1087,16 @@ class RepositoryIndex(IndexWatchMixin):
                 if item.rel.endswith("pyproject.toml")
                 and item.visibility is not EvidenceVisibility.DENY
             )
-        elif any(rel.endswith("pyproject.toml") for rel in requested_paths):
+        # A subtree change can expose a manifest or retire an existing root
+        # without an explicit edit to pyproject.toml.
+        elif any(item.rel.endswith("pyproject.toml") for item in discovered) or any(
+            rel.endswith("pyproject.toml")
+            or (
+                self._python_import_roots
+                and _sorted_paths_under(self._python_import_roots, rel)
+            )
+            for rel in requested_paths
+        ):
             pyprojects = self.files.visible_manifests("pyproject.toml")
         else:
             return None
@@ -1440,9 +1451,12 @@ class RepositoryIndex(IndexWatchMixin):
                 for path in (relpath, *related)
             )
         )
-        if any(Path(rel).name == "pyproject.toml" for rel in members):
-            # Packaging changes affect module identities beyond the manifest row.
-            # Keep their projection in the existing atomic synchronization owner.
+        if any(
+            Path(rel).name == "pyproject.toml"
+            or self.files.discovery_prefix(rel) != rel
+            for rel in members
+        ):
+            # Packaging and environment markers affect more than one row.
             return self.sync(
                 members, expected_generation=expected_generation
             ).generation

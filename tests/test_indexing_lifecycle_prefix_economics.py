@@ -26,8 +26,11 @@ def test_minimal_path_prefixes_collapses_duplicates_and_descendants_segment_safe
 def test_sorted_paths_under_returns_only_exact_path_and_segment_descendants() -> None:
     paths = (
         "src",
+        "src-copy.py",
+        "src.py",
         "src/a.py",
         "src/pkg/b.py",
+        "src0/other.py",
         "src2/a.py",
         "tests/test_a.py",
     )

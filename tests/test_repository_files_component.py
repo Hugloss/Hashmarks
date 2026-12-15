@@ -77,6 +77,24 @@ def test_component_policy_reload_owns_semantic_change_and_invalid_input(
         files.refresh_policy()
 
 
+def test_walk_checks_ancestors_again_when_an_environment_appears_mid_walk(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "tools"
+    (directory / "bin").mkdir(parents=True)
+    for name in ("before.py", "later.py"):
+        (directory / name).write_text("value = 1\n")
+    files = RepositoryFiles(tmp_path)
+    walking = files.iter_files()
+    assert next(walking).rel == "tools/before.py"
+    marker = directory / "pyvenv.cfg"
+    marker.write_text("home = /external/python\n")
+    assert list(walking) == []
+    assert files.visible_file("tools/before.py") is None
+    marker.unlink()
+    assert files.visible_file("tools/later.py") is not None
+
+
 def test_relative_workspace_and_policy_stay_bound_after_chdir(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -137,6 +155,8 @@ def test_component_rejects_paths_outside_repository_scope(
 ) -> None:
     with pytest.raises(ValueError):
         RepositoryFiles(tmp_path).is_admitted(path)
+    with pytest.raises(ValueError):
+        RepositoryFiles(tmp_path).discovery_prefix(path)
 
 
 def test_facade_does_not_keep_retired_admission_aliases() -> None:
