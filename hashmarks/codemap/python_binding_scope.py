@@ -21,6 +21,7 @@ from .source_binding_contract import (
 )
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
+SubmoduleImport = tuple[str, tuple[int, int] | None]
 _BuiltinPath = Callable[[ast.expr], tuple[str, ...] | None]
 _ScopeNames = set[str] | frozenset[str]
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
@@ -398,6 +399,7 @@ class PythonScopes(ast.NodeVisitor):
         self.type_nodes: set[ast.AST] = set()
         self.annotation_roots: set[ast.AST] = set()
         self.annotation_only_targets: set[ast.AST] = set()
+        self.submodule_imports: set[SubmoduleImport] = set()
         self._dictionary_reads: dict[PythonScope, set[ast.Name]] = {}
         self.literal_arguments: dict[ast.AST, tuple[ast.Call, ast.AST]] = {}
         self.formatted_string_parts: set[ast.Constant] = set()
@@ -548,7 +550,22 @@ class PythonScopes(ast.NodeVisitor):
     def visit_Nonlocal(self, node: ast.Nonlocal) -> None:
         self.current.nonlocals = _record_scope_names(self.current.nonlocals, node.names)
 
+    def visit_Import(self, node: ast.Import) -> None:
+        # A deferred import can run after a later module-level declaration.
+        position = (node.lineno, node.col_offset) if self.current is self.root else None
+        self.submodule_imports.update(
+            (alias.name, position) for alias in node.names if "." in alias.name
+        )
+        self.generic_visit(node)
+
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
+        # The imported names may be ordinary attributes. Only the module
+        # portion identifies a possible load of a package's child module.
+        if node.module and (node.level or "." in node.module):
+            position = (
+                (node.lineno, node.col_offset) if self.current is self.root else None
+            )
+            self.submodule_imports.add(("." * node.level + node.module, position))
         self.current.star_import |= any(alias.name == "*" for alias in node.names)
         self.generic_visit(node)
 

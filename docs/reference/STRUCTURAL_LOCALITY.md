@@ -1163,6 +1163,23 @@ Relative imports of the written receiver are qualified against the caller's
 indexed package, keeping same-named sibling modules distinct.
 An exact call to `replacement` requires separate call-site evidence.
 
+An explicit `import pkg.publish` can place a module in the same slot as
+`pkg.publish`, a function declared in the package initializer. In that case
+`pkg.publish()` cannot establish a caller of the package function. A
+qualified member such as `pkg.publish.run()` can still resolve when the
+receiver is unambiguous. Conversely, an initializer that re-exports a
+function with `from .publish import publish` can make the dotted receiver
+ambiguous even when the child source file is known. A bare filename match
+cannot settle either question.
+
+The observer uses explicit imports in the caller and supporting sources,
+the indexed package identity and the order of declarations in the initializer.
+A later or deferred child load can compete with a package publication.
+An unconditional declaration following an earlier load can establish a new
+binding. Only the module part of a `from` import is itself an explicit module
+load. The imported names can be ordinary attributes. The observer never
+imports a package or executes its initializer to resolve these cases.
+
 For a computed receiver such as `items[0].save()`, the indexed call spells
 the target `<expression>.save`. The named suffix remains visible without
 copying the receiver expression into the packet. A separate inner call in

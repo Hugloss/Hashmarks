@@ -59,6 +59,7 @@ class PythonLocalCallBindings:
     module_name_writes: frozenset[str] | None
     dataclass_constructors: frozenset[int]
     uncertain_member_writes: frozenset[str | None]
+    submodule_imports: frozenset[python_binding_scope.SubmoduleImport] = frozenset()
 
     def may_have_import_writes(self) -> bool:
         return self.imported_member_writes is None or bool(
@@ -394,6 +395,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
             if isinstance(node, ast.ClassDef) and _same_class_dataclass(node, bindings)
         ),
         frozenset(bindings.uncertain_member_writes),
+        frozenset(bindings.syntax.submodule_imports),
     )
 
 
