@@ -8,7 +8,12 @@ from pathlib import Path
 from textwrap import indent
 
 import pytest
-from contract_assertions import assert_object, assert_records, assert_text
+from contract_assertions import (
+    assert_integer,
+    assert_object,
+    assert_records,
+    assert_text,
+)
 from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import CodeMap
@@ -99,6 +104,10 @@ class _AlteredDeclarations:
             "missing": (),
             "ambiguous": (run, run),
             "different-label": (replace(run, qualname="Other.run"),),
+            "wrong-occurrence": (replace(run, qualname="run@L999"),),
+            "malformed-occurrence": (replace(run, qualname="run@L1junk"),),
+            "extra-occurrence": (replace(run, qualname="run@L1"),),
+            "same-line-ordinal": (replace(run, qualname="run@L1-2"),),
             "wrong-line": (replace(run, start_line=2),),
             "wrong-end": (replace(run, end_line=2),),
             "invalid": (replace(run, start_line=0),),
@@ -113,6 +122,10 @@ class _AlteredDeclarations:
         "missing",
         "ambiguous",
         "different-label",
+        "wrong-occurrence",
+        "malformed-occurrence",
+        "extra-occurrence",
+        "same-line-ordinal",
         "wrong-line",
         "wrong-end",
         "invalid",
@@ -138,6 +151,91 @@ def test_unqualified_index_claim_keeps_exact_body_without_a_target(
         {"path": path, "line": 1, "name": "run", "qualname": "run"} for path in paths
     ]
     assert assert_object(packet["overlap"])["negative_evidence_admissible"] is False
+
+
+@dataclass(frozen=True)
+class _ConflictingOccurrences(_AlteredDeclarations):
+    def enrich(
+        self, artifact: ParsedArtifact, source: str | bytes, language: str
+    ) -> ParsedArtifact:
+        first, later, *rest = artifact.symbols
+        swapped = (
+            replace(first, qualname=later.qualname),
+            replace(later, qualname=first.qualname),
+        )
+        kept = swapped[1:] if self.case == "drop-first" else swapped
+        return replace(artifact, symbols=(*kept, *rest))
+
+
+@pytest.mark.parametrize("case", ["swap", "drop-first"])
+@pytest.mark.parametrize("family", ["python_bodies", "python_body_shapes"])
+def test_sibling_occurrence_keys_cannot_redirect_overlap_to_another_body(
+    tmp_path: Path, case: str, family: str
+) -> None:
+    paths = ["left.py", "right.py"]
+    for i, path in enumerate(paths):
+        scale = i if family == "python_body_shapes" else 0
+        _write(
+            tmp_path,
+            path,
+            f"def run():\n    a = first({scale})\n    return a\n"
+            f"def run():\n    b = second({scale})\n    return b\n"
+            "def first(n): return n\ndef second(n): return n\n",
+        )
+    with CodeMap(
+        tmp_path,
+        state_dir=tmp_path / ".state",
+        artifact_db=tmp_path / ".artifacts.sqlite3",
+        range_provider=_ConflictingOccurrences(case),
+    ) as cm:
+        packet = cm.structure.navigation_profile(
+            [f"{path}::first" for path in paths], overlap=True
+        )
+    groups = assert_records(
+        assert_object(assert_object(packet["overlap"])[family])["groups"]
+    )
+    assert len(groups) == 2
+    sites = [site for group in groups for site in assert_records(group["sites"])]
+    assert sorted(assert_integer(site["line"]) for site in sites) == [1, 1, 4, 4]
+    assert all(site["qualname"] == "run" and "target" not in site for site in sites)
+    assert navigation_table(packet).count("run (syntax only)") >= 4
+
+
+@pytest.mark.parametrize(
+    ("prefix", "repeated"),
+    [
+        ("if flag:\n    def run(): pass\n", True),
+        ("class run: pass\n", True),
+        ("if flag:\n    run = 1\n", True),
+        ("other = run = None\n", True),
+        ("run = None; run = 1\n", True),
+        ("a, *run = values\n", True),
+        ("run: int = 0\n", True),
+        ("run: int\n", False),
+        ("def outer():\n    run = 1\n", False),
+        pytest.param(
+            "type run = int\n",
+            True,
+            marks=pytest.mark.skipif(
+                sys.version_info < (3, 12), reason="Requires native type aliases"
+            ),
+        ),
+    ],
+)
+def test_first_source_occurrence_precedes_breadth_first_observation(
+    tmp_path: Path, prefix: str, repeated: bool
+) -> None:
+    _write(tmp_path, "one.py", prefix + _BODY)
+    _write(tmp_path, "two.py", _BODY)
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(overlap=True)
+        first, peer = _sites(packet, "python_bodies")
+        line = prefix.count("\n") + 1
+        expected = "one.py::run" + (f"@L{line}" if repeated else "")
+        assert first["target"] == expected
+        assert peer["target"] == "two.py::run"
+        detail = cm.structure.locality(expected, max_depth=1, refresh=False)
+        assert assert_records(detail["nodes"])[0]["lines"] == [line, line + 2]
 
 
 def test_continued_site_keeps_the_indexed_occurrence_beyond_target_and_site_limits(
