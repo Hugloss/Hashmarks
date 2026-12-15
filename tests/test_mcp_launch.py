@@ -4,6 +4,8 @@ import json
 import tomllib
 from pathlib import Path
 
+import pytest
+
 from hashmarks.mcp_launch import (
     installed_mcp_command,
     mcp_server_args,
@@ -114,4 +116,37 @@ def test_mcp_launch_can_project_tools_without_changing_default() -> None:
         "mcp",
         "--tool",
         "task_evidence",
+    )
+
+
+def test_explicit_empty_projections_cannot_launch_the_full_catalog() -> None:
+    for empty in ((), []):
+        with pytest.raises(ValueError, match="at least one tool"):
+            source_mcp_command(".", tool_names=empty)
+        with pytest.raises(ValueError, match="at least one surface"):
+            installed_mcp_command(
+                "hashmarks",
+                ".",
+                tool_names=["repository_intelligence_query"],
+                query_surfaces=empty,
+            )
+    with pytest.raises(ValueError, match="requires repository_intelligence_query"):
+        mcp_server_args(".", tool_names=("find",), query_surfaces=["freshness"])
+
+
+def test_launch_projects_canonical_tool_and_surface_order() -> None:
+    args = mcp_server_args(
+        ".",
+        tool_names=["repository_intelligence_query", "find"],
+        query_surfaces=["freshness", "verification-explanation"],
+    )
+    assert args[3:] == (
+        "--tool",
+        "find",
+        "--tool",
+        "repository_intelligence_query",
+        "--query-surface",
+        "verification-explanation",
+        "--query-surface",
+        "freshness",
     )

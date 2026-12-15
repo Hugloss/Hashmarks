@@ -89,6 +89,7 @@ _NOISY_TEXT_NAMES = {
     ".hashmarks-project-links.toml",
 }
 _ANALYSIS_SCOPE_CONFORMANCE_SCHEMA = "hashmarks.analysis-scope-conformance.v1"
+_DISCOVERY_SCOPE = "sync.discovery_scope"
 _MAX_INDEX_BYTES = 2 * 1024 * 1024
 
 
@@ -1255,6 +1256,8 @@ class RepositoryIndex(IndexWatchMixin):
                 requested_paths=discovery.requested_paths,
             )
             self._recheck_python_projection(python)
+            if self._publish_discovery_scope(discovery.full, conformance.identity):
+                state.changed = True
             identity = self._sync_finalize_identity(
                 changed=state.changed or bool(removed),
                 identity_generation_before=identity_generation_before,
@@ -1506,6 +1509,28 @@ class RepositoryIndex(IndexWatchMixin):
             index_surface=self._index_surface_for_path(rel),
         )
         return True
+
+    def _publish_discovery_scope(self, full: bool, identity: str) -> bool:
+        """Publish coverage in the same transaction and generation as the rows."""
+        previous = self.store.meta(_DISCOVERY_SCOPE, "") or ""
+        if previous == identity or (not full and not previous):
+            return False
+        # A partial sync can retain the same baseline but cannot qualify a
+        # different scope. A first full walk may change coverage alone.
+        self.store.set_meta(_DISCOVERY_SCOPE, identity if full else "")
+        return True
+
+    def has_discovery_baseline(self) -> bool:
+        """A prior full walk under this scope, independent of byte freshness."""
+        baseline = self.store.meta(_DISCOVERY_SCOPE)
+        return bool(baseline) and baseline == self.store.meta(
+            "analysis_scope_conformance_identity"
+        )
+
+    def reconcile_partial_discovery(self) -> None:
+        """Complete a member-only map before a repository-wide task read."""
+        if not self.has_discovery_baseline() and self.store.has_files():
+            self.sync()
 
     def ensure_ready(
         self, *, _allow_incomplete: bool = False

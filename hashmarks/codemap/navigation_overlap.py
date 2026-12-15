@@ -12,11 +12,15 @@ from typing import TYPE_CHECKING
 
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import (
-    iter_python_statement_contexts,
+    iter_python_scoped_statements,
     parse_python_ast,
 )
 
-from .model import qualified_symbol_span, symbol_occurrence_parts
+from .model import (
+    allocate_symbol_occurrence,
+    qualified_symbol_span,
+    symbol_occurrence_parts,
+)
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
 from .navigation_overlap_projection import (
     OverlapCursor,
@@ -26,7 +30,7 @@ from .navigation_overlap_projection import (
 )
 from .parsers import parser_signature
 from .providers import source_grammar
-from .python_ast import identifier_terms
+from .python_ast import identifier_terms, module_binding_names
 from .python_binding_scope import function_defaults
 from .repository_source import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
@@ -83,6 +87,41 @@ def validate_overlap_preview(value: str | None) -> str | None:
 
 
 _BodyTargets = dict[tuple[str, str, int, int], str]
+
+
+@dataclass
+class _BodyOccurrences:
+    """Qualify indexed selectors against the syntax already walked for this file."""
+
+    first_line: dict[str, int] = field(default_factory=dict)
+
+    def _record(self, name: str, line: int) -> None:
+        # A declaration inside an earlier conditional can arrive later in BFS.
+        if name not in self.first_line or line < self.first_line[name]:
+            self.first_line[name] = line
+
+    def observe(self, node: ast.AST, owner: str) -> None:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            self._record(owner, node.lineno)
+        elif not owner and isinstance(node, ast.stmt):
+            for name, _ in module_binding_names(node):
+                self._record(name.id, node.lineno)
+
+    def target(
+        self,
+        targets: _BodyTargets,
+        owner: str,
+        node: ast.FunctionDef | ast.AsyncFunctionDef,
+    ) -> str:
+        selector = targets.get((owner, node.name, node.lineno, node.end_lineno or 0))
+        if not selector:
+            return ""
+        # A Python function cannot share a start line with another declaration.
+        # Only prior use of its lexical name affects the canonical occurrence.
+        expected = owner
+        if self.first_line[owner] < node.lineno:
+            expected = allocate_symbol_occurrence({owner}, owner, node.lineno)
+        return selector if selector.partition("::")[2] == expected else ""
 
 
 def _body_target(path: str, row: Mapping[str, object]) -> str:
@@ -173,50 +212,64 @@ class _Observations:
         return targets
 
     def python(self, path: str, tree: ast.Module, targets: _BodyTargets) -> None:
-        # Shared lexical BFS serves both overlap and snapshot consumers.
-        for node, owner in iter_python_statement_contexts(tree):
+        occurrences = _BodyOccurrences()
+        bodies: list[tuple[ast.FunctionDef | ast.AsyncFunctionDef, str]] = []
+        fields: dict[tuple[ast.Module | ast.ClassDef, str], list[ast.stmt]] = (
+            defaultdict(list)
+        )
+        for node, owner, scope in iter_python_scoped_statements(tree):
+            occurrences.observe(node, owner)
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                for parameter, value in function_defaults(node):
-                    self.default(
-                        OverlapSite(
-                            path, value.lineno, parameter.arg, "parameter", owner
-                        ),
-                        value,
-                    )
-                target = targets.get(
-                    (owner, node.name, node.lineno, node.end_lineno or 0), ""
+                bodies.append((node, owner))
+            elif isinstance(scope, (ast.Module, ast.ClassDef)) and isinstance(
+                node, (ast.Assign, ast.AnnAssign, ast.Global, ast.Nonlocal)
+            ):
+                fields[scope, owner].append(node)
+
+        # An earlier declaration or a scope redirect can arrive later in BFS.
+        for (_, owner), statements in fields.items():
+            self._fields(path, owner, statements)
+        for function, owner in bodies:
+            for parameter, value in function_defaults(function):
+                self.default(
+                    OverlapSite(path, value.lineno, parameter.arg, "parameter", owner),
+                    value,
                 )
-                self._body(
-                    OverlapSite(
-                        path, node.lineno, node.name, qualname=owner, target=target
-                    ),
-                    node,
-                )
-            elif isinstance(node, (ast.ClassDef, ast.Module)):
-                self._fields(path, owner, node.body)
+            target = occurrences.target(targets, owner, function)
+            self._body(
+                OverlapSite(
+                    path, function.lineno, function.name, qualname=owner, target=target
+                ),
+                function,
+            )
 
     def _fields(self, path: str, owner: str, statements: list[ast.stmt]) -> None:
-        kind = "class-member" if owner else "module-assignment"
+        global_names = {
+            name
+            for stmt in statements
+            if isinstance(stmt, ast.Global)
+            for name in stmt.names
+        }
+        nonlocal_names = {
+            name
+            for stmt in statements
+            if isinstance(stmt, ast.Nonlocal)
+            for name in stmt.names
+        }
         for stmt in statements:
-            if (
-                isinstance(stmt, ast.AnnAssign)
-                and isinstance(stmt.target, ast.Name)
-                and stmt.value
-            ):
+            if not isinstance(stmt, (ast.Assign, ast.AnnAssign)) or stmt.value is None:
+                continue
+            for target, direct in module_binding_names(stmt):
+                if not direct or target.id in nonlocal_names:
+                    continue
+                if isinstance(stmt, ast.Assign) and not target.id.isupper():
+                    continue
+                field_owner = "" if target.id in global_names else owner
+                kind = "class-member" if field_owner else "module-assignment"
                 self.default(
-                    OverlapSite(path, stmt.value.lineno, stmt.target.id, kind, owner),
+                    OverlapSite(path, stmt.value.lineno, target.id, kind, field_owner),
                     stmt.value,
                 )
-            elif isinstance(stmt, ast.Assign):
-                # Direct names in a chain share the RHS. Unpacked names do not.
-                for target in stmt.targets:
-                    if isinstance(target, ast.Name) and target.id.isupper():
-                        self.default(
-                            OverlapSite(
-                                path, stmt.value.lineno, target.id, kind, owner
-                            ),
-                            stmt.value,
-                        )
 
     def _body(
         self, site: OverlapSite, node: ast.FunctionDef | ast.AsyncFunctionDef

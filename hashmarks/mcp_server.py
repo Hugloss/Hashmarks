@@ -25,9 +25,8 @@ from .mcp_contract import (
     MCP_SERVER_NAME,
     MCP_TOOL_NAMES,
     McpToolContract,
-    mcp_projection_instructions,
-    normalize_mcp_query_surfaces,
-    normalize_mcp_tool_names,
+    _projection_instructions,
+    _projection_selection,
     tool_contract,
 )
 from .mcp_surface import HashmarksMcpSurface, McpSurfaceError
@@ -574,23 +573,6 @@ def _apply_tool_projection(server: MCPServer, selected_tools: tuple[str, ...]) -
             server.remove_tool(name)
 
 
-def _server_projection_selection(
-    tool_names: tuple[str, ...] | list[str] | None,
-    query_surfaces: tuple[str, ...] | list[str] | None,
-) -> tuple[tuple[str, ...], tuple[str, ...]]:
-    selected_tools = normalize_mcp_tool_names(tool_names)
-    selected_query_surfaces = normalize_mcp_query_surfaces(query_surfaces)
-    if (
-        query_surfaces is not None
-        and "repository_intelligence_query" not in selected_tools
-    ):
-        raise ValueError(
-            "repository_intelligence_query surface projection requires "
-            "repository_intelligence_query to be exposed"
-        )
-    return selected_tools, selected_query_surfaces
-
-
 def build_server(
     workspace: str | Path = ".",
     *,
@@ -601,7 +583,7 @@ def build_server(
     _server_type, ToolAnnotations, ToolError = _sdk()
     from .mcp_sdk_server import McpServerBinding, create_sdk_server
 
-    selected_tools, selected_query_surfaces = _server_projection_selection(
+    selected_tools, selected_query_surfaces = _projection_selection(
         tool_names,
         query_surfaces,
     )
@@ -611,9 +593,9 @@ def build_server(
     server = create_sdk_server(
         MCP_SERVER_NAME,
         description=MCP_SERVER_DESCRIPTION,
-        instructions=mcp_projection_instructions(
+        instructions=_projection_instructions(
             selected_tools,
-            query_surfaces=query_surfaces,
+            None if query_surfaces is None else selected_query_surfaces,
         ),
         version=__version__,
         binding=McpServerBinding(

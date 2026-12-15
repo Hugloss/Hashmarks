@@ -693,6 +693,8 @@ class ChangeImpactMixin(ReadScopeOwner):
         # Establish the repository map once, then keep the post-change refresh
         # bounded to the caller-reported paths.
         self.reads.ready()
+        if not self.reads.depth:
+            self.index.reconcile_partial_discovery()
         sync_result = self.index.sync(normalized)
 
         # Declared project links are topology owned by the repository.  A

@@ -258,6 +258,108 @@ def test_mcp_membership_reobserves_current_sources_without_promoting_claims(
 
 
 @pytest.mark.host_mcp_sdk
+def test_sdk_exact_literals_and_verification_members_keep_their_identity(
+    tmp_path: Path,
+) -> None:
+    pytest.importorskip("mcp")
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_server import build_server
+
+    root = tmp_path / "repo"
+    root.mkdir()
+    (root / "owner.py").write_text("def widget(): return 42\n# widgetry widget \n")
+    (root / "test_owner.py").write_text(
+        "from owner import widget\ndef test_widget(): assert widget() == 42\n"
+    )
+    server = build_server(
+        root,
+        state_dir=tmp_path / "state",
+        tool_names=("source_observation", "repository_intelligence_query"),
+    )
+
+    async def request(tool: str, **kwargs: object) -> dict[str, object]:
+        response = await server.call_tool(tool, kwargs)
+        assert isinstance(response, CallToolResult) and not response.is_error
+        packet = assert_object(response.structured_content)
+        mirror = response.content[0]
+        assert isinstance(mirror, TextContent) and json.loads(mirror.text) == packet
+        return packet
+
+    async def exercise() -> None:
+        for path, status in (
+            ("test_owner.py", "selected"),
+            (" test_owner.py", "insufficient-evidence"),
+        ):
+            packet = await request(
+                "repository_intelligence_query",
+                surface_name="verification-explanation",
+                task="change widget behavior and verify widget test",
+                member_path=path,
+                presentation="none",
+            )
+            result = assert_object(packet["result"])
+            assert (result["member"], result["status"]) == (path, status)
+            assert result["selected_member"] == "test_owner.py"
+
+        literal = " widget "
+        for mode in ("member", "scope", "literals"):
+            packet = await request(
+                "source_observation",
+                paths=["owner.py"],
+                result_mode=mode,
+                literal=[literal] if mode == "literals" else literal,
+            )
+            (hit,) = assert_records(packet["occurrences"])
+            assert (hit["literal"], hit["line"], hit["column"]) == (literal, 2, 11)
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)
+
+
+def test_source_literals_match_native_queries_and_reject_invalid_bounds_before_sync(
+    repository: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = "owner.py"
+    (repository / path).write_text("# tokenized token\n#\t  \u2002\n", encoding="utf-8")
+    surface = HashmarksMcpSurface(str(repository), state_dir=str(tmp_path / "state"))
+
+    def unexpected_sync(*_args: object, **_kwargs: object) -> Never:
+        raise AssertionError("invalid input reached source access")
+
+    try:
+        with monkeypatch.context() as protection:
+            protection.setattr(surface._map.index, "sync", unexpected_sync)
+            for invalid_path in (" ", " " * 2048 + "x"):
+                with pytest.raises(McpSurfaceError):
+                    surface.repository_intelligence_query(
+                        "verification-explanation",
+                        "inspect test",
+                        member_path=invalid_path,
+                    )
+            for value in ("", "token\n", "\rtoken", " " * 256 + "x"):
+                with pytest.raises(McpSurfaceError):
+                    surface.source_observation([path], literal=value)
+                with pytest.raises(McpSurfaceError):
+                    surface.source_observation(
+                        [path], result_mode="literals", literals=[value]
+                    )
+        for literal in (" token ", "\t  \u2002", " " * 255 + "x"):
+            member = surface.source_observation([path], literal=literal)
+            scope = surface.source_observation(
+                [path], result_mode="scope", literal=literal
+            )
+            assert member == surface._map.source.observe(path, literal=literal)
+            assert scope == surface._map.source.scoped_occurrences(
+                [path], literal, limit=50
+            )
+    finally:
+        surface.close()
+
+
+@pytest.mark.host_mcp_sdk
 def test_sdk_routes_new_modes_and_rejects_boolean_byte_coordinates(
     repository: Path, tmp_path: Path
 ) -> None:

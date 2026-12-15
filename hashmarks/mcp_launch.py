@@ -18,10 +18,17 @@ def mcp_server_args(
     if state_dir is not None:
         args.extend(("--state-dir", str(state_dir)))
     args.append("mcp")
-    for name in tool_names or ():
-        args.extend(("--tool", str(name)))
-    for surface in query_surfaces or ():
-        args.extend(("--query-surface", str(surface)))
+    if tool_names is not None or query_surfaces is not None:
+        # Empty selectors would omit every flag and expose the full catalog.
+        from .mcp_contract import _projection_selection
+
+        selected, surfaces = _projection_selection(tool_names, query_surfaces)
+        if tool_names is not None:
+            for name in selected:
+                args.extend(("--tool", name))
+        if query_surfaces is not None:
+            for surface in surfaces:
+                args.extend(("--query-surface", surface))
     return tuple(args)
 
 

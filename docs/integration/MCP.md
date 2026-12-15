@@ -153,6 +153,13 @@ The changed instructions affect the projection identity for newly generated
 projections; do not reinterpret historical projection receipts as equivalent.
 The presence of hints proves neither model visibility nor voluntary adoption.
 
+The contract, server, readiness report and launch arguments use the same
+canonical tool and query-surface selection. Omitting a selector keeps the
+default catalog. The Python launch helpers reject an explicitly empty list,
+duplicates, unknown names and surface restrictions without the query tool.
+Explicit flags follow catalog order. The server and readiness report retain
+the selection they validated even if a caller later changes the input list.
+
 ## Tool surface
 
 Hashmarks intentionally exposes a small read-only repository-intelligence tool catalog:
@@ -179,6 +186,9 @@ Pass exact `path::qualname` selectors to `structural_locality` and
 `navigation_profile`. Surrounding whitespace in a selector component fails
 the request. In contrast, reported paths in `changed_paths` are literal
 filenames. MCP preserves their spaces and rejects blank or non-string entries.
+The same applies to a `member_path` supplied for `verification-explanation`.
+For example, `" test_owner.py"` and `"test_owner.py"` identify different
+repository paths.
 
 ### Backend changed-line correspondence (B01–B05)
 
@@ -291,10 +301,25 @@ distinct case-sensitive literal strings across up to 32 explicit paths. The MCP 
 per-literal observed and (when qualified) total counts with independently
 qualified scoped absence. It is not regex or a repository-wide search.
 
+Each literal contains 1–256 characters with no CR or LF. The length applies
+to the input as written, including leading and trailing spaces. A nonempty
+whitespace-only literal is a valid search. Member, scope and multi-literal
+queries preserve the same spelling.
+
 `source_observation` returns the native revision-bound source packet alongside
 its optional presentation. Compact projection shows occurrence hits before
 the member inventory; omitted rows are counted and do not prove absence.
 A member-only or stale result cannot silently imply repository-wide completeness.
+
+An explicit source read can be the first operation on an empty index. It
+stays scoped to the requested files. A later standalone task or change-impact
+query establishes a repository discovery baseline before looking for relevant
+tests. This also applies when reopening a member-only index or a map created
+before discovery coverage was recorded. After full discovery, ordinary
+same-scope updates remain incremental. A read already pinned to a partial
+generation retains its scope. Verification relevance reports
+`repository-discovery-incomplete` and withholds negative evidence. A missing
+baseline alone does not mean a result limit was reached.
 
 For one path, `result_mode="range"` accepts
 `byte_range={"start_byte": 0, "end_byte": 12}` and returns original bytes in the

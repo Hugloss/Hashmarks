@@ -169,16 +169,28 @@ def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, 
     indexes and overlap observers. It does not qualify source freshness,
     symbol bindings, or behavior. Unknown statement kinds are traversed.
     """
-    pending: deque[tuple[ast.AST, str]] = deque([(tree, "")])
+    for node, owner, _scope in iter_python_scoped_statements(tree):
+        yield node, owner
+
+
+_StatementScope = ast.Module | ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef
+
+
+def iter_python_scoped_statements(
+    tree: ast.Module,
+) -> Iterator[tuple[ast.AST, str, _StatementScope]]:
+    """Keep the actual scope node across compound suites and repeated names."""
+    pending: deque[tuple[ast.AST, str, _StatementScope]] = deque([(tree, "", tree)])
     while pending:
-        node, owner = pending.popleft()
+        node, owner, scope = pending.popleft()
         if isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
             owner = f"{owner}.{node.name}" if owner else node.name
-        yield node, owner
+            scope = node
+        yield node, owner, scope
         if isinstance(node, _DECLARATION_FREE_STATEMENTS):
             continue
         pending.extend(
-            (child, owner)
+            (child, owner, scope)
             for child in ast.iter_child_nodes(node)
             if isinstance(child, (ast.stmt, ast.ExceptHandler, ast.match_case))
         )
