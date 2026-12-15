@@ -1006,3 +1006,119 @@ def test_owner_chain_preserves_independent_observed_reverse_depth(
                 assert row["reverse_depth"] == 1
             else:
                 assert "reverse_depth" not in row
+
+
+def test_task_impact_prefers_reverse_consumers_and_keeps_adjacent_fallback(
+    tmp_path: Path,
+) -> None:
+    for name, source in {
+        "a.py": "def helper(): pass",
+        "client.py": "import a",
+        "server.py": "def entry(): return 1",
+        "z.py": "import server",
+    }.items():
+        (tmp_path / name).write_text(source + "\n", encoding="utf-8")
+    expected = [
+        {"path": "z.py", "via": "reverse-impact", "depth": 1},
+        {
+            "path": "a.py",
+            "via": "task-graph-adjacency",
+            "depth": 1,
+            "relation": "imports",
+        },
+    ]
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        assert cm.relationships.affected("client.py")["levels"] == []
+        assert cm.relationships.affected("server.py")["levels"] == [["z.py"]]
+        for changed in (["server.py", "client.py"], ["client.py", "server.py"]):
+            for limit in (1, 2):
+                packet = cm.changes.task_impact(
+                    "check changed paths",
+                    changed,
+                    options=ChangeImpactOptions(
+                        max_depth=1, impact_limit_per_surface=limit
+                    ),
+                )
+                assert (
+                    assert_object(packet["surfaces"])["implementation"]
+                    == expected[:limit]
+                )
+
+
+@pytest.mark.parametrize("depth", [1, 2])
+@pytest.mark.parametrize("adjacent", ["test_behavior", "test_auxiliary"])
+def test_forward_adjacency_cannot_supply_reverse_depth_or_displace_owner(
+    tmp_path: Path, depth: int, adjacent: str
+) -> None:
+    task = _repo(tmp_path)
+    extra = "tests/test_client.py"
+    engine = "src/case/engine.py"
+    if adjacent == "test_auxiliary":
+        (tmp_path / "tests/test_auxiliary.py").write_text(
+            "value = 1\n", encoding="utf-8"
+        )
+    (tmp_path / extra).write_text(f"import tests.{adjacent}\n", encoding="utf-8")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        assert cm.relationships.affected(extra)["levels"] == []
+        for changed in ([engine, extra], [extra, engine]):
+            packet = cm.changes.task_impact(
+                task,
+                changed,
+                options=ChangeImpactOptions(
+                    max_depth=depth, impact_limit_per_surface=1
+                ),
+            )
+            (owner,) = assert_records(assert_object(packet["surfaces"])["verification"])
+            assert owner["path"] == "tests/test_behavior.py"
+            assert owner["via"] == "task-owner-path"
+            assert owner["relation"] == "imports" and owner["depth"] == 2
+            assert owner["selected"] is True
+            if depth == 1:
+                assert "reverse_depth" not in owner
+            else:
+                assert owner["reverse_depth"] == 2
+
+
+def test_adjacency_cannot_shorten_a_reverse_route_without_an_owner(
+    tmp_path: Path,
+) -> None:
+    for name, source in {
+        "base.py": "value = 1",
+        "middle.py": "import base",
+        "consumer.py": "import middle",
+        "client.py": "import consumer",
+    }.items():
+        (tmp_path / name).write_text(source + "\n", encoding="utf-8")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        for changed in (["base.py", "client.py"], ["client.py", "base.py"]):
+            packet = cm.changes.task_impact("check changed paths", changed)
+            assert assert_object(packet["surfaces"])["implementation"] == [
+                {"path": "middle.py", "via": "reverse-impact", "depth": 1},
+                {"path": "consumer.py", "via": "reverse-impact", "depth": 2},
+            ]
+
+
+def test_adjacent_path_with_conflicting_relations_keeps_no_single_label(
+    tmp_path: Path,
+) -> None:
+    for name, source in {
+        "helper.py": "def run(instance): return instance.helper()",
+        "importer.py": "import library",
+        "library.py": "def helper(): return 1",
+    }.items():
+        (tmp_path / name).write_text(source + "\n", encoding="utf-8")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        for root, relation in (("helper.py", "call"), ("importer.py", "imports")):
+            surface = assert_object(cm.changes.impact(root)["surfaces"])
+            (neighbor,) = assert_records(surface["implementation"])
+            assert neighbor["provenance"] == "task-graph-adjacency"
+            assert neighbor["relation"] == relation
+        for changed in (["helper.py", "importer.py"], ["importer.py", "helper.py"]):
+            packet = cm.changes.task_impact("check changed paths", changed)
+            assert assert_object(packet["surfaces"])["implementation"] == [
+                {"path": "library.py", "via": "task-graph-adjacency", "depth": 1}
+            ]
