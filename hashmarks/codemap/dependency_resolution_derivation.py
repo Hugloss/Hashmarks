@@ -8,7 +8,6 @@ from . import dependency_resolution_contract as _contract
 from .dependency_resolution_evidence import (
     _MAX_INVENTORY,
     _canonical,
-    _identifier,
     _identity,
     _objects,
 )
@@ -33,7 +32,7 @@ class DependencyResolutionDerivationMixin:
         self._require_qualified_dependency_observation_v3(observation)
 
         producer = cast("Mapping[str, object]", observation["producer"])
-        adapter_semantics = _identifier(
+        adapter_semantics = _contract.normalized_identifier(
             producer.get("adapter_semantics"),
             label="adapter semantics",
         )
