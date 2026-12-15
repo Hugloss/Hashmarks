@@ -125,6 +125,9 @@ def test_native_typescript_method_reference_flag_is_not_a_call_or_inverse(
         cm.index.sync()
         import_native_scip(cm, source)
         method = _observe(cm, "src/engine.ts::normalize")
+        for alias in (" src/engine.ts::normalize", "src/engine.ts::normalize "):
+            with pytest.raises(ValueError, match="surrounding whitespace"):
+                _observe(cm, alias)
         with pytest.raises(KeyError, match="symbol not found"):
             cm.structure.locality("src/engine.ts::normalize")
     claims = _claims(method)

@@ -6,7 +6,7 @@ import posixpath
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass, field
-from itertools import islice
+from itertools import islice, pairwise
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
@@ -33,6 +33,7 @@ if TYPE_CHECKING:
 
     from hashmarks.python_ast_cache import PythonAstSnapshot
 
+    from .python_binding_scope import SubmoduleImport
     from .repository_source import RepositorySource
 
 
@@ -443,7 +444,9 @@ class RepositoryImports:
         bindings = python_local_call_bindings(caller) if caller is not None else None
         if bindings is not None and bindings.imported_member_writes is None:
             return [], True
-        writes = bindings is not None and bindings.may_have_import_writes()
+        writes = bindings is not None and (
+            bindings.may_have_import_writes() or bool(bindings.submodule_imports)
+        )
         supporting: set[tuple[str, str]] | None = (
             set() if writes or supporting_bindings is not None else None
         )
@@ -481,11 +484,22 @@ class RepositoryImports:
         if snapshot is None:
             return True
         bindings = python_local_call_bindings(snapshot)
-        if not bindings.may_have_import_writes():
+        packages = {
+            path
+            for path, _ in supporting
+            if path != source_path and path.endswith("/__init__.py")
+        }
+        if not bindings.may_have_import_writes() and not (
+            packages and bindings.submodule_imports
+        ):
             return False
         rows = self.reads.file_rows(path for path, _ in supporting)
         for path, exported in supporting:
             module = str(rows.get(path, {}).get("module_name") or "")
+            if path in packages and self._loads_package_member(
+                source_path, bindings.submodule_imports, f"{module}.{exported}"
+            ):
+                return True
             if not module or python_import_member_changed(
                 snapshot,
                 module,
@@ -493,6 +507,86 @@ class RepositoryImports:
                 relative_package=lambda level: self._python_relative_module_candidate(
                     source_path, "." * level
                 ),
+            ):
+                return True
+        return False
+
+    def _loads_package_member(
+        self,
+        source_path: str,
+        imports: frozenset[SubmoduleImport],
+        target: str,
+        *,
+        after: tuple[int, int] = (0, 0),
+    ) -> bool:
+        """A child module can occupy its parent's same-named attribute."""
+        for spelling, position in imports:
+            if position is not None and position <= after:
+                continue
+            module = (
+                self._python_relative_module_candidate(source_path, spelling)
+                if spelling.startswith(".")
+                else spelling
+            )
+            if module == target or module.startswith(target + "."):
+                return True
+        return False
+
+    def _package_child_conflict(self, owner: str, module: str) -> bool:
+        """Check the parent binding independently of the child file's name."""
+        parent, _, child = module.rpartition(".")
+        self.source.ensure_current(owner)
+        snapshot = self._python_binding_snapshot(owner, child)
+        if snapshot is None:
+            return True
+        exports = python_export_bindings(
+            os.path.abspath(os.fspath(self.workspace / owner)),
+            snapshot.identity,
+            snapshot.tree,
+        )
+        binding = exports.binding(child)
+        if (
+            binding.kind in {"ambiguous", "star"}
+            or sum(child in names for names in exports.writes.values()) > 1
+        ):
+            return True
+        if binding.kind == "unknown":
+            return False
+        if binding.module_import is not None:
+            return binding.module_import.name != module
+        # A package may explicitly publish the very module being requested.
+        if binding.kind == "reexport" and len(binding.targets) == 1:
+            return python_import_spelling(owner, parent, binding.targets[0]) != module
+        imports = python_local_call_bindings(snapshot).submodule_imports
+        # A prior 'from . import child' may precede a later reassignment.
+        aliases = python_import_alias_targets(snapshot.tree, child)
+        return (
+            self._loads_package_member(owner, imports, module)
+            or len(aliases) > 16
+            or any(
+                python_import_spelling(owner, parent, target) == module
+                for _, target in aliases
+            )
+        )
+
+    def _module_receiver_conflict(
+        self, module: str, member: str, alias: ast.alias
+    ) -> bool:
+        """A module load and a package attribute can share a spelling."""
+        requested = f"{module}.{member}"
+        if alias.name == requested or alias.name.startswith(requested + "."):
+            return True
+        if "." not in module:
+            return False
+        prefixes = python_module_prefixes(module)
+        self.reads.preload_module_paths(prefixes[1:])
+        for qualified, parent in pairwise(prefixes):
+            owners = self.reads.module_paths(parent)
+            if owners and (
+                len(owners) != 1
+                or not owners[0].endswith("/__init__.py")
+                or self.files.decide(owners[0]).evidence_visibility.value != "source"
+                or self._package_child_conflict(owners[0], qualified)
             ):
                 return True
         return False
@@ -530,7 +624,9 @@ class RepositoryImports:
                     source_path, module, member, snapshot
                 )
             )
-        if python_import_member_changed(
+        if self._module_receiver_conflict(
+            module, member, alias
+        ) or python_import_member_changed(
             snapshot,
             module,
             member if field_name is None else f"{member}.{field_name}",
@@ -815,11 +911,34 @@ class RepositoryImports:
             snapshot = read_python_ast(self.workspace / facade_path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return PythonExportBinding("unknown")
-        return python_export_bindings(
+        exports = python_export_bindings(
             os.path.abspath(os.fspath(self.workspace / facade_path)),
             snapshot.identity,
             snapshot.tree,
-        ).binding(exported_name, before_line=before_line)
+        )
+        observed = exports.binding(exported_name, before_line=before_line)
+        if facade_path.endswith("/__init__.py") and (
+            observed.declaration is not None or observed.kind == "reexport"
+        ):
+            # A package's own publication can follow the child import, as in
+            # 'from .worker import worker'. Only later or deferred loads compete.
+            published = max(
+                (
+                    (stmt.lineno, stmt.col_offset)
+                    for stmt, names in exports.writes.items()
+                    if exported_name in names
+                ),
+                default=(0, 0),
+            )
+            package = self._python_relative_module_candidate(facade_path, ".")
+            if self._loads_package_member(
+                facade_path,
+                python_local_call_bindings(snapshot).submodule_imports,
+                f"{package}.{exported_name}",
+                after=published,
+            ):
+                return PythonExportBinding("ambiguous", observed.targets)
+        return observed
 
     def python_base_binding(
         self,

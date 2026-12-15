@@ -99,10 +99,30 @@ def locality_measurement_identity(
     return locality_identity({"bounds": bounds, "parser_provenance": parser_provenance})
 
 
-CallTargetResolver = Callable[
-    [Mapping[str, object]],
-    tuple[dict[str, object] | None, list[str], bool, bool],
+@dataclass(frozen=True, slots=True)
+class LocalityCandidateSearch:
+    """A full name lookup can still lack a qualified imported receiver."""
+
+    truncated: bool = False
+    receiver_unresolved: bool = False
+
+    @property
+    def complete(self) -> bool:
+        return not (self.truncated or self.receiver_unresolved)
+
+    def contract(self) -> dict[str, object]:
+        return {
+            "completeness": "complete" if self.complete else "incomplete",
+            "truncation": "truncated" if self.truncated else "complete",
+            "negative_evidence_admissible": self.complete,
+            "uniqueness_admissible": self.complete,
+        }
+
+
+LocalityCallTarget = tuple[
+    dict[str, object] | None, list[str], bool, LocalityCandidateSearch
 ]
+CallTargetResolver = Callable[[Mapping[str, object]], LocalityCallTarget]
 
 
 def locality_node_span(row: Mapping[str, object]) -> tuple[int, int] | None:
@@ -171,12 +191,13 @@ def locality_dimensions(
     }
 
 
-def locality_target_parts(target: str, *, strict: bool = False) -> tuple[str, str]:
+def locality_target_parts(target: str) -> tuple[str, str]:
+    """Require an exact selector before and after path normalization."""
     if "::" not in target:
         raise ValueError("structural locality requires an exact path::qualname target")
     raw_path, qualname = target.split("::", 1)
-    path = normalize_relative_path(raw_path.strip(), allow_root=False)
-    if strict and (
+    path = normalize_relative_path(raw_path, allow_root=False)
+    if (
         raw_path != raw_path.strip()
         or path != path.strip()
         or qualname != qualname.strip()
@@ -184,7 +205,6 @@ def locality_target_parts(target: str, *, strict: bool = False) -> tuple[str, st
         raise ValueError(
             "navigation target components cannot have surrounding whitespace"
         )
-    qualname = qualname.strip()
     if not qualname:
         raise ValueError("target path and qualname must be non-empty")
     return path, qualname

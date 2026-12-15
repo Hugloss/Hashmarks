@@ -49,6 +49,12 @@ Python method. A request can use either of two selection methods.
   fail the request. Use the same explicit targets across revisions to avoid
   comparing different samples.
 
+Exact selectors share one parser across profiles, structural locality and
+relationship lookup, including native definitions. Surrounding whitespace in
+either component is invalid, even if it becomes visible only after removing
+`./`. Internal spaces such as `some file.py::run` remain valid. Trimming
+` entry.py::run` could otherwise silently select a different file.
+
 The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
 freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
@@ -218,6 +224,14 @@ Zero observed calls cannot establish
 absence. For a limited row, copy its exact Target into `structural-locality`
 with `--max-depth 1`. Its call and reference limits each support up to 1,024.
 These options do not increase candidate search or verification depth.
+
+Candidate search has two independent qualifications. A lookup can return all
+same-named symbols while an imported receiver remains unresolved. In this
+case the detail reports `completeness="incomplete"` and
+`truncation="complete"`. Neither uniqueness nor negative evidence is
+admissible. Only a clipped candidate list triggers `candidate_search_bounded`
+and the table's `limited: candidates` label. Check unresolved calls and
+callers separately, even when no limit is displayed.
 
 When `caller_reference_bound_complete` is false, check
 `caller_reference_incomplete_reasons` on the target's `coverage`, the locality
@@ -1156,6 +1170,23 @@ by `patch.publish = replacement`, also leaves `svc.publish()` unresolved.
 Relative imports of the written receiver are qualified against the caller's
 indexed package, keeping same-named sibling modules distinct.
 An exact call to `replacement` requires separate call-site evidence.
+
+An explicit `import pkg.publish` can place a module in the same slot as
+`pkg.publish`, a function declared in the package initializer. In that case
+`pkg.publish()` cannot establish a caller of the package function. A
+qualified member such as `pkg.publish.run()` can still resolve when the
+receiver is unambiguous. Conversely, an initializer that re-exports a
+function with `from .publish import publish` can make the dotted receiver
+ambiguous even when the child source file is known. A bare filename match
+cannot settle either question.
+
+The observer uses explicit imports in the caller and supporting sources,
+the indexed package identity and the order of declarations in the initializer.
+A later or deferred child load can compete with a package publication.
+An unconditional declaration following an earlier load can establish a new
+binding. Only the module part of a `from` import is itself an explicit module
+load. The imported names can be ordinary attributes. The observer never
+imports a package or executes its initializer to resolve these cases.
 
 For a computed receiver such as `items[0].save()`, the indexed call spells
 the target `<expression>.save`. The named suffix remains visible without

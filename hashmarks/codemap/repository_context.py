@@ -571,12 +571,10 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
         if source_grammar(path) != "python":
             return candidates[:3], reason
         if kind == "call":
-            resolved, _, unresolved, complete = self.structure._resolve_call_target(
-                edge
-            )
+            resolved, _, unresolved, search = self.structure._resolve_call_target(edge)
             return (
                 [resolved]
-                if resolved is not None and not unresolved and complete
+                if resolved is not None and not unresolved and search.complete
                 else []
             ), reason
         if kind == "import":

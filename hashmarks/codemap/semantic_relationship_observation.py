@@ -5,13 +5,13 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any
 
-from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
 from .lsp_relationship_adapter import lsp_relationship_observation
 from .scip_relationship_adapter import scip_relationship_observations
 from .semantic_relationship_model import content_identity, finish_observation
 from .semantic_relationship_source import RelationshipSourceResolver
+from .structural_locality_model import locality_target_parts
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
@@ -24,13 +24,8 @@ def exact_relationship_target(
     try:
         return codemap._exact_locality_target(target)
     except KeyError:
-        path, name = target.split("::", 1)
-        path = normalize_relative_path(
-            path.strip().replace("\\", "/"), allow_root=False
-        )
-        rows = codemap.store.native_definitions_for_path(
-            path, name=name.strip(), limit=129
-        )
+        path, name = locality_target_parts(target)
+        rows = codemap.store.native_definitions_for_path(path, name=name, limit=129)
         if not rows:
             raise KeyError(
                 f"native relationship subject is missing: {target}"
@@ -52,8 +47,8 @@ def exact_relationship_target(
         return {
             **rows[0],
             "path": path,
-            "name": name.strip(),
-            "qualname": name.strip(),
+            "name": name,
+            "qualname": name,
             "start_line": rows[0]["line"],
         }
 
