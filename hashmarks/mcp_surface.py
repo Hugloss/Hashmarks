@@ -294,10 +294,13 @@ def _changed_paths(values: list[str]) -> list[str]:
         )
     if len(values) > _MAX_CHANGED_PATHS:
         raise McpSurfaceError(f"changed_paths exceeds {_MAX_CHANGED_PATHS} entries")
-    return [
-        _bounded_text(str(value), name="changed path", maximum=4_096)
+    paths = [
+        _bounded_text(value, name="changed path", maximum=4_096, strip=False)
         for value in values
     ]
+    if any(path.isspace() for path in paths):
+        raise McpSurfaceError("changed path must not be empty")
+    return paths
 
 
 class HashmarksMcpSurface:
@@ -1001,7 +1004,9 @@ class HashmarksMcpSurface:
         result_mode: str = "default",
         supplied_observations: list[dict[str, Any]] | None = None,
     ) -> dict[str, object]:
-        target = _bounded_text(target, name="target", maximum=_MAX_QUERY_CHARS)
+        target = _bounded_text(
+            target, name="target", maximum=_MAX_QUERY_CHARS, strip=False
+        )
         max_depth = _bounded_int(max_depth, name="max_depth", minimum=1, maximum=6)
 
         def project() -> dict[str, object]:

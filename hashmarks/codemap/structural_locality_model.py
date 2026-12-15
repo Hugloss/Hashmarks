@@ -171,12 +171,13 @@ def locality_dimensions(
     }
 
 
-def locality_target_parts(target: str, *, strict: bool = False) -> tuple[str, str]:
+def locality_target_parts(target: str) -> tuple[str, str]:
+    """Require an exact selector before and after path normalization."""
     if "::" not in target:
         raise ValueError("structural locality requires an exact path::qualname target")
     raw_path, qualname = target.split("::", 1)
-    path = normalize_relative_path(raw_path.strip(), allow_root=False)
-    if strict and (
+    path = normalize_relative_path(raw_path, allow_root=False)
+    if (
         raw_path != raw_path.strip()
         or path != path.strip()
         or qualname != qualname.strip()
@@ -184,7 +185,6 @@ def locality_target_parts(target: str, *, strict: bool = False) -> tuple[str, st
         raise ValueError(
             "navigation target components cannot have surrounding whitespace"
         )
-    qualname = qualname.strip()
     if not qualname:
         raise ValueError("target path and qualname must be non-empty")
     return path, qualname

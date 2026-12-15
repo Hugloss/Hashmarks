@@ -175,6 +175,11 @@ Hashmarks intentionally exposes a small read-only repository-intelligence tool c
 | `repository_evidence` | exact evidence bindings, explicit changed-path coverage, or supplied verification membership with native source qualification |
 | `repository_findings` | existing bounded import, cache, and concurrency repository findings |
 
+Pass exact `path::qualname` selectors to `structural_locality` and
+`navigation_profile`. Surrounding whitespace in a selector component fails
+the request. In contrast, reported paths in `changed_paths` are literal
+filenames. MCP preserves their spaces and rejects blank or non-string entries.
+
 ### Backend changed-line correspondence (B01–B05)
 
 `change_impact` now optionally accepts `changed_line_spans` alongside the

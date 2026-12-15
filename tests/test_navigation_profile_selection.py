@@ -135,4 +135,4 @@ def test_explicit_target_rejects_whitespace_exposed_by_normalization(
     target: str,
 ) -> None:
     with pytest.raises(ValueError, match="surrounding whitespace"):
-        locality_target_parts(target, strict=True)
+        locality_target_parts(target)

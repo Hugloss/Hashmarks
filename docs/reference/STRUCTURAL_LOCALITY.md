@@ -49,6 +49,12 @@ Python method. A request can use either of two selection methods.
   fail the request. Use the same explicit targets across revisions to avoid
   comparing different samples.
 
+Exact selectors share one parser across profiles, structural locality and
+relationship lookup, including native definitions. Surrounding whitespace in
+either component is invalid, even if it becomes visible only after removing
+`./`. Internal spaces such as `some file.py::run` remain valid. Trimming
+` entry.py::run` could otherwise silently select a different file.
+
 The native `hashmarks.navigation-profile.v1` JSON packet includes provenance,
 freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.

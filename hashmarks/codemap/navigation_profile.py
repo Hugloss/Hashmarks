@@ -86,9 +86,7 @@ def _selection(
         raise ValueError(f"provide 1 to {MAX_NAVIGATION_TARGETS} exact targets")
     if not all(isinstance(item, str) for item in targets):
         raise ValueError("targets must be path::qualname strings")
-    canonical = tuple(
-        "::".join(locality_target_parts(item, strict=True)) for item in targets
-    )
+    canonical = tuple("::".join(locality_target_parts(item)) for item in targets)
     if len(set(canonical)) != len(canonical):
         raise ValueError("duplicate navigation target")
     return _Selection(canonical, "", len(canonical))
