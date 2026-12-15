@@ -63,10 +63,10 @@ runtime binding changed.
 
 ### Follow-up evidence and validation
 
-The [extension manifest](evidence/navigation-profile-fixes/extension-validation.json)
+The [extension manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/extension-validation.json)
 contains exact fixture bytes, before/after call projections, source hashes,
 commands, independent review and the initial head's native CI record. The
-[test output](evidence/navigation-profile-fixes/extension-test-output.txt)
+[test output](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/extension-test-output.txt)
 retains all three failing regression stages and the combined successful runs.
 
 | Check | Result |
@@ -90,7 +90,7 @@ unavailable-grammar fallback runs on Python 3.11 and is skipped on Python 3.12.
 All 16 original import-write fixtures now give their expected results. Seven
 previous false exact resolutions withdraw; the unaffected and already-uncertain
 controls retain their intended meaning. The
-[new self-profile](evidence/navigation-profile-fixes/extension-self-profile.json)
+[new self-profile](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/extension-self-profile.json)
 still follows the public facade into its implementation: 30 context lines,
 two symbols, two files and zero external/unindexed outgoing calls. It was
 captured before adding this extension note and evidence.
@@ -136,11 +136,11 @@ The same explicit public facade now reaches its implementation:
 | External or unindexed outgoing calls | 1 | 0 |
 
 The implementation function also gains the facade as one exact caller. The
-[candidate packet](evidence/navigation-profile-fixes/navigation-public-after.json)
+[candidate packet](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/navigation-public-after.json)
 retains the observed repository/source identities, dimensions and bounds. It was
 captured before the incoming documentation and this qualification report were
 added; the
-[source/test hashes](evidence/navigation-profile-fixes/validation.json) bind the
+[source/test hashes](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/validation.json) bind the
 measured implementation. The release-side packets remain in PR #541.
 
 This is improved repository-edge recall. Context size is not an effort score,
@@ -164,14 +164,14 @@ intermediate candidates and now have passing regressions.
 
 ## Projection preservation and locality limits
 
-The [complete before/after observations](evidence/navigation-profile-fixes/projection-observations.json)
+The [complete before/after observations](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/projection-observations.json)
 retain the nine-file fixture and four public packets: relationship impact, task
 impact, freshness map and cross-repository evidence. All four canonical JSON
 hashes match, including packet identities; no fields were scrubbed. New tests
 also cover nonexclusive role order, missing paths, arbitrary mappings, absent
 versus null fields, ambiguous ownership, and field order.
 
-The [locality comparison](evidence/navigation-profile-fixes/projection-locality.json)
+The [locality comparison](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/projection-locality.json)
 uses one fixed observer on corresponding declarations in eight exact source
 files. Both sides use depth 2, a 1,024-call bound and a 1,024-reference bound.
 This limited source scope is explicit; it does not prove complete callers across
@@ -192,9 +192,9 @@ not close the repository's complete structural-locality requirement for NP-3.
 
 ## Validation
 
-The [validation manifest](evidence/navigation-profile-fixes/validation.json)
+The [validation manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/validation.json)
 records exact commands, file hashes, runtime versions and exclusions. The
-[retained output](evidence/navigation-profile-fixes/validation-output.txt)
+[retained output](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/validation-output.txt)
 includes the unsuccessful baseline service tests as well as successful checks.
 
 | Check | Result |
@@ -221,7 +221,7 @@ tests still require an environment that permits Unix sockets; no test or product
 behavior was changed to conceal that host limitation.
 
 For table presentation, the retained
-[production table](evidence/navigation-profile-fixes/production-table-after.txt)
+[production table](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-fixes/production-table-after.txt)
 renders the frozen release packet with the new formatter. Group terms and keys
 remain escaped for terminal display, and omitted site counts are explicit.
 

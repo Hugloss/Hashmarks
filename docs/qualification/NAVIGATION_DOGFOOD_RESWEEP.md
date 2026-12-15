@@ -18,7 +18,7 @@ observing implementation have separate identities in the evidence.
 
 ## What the real-source replay retained
 
-The [public corpus manifest](evidence/navigation-dogfood-resweep/self/manifest.json)
+The [public corpus manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/self/manifest.json)
 pins sixteen exact Hashmarks source files, their original paths, Git blob
 identities and SHA256 digests. The corpus contains 304,990 source bytes from
 the original replay baseline. Observer implementations change between runs;
@@ -44,8 +44,8 @@ claiming complete resolution.
 
 Current source also exposes parser provenance, target language, coverage and
 bounded-static Python call analysis. The
-[release comparison](evidence/navigation-dogfood-resweep/self/comparison.json)
-and [candidate comparison](evidence/navigation-dogfood-resweep/self/candidate-comparison.json)
+[release comparison](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/self/comparison.json)
+and [candidate comparison](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/self/candidate-comparison.json)
 retain the actual packets and field comparisons. No new generic defect was
 found in this bounded natural-source corpus. Sixteen selected files cannot
 establish completeness over the full Hashmarks repository.
@@ -93,9 +93,9 @@ Artifact-key domain **v6** retires old coerced or lost column projections
 through the existing index owner. This entails a one-time rebuild of older
 derived artifacts; it adds no second cache or migration framework.
 
-The [before observations](evidence/navigation-dogfood-resweep/hashmarks-resweep-byte-columns-before.json),
-[follow-up controls](evidence/navigation-dogfood-resweep/hashmarks-resweep-source-boundary-controls.json)
-and [after observations](evidence/navigation-dogfood-resweep/hashmarks-source-column-after.json)
+The [before observations](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-resweep-byte-columns-before.json),
+[follow-up controls](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-resweep-source-boundary-controls.json)
+and [after observations](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-source-column-after.json)
 retain invalid cases and positive controls. Oversized line endpoints were
 already rejected and remain **NO_CHANGE**. Beyond-EOF line ownership is also
 already repaired by #553; the new repair extends qualification to columns and
@@ -136,8 +136,8 @@ This does not attempt to infer arbitrary runtime values.
 | Parameter, parenthesized parameter, default parameter, local `const`, local `let`, captured binding | Six qualified associations despite the shadow loader | Six unknown facts; unsupported associations withheld |
 | Optional indirect call, sequence indirect call, unrelated execution scope | Three qualified repository-owner controls | All three remain qualified |
 
-The [before](evidence/navigation-dogfood-resweep/hashmarks-resweep-eval-binding-before.json)
-and [after](evidence/navigation-dogfood-resweep/hashmarks-resweep-eval-binding-after.json)
+The [before](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-resweep-eval-binding-before.json)
+and [after](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-resweep-eval-binding-after.json)
 witnesses retain exact fixture bytes and runtime results. Typed wrappers and
 property-call controls also have focused regression coverage.
 
@@ -167,8 +167,8 @@ leaves optional syntax qualification unknown and keeps negative evidence
 inadmissible. This does not establish that their parsers are unavailable or
 that every construct in those languages is unsupported.
 
-The [language observations](evidence/navigation-dogfood-resweep/native-resweep-observations.json)
-and [candidate replay](evidence/navigation-dogfood-resweep/native-resweep-candidate.json)
+The [language observations](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/native-resweep-observations.json)
+and [candidate replay](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/native-resweep-candidate.json)
 preserve the exact fixtures and limits. Navigation's indexed JavaScript call
 analysis remains unavailable in these fixtures; declaration discovery is not
 proof of call-graph coverage. Source-binding call-site facts remain a separate
@@ -246,7 +246,7 @@ changed during the publication follow-up also pass scoped ty and Pyright.
 The archive replays the affected source and relationship tests after the
 selected-row correction.
 
-The final [validation record](evidence/navigation-dogfood-resweep/validation.json)
+The final [validation record](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/validation.json)
 binds integration tests, static checks, source hashes and artifact extraction.
 The deterministic ZIP contains the complete local source checkpoint
 `721bbd91605f2beb2be397ae5cd7db7004798271`, including the hygiene and CI
@@ -256,8 +256,8 @@ identical to that qualified checkpoint. The package itself is unchanged from
 `909c76cead6e7b4f2d5453c3788842b3fa8d2250`, where the final frozen-corpus
 observations were captured. The final PR commit and
 tree identify the published review separately from that local checkpoint.
-The [source receipt](evidence/navigation-dogfood-resweep/hashmarks-source-column-manifest.json)
-and [relationship receipt](evidence/navigation-dogfood-resweep/hashmarks-resweep-relationship-proof-summary.json)
+The [source receipt](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-source-column-manifest.json)
+and [relationship receipt](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-dogfood-resweep/hashmarks-resweep-relationship-proof-summary.json)
 retain per-phase results and failures. Broad early self runs against a changing
 checkout were discarded; only the frozen-corpus comparisons above are used.
 

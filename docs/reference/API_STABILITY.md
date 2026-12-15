@@ -131,9 +131,16 @@ repository authorities. Neither field grants documentation-only, execution or
 merge authority; unknown consumer coverage and unobserved LFS objects remain
 explicit. See [Source observation](SOURCE_OBSERVATION.md#content-kind-and-git-lfs-observations).
 
-Structural operations use `CodeMap.structure.search()` and `.locality()`, with
-their existing evidence schemas and bounds. The old root methods are removed.
-Pure packet comparisons are imported from their defining modules:
+Structural operations use `CodeMap.structure.search()`, `.locality()` and
+`.navigation_profile()`. The `hashmarks` package exports
+`navigation_target_evidence()` for a detached `NavigationTargetEvidence` view.
+With overlap enabled, `overlap_evidence_page()` returns a
+`NavigationOverlapEvidencePage` for one family. `overlap_evidence_pages()`
+returns all five in `OVERLAP_EVIDENCE_FAMILIES` order. These helpers read the
+supplied packet. Only a live profile request checks source freshness.
+See [navigation examples](STRUCTURAL_LOCALITY.md#public-reuse-by-other-consumers).
+
+Pure packet comparisons are imported from their defining modules.
 `hashmarks.codemap.structural_locality_delta.structural_locality_delta` and
 `hashmarks.codemap.semantic_relationship_delta.semantic_relationship_delta`.
 Their former package-level callable aliases are removed because Python submodule

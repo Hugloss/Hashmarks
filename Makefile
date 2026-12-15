@@ -463,7 +463,7 @@ release-prepare:
 	@$(UV) lock --check
 	@printf '%s\n' \
 	  'Release mechanics prepared and uv.lock refreshed.' \
-	  'Next: replace the Development placeholder in CHANGELOG.md, review the diff, then run make release-check.'
+	  'Review CHANGELOG.md, replace any Development placeholder, then run make release-check.'
 
 release-check:
 	@$(MAKE) --no-print-directory lock-check
@@ -473,7 +473,7 @@ release-check:
 	@printf '\n%s\n' \
 	  '========================================' \
 	  ' HASHMARKS RELEASE CHECK: LOCAL PREFLIGHT PASS' \
-	  ' Pull-request CI owns native Linux/WSL + Windows standalone qualification.' \
+	  ' Full qualification and Publish run native Linux/WSL and Windows standalone checks.' \
 	  ' Publish owns exact-source release aggregation and GitHub Release publication.' \
 	  '========================================'
 

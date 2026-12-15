@@ -68,7 +68,7 @@ receives the same five-grammar observation scope. Responsibility decision:
 
 ## Evidence and retained limits
 
-The [source validation record](evidence/navigation-review-followup/validation.json)
+The [source validation record](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/validation.json)
 binds the changed owners, test membership and commands. All local execution used
 CPUs 0 and 1; the source rings used CPython 3.11.18 and frozen dependencies.
 
@@ -88,8 +88,8 @@ replays, earlier runs and prior CI are not added to that total. The PR records
 the final source tree, deterministic archive and independent extraction after
 the evidence is frozen.
 
-The [coordinate before](evidence/navigation-review-followup/coordinate-types-before.json)
-and [after](evidence/navigation-review-followup/coordinate-types-after.json)
+The [coordinate before](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/coordinate-types-before.json)
+and [after](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/coordinate-types-after.json)
 observations retain every tested input and phase:
 
 | Provider coordinates | Accepted before | Accepted after |
@@ -102,19 +102,19 @@ observations retain every tested input and phase:
 
 The six observations per input cover two identical source files across cold
 indexing, reopening and a fresh workspace using the shared artifact cache. The
-[ordering failure](evidence/navigation-review-followup/coordinate-order-before.json)
-and [repaired observation](evidence/navigation-review-followup/coordinate-order-after.json)
+[ordering failure](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/coordinate-order-before.json)
+and [repaired observation](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/coordinate-order-after.json)
 retain the multi-declaration case. The
-[initial failed ring](evidence/navigation-review-followup/initial-coordinate-validation.json)
+[initial failed ring](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/initial-coordinate-validation.json)
 records 75 passes and 25 failures: nine ordering failures plus sixteen incorrect
 new test assertions that overlooked the valid `TIMEOUT` binding. The production
 defect and test expectations were corrected before the final passing ring.
 
-The [MCP before](evidence/navigation-review-followup/mcp-before.json) and
-[after](evidence/navigation-review-followup/mcp-after.json) synthetic controls
+The [MCP before](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/mcp-before.json) and
+[after](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/mcp-after.json) synthetic controls
 record the requested tools and rejection of inconsistent implementation
 identities. The separate
-[exact executable evidence](evidence/navigation-review-followup/native-qualification.json)
+[exact executable evidence](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-review-followup/native-qualification.json)
 retains the real CLI/MCP commands, receipt and source mismatch control. The
 executable was built once for this final candidate using CPython 3.14.10 and
 PyInstaller 6.22.3 through the unchanged standalone build owner.

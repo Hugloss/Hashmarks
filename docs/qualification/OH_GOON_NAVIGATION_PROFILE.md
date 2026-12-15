@@ -58,7 +58,7 @@ parameter-default boundaries. The production result remains bounded lexical
 evidence: it does not prove execution, successful evaluation or complete loader
 semantics, and JavaScript exact call analysis stays unavailable.
 
-The [validation manifest](evidence/oh-goon-resweep-20261213/validation.json)
+The [validation manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/oh-goon-resweep-20261213/validation.json)
 links the retained native packets, failed and successful regression output,
 fixture drivers, independent review controls and source-archive proof.
 
@@ -102,7 +102,7 @@ are disjoint from this repair; that check does not claim combined execution.
 Both PRs subsequently merged. A separate local integration at main
 `2d02c355576f02002729721fa90f7aac681c66e4`, plus exactly the eight-file source
 repair, produced tree `c7d12b8b4b58a03065384fe3b0b55476c1f560f5` and passed all
-182 focused tests. The [integration receipt](evidence/oh-goon-resweep-20261213/main-integration-receipt.json)
+182 focused tests. The [integration receipt](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/oh-goon-resweep-20261213/main-integration-receipt.json)
 records the imported source paths, unchanged combined tree and per-file test
 counts. The frozen source-archive and corpus proofs keep their original pins.
 
@@ -120,9 +120,9 @@ identity, bounds, coverage, selection, summary, full targets, negative-evidence
 and execution fields. The historical producer used Python 3.14.10; this replay
 uses 3.12.16, so this is observed retention without a timing comparison.
 
-The [historical comparison](evidence/oh-goon-resweep-20261213/historical-comparison-312.json)
+The [historical comparison](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/oh-goon-resweep-20261213/historical-comparison-312.json)
 retains that earlier request evidence. The completed
-[matched comparison](evidence/oh-goon-resweep-20261213/replay-comparison.json)
+[matched comparison](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/oh-goon-resweep-20261213/replay-comparison.json)
 contains six main/candidate pairs: three requests on each of the two Oh-Goon
 revisions, producing twelve raw profile packets. All six pairs have identical
 selected-source hashes and zero semantic differences across full targets,
@@ -240,7 +240,7 @@ The repair keeps cache transport separate from span qualification. The existing
 artifact-key version is advanced, so an upgrade requires one fresh index pass;
 the SQLite schema and cache ownership remain unchanged.
 
-The [continuation validation record](evidence/navigation-profile-boundaries/round4/validation.json)
+The [continuation validation record](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-boundaries/round4/validation.json)
 binds the changed source and regression files, baseline failures, controls and
 validation scope. Its 49 new regression cases yield 27 failures and 22 passes on
 the unchanged previous head; two failures additionally exercise the new callee
@@ -278,7 +278,7 @@ Oh-Goon workflow, not five newly observed failures in the frozen consumer.
 | H10 — repository-root directory imports | Relative `./` or `../` imports lost directory-index candidates when normalization reached the repository root. Nested directories worked. | Preserve root `index.*` candidates while retaining the existing suffix order, repository boundary, ambiguity and visibility qualifications. |
 | H11 — standalone qualification mismatch | The release check accepted a real navigation packet after per-target capability fields were removed or overstated, or after the admitted inventory contradicted its observed declarations. | Check language and unavailable call analysis on every fixture target, plus all three admitted files and no exclusions. Existing aggregate language checks and additive observations remain intact. |
 
-The [validation manifest](evidence/navigation-profile-boundaries/validation.json)
+The [validation manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-profile-boundaries/validation.json)
 records exact source hashes, fixture observations, commands, failed baseline
 controls, repaired controls and validation scope. Its adjacent transcripts retain
 the unsuccessful stages. This is a bounded regression study, not a new benchmark
@@ -353,7 +353,7 @@ state directories outside the checkout; the workspace artifact cache was shared.
 Each profile reported generation 1, current evidence from explicit synchronization,
 `execution_effect=none`, and `negative_evidence_admissible=false`.
 
-The [retained evidence](evidence/oh-goon-navigation-profile-v0.37.0.json) contains
+The [retained evidence](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/oh-goon-navigation-profile-v0.37.0.json) contains
 complete native profile/outline JSON objects, the actual terminal table, command
 receipts, stdout digests, selected CodeMap diagnostics, read-only inventory
 queries, the wheel environment, and newline probe bytes. Only command host-path

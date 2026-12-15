@@ -234,7 +234,7 @@ A deterministic source ZIP is replayed from an independent extraction before
 publication. The PR description records its exact tree, archive digest and
 focused replay result; those self-referential archive details are kept outside
 the archive. The [reproduction notes](evidence/navigation-retention-20261213/REPRODUCE.md)
-and [manifest](evidence/navigation-retention-20261213/manifest.json) identify the
+and [manifest](https://github.com/Hugloss/Hashmarks/blob/eda97ae9055d61bf889a608950d8811ee9de1c4a/docs/qualification/evidence/navigation-retention-20261213/manifest.json) identify the
 retained fixture, profile, negative-result and validation evidence.
 
 The sweep does not qualify a standalone executable, Windows behavior, every

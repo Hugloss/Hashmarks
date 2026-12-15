@@ -131,11 +131,10 @@ Hashmarks keeps one long-lived source authority: `main`. Do not introduce a perm
 
 A public release is an explicit reviewed promotion from `main`:
 
-1. run `make release-prepare VERSION=X.Y.Z` on a release branch; it updates the package/runtime/README versions, lock, changelog placeholder, and `.github/release-request.toml` together;
-2. replace the changelog placeholder with public notes and run `make release-check`;
-3. review and merge that one release pull request after CI passes;
-4. the merge commit is the release source identity;
-5. the Publish workflow validates the request against that exact merge commit, runs release qualification, creates a draft GitHub Release for `v<version>`, uploads and re-verifies the qualified artifacts, then publishes the release.
+1. Collect public notes under the first `## Unreleased` heading in `CHANGELOG.md`. Run `make release-prepare VERSION=X.Y.Z` on a release branch to date those notes and update the package, runtime, README, lock and release request.
+2. Review the [exact release notes](../docs/maintainers/RELEASING.md#normal-release). If preparation created a `Development` placeholder, replace it with a dated section and public notes. Run `make release-check`.
+3. Review and merge the release pull request after CI passes. The merge commit identifies the exact release source.
+4. Publish validates the request against that commit, qualifies the packages and creates a draft GitHub Release for `v<version>`. It verifies uploaded artifacts before publishing.
 
 The release request is an auditable trigger record, not a second version authority. After a release, it may continue to name the last released version while normal development advances `pyproject.toml`; publication happens only when a later reviewed pull request changes the request record again. A manual workflow rerun must still satisfy the exact request/package/changelog checks and must not replace an already published tag.
 

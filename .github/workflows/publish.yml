@@ -31,11 +31,13 @@ jobs:
       - name: Checkout reviewed release request
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: workflow
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
       - id: request
         name: Resolve reviewed release request
+        working-directory: workflow
         env:
           DISPATCH_SOURCE_SHA: ${{ inputs.source_sha }}
           TRIGGER_SOURCE_SHA: ${{ github.sha }}
@@ -85,10 +87,12 @@ jobs:
       - name: Checkout exact release source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: source
           ref: ${{ steps.request.outputs.source_sha }}
           fetch-depth: 0
           persist-credentials: false
       - name: Verify release source is reachable from current main
+        working-directory: source
         env:
           RELEASE_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
         run: |
@@ -104,16 +108,19 @@ jobs:
           RELEASE_SOURCE_SHA: ${{ steps.request.outputs.source_sha }}
           REQUESTED_VERSION: ${{ steps.request.outputs.requested_version }}
         run: |
+          python3 workflow/scripts/release_contract.py validate-release-notes \
+            --root source --version "$REQUESTED_VERSION"
           python3 - <<'PY'
           import os
           import pathlib
           import subprocess
           import tomllib
 
-          root = pathlib.Path(".")
+          root = pathlib.Path("source")
           source_sha = os.environ["RELEASE_SOURCE_SHA"]
           observed_sha = subprocess.check_output(
               ["git", "rev-parse", "HEAD"],
+              cwd=root,
               text=True,
           ).strip()
           if observed_sha != source_sha:
@@ -129,25 +136,6 @@ jobs:
           if requested != version:
               raise SystemExit(
                   f"release request/version mismatch: request={requested!r} project={version!r}"
-              )
-
-          changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-          heading = f"## {version} — "
-          if changelog.count(heading) != 1:
-              raise SystemExit(
-                  f"CHANGELOG.md must contain exactly one {version} heading"
-              )
-          section = changelog.split(heading, 1)[1].split("\n## ", 1)[0]
-          lines = section.splitlines()
-          heading_label = lines[0].strip() if lines else ""
-          if not heading_label or "development" in heading_label.lower():
-              raise SystemExit(f"CHANGELOG.md still marks {version} as Development")
-          body = "\n".join(lines[1:]).strip()
-          if not body:
-              raise SystemExit(f"CHANGELOG.md has no public release notes for {version}")
-          if "replace this development placeholder" in body.lower():
-              raise SystemExit(
-                  f"CHANGELOG.md still contains the {version} release placeholder"
               )
 
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
@@ -486,22 +474,9 @@ jobs:
         env:
           RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
-          python3 - <<'PY'
-          import os
-          import pathlib
-
-          version = os.environ["RELEASE_VERSION"]
-          changelog = pathlib.Path("source/CHANGELOG.md").read_text(encoding="utf-8")
-          marker = f"## {version} — "
-          start = changelog.index(marker)
-          remainder = changelog[start:]
-          boundary = remainder.find("\n## ", len(marker))
-          section = remainder if boundary < 0 else remainder[:boundary]
-          pathlib.Path("release/release-notes.md").write_text(
-              section.rstrip() + "\n",
-              encoding="utf-8",
-          )
-          PY
+          python3 workflow/scripts/release_contract.py validate-release-notes \
+            --root source --version "$RELEASE_VERSION" \
+            --output release/release-notes.md
       - name: Verify any existing release tag resolves to this exact merge SHA
         env:
           RELEASE_TAG: ${{ needs.prepare.outputs.tag }}

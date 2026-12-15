@@ -64,6 +64,14 @@ def test_sdist_archive_does_not_reintroduce_repository_only_material(
     roots = {path.parts[0] for path in relative}
     assert roots == EXPECTED_SDIST_ROOTS
 
+    evidence = Path("docs/qualification/evidence")
+    guides = {
+        path.relative_to(hashmarks_build.ROOT)
+        for path in (hashmarks_build.ROOT / evidence).rglob("*.md")
+    }
+    assert guides
+    assert {path for path in relative if path.is_relative_to(evidence)} == guides
+
 
 def test_extracted_sdist_rebuilds_the_direct_wheel_byte_identically(
     tmp_path: Path,
