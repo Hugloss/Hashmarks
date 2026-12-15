@@ -27,6 +27,13 @@ def test_only_hashmarks_code_paths_can_enter_hot_function_receipt(
     assert cpu._owner_bucket("codemap/source_member_reuse.py") == (
         "source_qualification"
     )
+    for module in (
+        "codemap/python_exports.py",
+        "codemap/python_binding_scope.py",
+        "codemap/python_bindings.py",
+        "codemap/python_call_bindings.py",
+    ):
+        assert cpu._owner_bucket(module) == "python_binding_observation"
 
 
 def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
@@ -49,6 +56,13 @@ def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
             0.10,
             {},
         ),
+        (str(root / "codemap" / "python_exports.py"), 13, "_binding_writes"): (
+            2,
+            2,
+            0.05,
+            0.07,
+            {},
+        ),
         (str(private), 1, "SECRET_CONSUMER_NAME"): (2, 2, 0.03, 0.03, {}),
     }
     monkeypatch.setattr(
@@ -62,6 +76,7 @@ def test_cpu_profile_summarizes_exclusive_owners_and_nonadditive_anchors(
     )
     assert buckets["index_lifecycle_and_store"] == 10.0
     assert buckets["overlap_derived_evidence"] == 20.0
+    assert buckets["python_binding_observation"] == 25.0
     assert buckets["external_stdlib_or_native"] == 15.0
     anchors = cast("dict[str, dict[str, object]]", report["inclusive_root_calls"])
     assert anchors["index_sync"] == {
