@@ -94,7 +94,11 @@ def test_publish_job_separates_release_machinery_from_source_bytes() -> None:
     assert "path: source" in publish
     assert "python3 workflow/scripts/release_contract.py verify" in publish
     assert "--root source" in publish
-    assert 'pathlib.Path("source/CHANGELOG.md")' in publish
+    assert (
+        "python3 workflow/scripts/release_contract.py validate-release-notes" in publish
+    )
+    assert '--root source --version "$RELEASE_VERSION"' in publish
+    assert "--output release/release-notes.md" in publish
     assert 'git -C source rev-list -n 1 "$RELEASE_TAG"' in publish
     assert "GH_REPO: ${{ github.repository }}" in publish
 
@@ -109,8 +113,13 @@ def test_publish_workflow_binds_reviewed_release_authority() -> None:
     assert 'git -C source rev-list -n 1 "$RELEASE_TAG"' in text
     assert 'if [ "$tag_commit" != "${{ needs.prepare.outputs.source_sha }}" ]' in text
     assert "Materialize reviewed changelog section as release notes" in text
-    assert "replace this development placeholder" in text
-    assert "has no public release notes for" in text
+    prepare = text.split("  build:\n", 1)[0]
+    assert "path: workflow" in prepare and "working-directory: workflow" in prepare
+    assert "path: source" in prepare and "working-directory: source" in prepare
+    assert (
+        "python3 workflow/scripts/release_contract.py validate-release-notes" in prepare
+    )
+    assert '--root source --version "$REQUESTED_VERSION"' in prepare
     assert "--draft" in text
     assert 'gh release edit "$RELEASE_TAG" --draft=false' in text
 

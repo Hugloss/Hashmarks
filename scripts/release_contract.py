@@ -105,28 +105,49 @@ def _expected_tag(root: Path) -> str:
     return f"v{_project(root)['version']}"
 
 
-def validate_release_notes(root: Path, version: str) -> None:
+def changelog_sections(changelog: str) -> tuple[str, str, list[str]]:
+    """Split the preamble, pending notes and release sections at level-two headings."""
+    preamble, *sections = re.split(r"(?m)(?=^##[ \t]+)", changelog)
+    pending = None
+    for index, section in enumerate(sections):
+        heading, _, body = section.partition("\n")
+        if heading[2:].strip() != "Unreleased":
+            continue
+        if index != 0:
+            raise ValueError("CHANGELOG.md must put Unreleased first and only once")
+        pending = body
+    if pending is None:
+        return preamble, "", sections
+    return preamble, pending, sections[1:]
+
+
+def validate_release_notes(root: Path, version: str) -> str:
+    """Return exactly the validated public section for the selected release."""
     if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version) is None:
         raise ValueError(f"invalid release version: {version!r}")
 
     changelog = (root.resolve() / "CHANGELOG.md").read_text(encoding="utf-8")
+    _, pending, sections = changelog_sections(changelog)
+    if pending.strip():
+        raise ValueError(f"CHANGELOG.md has Unreleased notes outside {version}")
     marker = f"## {version} — "
-    if changelog.count(marker) != 1:
+    matches = [section for section in sections if section.startswith(marker)]
+    if len(matches) != 1:
         raise ValueError(f"CHANGELOG.md must contain exactly one {version} heading")
 
-    section = changelog.split(marker, 1)[1].split("\n## ", 1)[0]
-    lines = section.splitlines()
-    heading_label = lines[0].strip() if lines else ""
+    section = matches[0]
+    heading, _, body = section.partition("\n")
+    heading_label = heading.removeprefix(marker).strip()
     if not heading_label or "development" in heading_label.lower():
         raise ValueError(f"CHANGELOG.md still marks {version} as Development")
 
-    body = "\n".join(lines[1:]).strip()
-    if not body:
+    if not body.strip():
         raise ValueError(f"CHANGELOG.md has no public release notes for {version}")
     if "replace this development placeholder" in body.lower():
         raise ValueError(
             f"CHANGELOG.md still contains the {version} release placeholder"
         )
+    return section.rstrip() + "\n"
 
 
 def _release_request_version(root: Path) -> tuple[str, bool]:
@@ -1142,6 +1163,9 @@ def _add_validation_commands(sub: SubParsers) -> None:
     release_notes = sub.add_parser("validate-release-notes")
     release_notes.add_argument("--root", default=".")
     release_notes.add_argument("--version", required=True)
+    release_notes.add_argument(
+        "--output", type=Path, help="Write the validated Markdown section"
+    )
 
     candidate = sub.add_parser("validate-release-candidate")
     candidate.add_argument("--root", default=".")
@@ -1236,6 +1260,14 @@ def _run_validate_tag(args: argparse.Namespace, root: Path) -> int:
             f"release tag mismatch: expected {expected!r}, got {args.tag!r}"
         )
     _log_command_output(f"Hashmarks release tag: PASS ({expected})")
+    return 0
+
+
+def _run_validate_release_notes(args: argparse.Namespace, root: Path) -> int:
+    section = validate_release_notes(root, args.version)
+    if args.output is not None:
+        args.output.write_text(section, encoding="utf-8")
+    _log_command_output(f"Hashmarks release notes: PASS ({args.version})")
     return 0
 
 
@@ -1335,9 +1367,7 @@ def _run_command(args: argparse.Namespace) -> int:
     if args.command == "validate-tag":
         result = _run_validate_tag(args, root)
     elif args.command == "validate-release-notes":
-        validate_release_notes(root, args.version)
-        _log_command_output(f"Hashmarks release notes: PASS ({args.version})")
-        result = 0
+        result = _run_validate_release_notes(args, root)
     elif args.command == "validate-release-candidate":
         version = validate_release_candidate(
             root, base_ref=args.base_ref, normal_only=args.normal_only

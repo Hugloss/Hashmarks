@@ -10,14 +10,26 @@ Prepare the mechanical release edits with one command:
 make release-prepare VERSION=X.Y.Z
 ```
 
-That command:
+The command updates `pyproject.toml`, `hashmarks/_version.py` and the README
+package version. It resets `.github/release-request.toml` to a version-only
+request, removing any retry fields. It dates the leading `## Unreleased`
+section with the UTC day of preparation and refreshes and checks `uv.lock`.
 
-- updates `pyproject.toml`, `hashmarks/_version.py`, and the README package version;
-- resets `.github/release-request.toml` to a normal release request containing only the new version, so an old retry `source_sha` or `publication_attempt` cannot leak into a new release;
-- inserts a deliberately non-publishable `Development` section at the top of `CHANGELOG.md`;
-- refreshes and checks the committed `uv.lock`.
+Keep pending notes together under one leading `## Unreleased` heading. If
+that section is absent or empty, preparation creates a `Development`
+placeholder. Replace it with a dated heading and public notes before review.
 
-Then replace the `Development` changelog heading and placeholder bullet with concise public release notes. Review the diff and run:
+Preview the exact Markdown that Publish will use. The validator rejects
+stranded Unreleased notes, duplicate release headings and placeholders.
+
+```bash
+notes=$(mktemp)
+python3 scripts/release_contract.py validate-release-notes --version X.Y.Z \
+  --output "$notes"
+cat "$notes"
+```
+
+Review the notes and the release diff, then run
 
 ```bash
 make release-check
@@ -80,6 +92,15 @@ flag off so the optional syntax extra remains optional. CLI and MCP fixtures eac
 exercise five grammars; neither attests that all advertised parsers are packaged.
 
 Wheel and sdist users can still opt into native parsing with the `syntax` extra.
+
+## Python distribution contents
+
+`make artifact-check` installs the wheel and source distribution separately.
+Both installs must expose the public navigation helpers and return the next
+group and site pages from a small Python repository. The source distribution
+ships the reports and Markdown reproduction guides. Links to the raw evidence
+point to the Git revision containing the recorded files. Keep logs, captured
+packets and replay scripts under `docs/qualification/evidence/` in the checkout.
 
 ## Full qualification
 
