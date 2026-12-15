@@ -214,7 +214,7 @@ class RepositoryStructure(ReadScopeOwner):
         self, path: str, source: str, name: str, line: int, snapshot: PythonAstSnapshot
     ) -> PythonExportBinding:
         if source and python_function_scope_binds(
-            snapshot.function_definitions_by_qualname, source, name
+            snapshot, source, name, absolute_path=str(self.workspace / path)
         ):
             if self.files.decide(path).evidence_visibility is EvidenceVisibility.SOURCE:
                 return python_function_import(snapshot, source, name, line)

@@ -212,13 +212,50 @@ def _symbol_from(value: dict[str, object]) -> SymbolRecord:
     )
 
 
-def _edge_from(value: dict[str, object]) -> EdgeRecord:
-    return EdgeRecord(
-        source=None if value.get("source") is None else str(value["source"]),
-        kind=str(value["kind"]),
-        target=str(value["target"]),
-        line=None if value.get("line") is None else int(cast(int, value["line"])),
-        confidence=str(value.get("confidence", "static")),
+def _decoded_edges(
+    rows: Iterable[dict[str, object]], *, binding_only: bool
+) -> Generator[EdgeRecord, None, None]:
+    for row in rows:
+        source = None if row.get("source") is None else str(row["source"])
+        kind, target = str(row["kind"]), str(row["target"])
+        line = None if row.get("line") is None else int(cast(int, row["line"]))
+        confidence = str(row.get("confidence", "static"))
+        if not binding_only:
+            yield EdgeRecord(source, kind, target, line, confidence)
+
+
+def _decode_artifact(
+    payload: str, *, binding_only: bool
+) -> ParsedArtifact | ArtifactBinding:
+    """Run every conversion even when only retaining identity fields."""
+    value = json.loads(payload)
+    key, digest = str(value["artifact_key"]), str(value["file_digest"])
+    language, parser = str(value["language"]), str(value["parser"])
+    full_tokens = int(value["full_tokens"])
+    outline = str(value.get("outline", ""))
+    symbols = tuple(_symbol_from(item) for item in value.get("symbols", []))
+    edges = tuple(_decoded_edges(value.get("edges", []), binding_only=binding_only))
+    lexical: list[LexicalRecord] = []
+    for item in value.get("lexical", []):
+        token, line = str(item["token"]), int(item["line"])
+        if not binding_only:
+            lexical.append(LexicalRecord(token, line))
+    parse_error = (
+        None if value.get("parse_error") is None else str(value["parse_error"])
+    )
+    if binding_only:
+        return ArtifactBinding(key, digest, language, parser)
+    return ParsedArtifact(
+        artifact_key=key,
+        file_digest=digest,
+        language=language,
+        parser=parser,
+        full_tokens=full_tokens,
+        outline=outline,
+        symbols=symbols,
+        edges=edges,
+        lexical=tuple(lexical),
+        parse_error=parse_error,
     )
 
 
@@ -295,28 +332,9 @@ class ArtifactStore:
             ).fetchone()
         if row is None:
             return None
-        value = json.loads(row[0])
-        artifact = ParsedArtifact(
-            artifact_key=str(value["artifact_key"]),
-            file_digest=str(value["file_digest"]),
-            language=str(value["language"]),
-            parser=str(value["parser"]),
-            full_tokens=int(value["full_tokens"]),
-            outline=str(value.get("outline", "")),
-            symbols=tuple(_symbol_from(item) for item in value.get("symbols", [])),
-            edges=tuple(_edge_from(item) for item in value.get("edges", [])),
-            lexical=tuple(
-                LexicalRecord(token=str(item["token"]), line=int(item["line"]))
-                for item in value.get("lexical", [])
-            ),
-            parse_error=None
-            if value.get("parse_error") is None
-            else str(value["parse_error"]),
-        )
+        artifact = _decode_artifact(row[0], binding_only=binding_only)
         with self._lock:
-            self._decoded_reuse.retain(
-                self._db, token, key, artifact, len(row[0]), binding_only=binding_only
-            )
+            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
         return artifact
 
     def put(self, artifact: ParsedArtifact) -> None:

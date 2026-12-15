@@ -18,7 +18,10 @@ from hashmarks.codemap.python_call_bindings import (
     python_local_call_bindings,
     python_nested_call_site,
 )
-from hashmarks.codemap.python_exports import python_export_bindings
+from hashmarks.codemap.python_exports import (
+    python_export_bindings,
+    python_function_scope_binds,
+)
 from hashmarks.python_ast_cache import clear_ast_cache, read_python_ast
 
 if TYPE_CHECKING:
@@ -41,6 +44,9 @@ def test_detached_call_facts_do_not_pin_the_file_or_its_declarations(
     references = [weakref.ref(n) for n in (snapshot.tree, *snapshot.tree.body)]
     exports = python_export_bindings(str(path), snapshot.identity, snapshot.tree)
     assert exports.binding("Worker").declaration is snapshot.tree.body[2]
+    assert not python_function_scope_binds(
+        snapshot, "unrelated", "Worker", absolute_path=str(path)
+    )
     facts = python_local_call_bindings(snapshot)
     del snapshot, exports
     clear_ast_cache()

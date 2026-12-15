@@ -80,6 +80,16 @@ class _BodyNodeFacts:
     unsupported_scope: bool = False
     unsupported_syntax: bool = False
 
+    def observe_literal_or_scope(self, node: ast.AST) -> None:
+        if isinstance(node, ast.Constant):
+            self.literals.append(node)
+        elif isinstance(node, _COMPREHENSIONS):
+            self.has_comprehension = True
+        elif isinstance(node, _UNSUPPORTED_BINDINGS):
+            self.unsupported_scope = True
+        elif sys.version_info >= (3, 14) and isinstance(node, ast.TemplateStr):
+            self.unsupported_syntax = True
+
 
 def _collect_body_node_facts(
     parameters: Sequence[ast.arg], nodes: Sequence[ast.AST]
@@ -100,22 +110,20 @@ def _collect_body_node_facts(
     )
     local_index = 0
     for node in nodes:
-        facts.has_comprehension |= isinstance(node, _COMPREHENSIONS)
-        facts.unsupported_scope |= isinstance(node, _UNSUPPORTED_BINDINGS)
-        if sys.version_info >= (3, 14):
-            facts.unsupported_syntax |= isinstance(node, ast.TemplateStr)
+        if not node._fields:
+            continue
 
         field_name = _IDENTIFIER_FIELDS.get(type(node))
         if field_name is not None:
             facts.identifiers.append((type(node).__name__, getattr(node, field_name)))
-        if isinstance(node, ast.Constant):
-            facts.literals.append(node)
 
-        name = None
-        if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
-            name = node.id
+        if isinstance(node, ast.Name):
+            name = node.id if isinstance(node.ctx, (ast.Store, ast.Del)) else None
         elif isinstance(node, ast.ExceptHandler):
             name = node.name
+        else:
+            facts.observe_literal_or_scope(node)
+            continue
         if name is not None and name not in facts.bindings:
             facts.bindings[name] = ("local-binding", local_index)
             local_index += 1
@@ -147,6 +155,30 @@ class _BodyShape:
 
     def value(self, value: object) -> object:
         if isinstance(value, ast.AST):
+            # Keep the generic ordered field representation. Only bypass the
+            # iterators for complete, known layouts of these frequent leaves.
+            if not value._fields:
+                return type(value).__name__, ()
+            if (
+                type(value) is ast.Name
+                and value._fields == ("id", "ctx")
+                and hasattr(value, "id")
+                and hasattr(value, "ctx")
+            ):
+                return "Name", (
+                    ("id", self.field(value, "id", value.id)),
+                    ("ctx", self.value(value.ctx)),
+                )
+            if (
+                type(value) is ast.Constant
+                and value._fields == ("value", "kind")
+                and hasattr(value, "value")
+                and hasattr(value, "kind")
+            ):
+                return "Constant", (
+                    ("value", self.field(value, "value", value.value)),
+                    ("kind", self.value(value.kind)),
+                )
             return (
                 type(value).__name__,
                 tuple(
@@ -207,6 +239,19 @@ def _shape_observation(
     )
 
 
+def _bounded_body_nodes(block: ast.Module, max_nodes: int) -> list[ast.AST]:
+    """Keep lexical BFS order without enqueuing a whole oversized sibling list."""
+    nodes: list[ast.AST] = [block]
+    for node in nodes:
+        if not node._fields:
+            continue
+        for child in ast.iter_child_nodes(node):
+            nodes.append(child)
+            if len(nodes) > max_nodes:
+                return nodes
+    return nodes
+
+
 def observe_python_body(
     node: ast.FunctionDef | ast.AsyncFunctionDef, *, max_nodes: int = _MAX_NODES
 ) -> BodySyntaxObservation:
@@ -226,9 +271,12 @@ def observe_python_body(
     """
     if type(max_nodes) is not int or not 1 <= max_nodes <= _MAX_NODES:
         raise ValueError(f"max_nodes must be between 1 and {_MAX_NODES}")
+    # Even removing one docstring leaves the enclosing module to count.
+    if len(node.body) > max_nodes:
+        return BodySyntaxObservation("node-limit", max_nodes + 1, "node-limit")
     body = _body_without_docstring(node)
     block = ast.Module(body=body, type_ignores=[])
-    nodes = tuple(islice(ast.walk(block), max_nodes + 1))
+    nodes = _bounded_body_nodes(block, max_nodes)
     if len(nodes) > max_nodes:
         return BodySyntaxObservation("node-limit", len(nodes), "node-limit")
     if not body or (len(body) == 1 and len(nodes) < _MIN_SINGLE_STATEMENT_NODES):
