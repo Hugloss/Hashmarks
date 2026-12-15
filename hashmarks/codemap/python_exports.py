@@ -99,7 +99,9 @@ def _index_export_write_sites(
             positions.setdefault(name, []).append(index)
             if len(positions) > _MAX_INDEXED_WRITE_NAMES:
                 return None
-    return MappingProxyType({name: tuple(indices) for name, indices in positions.items()})
+    return MappingProxyType(
+        {name: tuple(indices) for name, indices in positions.items()}
+    )
 
 
 @dataclass(frozen=True)
@@ -170,7 +172,9 @@ def python_export_bindings(
             for statement in body
         }
     )
-    bindings = PythonExportBindings(body, writes, _index_export_write_sites(body, writes))
+    bindings = PythonExportBindings(
+        body, writes, _index_export_write_sites(body, writes)
+    )
     with _export_lock:
         _export_indexes[tree] = origin, bindings
     return bindings
