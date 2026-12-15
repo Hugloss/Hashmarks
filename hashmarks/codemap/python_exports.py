@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum
 from itertools import chain
 from threading import RLock
@@ -72,12 +72,45 @@ class PythonExportBinding:
         ]
 
 
+_MIN_INDEXED_STATEMENTS = 16
+_MAX_INDEXED_WRITE_NAMES = 4096
+_MAX_INDEXED_WRITE_SITES = 16384
+
+
+def _index_export_write_sites(
+    body: tuple[ast.stmt, ...],
+    writes: Mapping[ast.stmt, frozenset[str]],
+) -> Mapping[str, tuple[int, ...]] | None:
+    """Invert existing statement writes once, with bounded memory admission.
+
+    The index identifies *candidates*, not proven exported names. Wildcard
+    writes are separately included in every query; the canonical ordered
+    binding observer still decides declaration, ambiguity, and precedence.
+    """
+    if len(body) < _MIN_INDEXED_STATEMENTS:
+        return None
+    positions: dict[str, list[int]] = {}
+    count = 0
+    for index, statement in enumerate(body):
+        for name in writes[statement]:
+            count += 1
+            if count > _MAX_INDEXED_WRITE_SITES:
+                return None
+            positions.setdefault(name, []).append(index)
+            if len(positions) > _MAX_INDEXED_WRITE_NAMES:
+                return None
+    return MappingProxyType({name: tuple(indices) for name, indices in positions.items()})
+
+
 @dataclass(frozen=True)
 class PythonExportBindings:
     """Read-only binding syntax within one already parsed file snapshot."""
 
     body: tuple[ast.stmt, ...]
     writes: Mapping[ast.stmt, frozenset[str]]
+    write_sites: Mapping[str, tuple[int, ...]] | None = field(
+        default=None, repr=False, compare=False
+    )
 
     def binding(
         self, name: str, *, before_line: int | None = None
@@ -85,7 +118,24 @@ class PythonExportBindings:
         # This owner describes import syntax. The call and binding observers
         # qualify actual member writes, including aliases and shadowing, against
         # the same snapshot. A same-spelled receiver alone proves no mutation.
-        return _export_binding(self.body, name, self.writes, before_line=before_line)
+        body = self.body
+        if self.write_sites is not None:
+            exact = self.write_sites.get(name, ())
+            wildcard = self.write_sites.get("*", ())
+            # Preserve authored order and remove overlap when querying '*'.
+            positions = sorted({*exact, *wildcard})
+            body = tuple(self.body[index] for index in positions)
+        return _export_binding(body, name, self.writes, before_line=before_line)
+
+    def write_site_economics(self) -> dict[str, int | bool]:
+        """Source-free index admission and occupancy; not binding authority."""
+        sites = self.write_sites
+        return {
+            "statements": len(self.body),
+            "indexed": sites is not None,
+            "names": 0 if sites is None else len(sites),
+            "write_sites": 0 if sites is None else sum(len(v) for v in sites.values()),
+        }
 
 
 # Do not extend a parsed module's lifetime with a second strong cache key.
@@ -111,17 +161,16 @@ def python_export_bindings(
         cached = _export_indexes.get(tree)
         if cached is not None and cached[0] == origin:
             return cached[1]
-    bindings = PythonExportBindings(
-        tuple(tree.body),
-        MappingProxyType(
-            {
-                statement: frozenset(
-                    _binding_writes(statement, annotation_targets_bind=False)
-                )
-                for statement in tree.body
-            }
-        ),
+    body = tuple(tree.body)
+    writes = MappingProxyType(
+        {
+            statement: frozenset(
+                _binding_writes(statement, annotation_targets_bind=False)
+            )
+            for statement in body
+        }
     )
+    bindings = PythonExportBindings(body, writes, _index_export_write_sites(body, writes))
     with _export_lock:
         _export_indexes[tree] = origin, bindings
     return bindings
