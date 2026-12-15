@@ -6,7 +6,6 @@ import ast
 import gc
 import weakref
 from pathlib import Path
-from typing import cast
 
 import pytest
 
@@ -47,7 +46,7 @@ def test_indexed_lookup_matches_canonical_full_scan_at_every_line(
     economy = indexed.write_site_economics()
     assert economy["indexed"] is True
     assert economy["statements"] == len(tree.body)
-    assert cast("int", economy["write_sites"]) >= 0
+    assert economy["write_sites"] >= 0
     for name in ("Public", "unused_000", "unused_023", "Other", "*"):
         for before in (None, 1, 10, 25, 30, 200):
             observed = indexed.binding(name, before_line=before)
