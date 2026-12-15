@@ -2,8 +2,9 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from enum import Enum
+from functools import cached_property
 from itertools import chain
 from threading import RLock
 from types import MappingProxyType
@@ -77,7 +78,41 @@ class PythonExportBindings:
     """Read-only binding syntax within one already parsed file snapshot."""
 
     body: tuple[ast.stmt, ...]
-    writes: Mapping[ast.stmt, frozenset[str]]
+    _function_writes: dict[ast.FunctionDef | ast.AsyncFunctionDef, frozenset[str]] = (
+        field(default_factory=dict, init=False, repr=False, compare=False)
+    )
+
+    @cached_property
+    def writes(self) -> Mapping[ast.stmt, frozenset[str]]:
+        # A local shadowing check can finish without inspecting unrelated
+        # module statements. Build the module projection only on demand.
+        return MappingProxyType(
+            {
+                statement: frozenset(
+                    _binding_writes(statement, annotation_targets_bind=False)
+                )
+                for statement in self.body
+            }
+        )
+
+    def _function_body_binds(
+        self, function: ast.FunctionDef | ast.AsyncFunctionDef, name: str
+    ) -> bool:
+        # Retain at most one complete set per queried declaration in this tree.
+        # A first hit can still stop before an unrelated, deeply nested tail.
+        with _export_lock:
+            cached = self._function_writes.get(function)
+        if cached is not None:
+            return name in cached
+        writes: set[str] = set()
+        for statement in function.body:
+            for bound in _binding_writes(statement):
+                if bound == name:
+                    return True
+                writes.add(bound)
+        with _export_lock:
+            self._function_writes[function] = frozenset(writes)
+        return False
 
     def binding(
         self, name: str, *, before_line: int | None = None
@@ -111,18 +146,7 @@ def python_export_bindings(
         cached = _export_indexes.get(tree)
         if cached is not None and cached[0] == origin:
             return cached[1]
-    bindings = PythonExportBindings(
-        tuple(tree.body),
-        MappingProxyType(
-            {
-                statement: frozenset(
-                    _binding_writes(statement, annotation_targets_bind=False)
-                )
-                for statement in tree.body
-            }
-        ),
-    )
-    with _export_lock:
+        bindings = PythonExportBindings(tuple(tree.body))
         _export_indexes[tree] = origin, bindings
     return bindings
 
@@ -446,16 +470,20 @@ def python_source_functions(
 
 
 def python_function_scope_binds(
-    definitions: Mapping[str, tuple[ast.FunctionDef | ast.AsyncFunctionDef, ...]],
+    snapshot: PythonAstSnapshot,
     qualname: str,
     name: str,
+    *,
+    absolute_path: str,
 ) -> bool:
     """Preserve local/closure shadowing before admitting module import identity.
 
     Unrelated methods and nested bodies cannot rebind this callable's names.
     Duplicate declarations or an unknown callable scope remain unresolved.
     """
+    definitions = snapshot.function_definitions_by_qualname
     parts = qualname.split(".")
+    exports = None
     for depth in range(1, len(parts) + 1):
         functions = python_source_functions(definitions, ".".join(parts[:depth]))
         if not functions and depth < len(parts):
@@ -463,9 +491,13 @@ def python_function_scope_binds(
         if len(functions) != 1:
             return True
         function = functions[0]
-        if _arguments_bind(function.args, name) or any(
-            _writes_name(statement, name) for statement in function.body
-        ):
+        if _arguments_bind(function.args, name):
+            return True
+        if exports is None:
+            exports = python_export_bindings(
+                absolute_path, snapshot.identity, snapshot.tree
+            )
+        if exports._function_body_binds(function, name):
             return True
     return False
 

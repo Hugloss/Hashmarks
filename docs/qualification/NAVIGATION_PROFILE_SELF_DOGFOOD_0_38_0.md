@@ -281,6 +281,72 @@ prefix. Each packet identity was checked separately. Both observers returned
 the same 207 groups and 1,121 sites, including the same sampled range,
 coverage warnings, target details and continuation offsets.
 
+## First request and reopen after PR #590
+
+The [next frozen checkout](https://github.com/Hugloss/Hashmarks/commit/4bab3d9999f81bc717b0417e8d3b0f47276b08ea)
+separates three costs. The initial sync builds the map. The first request
+can use those rows but has no navigation observations yet. Reopening in a
+fresh Python process keeps the map and loses process-local observations.
+Both profile requests include their own sync and source checks.
+
+The table gives elapsed seconds followed by process CPU seconds for one
+complete pass per version and input on CPython 3.14.8. The request used
+the same wide production scope and bounds as the pagination review above.
+All runs used two-CPU affinity, separate external state and artifact
+databases, and a shared host with variable load.
+
+| Operation | Git before | Git after | Export before | Export after |
+| --- | ---: | ---: | ---: | ---: |
+| Initial sync | 41.596 / 41.366 | 51.573 / 51.319 | 41.159 / 41.095 | 46.429 / 46.194 |
+| First profile | 14.106 / 13.921 | 11.784 / 11.610 | 10.185 / 10.169 | 9.596 / 9.575 |
+| Fresh process, same index | 14.164 / 13.976 | 11.722 / 11.544 | 10.166 / 10.148 | 9.659 / 9.654 |
+| Warm profile, median of three | 0.509 / 0.338 | 0.501 / 0.332 | 0.299 / 0.297 | 0.295 / 0.293 |
+
+Two further Git comparisons swapped CPU sets between observers. The first
+profile fell from 14.72 to 11.58 seconds and from 15.15 to 13.01 seconds.
+Reopening fell from 14.57 to 11.74 seconds and from 14.59 to 12.49 seconds.
+The initial sync took 43.27 versus 41.85 seconds in one pair and 42.31
+versus 43.71 seconds in the other. The results support an improvement for
+requests on an indexed repository. Initial indexing remains variable.
+
+The total command cost also includes startup and JSON output. Sixteen
+fresh CLI processes reopened maps built by the merged version. Two pairs
+of CPU sets alternated observer order. The median of four launches per
+command and version went from 16.80 to 15.16 seconds for the production
+profile and from 10.66 to 9.73 seconds for the default command.
+
+### What changed
+
+**REFACTOR INTERNALLY.** The observer keeps the existing source, parser,
+artifact and scope owners. Separate CPU profiles identified three repeated
+costs. Instrumented timings are excluded from the table.
+
+- A current workspace row needs the shared artifact's identity fields.
+  The decoder still checks the payload and converts every required field.
+  For this read it skips constructing individual lexical and edge records.
+  Publication still requires a full artifact. Malformed input tests compare
+  the errors and verify that no result enters the cache.
+- Within one stable Python tree, callers can reuse the complete set of names
+  written in a function. A positive match can stop early, so it cannot
+  populate that set. Parameter, enclosing-scope and duplicate declaration
+  checks still apply. A local probe no longer needs to walk unrelated module
+  expressions just to share the export index.
+- Body comparison stops when it observes the first node beyond the existing
+  limit. A list with 4,096 elements now visits 510 of them when the module,
+  return and list already occupy three slots. The 513th node establishes
+  overflow. All 4,738 production bodies returned identical observations,
+  including the private exact and normalized keys.
+
+### Comparison controls
+
+Each pass compared a first request, three replays, six default-group pages
+and three site pages, then repeated those steps in a fresh interpreter.
+The first wide preview had no site cursor. Following the group pages exposed
+23 groups with site continuations. Every one of the 52 matched request pairs
+agreed on all fields except the implementation identity, packet identity and
+cursor prefix. The observer checked each packet identity separately. Within
+each version the first and reopened packets matched exactly.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

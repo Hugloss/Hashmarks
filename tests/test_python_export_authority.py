@@ -1,13 +1,18 @@
 import ast
+from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
+from hashmarks.codemap import python_exports
 from hashmarks.codemap.python_exports import (
     python_export_binding,
     python_export_bindings,
     python_export_is_declaration,
+    python_function_scope_binds,
     static_string_names,
 )
+from hashmarks.python_ast_cache import read_python_ast
 
 
 def _value(source: str) -> ast.expr:
@@ -129,3 +134,79 @@ def test_source_only_binding_observes_mutated_input_and_new_snapshot() -> None:
     )
     assert first.binding("Public").targets == (".left.Public",)
     assert second.binding("Public").targets == (".right.Public",)
+
+
+def test_function_scope_reuses_only_complete_writes_from_the_same_tree(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "module.py"
+    text = (
+        "def outer(param):\n"
+        "    early = 0\n"
+        "    if flag: late = 1\n"
+        "    async def inner(value=(header := 1)):\n"
+        "        typed: int\n"
+        "        return [item for item in values if (seen := item)]\n"
+    )
+    path.write_text(text)
+    snapshot = read_python_ast(path)
+
+    def binds(name: str) -> bool:
+        return python_function_scope_binds(
+            snapshot, "outer.inner", name, absolute_path=str(path)
+        )
+
+    assert binds("early")
+    assert binds("late")  # The earlier hit did not observe the entire closure.
+    assert not binds("item")  # The comprehension target is local.
+    with patch.object(python_exports, "_binding_writes", side_effect=AssertionError):
+        assert not binds("external")
+        for name in ("early", "late", "param", "value", "header", "typed", "seen"):
+            assert binds(name)
+
+    path.write_text(text.replace("late", "next"))
+    snapshot = read_python_ast(path)
+    assert not binds("late")
+    assert binds("next")
+
+
+def test_repeated_functions_keep_separate_body_writes(tmp_path: Path) -> None:
+    path = tmp_path / "module.py"
+    path.write_text("def run(): a = 1\ndef run(): b = 2\n")
+    snapshot = read_python_ast(path)
+
+    def binds(source: str, name: str) -> bool:
+        return python_function_scope_binds(
+            snapshot, source, name, absolute_path=str(path)
+        )
+
+    assert binds("run", "unknown")
+    assert binds("run@L3", "unknown")
+    assert not binds("run@L1", "b")
+    assert not binds("run@L2", "a")
+    assert binds("run@L1", "a")
+    assert binds("run@L2", "b")
+
+
+def test_local_probe_does_not_inspect_unrelated_module_writes(tmp_path: Path) -> None:
+    path = tmp_path / "module.py"
+    path.write_text("OTHER = build()\ndef run():\n    local = 1\n    return local\n")
+    snapshot = read_python_ast(path)
+    module_statement = snapshot.tree.body[0]
+    with patch.object(
+        python_exports, "_binding_writes", wraps=python_exports._binding_writes
+    ) as probe:
+        assert python_function_scope_binds(
+            snapshot, "run", "local", absolute_path=str(path)
+        )
+        assert not python_function_scope_binds(
+            snapshot, "run", "outer", absolute_path=str(path)
+        )
+        assert all(
+            call.args[0] is not module_statement for call in probe.call_args_list
+        )
+
+    exports = python_export_bindings(str(path), snapshot.identity, snapshot.tree)
+    assert exports.binding("OTHER").kind == "local"
+    with patch.object(python_exports, "_binding_writes", side_effect=AssertionError):
+        assert exports.binding("OTHER").kind == "local"

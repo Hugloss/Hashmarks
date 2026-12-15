@@ -75,10 +75,8 @@ class ParsedArtifactReadReuse:
         db: sqlite3.Connection,
         token: tuple[int, int],
         key: str,
-        artifact: ParsedArtifact,
+        artifact: ParsedArtifact | ArtifactBinding,
         payload_chars: int,
-        *,
-        binding_only: bool,
     ) -> None:
         # A corrupt row may claim an artifact key other than its SQLite key.
         # Canonical reads can expose that mismatch but cannot retain it under
@@ -90,17 +88,17 @@ class ParsedArtifactReadReuse:
             return
         existing = self._artifacts.get(key)
         if existing is not None and (
-            binding_only or not isinstance(existing, ArtifactBinding)
+            isinstance(artifact, ArtifactBinding)
+            or not isinstance(existing, ArtifactBinding)
         ):
             return
         if existing is None and len(self._artifacts) >= _MAX_CACHED_ARTIFACTS:
             return
         # A caller that needs the full object can replace its binding in place,
         # but an over-budget read must leave the smaller projection intact.
-        retained = artifact.binding() if binding_only else artifact
         charge = (
-            retained.payload_chars()
-            if isinstance(retained, ArtifactBinding)
+            artifact.payload_chars()
+            if isinstance(artifact, ArtifactBinding)
             else payload_chars
         )
         delta = charge - (
@@ -113,7 +111,7 @@ class ParsedArtifactReadReuse:
             return
         # Do not evict existing entries under a sequential full-repo scan:
         # that would repeatedly miss on every subsequent identical scan.
-        self._artifacts[key] = retained
+        self._artifacts[key] = artifact
         self._payload_chars += delta
 
     def economics(self, db: sqlite3.Connection) -> dict[str, int]:
