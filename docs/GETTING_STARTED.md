@@ -126,6 +126,20 @@ for hit in hits:
     print(hit.path, hit.kind, hit.score)
 ```
 
+To compare declarations and related tests in the current repository, try
+`hashmarks navigation-profile --overlap --table`. From a checkout or unpacked
+source archive, run the [Python navigation example](../examples/navigation_profile.py)
+with Hashmarks installed. Pass a repository directory as the argument.
+
+```bash
+python examples/navigation_profile.py .
+```
+
+The example shows the number of groups observed in each family and the first
+page of repeated defaults. When available, it requests a second page with the
+same scope. See [group and site cursors](reference/STRUCTURAL_LOCALITY.md#continue-a-bounded-overlap-preview)
+for the corresponding CLI and MCP requests.
+
 For canonical content identity:
 
 ```python
@@ -172,11 +186,9 @@ uv run hashmarks --workspace . doctor --mode local
 make dev-check
 ```
 
-For full native release qualification:
-
-```bash
-make test-profile
-```
+Run the local test suite with timing information using `make test-profile`.
+The [full qualification workflow](maintainers/RELEASING.md#full-qualification)
+also checks native packages and installers on Linux and Windows.
 
 For bounded/resumable testing:
 
