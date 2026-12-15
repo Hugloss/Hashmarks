@@ -550,6 +550,48 @@ warm facts, a change during parsing, invalid replacements and local typing
 shadowing. No cached reference can turn a failed observation into a
 qualified absence.
 
+## Pytest configuration parsing after PR #595
+
+The [merged checkout](https://github.com/Hugloss/Hashmarks/commit/65550d4260d0d9b9f827d39b80e481172c281e49)
+parsed the same 4,316-byte `pyproject.toml` on every verification lookup.
+The verifier now shares the parsed table across both interpretations.
+Nomination checks for `[tool.pytest.ini_options]`. Selection can also
+observe `[tool.pytest]`. A native table alone still cannot raise nomination
+confidence.
+
+The four requests above ran against independent copies of one closed index
+of the 1,653-file checkout. Times are medians of three fresh Linux processes
+per version on CPython 3.14.8. A separate diagnostic counted `tomllib.loads`
+calls inside the verifier's pytest manifest lookup.
+
+| Request | #595 seconds | Updated seconds | #595 parses | Updated parses |
+| --- | ---: | ---: | ---: | ---: |
+| `WorkspaceMapStore.set_file` | 10.50 | 9.93 | 832 | 1 |
+| Repeat | 2.69 | 2.19 | 832 | 0 |
+| `lexical_records` | 3.73 | 3.23 | 726 | 0 |
+| Repeat | 2.15 | 1.67 | 726 | 0 |
+
+Median total request time fell from 19.08 to 17.03 seconds. The two
+repeats together fell from 4.84 to 3.85 seconds. Totals use the sum within
+each process before taking the median. Median peak RSS was 130.8 MiB for
+both versions. The diagnostic recorded the same 3,116 mode-specific
+lookups and the same 20,242 supporting member checks by path. These
+measurements apply to this task pair.
+
+The process cache holds at most 16 exact byte keys of at most 64 KiB each
+and their extracted pytest tables. Larger admitted members bypass retention.
+Each caller gets independent option values. For valid dotted keys too deep
+to copy, a fresh parse supplies those values. Invalid input still leaves
+configuration unqualified.
+
+After validating both producers' evidence contexts and packet digests,
+recomputing the two producer-dependent identities reproduced every field
+of both task packets. CLI and MCP agreed. Fifteen configuration cases
+matched across producers, repeated reads and fresh indexes. They covered
+same-size replacement with restored timestamps, malformed and mixed
+tables, nearer configuration, restoration, removal and a larger manifest.
+The nine import and verifier controls also matched.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python verification reuses parsed pytest settings when `pyproject.toml` bytes match. It still checks the current file, nearer configuration and the distinction between native pytest settings and `ini_options`.
 - Python verification skips parsing unchanged files when their reference facts are still cached. It checks the current source and grammar before reuse and parses the same captured bytes on a miss.
 - Repeated task-evidence requests reuse immutable Python test references after syntax trees leave the parser cache. This reduces memory use and repeat scans while preserving repository-specific import and ownership checks.
 - Task evidence distinguishes unresolved imports from uncertain direct and indirect test references. Python verification now checks each import and call site separately and can follow a class re-export to a proven method declaration.

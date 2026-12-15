@@ -42,6 +42,12 @@ project qualification, and Correlation owns runtime/source correspondence.
 Conftest/configuration applicability never becomes proof of fixture consumption.
 The projection adds no persistent graph, generation, execution or history owner.
 
+For `pyproject.toml`, verification may reuse the parsed pytest table by exact
+member bytes after Source qualifies the input. Nomination still checks for
+`tool.pytest.ini_options`. Selection can also observe native `tool.pytest`
+settings. Each projection receives its own option values. Paths, revisions,
+nearer absences and applicability remain specific to the current observation.
+
 A canonical owner is a responsibility, not necessarily one class or file.
 `CodeMap` constructs resources and named components; it inherits no domain
 implementation. Internal domain traits belong to their actual component and
