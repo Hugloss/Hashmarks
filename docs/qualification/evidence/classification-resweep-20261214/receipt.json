@@ -1,0 +1,212 @@
+{
+  "schema": "hashmarks.classification-method-resweep.v1",
+  "observer_base_commit": "c24a94b2c7c80ff8866684c06a644b3d8da1772d",
+  "candidate_identity_kind": "changed_runtime_file_sha256",
+  "candidate_runtime_sha256": {
+    "hashmarks/codemap/navigation_body_shape.py": "de68c1ee9134d6e448e1f048f6ad17cd875332ba2caae0c0750296967c7ed78c",
+    "hashmarks/codemap/navigation_overlap.py": "afa7e94bf5a80ff2d46919612e21323034149b0146c84d6dd5524e415bc4d69e"
+  },
+  "runtime_source_unchanged_during_replay": true,
+  "environment": {
+    "python": "3.11.18",
+    "cpu_affinity": [
+      0,
+      1
+    ]
+  },
+  "primary_corpus": {
+    "commit": "3522a0955a3c06686ed304dc981e91576dfed3ab",
+    "tree": "71cc2a9fe4fd1f0c79c1665451a4d6bac807ca9a",
+    "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+    "python_files": 620,
+    "admitted_python_files": 616,
+    "parse_failed_files": 4,
+    "parse_failure_checked_under": [
+      "3.11.18",
+      "3.12.16"
+    ]
+  },
+  "observations": {
+    "fresh_main": [
+      {
+        "name": "default",
+        "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+        "evidence_identity": "sha256:9b023b4406cacc9d1ab7f2ebcfdf41a17ed304698768684b09137b85e09b2ce2",
+        "files_observed": 256,
+        "files_skipped": 0,
+        "more_files": true,
+        "body_limit_count": 120,
+        "body_shape_exclusions": {
+          "node-limit": 120,
+          "trivial": 54,
+          "unsupported-scope": 435
+        },
+        "negative_evidence_admissible": false,
+        "exact_groups": 9,
+        "shape_groups": 11
+      },
+      {
+        "name": "expanded",
+        "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+        "evidence_identity": "sha256:d168cc1a1cb3a564690cdbc8ffae68048876e16ed1fdc69727ef1bbc95483e13",
+        "files_observed": 616,
+        "files_skipped": 0,
+        "more_files": false,
+        "body_limit_count": 143,
+        "body_shape_exclusions": {
+          "node-limit": 143,
+          "trivial": 751,
+          "unsupported-scope": 2022
+        },
+        "negative_evidence_admissible": false,
+        "exact_groups": 38,
+        "shape_groups": 51
+      }
+    ],
+    "candidate": [
+      {
+        "name": "default",
+        "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+        "evidence_identity": "sha256:00a56f0f546e574d8614c209c1aed88a607a1bf22c0a325a712f197c99fb0d08",
+        "provider_implementation_identity": "sha256:f64ab48689e0722db4a152e12d91973e0dfa87fa5928efffad79af65f54c321e",
+        "files_observed": 256,
+        "files_skipped": 0,
+        "more_files": true,
+        "body_limit_count": 120,
+        "body_shape_exclusions": {
+          "node-limit": 120,
+          "trivial": 54,
+          "unsupported-scope": 121
+        },
+        "negative_evidence_admissible": false,
+        "exact_groups": 9,
+        "shape_groups": 12
+      },
+      {
+        "name": "expanded",
+        "repository_identity": "sha256:630d2bbabeca1e8ad14980c08e6b52eaea5e5ed15a3cc3d488aca60f8b60a67f",
+        "evidence_identity": "sha256:f7e0663e4a498ab7451f46e6ba9cc767f6906b3e1d0874258fb63fcb9776410c",
+        "provider_implementation_identity": "sha256:f64ab48689e0722db4a152e12d91973e0dfa87fa5928efffad79af65f54c321e",
+        "files_observed": 616,
+        "files_skipped": 0,
+        "more_files": false,
+        "body_limit_count": 143,
+        "body_shape_exclusions": {
+          "node-limit": 143,
+          "trivial": 751,
+          "unsupported-scope": 1298
+        },
+        "negative_evidence_admissible": false,
+        "exact_groups": 38,
+        "shape_groups": 54
+      }
+    ]
+  },
+  "retention": {
+    "retained_review_cases": 7,
+    "matched_retained_review_cases": 7,
+    "distinct_retained_control_sites": 19,
+    "retained_sites_with_observer_target": 19,
+    "baseline_shape_groups_previewed": 16,
+    "retained_baseline_shape_previews": 16,
+    "complete_baseline_shape_groups_previewed": 14,
+    "bounded_baseline_shape_group_previews": 2,
+    "all_51_baseline_shape_group_memberships_requalified": false,
+    "candidate_shape_groups_observed": 54,
+    "candidate_shape_group_pagination_complete": true,
+    "candidate_full_normalization_groups": 51,
+    "candidate_literal_only_groups": 3
+  },
+  "new_literal_groups": [
+    {
+      "role": "production",
+      "description": "digest validators with different fixed error messages",
+      "sites": 2,
+      "identifiers": "matching",
+      "literals": "different",
+      "all_targets_present": true
+    },
+    {
+      "role": "production",
+      "description": "native key-admission predicates with different numeric caps",
+      "sites": 4,
+      "identifiers": "matching",
+      "literals": "different",
+      "all_targets_present": true
+    },
+    {
+      "role": "tests",
+      "description": "prediction test doubles with different fixed probability literals",
+      "sites": 4,
+      "files": 2,
+      "identifiers": "matching",
+      "literals": "different",
+      "all_targets_present": true
+    }
+  ],
+  "fresh_main_location_checks": {
+    "definitions_inspected": 6228,
+    "decorated_definitions": 65,
+    "missing_safe_targets_observed": 0,
+    "public_api_roundtrips": 6,
+    "correct_indexed_occurrences": 6
+  },
+  "separate_consumer_cohort": {
+    "commit": "09a70179b913e0a0959a99fd60613e01dbf3b381",
+    "forwarding_wrappers": 3,
+    "exact_wrapper_calls_to_shared_helper": 3,
+    "shared_helper_exact_callers": {
+      "production": 3,
+      "tests": 2
+    },
+    "dynamic_callback_and_external_constructor_unindexed": true
+  },
+  "independent_review": {
+    "identifier_field_mutations": 47,
+    "identifier_mutations_distinct": 47,
+    "exact_keys_compared_with_fresh_main": 53,
+    "matching_exact_keys": 53,
+    "ast_unchanged": true
+  },
+  "local_validation": {
+    "bounded_navigation_locality_ownership_docs_ring": {
+      "passed": 748,
+      "skipped": 2,
+      "seconds": 45.97
+    },
+    "skip_reason": "newer native Python grammar unavailable under Python 3.11",
+    "ruff": "passed",
+    "ty": "passed",
+    "pyright": "passed",
+    "agent_preflight": "passed",
+    "source_compileall": "passed",
+    "extracted_source_smoke": "recorded in PR after candidate commit"
+  },
+  "remaining_pagination_cost": {
+    "scope": "two individual fresh-main continuation requests, two-CPU affinity, shared host",
+    "wall_seconds": [
+      13.574404642000445,
+      15.62298797099902
+    ],
+    "parent_cpu_seconds": [
+      13.557781773999999,
+      12.686723487000002
+    ],
+    "separate_instrumented_request": {
+      "files_reobserved": 616,
+      "body_observations": 6228
+    },
+    "paired_speedup_claim": false,
+    "candidate_timing_comparison": "not qualified",
+    "followup": "compare bounded larger previews with repeated small pages while retaining freshness"
+  },
+  "limitations": [
+    "syntax groups do not establish semantic equivalence or recommend extraction",
+    "four malformed test sources remain outside admitted Python syntax",
+    "signature defaults, annotations and decorators remain outside the body comparison",
+    "unsupported scopes and file, byte, parameter and node bounds remain visible",
+    "absence and classification accuracy are not established",
+    "three earlier nonmatching controls were not requalified for absence",
+    "primary corpus and separate consumer cohort are not combined"
+  ]
+}

@@ -1,10 +1,11 @@
 """Bounded observations of exact and locally renamed Python body syntax.
 
-These are inspection keys, never behavioral equivalence. Signatures, defaults,
-annotations and decorators are outside the body. Free-name spelling and member
+These are inspection keys, never behavioral equivalence. The enclosing function's
+signature and decorators are outside the body. Free-name spelling and member
 names are retained, but their bindings, runtime values and effects are unknown.
-Nested scopes and other unsupported binding syntax retain exact observations
-without manufacturing a normalized shape. Callers must keep fingerprints private.
+Comprehensions retain literal-only shapes without renaming AST identifiers.
+Other unsupported binding syntax retains exact observations without manufacturing
+a normalized shape. Callers must keep fingerprints private.
 """
 
 from __future__ import annotations
@@ -20,15 +21,12 @@ from .structural_locality import _body_without_docstring
 
 _MAX_NODES = 512
 _MIN_SINGLE_STATEMENT_NODES = 12
+_COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 _UNSUPPORTED_BINDINGS: tuple[type[ast.AST], ...] = (
     ast.FunctionDef,
     ast.AsyncFunctionDef,
     ast.ClassDef,
     ast.Lambda,
-    ast.ListComp,
-    ast.SetComp,
-    ast.DictComp,
-    ast.GeneratorExp,
     ast.Global,
     ast.Nonlocal,
     ast.Import,
@@ -53,6 +51,7 @@ class BodySyntaxObservation:
     state: str
     node_count: int
     shape_state: str
+    normalization: str | None = None
     exact: bytes | None = field(default=None, repr=False)
     shape: bytes | None = field(default=None, repr=False)
     identifiers: bytes | None = field(default=None, repr=False)
@@ -77,6 +76,7 @@ class _BodyNodeFacts:
     bindings: dict[str, tuple[str, int]]
     identifiers: list[tuple[str, object]]
     literals: list[ast.Constant]
+    has_comprehension: bool = False
     unsupported_scope: bool = False
     unsupported_syntax: bool = False
 
@@ -100,6 +100,7 @@ def _collect_body_node_facts(
     )
     local_index = 0
     for node in nodes:
+        facts.has_comprehension |= isinstance(node, _COMPREHENSIONS)
         facts.unsupported_scope |= isinstance(node, _UNSUPPORTED_BINDINGS)
         if sys.version_info >= (3, 14):
             facts.unsupported_syntax |= isinstance(node, ast.TemplateStr)
@@ -127,11 +128,12 @@ def _digest(value: object) -> bytes:
 
 @dataclass(frozen=True)
 class _BodyShape:
-    bindings: dict[str, tuple[str, int]]
+    bindings: dict[str, tuple[str, int]] | None
 
     def field(self, node: ast.AST, name: str, value: object) -> object:
-        if (isinstance(node, ast.Name) and name == "id") or (
-            isinstance(node, ast.ExceptHandler) and name == "name"
+        if self.bindings is not None and (
+            (isinstance(node, ast.Name) and name == "id")
+            or (isinstance(node, ast.ExceptHandler) and name == "name")
         ):
             if isinstance(value, str) and value in self.bindings:
                 return self.bindings[value]
@@ -183,14 +185,23 @@ def _shape_observation(
         return BodySyntaxObservation(
             "observed", len(nodes), "unsupported-syntax", exact=exact
         )
-    shape = _BodyShape(facts.bindings).value(block)
+    normalization = (
+        "literal-normalized"
+        if facts.has_comprehension
+        else "identifier-and-literal-normalized"
+    )
+    # Preserving every identifier avoids inferring comprehension binding
+    # correspondence, including outer iterables, shadowing and assignment
+    # expressions. The AST's written scope structure remains significant.
+    shape = _BodyShape(None if facts.has_comprehension else facts.bindings).value(block)
     literals = tuple(ast.dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
         len(nodes),
         "observed",
+        normalization=normalization,
         exact=exact,
-        shape=_digest(shape),
+        shape=_digest((normalization, shape)),
         identifiers=_digest(facts.identifiers),
         literals=_digest(literals),
     )
@@ -208,7 +219,9 @@ def observe_python_body(
     ordered parameter positions, operators, control flow, call keyword names,
     member names and free-name spelling remain significant. Numeric/text literal
     values may differ; private difference keys let the consumer disclose that
-    fact without returning values or hashes. Lexical complexity or a bounded
+    fact without returning values or hashes. Bodies containing comprehensions
+    preserve every AST identifier and normalize only literals. No binding
+    correspondence is inferred. Other unsupported binding syntax or a bounded
     signature can withhold shape evidence while exact body evidence remains.
     """
     if type(max_nodes) is not int or not 1 <= max_nodes <= _MAX_NODES:

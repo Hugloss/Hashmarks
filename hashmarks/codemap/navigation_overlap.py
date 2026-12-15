@@ -115,8 +115,8 @@ class _Observations:
     bodies: dict[bytes, list[OverlapSite]] = field(
         default_factory=lambda: defaultdict(list)
     )
-    shapes: dict[bytes, list[tuple[OverlapSite, BodySyntaxObservation]]] = field(
-        default_factory=lambda: defaultdict(list)
+    shapes: dict[tuple[str, bytes], list[tuple[OverlapSite, BodySyntaxObservation]]] = (
+        field(default_factory=lambda: defaultdict(list))
     )
     shape_exclusions: Counter[str] = field(default_factory=Counter)
     defaults: dict[str, list[tuple[OverlapSite, tuple[type, object] | None]]] = field(
@@ -224,7 +224,10 @@ class _Observations:
         if observation.exact is not None:
             self.bodies[observation.exact].append(site)
         if observation.shape is not None:
-            self.shapes[observation.shape].append((site, observation))
+            assert observation.normalization is not None
+            self.shapes[observation.normalization, observation.shape].append(
+                (site, observation)
+            )
         else:
             self.shape_exclusions[observation.shape_state] += 1
 
@@ -286,7 +289,7 @@ def _defaults(facts: _Observations) -> list[OverlapGroup]:
 def _shapes(facts: _Observations) -> list[OverlapGroup]:
     """Qualify sites and exact differences before deriving shape details."""
     groups = []
-    for occurrences in facts.shapes.values():
+    for (normalization, _), occurrences in facts.shapes.items():
         sites: list[OverlapSite] = []
         paths: set[str] = set()
         exact: set[bytes | None] = set()
@@ -305,7 +308,7 @@ def _shapes(facts: _Observations) -> list[OverlapGroup]:
         groups.append(
             _group(
                 sites,
-                syntax="identifier-and-literal-normalized",
+                syntax=normalization,
                 identifier_spellings=(
                     "matching" if len(identifiers) == 1 else "different"
                 ),
@@ -503,14 +506,15 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     ):
         # The admitted groups do not depend on presentation. Rebind the
         # cursor to the *requested* projection, preserving cross-mode rejection.
-        observation = deepcopy(reused.observation)
-        bounds = observation["bounds"]
+        bounds = reused.observation["bounds"]
         assert isinstance(bounds, dict)
+        bounds = bounds.copy()
         bounds["groups_per_family"] = group_limit
         bounds["sites_per_group"] = site_limit
         bounds.pop("preview", None)
         if preview is not None:
             bounds["preview"] = preview
+        observation = {**reused.observation, "bounds": bounds}
         binding = {
             **reused.binding,
             "selection": (prefix, targets, selection_limit),
@@ -534,7 +538,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
                 next_prefix,
                 reused.group_digests,
             )
-        return {**observation, **projected}
+        # A cursor-bearing page can retain this observation just like a cold
+        # read. Detach the metadata at the return boundary in both paths.
+        return {**deepcopy(observation), **projected}
     structure._navigation_overlap_snapshot = None
 
     facts = _Observations()
