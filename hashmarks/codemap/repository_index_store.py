@@ -8,6 +8,7 @@ import subprocess
 import threading
 import time
 from contextlib import contextmanager
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 
@@ -1088,9 +1089,11 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                         for e in artifact.edges
                     ],
                 )
+                # Group writes by the leading key without reordering artifact evidence.
+                lexical = [(path, item.token, item.line) for item in artifact.lexical]
+                lexical.sort(key=itemgetter(1))
                 self._db.executemany(
-                    "INSERT INTO lexical(path,token,line) VALUES (?,?,?)",
-                    [(path, item.token, item.line) for item in artifact.lexical],
+                    "INSERT INTO lexical(path,token,line) VALUES (?,?,?)", lexical
                 )
                 nodes = new_nodes
                 self._db.executemany(
