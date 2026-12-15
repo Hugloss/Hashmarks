@@ -425,10 +425,19 @@ def mcp_projection_instructions(
     query_surfaces: tuple[str, ...] | list[str] | None = None,
 ) -> str:
     selected, selected_surfaces = _projection_selection(names, query_surfaces)
-    if selected == MCP_TOOL_NAMES and query_surfaces is None:
+    return _projection_instructions(
+        selected, None if query_surfaces is None else selected_surfaces
+    )
+
+
+def _projection_instructions(
+    selected: tuple[str, ...], selected_surfaces: tuple[str, ...] | None
+) -> str:
+    """Render the already admitted selection without rereading caller inputs."""
+    if selected == MCP_TOOL_NAMES and selected_surfaces is None:
         return MCP_SERVER_INSTRUCTIONS
     query_note = ""
-    if query_surfaces is not None:
+    if selected_surfaces is not None:
         query_note = (
             " repository_intelligence_query is restricted to these query surfaces: "
             + ", ".join(selected_surfaces)
@@ -471,9 +480,8 @@ def mcp_projection_summary(
     contract_identity = canonical_summary.get("contract_identity")
     if not isinstance(contract_identity, str):
         raise ValueError("canonical MCP contract identity is unavailable")
-    instructions = mcp_projection_instructions(
-        selected,
-        query_surfaces=query_surfaces,
+    instructions = _projection_instructions(
+        selected, None if query_surfaces is None else selected_surfaces
     )
     payload = {
         "schema": MCP_PROJECTION_SCHEMA,

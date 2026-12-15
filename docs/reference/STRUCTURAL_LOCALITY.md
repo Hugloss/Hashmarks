@@ -313,6 +313,12 @@ entry points can identify files to compare even if their helper names differ.
   class fields and uppercase assignments group by case-folded name.
   Each direct uppercase name in `FIRST = SECOND = 3` contributes a site.
   Unpacking does not assign the whole expression to each name.
+  Module and class suites include assignments inside branches, loops,
+  exception handlers, context managers and match cases. Both arms can
+  contribute even when only one could execute. The comparison describes
+  written syntax and makes no claim about the effective value. A class
+  assignment redirected by `global` belongs to the module. Function-local
+  and `nonlocal` assignments do not supply class fields.
   The output distinguishes matching constants, different constants and
   unevaluated expressions. A site identifies a parameter, class member or
   module assignment, with the enclosing qualified name when present. The
@@ -441,6 +447,12 @@ The observer supplies a target only when the name and span match one indexed
 callable and the selector preserves the exact path and occurrence. Otherwise
 the table labels the site as syntax only. Constructing a selector from the
 lexical name could lead to a different definition.
+
+The observer checks occurrence labels against source order, including earlier
+declarations inside conditional suites. A class or an indexed module binding
+can already occupy a bare name. If a provider omits that first declaration
+or swaps the labels of two bodies, the later body cannot inherit the first
+declaration's selector. Its line and syntax remain available for inspection.
 
 **Observer extension (OBSERVER).** The observed fact is bounded Python syntax
 correspondence and its identifier/literal variation. The authority is the

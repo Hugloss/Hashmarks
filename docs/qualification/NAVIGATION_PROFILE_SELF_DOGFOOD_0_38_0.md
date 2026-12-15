@@ -187,6 +187,33 @@ callers. Separate sibling-file controls cover a locality selector that
 previously lost a leading space and a pair of MCP changed paths that could
 collapse to a single file.
 
+## Overlap review after PR #588
+
+The [frozen source](https://github.com/Hugloss/Hashmarks/commit/f38c03f23288ce75679c304e6c48f89fe621d544)
+contained 280 production Python files. The wide production profile returned
+15 exact body groups and 17 normalized shapes. Following every default group
+and site cursor took 58 pages including the first. The 207 groups contained
+1,121 sites. Of those groups, 85 had matching literals, 38 had different
+literals and 84 included an unevaluated expression.
+
+| Lead | Decision and evidence |
+| --- | --- |
+| Matching identity checks in offline readers | **KEEP COHESIVE**. The private checks accept the same field shape. Their surrounding readers validate different packet requirements. |
+| Different defaults | **KEEP COHESIVE**. The 4, 6 and 12 row limits for `impact_limit_per_surface` bound different observations. The two `MAX_PACKET_BYTES` constants bound dependency verification and repository declarations separately. Matching names alone cannot determine a shared limit. |
+| Tool and query selection in the MCP contract and server | **REFACTOR INTERNALLY**. Both consumers express the same projection. Reading a mutable selection twice allowed instructions to disagree with the exposed catalog. The existing contract now supplies one validated selection. The Python launch helper also rejects an empty selection that previously dropped every restriction. |
+
+Two small controls exposed gaps in overlap itself. A conditional assignment
+could disappear from a group and leave a misleading `matching-literals`
+result. Swapping the indexed occurrence labels of two functions could send
+a reader to the wrong body. The observer now includes both branch sites and
+withholds a conflicting selector while retaining the source location.
+
+The transport review also found that trimming a literal or verification path
+could change the evidence returned. In a separate three-file fixture a
+member-only read followed by a reopened task query missed an existing test
+and claimed complete coverage. A standalone task now discovers the remaining
+files first. A read pinned to the partial generation keeps its uncertainty.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

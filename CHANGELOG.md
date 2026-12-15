@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Navigation overlap includes conditional module and class defaults. A body with a conflicting indexed occurrence keeps its syntax location without a misleading target.
+- MCP preserves exact source literals and verification member paths. Server instructions, tool schemas, readiness and launch arguments share the same selection rules. Explicitly empty tool or query-surface lists now fail validation in the Python launch helpers.
+- After a scoped source read, standalone task and change-impact queries discover the repository before drawing conclusions about related tests. A pinned partial read keeps verification coverage incomplete.
 - Navigation distinguishes an unresolved Python receiver from a clipped symbol search. An explicit submodule load can prevent a same-named package function from gaining an exact caller.
 - Structural locality rejects surrounding whitespace in exact selectors across Python, CLI and MCP. MCP preserves spaces in reported filenames so distinct changed files stay distinct.
 - Navigation profiles flag limited searches for incoming callers. Structural locality now counts unresolved call sites consistently with the profile when traversal reaches its call limit.

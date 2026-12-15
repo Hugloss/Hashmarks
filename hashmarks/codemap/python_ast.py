@@ -4,7 +4,7 @@ import ast
 import hashlib
 import json
 import re
-from collections.abc import Iterable
+from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
 
@@ -278,6 +278,21 @@ class _AnnotationTargets:
         return targets
 
 
+def module_binding_names(node: ast.stmt) -> Iterator[tuple[ast.Name, bool]]:
+    """Yield the indexed module bindings and whether each receives the whole RHS."""
+    if isinstance(node, ast.Assign):
+        for root in node.targets:
+            for item in assignment_name_targets(root):
+                yield item, item is root
+    elif isinstance(node, ast.AnnAssign):
+        if node.value is not None and isinstance(node.target, ast.Name):
+            yield node.target, True
+    elif isinstance(node, getattr(ast, "TypeAlias", ())):
+        name = getattr(node, "name", None)
+        if isinstance(name, ast.Name):
+            yield name, True
+
+
 @dataclass
 class _Collector(PythonReferenceVisitor):
     lines: list[bytes]
@@ -412,20 +427,14 @@ class _Collector(PythonReferenceVisitor):
             )
         self.generic_visit(node)
 
-    def _module_bindings(
-        self, node: ast.stmt, targets: Iterable[ast.expr], kind: str
-    ) -> None:
+    def _module_bindings(self, node: ast.stmt, kind: str) -> None:
         if (
             self.current is not None
             or node.end_lineno is None
             or node.end_col_offset is None
         ):
             return
-        named = [
-            (item, item is root)
-            for root in targets
-            for item in assignment_name_targets(root)
-        ]
+        named = list(module_binding_names(node))
         if not named:
             return
         start, end = node.lineno, node.end_lineno
@@ -468,18 +477,15 @@ class _Collector(PythonReferenceVisitor):
             )
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        self._module_bindings(node, node.targets, "binding")
+        self._module_bindings(node, "binding")
         self.generic_visit(node)
 
     def visit_TypeAlias(self, node: ast.stmt) -> None:
-        name = getattr(node, "name", None)
-        if isinstance(name, ast.Name):
-            self._module_bindings(node, (name,), "type")
+        self._module_bindings(node, "type")
         # Creating the alias binds its name; its parameters and value are lazy.
 
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
-        if node.value is not None and isinstance(node.target, ast.Name):
-            self._module_bindings(node, (node.target,), "binding")
+        self._module_bindings(node, "binding")
         for target, line in self.annotations.targets(node.annotation).items():
             self.edges.append(
                 EdgeRecord(

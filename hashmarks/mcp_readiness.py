@@ -6,10 +6,10 @@ from pathlib import Path
 
 from .mcp_contract import (
     MCP_TOOL_NAMES,
+    _projection_selection,
     current_contract_summary,
     mcp_projection_summary,
     normalize_mcp_query_surfaces,
-    normalize_mcp_tool_names,
 )
 from .mcp_launch import mcp_server_args
 from .paths import canonical_host_path
@@ -78,6 +78,11 @@ def mcp_readiness(
     binding, and the observed MCP catalog before treating a run as admitted.
     """
 
+    selected, selected_query_surfaces = _projection_selection(
+        tool_names, query_surfaces
+    )
+    if query_surfaces is not None:
+        query_surfaces = selected_query_surfaces
     workspace_path = canonical_host_path(workspace)
     resolved_state: Path | None = None
     if state_dir is not None:
@@ -94,8 +99,6 @@ def mcp_readiness(
     normalized_tools = (
         tuple(str(value) for value in tools) if isinstance(tools, list) else ()
     )
-    selected = normalize_mcp_tool_names(tool_names)
-    selected_query_surfaces = normalize_mcp_query_surfaces(query_surfaces)
     projection_summary = (
         None
         if tool_names is None and query_surfaces is None
@@ -163,9 +166,7 @@ def mcp_readiness(
                     workspace_path,
                     state_dir=resolved_state,
                     tool_names=None if tool_names is None else selected,
-                    query_surfaces=(
-                        None if query_surfaces is None else selected_query_surfaces
-                    ),
+                    query_surfaces=query_surfaces,
                 )
             ),
             "state_dir": None if resolved_state is None else str(resolved_state),
