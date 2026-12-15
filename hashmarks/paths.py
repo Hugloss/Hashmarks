@@ -96,6 +96,19 @@ def normalize_relative_path(value: str | Path, *, allow_root: bool = True) -> st
     return normalized
 
 
+def member_lookup_path(path: str) -> str | None:
+    """Return a repository lookup key when an observed name can be represented."""
+    try:
+        return normalize_relative_path(path, allow_root=False)
+    except ValueError:
+        return None
+
+
+def is_canonical_member_path(path: str) -> bool:
+    """An indexed member must survive source lookup without changing identity."""
+    return member_lookup_path(path) == path
+
+
 def normalize_relative_pattern(value: str | Path) -> str:
     """Validate and normalize a workspace-relative literal/glob pattern."""
     raw = _raw_path(value)

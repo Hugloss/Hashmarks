@@ -89,7 +89,9 @@ parse and a syntax node bound have separate, fixed reason codes. Raw parser
 messages can contain source text and are withheld. Denied and outline-only
 members contribute no counts. A policy-denied request path can be identified
 without disclosing whether a member exists. Pruned or unreadable files outside
-the index are unknown. No empty result proves repository absence.
+the index are unknown. Discovery also skips a file or directory whose name
+cannot form a valid repository-relative lookup key. No empty result proves
+repository absence.
 
 Language capabilities describe the admitted index. Python calls and references
 are bounded static observations. JavaScript and TypeScript declarations and
@@ -191,6 +193,9 @@ files, alphabetically within each set. `verification_paths_omitted` counts the
 rest. Each `verification_path_reasons` entry corresponds to the path at the
 same position in `verification_paths`. Both `file-impact` and `exact-caller`
 can apply. Use the one-hop locality query for all observed paths and reasons.
+Only paths that identify the same file after source lookup contribute to
+verification lists and counts. Locality still records the original indexed
+caller even when its path cannot be used to retrieve that file.
 Unresolved candidates and reference limits still apply.
 
 `summary` counts overlapping spans, shared declarations and related test
@@ -376,6 +381,12 @@ limit does not widen the scan. A larger file bound still cannot establish
 complete observation when source reads are skipped or the byte bound is reached.
 A match supplies inspection locations. It cannot prove behavioral equivalence
 or establish how difficult a task is for a particular reader.
+
+Overlap skips an indexed path if source lookup would change its spelling.
+On POSIX, the literal filename `pkg\entry.py` and the nested path
+`pkg/entry.py` can name different files. The former counts toward the file
+limit with skip reason `noncanonical-source-path`. It consumes no source
+bytes and contributes no sites.
 
 Body sites retain their lexical `qualname`, including methods and nested
 functions. Use the optional `target` field directly with `structural-locality`

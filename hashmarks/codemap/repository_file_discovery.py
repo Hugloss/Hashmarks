@@ -5,7 +5,11 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
-from hashmarks.paths import canonical_host_path, normalize_relative_path
+from hashmarks.paths import (
+    canonical_host_path,
+    member_lookup_path,
+    normalize_relative_path,
+)
 
 from .model import EvidenceVisibility
 from .policy import ContextPolicy, PolicyDecision
@@ -94,7 +98,9 @@ class RepositoryFiles:
         return True
 
     def is_internal(self, rel: str) -> bool:
-        clean = normalize_relative_path(rel, allow_root=True)
+        return self._is_internal(normalize_relative_path(rel))
+
+    def _is_internal(self, clean: str) -> bool:
         state = self._internal_state_path
         return bool(state and (clean == state or clean.startswith(state + "/")))
 
@@ -121,9 +127,11 @@ class RepositoryFiles:
         return False
 
     def is_admitted(self, rel: str) -> bool:
-        rel = normalize_relative_path(rel, allow_root=True)
+        return self._is_admitted(normalize_relative_path(rel))
+
+    def _is_admitted(self, rel: str) -> bool:
         return (
-            not self.is_internal(rel)
+            not self._is_internal(rel)
             and not _is_pruned_relative_path(rel)
             and not self._inside_nested_repository(rel)
             and self.decide(rel).index
@@ -142,7 +150,8 @@ class RepositoryFiles:
             name
             for name in dirs
             if name not in _PRUNE_DIRS
-            and not self.is_internal(f"{root_rel}/{name}".strip("/"))
+            and (key := member_lookup_path(f"{root_rel}/{name}".strip("/"))) is not None
+            and not self._is_internal(key)
             and not (root_path / name / ".git").exists()
         )
 
@@ -153,7 +162,12 @@ class RepositoryFiles:
         if path.is_symlink() or not path.is_file():
             return None
         rel = self.relative_path(path)
-        if rel is None or not rel or not self.is_admitted(rel):
+        if not rel:
+            return None
+        # Policy needs a valid lookup key. Keep the actual filesystem spelling
+        # on the index row so distinct POSIX members never collapse into one.
+        key = member_lookup_path(rel)
+        if key is None or not self._is_admitted(key):
             return None
         decision = self.decide(rel)
         return _AdmittedRepositoryFile(
@@ -206,9 +220,8 @@ class RepositoryFiles:
         self,
         relpath: str,
     ) -> _AdmittedRepositoryFile | None:
-        try:
-            rel = normalize_relative_path(relpath, allow_root=False)
-        except ValueError:
+        rel = member_lookup_path(relpath)
+        if rel is None:
             return None
         item = self._admitted_repository_file(self._workspace / rel)
         if item is None or item.visibility is EvidenceVisibility.DENY:

@@ -145,3 +145,21 @@ def test_facade_does_not_keep_retired_admission_aliases() -> None:
     assert not hasattr(CodeMap, "_path_admitted_for_analysis")
     assert not hasattr(CodeMap, "_iter_admitted_repository_files")
     assert not hasattr(CodeMap, "_visible_repository_manifests")
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Requires literal POSIX names")
+@pytest.mark.parametrize(
+    "name", [r"\entry.py", r"pkg\..\entry.py", "a:b.py", r"\dir/entry.py"]
+)
+def test_unrepresentable_discovered_name_cannot_abort_valid_sibling_scan(
+    tmp_path: Path, name: str
+) -> None:
+    unexpected = tmp_path / name
+    unexpected.parent.mkdir(parents=True, exist_ok=True)
+    unexpected.write_text("OTHER = 1\n")
+    (tmp_path / "entry.py").write_text("VALID = 1\n")
+
+    files = RepositoryFiles(tmp_path)
+    assert [item.rel for item in files.iter_files()] == ["entry.py"]
+    with pytest.raises(ValueError):
+        files.is_admitted(name)
