@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import ast
 from pathlib import Path
+from textwrap import indent
 
 import pytest
-from contract_assertions import assert_records
+from contract_assertions import assert_object, assert_records
 
 from hashmarks import CodeMap
 from hashmarks.codemap import python_binding_scope
@@ -164,3 +166,95 @@ def test_constructor_evidence_does_not_survive_a_binding_bound(
             limited.setattr(python_binding_scope, "MAX_BINDING_NODES", 2)
             assert _callers(cm) == set()
         assert _callers(cm) == {"local"}
+
+
+def _model_with_mapping(body: str) -> str:
+    return _MODEL + "def save(supplied, key):\n" + indent(body, "    ") + "\n"
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "if supplied:\n    data = supplied\nelse:\n    data = {}\n    data[key] = 1",
+        "if not supplied:\n    data = {}\n    data.update(supplied)\nelse:\n    data = supplied",
+        "if supplied:\n    data = supplied\nelse:\n    data: dict = {}\n    for k in key:\n        data[k] = 1",
+    ],
+)
+def test_branch_local_dictionary_keeps_direct_calls_across_edits_and_reopen(
+    tmp_path: Path, body: str
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    model = root / "model.py"
+    model.write_text(_model_with_mapping(body))
+    (root / "caller.py").write_text(
+        "from model import Entry\ndef build(): return Entry('x')\n"
+    )
+    target = "caller.py::build"
+    state = tmp_path / "state"
+
+    def check(cm: CodeMap, exact: bool) -> None:
+        packet = cm.structure.navigation_profile([target, _TARGET])
+        first, second = assert_records(packet["targets"])
+        detail = cm.structure.locality(target, max_depth=1, refresh=False)
+        assert detail["dimensions"] == first["dimensions"]
+        (edge,) = assert_records(detail["edges"])
+        assert edge["resolved_symbol_id"] == (_TARGET if exact else None)
+        assert _callers(cm) == ({"local", "build"} if exact else set())
+        assert assert_object(second["dimensions"])["target_exact_caller_count"] == (
+            2 if exact else 0
+        )
+
+    with CodeMap(root, state_dir=state) as cm:
+        check(cm, True)
+        model.write_text(_model_with_mapping(body + "\ndata[key] = 2"))
+        check(cm, False)
+    with CodeMap(root, state_dir=state) as cm:
+        check(cm, False)
+        model.write_text(_model_with_mapping(body))
+        check(cm, True)
+    with CodeMap(root, state_dir=state) as cm:
+        check(cm, True)
+
+
+@pytest.mark.parametrize(
+    "write",
+    [
+        "data[key] = (data := vars(supplied))",
+        "data = vars(supplied)\ndata[key] = 1",
+        "for k in key:\n    data[k] = 1\n    data = supplied",
+        "for data in key:\n    data.update(supplied)",
+        "try:\n    run()\nexcept Exception as data:\n    data[key] = 1",
+        "with supplied as data:\n    data[key] = 1",
+        "match key:\n    case [data]: data[key] = 1",
+        "def change():\n    nonlocal data\n    data = supplied\nchange()\ndata[key] = 1",
+        "deferred = lambda: data.update(supplied)\ndata = supplied",
+        "deferred = (data.update(item) for item in key)\ndata = supplied",
+        "def inner(arg: data.update(key)): pass\ndata = supplied",
+        pytest.param(
+            "type Late = data.update(key)\ndata = supplied",
+            marks=pytest.mark.skipif(
+                not hasattr(ast, "TypeAlias"),
+                reason="requires Python type alias syntax",
+            ),
+        ),
+        pytest.param(
+            "def inner[T: data.update(key)](): pass\ndata = supplied",
+            marks=pytest.mark.skipif(
+                not hasattr(ast, "TypeAlias"),
+                reason="requires Python type parameter syntax",
+            ),
+        ),
+        "del data\ndata = supplied\ndata[key] = 1",
+    ],
+)
+def test_possible_namespace_receiver_inside_branch_remains_uncertain(
+    tmp_path: Path, write: str
+) -> None:
+    body = "if supplied:\n    data = supplied\nelse:\n    data = {}\n" + indent(
+        write, "    "
+    )
+    (tmp_path / "model.py").write_text(_model_with_mapping(body))
+    with CodeMap(tmp_path) as cm:
+        assert _calls(cm, "model.py::local") == {"Entry": None}
+        assert _callers(cm) == set()

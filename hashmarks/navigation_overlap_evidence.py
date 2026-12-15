@@ -10,7 +10,7 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import cast
 
 from .operation_contract import operation_schema
@@ -23,14 +23,28 @@ OVERLAP_EVIDENCE_FAMILIES = (
     "python_body_shapes",
 )
 
+_SAMPLE_FIELDS = (
+    "scope",
+    "scanned_path_range",
+    "files_observed",
+    "files_skipped",
+    "skip_reasons",
+    "more_files",
+    "body_limit_count",
+    "body_shape_exclusions",
+    "invalid_symbol_span_count",
+)
+
 
 @dataclass(frozen=True, slots=True)
 class NavigationOverlapEvidencePage:
     """One typed, detached view of an existing public overlap-family page.
 
-    Group records are copies of disclosed JSON data, not cached raw source or
-    ASTs. No semantic equivalence, complete search or repository freshness is
-    inferred by this view.
+    Group records copy disclosed JSON data and imply no semantic equivalence.
+    ``sample`` retains the reported file range, omissions and exclusions.
+    ``continuation`` identifies the requested family and offsets for this packet,
+    including on sibling pages that show only totals. Neither field establishes
+    a complete search or current repository freshness.
     """
 
     family: str
@@ -44,6 +58,8 @@ class NavigationOverlapEvidencePage:
     negative_evidence_admissible: bool
     next_group_cursor: str | None
     site_cursors: tuple[tuple[int, str], ...]
+    sample: dict[str, object] = field(default_factory=dict)
+    continuation: dict[str, object] | None = None
 
     def group_records(self) -> list[dict[str, object]]:
         """Return detached records for consumers that need mutable JSON data."""
@@ -143,6 +159,8 @@ def overlap_evidence_page(
     overlap, page = _qualified_overlap(packet, family)
     groups = _group_records(page)
     prefix = _cursor_prefix(overlap)
+    bounds = _mapping(packet.get("bounds", {}), "navigation bounds")
+    continuation = bounds.get("overlap_continuation")
     return NavigationOverlapEvidencePage(
         family=family,
         groups=groups,
@@ -157,6 +175,14 @@ def overlap_evidence_page(
         negative_evidence_admissible=False,
         next_group_cursor=_group_cursor(page, prefix),
         site_cursors=_site_cursors(groups, prefix),
+        sample=deepcopy(
+            {key: overlap[key] for key in _SAMPLE_FIELDS if key in overlap}
+        ),
+        continuation=(
+            deepcopy(dict(_mapping(continuation, "overlap continuation")))
+            if continuation is not None
+            else None
+        ),
     )
 
 

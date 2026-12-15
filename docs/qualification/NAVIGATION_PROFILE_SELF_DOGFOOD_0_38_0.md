@@ -1,0 +1,212 @@
+# Hashmarks 0.38.0 navigation review
+
+The most useful finding came from opening the profile's own follow-up view.
+Four production targets hit the 64-call bound. In all four, one-hop structural
+locality counted an extra unresolved call. Two other targets had incomplete
+caller searches with no warning in the profile. The repairs preserve the
+observations and make those limits visible consistently.
+
+## What the release observed
+
+I ran the [published wheel](https://github.com/Hugloss/Hashmarks/releases/tag/v0.38.0)
+on the working checkout and on a clean export of
+[the same commit](https://github.com/Hugloss/Hashmarks/tree/813e6b5182cbbddf27c17c39fba9a4e151f2680d).
+The table uses the clean export. Context counts each source line once across
+the selected declarations and resolved direct callees.
+
+| Scope | Selected / eligible | Context lines / files | Files compared | Exact body groups | Shape groups | Default groups |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Root | 5 / 13,371 | 2,919 / 16 | 256, partial | 12 | 14 | 171 |
+| `hashmarks` | 16 / 4,712 | 5,140 / 22 | 280 | 15 | 17 | 207 |
+| `hashmarks/codemap` | 16 / 3,501 | 4,363 / 27 | 190 | 6 | 9 | 134 |
+| Three navigation entry points | 3 / 3 | 284 / 4 | 3 | 0 | 0 | 10 |
+
+The wider runs reached the end of their file samples with zero skipped files.
+The 512-node limit still excluded 26 production bodies and 20 CodeMap bodies.
+The three entry points all reached the reference bound. Their zero direct test
+counts cannot establish missing tests. The public Python entry point followed
+its local import into the implementation, retaining the
+[earlier repair](NAVIGATION_PROFILE_SELF_DOGFOOD_FIXES.md).
+
+## What changed
+
+### Reading a limited target
+
+At depth one with identical bounds, the released detail view included a
+`call-limit-reached` marker in its count. The profile already excluded it.
+Both views now use the same counting rule. The diagnostic remains in detail.
+
+| Target | Released profile | Released detail | Repaired detail |
+| --- | ---: | ---: | ---: |
+| `maven_dependency_observation` | 2 | 3 | 2 |
+| `uv_lock_dependency_observation` | 0 | 1 | 0 |
+| `_dependency_resolution_delta_v3` | 2 | 3 | 2 |
+| `_task_evidence_candidate_verifiers` | 3 | 4 | 3 |
+
+Increasing the limit to 1,024 uncovered a real unresolved call to
+`add_python_distribution_metadata` in the uv adapter. At 64 the observer had
+yet to reach it. This is why the cutoff must stay visible even when the count
+is zero.
+
+The reverse lookup for `build_server` returned three unresolved caller
+candidates. One search was incomplete. All eleven unresolved caller searches
+for `WorkspaceMapStore.__init__` were incomplete. Both reference queries were
+complete within their own bound. The profile now marks `[limited: candidates]`
+independently of `refs` for incoming and outgoing searches.
+
+### Keeping the sample tied to repository source
+
+On the development checkout the first sampled path was
+`.ruff-venv/bin/activate_this.py`. The clean export started at
+`benchmarks/__init__.py`. The checkout had 13,377 eligible callables and its
+256-file preview stopped at `hashmarks/identity.py` instead of
+`hashmarks/ipc_boundary.py`. Local tooling could displace repository evidence.
+
+Discovery now recognizes nested Python environments by their config file and
+scripts directory. The scope change also invalidates older admission metadata.
+Small fixtures cover both directory layouts, direct reads, reopening the map
+and adding or removing either marker. Removing the marker must restore
+packaging-derived import names. A sibling such as `tools-copy.py` in the same
+update must not hide the `tools/` descendants from incremental reconciliation.
+
+### Reading overlap outside the CLI
+
+The released Python reader dropped the family and offset from the second
+wide page of both defaults and symbol names. Each now retains group offset
+32. The reader also preserves the file sample and exclusions, including on
+sibling families that report totals only. The target reader retains the
+original measurement bounds. These copies perform no new source observation.
+
+Two small controls exposed further gaps. The table now distinguishes invalid
+symbol locations from skipped files using the change from
+[PR #586](https://github.com/Hugloss/Hashmarks/pull/586). Chained assignments
+such as `LIMIT = OTHER = 2` now contribute both direct names. Previously a
+second `LIMIT` assignment could disappear and leave a misleading
+`matching-literals` group. Unpacked names still receive no inferred value.
+
+## Initial review decisions
+
+| Candidate | Responsibility decision and evidence |
+| --- | --- |
+| MCP registration | **KEEP COHESIVE**. The 203-line `build_server` reaches 1,471 lines across four files. The `HashmarksMcpSurface` class alone contributes 827 lines. Inspect the constructor and registration functions separately before proposing a split. |
+| Navigation overlap | **KEEP COHESIVE**. The 156-line entry point reaches 488 lines. Both `OverlapProjection` constructor sites remain unresolved and the reference query stays incomplete even at 1,024. The first useful follow-up is a smaller binding fixture that distinguishes unproven construction from a missed import. |
+| Matching bodies | **KEEP COHESIVE**. The two task verification wrappers already delegate to the same selection owner. The two offline readers share a short identity-field check but have different input requirements. Neither match demonstrated conflicting authority. |
+
+The first repair replayed all four scopes against the same frozen input.
+Selection, context summaries and overlap groups stayed identical. Only the two
+production rows above changed their candidate warning. Eight one-hop detail
+checks matched the corresponding profile dimensions. The broader-bound checks
+retained the original edges and diagnostics. Implementation, packet and cursor
+identities can change with observer bytes.
+
+## Follow-up on call identity and reference coverage
+
+The second review isolated two different reasons for the incomplete view of
+`navigation_overlap`. A three-file reduction still lost both constructor calls
+even with a complete reverse search. Conversely, fixing the constructor calls
+left an unresolved import in the full repository.
+
+### A local dictionary could invalidate unrelated calls
+
+In `navigation_overlap_projection.py::_prefix`, one branch uses a supplied
+mapping and the other creates a dictionary and writes `identities[key]` in a
+loop. The binding observer treated that write as a possible mutation of any
+imported member. This withdrew evidence for the dataclass decorator and a
+separate function in the same file.
+
+The Python scope owner now qualifies a direct dictionary display for uses
+inside its own branch. Rebinding in the statement, including a loop body,
+prevents that proof. Tests also cover deferred reads, writes after a join,
+edits and reopening the same durable state. The proof leaves the scope's
+general binding and the existing import and mutation limits intact.
+
+| Frozen target | Released context lines | Follow-up context lines | Change in evidence |
+| --- | ---: | ---: | --- |
+| `navigation_overlap` | 488 | 547 | Both constructor sites reach the same 59-line `OverlapProjection` declaration. Its reverse view identifies one distinct caller. |
+| `navigation_profile` in `codemap/navigation_profile.py` | 154 | 165 | The call to `parse_overlap_cursor` reaches its 11-line declaration. |
+| `build_server` | 1,471 | 1,471 | One incoming search still hit the candidate bound. |
+| `WorkspaceMapStore.__init__` | 242 | 242 | Eleven incoming searches still hit the candidate bound. |
+
+On the identical release export, the root sample still covered 2,919 lines.
+Production and CodeMap each gained the same 59 lines, reaching 5,199 and
+4,422 respectively. The three navigation entry points reached 295 lines.
+Selection, related test files and overlap membership stayed stable. The
+constructor evidence establishes the class declaration only.
+
+### More rows cannot resolve every alias
+
+The reverse lookup saw 16 rows for the spelling `navigation_overlap`.
+Fourteen files included an unresolved import, for example
+`from hashmarks.codemap import navigation_overlap`. A package member and a
+function defined inside a same-named submodule do not automatically share an
+identity. The search therefore retained `alias-unresolved` at both 256 and
+1,024 rows. The three public entry points shared 271 initial rows for
+`navigation_profile`. At 256 they reported both `reference-limit` and
+`alias-unresolved`. At 1,024 only `alias-unresolved` remained.
+
+The reverse search now probes one additional row without disclosing it.
+Controls at 255/256/257 and 1,023/1,024/1,025 distinguish an exact fit from
+overflow. Separate controls exercise 16/17 import occurrences, eight/nine
+hops, competing imports and unavailable bindings. Non-Python targets now
+apply the same visibility check before exposing caller locations. The
+[navigation contract](../reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
+describes the six reason codes.
+
+### Upgrade and responsibility checks
+
+For both synthetic `bin` and `Scripts` layouts on Linux, the published
+wheel indexed 11 files including four environment members. The candidate
+reopened that state and synchronized only an unrelated file. Before any
+navigation request, its seven paths, module names, import roots and
+fingerprint matched a fresh candidate map. The next partial sync discovered
+one file. Template and symlink controls remained visible.
+
+Separate one-hop reads measured five lines for
+`HashmarksMcpSurface.__init__` and 57 for `_register_navigation_profile_tool`.
+The constructor had one unresolved call. These results support keeping the
+registration owner cohesive. The observer changes make additional repository
+evidence available without changing the responsibility of the reviewed code.
+
+## Reproduce the comparison
+
+Use the wheel with the syntax extra, outside the source tree. The run used
+CPython 3.14.8 and tree-sitter-language-pack 0.13.0. The wheel SHA-256 matched
+GitHub's asset digest
+`6c5ffa78a3a78bca77b3a317cfffc4e61dc81b5c3d2827840d1e634999c4c3b1`.
+All four frozen profiles reported repository identity
+`sha256:f1b594b9347117d127e5038c50efd7e21bbd13852ff62ddbfc6c1ec587ea574a`.
+
+From the Hashmarks checkout, set `HASHMARKS_BIN` to the absolute path of the
+installed CLI. Repeat with the edited source CLI on the same export.
+
+```bash
+run=$(mktemp -d)
+mkdir "$run/source"
+git archive v0.38.0 | tar -xf - -C "$run/source"
+cd "$run"
+observe() {
+  "$HASHMARKS_BIN" --workspace "$run/source" --state-dir "$run/state" "$@"
+}
+observe navigation-profile --overlap
+for scope in hashmarks hashmarks/codemap; do
+  observe navigation-profile --path "$scope" --limit 16 --overlap \
+    --overlap-file-limit 1024 --overlap-preview wide
+done
+observe navigation-profile --overlap \
+  hashmarks/codemap/structural_locality.py::RepositoryStructure.navigation_profile \
+  hashmarks/codemap/navigation_profile.py::navigation_profile \
+  hashmarks/mcp_surface.py::HashmarksMcpSurface.navigation_profile
+observe navigation-profile --overlap \
+  hashmarks/codemap/navigation_overlap.py::navigation_overlap \
+  hashmarks/codemap/navigation_overlap_projection.py::OverlapProjection \
+  hashmarks/mcp_server.py::build_server \
+  hashmarks/codemap/repository_index_store.py::WorkspaceMapStore.__init__ \
+  hashmarks/mcp_surface.py::HashmarksMcpSurface.__init__ \
+  hashmarks/mcp_server.py::_register_navigation_profile_tool \
+  hashmarks/adapters/uv_dependency.py::uv_lock_dependency_observation
+observe structural-locality hashmarks/adapters/uv_dependency.py::uv_lock_dependency_observation \
+  --max-depth 1 --call-limit 64 --ref-limit 256
+```
+
+See the [navigation contract](../reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
+for continuation rules and the limits of these observations.

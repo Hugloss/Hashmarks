@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass
 from heapq import nsmallest
+from itertools import chain
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -124,12 +125,10 @@ def _measure(
     preview = nsmallest(
         _VERIFIER_PREVIEW, verifiers, key=lambda p: (p not in verification.callers, p)
     )
-    # A traversal cutoff is a marker in locality detail, never a call site.
-    cutoffs = sum(item.get("reason") == "call-limit-reached" for item in unresolved)
     dimensions = locality_dimensions(
         nodes,
         root,
-        unresolved_count=len(unresolved) - cutoffs,
+        unresolved_calls=unresolved,
         external_count=len(external),
         verifier_count=len(verifiers),
     )
@@ -145,15 +144,22 @@ def _measure(
             "dimensions": dimensions,
             "coverage": {
                 "call_analysis": call_analysis,
-                "call_limit_reached": bool(cutoffs),
+                "call_limit_reached": any(
+                    item.get("reason") == "call-limit-reached" for item in unresolved
+                ),
                 "candidate_search_bounded": any(
-                    cast("dict[str, object]", edge["candidate_search"])["completeness"]
+                    cast("dict[str, object]", site["candidate_search"])["completeness"]
                     != "complete"
-                    for edge in edges
+                    for site in chain(edges, root["unresolved_caller_candidates"])
                 ),
                 "caller_reference_bound_complete": root[
                     "caller_reference_bound_complete"
                 ],
+                **(
+                    {"caller_reference_incomplete_reasons": reasons}
+                    if (reasons := root.get("caller_reference_incomplete_reasons"))
+                    else {}
+                ),
                 "unresolved_caller_candidates": len(
                     root["unresolved_caller_candidates"]
                 ),

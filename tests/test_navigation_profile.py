@@ -13,6 +13,8 @@ from test_structural_locality import _codemap, _write
 from hashmarks.cli import main
 from hashmarks.codemap.structural_locality_measurement import locality_file_metrics
 from hashmarks.codemap.structural_locality_model import locality_identity
+from hashmarks.evidence_inspection import call_view
+from hashmarks.navigation_table import navigation_table
 
 
 def test_profile_uses_one_sync_and_agrees_with_detail(tmp_path: Path) -> None:
@@ -111,18 +113,72 @@ def test_nested_spans_and_verifier_previews_count_shared_evidence_once(
         assert target["verification_paths_omitted"] == 2
 
 
+@pytest.mark.parametrize(
+    ("first_call", "unresolved"),
+    [("", 0), ("    helper()\n", 1)],
+    ids=["external-only", "mixed"],
+)
 def test_truncated_calls_do_not_create_spurious_unresolved_calls(
-    tmp_path: Path,
+    tmp_path: Path, first_call: str, unresolved: int
 ) -> None:
     calls = "".join(f"    handle_{n}()\n" for n in range(70))
-    _write(tmp_path, "worker.py", "def run():\n" + calls)
+    _write(
+        tmp_path,
+        "worker.py",
+        "@decorate\ndef helper(): pass\ndef run():\n" + first_call + calls,
+    )
     with _codemap(tmp_path) as cm:
         result = cm.structure.navigation_profile(["worker.py::run"])
+        detail = cm.structure.locality("worker.py::run", max_depth=1, refresh=False)
     row = assert_records(result["targets"])[0]
     assert assert_object(row["coverage"])["call_limit_reached"] is True
     dimensions = assert_object(row["dimensions"])
-    assert dimensions["unresolved_call_count"] == 0
-    assert dimensions["external_or_unindexed_call_count"] == 64
+    assert dimensions["unresolved_call_count"] == unresolved
+    assert dimensions["external_or_unindexed_call_count"] == 64 - unresolved
+    assert detail["dimensions"] == dimensions
+    direct = call_view(detail)
+    assert direct["unresolved_calls"] == unresolved
+    assert direct["call_limits"] == [
+        {
+            "source_symbol_id": "worker.py::run",
+            "reason": "call-limit-reached",
+            "limit": 64,
+        }
+    ]
+
+
+@pytest.mark.parametrize(("peers", "bounded"), [(63, False), (64, True)])
+def test_candidate_bound_survives_both_directions_of_a_call(
+    tmp_path: Path, peers: int, bounded: bool
+) -> None:
+    # Decoration keeps the binding unresolved even with a complete search.
+    _write(
+        tmp_path,
+        "core.py",
+        "@decorate\ndef helper(): return 1\ndef run(): return helper()\n",
+    )
+    _write(
+        tmp_path,
+        "peers.py",
+        "".join(f"class C{i}:\n    def helper(self): pass\n" for i in range(peers)),
+    )
+    targets = ["core.py::helper", "core.py::run"]
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(targets)
+        detail = cm.structure.locality(targets[0], max_depth=1, refresh=False)
+
+    root = assert_records(detail["nodes"])[0]
+    (caller,) = assert_records(root["unresolved_caller_candidates"])
+    search = assert_object(caller["candidate_search"])
+    assert search["completeness"] == ("incomplete" if bounded else "complete")
+    table = navigation_table(profile)
+    for row in assert_records(profile["targets"]):
+        coverage = assert_object(row["coverage"])
+        assert coverage["candidate_search_bounded"] is bounded
+        assert coverage["caller_reference_bound_complete"] is True
+        assert coverage["call_limit_reached"] is False
+        line = next(line for line in table.splitlines() if str(row["target"]) in line)
+        assert ("[limited: candidates]" in line) is bounded
 
 
 def test_no_competing_target_contributes_to_context(tmp_path: Path) -> None:

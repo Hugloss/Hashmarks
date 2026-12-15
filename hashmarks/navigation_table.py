@@ -66,7 +66,11 @@ def _limits(target: dict[str, object]) -> list[str]:
     if coverage["candidate_search_bounded"]:
         limits.append("candidates")
     if not coverage["caller_reference_bound_complete"]:
-        limits.append("refs")
+        reasons = coverage.get("caller_reference_incomplete_reasons")
+        label = "refs"
+        if isinstance(reasons, list) and reasons:
+            label += " (" + ", ".join(_safe(reason) for reason in reasons) + ")"
+        limits.append(label)
     return limits
 
 
@@ -282,7 +286,8 @@ def navigation_table(packet: dict[str, object]) -> str:
     hint = []
     if any(_limits(row) for row in rows):
         hint.append(
-            "For a limited Target use structural-locality TARGET --max-depth 1 --call-limit 1024 --ref-limit 1024. Candidate limits still apply."
+            "For detail use structural-locality TARGET --max-depth 1 --call-limit 1024 --ref-limit 1024. "
+            "These options raise only the call and reference row limits."
         )
     return "\n".join(
         [

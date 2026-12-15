@@ -2,6 +2,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
 
@@ -118,3 +119,112 @@ def test_nested_repository_marker_removes_parent_scope_without_hiding_untracked_
     with CodeMap(nested, state_dir=tmp_path / "nested-state") as selected:
         assert selected.index.sync().discovered == 1
         assert selected.store.paths() == {"owner.py"}
+
+
+@pytest.mark.parametrize("scripts", ["bin", "Scripts"])
+def test_named_virtual_environment_cannot_displace_repository_navigation(
+    tmp_path: Path, scripts: str
+) -> None:
+    root = tmp_path / "repo"
+    env = root / ".tools" / "local"
+    (env / scripts).mkdir(parents=True)
+    (env / "pyvenv.cfg").write_text("home = /external/python\n")
+    (env / scripts / "activate_this.py").write_text(
+        "def activate():\n    value = 2\n    return value\n"
+    )
+    (root / "owner.py").write_text("def owner(): return 1\n")
+    control = root / "templates"
+    control.mkdir()
+    (control / "pyvenv.cfg").write_text("example\n")
+    (control / "sample.py").write_text("def sample(): pass\n")
+    rel = f".tools/local/{scripts}/activate_this.py"
+    with CodeMap(root, state_dir=tmp_path / "state") as cm:
+        packet = cm.structure.navigation_profile(
+            limit=1, overlap=True, overlap_file_limit=1
+        )
+        assert assert_object(packet["selection"])["eligible_count"] == 2
+        assert assert_records(packet["targets"])[0]["target"] == "owner.py::owner"
+        assert assert_object(packet["overlap"])["scanned_path_range"] == [
+            "owner.py",
+            "owner.py",
+        ]
+        assert cm.index.sync(paths=[rel]).discovered == 0
+        assert not cm.files.is_admitted(rel)
+        assert cm.files.visible_file(rel) is None
+        with pytest.raises(KeyError, match="symbol not found"):
+            cm.structure.navigation_profile([f"{rel}::activate"])
+        assert rel not in cm.store.paths()
+        assert "templates/sample.py" in cm.store.paths()
+        assert cm.structure.navigation_profile(path=".tools")["targets"] == []
+
+
+@pytest.mark.parametrize("linked", ["pyvenv.cfg", "bin"])
+def test_symlinked_environment_markers_do_not_hide_repository_source(
+    tmp_path: Path, linked: str
+) -> None:
+    from hashmarks.codemap.repository_file_discovery import RepositoryFiles
+
+    root = tmp_path / "repo"
+    tools = root / "tools"
+    tools.mkdir(parents=True)
+    (tools / "owner.py").write_text("def owner(): pass\n")
+    config = (tmp_path if linked == "pyvenv.cfg" else tools) / "pyvenv.cfg"
+    scripts = (tmp_path if linked == "bin" else tools) / "bin"
+    config.write_text("home = /external/python\n")
+    scripts.mkdir()
+    (tools / linked).symlink_to(tmp_path / linked, target_is_directory=linked == "bin")
+
+    files = RepositoryFiles(root)
+    assert files.visible_file("tools/owner.py") is not None
+    assert "tools/owner.py" in {item.rel for item in files.iter_files()}
+
+
+@pytest.mark.parametrize("changed", ["pyvenv.cfg", "bin"])
+@pytest.mark.parametrize("request_kind", ["marker", "directory", "reconcile"])
+def test_virtual_environment_marker_reconciles_its_directory_on_partial_sync(
+    tmp_path: Path,
+    changed: str,
+    request_kind: str,
+) -> None:
+    def update(cm: CodeMap, *related: str) -> None:
+        rel = f"tools/{changed}"
+        if request_kind == "reconcile":
+            cm.index.reconcile_path(rel, *related)
+        else:
+            cm.index.sync(
+                paths=["tools" if request_kind == "directory" else rel, *related]
+            )
+
+    root = tmp_path / "repo"
+    env = root / "tools"
+    (env / "src").mkdir(parents=True)
+    (env / "src/entry.py").write_text("def entry(): return 1\n")
+    (env / "pyproject.toml").write_text('[tool.setuptools.package-dir]\n"" = "src"\n')
+    (root / "kept.py").write_text("def kept(): pass\n")
+    marker = env / "pyvenv.cfg"
+    scripts = env / "bin"
+    if changed == "pyvenv.cfg":
+        scripts.mkdir()
+    else:
+        marker.write_text("home = /external/python\n")
+    state = tmp_path / "state"
+    with CodeMap(root, state_dir=state) as cm:
+        cm.index.sync()
+        assert cm.index.python_import_roots == ("tools/src",)
+        scripts.mkdir(exist_ok=True)
+        marker.write_text("home = /external/python\n")
+        update(cm)
+        assert cm.store.paths() == {"kept.py"}
+        assert cm.index.python_import_roots == ()
+    with CodeMap(root, state_dir=state) as cm:
+        if changed == "pyvenv.cfg":
+            marker.unlink()
+        else:
+            scripts.rmdir()
+        # A sibling may sort between the exact directory and its descendants.
+        (root / "tools-copy.py").write_text("def copy(): pass\n")
+        update(cm, "tools-copy.py")
+        assert "tools-copy.py" in cm.store.paths()
+        assert cm.index.python_import_roots == ("tools/src",)
+        row = cm.store.file_row("tools/src/entry.py")
+        assert row is not None and row["module_name"] == "entry"

@@ -13,7 +13,7 @@ from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 
-from .python_exports import _binding_children, _binding_writes
+from .python_exports import _binding_children, _binding_nodes, _binding_writes
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_NODES,
@@ -347,6 +347,41 @@ def _scope_bindings(scope: PythonScope) -> None:
         )
 
 
+def _immediate_names(node: ast.AST) -> Iterator[ast.Name]:
+    # Definitions can carry lazy annotations, type parameter bounds and
+    # defaults. A later evaluation need not see the dictionary bound here.
+    if isinstance(node, (*_FUNCTIONS, *_COMPREHENSIONS, ast.ClassDef)) or isinstance(
+        node, getattr(ast, "TypeAlias", ())
+    ):
+        return
+    if isinstance(node, ast.Name):
+        yield node
+    else:
+        for child in _binding_children(node):
+            yield from _immediate_names(child)
+
+
+def _branch_dictionary_reads(statements: list[ast.stmt]) -> Iterator[ast.Name]:
+    """Names read after a direct dictionary display in this arm only."""
+    local: set[str] = set()
+    for statement in statements:
+        if local:
+            # Check the whole statement first. Its RHS may rebind the target
+            # before a store, or a later loop iteration may see another value.
+            local.difference_update(_binding_writes(statement))
+            yield from (
+                node for node in _immediate_names(statement) if node.id in local
+            )
+        if isinstance(statement, ast.Assign) and len(statement.targets) == 1:
+            target = statement.targets[0]
+        elif isinstance(statement, ast.AnnAssign):
+            target = statement.target
+        else:
+            continue
+        if isinstance(target, ast.Name) and isinstance(statement.value, ast.Dict):
+            local.add(target.id)
+
+
 class PythonScopes(ast.NodeVisitor):
     """Index one syntax tree, preserving definition and body scope separately."""
 
@@ -363,6 +398,7 @@ class PythonScopes(ast.NodeVisitor):
         self.type_nodes: set[ast.AST] = set()
         self.annotation_roots: set[ast.AST] = set()
         self.annotation_only_targets: set[ast.AST] = set()
+        self._dictionary_reads: dict[PythonScope, set[ast.Name]] = {}
         self.literal_arguments: dict[ast.AST, tuple[ast.Call, ast.AST]] = {}
         self.formatted_string_parts: set[ast.Constant] = set()
         self._argument_call: tuple[ast.Call, ast.AST] | None = None
@@ -615,6 +651,31 @@ class PythonScopes(ast.NodeVisitor):
         if binding is not None and mutation:
             return binding.mutation_operand(node, scope)
         return binding
+
+    def branch_dictionary_receiver(
+        self, node: ast.Name, binding: PythonBinding
+    ) -> bool:
+        """Rule out a namespace only for this direct, immediate local read."""
+        scope = self.owners[node]
+        if (
+            binding.scope is not scope
+            or scope.kind != "function"
+            or node in self.type_nodes
+            or binding.reason
+            not in {"competing-bindings", "conditional-or-unsupported-binding"}
+        ):
+            return False
+        # Build once per affected function, only for otherwise uncertain writes.
+        if scope not in self._dictionary_reads:
+            self._dictionary_reads[scope] = {
+                read
+                for statement in _scope_body(scope)
+                for branch in _binding_nodes(statement)
+                if isinstance(branch, ast.If)
+                for arm in (branch.body, branch.orelse)
+                for read in _branch_dictionary_reads(arm)
+            }
+        return node in self._dictionary_reads[scope]
 
     def _namespace_owner(
         self,

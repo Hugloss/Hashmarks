@@ -6,7 +6,7 @@ import hashlib
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NotRequired
 
 from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
@@ -38,6 +38,7 @@ class LocalityNodeFacts(SignatureDisclosure):
     exact_callers: list[dict[str, object]]
     exact_caller_count: int
     caller_reference_bound_complete: bool
+    caller_reference_incomplete_reasons: NotRequired[list[str]]
     unresolved_caller_candidates: list[dict[str, object]]
 
 
@@ -141,7 +142,7 @@ def locality_dimensions(
     ordered_nodes: Sequence[LocalityNode],
     target_node: LocalityNode,
     *,
-    unresolved_count: int,
+    unresolved_calls: Sequence[Mapping[str, object]],
     external_count: int,
     verifier_count: int,
 ) -> dict[str, int]:
@@ -163,7 +164,8 @@ def locality_dimensions(
         "cross_file_symbol_count": sum(
             1 for row in ordered_nodes if str(row["path"]) != str(target_node["path"])
         ),
-        "unresolved_call_count": unresolved_count,
+        # Locality retains traversal limits alongside unresolved call sites.
+        "unresolved_call_count": sum("reason" not in row for row in unresolved_calls),
         "external_or_unindexed_call_count": external_count,
         "target_exact_caller_count": target_node["exact_caller_count"],
     }

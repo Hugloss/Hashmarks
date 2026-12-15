@@ -93,6 +93,13 @@ the index are unknown. Discovery also skips a file or directory whose name
 cannot form a valid repository-relative lookup key. No empty result proves
 repository absence.
 
+CodeMap skips nested Python virtual environments before target selection and
+overlap sampling. Alongside the customary `.venv` and `venv` directories, it
+recognizes a directory containing a regular `pyvenv.cfg` and a `bin` or
+`Scripts` directory. Both markers must be ordinary entries, without symlinks.
+A configuration template on its own does not exclude its directory. This check
+applies below the selected workspace root, including explicit path lookups.
+
 Language capabilities describe the admitted index. Python calls and references
 are bounded static observations. JavaScript and TypeScript declarations and
 module imports do not establish call edges or exact test callers. A complete
@@ -202,10 +209,33 @@ Unresolved candidates and reference limits still apply.
 paths once across the selected targets. It describes the selected sample.
 Every target uses one hop, up to 64 outgoing calls and up to 256 references
 per symbol. The table marks truncated calls, bounded candidate searches and
-incomplete target reference queries. Zero observed calls cannot establish
+incomplete target reference queries. A `candidates` marker covers both outgoing
+calls and unresolved incoming callers. The reference query may have returned
+every matching reference even when resolving one of those calls hit the
+candidate limit. Locality detail retains `call-limit-reached` in
+`unresolved_calls` but excludes that marker from `unresolved_call_count`.
+Zero observed calls cannot establish
 absence. For a limited row, copy its exact Target into `structural-locality`
 with `--max-depth 1`. Its call and reference limits each support up to 1,024.
 These options do not increase candidate search or verification depth.
+
+When `caller_reference_bound_complete` is false, check
+`caller_reference_incomplete_reasons` on the target's `coverage`, the locality
+node or its focused call view. The codes are sorted and can occur together.
+Older packets can lack this field. In that case the cause is unknown.
+
+| Code | What limited the observation |
+| --- | --- |
+| `reference-limit` | Another indexed row was observed or an alias spelling still needed a lookup when the row budget ran out. |
+| `alias-depth-limit` | Following another alias would exceed eight hops. |
+| `alias-occurrence-limit` | A file contained more than 16 candidate alias occurrences for a spelling. |
+| `alias-unresolved` | An import or alias could not be qualified. This includes competing exports. |
+| `binding-unavailable` | The Python binding observer could not supply the required local facts. |
+| `source-unavailable` | A reference lacked source visibility or its source could not be used for alias qualification. The reason discloses no file location. |
+
+Only `reference-limit` identifies the row budget as a constraint. For example,
+raising the bound from 256 to 1,024 can leave `alias-unresolved` in place.
+Complete reference enumeration alone cannot prove that a call resolves.
 
 **Observer scope (OBSERVER).** `RepositoryStructure` projects indexed spans,
 existing call resolution and related verification evidence from a synchronized
@@ -267,6 +297,8 @@ entry points can identify files to compare even if their helper names differ.
   prove that no similar implementation exists.
 - **Python defaults.** Function parameter defaults, annotated module or
   class fields and uppercase assignments group by case-folded name.
+  Each direct uppercase name in `FIRST = SECOND = 3` contributes a site.
+  Unpacking does not assign the whole expression to each name.
   The output distinguishes matching constants, different constants and
   unevaluated expressions. A site identifies a parameter, class member or
   module assignment, with the enclosing qualified name when present. The
@@ -328,7 +360,8 @@ with CodeMap(".") as repository:
 ```
 
 `navigation_target_evidence(packet)` returns a `NavigationTargetEvidence`
-view with selection, coverage, summary and freshness. Call
+view with selection, coverage, summary, freshness and the packet's measurement
+`bounds`. Call
 `.target("src/orders.py::total")` for one selected row or `.target_records()`
 for copies of all selected rows.
 
@@ -338,6 +371,13 @@ for each family in `hashmarks.OVERLAP_EVIDENCE_FAMILIES` order.
 `next_group_cursor` and `site_cursor(group_index)` already include the prefix.
 Use a zero-based group index from the current page. Either cursor can be
 `None` when no further page of that kind is available.
+
+Each page's `sample` retains reported file counts, range, skips, file-limit
+status and syntax exclusions. Its `bounds` describe the scan and preview.
+On the initial request `continuation` is `None`. On later requests it reports
+the requested family and offsets on **every** page. Other families show
+totals only, so an empty list of groups there does not mean zero matches.
+The last site on a page can still belong to a partial file sample.
 
 The helpers copy the disclosed rows and carry the original observation's
 identities, bounds and freshness. They perform no repository reads. Call
@@ -399,7 +439,8 @@ equivalence and applying a refactor remain consumer responsibilities.
 
 Indexed symbol-name sites require positive ordered raw integer spans within the
 observed source's coordinate extent. Invalid spans contribute to
-`invalid_symbol_span_count` instead of becoming inspection locations. Independently
+`invalid_symbol_span_count` instead of becoming inspection locations. The table
+reports a positive count separately from skipped files. Independently
 valid file names, Python bodies and defaults from the same file remain observable;
 symbol rejection does not classify the entire file as skipped.
 
@@ -558,6 +599,12 @@ Writes through an imported namespace, including `vars(module)` or
 `module.__dict__`, qualify both ordinary member calls and direct
 `from`-import calls. A write to an unrelated sibling property or a shadowing
 parameter cannot by itself withdraw the original caller.
+A direct assignment such as `data = {}` inside an `if` or `else` arm can
+establish that a subsequent `data[key] = value` in the same arm writes to a
+local dictionary. The name must remain bound to that dictionary through the
+whole statement, including any loop iterations. This observation does not
+carry across the branch join, qualify a deferred read or establish the
+identity of another alias.
 Names declared `global` in a class cannot establish exact class-member or nested
 class identity. Escaped module writes do not overwrite another class's namespace.
 
@@ -1151,7 +1198,11 @@ the existing reference index and the same forward identity qualifier. It reads
 cached ASTs only for admitted candidate files. The reference limit bounds the
 aggregate candidate search across aliases, and the eight-hop import limit still
 applies. A truncated, hidden or unresolved search cannot report complete caller
-coverage. There is no whole-tree fallback or persistent alias graph.
+coverage. The observer probes one row beyond the remaining allowance, including
+at 1,024. The probe never contributes a caller. The budget counts rows before
+visibility and call filtering. An exact fit can be complete when no extra row
+or unexplored alias remains and all other qualifications hold.
+There is no whole-tree fallback or persistent alias graph.
 
 The syntax owner distinguishes declarations from later assignments (including
 unpacking and augmented assignment), ordinary imports, deletion and conditional
