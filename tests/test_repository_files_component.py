@@ -149,7 +149,7 @@ def test_facade_does_not_keep_retired_admission_aliases() -> None:
 
 @pytest.mark.skipif(sys.platform == "win32", reason="Requires literal POSIX names")
 @pytest.mark.parametrize(
-    "name", [r"\entry.py", r"pkg\..\entry.py", "a:b.py", r"\dir/entry.py"]
+    "name", [r"\entry.py", r"pkg\..\entry.py", "a:b.py", r"\dir/entry.py", r".\a:b.py"]
 )
 def test_unrepresentable_discovered_name_cannot_abort_valid_sibling_scan(
     tmp_path: Path, name: str
