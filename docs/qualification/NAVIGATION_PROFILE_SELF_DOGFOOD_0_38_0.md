@@ -347,6 +347,73 @@ agreed on all fields except the implementation identity, packet identity and
 cursor prefix. The observer checked each packet identity separately. Within
 each version the first and reopened packets matched exactly.
 
+## Cold indexing after PR #591
+
+On the [frozen Hashmarks checkout](https://github.com/Hugloss/Hashmarks/commit/9036f277228ad6a64d6136f7d80a934008b84f1a),
+median time to build a new CodeMap fell from **39.38 to 31.57 seconds**
+across four paired trials. All eight maps contained the same 3,034,117
+lexical occurrences. The unchanged refresh remained near 2.16 seconds.
+
+Each trial started a new CPython 3.14.8 process with SQLite 3.53.1 and
+empty, separate state, artifact and Git base directories. Each pair ran
+concurrently on two disjoint CPU sets, swapping sets on each round.
+Timers surrounded the first full `CodeMap.index.sync()` and a second
+unchanged sync in that process. The filesystem cache was left alone.
+These are local measurements on one shared host.
+
+| Median over four trials | Merged | Candidate |
+| --- | ---: | ---: |
+| Cold elapsed | 39.382 s | 31.574 s |
+| Cold process CPU | 39.209 s | 31.401 s |
+| Unchanged refresh elapsed | 2.161 s | 2.151 s |
+| Unchanged refresh process CPU | 1.993 s | 1.982 s |
+| Workspace database and WAL bytes reported during cold sync | 621,930,488 | 611,090,768 |
+
+### Where the time went
+
+Separate diagnostic runs timed operations inside one sync. Parsing includes
+lexical extraction. Workspace publication includes deriving the nodes and
+writing the lexical rows. Those nested timings overlap.
+
+| Instrumented operation | Merged | Candidate |
+| --- | ---: | ---: |
+| Parse 1,578 distinct artifacts | 12.60 s | 8.97 s |
+| Extract lexical records within parsing | 7.11 s | 3.57 s |
+| Store shared artifacts | 2.91 s | 2.84 s |
+| Publish 1,646 file projections | 24.89 s | 19.33 s |
+| Derive node identities within publication | 2.63 s | 2.56 s |
+| Insert lexical rows within publication | 18.74 s | 12.55 s |
+
+**REFACTOR INTERNALLY.** Two existing owners account for the improvement.
+The lexical producer splits repeated spellings once per file. Case matters
+for word boundaries, so the lookup uses the original spelling. It keeps
+at most 2,048 spellings of up to 256 characters each. All other identifiers
+still receive the ordinary normalization. Each line retains its own set
+of terms in sorted order.
+
+The workspace store sorts only the temporary SQL parameter list by token,
+the leading column of the existing primary key. This groups nearby writes
+while retaining the original order of equal tokens. Artifact and derived
+identity construction still use source order. The SQLite schema, page cache,
+transaction boundaries and duplicate-key behavior are unchanged.
+
+### Evidence checks
+
+The eight trial maps matched on the schema, file rows, 15,764 symbols,
+174,076 edges, all lexical rows, 8,230 derived nodes, 1,578 serialized
+artifact payloads and the Git base snapshot. Each refresh reused all 1,646
+files and wrote zero file projections. A separate comparison of ordered
+per-file lexical records produced the same digest on every pass.
+
+On independent maps the two observers returned identical results for ten
+searches and three task action maps. Thirteen wide navigation requests
+matched after excluding the producer implementation identity, packet
+identity and cursor prefix. Packet hashes were checked separately.
+An incremental fixture covered a same-size edit, rename, deletion and
+restoration. Fresh and incremental maps agreed on stored facts. Comparing
+search scores also required supplying the same recently changed paths to
+both maps, since those paths contribute to existing retrieval ranking.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

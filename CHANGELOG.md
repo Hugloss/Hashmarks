@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Cold indexing reuses identifier splits within each file and groups SQLite writes by token. Existing indexes, line-level search evidence and derived identities remain compatible.
 - First and reopened navigation profiles spend less time checking shared artifacts, resolving local Python names and comparing Python bodies. Oversized bodies stop at the existing syntax bound even when a single expression has thousands of children.
 - Repeated navigation profiles spend less time rechecking Git-backed indexes and counting symbols and edges within a scope. Each page still synchronizes the repository and revalidates the sampled source.
 - A cached artifact whose identity fields disagree with its lookup key can no longer publish declarations into a new workspace map. Hashmarks parses the current source for that member.

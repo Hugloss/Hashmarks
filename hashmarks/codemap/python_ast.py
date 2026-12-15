@@ -537,6 +537,12 @@ def artifact_key(file_digest: str) -> str:
     return hashlib.sha256(b"hashmarks.codemap-artifact.v1\0" + payload).hexdigest()
 
 
+_IDENTIFIER_PARTS = re.compile(r"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+")
+_LEXICAL_SPELLINGS = re.compile(r"[A-Za-z_][A-Za-z0-9_]{1,}")
+_MAX_RETAINED_SPELLINGS = 2048
+_MAX_RETAINED_SPELLING_LENGTH = 256
+
+
 def identifier_terms(value: str) -> tuple[str, ...]:
     """Stable lexical terms for source identifiers and task queries.
 
@@ -544,8 +550,6 @@ def identifier_terms(value: str) -> tuple[str, ...]:
     components.  This lets a task mentioning ``PlanResolver`` narrow a file
     containing ``FleetPlanResolver`` without a repository-wide substring scan.
     """
-    import re
-
     raw = value.strip()
     if not raw:
         return ()
@@ -553,7 +557,7 @@ def identifier_terms(value: str) -> tuple[str, ...]:
     for piece in raw.replace("-", "_").split("_"):
         if not piece:
             continue
-        parts = re.findall(r"[A-Z]+(?=[A-Z][a-z]|\d|$)|[A-Z]?[a-z]+|\d+", piece)
+        parts = _IDENTIFIER_PARTS.findall(piece)
         if not parts:
             parts = [piece]
         for part in parts:
@@ -564,18 +568,25 @@ def identifier_terms(value: str) -> tuple[str, ...]:
 
 
 def lexical_records(source: str) -> tuple[LexicalRecord, ...]:
-    import re
-
+    # Case affects word boundaries. Reuse exact spellings for this member
+    # only, and keep normalizing every token outside the retention limits.
+    by_spelling: dict[str, tuple[str, ...]] = {}
     records: list[LexicalRecord] = []
     for line_no, line in enumerate(source.split("\n"), 1):
         # Deduplicate within one line. The index is for narrowing candidate
         # lines, not term frequency/scoring.
         tokens: set[str] = set()
-        for token in re.findall(r"[A-Za-z_][A-Za-z0-9_]{1,}", line):
-            tokens.update(identifier_terms(token))
-        records.extend(
-            LexicalRecord(token=token, line=line_no) for token in sorted(tokens)
-        )
+        for token in _LEXICAL_SPELLINGS.findall(line):
+            terms = by_spelling.get(token)
+            if terms is None:
+                terms = identifier_terms(token)
+                if (
+                    len(by_spelling) < _MAX_RETAINED_SPELLINGS
+                    and len(token) <= _MAX_RETAINED_SPELLING_LENGTH
+                ):
+                    by_spelling[token] = terms
+            tokens.update(terms)
+        records.extend(LexicalRecord(token, line_no) for token in sorted(tokens))
     return tuple(records)
 
 
