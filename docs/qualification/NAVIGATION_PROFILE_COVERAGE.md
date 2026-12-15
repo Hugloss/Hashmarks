@@ -92,7 +92,7 @@ multiple-parent imports, re-export chains, ambiguous extensionless candidates,
 JavaScript specifiers referring to TypeScript sources, `.mjs` specifiers
 referring to `.mts` sources, and directory indexes. Colocated imports and
 repository-escape rejection were controls. The
-[before/after receipt](evidence/navigation-profile-coverage/extension.json)
+[before/after receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-coverage/extension.json)
 retains the fixture sources, original empty results and corrected observations.
 
 The repair shares the existing import owner's pure candidate generation with

@@ -127,7 +127,11 @@ hashmarks --workspace . map status
 hashmarks --workspace . map findings
 ```
 
-Hashmarks has no required third-party runtime dependencies. Its CodeMap is derived local state and can be rebuilt from repository bytes and supported repository metadata.
+The standalone executable bundles its runtime. For the Python API, install the
+wheel or source distribution with Python 3.11 or newer. The installer resolves
+the runtime dependencies declared in `pyproject.toml`. The `mcp` and `syntax`
+extras add the MCP server and native parsers. You can rebuild the local CodeMap
+from repository files and metadata.
 
 ### How much code surrounds a function?
 
@@ -137,15 +141,18 @@ and keep the exact targets fixed when comparing revisions.
 ```bash
 hashmarks navigation-profile --table
 hashmarks navigation-profile --path src --table
-hashmarks navigation-profile --path src/billing --overlap --table
+hashmarks navigation-profile --path src/billing --overlap --overlap-preview wide --table
 hashmarks navigation-profile src/orders.py::total src/tax.py::estimate --table
 hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128
 ```
 
-Add `--overlap` to see files and symbols with words in common, matching
-Python function bodies and repeated default settings. Inspect the sites
-before deciding whether the code should share an implementation. The
-read-only MCP tool accepts `{"path":"src","overlap":true}`.
+With `--overlap`, compare names, exact Python bodies, bodies with similar
+syntax and repeated defaults. The `wide` preview shows more matches from the
+same files. To scan more files, set `--overlap-file-limit`. For the same wide
+preview over MCP, call `navigation_profile` with
+`{"path":"src/billing","overlap":true,"overlap_preview":"wide"}`.
+[Continue a preview](docs/reference/STRUCTURAL_LOCALITY.md#continue-a-bounded-overlap-preview)
+to inspect additional groups or sites.
 
 **FileLen** counts physical lines in the file. **Span** counts lines in the declaration. **Context** adds the code in its
 resolved direct calls and counts overlapping lines once. Check the unresolved
@@ -563,18 +570,18 @@ uv sync --frozen --extra mcp --group test
 
 Use that direct command when repairing or materializing the project environment without Make. The same MCP-capable `.venv` is required when this checkout is used as the Hashmarks subject by an external benchmark harness.
 
-The `test` dependency group includes the MCP SDK and native syntax parser, so
-normal CI and local qualification exercise both integrations without dependency
-skips. Installed-package users can enable the same declaration ranges with
-`pip install 'hashmarks[syntax]'`. Standalone builds from this source include
-the native grammars used by CodeMap. The published v0.37.0 Linux executable
-predates this change.
-This uses bundled grammars and keeps repository parsing local. One configured
-syntax provider supplies JavaScript/JSX, TypeScript and TSX declarations, module
-references and Source observations. Without this extra, or when native parsing
-fails, those structural facts are explicitly unavailable. Lexical search and
-source disclosure remain available; they do not restore structural facts through
-a fallback tokenizer.
+The `test` group includes the MCP SDK and native parsers. Standalone builds
+bundle CodeMap's native grammars. For a Python installation, download the
+wheel from [GitHub Releases](https://github.com/Hugloss/Hashmarks/releases)
+and replace `X.Y.Z` with its version.
+
+```bash
+python -m pip install './hashmarks-X.Y.Z-py3-none-any.whl[syntax]'
+```
+
+The syntax provider parses JavaScript/JSX, TypeScript and TSX locally.
+When the provider is unavailable or parsing fails, those structural facts
+remain unknown. Lexical search and source disclosure remain available.
 
 External benchmark execution, scoring, and campaign reports are owned by
 [EvalShot](https://github.com/Hugloss/EvalShot). Configure the sibling EvalShot

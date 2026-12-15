@@ -274,34 +274,28 @@ entry points can identify files to compare even if their helper names differ.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
-A normal overlap response previews eight groups per family and four sites per
-group. For large review sweeps, opt into `overlap_preview="wide"` (CLI:
-`--overlap-preview wide` or MCP: `overlap_preview: "wide"`) to preview up to
-32 groups per family and eight sites per group. This only changes **bounded
-presentation**, not the admitted source sample, computed group membership,
-source limits or negative-evidence status. The mode appears in the outer and
-inner bounds and binds the continuation identity; repeat the same preview
-mode on subsequent pages. A cursor from one preview mode cannot be replayed
-under another. Larger previews can increase response bytes, so the default
-remains 8/4. A live CodeMap instance may reuse one bounded in-memory group
-observation after rechecking every sampled source byte revision, publication,
-policy and parser identity. The same groups can serve both preview modes and
-compatible selections of the same file sample. The complete-sample cursor
-digest is reused only when the exact selection and preview binding match; a
-changed presentation or selection receives a newly qualified cursor. Index
-synchronization and source-byte checks still occur on each page. Returned
-metadata and preview rows are detached on both cold and warm reads. Editing
-a response cannot change the bounds, exclusions or paths on later pages. The cache
-holds no source bytes, is discarded on qualification failure, and is never
-persisted to disk.
+| Preview | Groups per family | Sites per group |
+| --- | ---: | ---: |
+| Default | 8 | 4 |
+| Wide | 32 | 8 |
+
+A wide preview shows more of the same observations. It preserves the file
+sample, byte limits, group membership and uncertainty. To compare more files,
+change `overlap_file_limit` instead. Keep the same preview mode when following
+a cursor.
+
+A live CodeMap can reuse one bounded comparison across preview modes after
+checking every sampled source revision, the index generation, policy and
+parser identity. A different selection or preview gets a new cursor binding.
+The in-memory cache keeps derived groups and their digests. It discards them
+when validation fails. Each response has independent metadata and preview
+rows, so editing one page cannot change another.
 
 ### Public reuse by other consumers
 
-The source-aware producer is `CodeMap.structure.navigation_profile` (also
-available through CLI and MCP). External applications should **not** access
-`_Observations`, `_navigation_overlap_snapshot` or private syntax hashes.
-Instead, project the already-produced public packet with the supported,
-read-only Python adapter:
+Read an existing profile through the public functions in `hashmarks`.
+The [runnable example](../../examples/navigation_profile.py) lists the
+selected targets and shows up to two pages of repeated Python defaults.
 
 ```python
 from hashmarks import (
@@ -312,48 +306,45 @@ from hashmarks import (
 )
 
 with CodeMap(".") as repository:
-    packet = repository.structure.navigation_profile(
-        path="src", overlap=True, overlap_preview="wide"
-    )
+    profile = repository.structure.navigation_profile
+    packet = profile(path="src", overlap=True, overlap_preview="wide")
+    targets = navigation_target_evidence(packet)
+    for row in targets.targets:
+        print(row["target"], row["dimensions"])
+    for page in overlap_evidence_pages(packet):
+        print(page.family, page.observed_groups)
+
     defaults = overlap_evidence_page(packet, "python_defaults")
     for group in defaults.groups:
         print(group["key"], group["site_count"])
     if defaults.next_group_cursor:
-        following = repository.structure.navigation_profile(
+        following = profile(
             path="src",
             overlap=True,
             overlap_preview="wide",
             overlap_cursor=defaults.next_group_cursor,
         )
-    all_families = overlap_evidence_pages(packet)
-    target_details = navigation_target_evidence(packet)
-    for row in target_details.targets:
-        print(row["target"], row["dimensions"])
+        print(overlap_evidence_page(following, defaults.family).group_records())
 ```
 
-`overlap_evidence_page(packet, family)` and
-`overlap_evidence_pages(packet)` are pure **offline projections**. They never
-synchronize or reread source, return detached copies of already-disclosed
-groups, expose the complete next-group/site cursors and preserve repository,
-measurement and evidence identities, bounds, freshness and
-`negative_evidence_admissible=False`. They do not authenticate a supplied
-packet or prove its freshness. The consumer must obtain a new source-qualified
-profile when current evidence is required. The five family names live in
-`hashmarks.OVERLAP_EVIDENCE_FAMILIES`; no private fingerprints or authored
-literal values are added to the public API.
+`navigation_target_evidence(packet)` returns a `NavigationTargetEvidence`
+view with selection, coverage, summary and freshness. Call
+`.target("src/orders.py::total")` for one selected row or `.target_records()`
+for copies of all selected rows.
 
-Navigation target details (one-hop calls, measured spans, bounded verification
-witnesses and their qualifications) are available from the same public packet
-through `navigation_target_evidence(packet)`, returning a detached
-`NavigationTargetEvidence` with `targets`, `summary`, `selection`, `coverage`,
-`freshness`, and the repository/measurement/evidence identities. Use
-`.target("path.py::qualname")` or `.target_records()` for independent copies.
-These offline accessors do **not** make a stored packet fresh. A live CodeMap
-instance can reuse one bounded set of target calculations across requests
-after **re-reading** its contributing indexed source revisions. It does not
-reuse source bytes, ASTs or final packet identities. Overlap scanning may also
-reuse line counts already derived from the exact indexed revision within that
-request, after its own canonical source read; no file revision check is removed.
+`overlap_evidence_pages(packet)` returns a `NavigationOverlapEvidencePage`
+for each family in `hashmarks.OVERLAP_EVIDENCE_FAMILIES` order.
+`overlap_evidence_page(packet, family)` reads one family. Its
+`next_group_cursor` and `site_cursor(group_index)` already include the prefix.
+Use a zero-based group index from the current page. Either cursor can be
+`None` when no further page of that kind is available.
+
+The helpers copy the disclosed rows and carry the original observation's
+identities, bounds and freshness. They perform no repository reads. Call
+`navigation_profile` to check current source. A bounded comparison always
+retains `negative_evidence_admissible=False`.
+
+### Choose the file sample
 
 The scan defaults to 256 files in path order and up to 8 MiB of source.
 An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can
@@ -371,7 +362,7 @@ identities. This compares early and late files within the same admitted sample;
 fetching further group or site previews cannot recover files outside that sample.
 Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
 The response reports the first and last paths sampled, skip reasons, body
-limits and up to eight groups per family with four locations each. The table
+limits and the groups and sites within the requested preview. The table
 shows shared terms, setting keys and the number of sites omitted by each
 preview. The range includes skipped paths. For files beyond the scan, increase
 the explicit file bound, narrow the directory, or pass up to 16 explicit targets
@@ -414,24 +405,37 @@ symbol rejection does not classify the entire file as skipped.
 
 ### Continue a bounded overlap preview
 
-To see more groups or sites from the **same** sample, append the returned
-`next_cursor` (family) or `next_sites_cursor` (group) suffix to the shared
-`overlap.cursor_prefix` without a separator. Treat both parts as opaque.
-The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
-`overlap_cursor` with overlap enabled. Keep the path and limit or the exact
-target list unchanged, along with any explicit `overlap_file_limit` and `overlap_preview`.
+The CLI and MCP return a shared `overlap.cursor_prefix`. Append a family's
+`next_cursor` to see more groups or a group's `next_sites_cursor` to see more
+sites. Join the two parts directly, without a separator. Keep the same path,
+limit or explicit target list, file bound and preview mode.
 
-```python
-with CodeMap(".") as repository:
-    first = repository.structure.navigation_profile(path="src", overlap=True)
-    sample = first["overlap"]
-    defaults = sample["python_defaults"]
-    if "next_cursor" in defaults:
-        page = repository.structure.navigation_profile(
-            path="src",
-            overlap=True,
-            overlap_cursor=sample["cursor_prefix"] + defaults["next_cursor"],
-        )
+This shell example uses `jq` to request the next page of Python defaults
+when more than 32 groups were observed. Run it at a repository root with a
+`src` directory.
+
+```bash
+first=$(hashmarks navigation-profile --path src --overlap --overlap-preview wide)
+cursor=$(printf '%s\n' "$first" | jq -r '
+  .overlap | select(.python_defaults.next_cursor) |
+  .cursor_prefix + .python_defaults.next_cursor')
+if [ -n "$cursor" ]; then
+  hashmarks navigation-profile --path src --overlap --overlap-preview wide \
+    --overlap-cursor "$cursor"
+fi
+```
+
+For MCP, call `navigation_profile` with these arguments.
+
+```json
+{"path": "src", "overlap": true, "overlap_preview": "wide"}
+```
+
+When the defaults family has a next page, call the same tool again.
+Replace `TOKEN` with the joined cursor from the first response.
+
+```json
+{"path": "src", "overlap": true, "overlap_preview": "wide", "overlap_cursor": "TOKEN"}
 ```
 
 Each request revalidates the bounded sample's source bytes. Compatible
@@ -730,7 +734,7 @@ configuration before interpreting a dimension difference as a repository change.
 Evidence digests prove packet consistency; they do not supply missing parser
 qualification.
 
-The [generic qualification evidence](../qualification/evidence/navigation-provenance.json)
+The [generic qualification evidence](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-provenance.json)
 retains the Python 3.11/3.14 reproduction, its original false-comparability result,
 the corrected result and the same-runtime control.
 

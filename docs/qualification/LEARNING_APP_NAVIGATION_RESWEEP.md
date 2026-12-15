@@ -53,7 +53,7 @@ identity, spans, dimensions, file metrics, language qualifications, verification
 paths and reasons, omitted counts, summary, freshness and overlap measurements
 were retained. All 11 candidate profiles also completed successfully; all 43
 rows and every non-identity observation field match the integrated baseline.
-The [consumer receipt](evidence/learning-app-navigation-resweep/consumer-replay.json)
+The [consumer receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/consumer-replay.json)
 binds both controlled comparisons to their source manifests and retains the
 aggregate observations.
 
@@ -136,8 +136,8 @@ aliases, class methods and static methods expose the same boundary. A small
 Node witness independently confirms the object/class key behavior and the
 unchanged method-body control.
 
-The [witness source](evidence/learning-app-navigation-resweep/runtime-witness.cjs)
-and [Node result](evidence/learning-app-navigation-resweep/runtime-witness.json)
+The [witness source](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/runtime-witness.cjs)
+and [Node result](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/runtime-witness.json)
 retain that independent check.
 
 The independent review found a sibling in admitted TypeScript/TSX parameter
@@ -196,7 +196,7 @@ repeat reuses both. File digests and source hashes stay identical. Artifact
 keys change across v7/v8 and stay stable within each warm pair. Source binding,
 forward dependency, reverse impact, related tests and navigation agree.
 
-The [cache receipt](evidence/learning-app-navigation-resweep/cache-transition.json)
+The [cache receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/cache-transition.json)
 retains the input text, hashes, producer identities and all four stages.
 
 ## Additional controls and bounded gaps
@@ -222,7 +222,7 @@ Independent scope probes additionally cover 16 parameter-decorator cases,
 19 nested-scope cases, 22 initialization/optional-call condition cases and two
 fresh public relationship cases. These are probe observations, not additional
 pytest cases. The
-[neutral control receipt](evidence/learning-app-navigation-resweep/navigation-controls.json)
+[neutral control receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/navigation-controls.json)
 records their outcomes and evidence hashes.
 
 Two unsuccessful diagnostics are retained in the qualification record. An
@@ -261,9 +261,9 @@ non-authoritative. The final diagnostic confirms use of the installed Pyright
 bundle and Node; it does not establish a dependency or network failure. The
 PR's canonical static gate supplies the separate final typing result.
 
-The [validation receipt](evidence/learning-app-navigation-resweep/validation.json)
+The [validation receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/validation.json)
 binds exact source/test hashes, commands, environments, batches and results.
-The [negative baseline log](evidence/learning-app-navigation-resweep/baseline-regressions.txt)
+The [negative baseline log](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/learning-app-navigation-resweep/baseline-regressions.txt)
 retains the original 94 failures. The same final regression bytes were copied
 into a pristine detached baseline; tracked production source and the actual
 imported scope-owner path were checked before the run.

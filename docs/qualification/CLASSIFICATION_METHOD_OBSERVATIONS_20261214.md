@@ -112,7 +112,7 @@ The next sweep starts from Hashmarks main
 change and subsequent location/binding corrections were merged. The primary
 corpus is still classification-engine `3522a0955a3c06686ed304dc981e91576dfed3ab`.
 Keeping those source bytes fixed separates observer changes from consumer edits.
-The [aggregate receipt](evidence/classification-resweep-20261214/receipt.json)
+The [aggregate receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/classification-resweep-20261214/receipt.json)
 retains source identities, measured counts, scope and limitations without private
 corpus paths or source bodies.
 
@@ -230,7 +230,7 @@ classification accuracy results or a full classification-engine test run.
 
 ## Post-review comparison
 
-The [paired replay](evidence/classification-resweep-20261214/post-review.json)
+The [paired replay](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/classification-resweep-20261214/post-review.json)
 uses the original frozen corpus. It follows every group and site cursor for
 both body families under the same file bound. Within each mode, it compares
 the ordered site records, including inspection targets, and all group facts

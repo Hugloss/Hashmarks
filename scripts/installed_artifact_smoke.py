@@ -41,6 +41,12 @@ REQUIRED_PUBLIC = {
     "File",
     "Directory",
     "Glob",
+    "NavigationTargetEvidence",
+    "navigation_target_evidence",
+    "NavigationOverlapEvidencePage",
+    "OVERLAP_EVIDENCE_FAMILIES",
+    "overlap_evidence_page",
+    "overlap_evidence_pages",
 }
 
 FORBIDDEN_BOUNDARY_DEBT = {
@@ -100,6 +106,7 @@ def _check_repository_intelligence() -> None:
                 raise RuntimeError(
                     "installed input observation disagrees with canonical identity"
                 )
+        selectors = _navigation_fixture(root)
         with CodeMap(root) as codemap:
             result = codemap.index.sync()
             if result.discovered < 1:
@@ -114,6 +121,71 @@ def _check_repository_intelligence() -> None:
             _check_declaration_providers(codemap)
             _check_membership_handoff(codemap)
             _check_dependency_version_predicates(codemap)
+            _check_navigation(codemap, selectors)
+
+
+def _navigation_fixture(root: Path) -> list[str]:
+    # One group and one site beyond the ordinary eight-group/four-site previews.
+    settings = "".join(f"OPTION_{n} = {n}\n" for n in range(9))
+    selectors = []
+    for n in range(5):
+        path = root / f"reader_{n}.py"
+        path.write_text(
+            settings + f"def adjust(values):\n    return [v + {n} for v in values]\n",
+            encoding="utf-8",
+        )
+        selectors.append(f"{path.name}::adjust")
+    return selectors
+
+
+def _check_navigation(codemap: CodeMap, selectors: list[str]) -> None:
+    packet = codemap.structure.navigation_profile(selectors, overlap=True)
+    targets = hashmarks.navigation_target_evidence(packet)
+    if (
+        not isinstance(targets, hashmarks.NavigationTargetEvidence)
+        or targets.evidence_identity != packet["evidence_identity"]
+        or targets.negative_evidence_admissible is not False
+        or any(targets.target(selector) is None for selector in selectors)
+    ):
+        raise RuntimeError("installed navigation lost target evidence")
+    pages = hashmarks.overlap_evidence_pages(packet)
+    if tuple(page.family for page in pages) != hashmarks.OVERLAP_EVIDENCE_FAMILIES:
+        raise RuntimeError("installed navigation lost an overlap family")
+    for page in pages:
+        if (
+            not isinstance(page, hashmarks.NavigationOverlapEvidencePage)
+            or page.evidence_identity != targets.evidence_identity
+            or page.negative_evidence_admissible is not False
+        ):
+            raise RuntimeError("installed overlap page lost its evidence binding")
+    defaults = hashmarks.overlap_evidence_page(packet, "python_defaults")
+    shapes = hashmarks.overlap_evidence_page(packet, "python_body_shapes")
+    group_cursor = defaults.next_group_cursor
+    site_cursor = shapes.site_cursor(0)
+    if not group_cursor or not site_cursor:
+        raise RuntimeError("installed navigation lost an overlap cursor")
+    groups = codemap.structure.navigation_profile(
+        selectors, overlap=True, overlap_cursor=group_cursor
+    )
+    tail = hashmarks.overlap_evidence_page(groups, defaults.family)
+    if [row["key"] for row in (*defaults.groups, *tail.groups)] != [
+        f"option_{n}" for n in range(9)
+    ]:
+        raise RuntimeError("installed group continuation lost shared defaults")
+    sites = codemap.structure.navigation_profile(
+        selectors, overlap=True, overlap_cursor=site_cursor
+    )
+    last = hashmarks.overlap_evidence_page(sites, shapes.family)
+    (group,) = last.groups
+    remaining = group["sites"]
+    if (
+        group["syntax"] != "literal-normalized"
+        or group["site_count"] != len(selectors)
+        or not isinstance(remaining, list)
+        or len(remaining) != 1
+        or remaining[0]["target"] != selectors[-1]
+    ):
+        raise RuntimeError("installed site continuation lost the final body target")
 
 
 def _check_dependency_version_predicates(codemap: CodeMap) -> None:

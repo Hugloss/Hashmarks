@@ -111,6 +111,37 @@ def test_validate_release_notes_accepts_finalized_public_section(
     release_contract.validate_release_notes(root, "1.2.3")
 
 
+@pytest.mark.parametrize("leading", [False, True])
+def test_release_notes_cannot_publish_with_stranded_entries(
+    tmp_path: Path, leading: bool
+) -> None:
+    released = "## 1.2.3 — 2026-09-26\n\n- Public notes.\n\n"
+    pending = "## Unreleased\n\n- Another change.\n\n"
+    root = _release_notes_root(
+        tmp_path, pending + released if leading else released + pending
+    )
+    output = tmp_path / "notes.md"
+    with pytest.raises(SystemExit, match="Unreleased"):
+        release_contract.main(
+            [
+                "validate-release-notes",
+                "--root",
+                str(root),
+                "--version",
+                "1.2.3",
+                "--output",
+                str(output),
+            ]
+        )
+    assert not output.exists()
+
+
+def test_validate_release_notes_requires_a_real_section_heading(tmp_path: Path) -> None:
+    root = _release_notes_root(tmp_path, "### 1.2.3 — Sample\n\n- Example.\n")
+    with pytest.raises(ValueError, match="must contain exactly one 1.2.3 heading"):
+        release_contract.validate_release_notes(root, "1.2.3")
+
+
 @pytest.mark.parametrize(
     ("section", "message"),
     [

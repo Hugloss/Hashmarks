@@ -1,8 +1,7 @@
 """Tiny stdlib-only PEP 517/660 backend for hashmarks.
 
-The project intentionally has no runtime dependency and Linux/WSL daemon mode
-must be runnable by uv without contacting a package index. Keeping the build
-backend local removes the otherwise hidden setuptools bootstrap download.
+The local backend builds packages without downloading a build toolchain.
+Runtime requirements come from the project metadata.
 """
 
 from __future__ import annotations
@@ -405,6 +404,11 @@ def _admitted_sdist_path(path: Path) -> Path | None:
     if not path.is_file():
         return None
     relative = path.relative_to(ROOT)
+    if (
+        relative.is_relative_to("docs/qualification/evidence")
+        and relative.suffix.lower() != ".md"
+    ):
+        return None
     if any(part in _SDIST_EXCLUDED_PARTS for part in relative.parts):
         return None
     if path.suffix in {".pyc", ".pyo"}:
@@ -426,11 +430,9 @@ def _unique_paths(paths: list[Path]) -> list[Path]:
 def _sdist_members() -> list[Path]:
     """Return the intentional public source-distribution surface.
 
-    The sdist is a buildable public source release, not a mirror of the development
-    checkout. Tests, benchmarks, qualification scripts/receipts, and contributor-agent
-    instructions stay in the repository checkout but are not shipped through PyPI.
-    Current user/reference documentation and
-    examples remain available to people inspecting the sdist.
+    The source archive includes the build backend, product, documentation,
+    examples and qualification guides. Raw receipts, replay scripts, tests
+    and benchmarks stay in the repository.
     """
     candidates = [relative for relative in _SDIST_FILES if (ROOT / relative).is_file()]
     for rel in _SDIST_DIRECTORIES:

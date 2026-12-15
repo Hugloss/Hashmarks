@@ -77,10 +77,10 @@ bound, dependency traversal or consumer policy.
 
 ### Extension evidence and validation
 
-The [extension manifest](evidence/navigation-profile-mutation-extension/validation.json)
+The [extension manifest](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-extension/validation.json)
 retains exact fixture sources, explicitly selected public fields, complete
 native-packet hashes, frozen source identities, commands and review history.
-The [retained output](evidence/navigation-profile-mutation-extension/validation-output.txt)
+The [retained output](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-extension/validation-output.txt)
 includes baseline failures, the rejected implementation, and final successful
 checks. Selected fixture fields are review projections, not complete packets.
 
@@ -121,8 +121,8 @@ previously documented environment scope; they are not reported as passing.
 ### Self-dogfood and retained limits
 
 The same two public navigation targets were captured on the
-[frozen baseline](evidence/navigation-profile-mutation-extension/self-profile-before.json)
-and [repaired source](evidence/navigation-profile-mutation-extension/self-profile-after.json)
+[frozen baseline](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-extension/self-profile-before.json)
+and [repaired source](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-extension/self-profile-after.json)
 before adding this report and its evidence. The facade retains **40 context
 lines, two symbols, two files, and zero unresolved or external/unindexed
 outgoing calls**. Its related-test-file association count changes **316 → 317**;
@@ -215,11 +215,11 @@ traversal or execution responsibility is introduced.
 
 ### Evidence and validation
 
-The [manifest](evidence/navigation-profile-mutation-followup/validation.json)
+The [manifest](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-followup/validation.json)
 retains exact fixture sources, selected public call/binding fields, source
 hashes, commands, independent review and limitations. These fixture records are
 explicit review projections; they do not claim to be complete native packets.
-The [test output](evidence/navigation-profile-mutation-followup/validation-output.txt)
+The [test output](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-followup/validation-output.txt)
 preserves unsuccessful stages and successful checks.
 
 The follow-up adds **69 regression cases**: 26 module-import and field-consumer
@@ -278,8 +278,8 @@ production behavior to satisfy the original expectations.
 ### Self-dogfood and NO_CHANGE results
 
 The same public navigation facade still reaches its implementation on both
-the [merged baseline](evidence/navigation-profile-mutation-followup/self-profile-before.json)
-and [candidate](evidence/navigation-profile-mutation-followup/self-profile-after.json):
+the [merged baseline](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-followup/self-profile-before.json)
+and [candidate](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-mutation-followup/self-profile-after.json):
 40 context lines, two symbols, two files, and zero unresolved or
 external/unindexed outgoing calls. The complete packets were captured before
 this report and evidence were added. The related-test-file count changes from

@@ -4,7 +4,13 @@ import argparse
 import re
 import sys
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
+
+if __package__ in {None, ""}:
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from scripts.release_contract import changelog_sections  # noqa: E402
 
 _VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 
@@ -55,17 +61,17 @@ def _prepared_version_files(
 
 def _prepared_changelog(root: Path, version: str) -> str:
     changelog = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    if re.search(rf"(?m)^## {re.escape(version)} — ", changelog):
-        raise ValueError(f"CHANGELOG.md already contains release {version}")
-    marker = "# Changelog\n\n"
-    if not changelog.startswith(marker):
+    if not changelog.startswith("# Changelog\n\n"):
         raise ValueError("CHANGELOG.md must start with the canonical changelog heading")
-    return (
-        marker
-        + f"## {version} — Development\n\n"
-        + "- Replace this development placeholder with substantive public release notes.\n\n"
-        + changelog[len(marker) :]
-    )
+    preamble, pending, history = changelog_sections(changelog)
+    if any(section.startswith(f"## {version} — ") for section in history):
+        raise ValueError(f"CHANGELOG.md already contains release {version}")
+    if pending.strip():
+        label = datetime.now(UTC).date().isoformat()
+    else:
+        label = "Development"
+        pending = "\n- Replace this development placeholder with substantive public release notes.\n\n"
+    return preamble + f"## {version} — {label}\n" + pending + "".join(history)
 
 
 def prepare_release(root: Path, version: str) -> None:

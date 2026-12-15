@@ -42,7 +42,7 @@ qualification requirements.
 - All eight retained self-repository JSON packets bind repository identity
   `sha256:8c91d13106ee1be860d26b95e805d380c1522efbb66d2165f7076fcd516cd6d5`.
 
-The [manifest](evidence/navigation-profile-0.37.0/manifest.json) records commands,
+The [manifest](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/manifest.json) records commands,
 raw artifact checksums and diagnostic wall times. The
 [reproduction guide](evidence/navigation-profile-0.37.0/REPRODUCE.md) includes the
 scoped commands, fixture reconstruction and direct-helper characterization.
@@ -60,9 +60,9 @@ declarations and resolved direct callees, not a measure of execution or human ef
 | `hashmarks/` | 4,557 | 2,350 | 6 | 256 | Yes | 5 | 187 |
 | `hashmarks/codemap/` | 3,379 | 1,030 | 6 | 184 | No | 4 | 121 |
 
-Sources: [root](evidence/navigation-profile-0.37.0/root-cold.json),
-[production](evidence/navigation-profile-0.37.0/production.json), and
-[CodeMap](evidence/navigation-profile-0.37.0/codemap.json).
+Sources: [root](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/root-cold.json),
+[production](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/production.json), and
+[CodeMap](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/codemap.json).
 The CodeMap file sample did not hit the file bound, but 19 bodies exceeded the
 512-node comparison bound and group/site previews were still bounded. This is
 not a complete semantic-duplication audit.
@@ -98,7 +98,7 @@ reports 14 context lines, one symbol, one file, and one external-or-unindexed
 call. The function contains a direct local import of `navigation_profile` from
 `.navigation_profile` and immediately calls it. The imported implementation is
 an indexed repository function, yet it contributes no resolved callee context.
-See [the public-entry profile](evidence/navigation-profile-0.37.0/navigation-public.json).
+See [the public-entry profile](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/navigation-public.json).
 
 A minimal package confirms the scope distinction with the same helper:
 
@@ -108,8 +108,8 @@ A minimal package confirms the scope distinction with the same helper:
 | Function-local `from .callee import helper` | 3 | 1 | 1 | 1 |
 | Function-local import followed by `helper = replacement` | 4 | 1 | 1 | 1 |
 
-The [control profile](evidence/navigation-profile-0.37.0/local-import-profile.json)
-and [local-import detail](evidence/navigation-profile-0.37.0/local-import-local-detail.json)
+The [control profile](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/local-import-profile.json)
+and [local-import detail](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/local-import-local-detail.json)
 retain the exact packets. The latter already lists `pkg/callee.py::helper` as a
 candidate but leaves `resolved_symbol_id` null. The rebound case is a safety
 control: it must remain non-exact.
@@ -132,7 +132,7 @@ repository edge is absent, so this is not a false-absence finding.
 
 Calls such as `structure._locality_graph(...)` in `_measure` are a different case:
 the receiver is a parameter. Its annotation alone does not establish a concrete
-runtime object. The retained [detail](evidence/navigation-profile-0.37.0/navigation-self-detail.json)
+runtime object. The retained [detail](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/navigation-self-detail.json)
 preserves that uncertainty, which should not be removed by this repair.
 
 ## NP-2: explain overlap groups in the table
@@ -148,8 +148,8 @@ For example, the production output says `6 sites` for `_FIELDS` but prints four
 locations. The explicit review-pair profile has a `change impact` group with
 12 sites and a four-site preview. The table already says “showing 8 of 187”
 for default groups, so the same clarity can be used within each group.
-See [captured terminal output](evidence/navigation-profile-0.37.0/production-table.txt)
-and [review-pair JSON](evidence/navigation-profile-0.37.0/review-pairs.json).
+See [captured terminal output](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/production-table.txt)
+and [review-pair JSON](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/review-pairs.json).
 
 **Proposed change:** display the existing group term/key and “showing 4 of 12
 sites.” Keep terminal escaping and continue withholding authored default values
@@ -170,7 +170,7 @@ and
 They use the same domain classifier and ordered role rules. Nine direct-helper
 controls agreed with explicit expectations, including production
 `src/test_factory.py`, multi-role `schema.json`, `AGENTS.md`, and an unknown file.
-The [characterization receipt](evidence/navigation-profile-0.37.0/overlap-characterization.json)
+The [characterization receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/overlap-characterization.json)
 records every input and output.
 
 **Proposed change:** keep the pure role mapping in the existing
@@ -220,7 +220,7 @@ b"def example():\r    value = 2\r    return value\r"
 ```
 
 It returns declaration lines `[1, 3]`, `span_lines=3`, and context 3, but
-`file.lines=1`. The complete [packet](evidence/navigation-profile-0.37.0/cr-only-profile.json)
+`file.lines=1`. The complete [packet](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/cr-only-profile.json)
 is retained. This is not a finding that Hashmarks' checked-in source uses CR-only
 newlines; the repository uses LF.
 
@@ -283,7 +283,7 @@ No external dependency implementation was analyzed.
   and warm root packets are byte-for-byte equal.
 - Existing focused tests: **35 passed** in 0.95 seconds, using the committed
   frozen development lock and Python 3.12.16. See
-  [the log](evidence/navigation-profile-0.37.0/focused-tests.txt).
+  [the log](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/focused-tests.txt).
 - Direct helper controls: **9 role inputs, 4 ownership inputs, and 2 expected
   serializer outcomes passed**. These characterize the selected helpers, not
   end-to-end equivalence.
@@ -291,7 +291,7 @@ No external dependency implementation was analyzed.
   with the same released binary; their identities remain distinct from the
   Hashmarks checkout.
 - An initially misspelled explicit target failed with exit 1 and empty stdout.
-  Its [stderr](evidence/navigation-profile-0.37.0/invalid-target.stderr.txt) is
+  Its [stderr](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-profile-0.37.0/invalid-target.stderr.txt) is
   retained; the corrected run is `review-pairs.json`.
 - All 19 original evidence artifacts passed byte-count/SHA-256 checks, and all
   13 native packet identities recomputed correctly. No raw packet was rewritten.

@@ -2,9 +2,15 @@
 
 ## Unreleased
 
-- Python body-shape overlap can compare comprehension and generator bodies that differ only in scalar literals. The `literal-normalized` mode preserves all identifier spellings and syntax structure, exposes literal variation and retains the existing scope exclusions and semantic uncertainty.
-- Navigation overlap can expose bounded Python body shapes after consistent local-name and scalar-literal normalization. Groups retain identifier/literal variation and qualified inspection locations; matching syntax does not establish semantic equivalence.
-- Substantial single-statement Python bodies can participate in exact overlap. Use `--overlap-file-limit` to explicitly expand the default 256-file sample while retaining the byte and body-size limits; exclusions and incomplete coverage remain visible.
+- Compare substantial single-statement Python bodies and spot functions that differ only in local names or scalar literals. Comprehensions and generators keep all identifier spellings in `literal-normalized` comparisons. A shape match alone cannot establish equivalent behavior.
+- Use `--overlap-preview wide` to see up to 32 groups per family and eight sites per group. Follow a group or site cursor to inspect more of the same sample. Use `--overlap-file-limit` to expand the default 256-file sample within the existing byte and syntax limits.
+- Read targets and overlap groups from a navigation profile with `navigation_target_evidence()`, `overlap_evidence_page()` and `overlap_evidence_pages()`. These Python helpers return independent copies. Live requests recheck the contributing files before reusing a comparison.
+- Python call evidence follows function-local imports and distinguishes direct dataclass construction from uncertain calls. Replacing a function, decorator or `pathlib.Path` through an alias now affects call and test evidence even after the alias is deleted.
+- Change impact keeps reverse callers ahead of forward imports. Only observed reverse paths contribute a reverse distance. Changed-file evidence also recognizes reads through annotated path collections and respects assertion exits.
+- Navigation skips paths that would retrieve a different file, including literal backslashes in POSIX filenames. The overlap report counts skipped files and gives the reason.
+- Dependency query results keep their own copies of returned evidence. Omit an optional filter to leave it unrestricted. Explicit `null`, blank and overlong filters now reject the query batch.
+- Standalone builds include native syntax support. Release checks exercise JavaScript, TypeScript and TSX syntax and C# and Java method ranges through the CLI and MCP.
+- The source archive includes the qualification reports and reproduction guides. Their links point to the recorded evidence in the repository.
 
 ## 0.37.0 — 2026-12-13
 
