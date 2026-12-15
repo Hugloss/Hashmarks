@@ -730,7 +730,7 @@ configuration before interpreting a dimension difference as a repository change.
 Evidence digests prove packet consistency; they do not supply missing parser
 qualification.
 
-The [generic qualification evidence](../qualification/evidence/navigation-provenance.json)
+The [generic qualification evidence](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-provenance.json)
 retains the Python 3.11/3.14 reproduction, its original false-comparability result,
 the corrected result and the same-runtime control.
 

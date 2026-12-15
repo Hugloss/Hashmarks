@@ -73,7 +73,7 @@ raw-span and consumed-byte regressions are retained without duplicate versions.
 
 ## Qualification and history
 
-[Combined validation evidence](evidence/navigation-combined-review.json) records
+[Combined validation evidence](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-combined-review.json) records
 the source test rings, exact native artifact observations and remaining limits.
 The PR records the final source tree and deterministic archive after the evidence
 file is frozen, avoiding a self-referential archive identity.

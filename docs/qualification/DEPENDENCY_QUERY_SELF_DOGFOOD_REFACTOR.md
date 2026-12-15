@@ -118,7 +118,7 @@ constructors separately.
 
 ### Constructor recheck after the refactor
 
-The [constructor recheck](evidence/dependency-query-refactor-20261214/locality-constructor-recheck.json)
+The [constructor recheck](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-constructor-recheck.json)
 keeps the original measurements above. It compares the same two target trees
 using the analyzer from `55ed2be` as a control and the updated analyzer in a
 separate run. Each run uses one fixed analyzer across both targets, with the
@@ -141,7 +141,7 @@ comparison unconfirmed.
 
 ### Call classification recheck
 
-The [call recheck](evidence/dependency-query-refactor-20261214/locality-call-recheck.json)
+The [call recheck](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-call-recheck.json)
 uses the same reconstructed targets, depths and bounds. Each measurement
 holds the analyzer fixed across the two targets. The control is `f213577`.
 
@@ -236,20 +236,20 @@ from a repository checkout with
 
 ## Retained evidence and reproduction
 
-- [Preservation manifest](evidence/dependency-query-refactor-20261214/manifest.json)
+- [Preservation manifest](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/manifest.json)
   binds source/test bytes, the declared rings, tool environment and candidate scope.
-- [Validation receipt](evidence/dependency-query-refactor-20261214/validation.json)
+- [Validation receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/validation.json)
   retains bounded test and static-check outcomes.
-- [Complexity observations](evidence/dependency-query-refactor-20261214/complexity.json)
+- [Complexity observations](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/complexity.json)
   include every function in the module, not only the shortened entry point.
-- [Before locality](evidence/dependency-query-refactor-20261214/locality-before.json),
-  [after locality](evidence/dependency-query-refactor-20261214/locality-after.json),
-  [new stages](evidence/dependency-query-refactor-20261214/locality-stages.json) and
-  [locality review](evidence/dependency-query-refactor-20261214/locality-review.json)
+- [Before locality](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-before.json),
+  [after locality](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-after.json),
+  [new stages](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-stages.json) and
+  [locality review](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/locality-review.json)
   retain native packets, comparison limits and unresolved call sites.
-- [Independent behavior review](evidence/dependency-query-refactor-20261214/independent-review.json)
+- [Independent behavior review](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/independent-review.json)
   preserves positive and unsuccessful differential observations.
-- [Differential replay](evidence/dependency-query-refactor-20261214/replay_queries.py)
+- [Differential replay](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/dependency-query-refactor-20261214/replay_queries.py)
   regenerates the bounded full-v3 comparison from explicit source worktrees.
 
 Materialize the environment from the committed lock with

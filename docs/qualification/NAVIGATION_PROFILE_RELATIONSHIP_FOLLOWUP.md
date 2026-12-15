@@ -82,10 +82,10 @@ identity, behavioural test coverage and test sufficiency are not established.
 
 ## Qualification evidence
 
-The [observation receipt](evidence/navigation-relationship-followup/observations.json)
+The [observation receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-relationship-followup/observations.json)
 binds the production and regression file bytes, retains eleven neutral
 before/after observations, and records the exact validation commands. The
-[negative baseline output](evidence/navigation-relationship-followup/baseline-regressions.txt)
+[negative baseline output](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-relationship-followup/baseline-regressions.txt)
 preserves the failures against pristine parent production source. The imported
 source location, parent commit and clean tracked diff were checked before the
 baseline run. The same final regression test bytes were used on both versions.
@@ -202,7 +202,7 @@ The next review starts from commit
 `8d7029c21dc5280c779ddfd6d3596c1e2e18a7c6`, tree
 `34e4c7c116412b0fa9459d439937311e90546b1e`, after the preceding candidate passed
 all seven CI checks. The evidence above remains the record of that iteration.
-The [extension receipt](evidence/navigation-relationship-followup/extension-observations.json)
+The [extension receipt](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-relationship-followup/extension-observations.json)
 binds the changed production and regression bytes for this continuation.
 
 ### A module name could acquire an unrelated symbol
@@ -255,7 +255,7 @@ file from script syntax does not prove that a runtime can execute that request.
 The same **41 new regression cases** were copied byte-for-byte to the clean
 pre-extension source. That baseline produced **33 failures and 8 passes**;
 the repaired source passed all 41. The
-[failing baseline](evidence/navigation-relationship-followup/extension-baseline-regressions.txt)
+[failing baseline](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-relationship-followup/extension-baseline-regressions.txt)
 retains every failure. Its source import location, commit/tree and clean tracked
 diff were verified independently of the candidate checkout.
 
@@ -272,7 +272,7 @@ diff were verified independently of the candidate checkout.
 | Type checking | ty passed; Pyright zero errors and warnings |
 | Ruff, formatting, complexity and file-size checks | Passed; zero debt/excess |
 
-The [binding controls](evidence/navigation-relationship-followup/qualification-controls.json)
+The [binding controls](https://github.com/Hugloss/Hashmarks/blob/4bf11091637e13511382bea2ed0a9eeb2b875f5b/docs/qualification/evidence/navigation-relationship-followup/qualification-controls.json)
 retain a separate **NO_CHANGE** investigation: 53 neutral source cases and four
 cold/warm/shadow/restore transitions matched the existing qualification
 boundaries. It covered dynamic scopes, later shadows, optional and captured
