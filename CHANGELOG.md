@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Repeated navigation profiles spend less time rechecking Git-backed indexes and counting symbols and edges within a scope. Each page still synchronizes the repository and revalidates the sampled source.
+- A cached artifact whose identity fields disagree with its lookup key can no longer publish declarations into a new workspace map. Hashmarks parses the current source for that member.
 - Navigation overlap includes conditional module and class defaults. A body with a conflicting indexed occurrence keeps its syntax location without a misleading target.
 - MCP preserves exact source literals and verification member paths. Server instructions, tool schemas, readiness and launch arguments share the same selection rules. Explicitly empty tool or query-surface lists now fail validation in the Python launch helpers.
 - After a scoped source read, standalone task and change-impact queries discover the repository before drawing conclusions about related tests. A pinned partial read keeps verification coverage incomplete.

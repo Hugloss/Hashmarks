@@ -194,13 +194,14 @@ class RepositoryFiles:
             return None
         return "" if value == "." else value
 
-    def _prune_discovery_dirs(self, root_path: Path, dirs: list[str]) -> None:
-        root_rel = self.relative_path(root_path) or ""
+    def _prune_discovery_dirs(
+        self, root_path: Path, prefix: str, dirs: list[str]
+    ) -> None:
         dirs[:] = sorted(
             name
             for name in dirs
             if name not in _PRUNE_DIRS
-            and (key := member_lookup_path(f"{root_rel}/{name}".strip("/"))) is not None
+            and (key := member_lookup_path(prefix + name)) is not None
             and not self._is_internal(key)
             and not _separate_tree(root_path / name)
         )
@@ -208,10 +209,13 @@ class RepositoryFiles:
     def _admitted_repository_file(
         self,
         path: Path,
+        *,
+        rel: str | None = None,
     ) -> _AdmittedRepositoryFile | None:
         if path.is_symlink() or not path.is_file():
             return None
-        rel = self.relative_path(path)
+        if rel is None:
+            rel = self.relative_path(path)
         if not rel:
             return None
         # Policy needs a valid lookup key. Keep the actual filesystem spelling
@@ -245,9 +249,18 @@ class RepositoryFiles:
             followlinks=False,
         ):
             root_path = Path(current_root)
-            self._prune_discovery_dirs(root_path, dirs)
+            # Share only the lexical prefix. Each member still rechecks its
+            # ancestors for environments or checkouts created during the walk.
+            root_rel = self.relative_path(root_path)
+            if root_rel is None:
+                dirs.clear()
+                continue
+            prefix = root_rel + "/" if root_rel else ""
+            self._prune_discovery_dirs(root_path, prefix, dirs)
             for name in sorted(files):
-                item = self._admitted_repository_file(root_path / name)
+                item = self._admitted_repository_file(
+                    root_path / name, rel=prefix + name
+                )
                 if item is not None:
                     yield item
 

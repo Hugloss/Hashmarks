@@ -249,3 +249,80 @@ def test_fastidentity_overlay_is_visible_unless_it_is_the_active_state(
 
     assert git_overlay_paths(repo) == {".fastidentity/source.py"}
     assert git_overlay_paths(repo, state_rel=".fastidentity") == set()
+
+
+def test_current_map_validates_base_without_repeated_payload_or_path_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import patch
+
+    from hashmarks.codemap import artifact_decode_reuse
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    # Enough for both bindings. A map hit need not retain two full artifacts.
+    monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", 1024)
+    repo = _repo(tmp_path)
+    with CodeMap(repo) as cm:
+        cold = cm.index.sync()
+        first = cm.structure.navigation_profile(overlap=True)
+        statements: list[str] = []
+        cm.artifacts._db.set_trace_callback(statements.append)
+        with patch.object(cm.store, "file_row", wraps=cm.store.file_row) as per_path:
+            warm = cm.index.sync()
+            per_path.assert_not_called()
+        assert warm.generation == cold.generation
+        assert warm.base_snapshot_reused == warm.reused_artifacts == 2
+        assert warm.economics["persisted_file_writes"] == 0
+        assert cm.structure.navigation_profile(overlap=True) == first
+        assert not any("SELECT payload FROM artifact" in sql for sql in statements)
+        assert any("data_version" in sql for sql in statements)
+        row = cm.store.file_row("a.py")
+        assert row is not None
+        # A map hit is independent of the continued presence of a shared artifact.
+        cm.artifacts.delete(row["artifact_key"])
+        missing = cm.index.sync()
+        assert missing.base_snapshot_reused == 1
+        assert missing.reused_artifacts == 2
+        assert missing.generation == cold.generation
+        assert cm.store.symbol("alpha")
+
+
+@pytest.mark.parametrize("field", ["artifact_key", "file_digest", "language", "parser"])
+def test_misbound_artifact_cannot_publish_into_an_empty_map(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str
+) -> None:
+    import json
+    import sqlite3
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    artifacts = tmp_path / "shared.sqlite3"
+    with CodeMap(repo, state_dir=tmp_path / "first", artifact_db=artifacts) as cm:
+        canonical = cm.index.sync()
+        row = cm.store.file_row("a.py")
+        assert row is not None
+        key = row["artifact_key"]
+        original = cm.artifacts.get(key)
+        assert original is not None
+        corrupt = original.as_dict()
+        corrupt[field] = "different"
+        corrupt["symbols"] = []
+    with sqlite3.connect(artifacts) as writer:
+        writer.execute(
+            "UPDATE artifact SET payload=? WHERE artifact_key=?",
+            (json.dumps(corrupt), key),
+        )
+    with CodeMap(repo, state_dir=tmp_path / "second", artifact_db=artifacts) as cm:
+        # A stale starting digest forces the second lookup after a stable read.
+        recovered, reused = cm.index._parse_or_reuse(
+            "a.py", repo / "a.py", "python", "outdated"
+        )
+        assert not reused
+        assert recovered == original
+        result = cm.index.sync()
+        assert cm.store.symbol("alpha")
+        assert result.workspace_fingerprint == canonical.workspace_fingerprint
+        assert result.base_snapshot_reused == result.reused_artifacts == 1
+        assert result.parsed_artifacts == 1

@@ -208,3 +208,82 @@ def test_cache_economics_invalidates_after_external_mutation(
         assert store.get(frozen.artifact_key) is None
     finally:
         store.close()
+
+
+def test_binding_projection_is_never_returned_as_a_full_artifact(
+    tmp_path: Path,
+) -> None:
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        assert store.binding(frozen.artifact_key) == frozen.binding()
+        assert store.binding("other") is None
+        assert (
+            store.decoded_reuse_economics()["payload_chars"]
+            == frozen.binding().payload_chars()
+        )
+        full = store.get(frozen.artifact_key)
+        assert full == frozen
+        assert store.get(frozen.artifact_key) is full
+        assert store.binding(frozen.artifact_key) == frozen.binding()
+        assert store.decoded_reuse_economics()["entries"] == 1
+        assert (
+            store.decoded_reuse_economics()["payload_chars"]
+            > frozen.binding().payload_chars()
+        )
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_binding_projection_rechecks_sqlite_and_rejects_misbound_rows(
+    tmp_path: Path, external: bool
+) -> None:
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    writer = sqlite3.connect(store.db_path) if external else store._db
+    try:
+        frozen = _artifact()
+        store.put(frozen)
+        key = frozen.artifact_key
+        assert store.binding(key) == frozen.binding()
+        for replacement in (
+            replace(frozen, file_digest="new"),
+            replace(frozen, artifact_key="other"),
+        ):
+            writer.execute(
+                "UPDATE artifact SET payload=? WHERE artifact_key=?",
+                (json.dumps(replacement.as_dict()), key),
+            )
+            writer.commit()
+            assert store.binding(key) == replacement.binding()
+        assert store.get(key) == replace(frozen, artifact_key="other")
+        assert store.decoded_reuse_economics()["entries"] == 0
+        assert store.binding("other") is None
+    finally:
+        if external:
+            writer.close()
+        store.close()
+
+
+def test_binding_and_full_decoding_share_the_same_limits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_ARTIFACTS", 1)
+    frozen = _artifact()
+    other = replace(frozen, artifact_key="sha256:second-candidate")
+    charge = frozen.binding().payload_chars()
+    for budget in (0, charge - 1, charge, charge * 2):
+        monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", budget)
+        store = ArtifactStore(tmp_path / f"artifact-{budget}.sqlite3")
+        try:
+            store.put(frozen)
+            store.put(other)
+            assert store.binding(frozen.artifact_key) == frozen.binding()
+            assert store.binding(other.artifact_key) == other.binding()
+            assert store.get(frozen.artifact_key) == frozen
+            economics = store.decoded_reuse_economics()
+            assert economics["entries"] == int(budget >= charge)
+            assert economics["payload_chars"] == (charge if budget >= charge else 0)
+        finally:
+            store.close()

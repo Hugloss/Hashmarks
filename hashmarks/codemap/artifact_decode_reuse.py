@@ -3,7 +3,9 @@
 One ArtifactStore instance owns this non-authoritative, in-memory view. A
 reused artifact is never a substitute for source-byte and policy qualification.
 Any change to this SQLite connection or another connection invalidates it.
-The admission cap is measured in serialized payload characters, not RSS.
+An already published workspace row only needs the identity fields from an admitted
+decode. It can occupy the same slot as a full artifact, subject to the same
+SQLite token and limits. Charge the retained payload characters, not RSS.
 """
 
 from __future__ import annotations
@@ -11,10 +13,8 @@ from __future__ import annotations
 import os
 import sqlite3
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from .model import ParsedArtifact
+from .model import ArtifactBinding, ParsedArtifact
 
 _MAX_CACHED_ARTIFACTS = 2048
 _MAX_CACHED_PAYLOAD_CHARS = 64 * 1024 * 1024
@@ -45,7 +45,9 @@ class ParsedArtifactReadReuse:
 
     _max_payload_chars: int = field(default_factory=configured_payload_budget_chars)
     _token: tuple[int, int] | None = None
-    _artifacts: dict[str, ParsedArtifact] = field(default_factory=dict, repr=False)
+    _artifacts: dict[str, ParsedArtifact | ArtifactBinding] = field(
+        default_factory=dict, repr=False
+    )
     _payload_chars: int = 0
 
     @staticmethod
@@ -64,7 +66,7 @@ class ParsedArtifactReadReuse:
 
     def get(
         self, db: sqlite3.Connection, key: str
-    ) -> tuple[ParsedArtifact | None, tuple[int, int]]:
+    ) -> tuple[ParsedArtifact | ArtifactBinding | None, tuple[int, int]]:
         token = self._observe(db)
         return self._artifacts.get(key), token
 
@@ -75,6 +77,8 @@ class ParsedArtifactReadReuse:
         key: str,
         artifact: ParsedArtifact,
         payload_chars: int,
+        *,
+        binding_only: bool,
     ) -> None:
         # A corrupt row may claim an artifact key other than its SQLite key.
         # Canonical reads can expose that mismatch but cannot retain it under
@@ -84,16 +88,33 @@ class ParsedArtifactReadReuse:
         # A writer may have modified or deleted the row during JSON decoding.
         if self._observe(db) != token:
             return
+        existing = self._artifacts.get(key)
+        if existing is not None and (
+            binding_only or not isinstance(existing, ArtifactBinding)
+        ):
+            return
+        if existing is None and len(self._artifacts) >= _MAX_CACHED_ARTIFACTS:
+            return
+        # A caller that needs the full object can replace its binding in place,
+        # but an over-budget read must leave the smaller projection intact.
+        retained = artifact.binding() if binding_only else artifact
+        charge = (
+            retained.payload_chars()
+            if isinstance(retained, ArtifactBinding)
+            else payload_chars
+        )
+        delta = charge - (
+            existing.payload_chars() if isinstance(existing, ArtifactBinding) else 0
+        )
         if (
-            key in self._artifacts
-            or len(self._artifacts) >= _MAX_CACHED_ARTIFACTS
-            or payload_chars > self._max_payload_chars - self._payload_chars
+            not self._max_payload_chars
+            or delta > self._max_payload_chars - self._payload_chars
         ):
             return
         # Do not evict existing entries under a sequential full-repo scan:
         # that would repeatedly miss on every subsequent identical scan.
-        self._artifacts[key] = artifact
-        self._payload_chars += payload_chars
+        self._artifacts[key] = retained
+        self._payload_chars += delta
 
     def economics(self, db: sqlite3.Connection) -> dict[str, int]:
         """Return source-free cache occupancy after checking SQLite mutation."""

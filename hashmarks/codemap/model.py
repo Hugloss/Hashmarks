@@ -130,6 +130,24 @@ class LexicalRecord:
         return {"token": self.token, "line": self.line}
 
 
+@dataclass(frozen=True, slots=True)
+class ArtifactBinding:
+    """Identity fields from an existing decode, insufficient for publication."""
+
+    artifact_key: str
+    file_digest: str
+    language: str
+    parser: str
+
+    def payload_chars(self) -> int:
+        return (
+            len(self.artifact_key)
+            + len(self.file_digest)
+            + len(self.language)
+            + len(self.parser)
+        )
+
+
 @dataclass(frozen=True)
 class ParsedArtifact:
     artifact_key: str
@@ -142,6 +160,11 @@ class ParsedArtifact:
     edges: tuple[EdgeRecord, ...] = ()
     lexical: tuple[LexicalRecord, ...] = ()
     parse_error: str | None = None
+
+    def binding(self) -> ArtifactBinding:
+        return ArtifactBinding(
+            self.artifact_key, self.file_digest, self.language, self.parser
+        )
 
     def as_dict(self) -> dict[str, Any]:
         return {

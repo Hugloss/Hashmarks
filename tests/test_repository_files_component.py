@@ -3,6 +3,7 @@
 import subprocess
 import sys
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 
@@ -93,6 +94,65 @@ def test_walk_checks_ancestors_again_when_an_environment_appears_mid_walk(
     assert files.visible_file("tools/before.py") is None
     marker.unlink()
     assert files.visible_file("tools/later.py") is not None
+
+
+@pytest.mark.parametrize("prefix", ["", "src/package"])
+def test_walk_projects_directory_paths_once_and_preserves_member_spelling(
+    tmp_path: Path, prefix: str
+) -> None:
+    directory = tmp_path / "src/package"
+    directory.mkdir(parents=True)
+    names = (" first.py", "alpha.py", "file copy.py", "shared.py")
+    for name in names:
+        (directory / name).write_text("value = 1\n")
+    (tmp_path / "shared.py").write_text("outside = 2\n")
+    files = RepositoryFiles(tmp_path)
+    with patch.object(files, "relative_path", wraps=files.relative_path) as relative:
+        members = list(files.iter_files(prefix))
+    expected = ([] if prefix else ["shared.py"]) + [
+        f"src/package/{name}" for name in names
+    ]
+    assert [item.rel for item in members] == expected
+    assert all(item.path == tmp_path / item.rel for item in members)
+    assert [call.args[0] for call in relative.call_args_list] == (
+        [directory] if prefix else [tmp_path, tmp_path / "src", directory]
+    )
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="Requires literal POSIX names")
+def test_subtree_preserves_distinct_backslash_and_directory_members(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "src/pkg").mkdir(parents=True)
+    names = [r"src/pkg\entry.py", "src/pkg/entry.py"]
+    for name in names:
+        (tmp_path / name).write_text("value = 1\n")
+    members = list(RepositoryFiles(tmp_path).iter_files("src"))
+    assert [item.rel for item in members] == names
+    assert [item.path for item in members] == [tmp_path / name for name in names]
+
+
+@pytest.mark.parametrize("marker", [".git", "pyvenv.cfg"])
+def test_subtree_rechecks_ancestors_above_walk_root_between_members(
+    tmp_path: Path, marker: str
+) -> None:
+    parent = tmp_path / "src"
+    (parent / "bin").mkdir(parents=True)
+    directory = parent / "package"
+    directory.mkdir()
+    for name in ("before.py", "later.py"):
+        (directory / name).write_text("value = 1\n")
+    files = RepositoryFiles(tmp_path)
+    walking = files.iter_files("src/package")
+    assert next(walking).rel == "src/package/before.py"
+    (parent / marker).write_text("fixture\n")
+    assert list(walking) == []
+    assert list(files.iter_files("src/package")) == []
+    (parent / marker).unlink()
+    assert [item.rel for item in files.iter_files("src/package")] == [
+        "src/package/before.py",
+        "src/package/later.py",
+    ]
 
 
 def test_relative_workspace_and_policy_stay_bound_after_chdir(
