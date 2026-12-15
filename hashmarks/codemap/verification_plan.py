@@ -4,6 +4,8 @@ import ast
 import json
 import tomllib
 from collections.abc import Mapping
+from copy import deepcopy
+from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -34,6 +36,32 @@ if TYPE_CHECKING:
 
 class _UnqualifiedNominationMember(RuntimeError):
     """A supporting source could not be qualified by the canonical observer."""
+
+
+def _parse_pytest_manifest(raw: bytes) -> tuple[bool, Mapping[str, object] | None]:
+    """Extract the authored pytest table and whether it uses ini_options."""
+    try:
+        manifest = tomllib.loads(raw.decode("utf-8"))
+    except (UnicodeError, tomllib.TOMLDecodeError) as exc:
+        raise _UnqualifiedNominationMember("pyproject.toml") from exc
+    tool = manifest.get("tool")
+    options = tool.get("pytest") if isinstance(tool, Mapping) else None
+    if options is None:
+        return False, None
+    if not isinstance(options, Mapping):
+        raise _UnqualifiedNominationMember("pytest-configuration-options")
+    if "ini_options" not in options:
+        return False, options
+    ini = options["ini_options"]
+    if len(options) != 1 or not isinstance(ini, Mapping):
+        raise _UnqualifiedNominationMember("pytest-configuration-options")
+    return True, ini
+
+
+# Reuse syntax only after the caller has qualified the current member.
+# Bound exact byte keys separately from the source owner's admission limit.
+_MAX_RETAINED_MANIFEST_BYTES = 64 * 1024
+_cached_pytest_manifest = lru_cache(maxsize=16)(_parse_pytest_manifest)
 
 
 class VerificationPlanMixin:
@@ -337,24 +365,19 @@ class VerificationPlanMixin:
         raw: bytes, *, ini_options_only: bool = False
     ) -> Mapping[str, object] | None:
         """Observe authored pytest options without interpreting native discovery."""
+        retain = len(raw) <= _MAX_RETAINED_MANIFEST_BYTES
+        parse = _cached_pytest_manifest if retain else _parse_pytest_manifest
+        uses_ini, options = parse(raw)
+        if ini_options_only and not uses_ini:
+            return None
+        if not retain or options is None:
+            return options
+        # Lists and nested tables can escape into caller-owned evidence packets.
         try:
-            manifest = tomllib.loads(raw.decode("utf-8"))
-        except (UnicodeError, tomllib.TOMLDecodeError) as exc:
-            raise _UnqualifiedNominationMember("pyproject.toml") from exc
-        tool = manifest.get("tool")
-        if not isinstance(tool, Mapping):
-            return None
-        options = tool.get("pytest")
-        if options is not None and not isinstance(options, Mapping):
-            raise _UnqualifiedNominationMember("pytest-configuration-options")
-        if not isinstance(options, Mapping):
-            return None
-        if "ini_options" not in options:
-            return None if ini_options_only else options
-        ini = options["ini_options"]
-        if len(options) != 1 or not isinstance(ini, Mapping):
-            raise _UnqualifiedNominationMember("pytest-configuration-options")
-        return ini
+            return deepcopy(options)
+        except RecursionError:
+            # TOML dotted keys can exceed deepcopy's recursion limit.
+            return _parse_pytest_manifest(raw)[1]
 
     @staticmethod
     def _pytest_manifest_declaration(raw: bytes) -> bool:
