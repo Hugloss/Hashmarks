@@ -16,6 +16,7 @@ from .decision_session import (
     decision_scoped,
 )
 from .model import EvidenceVisibility
+from .python_call_bindings import python_direct_method
 from .query_primitives import _TASK_STOPWORDS, _query_terms
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .repository_observation import evidence_identity
@@ -393,11 +394,11 @@ class RepositoryVerification(
         state: _VerificationRelevanceState,
         symbol_refs: Sequence[Mapping[str, object]],
         symbol: str = "",
-    ) -> tuple[set[str], bool]:
+    ) -> tuple[set[str], set[str]]:
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
         exact_import_paths: set[str] = set()
-        import_resolution_available = False
+        resolved_sources: set[str] = set()
         for ref in symbol_refs:
             if str(ref.get("kind") or "") != "import":
                 continue
@@ -408,14 +409,14 @@ class RepositoryVerification(
             resolved_paths = self._verification_resolved_import_paths(
                 state, ref_path, target
             )
-            if resolved_paths or ref_path in state.unresolved_import_identity_paths:
-                import_resolution_available = True
+            if resolved_paths or state.import_owner_evidence[ref_path, target][1]:
+                resolved_sources.add(ref_path)
             if state.edit_path in resolved_paths:
                 exact_import_paths.add(ref_path)
                 if ref_path.endswith(".py") and "." not in symbol:
                     index = self._verification_reference_index_for_path(state, ref_path)
                     state.record_import_uses(ref_path, target, index)
-        return exact_import_paths, import_resolution_available
+        return exact_import_paths, resolved_sources
 
     def _verification_reference_index_for_path(
         self,
@@ -556,53 +557,119 @@ class RepositoryVerification(
         """Qualify an explicit imported member; instance receivers stay unknown."""
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
-        imported, suffix = binding.imported, binding.suffix
-        qualified = imported + "." + suffix
+        imported = binding.imported
+        owners = self._verification_resolved_import_paths(state, ref_path, imported)
+        if not owners:
+            return None
+        # A facade can publish the selected class under a different name.
+        # The module export walk needs the actual alias at this use site and
+        # cannot replace an explicit verifier-specific import context.
+        receiver = binding.module_scope_receiver
+        if (
+            receiver
+            and symbol.count(".") == 1
+            and not self._verification_pythonpath_context(state, ref_path)
+        ):
+            return self._verification_class_origin_match(
+                state, ref_path, receiver, symbol
+            )
+        if state.edit_path not in owners:
+            return None
+        qualified = imported + "." + binding.suffix
         if imported.startswith("."):
             qualified = self.imports._python_relative_module_candidate(
                 ref_path, qualified
             )
-        owners = self._verification_resolved_import_paths(state, ref_path, imported)
-        if not owners:
-            return None
-        if state.edit_path not in owners:
-            return False
         row = self.reads.file_row(state.edit_path)
         module = str(row.get("module_name") or "") if row is not None else ""
-        return True if module and qualified == module + "." + symbol else None
+        if not module or qualified != module + "." + symbol:
+            return None
+        owner, _, member = symbol.rpartition(".")
+        return (
+            True
+            if self._verification_declared_member(state.edit_path, owner, member)
+            else None
+        )
+
+    def _verification_declared_member(self, path: str, owner: str, member: str) -> bool:
+        """A class origin alone cannot prove inheritance or a method occurrence."""
+        try:
+            snapshot = read_python_ast(self.workspace / path)
+        except (OSError, SyntaxError, UnicodeError, ValueError):
+            return False
+        declaration, uncertain = python_direct_method(snapshot, owner, member)
+        if declaration is None or uncertain:
+            return False
+        row = self.store.symbol_at(path, f"{owner}.{member}")
+        return row is not None and row["start_line"] == declaration.lineno
+
+    def _verification_class_origin_match(
+        self,
+        state: _VerificationRelevanceState,
+        ref_path: str,
+        receiver: str,
+        symbol: str,
+    ) -> bool | None:
+        expected, _, member = symbol.rpartition(".")
+        origin = self.imports.python_class_field_origin(ref_path, receiver, member)
+        if origin is None:
+            return None
+        path, owner, witnesses = origin
+        state.import_owner_contributors.setdefault(ref_path, set()).update(witnesses)
+        if not self._verification_declared_member(path, owner, member):
+            return None
+        if path != state.edit_path:
+            return False
+        return True if owner == expected else None
 
     def _verification_reference_owner_match(
         self,
         state: _VerificationRelevanceState,
         symbol: str,
         ref: Mapping[str, object],
-        imports: tuple[set[str], bool],
+        imports: tuple[set[str], set[str]],
     ) -> bool:
         path, target = str(ref.get("path") or ""), str(ref.get("target") or "")
         if str(ref.get("target_short") or "") != symbol.rsplit(".", 1)[-1]:
             return False
-        if path.endswith(".py") and (
-            "." in symbol or ("." in target and ref["kind"] != "import")
-        ):
-            index = self._verification_reference_index_for_path(state, path)
-            line = int(cast("int", ref.get("line") or 0))
-            binding = index.imported_attribute(target, line) if index else None
-            match = (
-                self._verification_member_reference_owner_match
-                if "." in symbol
-                else self._verification_module_alias_reference_owner_match
-            )
-            qualified = match(state, path, binding, symbol) if binding else None
-            if qualified and binding is not None:
-                state.direct_uses.setdefault(path, set()).add(binding.test)
-            elif qualified is None:
-                state.record_unresolved_reference(path)
-            return qualified is True
-        exact_import_paths, resolution_available = imports
-        if path.endswith(".py") and not resolution_available:
+        exact_paths, resolved_sources = imports
+        if not path.endswith(".py"):
+            return path in exact_paths if resolved_sources else True
+        if ref["kind"] == "import":
+            return state.import_matches(path, target, symbol)
+        if ref["kind"] == "call" or "." in symbol or "." in target:
+            return self._verification_python_use(state, symbol, path, target, ref)
+        if path not in resolved_sources:
             state.record_unresolved_reference(path)
             return False
-        return path in exact_import_paths if resolution_available else True
+        return path in exact_paths
+
+    def _verification_python_use(
+        self,
+        state: _VerificationRelevanceState,
+        symbol: str,
+        path: str,
+        target: str,
+        ref: Mapping[str, object],
+    ) -> bool:
+        line = int(cast("int", ref.get("line") or 0))
+        index = self._verification_reference_index_for_path(state, path)
+        if ref["kind"] == "call" and "." not in target:
+            return state.bare_call_matches(path, symbol, target, line, index)
+        binding = index.imported_attribute(target, line) if index else None
+        match = (
+            self._verification_member_reference_owner_match
+            if "." in symbol
+            else self._verification_module_alias_reference_owner_match
+        )
+        qualified = match(state, path, binding, symbol) if binding else None
+        if qualified and binding is not None:
+            state.direct_uses.setdefault(path, set()).add(binding.test)
+        if qualified is None or (
+            index and (target, line) in index.unresolved_attribute_calls
+        ):
+            state.record_unresolved_reference(path)
+        return qualified is True
 
     def _verification_support_reference(
         self, state: _VerificationRelevanceState, path: str
@@ -631,9 +698,6 @@ class RepositoryVerification(
                 continue
             exact_reference = self._verification_reference_owner_match(
                 state, symbol, ref, imports
-            )
-            exact_reference = exact_reference and (
-                path not in state.unresolved_import_identity_paths
             )
             domains = set(classify_repository_path(path))
             if RepositoryDomain.TEST in domains:

@@ -58,7 +58,7 @@ def test_exact_verification_import_requires_resolved_owner_path(tmp_path: Path) 
     )
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
-        paths, available = codemap.verification._verification_exact_import_paths(
+        paths, resolved_sources = codemap.verification._verification_exact_import_paths(
             state,
             [
                 {
@@ -74,7 +74,7 @@ def test_exact_verification_import_requires_resolved_owner_path(tmp_path: Path) 
             ],
         )
     assert paths == {"tests/test_owner.py"}
-    assert available is True
+    assert resolved_sources == {"tests/test_owner.py"}
 
 
 def test_verification_locality_replaces_unrelated_canonical_without_reference_proof() -> (

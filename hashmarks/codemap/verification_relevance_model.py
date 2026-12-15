@@ -111,6 +111,53 @@ class _VerificationRelevanceState:
                 "indirect-reference" if self.indirect else "direct-reference"
             )
 
+    def import_matches(self, path: str, target: str, symbol: str) -> bool:
+        """Qualify the current import target independently of neighbouring rows."""
+        observed = self.import_owner_evidence.get((path, target))
+        if observed is None or target.rsplit(".", 1)[-1] != symbol.rsplit(".", 1)[-1]:
+            # A different endpoint may have observed another target of this
+            # alias. Its file owner alone cannot qualify this declaration.
+            self.record_unresolved_reference(path)
+            return False
+        if not observed[0]:
+            if RepositoryDomain.TEST in classify_repository_path(path):
+                self.unresolved_import_identity_paths.add(path)
+            else:
+                self.record_unresolved_reference(path)
+            return False
+        if self.edit_path not in observed[0]:
+            return False
+        if "." in symbol:
+            # Importing a free name is not an attribute access on a class.
+            self.record_unresolved_reference(path)
+            return False
+        return True
+
+    def bare_call_matches(
+        self,
+        path: str,
+        symbol: str,
+        target: str,
+        line: int,
+        index: VerificationReferenceIndex | None,
+    ) -> bool:
+        """A different alias or lexical scope cannot supply this call's import."""
+        if index is None:
+            self.record_unresolved_reference(path)
+            return False
+        # The syntax owner excludes non-evaluated arms. Only an observed
+        # unresolved call contributes uncertainty from an admitted index.
+        imports = index.bare_calls.get((target, line), set())
+        if None in imports:
+            self.record_unresolved_reference(path)
+        # An independently observed import edge retains its own use witness
+        # even if another call on the same line cannot be attributed.
+        matched = False
+        for imported in imports:
+            if imported is not None and self.import_matches(path, imported, symbol):
+                matched = True
+        return matched
+
     def record_import_uses(
         self, path: str, target: str, index: VerificationReferenceIndex | None
     ) -> None:
