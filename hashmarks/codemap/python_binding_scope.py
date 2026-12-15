@@ -23,7 +23,7 @@ from .source_binding_contract import (
 )
 
 if TYPE_CHECKING:
-    from hashmarks.python_ast_cache import PythonAstSnapshot
+    from hashmarks.python_ast_cache import PythonAstSnapshot, PythonSourceSnapshot
 
 FunctionNode = ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda
 SubmoduleImport = tuple[str, tuple[int, int] | None]
@@ -39,15 +39,20 @@ class PythonBindingSource:
 
     syntax_key: tuple[str, bytes]
     node_bound: int
-    # A miss borrows the caller's admitted tree. Neither the key nor the
-    # cached facts may extend the lifetime of the snapshot or its nodes.
-    snapshot: ReferenceType[PythonAstSnapshot] = field(compare=False, repr=False)
+    # Borrow the caller's stable read or admitted tree only on a miss.
+    # Neither the key nor the facts may extend its lifetime.
+    snapshot: ReferenceType[PythonAstSnapshot | PythonSourceSnapshot] = field(
+        compare=False, repr=False
+    )
 
     @classmethod
-    def from_snapshot(cls, snapshot: PythonAstSnapshot) -> PythonBindingSource | None:
-        if snapshot.syntax_key is None:
+    def from_snapshot(
+        cls, snapshot: PythonAstSnapshot | PythonSourceSnapshot
+    ) -> PythonBindingSource | None:
+        key = snapshot.syntax_key
+        if key is None:
             return None
-        return cls(snapshot.syntax_key, MAX_BINDING_NODES, ref(snapshot))
+        return cls(key, MAX_BINDING_NODES, ref(snapshot))
 
 
 def _record_scope_names(names: _ScopeNames, additions: Iterable[str]) -> set[str]:

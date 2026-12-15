@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, TypeAlias, cast
 
 from hashmarks.operation_contract import operation_response, operation_schema
-from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.python_ast_cache import read_python_ast, read_python_source
 
 from .decision_session import (
     DecisionRefreshRequired,
@@ -427,7 +427,7 @@ class RepositoryVerification(
         if state is not None and path in state.reference_indexes:
             return state.reference_indexes[path]
         try:
-            snapshot = read_python_ast(self.workspace / path)
+            snapshot = read_python_source(self.workspace / path)
             index = _verification_reference_index(snapshot)
             if index.used_typing_guard and self._verification_local_typing_module(
                 state, path

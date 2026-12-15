@@ -281,6 +281,44 @@ class PythonAstSnapshot:
         )
 
 
+@dataclass(frozen=True, eq=False)
+class PythonSourceSnapshot:
+    """One stable UTF-8 read. Only a successful parse establishes syntax."""
+
+    _filename: str
+    _text: str = field(repr=False)
+    identity: _FileIdentity
+    _syntax_key: tuple[str, bytes]
+
+    @property
+    def size_bytes(self) -> int:
+        return self.identity[2]
+
+    def _check_grammar(self) -> None:
+        if self._syntax_key[0] != python_ast_signature():
+            raise UnstablePythonSourceError(
+                f"Python grammar changed while reading: {self._filename}"
+            )
+
+    @property
+    def syntax_key(self) -> tuple[str, bytes]:
+        """Check the captured grammar even when a fact hit skips parsing."""
+        self._check_grammar()
+        return self._syntax_key
+
+    @cached_property
+    def parsed(self) -> PythonAstSnapshot:
+        """Parse the captured text once, without reopening a possibly replaced file."""
+        self._check_grammar()
+        tree = parse_python_ast(self._text, filename=self._filename)
+        return PythonAstSnapshot(
+            source=self._text.replace("\r\n", "\n").replace("\r", "\n"),
+            tree=tree,
+            identity=self.identity,
+            syntax_key=self.syntax_key,
+        )
+
+
 def _metadata(path: Path) -> _FileIdentity:
     stat = path.stat()
     return (
@@ -294,13 +332,13 @@ def _metadata(path: Path) -> _FileIdentity:
 
 # Large modules expand to many times their source size in CPython nodes.
 @lru_cache(maxsize=16)
-def _cached_snapshot(
+def _cached_source(
     absolute_path: str,
     identity: _FileIdentity,
     encoding: str,
     errors: str,
     grammar: str,
-) -> PythonAstSnapshot:
+) -> PythonSourceSnapshot:
     path = Path(absolute_path)
     raw = path.read_bytes()
     if _metadata(path) != identity:
@@ -318,24 +356,22 @@ def _cached_snapshot(
             "requested decoding differs from the UTF-8 member",
             (absolute_path, 1, 1, None),
         )
-    tree = parse_python_ast(text, filename=absolute_path)
-    source = text.replace("\r\n", "\n").replace("\r", "\n")
-    return PythonAstSnapshot(
-        source=source,
-        tree=tree,
+    return PythonSourceSnapshot(
+        _filename=absolute_path,
+        _text=text,
         identity=identity,
-        syntax_key=(grammar, hashlib.sha256(raw).digest()),
+        _syntax_key=(grammar, hashlib.sha256(raw).digest()),
     )
 
 
-def read_python_ast(
+def read_python_source(
     path: str | Path,
     *,
     encoding: str = "utf-8",
     errors: str = "strict",
     max_attempts: int = 3,
-) -> PythonAstSnapshot:
-    """Return a freshness-bound source/AST snapshot for one Python file.
+) -> PythonSourceSnapshot:
+    """Read the exact member before deciding whether syntax needs to be built.
 
     Filesystem metadata is only a process-local acceleration key. The cache
     never becomes repository identity authority: callers still observe a miss
@@ -348,7 +384,7 @@ def read_python_ast(
     for _ in range(max_attempts):
         identity = _metadata(candidate)
         try:
-            return _cached_snapshot(
+            return _cached_source(
                 absolute, identity, encoding, errors, python_ast_signature()
             )
         except UnstablePythonSourceError as exc:
@@ -358,17 +394,32 @@ def read_python_ast(
     raise UnstablePythonSourceError(f"could not read stable Python source: {candidate}")
 
 
+def read_python_ast(
+    path: str | Path,
+    *,
+    encoding: str = "utf-8",
+    errors: str = "strict",
+    max_attempts: int = 3,
+) -> PythonAstSnapshot:
+    """Return a parsed snapshot, reporting syntax and encoding failures eagerly."""
+    return read_python_source(
+        path, encoding=encoding, errors=errors, max_attempts=max_attempts
+    ).parsed
+
+
 def ast_cache_info() -> _CacheInfo:
-    return _cached_snapshot.cache_info()
+    """Count stable snapshot lookups, including those satisfied without parsing."""
+    return _cached_source.cache_info()
 
 
 def clear_ast_cache() -> None:
-    _cached_snapshot.cache_clear()
+    _cached_source.cache_clear()
 
 
 __all__ = [
     "UNQUALIFIED_SOURCE_ENCODING",
     "PythonAstSnapshot",
+    "PythonSourceSnapshot",
     "PythonSourceEncodingError",
     "UnstablePythonSourceError",
     "ast_cache_info",
@@ -379,4 +430,5 @@ __all__ = [
     "python_ast_signature",
     "qualify_python_source_encoding",
     "read_python_ast",
+    "read_python_source",
 ]
