@@ -188,6 +188,13 @@ def _overlap_scope(
         lines.append(
             "Skipped: " + ", ".join(f"{n} {_safe(k)}" for k, n in reasons.items())
         )
+    invalid_spans = detail.get("invalid_symbol_span_count")
+    if type(invalid_spans) is int and invalid_spans > 0:
+        lines.append(
+            "1 indexed symbol location excluded due to an invalid line range."
+            if invalid_spans == 1
+            else f"{invalid_spans} indexed symbol locations excluded due to invalid line ranges."
+        )
     excluded = cast("dict[str,int]", detail.get("body_shape_exclusions", {}))
     if excluded:
         lines.append(
