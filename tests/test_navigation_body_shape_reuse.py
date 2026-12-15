@@ -5,13 +5,32 @@ from __future__ import annotations
 import ast
 import sys
 from collections.abc import Iterator
+from copy import copy
 from hashlib import sha256
 from itertools import islice
+from typing import TypeVar
 
 import pytest
 
 from hashmarks.codemap import navigation_body_shape as shape
 from hashmarks.python_ast_cache import parse_python_ast
+
+
+class _GenericShape(shape._BodyShape):
+    """Reference the original field walk even for common names and literals."""
+
+    def value(self, value: object) -> object:
+        if isinstance(value, ast.AST):
+            return (
+                type(value).__name__,
+                tuple(
+                    (name, self.field(value, name, child))
+                    for name, child in ast.iter_fields(value)
+                ),
+            )
+        if isinstance(value, list):
+            return tuple(self.value(item) for item in value)
+        return value
 
 
 def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass control
@@ -74,7 +93,7 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
             if literal_only
             else "identifier-and-literal-normalized"
         )
-        normalized = shape._BodyShape(None if literal_only else bindings).value(block)
+        normalized = _GenericShape(None if literal_only else bindings).value(block)
         literals = tuple(
             ast.dump(item) for item in nodes if isinstance(item, ast.Constant)
         )
@@ -117,6 +136,7 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
         "def f(value):\n    match value:\n        case 1:\n            return value\n        case _:\n            return 0\n",
         "def f(a, a):\n    result = a + 1\n    return result\n",
         "def f():\n    result = 0xFFFF\n    return result\n",
+        "def f(a, b):\n    del a\n    return b, None, False, ..., u'abc', b'bytes'\n",
         "def f(x):\n    raise RuntimeError('private message')\n",
         "def f(value):\n    try:\n        result = value + 1\n    except Exception as error:\n        result = str(error)\n    return result\n",
     ],
@@ -127,12 +147,48 @@ def test_one_pass_shape_facts_preserve_full_observation(source: str) -> None:
     assert shape.observe_python_body(node) == _reference_observe(node)
 
 
-class _CountedNodeList(list[ast.AST]):
-    passes: int = 0
+_T = TypeVar("_T", bound=ast.AST)
 
-    def __iter__(self) -> Iterator[ast.AST]:
+
+class _CountedNodeList(list[_T]):
+    passes: int = 0
+    visits: int = 0
+
+    def __iter__(self) -> Iterator[_T]:
         self.passes += 1
-        return super().__iter__()
+        for item in super().__iter__():
+            self.visits += 1
+            yield item
+
+
+def test_body_limit_stops_inside_a_wide_expression_or_suite() -> None:
+    original = parse_python_ast("def f(): pass\n").body[0]
+    assert isinstance(original, ast.FunctionDef)
+    node = copy(original)
+    elements = _CountedNodeList[ast.expr](ast.Constant(value=i) for i in range(4096))
+    node.body = [ast.Return(value=ast.List(elts=elements, ctx=ast.Load()))]
+    limit = shape.BodySyntaxObservation("node-limit", 513, "node-limit")
+    assert shape.observe_python_body(node) == limit
+    # The module, return and list already occupy three slots.
+    assert elements.visits == 510
+
+    statements = _CountedNodeList[ast.stmt](ast.Pass() for _ in range(4096))
+    node.body = statements
+    assert shape.observe_python_body(node) == limit
+    assert statements.visits == 0
+
+
+def test_body_limit_preserves_exact_and_shape_keys_at_the_boundary() -> None:
+    node = parse_python_ast(
+        'def f(x):\n    "doc"\n    a = x + 1\n    return a, x\n'
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    observed = _reference_observe(node)
+    assert observed.shape and observed.exact
+    for bound in (observed.node_count - 1, observed.node_count):
+        assert shape.observe_python_body(node, max_nodes=bound) == _reference_observe(
+            node, max_nodes=bound
+        )
 
 
 @pytest.mark.parametrize(
