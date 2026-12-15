@@ -8,7 +8,8 @@ from __future__ import annotations
 
 import ast
 import sys
-from collections import Counter
+from bisect import bisect_right
+from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field
 
@@ -44,6 +45,7 @@ class PythonScope:
     globals: _ScopeNames = frozenset()
     nonlocals: _ScopeNames = frozenset()
     external_writes: _ScopeNames = frozenset()
+    possible_namespace_aliases: _ScopeNames = frozenset()
     star_import: bool = False
     dynamic_namespace: bool = False
     invalid_declarations: _ScopeNames = frozenset()
@@ -58,6 +60,46 @@ class PythonBinding:
     value: ast.AST | None = None
     imported: ast.Import | ast.ImportFrom | None = None
     reason: str | None = None
+    writes: tuple[tuple[ast.stmt, PythonBinding | None], ...] = field(
+        default=(), repr=False, compare=False
+    )
+
+    def published_after(self, node: ast.Name, scope: PythonScope) -> bool:
+        """Only immediate reads require the source binding to precede the read."""
+        while scope is not self.scope:
+            if scope.kind == "function" or scope.parent is None:
+                return False
+            scope = scope.parent
+        position = (
+            (
+                getattr(self.node, "end_lineno", 0),
+                getattr(self.node, "end_col_offset", 0),
+            )
+            if self.kind == "declaration"
+            else (getattr(self.node, "lineno", 0), getattr(self.node, "col_offset", 0))
+        )
+        return position > (node.lineno, node.col_offset)
+
+    def mutation_operand(self, node: ast.Name, scope: PythonScope) -> PythonBinding:
+        """Recover only a completed direct binding in the same suite as this read."""
+        if not self.writes or self.scope is not scope:
+            return self
+        position = (node.lineno, node.col_offset)
+        index = bisect_right(
+            self.writes, position, key=lambda row: (row[0].lineno, row[0].col_offset)
+        )
+        if not index:
+            return self
+        statement, binding = self.writes[index - 1]
+        if (
+            binding is None
+            or statement.end_lineno is None
+            or statement.end_col_offset is None
+        ):
+            return self
+        if (statement.end_lineno, statement.end_col_offset) > position:
+            return self
+        return binding
 
 
 def annotations_are_deferred(tree: ast.Module) -> bool:
@@ -261,36 +303,47 @@ def _scope_parameters(scope: PythonScope) -> list[PythonBinding]:
     return []
 
 
+def _mutation_sites(
+    statements: list[ast.AST], candidates: list[tuple[ast.AST, PythonBinding]]
+) -> tuple[tuple[ast.stmt, PythonBinding | None], ...]:
+    # Other writes, including del and conditional assignments, cut off an
+    # earlier origin. They cannot themselves prove a replacement receiver.
+    direct = {stmt: b for stmt, b in candidates if b.kind in {"alias", "import"}}
+    if not direct:
+        return ()
+    return tuple(
+        (stmt, direct.get(stmt)) for stmt in statements if isinstance(stmt, ast.stmt)
+    )
+
+
 def _scope_bindings(scope: PythonScope) -> None:
-    body = _scope_body(scope)
-    writes = Counter(
-        name
-        for statement in body
+    writes: dict[str, list[ast.AST]] = defaultdict(list)
+    candidates: dict[str, list[tuple[ast.AST, PythonBinding]]] = defaultdict(list)
+    for statement in _scope_body(scope):
         for name in _binding_writes(
             statement, annotation_targets_bind=scope.kind not in {"module", "class"}
-        )
-    )
-    candidates: dict[str, list[PythonBinding]] = {}
-    for statement in body:
+        ):
+            writes[name].append(statement)
         for binding in _statement_candidates(statement, scope):
-            candidates.setdefault(binding.name, []).append(binding)
+            candidates[binding.name].append((statement, binding))
     for binding in _scope_parameters(scope):
-        writes[binding.name] += 1
-        candidates.setdefault(binding.name, []).append(binding)
-    for name, count in writes.items():
-        selected = candidates.get(name, [])
-        scope.bindings[name] = (
-            selected[0]
-            if count == 1 and len(selected) == 1
-            else PythonBinding(
-                name,
-                selected[0].node if selected else scope.node,
-                scope,
-                "unknown",
-                reason="competing-bindings"
-                if count > 1
-                else "conditional-or-unsupported-binding",
-            )
+        writes[binding.name].append(binding.node)
+        candidates[binding.name].append((binding.node, binding))
+    for name, sites in writes.items():
+        selected = candidates[name]
+        if len(sites) == 1 and len(selected) == 1:
+            scope.bindings[name] = selected[0][1]
+            continue
+        competing = len(sites) > 1
+        scope.bindings[name] = PythonBinding(
+            name,
+            selected[0][1].node if selected else scope.node,
+            scope,
+            "unknown",
+            reason="competing-bindings"
+            if competing
+            else "conditional-or-unsupported-binding",
+            writes=_mutation_sites(sites, selected) if competing else (),
         )
 
 
@@ -369,9 +422,27 @@ class PythonScopes(ast.NodeVisitor):
     def visit_arg(self, node: ast.arg) -> None:
         self._visit_type(node.annotation)
 
+    def _note_alias(self, target: ast.expr, value: ast.expr) -> None:
+        # Even a conditional assignment can supply a namespace. A loop
+        # variable or an independently constructed dictionary is not evidence
+        # of such an alias just because its binding cannot be resolved.
+        if isinstance(target, ast.Name) and isinstance(
+            value, (ast.Name, ast.Attribute, ast.Call)
+        ):
+            self.current.possible_namespace_aliases = _record_scope_names(
+                self.current.possible_namespace_aliases, (target.id,)
+            )
+
+    def visit_Assign(self, node: ast.Assign) -> None:
+        for target in node.targets:
+            self._note_alias(target, node.value)
+        self.generic_visit(node)
+
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if node.value is None:
             self.annotation_only_targets.add(node.target)
+        else:
+            self._note_alias(node.target, node.value)
         self.visit(node.target)
         self._visit_type(node.annotation)
         if node.value is not None:
@@ -537,6 +608,14 @@ class PythonScopes(ast.NodeVisitor):
             current = current.parent
         return None
 
+    def read_binding(
+        self, node: ast.Name, scope: PythonScope, *, mutation: bool
+    ) -> PythonBinding | None:
+        binding = self.lookup(node.id, scope)
+        if binding is not None and mutation:
+            return binding.mutation_operand(node, scope)
+        return binding
+
     def _namespace_owner(
         self,
         node: ast.AST | None,
@@ -545,7 +624,7 @@ class PythonScopes(ast.NodeVisitor):
         depth: int = 0,
     ) -> PythonScope | None:
         if isinstance(node, ast.Name):
-            binding = self.lookup(node.id, scope)
+            binding = self.read_binding(node, scope, mutation=True)
             if binding is None or binding.kind != "alias":
                 return None
             if depth >= MAX_ALIAS_DEPTH:

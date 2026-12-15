@@ -161,23 +161,6 @@ def _argument_parts(node: ast.AST) -> tuple[str, str | None, ast.AST]:
     return "positional", None, node
 
 
-def _publication_position(binding: PythonBinding) -> tuple[int, int]:
-    if binding.kind == "declaration":
-        return (
-            getattr(binding.node, "end_lineno", 0),
-            getattr(binding.node, "end_col_offset", 0),
-        )
-    return _position(binding.node)
-
-
-def _immediate_read(binding: PythonBinding, scope: PythonScope) -> bool:
-    while scope is not binding.scope:
-        if scope.kind == "function" or scope.parent is None:
-            return False
-        scope = scope.parent
-    return True
-
-
 def _line_offsets(raw: bytes) -> list[int]:
     """Python coordinates use UTF-8 columns and universal physical newlines."""
     return [0, *(match.end() for match in re.finditer(rb"\r\n?|\n", raw))]
@@ -208,10 +191,14 @@ class PythonBindings:
         self._write_depths: tuple[int, ...] = ()
         self._symbolic_mutations: dict[_SymbolicKey, ast.AST] = {}
         self._custom_builtins = self._has_custom_builtins()
+        # A previous binding can witness a write, never an ordinary call or
+        # source fact. All reads after this construction keep whole-scope rules.
+        self._observing_writes = True
         self.syntax.qualify_dynamic_namespace_writes(
             self.builtin_path, namespace_builtin_path=self._mutation_builtin_path
         )
         self._observe_property_writes()
+        self._observing_writes = False
 
     def range(self, node: ast.AST) -> dict[str, int]:
         if isinstance(node, ast.Module):
@@ -269,7 +256,7 @@ class PythonBindings:
         trail: tuple[PythonBinding, ...],
         depth: int = 0,
     ) -> _Value:
-        binding = self.syntax.lookup(node.id, scope)
+        binding = self.syntax.read_binding(node, scope, mutation=self._observing_writes)
         if binding is None:
             return _Value(
                 reasons=("unresolved-lexical-name",),
@@ -280,9 +267,7 @@ class PythonBindings:
             )
         if binding.kind == "unknown":
             return self._unknown(binding.reason or "unknown-binding", binding)
-        if _immediate_read(binding, scope) and _publication_position(
-            binding
-        ) > _position(node):
+        if binding.published_after(node, scope):
             return self._unknown("read-before-binding", binding)
         return self._bound_value(binding, trail, depth)
 
@@ -756,15 +741,20 @@ class PythonBindings:
             return target, "getattr"
         if isinstance(target, ast.Name) and depth < MAX_ALIAS_DEPTH:
             scope = self.syntax.owners[target]
-            binding = self.syntax.lookup(target.id, scope)
+            binding = self.syntax.read_binding(target, scope, mutation=True)
+            if (
+                binding is not None
+                and binding.kind == "unknown"
+                and binding.name in binding.scope.possible_namespace_aliases
+            ):
+                # The alias could still refer to a namespace. An uncertain
+                # receiver must never prove that a builtin was overwritten.
+                return target, "uncertain"
             if (
                 binding is not None
                 and binding.kind == "alias"
                 and isinstance(binding.value, ast.expr)
-                and not (
-                    _immediate_read(binding, scope)
-                    and _publication_position(binding) > _position(target)
-                )
+                and not binding.published_after(target, scope)
             ):
                 return self._namespace_receiver(binding.value, depth + 1)
         return None
@@ -807,6 +797,9 @@ class PythonBindings:
         if namespace is None:
             return [_PropertyWrite(node, target, container=True)]
         receiver, operation = namespace
+        if operation == "uncertain":
+            self.uncertain_member_writes.update(self._namespace_keys(node))
+            return [_PropertyWrite(node, target, container=True)]
         if deferred is not None and operation in {"getattr", "vars"}:
             deferred.append((node, target))
             return []
@@ -992,7 +985,7 @@ class PythonBindings:
         if isinstance(node, (ast.Subscript, ast.Attribute)):
             return self._symbolic_mutation_base(node.value, scope, depth + 1)
         if isinstance(node, ast.Name):
-            binding = self.syntax.lookup(node.id, scope)
+            binding = self.syntax.read_binding(node, scope, mutation=True)
             if binding is not None and binding.kind == "alias" and binding.value:
                 return self._symbolic_mutation_base(
                     binding.value, binding.scope, depth + 1

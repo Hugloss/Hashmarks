@@ -60,6 +60,11 @@ class PythonLocalCallBindings:
     dataclass_constructors: frozenset[int]
     uncertain_member_writes: frozenset[str | None]
 
+    def may_have_import_writes(self) -> bool:
+        return self.imported_member_writes is None or bool(
+            self.imported_member_writes or self.uncertain_member_writes
+        )
+
     def member_write_uncertain(self, member: str) -> bool:
         # A later deletion or rebinding can obscure an earlier writer's origin.
         return (
@@ -406,7 +411,11 @@ def python_import_member_changed(
     target = import_target.lstrip(".")
     level = len(import_target) - len(target)
     path = (*target.split("."), *member.split("."))
-    if bindings.import_write_matches(level, path):
+    # An unqualified receiver cannot prove a particular import changed. It
+    # still prevents proving a matching member unchanged, including re-exports.
+    if bindings.import_write_matches(level, path) or any(
+        bindings.member_write_uncertain(part) for part in path[1:]
+    ):
         return True
     if relative_package is None or level:
         return False
@@ -460,7 +469,7 @@ def _imported_initializer_changed(
 ) -> bool:
     """Distinguish a source-visible write from an unavailable external base."""
     bindings = python_local_call_bindings(snapshot)
-    if not bindings.imported_member_writes:
+    if not bindings.may_have_import_writes():
         return False
     return any(
         python_import_member_changed(snapshot, target, "__init__")

@@ -158,6 +158,20 @@ to `pkg.service.dispatch` can withdraw the origin of `api.dispatch` when
 `api` is an alias for `pkg.service`. Each import keeps its original syntax.
 Matching a write does not establish that the module was loaded.
 
+When qualifying a write, Python uses the direct import or alias that was
+available at each operand read in that scope. For example, after
+`ns = vars(service)`, the statement `ns["publish"] = replacement` can
+invalidate a later import of `service.publish` even if `del ns` follows.
+Capturing `ns` in another alias before deleting it preserves that evidence.
+An unconditional replacement with an independent dictionary before the write
+ends the old alias. A conditional replacement may leave the namespace live.
+An uncertain write to a named member withholds exact calls through that
+name, including re-exports, without proving a specific receiver was changed.
+A sibling name remains independent. These checks do not promote competing
+bindings to exact ordinary references.
+The Python parser identity changes so indexed annotation edges are recomputed
+when a workspace created by the earlier observer is reopened.
+
 Writes through an object's `__dict__`, a qualified `vars(obj)`, or the supported
 literal getter `getattr(obj, "__dict__")` also count, including bounded aliases
 of the namespace. Getter namespaces share the ordinary getter's builtin and

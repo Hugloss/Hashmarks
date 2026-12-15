@@ -50,10 +50,14 @@ def _package(root: Path, source: str) -> Path:
 )
 @pytest.mark.parametrize("depth", [8, 9])
 @pytest.mark.parametrize("member", ["build", "other"])
+@pytest.mark.parametrize("cleanup", [False, True])
 def test_mutation_alias_bound_preserves_forward_and_reverse_authority(
-    tmp_path: Path, kind: str, depth: int, member: str
+    tmp_path: Path, kind: str, depth: int, member: str, cleanup: bool
 ) -> None:
-    _package(tmp_path, _consumer(kind, depth, member))
+    source = _consumer(kind, depth, member)
+    if cleanup:
+        source = source.replace("def invoke()", f"del alias_{depth - 1}\ndef invoke()")
+    _package(tmp_path, source)
     with CodeMap(tmp_path) as cm:
         forward = cm.structure.locality("pkg/consumer.py::invoke", max_depth=1)
         reverse = cm.structure.locality("pkg/impl.py::build", max_depth=0)
