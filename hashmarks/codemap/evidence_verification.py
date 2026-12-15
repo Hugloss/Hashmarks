@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass, field, replace
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeAlias, cast
 
@@ -43,6 +43,7 @@ from .verification_reference_syntax import (
 )
 from .verification_relevance_model import (
     VerificationRequest,
+    _VerificationRelevanceState,
     verification_without_edit_owner,
 )
 from .verification_support import VerificationSupportMixin
@@ -62,70 +63,6 @@ if TYPE_CHECKING:
     from .task_evidence_types import (
         VerificationRelevance,
     )
-
-
-@dataclass
-class _VerificationRelevanceState:
-    current_path: str
-    edit_path: str
-    generic_parts: set[str]
-    edit_parts: set[str]
-    task_terms: set[str]
-    canonical_rank: dict[str, int]
-    candidate_paths: set[str]
-    refs_by_path: dict[str, set[str]]
-    indirect_refs_by_path: dict[str, set[str]]
-    indirect_via_paths: dict[str, set[str]]
-    source_ref_paths: set[str]
-    unresolved_import_identity_paths: set[str]
-    file_read_references: dict[str, list[dict[str, object]]] = field(
-        default_factory=dict
-    )
-    search_bound_reasons: set[str] = field(default_factory=set)
-    reference_indexes: dict[str, _VerificationReferenceIndex | None] = field(
-        default_factory=dict
-    )
-    # One observation only; copied endpoints replay the cached uncertainty too.
-    import_owner_evidence: dict[tuple[str, str], tuple[frozenset[str], bool]] = field(
-        default_factory=dict
-    )
-    import_owner_contributors: dict[str, set[str]] = field(default_factory=dict)
-    unresolved_reference_identity_paths: set[str] = field(default_factory=set)
-    unresolved_verifier_identity_paths: set[str] = field(default_factory=set)
-    python_guards: dict[str, set[str | None]] = field(default_factory=dict)
-    direct_uses: dict[str, set[str | None]] = field(default_factory=dict)
-    indirect_tests: dict[str, set[str | None]] = field(default_factory=dict)
-    reference_path_roles: dict[str, str] = field(default_factory=dict)
-    lexical_test_paths: tuple[str, ...] | None = None
-    module_test_paths: tuple[str, ...] | None = None
-    ecmascript_reference_evidence: dict[str, dict[str, object]] = field(
-        default_factory=dict
-    )
-    pythonpath_contexts: dict[str, tuple[str, ...]] = field(default_factory=dict)
-    import_context_evidence: dict[str, dict[str, object]] = field(default_factory=dict)
-
-    def record_unresolved_reference(self, path: str) -> None:
-        """Keep caller uncertainty separate from uncertainty in verifier identity."""
-        self.unresolved_reference_identity_paths.add(path)
-        if RepositoryDomain.TEST in classify_repository_path(path):
-            self.unresolved_verifier_identity_paths.add(path)
-
-    def record_import_uses(
-        self, path: str, target: str, index: _VerificationReferenceIndex | None
-    ) -> None:
-        if index is None:
-            return
-        self.python_guards.setdefault(path, set()).update(index.guards.get(target, ()))
-        self.direct_uses.setdefault(path, set()).update(index.name_uses.get(target, ()))
-        if target in index.uncertain_imports:
-            self.record_unresolved_reference(path)
-
-    @property
-    def verifier_identity_ambiguous(self) -> bool:
-        return bool(
-            self.unresolved_import_identity_paths
-            or self.unresolved_verifier_identity_paths
-        )
 
 
 class RepositoryVerification(
@@ -914,6 +851,7 @@ class RepositoryVerification(
         endpoint = replace(
             state,
             edit_path=via_path,
+            indirect=True,
             candidate_paths=set(),
             refs_by_path={},
             source_ref_paths=set(),
@@ -1457,10 +1395,8 @@ class RepositoryVerification(
             )
         ):
             selected["test_symbol"] = None
-        identity_ambiguous = bool(
-            state.unresolved_import_identity_paths
-            or state.unresolved_reference_identity_paths
-        )
+        identity_ambiguous = state.identity_ambiguous
+        verifier_sources = state.verifier_identity_sources()
         search_complete = not state.search_bound_reasons
         clipped = bool(state.search_bound_reasons - {_PARTIAL_DISCOVERY})
         if selected is not None:
@@ -1471,7 +1407,7 @@ class RepositoryVerification(
             projected_reason = "verification-candidate-identity-ambiguous"
         else:
             projected_reason = "no-verification-candidate"
-        return {
+        result: VerificationRelevance = {
             "schema": operation_schema("verification_relevance"),
             "selected": selected,
             "candidates": [
@@ -1493,11 +1429,9 @@ class RepositoryVerification(
             ),
             "current_canonical_verify": state.current_path or None,
             "qualified_identity_ambiguous": identity_ambiguous,
-            "verifier_identity_ambiguous": state.verifier_identity_ambiguous,
+            "verifier_identity_ambiguous": bool(verifier_sources),
             "unresolved_import_identity_paths": (
                 sorted(state.unresolved_import_identity_paths)[:limit]
-                if identity_ambiguous
-                else []
             ),
             "unresolved_reference_identity_paths": sorted(
                 state.unresolved_reference_identity_paths
@@ -1528,6 +1462,9 @@ class RepositoryVerification(
             "authority": "bounded-index-evidence-not-verification-execution",
             "secret_knowledge_used": False,
         }
+        if verifier_sources:
+            result["verifier_identity_ambiguity_sources"] = verifier_sources
+        return result
 
     @operation_response("verification_relevance")
     @decision_scoped
@@ -1573,10 +1510,7 @@ class RepositoryVerification(
         self._verification_collect_ecmascript_references(state)
         self._verification_collect_indirect_references(state)
         candidates = self._verification_candidates(state)
-        identity_ambiguous = bool(
-            state.unresolved_import_identity_paths
-            or state.unresolved_reference_identity_paths
-        )
+        identity_ambiguous = state.identity_ambiguous
         selected, reason = self._verification_select_candidate(
             candidates,
             current_path,

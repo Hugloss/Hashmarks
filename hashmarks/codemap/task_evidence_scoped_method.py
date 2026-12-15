@@ -13,12 +13,10 @@ from .model import EvidenceVisibility
 from .task_evidence_contract import read_task_candidate
 
 if TYPE_CHECKING:
-    from .evidence_verification import (
-        VerificationKeywordObservations,
-        _VerificationRelevanceState,
-    )
+    from .evidence_verification import VerificationKeywordObservations
     from .repository_tasks import RepositoryTasks
     from .task_evidence_types import RetrievalLocator, TaskCandidate, TaskEvidenceDraft
+    from .verification_relevance_model import _VerificationRelevanceState
 
 
 class TaskEvidenceScopedMethodMixin:

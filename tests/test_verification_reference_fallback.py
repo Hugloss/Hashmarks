@@ -5,10 +5,8 @@ from typing import TYPE_CHECKING
 from contract_assertions import assert_text
 
 from hashmarks import CodeMap
-from hashmarks.codemap.evidence_verification import (
-    RepositoryVerification,
-    _VerificationRelevanceState,
-)
+from hashmarks.codemap.evidence_verification import RepositoryVerification
+from hashmarks.codemap.verification_relevance_model import _VerificationRelevanceState
 
 if TYPE_CHECKING:
     from pathlib import Path
