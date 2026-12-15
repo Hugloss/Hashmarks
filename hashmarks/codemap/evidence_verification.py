@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import os
 from collections.abc import Mapping, Sequence
 from dataclasses import replace
 from pathlib import Path
@@ -429,17 +428,11 @@ class RepositoryVerification(
             return state.reference_indexes[path]
         try:
             snapshot = read_python_ast(self.workspace / path)
-            binding = (
-                os.path.abspath(os.fspath(self.workspace / path)),
-                snapshot.identity,
-                snapshot.tree,
-                snapshot.source,
-            )
-            index = _verification_reference_index(*binding)
+            index = _verification_reference_index(snapshot)
             if index.used_typing_guard and self._verification_local_typing_module(
                 state, path
             ):
-                index = _verification_reference_index(*binding, typing_guards=False)
+                index = _verification_reference_index(snapshot, typing_guards=False)
         except BindingObservationBound:
             if state is not None:
                 state.search_bound_reasons.add("python-binding-observation-bound")
