@@ -6,6 +6,8 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
+from hashmarks.evidence_inspection import call_view
+from hashmarks.navigation_table import navigation_table
 
 _SYMBOL_LIMIT = 64
 
@@ -224,4 +226,61 @@ def authority(value):
     assert (
         assert_object(unresolved["candidate_search"])["negative_evidence_admissible"]
         is False
+    )
+
+
+@pytest.mark.parametrize("count", [1, _SYMBOL_LIMIT, _SYMBOL_LIMIT + 1])
+def test_unqualified_imported_receiver_is_independent_of_candidate_truncation(
+    tmp_path: Path, count: int
+) -> None:
+    _write(tmp_path, "pkg/__init__.py", "")
+    _write(tmp_path, "pkg/worker.py", "def execute(): pass\n")
+    _write(
+        tmp_path, "caller.py", "from pkg import worker\ndef run(): worker.execute()\n"
+    )
+    _write(
+        tmp_path,
+        "neighbors.py",
+        "".join(
+            f"class C{i}:\n    def execute(self): pass\n" for i in range(count - 1)
+        ),
+    )
+    targets = ["caller.py::run", "pkg/worker.py::execute"]
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(targets)
+        forward = cm.structure.locality(targets[0], max_depth=1, refresh=False)
+        reverse = cm.structure.locality(targets[1], max_depth=0, refresh=False)
+    bounded = count > _SYMBOL_LIMIT
+    expected = {
+        "completeness": "incomplete",
+        "truncation": "truncated" if bounded else "complete",
+        "negative_evidence_admissible": False,
+        "uniqueness_admissible": False,
+    }
+    (edge,) = assert_records(forward["unresolved_calls"])
+    assert edge["resolved_symbol_id"] is None
+    assert edge["candidate_search"] == expected
+    (owner,) = assert_records(reverse["nodes"])
+    assert owner["exact_callers"] == []
+    (incoming,) = assert_records(owner["unresolved_caller_candidates"])
+    assert incoming["candidate_search"] == expected
+    assert incoming["source"] == "run"
+    for detail, category in (
+        (forward, "calls"),
+        (reverse, "unresolved_caller_candidates"),
+    ):
+        (shown,) = assert_records(assert_object(call_view(detail)[category])["shown"])
+        assert shown["candidate_search"] == {
+            "completeness": "incomplete",
+            "truncation": expected["truncation"],
+        }
+    rows = assert_records(profile["targets"])
+    assert assert_object(rows[0]["dimensions"])["unresolved_call_count"] == 1
+    assert assert_object(rows[1]["coverage"])["unresolved_caller_candidates"] == 1
+    for row in rows:
+        coverage = assert_object(row["coverage"])
+        assert coverage["candidate_search_bounded"] is bounded
+        assert coverage["caller_reference_bound_complete"] is True
+    assert navigation_table(profile).count("[limited: candidates]") == (
+        2 if bounded else 0
     )

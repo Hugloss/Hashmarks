@@ -248,8 +248,8 @@ class FilesystemLifecycleAnalyzer:
         ]
         if len(matching) != 1:
             return None
-        resolved, _, _, complete = self.resolve_call_target(matching[0])
-        if resolved is None or not complete:
+        resolved, _, _, search = self.resolve_call_target(matching[0])
+        if resolved is None or not search.complete:
             return None
         target_key = (str(resolved["path"]), str(resolved["qualname"]))
         if (

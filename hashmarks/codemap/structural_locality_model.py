@@ -99,10 +99,30 @@ def locality_measurement_identity(
     return locality_identity({"bounds": bounds, "parser_provenance": parser_provenance})
 
 
-CallTargetResolver = Callable[
-    [Mapping[str, object]],
-    tuple[dict[str, object] | None, list[str], bool, bool],
+@dataclass(frozen=True, slots=True)
+class LocalityCandidateSearch:
+    """A full name lookup can still lack a qualified imported receiver."""
+
+    truncated: bool = False
+    receiver_unresolved: bool = False
+
+    @property
+    def complete(self) -> bool:
+        return not (self.truncated or self.receiver_unresolved)
+
+    def contract(self) -> dict[str, object]:
+        return {
+            "completeness": "complete" if self.complete else "incomplete",
+            "truncation": "truncated" if self.truncated else "complete",
+            "negative_evidence_admissible": self.complete,
+            "uniqueness_admissible": self.complete,
+        }
+
+
+LocalityCallTarget = tuple[
+    dict[str, object] | None, list[str], bool, LocalityCandidateSearch
 ]
+CallTargetResolver = Callable[[Mapping[str, object]], LocalityCallTarget]
 
 
 def locality_node_span(row: Mapping[str, object]) -> tuple[int, int] | None:

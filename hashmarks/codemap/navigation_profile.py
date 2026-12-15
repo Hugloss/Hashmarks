@@ -146,8 +146,8 @@ def _measure(
                     item.get("reason") == "call-limit-reached" for item in unresolved
                 ),
                 "candidate_search_bounded": any(
-                    cast("dict[str, object]", site["candidate_search"])["completeness"]
-                    != "complete"
+                    cast("dict[str, object]", site["candidate_search"])["truncation"]
+                    == "truncated"
                     for site in chain(edges, root["unresolved_caller_candidates"])
                 ),
                 "caller_reference_bound_complete": root[

@@ -225,6 +225,14 @@ absence. For a limited row, copy its exact Target into `structural-locality`
 with `--max-depth 1`. Its call and reference limits each support up to 1,024.
 These options do not increase candidate search or verification depth.
 
+Candidate search has two independent qualifications. A lookup can return all
+same-named symbols while an imported receiver remains unresolved. In this
+case the detail reports `completeness="incomplete"` and
+`truncation="complete"`. Neither uniqueness nor negative evidence is
+admissible. Only a clipped candidate list triggers `candidate_search_bounded`
+and the table's `limited: candidates` label. Check unresolved calls and
+callers separately, even when no limit is displayed.
+
 When `caller_reference_bound_complete` is false, check
 `caller_reference_incomplete_reasons` on the target's `coverage`, the locality
 node or its focused call view. The codes are sorted and can occur together.
