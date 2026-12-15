@@ -456,6 +456,64 @@ The existing verification observation owns the fact. The task projection
 explains its existing discrimination result. Consumers still decide how
 to investigate it and whether to run any test.
 
+## Verification reference retention after PR #593
+
+The two ownership probes exposed a memory cost on repeated task-evidence
+requests. The verifier cache keyed each result on the tree object and the
+full source, among other inputs. After parser eviction, reading unchanged
+bytes produced a different tree and a cache miss. A weak-reference probe
+showed that both trees and their declarations survived until the reference
+cache was cleared.
+
+The comparison used a [frozen checkout of #593](https://github.com/Hugloss/Hashmarks/commit/fe7df0abb006182966a2ce4e10c38b9b9f4173f0)
+and CPython 3.14.8 on Linux. Build the map once on that revision, close it
+and give each process an independent copy of the same generation. In one
+CodeMap session call `cm.tasks.evidence` twice per declaration, in table
+order, using `Change <declaration> in <path> to preserve lexical entries`.
+The paths are `hashmarks/codemap/repository_index_store.py` and
+`hashmarks/codemap/python_ast.py`, respectively.
+
+| Request | #593 seconds | Updated seconds | #593 peak MiB | Updated peak MiB |
+| --- | ---: | ---: | ---: | ---: |
+| `WorkspaceMapStore.set_file` | 16.62 | 11.17 | 587.7 | 136.6 |
+| Repeat | 18.42 | 5.79 | 1,095.7 | 136.6 |
+| `lexical_records` | 20.20 | 6.50 | 1,661.3 | 141.4 |
+| Repeat | 18.27 | 5.48 | 2,223.7 | 144.3 |
+
+Values are medians of two fresh processes per version. Times are per
+request and exclude index construction. Memory is the process high-water
+mark through each request. Total request time fell from 73.51 to 28.94
+seconds. These are local observations on this pair of tasks.
+
+The verifier cache now shares the existing Python binding key for exact
+source bytes, grammar and node limit. It also distinguishes typing modes.
+Only immutable reference facts survive parser eviction. The cache keeps
+up to 1,024 entries. Members over 128 KiB and snapshots without an exact
+key bypass this cache and still receive full analysis. The size threshold
+applies to input bytes, so it places no fixed ceiling on RSS.
+
+Each four-request run went from 6 hits and 2,882 misses to 2,242 hits and
+638 misses. A separate instrumented run accounted for the other eight
+lookups per four requests. They all bypassed retention for a 132,058-byte
+member. After twelve requests that run still held 638 entries and peaked
+at 147.7 MiB. A separate scan of 2,048 distinct tiny modules filled the
+cache, reproduced the first result after eviction and released every
+tracked tree when the parser cache was cleared.
+
+Both producers' evidence contexts and packet digests validated. Rebinding
+the original context to the updated producer and recomputing the enclosing
+packet digest yielded identical full packets. CLI and MCP agreed, including
+the ambiguity reasons in the initial MCP projection. The two probes still
+report distinct direct and indirect uncertainty. Nine controls also agreed
+across import changes, shadowing, re-exports and restoration.
+
+The verifier still obtains a current syntax snapshot before looking up
+the reference facts. In a separate timed diagnostic, the two repeats
+made 726 and 714 calls to `parse_python_ast` inside verifier reads.
+Those calls used 3.50 of 6.29 and 3.86 of 6.00 CPU seconds respectively.
+Both repeats had zero reference cache misses. Any further reuse still
+needs to prove current source, grammar and repository qualification.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
