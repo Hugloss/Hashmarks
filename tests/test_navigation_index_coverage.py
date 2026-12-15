@@ -117,11 +117,18 @@ def test_literal_scope_and_explicit_targets_count_only_their_files(
     tmp_path: Path,
 ) -> None:
     _write(
-        tmp_path, "lib_%/owner.py", "def first(): return 1\ndef second(): return 2\n"
+        tmp_path,
+        "lib_%/owner.py",
+        "import math\ndef first(): return math.sqrt(1)\ndef second(): return first()\n",
     )
-    _write(tmp_path, "lib_other/outside.py", "def outside(): return 3\n")
+    _write(
+        tmp_path,
+        "lib_other/outside.py",
+        "import math\ndef outside(): return math.sqrt(3)\n",
+    )
     _write(tmp_path, "lib_%_outside/outside.mjs", "export function outside() {}\n")
     with _codemap(tmp_path) as cm:
+        whole = cm.structure.navigation_profile()
         automatic = cm.structure.navigation_profile(path="lib_%")
         explicit = cm.structure.navigation_profile(
             ["lib_%/owner.py::second", "lib_%/owner.py::first"]
@@ -135,6 +142,12 @@ def test_literal_scope_and_explicit_targets_count_only_their_files(
     assert explicit_coverage["scope"] == "target-files"
     assert automatic_coverage["scope"] == "scoped-files"
     assert automatic_languages["python"]["indexed_callables"] == 2
+    assert automatic_languages["python"]["indexed_call_edges"] == 2
+    assert automatic_languages["python"]["indexed_import_edges"] == 1
+    _, all_languages = _coverage(whole)
+    assert all_languages["python"]["indexed_callables"] == 3
+    assert all_languages["python"]["indexed_call_edges"] == 3
+    assert all_languages["python"]["indexed_import_edges"] == 2
 
 
 def test_no_callables_does_not_promote_path_only_evidence_to_parsed_syntax(

@@ -214,6 +214,73 @@ member-only read followed by a reopened task query missed an existing test
 and claimed complete coverage. A standalone task now discovers the remaining
 files first. A read pinned to the partial generation keeps its uncertainty.
 
+## Pagination after PR #589
+
+The largest cost of paging through repeated defaults was rechecking the
+Git-backed index. On a clean checkout of
+[`8b25572`](https://github.com/Hugloss/Hashmarks/commit/91a80624a80e499f820474ed3b6f937007ff8751),
+the 57 continuations took **114.09 seconds before and 20.94 seconds after**
+the change. An export of the same files took 21.77 and 18.08 seconds.
+The export bypasses Git base snapshots, so it cannot reproduce the largest
+cost on its own.
+
+### Measurements
+
+Each cell gives elapsed seconds followed by process CPU seconds. The first
+profile follows a separate empty-index sync. Warm and continuation rows
+show medians. The total sums only the 57 timed continuation calls.
+
+| Operation | Git before | Git after | Export before | Export after |
+| --- | ---: | ---: | ---: | ---: |
+| Initial index | 40.389 / 40.201 | 41.078 / 41.061 | 40.666 / 40.637 | 41.264 / 41.235 |
+| First profile | 14.968 / 14.791 | 14.192 / 14.178 | 10.252 / 10.247 | 11.028 / 10.993 |
+| Warm profile, five calls | 1.901 / 1.892 | 0.341 / 0.331 | 0.381 / 0.378 | 0.314 / 0.307 |
+| Group continuation, six calls | 1.994 / 1.982 | 0.336 / 0.326 | 0.381 / 0.378 | 0.302 / 0.300 |
+| Site continuation, 51 calls | 2.001 / 1.991 | 0.339 / 0.328 | 0.378 / 0.376 | 0.307 / 0.302 |
+| All continuations | 114.086 / 113.460 | 20.937 / 20.097 | 21.773 / 21.654 | 18.077 / 17.757 |
+| First profile after reopening | 13.731 / 13.716 | 18.199 / 18.167 | 8.893 / 8.889 | 10.683 / 10.527 |
+
+These are local observations from one complete pass per observer and corpus
+on CPython 3.14.8 with two-CPU affinity. Each pass had separate state and
+artifact databases. Other tests shared the host during the last candidate
+pages and reopen. Initial indexing and reopen both took longer in this pass.
+The warm measurements describe a long-lived CodeMap. A separate CLI process
+cannot reuse its in-memory observations.
+
+### Evidence and implementation
+
+The diagnostic profile of one Git continuation attributed 3.845 of 4.087
+instrumented CPU seconds to synchronization. It reconstructed over a million
+lexical records even though the workspace already had the relevant rows.
+After the repair synchronization took 0.660 of 0.855 instrumented CPU seconds.
+These diagnostics include profiler overhead and are excluded from the table.
+
+- **REFACTOR INTERNALLY.** Git and ordinary discovery now use the same
+  batched digest and workspace checks. Clean snapshot publication reads the
+  required columns together. The existing bounded artifact store can retain
+  just the identity fields for a workspace hit. A new row still needs a full
+  decode. Re-deriving the key before accepting a cached artifact also prevents
+  a mismatched payload from supplying declarations in a second workspace map.
+- Discovery computes the relative directory prefix once and continues to
+  check each member for changes to ancestor markers. Coverage restricts
+  symbol and edge counts to the selected paths using existing SQLite indexes.
+- Every call still synchronizes, revalidates source bytes and checks cursor
+  bindings. The 2,048-entry limit, default 64 Mi-character payload budget and
+  SQLite invalidation rules are unchanged. A zero budget disables retention.
+
+To repeat the full sweep, use the Python API on a single CodeMap with
+`path="hashmarks"`, `limit=16`, `overlap=True`, `overlap_file_limit=1024`
+and `overlap_preview="wide"`. Follow every `python_defaults` group cursor
+and then each group's site cursors using the same options. Generate fresh
+cursors with each observer. The [paired benchmark](NAVIGATION_PROFILE_E2E_BENCHMARK_20261214.md)
+also measures the default preview and a bounded sample of other continuations.
+
+Across both inputs all 132 timed profile packets matched after removing
+only the producer implementation identity, packet identity and cursor
+prefix. Each packet identity was checked separately. Both observers returned
+the same 207 groups and 1,121 sites, including the same sampled range,
+coverage warnings, target details and continuation offsets.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

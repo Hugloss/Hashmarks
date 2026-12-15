@@ -10,6 +10,7 @@ from hashmarks.python_ast_cache import UNQUALIFIED_SOURCE_ENCODING
 
 from .model import (
     CODEMAP_SCHEMA,
+    ArtifactBinding,
     EdgeRecord,
     ParsedArtifact,
     SymbolRecord,
@@ -114,6 +115,16 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
     ).encode("utf-8")
     # Retire workspace rows with coerced, invalid or lost source coordinates.
     return hashlib.sha256(_ARTIFACT_KEY_DOMAIN + payload).hexdigest()
+
+
+def matches_artifact_key(binding: ArtifactBinding, key: str, *, path: str) -> bool:
+    """Qualify decoded fields against the expected source and parser address."""
+    grammar = source_grammar(path) or binding.language
+    return (
+        binding.artifact_key
+        == key
+        == _artifact_key(binding.file_digest, binding.language, grammar, binding.parser)
+    )
 
 
 def _symbol(

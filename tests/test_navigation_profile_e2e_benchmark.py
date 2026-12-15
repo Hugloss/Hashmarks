@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from pathlib import Path
 from typing import cast
@@ -10,6 +11,7 @@ import pytest
 
 from benchmarks import navigation_profile_e2e as bench
 from benchmarks import navigation_profile_e2e_pair as pair
+from hashmarks.codemap import CodeMap
 
 
 def _packet() -> dict[str, object]:
@@ -51,6 +53,7 @@ def _packet() -> dict[str, object]:
         "execution_effect": "none",
         "overlap": {
             "scope": "scoped-files",
+            "scanned_path_range": ["src/a.py", "src/b.py"],
             "bounds": {"files": 256, "groups_per_family": 8},
             "files_observed": 2,
             "files_skipped": 0,
@@ -106,6 +109,38 @@ def test_group_cursor_is_joined_and_pagination_stops() -> None:
     assert result["continuation_truncated"] is False
 
 
+def test_wide_preview_must_observe_the_same_repository_as_the_first_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def profile(**options: object) -> dict[str, object]:
+        packet = _packet()
+        # No later cursor request can expose this change of source.
+        del cast("dict[str, object]", _overlap(packet)["python_defaults"])[
+            "next_cursor"
+        ]
+        if options["overlap_preview"] == "wide":
+            packet["repository_identity"] = "sha256:different-repository"
+        return packet
+
+    workspace = tmp_path / "consumer"
+    workspace.mkdir()
+    with CodeMap(
+        workspace, state_dir=tmp_path / "state", artifact_db=tmp_path / "artifacts.db"
+    ) as cm:
+        monkeypatch.setattr(cm.structure, "navigation_profile", profile)
+        with pytest.raises(ValueError, match="repository source identity drifted"):
+            bench._run_requests(
+                cm, scope="src", limit=1, file_limit=2, replays=1, page_cap=1
+            )
+
+
+def test_matching_missing_repository_identities_cannot_qualify() -> None:
+    packet = _packet()
+    del packet["repository_identity"]
+    with pytest.raises(ValueError, match="repository identity"):
+        bench._check_request(packet)
+
+
 def test_cross_commit_parity_does_not_consider_implementation_identity() -> None:
     template: dict[str, object] = {
         "cpu_affinity": [0, 1],
@@ -157,6 +192,10 @@ def test_full_navigation_capture_on_small_real_files(tmp_path: Path) -> None:
     assert result["replay_count"] == 1
     assert result["continuation_count"] == 1
     assert result["first_packet_shape_sha256"]
+    serialized = json.dumps(result)
+    assert "scanned_path_range" not in serialized
+    assert "settings_0.py" not in serialized
+    assert "settings_1.py" not in serialized
     assert not (workspace / ".hashmarks").exists()
 
 
@@ -169,6 +208,7 @@ def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() ->
         ("verification_path", "tests/wrong.py"),
         ("file_bytes", 43),
         ("repository_coverage", "incorrect"),
+        ("scanned_path_range", ["src/a.py", "src/c.py"]),
         ("continuation_boundary", "3.2"),
     ):
         changed = deepcopy(original)
@@ -186,6 +226,8 @@ def test_public_shape_rejects_all_disclosed_target_and_coverage_regressions() ->
             cast("dict[str, object]", target["file"])["bytes"] = mutation[1]
         elif mutation[0] == "repository_coverage":
             cast("dict[str, object]", changed["coverage"])["completeness"] = mutation[1]
+        elif mutation[0] == "scanned_path_range":
+            _overlap(changed)["scanned_path_range"] = mutation[1]
         else:
             cast("dict[str, object]", _overlap(changed)["python_defaults"])[
                 "next_cursor"

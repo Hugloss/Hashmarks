@@ -835,12 +835,12 @@ class WorkspaceMapQueryMixin:
                      SELECT s.path,COUNT(*) AS symbol_count,
                             SUM(s.kind IN ('function','method','class')) AS declarations,
                             SUM(s.kind IN ('function','method')) AS callable_count
-                     FROM symbol s JOIN scoped f ON f.path=s.path
+                     FROM symbol s WHERE s.path IN (SELECT path FROM scoped)
                      GROUP BY s.path
                    ), edges AS (
                      SELECT e.path,SUM(e.kind='call') AS call_count,
                             SUM(e.kind='import') AS import_count
-                     FROM edge e JOIN scoped f ON f.path=e.path
+                     FROM edge e WHERE e.path IN (SELECT path FROM scoped)
                      GROUP BY e.path
                    )
                    SELECT f.language,COUNT(*) AS indexed_files,
@@ -1179,6 +1179,24 @@ class WorkspaceMapQueryMixin:
                 (name, limit),
             ).fetchall()
         return [dict(row) for row in rows]
+
+    def base_snapshot_files(self) -> dict[str, dict[str, str]]:
+        """Read the base projection together, without materializing file outlines."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT path,file_digest,artifact_key,language,evidence_visibility FROM file_map"
+            )
+            return {
+                path: {
+                    "file_digest": digest,
+                    "artifact_key": key,
+                    "language": language,
+                    "evidence_visibility": visibility,
+                }
+                for path, digest, key, language, visibility in rows
+            }
 
     def all_file_rows(self) -> list[dict]:
         if TYPE_CHECKING:

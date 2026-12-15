@@ -118,6 +118,7 @@ def public_shape(packet: Mapping[str, object]) -> dict[str, object]:
         "execution_effect": packet.get("execution_effect"),
         "overlap": {
             "scope": overlap.get("scope"),
+            "scanned_path_range": overlap.get("scanned_path_range"),
             "bounds": dict(_record(overlap.get("bounds"), "bounds")),
             "files_observed": overlap.get("files_observed"),
             "files_skipped": overlap.get("files_skipped"),
@@ -205,8 +206,15 @@ def _two_cpu_affinity() -> list[int]:
     return selected
 
 
-def _check_request(packet: object) -> Mapping[str, object]:
+def _check_request(
+    packet: object, *, first: Mapping[str, object] | None = None
+) -> Mapping[str, object]:
     value = _record(packet, "packet")
+    identity = value.get("repository_identity")
+    if not isinstance(identity, str) or not identity:
+        raise ValueError("navigation benchmark requires a repository identity")
+    if first is not None and identity != first.get("repository_identity"):
+        raise ValueError("repository source identity drifted during navigation")
     if value.get("negative_evidence_admissible") is not False:
         raise ValueError("navigation unexpectedly claims admissible negative evidence")
     overlap = _record(value.get("overlap"), "overlap")
@@ -255,9 +263,7 @@ def _continue_pages(
             raise ValueError("repeated cursor while measuring navigation pagination")
         seen.add(cursor)
         page_raw, elapsed = _time_call(lambda cursor=cursor: request(cursor))
-        page = _check_request(page_raw)
-        if page.get("repository_identity") != first.get("repository_identity"):
-            raise ValueError("repository source identity drifted during pagination")
+        page = _check_request(page_raw, first=first)
         observations.append((elapsed, _digest(public_shape(page))))
         cursor, next_family = selector(page)
         if cursor is not None and next_family != family:
@@ -325,7 +331,7 @@ def _run_requests(
     first_hash = _digest(public_shape(first))
     replay_wall, replay_cpu = _replay_requests(request, first_hash, replays)
     wide_raw, wide_timing = _time_call(lambda: request(preview="wide"))
-    wide_hash = _digest(public_shape(_check_request(wide_raw)))
+    wide_hash = _digest(public_shape(_check_request(wide_raw, first=first)))
     continuation = _continue_groups(
         lambda cursor: request(cursor=cursor), first, page_cap
     )

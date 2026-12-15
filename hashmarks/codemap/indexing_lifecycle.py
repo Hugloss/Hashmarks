@@ -19,7 +19,12 @@ from . import repository_file_discovery
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
 from .model import EvidenceVisibility, ParsedArtifact, SyncResult
-from .parsers import artifact_key_for, parse_source, parser_configuration_identity
+from .parsers import (
+    artifact_key_for,
+    matches_artifact_key,
+    parse_source,
+    parser_configuration_identity,
+)
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
 from .repository_file_discovery import _AdmittedRepositoryFile
 from .repository_index_store import (
@@ -163,6 +168,24 @@ class _SyncBaseSnapshot:
     identity: str | None
     overlay_paths: set[str] | None
     payload: dict[str, object] | None
+
+    def matches(self, item: _DiscoveredFile, digest: str, artifact_key: str) -> bool:
+        """Git may nominate a path, but current bytes and parser identity qualify it."""
+        if (
+            self.payload is None
+            or self.overlay_paths is None
+            or item.rel in self.overlay_paths
+        ):
+            return False
+        entries = self.payload.get("files")
+        entry = entries.get(item.rel) if isinstance(entries, dict) else None
+        return (
+            isinstance(entry, dict)
+            and entry.get("file_digest") == digest
+            and entry.get("artifact_key") == artifact_key
+            and entry.get("language") == item.language
+            and entry.get("evidence_visibility") == item.visibility.value
+        )
 
 
 @dataclass(frozen=True)
@@ -421,7 +444,7 @@ class RepositoryIndex(IndexWatchMixin):
             digest_hash, language, range_provider=self.range_provider, path=rel
         )
         cached = self.artifacts.get(key)
-        if cached is not None:
+        if cached is not None and matches_artifact_key(cached.binding(), key, path=rel):
             return cached, True
         raw, observed = self.file_store.read_bytes_stable(path)
         if observed.hash != digest_hash:
@@ -429,7 +452,9 @@ class RepositoryIndex(IndexWatchMixin):
                 observed.hash, language, range_provider=self.range_provider, path=rel
             )
             cached = self.artifacts.get(key)
-            if cached is not None:
+            if cached is not None and matches_artifact_key(
+                cached.binding(), key, path=rel
+            ):
                 return cached, True
         artifact = parse_source(
             raw,
@@ -590,22 +615,10 @@ class RepositoryIndex(IndexWatchMixin):
             return
         snapshot_path = default_base_snapshot(self.workspace, base_identity)
         snapshot_path.parent.mkdir(parents=True, exist_ok=True)
-        files_payload: dict[str, dict[str, str]] = {}
-        for row in self.store.all_file_rows():
-            current = self.store.file_row(str(row["path"]))
-            if current is None:
-                continue
-            cur = current
-            files_payload[str(row["path"])] = {
-                "file_digest": str(cur["file_digest"]),
-                "artifact_key": str(cur["artifact_key"]),
-                "language": str(cur["language"]),
-                "evidence_visibility": str(cur["evidence_visibility"]),
-            }
         payload = {
             "schema": "hashmarks.codemap-base-snapshot.v1",
             "base_identity": base_identity,
-            "files": files_payload,
+            "files": self.store.base_snapshot_files(),
         }
         temp = snapshot_path.with_suffix(snapshot_path.suffix + ".tmp")
         temp.write_text(
@@ -733,101 +746,6 @@ class RepositoryIndex(IndexWatchMixin):
             return _SyncBaseSnapshot(base_identity, overlay_paths, None)
         return _SyncBaseSnapshot(base_identity, overlay_paths, candidate)
 
-    def _sync_base_artifact(
-        self,
-        item: _DiscoveredFile,
-        *,
-        overlay_paths: set[str] | None,
-        base_snapshot_payload: dict[str, object] | None,
-    ) -> ParsedArtifact | None:
-        """Qualify one Git-nominated snapshot artifact against current bytes."""
-        if (
-            base_snapshot_payload is None
-            or overlay_paths is None
-            or item.rel in overlay_paths
-        ):
-            return None
-        entries = base_snapshot_payload.get("files")
-        entry = entries.get(item.rel) if isinstance(entries, dict) else None
-        if not isinstance(entry, dict):
-            return None
-        snap_digest = entry.get("file_digest")
-        snap_artifact_key = entry.get("artifact_key")
-        if not isinstance(snap_digest, str) or not isinstance(snap_artifact_key, str):
-            return None
-        try:
-            current_digest = self.file_store.digest(
-                item.path,
-                workspace=self.workspace,
-                relative_path=item.rel,
-            )
-        except (OSError, UnstableFileError):
-            return None
-        expected_artifact = artifact_key_for(
-            current_digest.hash,
-            item.language,
-            range_provider=self.range_provider,
-            path=item.rel,
-        )
-        if current_digest.hash != snap_digest or snap_artifact_key != expected_artifact:
-            return None
-        artifact = self.artifacts.get(expected_artifact)
-        return (
-            artifact
-            if artifact is not None
-            and artifact.file_digest == snap_digest
-            and entry.get("language") == item.language
-            and entry.get("evidence_visibility") == item.visibility.value
-            else None
-        )
-
-    def _sync_base_entry(
-        self,
-        item: _DiscoveredFile,
-        *,
-        overlay_paths: set[str] | None,
-        base_snapshot_payload: dict[str, object] | None,
-        state: _SyncIndexState,
-        module_name: str,
-    ) -> bool:
-        """Reuse a base artifact only when every current semantic authority matches."""
-        artifact = self._sync_base_artifact(
-            item,
-            overlay_paths=overlay_paths,
-            base_snapshot_payload=base_snapshot_payload,
-        )
-        if artifact is None:
-            return False
-        rel = item.rel
-        row = self.store.file_row(rel)
-        if row is not None and self._sync_file_reusable(
-            self._sync_reuse_state(rel, row),
-            digest_hash=artifact.file_digest,
-            expected_artifact=artifact.artifact_key,
-            visibility=item.visibility,
-            module_name=module_name,
-        ):
-            state.indexed += 1
-            state.reused += 1
-            state.base_snapshot_reused += 1
-            return True
-        derived_update = self.store.set_file(
-            rel,
-            artifact,
-            module_name=module_name,
-            visibility=item.visibility,
-            index_surface=self._index_surface_for_path(rel),
-        )
-        state.persisted_file_writes += 1
-        state.derived_changed += len(derived_update["changed_kinds"])
-        state.derived_preserved += len(derived_update["preserved_kinds"])
-        state.semantic_shields += len(derived_update["shielded_kinds"])
-        state.indexed += 1
-        state.reused += 1
-        state.base_snapshot_reused += 1
-        state.changed = True
-        return True
-
     def _sync_file_digest(
         self,
         *,
@@ -910,11 +828,11 @@ class RepositoryIndex(IndexWatchMixin):
         self,
         *,
         item: _DiscoveredFile,
+        base: _SyncBaseSnapshot,
         warnings: list[str],
         state: _SyncIndexState,
         digest: Digest | None = None,
         row: sqlite3.Row | tuple[str, str, str, str, bool] | None = None,
-        module_name: str,
     ) -> None:
         """Reuse or parse one already-discovered repository file and persist its evidence."""
         digest = self._sync_file_digest(
@@ -932,6 +850,8 @@ class RepositoryIndex(IndexWatchMixin):
             range_provider=self.range_provider,
             path=item.rel,
         )
+        module_name = _module_name(item.rel, self._python_import_roots) or ""
+        nominated = base.matches(item, digest.hash, expected_artifact)
         if row is not None and self._sync_file_reusable(
             self._sync_reuse_state(item.rel, row),
             digest_hash=digest.hash,
@@ -939,6 +859,14 @@ class RepositoryIndex(IndexWatchMixin):
             visibility=item.visibility,
             module_name=module_name,
         ):
+            # The map already contains the full projection. Only attribute a
+            # base hit if the shared artifact still confirms its own binding.
+            if nominated:
+                binding = self.artifacts.binding(expected_artifact)
+                if binding is not None and matches_artifact_key(
+                    binding, expected_artifact, path=item.rel
+                ):
+                    state.base_snapshot_reused += 1
             state.indexed += 1
             state.reused += 1
             return
@@ -960,19 +888,24 @@ class RepositoryIndex(IndexWatchMixin):
             visibility=item.visibility,
             index_surface=self._index_surface_for_path(item.rel),
         )
+        # Publication always requires a full artifact, including sibling maps.
+        # As before, a parse error carried by a base hit is not a new error.
+        from_base = (
+            nominated and was_reused and artifact.artifact_key == expected_artifact
+        )
+        state.base_snapshot_reused += int(from_base)
         self._record_persisted_artifact(
             state,
             derived_update,
             was_reused=was_reused,
-            parse_error=artifact.parse_error is not None,
+            parse_error=not from_base and artifact.parse_error is not None,
         )
 
     def _sync_index_discovered(
         self,
         *,
         discovered: Sequence[_DiscoveredFile],
-        overlay_paths: set[str] | None,
-        base_snapshot_payload: dict[str, object] | None,
+        base: _SyncBaseSnapshot,
         warnings: list[str],
     ) -> _SyncIndexState:
         """Persist repository evidence for the discovered surface in bounded batches."""
@@ -986,31 +919,18 @@ class RepositoryIndex(IndexWatchMixin):
                 }
             )
 
-        candidates: list[tuple[_DiscoveredFile, str]] = []
-        for item in discovered:
-            state.present.add(item.rel)
-            module_name = _module_name(item.rel, self._python_import_roots) or ""
-            if self._sync_base_entry(
-                item,
-                overlay_paths=overlay_paths,
-                base_snapshot_payload=base_snapshot_payload,
-                state=state,
-                module_name=module_name,
-            ):
-                continue
-            candidates.append((item, module_name))
-
+        state.present.update(item.rel for item in discovered)
         # Persistent digest metadata is itself a repository-wide cache.  Load it in
         # bounded SQLite batches rather than issuing one lookup per file on warm
         # reconciliation.  A problematic batch falls back to the established
         # per-file path so one unstable/unreadable file cannot poison its peers.
         digests: dict[str, Digest] = {}
         digest_batch_size = 500
-        for start in range(0, len(candidates), digest_batch_size):
-            batch = candidates[start : start + digest_batch_size]
+        for start in range(0, len(discovered), digest_batch_size):
+            batch = discovered[start : start + digest_batch_size]
             try:
                 info = self.file_store.digest_many_info(
-                    ((item.path, item.rel) for item, _module in batch),
+                    ((item.path, item.rel) for item in batch),
                     workspace=self.workspace,
                 )
             except (OSError, UnstableFileError):
@@ -1018,17 +938,16 @@ class RepositoryIndex(IndexWatchMixin):
             for rel, (digest, _executable) in info.items():
                 digests[rel] = digest
 
-        candidate_paths = [item.rel for item, _module in candidates]
-        reuse_rows = self.store.file_reuse_rows(candidate_paths)
+        reuse_rows = self.store.file_reuse_rows(state.present)
         with self.store.bulk_file_writes(batch_size=32, on_commit=publish_persisted):
-            for item, module_name in candidates:
+            for item in discovered:
                 self._sync_index_file(
                     item=item,
+                    base=base,
                     warnings=warnings,
                     state=state,
                     digest=digests.get(item.rel),
                     row=reuse_rows.get(item.rel),
-                    module_name=module_name,
                 )
         return state
 
@@ -1245,8 +1164,7 @@ class RepositoryIndex(IndexWatchMixin):
             base = self._sync_base_snapshot(full=discovery.full)
             state = self._sync_index_discovered(
                 discovered=discovery.files,
-                overlay_paths=base.overlay_paths,
-                base_snapshot_payload=base.payload,
+                base=base,
                 warnings=warnings,
             )
             removed += self._sync_remove_stale_paths(
