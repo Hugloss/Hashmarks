@@ -11,6 +11,7 @@ from contract_assertions import assert_number, assert_object, assert_records
 from hashmarks import CodeMap
 from hashmarks.codemap.model import ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
+from hashmarks.navigation_table import navigation_table
 
 _SOURCE = (
     "TIMEOUT = 1\n\n"
@@ -86,6 +87,9 @@ def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
     assert overlap["files_observed"] == 2
     assert overlap["files_skipped"] == 0
     assert overlap["skip_reasons"] == {}
+    table = navigation_table(packet)
+    assert "Overlap in 2 files, 0 skipped" in table
+    assert "2 indexed symbol locations excluded due to invalid line ranges." in table
     assert len(_groups(overlap, "file_names")) == 1
     (body,) = _groups(overlap, "python_bodies")
     assert [site["line"] for site in assert_records(body["sites"])] == [3, 3]
@@ -94,6 +98,25 @@ def test_invalid_symbol_spans_do_not_remove_valid_source_observations(
         "timeout",
     }
     assert overlap["negative_evidence_admissible"] is False
+
+
+def test_table_distinguishes_one_excluded_location_from_zero_or_missing(
+    tmp_path: Path,
+) -> None:
+    repository, targets = _repository(tmp_path, SpanProvider((0, 5)), count=1)
+    with repository as cm:
+        packet = cm.structure.navigation_profile(targets, overlap=True)
+    assert (
+        "1 indexed symbol location excluded due to an invalid line range."
+        in navigation_table(packet)
+    )
+
+    overlap = assert_object(packet["overlap"])
+    overlap["invalid_symbol_span_count"] = 0
+    table = navigation_table(packet)
+    assert "indexed symbol location" not in table
+    del overlap["invalid_symbol_span_count"]
+    assert navigation_table(packet) == table
 
 
 def test_symbol_site_pages_keep_invalid_span_accounting_and_qualified_locations(
@@ -123,10 +146,12 @@ def test_symbol_site_pages_keep_invalid_span_accounting_and_qualified_locations(
             f"dir{number}/settings.py" for number in range(6)
         ]
         assert all(site["name"] == "entry" and site["line"] == 7 for site in sites)
-        for page in (overlap, next_overlap):
+        for packet in (first, following):
+            page = assert_object(packet["overlap"])
             assert page["invalid_symbol_span_count"] == 6
             assert page["files_observed"] == 6
             assert page["files_skipped"] == 0
+            assert "6 indexed symbol locations excluded" in navigation_table(packet)
         for family in ("file_names", "python_bodies", "python_defaults"):
             assert (
                 assert_number(assert_object(next_overlap[family])["observed_groups"])
