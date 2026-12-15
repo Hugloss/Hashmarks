@@ -176,15 +176,16 @@ def python_export_is_declaration(tree: ast.Module, exported_name: str) -> bool:
     return _export_binding(tree.body, exported_name).declaration is not None
 
 
-def _binding_children(node: ast.AST) -> list[ast.AST]:
+def _binding_children(node: ast.AST) -> Iterator[ast.AST]:
+    """Visit direct children without allocating a list for every AST node."""
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         body = set(node.body)
-        return [child for child in ast.iter_child_nodes(node) if child not in body]
+        return (child for child in ast.iter_child_nodes(node) if child not in body)
     if isinstance(node, ast.Lambda):
-        return [node.args]
+        return iter((node.args,))
     if isinstance(node, ast.comprehension):
-        return [node.iter, *node.ifs]
-    return list(ast.iter_child_nodes(node))
+        return chain((node.iter,), node.ifs)
+    return ast.iter_child_nodes(node)
 
 
 def _binding_nodes(node: ast.AST) -> Iterator[ast.AST]:
@@ -277,7 +278,7 @@ def _binding_writes(
 
 def _binding_write_children(
     node: ast.AST, annotation_targets_bind: bool
-) -> list[ast.AST]:
+) -> Iterator[ast.AST]:
     # Module/class annotation-only targets do not assign a name. Preserve
     # possible expression effects without assuming runtime annotation timing.
     children = _binding_children(node)
@@ -287,7 +288,10 @@ def _binding_write_children(
         and isinstance(node.target, ast.Name)
         and not annotation_targets_bind
     ):
-        children.remove(node.target)
+        # Keep the original remove-one semantics even for shared AST nodes.
+        remaining = list(children)
+        remaining.remove(node.target)
+        return iter(remaining)
     return children
 
 

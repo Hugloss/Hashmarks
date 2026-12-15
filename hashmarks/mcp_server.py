@@ -506,6 +506,7 @@ def _register_navigation_profile_tool(
         overlap: Annotated[bool, _StrictSdkBoolean] = False,
         overlap_cursor: str | None = None,
         overlap_file_limit: _SourceInteger | None = None,
+        overlap_preview: str | None = None,
         presentation: _Presentation = "none",
     ) -> CallToolResult:
         result = _call_surface(
@@ -516,6 +517,7 @@ def _register_navigation_profile_tool(
             overlap=overlap,
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
+            overlap_preview=overlap_preview,
             path=path,
             limit=limit,
             presentation=presentation,

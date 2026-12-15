@@ -121,7 +121,7 @@ class EdgeRecord:
         }
 
 
-@dataclass(frozen=True)
+@dataclass(frozen=True, slots=True)
 class LexicalRecord:
     token: str
     line: int

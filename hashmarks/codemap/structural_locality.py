@@ -142,6 +142,8 @@ class RepositoryStructure(ReadScopeOwner):
         self.index = source.index
         self.store = source.store
         self.workspace = source.workspace
+        self._navigation_overlap_snapshot: object | None = None  # Derived only.
+        self._navigation_target_snapshot: object | None = None
         self.search_provider = (
             AstGrepSearchProvider(self.workspace)
             if search_provider is None
@@ -706,8 +708,7 @@ class RepositoryStructure(ReadScopeOwner):
             if resolved is not None:
                 return resolved, ids, False, True
             return None, ids, unresolved or not evidence.complete, evidence.complete
-        # A local receiver has no qualified repository owner merely because
-        # an unrelated class publishes a member with the same spelling.
+        # An unrelated class's same-named member cannot own a local receiver.
         candidate_ids = sorted(_symbol_id(row) for row in evidence.rows)
         dynamic = scope == "local" and target != short
         unresolved = not evidence.complete or (bool(candidate_ids) and not dynamic)
@@ -920,7 +921,7 @@ class RepositoryStructure(ReadScopeOwner):
         return ordered_nodes, edges, unresolved_calls, external_calls
 
     @operation_response("navigation_profile")
-    def navigation_profile(
+    def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds
         self,
         targets: Sequence[str] | None = None,
         *,
@@ -929,6 +930,7 @@ class RepositoryStructure(ReadScopeOwner):
         overlap: bool = False,
         overlap_cursor: str | None = None,
         overlap_file_limit: int | None = None,
+        overlap_preview: str | None = None,
     ) -> dict[str, object]:
         """Measure selected symbols and their direct calls in one fresh read."""
         from .navigation_profile import navigation_profile
@@ -941,6 +943,7 @@ class RepositoryStructure(ReadScopeOwner):
             overlap=overlap,
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
+            overlap_preview=overlap_preview,
         )
 
     def locality(  # noqa: PLR0913 - retain traversal bounds alongside explicit observation inputs
@@ -1481,8 +1484,7 @@ class RepositoryStructure(ReadScopeOwner):
                 "execution_authority": False,
             },
         }
-        # Preserve unavailable and stale provider coverage without making it a
-        # repository-negative relationship claim.
+        # Unavailable or stale provider coverage proves no negative relationship.
         semantic.update(self._scip_direct_relationships(target_row, target_node))
         semantic["resource_lifecycle"] = locality_lifecycle(
             self, ordered_nodes, max_depth, call_limit_per_symbol, ref_limit_per_symbol
@@ -1514,8 +1516,6 @@ class RepositoryStructure(ReadScopeOwner):
             if mapped is None:
                 continue
             visibility = EvidenceVisibility(str(mapped["evidence_visibility"]))
-            # ast-grep's match text is implementation content, so outline-only
-            # files are intentionally not disclosed by this operation.
             if visibility is not EvidenceVisibility.SOURCE:
                 continue
             range_value = row.get("range") if isinstance(row.get("range"), dict) else {}

@@ -266,6 +266,85 @@ entry points can identify files to compare even if their helper names differ.
   Check the actual consumer before consolidating settings. A batch command
   and an interactive endpoint can intentionally use different limits.
 
+A normal overlap response previews eight groups per family and four sites per
+group. For large review sweeps, opt into `overlap_preview="wide"` (CLI:
+`--overlap-preview wide` or MCP: `overlap_preview: "wide"`) to preview up to
+32 groups per family and eight sites per group. This only changes **bounded
+presentation**, not the admitted source sample, computed group membership,
+source limits or negative-evidence status. The mode appears in the outer and
+inner bounds and binds the continuation identity; repeat the same preview
+mode on subsequent pages. A cursor from one preview mode cannot be replayed
+under another. Larger previews can increase response bytes, so the default
+remains 8/4. A live CodeMap instance may reuse one bounded in-memory group
+observation after rechecking every sampled source byte revision, publication,
+policy and parser identity. The same groups can serve both preview modes and
+compatible selections of the same file sample. The complete-sample cursor
+digest is reused only when the exact selection and preview binding match; a
+changed presentation or selection receives a newly qualified cursor. Index
+synchronization and source-byte checks still occur on each page. The cache
+holds no source bytes, is discarded on qualification failure, and is never
+persisted to disk.
+
+### Public reuse by other consumers
+
+The source-aware producer is `CodeMap.structure.navigation_profile` (also
+available through CLI and MCP). External applications should **not** access
+`_Observations`, `_navigation_overlap_snapshot` or private syntax hashes.
+Instead, project the already-produced public packet with the supported,
+read-only Python adapter:
+
+```python
+from hashmarks import (
+    CodeMap,
+    navigation_target_evidence,
+    overlap_evidence_page,
+    overlap_evidence_pages,
+)
+
+with CodeMap(".") as repository:
+    packet = repository.structure.navigation_profile(
+        path="src", overlap=True, overlap_preview="wide"
+    )
+    defaults = overlap_evidence_page(packet, "python_defaults")
+    for group in defaults.groups:
+        print(group["key"], group["site_count"])
+    if defaults.next_group_cursor:
+        following = repository.structure.navigation_profile(
+            path="src",
+            overlap=True,
+            overlap_preview="wide",
+            overlap_cursor=defaults.next_group_cursor,
+        )
+    all_families = overlap_evidence_pages(packet)
+    target_details = navigation_target_evidence(packet)
+    for row in target_details.targets:
+        print(row["target"], row["dimensions"])
+```
+
+`overlap_evidence_page(packet, family)` and
+`overlap_evidence_pages(packet)` are pure **offline projections**. They never
+synchronize or reread source, return detached copies of already-disclosed
+groups, expose the complete next-group/site cursors and preserve repository,
+measurement and evidence identities, bounds, freshness and
+`negative_evidence_admissible=False`. They do not authenticate a supplied
+packet or prove its freshness. The consumer must obtain a new source-qualified
+profile when current evidence is required. The five family names live in
+`hashmarks.OVERLAP_EVIDENCE_FAMILIES`; no private fingerprints or authored
+literal values are added to the public API.
+
+Navigation target details (one-hop calls, measured spans, bounded verification
+witnesses and their qualifications) are available from the same public packet
+through `navigation_target_evidence(packet)`, returning a detached
+`NavigationTargetEvidence` with `targets`, `summary`, `selection`, `coverage`,
+`freshness`, and the repository/measurement/evidence identities. Use
+`.target("path.py::qualname")` or `.target_records()` for independent copies.
+These offline accessors do **not** make a stored packet fresh. A live CodeMap
+instance can reuse one bounded set of target calculations across requests
+after **re-reading** its contributing indexed source revisions. It does not
+reuse source bytes, ASTs or final packet identities. Overlap scanning may also
+reuse line counts already derived from the exact indexed revision within that
+request, after its own canonical source read; no file revision check is removed.
+
 The scan defaults to 256 files in path order and up to 8 MiB of source.
 An explicit `--overlap-file-limit` (Python/MCP: `overlap_file_limit`) can
 change the file bound to an integer from 1 through 4096. It requires overlap
@@ -324,7 +403,7 @@ To see more groups or sites from the **same** sample, append the returned
 `overlap.cursor_prefix` without a separator. Treat both parts as opaque.
 The CLI accepts `--overlap --overlap-cursor TOKEN`. Python and MCP use
 `overlap_cursor` with overlap enabled. Keep the path and limit or the exact
-target list unchanged, along with any explicit `overlap_file_limit`.
+target list unchanged, along with any explicit `overlap_file_limit` and `overlap_preview`.
 
 ```python
 with CodeMap(".") as repository:
@@ -339,7 +418,9 @@ with CodeMap(".") as repository:
         )
 ```
 
-Each request reobserves the bounded sample. A change to the repository,
+Each request revalidates the bounded sample's source bytes. Compatible
+observations may reuse derived groups in memory without rescanning their ASTs.
+A change to the repository,
 policy, provider, canonical parser signature, scope, scan bound or observed groups can
 invalidate the cursor. Python's signature includes its interpreter identity;
 TypeScript and TSX retain distinct grammar qualification. In

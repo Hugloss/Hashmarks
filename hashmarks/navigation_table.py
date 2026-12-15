@@ -176,6 +176,12 @@ def _overlap_scope(
         + (" (file limit reached)" if detail["more_files"] else "")
         + f", {detail['body_limit_count']} exact bodies over the limit"
     ]
+    page_bounds = detail.get("bounds")
+    if isinstance(page_bounds, dict) and page_bounds.get("preview") == "wide":
+        lines.append(
+            f"Wide preview: {page_bounds.get('groups_per_family', '?')} groups per family, "
+            f"{page_bounds.get('sites_per_group', '?')} sites per group"
+        )
     if scanned:
         lines.append("Scanned " + " .. ".join(_safe(p) for p in scanned))
     if reasons:
