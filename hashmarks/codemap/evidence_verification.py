@@ -49,6 +49,7 @@ from .verification_support import VerificationSupportMixin
 
 _LIMIT = VERIFICATION_RELEVANCE_DEFAULTS.limit
 _CANDIDATES = VERIFICATION_RELEVANCE_DEFAULTS.candidate_limit
+_PARTIAL_DISCOVERY = "repository-discovery-incomplete"
 VerificationKeywordObservations: TypeAlias = dict[
     tuple[ReadScope, str, tuple[str, ...]], dict[str, object]
 ]
@@ -1461,6 +1462,7 @@ class RepositoryVerification(
             or state.unresolved_reference_identity_paths
         )
         search_complete = not state.search_bound_reasons
+        clipped = bool(state.search_bound_reasons - {_PARTIAL_DISCOVERY})
         if selected is not None:
             projected_reason = selection_reason
         elif not search_complete:
@@ -1481,7 +1483,7 @@ class RepositoryVerification(
             "candidate_count": len(candidates),
             "selection_reason": projected_reason,
             "completeness": "complete" if search_complete else "incomplete",
-            "truncation": "complete" if search_complete else "truncated",
+            "truncation": "truncated" if clipped else "complete",
             "negative_evidence_admissible": search_complete and not identity_ambiguous,
             "search_bound_reasons": sorted(state.search_bound_reasons),
             "selection_changed": bool(
@@ -1548,6 +1550,10 @@ class RepositoryVerification(
         )
         edit_path = str(edit.get("path") or "") if isinstance(edit, Mapping) else ""
         state = self._verification_state(request.query, edit_path, current_path, rows)
+        # A caller may have already pinned a member-only map. Never widen
+        # that generation mid-read or turn its omissions into negative evidence.
+        if not self.source.index.has_discovery_baseline():
+            state.search_bound_reasons.add(_PARTIAL_DISCOVERY)
         task_matches = self._verification_task_matches(state)
         if not edit_path:
             return {

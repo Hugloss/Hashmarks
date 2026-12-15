@@ -19,6 +19,7 @@ class TaskFreshnessMixin:
             return ()
         if self.reads.depth > 0 or self.store.meta("sync.build_state") == "BUILDING":
             return ()
+        self.index.reconcile_partial_discovery()
         generation = self.store.generation()
         key = (generation, task, int(limit))
         cached, retrieval_recent = self.search.retrieval_freshness_inputs(task, limit)
