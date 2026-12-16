@@ -1,9 +1,12 @@
 from __future__ import annotations
 
 import os
-from collections.abc import Iterator
+import stat
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from pathlib import Path, PurePosixPath
+from functools import lru_cache
+from pathlib import Path, PurePath
+from typing import TypeVar
 
 from hashmarks.paths import (
     canonical_host_path,
@@ -68,12 +71,35 @@ def _separate_tree(directory: Path) -> bool:
     )
 
 
-def _is_pruned_relative_path(rel: str) -> bool:
-    """Return whether repository discovery must stop at any path segment."""
-    normalized = rel.replace("\\", "/").strip("/")
-    if not normalized:
+def _leaf_separate_tree(path: Path) -> bool:
+    """A missing entry or regular file cannot contain checkout or venv markers."""
+    try:
+        mode = os.lstat(path).st_mode
+    except (FileNotFoundError, NotADirectoryError):
         return False
-    return any(part in _PRUNE_DIRS for part in PurePosixPath(normalized).parts)
+    except OSError:
+        return _separate_tree(path)
+    return not stat.S_ISREG(mode) and _separate_tree(path)
+
+
+_PathType = TypeVar("_PathType", bound=PurePath)
+
+
+def _directory_chain(workspace: _PathType, parent: str) -> Iterator[_PathType]:
+    """Yield each component of a normalized directory below the workspace."""
+    # Join whole prefixes like the final member. A later component such as
+    # "d:src" joined on its own would reset the drive on Windows.
+    end = parent.find("/")
+    while end != -1:
+        yield workspace / parent[:end]
+        end = parent.find("/", end + 1)
+    yield workspace / parent
+
+
+@lru_cache(maxsize=256)
+def _cached_ancestors(workspace: str, parent: str) -> tuple[Path, ...]:
+    """Key lexical paths by exact spelling, including case on Windows."""
+    return tuple(_directory_chain(Path(workspace), parent))
 
 
 @dataclass(frozen=True)
@@ -165,13 +191,16 @@ class RepositoryFiles:
             return parent
         return rel
 
-    def _inside_separate_tree(self, rel: str) -> bool:
-        directory = self._workspace
-        for part in PurePosixPath(rel).parts:
-            directory /= part
-            if _separate_tree(directory):
-                return True
-        return False
+    def _member_ancestors(self, rel: str) -> Iterable[Path]:
+        """Share lexical parents across siblings. Always probe with fresh stat calls."""
+        parent = normalize_relative_path(rel).rpartition("/")[0]
+        if not parent:
+            return ()
+        # Avoid retaining all prefixes of arbitrarily long or deep paths.
+        root = str(self._workspace)
+        if len(root) + len(parent) > 1024 or parent.count("/") >= 16:
+            return _directory_chain(self._workspace, parent)
+        return _cached_ancestors(root, parent)
 
     def is_admitted(self, rel: str) -> bool:
         return self._is_admitted(normalize_relative_path(rel))
@@ -179,11 +208,17 @@ class RepositoryFiles:
     def _is_admitted(self, rel: str, *, regular_file: bool = False) -> bool:
         # The leaf cannot contain a directory marker when this exact path was
         # just observed as a regular file. Always recheck its ancestors.
-        directory = rel.rpartition("/")[0] if regular_file else rel
         return (
             not self._is_internal(rel)
-            and not _is_pruned_relative_path(rel)
-            and not self._inside_separate_tree(directory)
+            and not any(part in _PRUNE_DIRS for part in rel.split("/"))
+            and not any(
+                _separate_tree(parent) for parent in self._member_ancestors(rel)
+            )
+            and (
+                regular_file
+                or not rel
+                or not _leaf_separate_tree(self._workspace / rel)
+            )
             and self.decide(rel).index
         )
 
