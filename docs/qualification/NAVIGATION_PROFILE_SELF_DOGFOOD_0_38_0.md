@@ -592,6 +592,51 @@ same-size replacement with restored timestamps, malformed and mixed
 tables, nearer configuration, restoration, removal and a larger manifest.
 The nine import and verifier controls also matched.
 
+## Missing configuration paths after PR #596
+
+On the [merged checkout](https://github.com/Hugloss/Hashmarks/commit/f7321eff51781efa9a3414cd424c720f9325a333)
+the two repeat requests checked 4,064 and 3,429 missing supporting members,
+respectively, across 15 distinct paths each. Reusing an earlier absence
+could hide a nearer configuration file or a dangling symlink. The change
+instead reuses normalized spellings and the lexical paths of parent
+directories. A fresh leaf check avoids looking for `.git` and `pyvenv.cfg`
+under a missing entry or regular file. Source still checks each ancestor
+and leaf for symlinks and qualifies the member before reporting absence.
+
+The four requests above used independent copies of one closed index of
+the 1,654-file checkout. Times are medians of three fresh Linux processes
+per version on CPython 3.14.8. Each total uses the sum within a process
+before taking the median.
+
+| Workload | #596 | Updated |
+| --- | ---: | ---: |
+| All four requests | 16.95 s | 15.28 s |
+| Two repeat requests | 3.81 s | 3.11 s |
+| Peak RSS | 130.9 MiB | 131.5 MiB |
+
+A separate diagnostic counted Python calls inside supporting member
+lookups that returned `known-absent`. Across all four requests, calls to
+`os.stat` and `os.lstat` combined fell from 97,964 to 78,694, including
+the new leaf checks. The number of marker probes fell from 65,320 to
+26,780. Both versions performed the same 14,986 lookups, 19,270 admission
+checks and 2,142 reconciliation checks. Every path count and observation
+state matched. These measurements apply to the observed tasks.
+
+The process retains up to 512 normalized input spellings of at most
+1,024 characters. It also retains up to 256 parent chains of at most 16
+components, keyed by exact workspace and parent spellings totaling at
+most 1,024 characters. Longer or deeper paths still receive full checks.
+Neither cache stores policy decisions, file status or absence.
+
+Both producers' evidence contexts and packet digests validated. Rebinding
+the original context and enclosing digest to the updated producer reproduced
+every field. CLI and MCP agreed. The configuration and verifier controls
+also matched, including new files, symlinks, inaccessible parents, policy
+changes, nested checkouts and Python environments. An identical task
+requested twice inside one explicit read session still shares the original
+action map. A new task or a new session observed a newly introduced
+dangling configuration link and withdrew the prior import context.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
