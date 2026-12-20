@@ -683,6 +683,41 @@ All unchanged action maps matched. Both producers' evidence contexts and
 packet digests validated. Rebinding the two producer-dependent identities
 reproduced the full task packets. CLI and MCP agreed on both tasks.
 
+## Unchanged verification inputs after PR #598
+
+On the [merged checkout](https://github.com/Hugloss/Hashmarks/commit/c8c800ca3da42832ac85dff0baf6e49c3442a44d),
+rechecking a cached action rebuilt the same leaf path for admission, Source
+and the stable file read. These operations now share a lexical path. The
+process retains up to 512 leaf paths with combined workspace and relative
+spellings of at most 1,024 characters. Each lookup still probes admission,
+symlinks and filesystem state. Longer names take the uncached path.
+
+Each of three fresh processes per version opened a copy of the same
+prebuilt map on CPython 3.14.8 and Linux. For each task, open one read
+session, call `cm.tasks.action_map(task)` once and time 21 identical repeats.
+The times below are the medians of the three per-process medians. A
+separate instrumented hit measured the reads and hashes.
+
+| Task | #598 | Updated | Files read and hashed | Bytes hashed | Missing paths checked |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `WorkspaceMapStore.set_file` | 6.66 ms | 5.03 ms | 65 | 1,358,447 | 15 |
+| `lexical_records` | 7.95 ms | 5.84 ms | 86 | 1,326,386 | 15 |
+
+All repeated actions matched the original results. Both versions performed
+the same bounded reads and computed the same digests. A regression held
+all file metadata constant during a same-size configuration rewrite. The
+updated verifier still withdrew the prior match and recovered it when the
+original bytes returned.
+
+For bounded transfers, the file store requests the observed size plus
+one byte first. If more bytes appear, the remaining read shares the same
+limit and single overflow byte. The original stability check and retry
+still apply. A separate 25-read probe of the 4,316-byte `pyproject.toml`
+under a 1 MiB cap reduced the median peak Python allocation measured by
+`tracemalloc` from 1,180,925 to 136,222 bytes. This measures a single
+read on this host. Process memory and end-to-end task times are separate
+measurements.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

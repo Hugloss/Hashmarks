@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rechecking an unchanged task reuses the prepared file path and sizes bounded reads to the observed file length. Verification still reads and hashes every present input, checks for growth and rechecks missing files.
 - Repeating a task in one read session now rechecks the configuration used to qualify tests. A changed pytest import context or TypeScript compiler input can withdraw an earlier match, including one outside the displayed candidate list.
 - Repeated verification lookups reuse path spellings and parent paths. Hashmarks still checks current admission and symlinks, and skips nested repository and environment markers beneath missing files and regular files.
 - Python verification reuses parsed pytest settings when `pyproject.toml` bytes match. It still checks the current file, nearer configuration and the distinction between native pytest settings and `ini_options`.
