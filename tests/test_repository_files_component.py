@@ -243,3 +243,20 @@ def test_unrepresentable_discovered_name_cannot_abort_valid_sibling_scan(
     assert [item.rel for item in files.iter_files()] == ["entry.py"]
     with pytest.raises(ValueError):
         files.is_admitted(name)
+
+
+def test_each_discovery_uses_one_current_policy_decision_per_canonical_member(
+    tmp_path: Path,
+) -> None:
+    policy = tmp_path / ".hashmarks-context.toml"
+    policy.write_text('[[rule]]\npattern="owner.py"\nvisibility="outline"\n')
+    (tmp_path / "owner.py").write_text("def owner(): pass\n")
+    files = RepositoryFiles(tmp_path)
+    with patch.object(files, "decide", wraps=files.decide) as decide:
+        first = {item.rel: item.visibility for item in files.iter_files()}
+        assert first["owner.py"] is EvidenceVisibility.OUTLINE
+        policy.write_text('[[rule]]\npattern="owner.py"\nvisibility="source"\n')
+        assert files.refresh_policy()
+        second = {item.rel: item.visibility for item in files.iter_files()}
+        assert second["owner.py"] is EvidenceVisibility.SOURCE
+        assert sum(c.args == ("owner.py",) for c in decide.call_args_list) == 2

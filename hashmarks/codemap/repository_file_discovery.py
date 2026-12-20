@@ -234,24 +234,22 @@ class RepositoryFiles:
         return _cached_member_path(root, member)
 
     def is_admitted(self, rel: str) -> bool:
-        return self._is_admitted(normalize_relative_path(rel))
+        return self._admitted_decision(normalize_relative_path(rel)) is not None
 
-    def _is_admitted(self, rel: str, *, regular_file: bool = False) -> bool:
-        # The leaf cannot contain a directory marker when this exact path was
-        # just observed as a regular file. Always recheck its ancestors.
-        return (
-            not self._is_internal(rel)
-            and not any(part in _PRUNE_DIRS for part in rel.split("/"))
-            and not any(
-                _separate_tree(parent) for parent in self._member_ancestors(rel)
-            )
-            and (
-                regular_file
-                or not rel
-                or not _leaf_separate_tree(self._member_path(rel))
-            )
-            and self.decide(rel).index
-        )
+    def _admitted_decision(
+        self, rel: str, *, regular_file: bool = False
+    ) -> PolicyDecision | None:
+        if (
+            self._is_internal(rel)
+            or any(part in _PRUNE_DIRS for part in rel.split("/"))
+            or any(_separate_tree(parent) for parent in self._member_ancestors(rel))
+        ):
+            return None
+        # A regular leaf cannot contain a marker. Its ancestors still can.
+        if not regular_file and rel and _leaf_separate_tree(self._member_path(rel)):
+            return None
+        decision = self.decide(rel)
+        return decision if decision.index else None
 
     def relative_path(self, path: Path) -> str | None:
         try:
@@ -288,9 +286,13 @@ class RepositoryFiles:
         # Policy needs a valid lookup key. Keep the actual filesystem spelling
         # on the index row so distinct POSIX members never collapse into one.
         key = member_lookup_path(rel)
-        if key is None or not self._is_admitted(key, regular_file=key == rel):
+        if key is None:
             return None
-        decision = self.decide(rel)
+        decision = self._admitted_decision(key, regular_file=key == rel)
+        if decision is None:
+            return None
+        if key != rel:
+            decision = self.decide(rel)
         return _AdmittedRepositoryFile(
             rel=rel,
             path=path,

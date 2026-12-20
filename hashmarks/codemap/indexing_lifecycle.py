@@ -1129,7 +1129,13 @@ class RepositoryIndex(IndexWatchMixin):
         paths: Iterable[str | Path] | None = None,
         *,
         expected_generation: int | None = None,
+        include_base_snapshot: bool = True,
     ) -> SyncResult:
+        """Publish the current index, optionally accounting for Git base reuse.
+
+        Git only nominates reuse for reporting and clean snapshot publication.
+        Discovery, digest checks and artifact admission run in either mode.
+        """
         # A semantic policy change changes both negative and positive admission.
         # Discover without a path bound so newly denied rows retire and
         # newly admitted paths are discovered from the same authority cut.
@@ -1168,7 +1174,9 @@ class RepositoryIndex(IndexWatchMixin):
                 requested_paths=discovery.requested_paths,
                 preflight=preflight,
             )
-            base = self._sync_base_snapshot(full=discovery.full)
+            base = self._sync_base_snapshot(
+                full=discovery.full and include_base_snapshot
+            )
             state = self._sync_index_discovered(
                 discovered=discovery.files,
                 base=base,

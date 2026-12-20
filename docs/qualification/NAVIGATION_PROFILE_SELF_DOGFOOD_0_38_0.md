@@ -964,6 +964,46 @@ non-root queries. The regression in `tests/test_navigation_index_coverage.py`
 also compares SQLite instruction counts before and after adding unrelated
 files on both sides of the selected path.
 
+## Warm synchronization after PR #605
+
+The scoped query improvement left the broad warm profile near 480 ms.
+On `d76d01c`, measuring the synchronization phases showed that Git base
+snapshot lookup alone took 173 ms, mostly in `git status`.
+
+The navigation reader uses `index.sync(include_base_snapshot=False)`
+because its evidence binds to the published workspace generation and
+fingerprint. Every request still discovers files, qualifies digests,
+checks parser and policy inputs, and publishes changed rows and removals.
+The same applies to group and site continuations. Discovery reuses the
+admission decision for visibility when the member and lookup spelling
+are identical. Ancestor markers are checked for each member.
+
+An ordinary `index.sync()` still observes the Git base and overlay, qualifies
+shared artifact bindings and publishes eligible clean snapshots. Navigation
+does not prime these optional Git caches. A subsequent explicit sync may
+therefore pay the first binding lookup cost. Changes to source files still
+require normal artifact admission, including on a dirty worktree.
+
+| Median over nine warm requests | PR #605 | Updated |
+| --- | ---: | ---: |
+| Full navigation request | 476.2 ms | 293.6 ms |
+| Synchronization within the request | 373.9 ms | 181.6 ms |
+| Git base snapshot lookup | 172.9 ms | <0.1 ms |
+| Indexing discovered files | 73.3 ms | 54.3 ms |
+
+Both runs used independent copies of one closed index on a clean Git
+checkout, CPython 3.14.8, two-CPU affinity and `GIT_OPTIONAL_LOCKS=0`.
+The request selected 16 targets under `hashmarks` with wide overlap and
+a 1,024-file sample limit. Each repeat discovered and reused all 1,663
+indexed files with no parses, skips or generation changes.
+
+A separate control alternated the option in ten pairs on a single warm
+CodeMap. All 20 packets matched exactly. Median navigation time was
+531.7 ms with Git accounting and 299.4 ms without it. These are local
+observations and the benefit depends on Git status cost. The tests in
+`tests/test_codemap_worktree_overlay.py` also exercise a same-size edit
+with restored modification time, a deletion and an untracked addition.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
