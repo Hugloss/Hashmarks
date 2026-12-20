@@ -11,11 +11,15 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import EdgeRecord
+from hashmarks.codemap.model import (
+    EdgeRecord,
+    EvidenceVisibility,
+    ParsedArtifact,
+    SymbolRecord,
+)
 from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 
 if TYPE_CHECKING:
-    from hashmarks.codemap.model import ParsedArtifact
     from hashmarks.codemap.providers import SourceRangeProvider
 
 
@@ -369,3 +373,113 @@ def test_narrow_navigation_work_does_not_scale_with_unrelated_files(
         # Allow for callback granularity and small planner differences.
         for small, large in zip(before, after, strict=True):
             assert large <= 2 * small + 2
+
+
+def test_coverage_counts_remain_independent_across_reopen_and_replacement(
+    tmp_path: Path,
+) -> None:
+    path = "src/owner.ts"
+    empty = ParsedArtifact("empty", "empty", "typescript", "fixture", 0, "")
+    populated = replace(
+        empty,
+        artifact_key="populated",
+        file_digest="populated",
+        symbols=tuple(
+            SymbolRecord(name, name, kind, "", 1, 1, 1, 1)
+            for name, kind in (("C", "class"), ("m", "method"), ("f", "function"))
+        ),
+        edges=(
+            EdgeRecord("f", "call", "m", 1),
+            EdgeRecord("f", "call", "m", 1),
+            EdgeRecord(None, "import", "dependency", 1),
+            EdgeRecord("C", "inherits", "Base", 1),
+        ),
+    )
+    with _codemap(tmp_path) as cm:
+        store = cm.store
+        store.set_file(
+            path, populated, module_name=None, visibility=EvidenceVisibility.SOURCE
+        )
+        store.set_file(
+            "src/empty.ts",
+            empty,
+            module_name=None,
+            visibility=EvidenceVisibility.SOURCE,
+        )
+        # Simulate a populated map created before the partial indexes existed.
+        for name in (
+            "symbol_callable_path_idx",
+            "edge_call_path_idx",
+            "edge_import_path_idx",
+        ):
+            store._db.execute(f"DROP INDEX {name}")
+        generation = store.generation()
+        (before,) = store.navigation_scope_counts("src")
+        assert before["indexed_files"] == 2
+        assert before["no_declaration_files"] == 1
+        assert before["indexed_symbols"] == 3
+        assert before["indexed_callables"] == 2
+        assert before["indexed_call_edges"] == 2
+        assert before["indexed_import_edges"] == 1
+
+    with _codemap(tmp_path) as cm:
+        store = cm.store
+        assert store.generation() == generation
+        assert store.navigation_scope_counts("src") == [before]
+        store.set_file(
+            path, empty, module_name=None, visibility=EvidenceVisibility.SOURCE
+        )
+        (after,) = store.navigation_scope_counts("src")
+        assert after["no_declaration_files"] == 2
+        assert after["indexed_symbols"] == after["indexed_callables"] == 0
+        assert after["indexed_call_edges"] == after["indexed_import_edges"] == 0
+        store.delete_paths([path])
+        assert store.navigation_scope_counts("", paths=[path]) == []
+
+
+def test_coverage_work_skips_other_edge_kinds_in_the_same_file(tmp_path: Path) -> None:
+    path = "src/model.py"
+    artifact = ParsedArtifact(
+        "initial",
+        "initial",
+        "python",
+        "fixture",
+        0,
+        "",
+        edges=(EdgeRecord(None, "import", "lib", 1), EdgeRecord("f", "call", "run", 2)),
+    )
+    with _codemap(tmp_path) as cm:
+        store = cm.store
+
+        def measure(member: ParsedArtifact) -> int:
+            store.set_file(
+                path, member, module_name=None, visibility=EvidenceVisibility.SOURCE
+            )
+            ticks = 0
+
+            def step() -> int:
+                nonlocal ticks
+                ticks += 1
+                return 0
+
+            store._db.set_progress_handler(step, 10)
+            try:
+                (counts,) = store.navigation_scope_counts("src")
+                assert (
+                    counts["indexed_call_edges"] == counts["indexed_import_edges"] == 1
+                )
+                return ticks
+            finally:
+                store._db.set_progress_handler(None, 0)
+
+        before = measure(artifact)
+        other = tuple(EdgeRecord("f", "parameter-type", f"T{i}", 3) for i in range(512))
+        after = measure(
+            replace(
+                artifact,
+                artifact_key="more",
+                file_digest="more",
+                edges=artifact.edges + other,
+            )
+        )
+        assert after <= 2 * before + 2
