@@ -293,11 +293,21 @@ class RepositoryFiles:
     def _path_exclusion(self, rel: str) -> str | None:
         return self._key_exclusion(normalize_relative_path(rel), check_leaf=True)
 
-    def _key_exclusion(self, key: str, *, check_leaf: bool) -> str | None:
+    def _key_exclusion(
+        self,
+        key: str,
+        *,
+        check_leaf: bool,
+        parents: Iterable[_DirectoryPaths] | None = None,
+    ) -> str | None:
         """Probe a normalized lookup key in order, even when file bytes still match."""
-        if self._is_internal(key) or not _PRUNE_DIRS.isdisjoint(key.split("/")):
+        if self._is_internal(key):
             return "repository-evidence-not-admitted"
-        for parent in self._directory_ancestors(key.rpartition("/")[0]):
+        if parents is None:
+            if not _PRUNE_DIRS.isdisjoint(key.split("/")):
+                return "repository-evidence-not-admitted"
+            parents = self._directory_ancestors(key.rpartition("/")[0])
+        for parent in parents:
             if reason := _tree_exclusion(parent):
                 return reason
         if check_leaf and key:
@@ -305,10 +315,16 @@ class RepositoryFiles:
         return None
 
     def _admitted_decision(
-        self, key: str, *, check_leaf: bool = True
+        self,
+        key: str,
+        *,
+        check_leaf: bool = True,
+        walked_parents: tuple[_DirectoryPaths, ...] | None = None,
     ) -> PolicyDecision | None:
         decision = self.decide(key)
-        if not decision.index or self._key_exclusion(key, check_leaf=check_leaf):
+        if not decision.index or self._key_exclusion(
+            key, check_leaf=check_leaf, parents=walked_parents
+        ):
             return None
         return decision
 
@@ -360,10 +376,13 @@ class RepositoryFiles:
         key: str,
         *,
         spelling: str | None = None,
+        walked_parents: tuple[_DirectoryPaths, ...] | None = None,
     ) -> _AdmittedRepositoryFile | None:
         # Walked names may differ from the validated lookup key on POSIX.
         rel = key if spelling is None else spelling
-        decision = self._admitted_decision(key, check_leaf=key != rel)
+        decision = self._admitted_decision(
+            key, check_leaf=key != rel, walked_parents=walked_parents
+        )
         if decision is None:
             return None
         if key != rel:
@@ -387,6 +406,30 @@ class RepositoryFiles:
             size=size,
         )
 
+    def _walked_files(
+        self, directory: str, prefix: str, files: list[str]
+    ) -> Iterator[_AdmittedRepositoryFile]:
+        # Deep and long paths use single-pass iterators. Only bounded tuples
+        # can be replayed for every sibling's live component checks.
+        shared = None
+        if "\\" not in directory and _PRUNE_DIRS.isdisjoint(directory.split("/")):
+            parents = self._directory_ancestors(directory)
+            if isinstance(parents, tuple):
+                shared = parents
+        for name in sorted(files):
+            rel = prefix + name
+            key = member_lookup_path(rel)
+            if key is None:
+                continue
+            # A normalized backslash can introduce extra parents. Route those
+            # names and pruned leaves through the full lookup-key check.
+            reuse = key == rel and name not in _PRUNE_DIRS
+            item = self._admitted_repository_file(
+                key, spelling=rel, walked_parents=shared if reuse else None
+            )
+            if item is not None:
+                yield item
+
     def _iter_admitted_directory_files(
         self,
         root: Path,
@@ -400,22 +443,14 @@ class RepositoryFiles:
             followlinks=False,
         ):
             root_path = Path(current_root)
-            # Share only the lexical prefix. Each member still rechecks its
-            # ancestors for environments or checkouts created during the walk.
             root_rel = self.relative_path(root_path)
             if root_rel is None:
                 dirs.clear()
                 continue
             prefix = root_rel + "/" if root_rel else ""
             self._prune_discovery_dirs(root_path, prefix, dirs, directories)
-            for name in sorted(files):
-                rel = prefix + name
-                key = member_lookup_path(rel)
-                if key is None:
-                    continue
-                item = self._admitted_repository_file(key, spelling=rel)
-                if item is not None:
-                    yield item
+            if files:
+                yield from self._walked_files(root_rel, prefix, files)
 
     def iter_files(
         self,

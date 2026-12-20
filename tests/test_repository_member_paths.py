@@ -82,6 +82,9 @@ def test_walk_normalizes_each_name_once_but_probes_parents_per_file(
     with (
         patch.object(paths, "_raw_path", wraps=paths._raw_path) as normalize,
         patch.object(
+            files, "_directory_ancestors", wraps=files._directory_ancestors
+        ) as parents,
+        patch.object(
             discovery, "_tree_exclusion", wraps=discovery._tree_exclusion
         ) as probes,
     ):
@@ -89,6 +92,7 @@ def test_walk_normalizes_each_name_once_but_probes_parents_per_file(
         assert next(walking).rel == "pkg/a.py"
         (directory / ".git").write_text("gitdir: ../nested\n")
         assert list(walking) == []
+    parents.assert_called_once_with("pkg")
     assert [call.args[0] for call in normalize.call_args_list] == [
         "",
         "pkg",
@@ -99,6 +103,31 @@ def test_walk_normalizes_each_name_once_but_probes_parents_per_file(
         str(directory),
         str(directory),
     ]
+
+
+def test_deep_walk_restarts_parent_probes_for_each_sibling(tmp_path: Path) -> None:
+    directory = tmp_path.joinpath(*(f"d{i}" for i in range(18)))
+    directory.mkdir(parents=True)
+    for name in ("a.py", "b.py"):
+        (directory / name).write_bytes(b"pass\n")
+    files = RepositoryFiles(tmp_path)
+    walking = files.iter_files()
+    assert next(walking).path == directory / "a.py"
+    (tmp_path / "d0/.git").write_text("gitdir: ../nested\n")
+    assert list(walking) == []
+    assert list(files.iter_files()) == []
+
+
+@pytest.mark.skipif(os.name != "posix", reason="literal backslash names")
+def test_walk_checks_extra_lookup_components_and_pruned_leaves(tmp_path: Path) -> None:
+    directory = tmp_path / "pkg"
+    nested = directory / "nested"
+    nested.mkdir(parents=True)
+    (nested / ".git").write_text("gitdir: ../nested\n")
+    for name in ("a.py", ".coverage", r"nested\b.py", r".venv\c.py", "z.py"):
+        (directory / name).write_bytes(b"pass\n")
+    files = RepositoryFiles(tmp_path)
+    assert [item.rel for item in files.iter_files()] == ["pkg/a.py", "pkg/z.py"]
 
 
 def test_sibling_probes_share_parents_and_skip_impossible_leaf_markers(
