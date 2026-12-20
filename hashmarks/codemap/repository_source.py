@@ -1443,18 +1443,19 @@ class RepositorySource(
         else:
             self.index.sync(normalized)
 
-    def restored_contributors(self, paths: Sequence[str]) -> tuple[str, ...]:
-        """Observe admitted regular files that have returned under a stale binding."""
-        return tuple(
-            sorted(
-                path
-                for path in paths
-                if self.files.is_admitted(path)
-                and (self.workspace / path).is_file()
-                and not (self.workspace / path).is_symlink()
-                and not self.index.is_current(path)
-            )
+    def reconcile_restored_contributors(self, paths: Sequence[str]) -> tuple[str, ...]:
+        """Only reconcile admitted regular files at previously observed paths."""
+        restored = tuple(
+            path
+            for path in paths
+            if self.files.is_admitted(path)
+            and not (self.workspace / path).is_symlink()
+            and (self.workspace / path).is_file()
+            and not self.index.is_current(path)
         )
+        if restored:
+            self.index.sync(restored)
+        return restored
 
     @operation_response("outline")
     @decision_scoped

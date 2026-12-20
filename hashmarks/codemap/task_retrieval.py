@@ -54,6 +54,10 @@ class _TaskRetrievalResult:
     def complete(self) -> bool:
         return not self.bound_reasons
 
+    def contributor_paths(self) -> set[str]:
+        """Include observed competitors even when the display limit hid them."""
+        return {hit.path for hit in (*self.hits, *self.omitted_hits)}
+
     @property
     def complete_before_result_limit(self) -> bool:
         return self.complete or (
@@ -150,35 +154,6 @@ class TaskRetrievalMixin(ReadScopeOwner):
             return
         self._reconcile_cached_task_paths(task, limit, probe_on_miss=True)
 
-    def _remember_task_resurrection_paths(
-        self,
-        recent_key: tuple[str, int],
-        recent_paths: tuple[str, ...],
-        stale_paths: tuple[str, ...],
-    ) -> tuple[str, ...]:
-        if TYPE_CHECKING:
-            self = cast("RepositorySearch", self)
-        if not stale_paths:
-            return recent_paths
-        remembered = tuple(sorted({*recent_paths, *stale_paths}))
-        self._task_recent_retrieval_paths[recent_key] = remembered
-        if len(self._task_recent_retrieval_paths) > 256:
-            # Preserve only the task proving stale authority so the pressure
-            # event cannot erase the resurrection fence it just established.
-            self._task_recent_retrieval_paths.clear()
-            self._task_recent_retrieval_paths[recent_key] = remembered
-        return remembered
-
-    def _reconcile_retrieval_restoration(
-        self, recent: tuple[str, ...]
-    ) -> tuple[str, ...]:
-        if TYPE_CHECKING:
-            self = cast("RepositorySearch", self)
-        restored = self.source.restored_contributors(recent)
-        if restored:
-            self.index.sync(restored)
-        return restored
-
     def _reconcile_cached_task_paths(
         self, task: str, limit: int, *, probe_on_miss: bool = False
     ) -> tuple[str, ...]:
@@ -186,43 +161,26 @@ class TaskRetrievalMixin(ReadScopeOwner):
             self = cast("RepositorySearch", self)
         if self.reads.depth > 0 or self.store.meta("sync.build_state") == "BUILDING":
             return ()
-        generation = self.store.generation()
-        key = (generation, task, int(limit))
-        cached = self._task_result_cache.get(key)
-        recent_key = (task, int(limit))
-        recent_authority_paths = self._task_recent_retrieval_paths.get(recent_key, ())
-        if cached is None and not recent_authority_paths:
-            if not probe_on_miss:
-                return ()
-            # Cache/history pressure must not make an old task permanently weaker
-            # than cold truth. Authority-producing decisions may probe canonical
-            # retrieval before their decision session opens; this remains read-only
-            # evidence selection. Task evidence deliberately does not use this path:
-            # it owns an independent closing freshness fence and must preserve the
-            # selected stale evidence rather than silently reselect it.
+        cached, recent = self.retrieval_freshness_inputs(task, limit)
+        if cached is None and probe_on_miss:
             cached = self._find_task_evidence_impl(
                 task, limit=limit, ensure_ready=False
             )
-
-        active_paths = {
-            *(hit.path for hit in (cached.hits if cached else ())),
-        }
-        active_stale = tuple(
-            sorted(path for path in active_paths if not self.index.is_current(path))
+        active = cached.contributor_paths() if cached else set()
+        stale = tuple(
+            sorted(path for path in active if not self.index.is_current(path))
         )
-        # The preflight may be the first decision for this task after an
-        # unsignaled disappearance. Preserve only stale task-local paths before
-        # reconciliation retires their rows; they remain non-authoritative.
-        recent_authority_paths = self._remember_task_resurrection_paths(
-            recent_key, recent_authority_paths, active_stale
-        )
-        self.source.reconcile_contributors(active_stale)
-
-        # Missing/symlink tombstones do no work. Exact regular-file return pays
-        # one admitted path-scoped sync, closing delete/recreate and symlink ABA
-        # without a watcher or repository-wide polling.
-        restored = self._reconcile_retrieval_restoration(recent_authority_paths)
-        return tuple(sorted({*active_stale, *restored}))
+        if stale:
+            # Remember spellings before retiring their rows. A result limit
+            # bounds this retrieval, not a future return of a known file.
+            history = self._task_recent_retrieval_paths
+            if task not in history and len(history) >= 256:
+                history.clear()
+            recent = tuple(sorted({*recent, *stale}))
+            history[task] = recent
+        self.source.reconcile_contributors(stale)
+        restored = self.source.reconcile_restored_contributors(recent)
+        return tuple(sorted({*stale, *restored}))
 
     @staticmethod
     def _repository_domain_boost(

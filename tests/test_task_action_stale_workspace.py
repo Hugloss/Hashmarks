@@ -253,10 +253,7 @@ def test_unsignaled_rename_converges_after_task_cache_pressure(tmp_path: Path) -
         )
         for index in range(270):
             codemap.tasks.action_map(f"noise_{index}_target")
-        assert (
-            "fix calculate_total",
-            20,
-        ) not in codemap.tasks._task_recent_authority_paths
+        assert "fix calculate_total" not in codemap.tasks._task_recent_authority_paths
         (tmp_path / "src/foo.py").rename(tmp_path / "src/bar.py")
         _write(
             tmp_path,
@@ -389,9 +386,9 @@ def test_delete_recreate_resurrection_survives_recent_authority_cache_pressure(
         source.unlink()
         assert codemap.tasks.action_map("fix calculate_total")["edit"] is None
         assert (
-            "fix calculate_total",
-            20,
-        ) in codemap.tasks._task_recent_authority_paths
+            "src/foo.py"
+            in codemap.tasks._task_recent_authority_paths["fix calculate_total"]
+        )
         source.write_bytes(original)
         restored = codemap.tasks.action_map("fix calculate_total")
     assert restored["edit"] is not None

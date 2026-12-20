@@ -67,7 +67,7 @@ class RepositoryTasks(
         self._task_authority_paths_cache: dict[
             tuple[int, str, int], tuple[str, ...]
         ] = {}
-        self._task_recent_authority_paths: dict[tuple[str, int], tuple[str, ...]] = {}
+        self._task_recent_authority_paths: dict[str, tuple[str, ...]] = {}
         self._task_action_reuse = _TaskActionReuse()
         self._task_observation_reuse = _TaskObservationReuse()
 

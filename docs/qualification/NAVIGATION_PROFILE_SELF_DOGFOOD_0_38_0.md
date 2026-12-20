@@ -847,6 +847,51 @@ outdated indexes in one transaction. Switching between Python 3.14 and
 CodeMap store for writes and maintenance such as `VACUUM`, which require
 the registered function. These timings describe local observations.
 
+## Task freshness across result limits after PR #602
+
+The rerun on `d10d937` used the five CLI queries from the previous navigation
+review. The root sample was partial at 256 files. Both wider production
+samples reached the end of their scopes with no skipped files.
+
+| Scope | Selected / eligible | Context lines / files | Files compared | Exact body groups | Shape groups | Default groups |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Root | 5 / 13,644 | 2,914 / 16 | 256, partial | 12 | 14 | 172 |
+| `hashmarks` | 16 / 4,793 | 5,232 / 24 | 280 | 15 | 16 | 208 |
+| `hashmarks/codemap` | 16 / 3,572 | 4,442 / 29 | 190 | 6 | 9 | 135 |
+| Three navigation entry points | 3 / 3 | 296 / 5 | 3 | 0 | 0 | 10 |
+| Seven follow-up targets | 7 / 7 | 2,552 / 9 | 6 | 0 | 0 | 38 |
+
+The body-shape comparison paired the restoration helpers in
+`task_freshness.py` and `task_retrieval.py`. Both looked up recent paths by
+task and limit. With two files defining `Écharge_fee`, request
+`Change Écharge_fee` at limit 20, delete one file and repeat. Restore the
+file and request the same task at limit 1. The previous action map still
+admitted the surviving file as unique. An explicit sync revealed both
+definitions.
+
+Search and Tasks now retain independent, bounded path histories by exact
+task text. Results remain tied to their own generation and limits. A path
+can trigger a freshness check even when its hit was omitted from display.
+Source rechecks admission and synchronizes a returned regular file before
+its contents can affect the result. A missing file or symlink cannot
+restore an owner. Unseen files and evicted history still require normal
+repository discovery.
+
+For each surface, the comparison varied the deleted file and all eight
+combinations of limits 1 and 20 across the initial, missing and restored
+reads. Each restored result was compared with the same request after
+explicit sync.
+
+| Disagreements after restoration | PR #602 | Updated |
+| --- | ---: | ---: |
+| Admitted edit or ambiguity | 4 / 16 | 0 / 16 |
+| Task evidence owner or status | 4 / 16 | 0 / 16 |
+| Prepared search result paths | 4 / 16 | 0 / 16 |
+
+Run `python -m pytest -q tests/test_task_limit_freshness.py tests/test_task_action_stale_workspace.py`
+for the regression cases, including path-scoped restoration, symlinks,
+task isolation and cache pressure.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
