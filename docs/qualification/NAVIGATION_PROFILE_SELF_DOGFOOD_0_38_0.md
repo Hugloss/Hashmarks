@@ -1304,6 +1304,44 @@ implementation and derived identities.
 Run `python -m pytest -q tests/test_navigation_index_coverage.py` for
 scope, visibility, reopening, replacement and query work regressions.
 
+## Artifact key encoding after PR #615
+
+The warm production profile on `dc824cb` reused all 1,664 indexed
+members. Recomputing their artifact addresses still serialized 1,664
+complete JSON objects and 1,111 provider version pairs per pass. The
+members shared just four combinations of language, grammar, parser and
+schema, and one pair of native provider versions.
+
+The parser now derives the bytes surrounding the digest from the existing
+canonical JSON encoder. It retains up to 64 combinations of plain string
+metadata, each field at most 512 characters. The Tree-sitter provider
+retains up to 16 encoded version pairs totaling at most 256 characters
+per pair. Longer inputs use the original encoders directly. Neither
+cache holds source, digest values or complete artifact addresses.
+
+Every request still selects the grammar and samples the provider. Each
+address still uses a freshly JSON-encoded digest and the current domain
+prefix. All 1,664 addresses matched the stored keys. A separate comparison
+with 8,320 distinct digests checked that reuse does not require the file
+inventory to fit in memory as cached keys.
+
+| Median elapsed time | Before | Updated |
+| --- | ---: | ---: |
+| Compute all 1,664 addresses | 13.20 ms | 6.31 ms |
+| Compute 8,320 distinct addresses | 65.43 ms | 31.39 ms |
+| Synchronize within a warm profile | 114.39 ms | 107.18 ms |
+| Full warm profile | 180.01 ms | 171.74 ms |
+
+Two warmed CPython 3.14.8 processes on Linux used the same two CPUs
+and independent copies of one closed index. Order alternated across 24
+pairs per address workload and 32 warm profile pairs. The full profile
+was faster in every pair. The unchanged checkout retained its generation
+and the same ordered sequence of 22,119 workspace metadata probes.
+
+Run `python -m pytest -q tests/test_artifact_key_encoding.py
+tests/test_tree_sitter_range_provider.py tests/test_python_source_syntax.py`
+for compatibility, escaping and provider change controls.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

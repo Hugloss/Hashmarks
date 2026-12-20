@@ -5,6 +5,7 @@ from collections import OrderedDict
 from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from importlib import metadata
 from typing import TYPE_CHECKING, Literal, Protocol, cast, runtime_checkable
 
@@ -123,6 +124,13 @@ class _SyntaxReuse:
         self.entries.clear()
         self.source_bytes = 0
         self.active = False
+
+
+def _encoded_versions(version: str, binding_version: str) -> str:
+    return json.dumps([version, binding_version], separators=(",", ":"))
+
+
+_cached_versions = lru_cache(maxsize=16)(_encoded_versions)
 
 
 def source_grammar(path: str) -> str | None:
@@ -287,10 +295,16 @@ class TreeSitterRangeProvider:
         if not self.supports(language):
             return None
         version = self.version or "unknown"
-        if self._binding_version is not None:
-            version = json.dumps(
-                [version, self._binding_version], separators=(",", ":")
-            )
+        binding_version = self._binding_version
+        if binding_version is not None:
+            if (
+                type(version) is str
+                and type(binding_version) is str
+                and len(version) + len(binding_version) <= 256
+            ):
+                version = _cached_versions(version, binding_version)
+            else:
+                version = _encoded_versions(version, binding_version)
         signature = (
             f"{TREE_SITTER_RANGE_SCHEMA}:{version}:{self._LANGUAGE_NAMES[language]}"
         )
