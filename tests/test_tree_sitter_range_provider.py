@@ -222,3 +222,29 @@ def test_range_provider_ignores_unnamed_nodes_and_bounds_long_headers() -> None:
     assert symbols[0].signature.endswith("...")
     assert len(symbols[0].signature) == 400
     assert "\n" not in symbols[0].signature
+
+
+def test_artifact_address_selects_grammar_once_but_resamples_provider() -> None:
+    from unittest.mock import call, patch
+
+    from hashmarks.codemap import parsers
+
+    provider = TreeSitterRangeProvider()
+    path = "src/Component.TSX"
+    with (
+        patch.object(
+            parsers, "source_grammar", wraps=providers.source_grammar
+        ) as select,
+        patch.object(
+            provider, "signature", side_effect=["before", "after"]
+        ) as signature,
+    ):
+        before = artifact_key_for(
+            "digest", "typescript", path=path, range_provider=provider
+        )
+        after = artifact_key_for(
+            "digest", "typescript", path=path, range_provider=provider
+        )
+    assert select.call_args_list == [call(path), call(path)]
+    assert signature.call_args_list == [call("tsx"), call("tsx")]
+    assert before != after
