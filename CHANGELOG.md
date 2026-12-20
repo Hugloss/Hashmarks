@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repository admission now normalizes each file or directory name once per request. Parent and leaf checks still read current filesystem metadata, including when a link or checkout appears between files.
 - Repository discovery builds each child directory path once. On POSIX, it also rechecks literal backslash directories between files so a new symlink, nested checkout or Python environment stops the walk from admitting later siblings.
 - Warm synchronization and member reconciliation reuse prepared file paths for digest checks. Filesystem metadata and content checks still run as before.
 - Warm synchronization reuses the JSON encoding of parser metadata and Tree-sitter version pairs. Each file still gets a fresh artifact key from its current digest, grammar and provider signature.

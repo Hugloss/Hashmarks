@@ -1405,6 +1405,35 @@ On POSIX, a lookup key can map a literal backslash to a separator.
 rechecks the actual parent if a link, checkout or environment appears
 between siblings. All three cases now agree with a fresh walk.
 
+## Member admission after PR #618
+
+On the frozen `684cc1a` checkout, discovery normalized 1,922 paths instead
+of 3,672. The walk validated the root, 171 child directories and 1,750
+files once each. Reusing the resulting lookup keys preserved all 1,666
+indexable members, 172 directory stamps and the ordered sequence of
+22,129 workspace metadata probes in the warm profile.
+
+Across 96 direct requests, the results and all 801 policy and filesystem
+checks agreed in order. For an existing file with mixed separators,
+`is_admitted`, `visible_file`, `iter_files` and `has_visible_file` each
+normalized the input once, down from 3, 3, 6 and 7 times respectively.
+Over all 1,750 tracked paths, median CPU time fell from 99.28 to 94.03 ms
+for `is_admitted` and from 140.75 to 98.74 ms for `visible_file` (32 pairs).
+
+Two warmed CPython 3.14.8 processes on Linux alternated the same production
+profile as above, each with a separate copy of the closed index. Host load
+varied. The first run allowed either of two CPUs. The repeat pinned both
+processes to one CPU. Paired savings are the median of the differences
+within each pair.
+
+| Warm profile | Median before | Median after | Paired savings | Faster pairs |
+| --- | ---: | ---: | ---: | ---: |
+| Two CPUs available | 278.80 ms | 295.34 ms | −6.36 ms | 13 of 32 |
+| One CPU available | 231.25 ms | 229.15 ms | 2.81 ms | 50 of 64 |
+
+These runs show a consistent reduction in normalization work. The
+end-to-end timing benefit varied with the run.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

@@ -6,7 +6,7 @@ from unittest.mock import patch
 
 import pytest
 
-from hashmarks import CodeMap
+from hashmarks import CodeMap, paths
 from hashmarks.codemap import repository_file_discovery as discovery
 from hashmarks.codemap.repository_file_discovery import RepositoryFiles
 from hashmarks.paths import normalize_relative_path
@@ -53,6 +53,52 @@ def test_leaf_reuse_preserves_workspace_spelling_and_path_validation(
             left._member_path(invalid)
     long_name = "dir/" * 260 + "owner.py"
     assert left._member_path(long_name) == left.workspace / long_name
+
+
+def test_direct_admission_normalizes_once_per_request(tmp_path: Path) -> None:
+    directory = tmp_path / "pkg"
+    directory.mkdir()
+    leaf = directory / "名.py"
+    leaf.write_bytes(b"pass\n")
+    files = RepositoryFiles(tmp_path)
+    raw = r"./pkg\\名.py"
+    with patch.object(paths, "_raw_path", wraps=paths._raw_path) as normalize:
+        assert files.is_admitted(raw)
+        item = files.visible_file(raw)
+        assert item is not None and item.path == leaf and item.rel == "pkg/名.py"
+        assert list(files.iter_files(raw)) == [item]
+        assert files.has_visible_file(raw)
+        assert [call.args[0] for call in normalize.call_args_list] == [raw] * 4
+
+
+def test_walk_normalizes_each_name_once_but_probes_parents_per_file(
+    tmp_path: Path,
+) -> None:
+    directory = tmp_path / "pkg"
+    directory.mkdir()
+    for name in ("a.py", "b.py"):
+        (directory / name).write_bytes(b"pass\n")
+    files = RepositoryFiles(tmp_path)
+    with (
+        patch.object(paths, "_raw_path", wraps=paths._raw_path) as normalize,
+        patch.object(
+            discovery, "_tree_exclusion", wraps=discovery._tree_exclusion
+        ) as probes,
+    ):
+        walking = files.iter_files()
+        assert next(walking).rel == "pkg/a.py"
+        (directory / ".git").write_text("gitdir: ../nested\n")
+        assert list(walking) == []
+    assert [call.args[0] for call in normalize.call_args_list] == [
+        "",
+        "pkg",
+        "pkg/a.py",
+        "pkg/b.py",
+    ]
+    assert [call.args[0].directory for call in probes.call_args_list] == [
+        str(directory),
+        str(directory),
+    ]
 
 
 def test_sibling_probes_share_parents_and_skip_impossible_leaf_markers(
@@ -158,11 +204,11 @@ def test_path_reuse_does_not_change_validation_or_truncate_deep_inputs(
     assert normalize_relative_path(Path("tests/test.py")) == "tests/test.py"
     files = RepositoryFiles(tmp_path)
     with pytest.raises(ValueError, match="must not contain"):
-        files._member_ancestors("tests/../test.py")
+        files.is_admitted("tests/../test.py")
     parent = "/".join(["x" * 60] * 18)
     path = f"{parent}/pytest.ini"
     assert normalize_relative_path(path) == path
-    ancestors = tuple(files._member_ancestors(path))
+    ancestors = tuple(files._directory_ancestors(parent))
     assert len(ancestors) == 18
     assert ancestors[-1].directory == str(tmp_path / parent)
 
@@ -250,7 +296,6 @@ def test_warm_subtree_stops_before_probing_markers_through_link(tmp_path: Path) 
 
 
 def test_filename_parts_are_lexical_bounded_and_shared_across_readers() -> None:
-    from hashmarks import paths
     from hashmarks.codemap.index_surfaces import index_surface_for_path
     from hashmarks.codemap.providers import source_grammar
 
