@@ -1208,6 +1208,36 @@ Run `python -m pytest -q tests/test_navigation_body_shape_reuse.py
 tests/test_navigation_body_shape.py tests/test_python_binding_lazy_children.py`
 for the independent multi-pass comparison, bounds and parser-order controls.
 
+## Literal serialization after PR #612
+
+The production sample on `8580ee5` contained 4,810 Python bodies. Of
+43,820 calls to `ast.dump`, only 4,532 serialized a complete body for its
+exact key. The other 39,288 serialized individual constants again for
+the private literal comparison used by body-shape groups.
+
+The observer still calls `ast.dump` once for every eligible exact body.
+When the overlap module loads, eight small examples check which built-in
+scalar types Python prints in the expected constant format. For those
+types, an ordinary untagged constant can use the value's representation
+directly. Tagged strings, unfamiliar layouts, subclasses and unrecognized
+types still use the native dumper. No repository values are cached.
+
+| Calls during production body observation | Before | Updated |
+| --- | ---: | ---: |
+| Complete body | 4,532 | 4,532 |
+| Individual constant | 39,288 | 0 |
+
+These counts exclude the eight one-time format checks. They measure
+calls, not elapsed time. Across 13,614 bodies in production, tests,
+scripts and benchmarks, all four private keys, node counts, normalization
+modes and exclusions matched. The independent multi-pass observer also
+agreed on 14,378 comparisons at the full budget and around the node limit
+for each production body.
+
+Run `python -m pytest -q tests/test_navigation_body_shape_reuse.py
+tests/test_navigation_body_shape.py` for the native dump comparison,
+fallback cases and exact-key regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
