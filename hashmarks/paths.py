@@ -103,7 +103,7 @@ def _normalize_spelling(raw: str) -> str:
 
 # Cache only the exact lexical input. Path objects can compare equal despite
 # different spellings, and allow_root remains a per-call constraint.
-_cached_spelling = lru_cache(maxsize=512)(_normalize_spelling)
+_cached_spelling = lru_cache(maxsize=4096)(_normalize_spelling)
 
 
 def _normalized_relative(value: str | Path) -> str:

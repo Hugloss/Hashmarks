@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warm navigation and repository discovery reuse parent, marker and member path spellings. Each file still gets fresh checks for links, nested checkouts and Python environments.
 - Navigation, search and scoped sync recheck parent directories before accepting repository members. Replacing a directory with a symlink now withdraws its indexed children even when the file bytes are unchanged. Existing CodeMaps refresh their admission scope once.
 - Warm navigation profiles reuse filename parts and directory marker paths. Synchronization still checks each marker and samples the current parser provider for every artifact key.
 - Repository discovery checks each candidate's file type and size together after admission checks. This reduces warm navigation work and rejects a leaf replaced by a symlink during policy evaluation.
