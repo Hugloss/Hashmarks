@@ -26,7 +26,11 @@ from .model import (
     SymbolRecord,
     qualified_symbol_span,
 )
-from .store_queries import WorkspaceMapQueryMixin, _DecodedSymbols
+from .store_queries import (
+    WorkspaceMapQueryMixin,
+    _DecodedSymbols,
+    configure_symbol_indexes,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
@@ -379,8 +383,6 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         self._db = sqlite3.connect(self.db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         configure_sqlite_connection(self._db)
-        # Keep SQLite's built-in lower() unchanged for persisted expression indexes.
-        self._db.create_function("hashmarks_lower", 1, str.lower, deterministic=True)
         # Serialize schema checks and creation so a concurrent first open
         # cannot discard partially initialized tables during index creation.
         self._db.execute("BEGIN IMMEDIATE")
@@ -426,8 +428,6 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             );
             CREATE INDEX IF NOT EXISTS symbol_name_idx ON symbol(name);
             CREATE INDEX IF NOT EXISTS symbol_qualname_idx ON symbol(qualname);
-            CREATE INDEX IF NOT EXISTS symbol_name_lower_idx ON symbol(lower(name));
-            CREATE INDEX IF NOT EXISTS symbol_qualname_lower_idx ON symbol(lower(qualname));
             CREATE TABLE IF NOT EXISTS edge (
               path TEXT NOT NULL,
               source TEXT,
@@ -438,6 +438,8 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
               confidence TEXT NOT NULL
             );
             CREATE INDEX IF NOT EXISTS edge_target_idx ON edge(target);
+            CREATE INDEX IF NOT EXISTS edge_target_short_idx ON edge(target_short);
+            CREATE INDEX IF NOT EXISTS edge_target_short_path_line_idx ON edge(target_short,path,line);
             CREATE INDEX IF NOT EXISTS edge_source_idx ON edge(source);
             CREATE INDEX IF NOT EXISTS edge_path_line_idx ON edge(path,line);
             CREATE INDEX IF NOT EXISTS edge_path_source_line_idx ON edge(path,source,line);
@@ -447,6 +449,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
               line INTEGER NOT NULL,
               PRIMARY KEY(token,path,line)
             ) WITHOUT ROWID;
+            CREATE INDEX IF NOT EXISTS lexical_path_idx ON lexical(path);
             CREATE TABLE IF NOT EXISTS project_node (
               project_id TEXT PRIMARY KEY,
               kind TEXT NOT NULL,
@@ -513,14 +516,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             COMMIT;
             """
         )
-        self._db.execute(
-            "CREATE INDEX IF NOT EXISTS edge_target_short_idx ON edge(target_short)"
-        )
-        self._db.execute(
-            "CREATE INDEX IF NOT EXISTS edge_target_short_path_line_idx "
-            "ON edge(target_short,path,line)"
-        )
-        self._db.execute("CREATE INDEX IF NOT EXISTS lexical_path_idx ON lexical(path)")
+        configure_symbol_indexes(self._db)
         self._lock = threading.RLock()
         # Process-local diagnostics for repository-read amplification. These
         # counters are observational only and are never persisted as authority.
