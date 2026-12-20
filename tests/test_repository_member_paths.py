@@ -12,6 +12,49 @@ from hashmarks.codemap.repository_file_discovery import RepositoryFiles
 from hashmarks.paths import normalize_relative_path
 
 
+def test_admission_and_stable_reads_share_only_the_lexical_leaf(tmp_path: Path) -> None:
+    rel = "pyproject.toml"
+    path = tmp_path / rel
+    path.write_bytes(b"[project]\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with (
+            cm.reads.session(),
+            patch.object(
+                discovery, "_leaf_separate_tree", wraps=discovery._leaf_separate_tree
+            ) as leaves,
+            patch.object(
+                cm.source.file_store, "_metadata", wraps=cm.source.file_store._metadata
+            ) as probes,
+        ):
+            _, raw = cm.source.member(rel, include_bytes=True, max_bytes=1024)
+            assert raw == b"[project]\n"
+            path.write_bytes(b"[changed]\n")
+            changed, raw = cm.source.member(rel, include_bytes=True, max_bytes=1024)
+            assert changed["reason"] == "member-revision-mismatch" and raw is None
+            assert leaves.call_count == 2 and probes.call_count == 4
+            first = leaves.call_args_list[0].args[0]
+            assert all(call.args[0] is first for call in leaves.call_args_list)
+            assert all(call.args[0] is first for call in probes.call_args_list)
+
+
+def test_leaf_reuse_preserves_workspace_spelling_and_path_validation(
+    tmp_path: Path,
+) -> None:
+    left = RepositoryFiles(tmp_path / "left")
+    right = RepositoryFiles(tmp_path / "right")
+    leaf = left._member_path("src/Widget.py")
+    assert left._member_path("./src/Widget.py") is leaf
+    assert right._member_path("src/Widget.py") == right.workspace / "src/Widget.py"
+    assert left._member_path("src/widget.py").name == "widget.py"
+    assert leaf.name == "Widget.py"
+    for invalid in ("", ".", "../src/Widget.py", "C:/outside.py"):
+        with pytest.raises(ValueError):
+            left._member_path(invalid)
+    long_name = "dir/" * 260 + "owner.py"
+    assert left._member_path(long_name) == left.workspace / long_name
+
+
 def test_sibling_probes_share_parents_and_skip_impossible_leaf_markers(
     tmp_path: Path,
 ) -> None:

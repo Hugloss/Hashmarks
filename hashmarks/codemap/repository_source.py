@@ -364,7 +364,7 @@ class RepositorySource(
                 "state": "unsupported",
                 "reason": "repository-evidence-denied",
             }
-        path = self.workspace / rel
+        path = self.files._member_path(rel)
         try:
             problem = self._member_path_problem(rel, path)
         except OSError:
