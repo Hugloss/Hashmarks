@@ -1324,7 +1324,7 @@ class RepositoryIndex(IndexWatchMixin):
         """Return whether durable file evidence still matches current workspace bytes."""
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.file_row(rel)
-        path = self.workspace / rel
+        path = self.files._spelled_path(rel)
         try:
             if row is None or self._path_unavailable(rel, path):
                 return False
@@ -1343,7 +1343,7 @@ class RepositoryIndex(IndexWatchMixin):
     def needs_reconcile(self, relpath: str) -> bool:
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.file_row(rel)
-        path = self.workspace / rel
+        path = self.files._spelled_path(rel)
         if self._path_unavailable(rel, path):
             return row is not None
         language = _language_for_path(path)
@@ -1419,7 +1419,7 @@ class RepositoryIndex(IndexWatchMixin):
     def _reconcile_member(self, rel: str) -> bool:
         if not self.needs_reconcile(rel):
             return False
-        path = self.workspace / rel
+        path = self.files._spelled_path(rel)
         if self._path_unavailable(rel, path):
             return bool(self.store.delete_paths((rel,)))
         language = _language_for_path(path)

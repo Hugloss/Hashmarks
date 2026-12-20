@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warm synchronization and member reconciliation reuse prepared file paths for digest checks. Filesystem metadata and content checks still run as before.
 - Warm synchronization reuses the JSON encoding of parser metadata and Tree-sitter version pairs. Each file still gets a fresh artifact key from its current digest, grammar and provider signature.
 - Navigation coverage now counts callables, calls and imports using partial SQLite indexes. Existing CodeMaps add the indexes on first open without rebuilding repository evidence.
 - Automatic navigation target selection now checks each indexed path once before ranking its callables. It skips files without symbols and uses Python's whitespace rules for both paths and qualified names.

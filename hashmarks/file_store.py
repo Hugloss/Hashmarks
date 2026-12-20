@@ -13,7 +13,7 @@ from .file_metadata_codec import (
     encode_metadata_fields,
     validate_metadata_fields,
 )
-from .paths import canonical_host_path, sqlite_identity_exclusions
+from .paths import canonical_host_path, native_file_path, sqlite_identity_exclusions
 from .sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
 if TYPE_CHECKING:
@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
 _Metadata = tuple[int, int, int, int, int, int]
 _CachedRow = tuple[int, int, int, int, int, int, str]
-_NATIVE_PATH_TYPE = type(Path())
 
 
 class UnstableFileError(RuntimeError):
@@ -217,10 +216,7 @@ class FileDigestStore:
         """
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
             raise ValueError("max_bytes must be a non-negative integer or None")
-        # Preserve the lexical path prepared by Source, while still converting
-        # strings and custom path subclasses to a native filesystem path.
-        if isinstance(path, str) or type(path) is not _NATIVE_PATH_TYPE:
-            path = Path(path)
+        path = native_file_path(path)
         before = self._metadata(path)
         for _ in range(max_attempts):
             if max_bytes is None:
@@ -340,7 +336,7 @@ class FileDigestStore:
         relative_path: str,
         force: bool = False,
     ) -> Digest:
-        path = Path(path)
+        path = native_file_path(path)
         workspace_key = str(canonical_host_path(workspace))
         metadata = self._metadata(path)
 
@@ -364,7 +360,7 @@ class FileDigestStore:
     ) -> dict[str, tuple[Digest, bool]]:
         """Digest files with one stat each and batched persistent-cache lookup."""
         workspace_key = str(canonical_host_path(workspace))
-        items = [(Path(path), rel) for path, rel in files]
+        items = [(native_file_path(path), rel) for path, rel in files]
         rows = (
             {} if force else self._rows_many(workspace_key, [rel for _, rel in items])
         )
