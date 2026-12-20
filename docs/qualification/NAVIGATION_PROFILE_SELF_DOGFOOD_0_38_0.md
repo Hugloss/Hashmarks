@@ -1082,6 +1082,43 @@ instead of 3,326 and still sampled the provider 1,663 times. All recorded
 keys and surface classifications matched. A further 2,128 path cases
 covered casing, extensions, Unicode, separators and long spellings.
 
+## Parent directory changes after PR #608
+
+The five profiles on `2d11df8` compared 280 production files and 190
+CodeMap files without skips in the scoped samples. The root sample was
+partial at 256 files. The warm production request used the shared source
+reader for target and overlap measurements. Rechecking that reuse exposed
+a difference between the direct reader and the index.
+
+In the regression fixture, the directory containing a target is moved
+and replaced with a symlink to the same directory between target
+measurement and overlap. The original implementation returned the old
+target and counted one file. A fresh profile returned no target and zero
+files. Both the first and warmed requests now agree with fresh observation.
+
+| Parent substitution controls | PR #608 | Updated |
+| --- | ---: | ---: |
+| Previously read bytes reused through a link | 4 / 8 | 0 / 8 |
+| Scoped sync kept a member excluded by full sync | 6 / 8 | 0 / 8 |
+| Navigation disagreed with fresh observation | 2 / 2 | 0 / 2 |
+
+The eight controls used one or two parent components and a link to the
+same directory, an identical copy, a changed copy or a missing target.
+Search now nominates a lost directory for scoped reconciliation, so
+unrelated directories need no walk. A separate reopen control used an
+old map that had already consumed the directory change. One scope refresh
+retired the linked member and a subsequent search found it again when
+the real directory returned.
+
+These are checks at observation boundaries. The filesystem can still
+change after a check. On 16 alternating pairs of warm production profiles,
+median request time rose from 262.6 to 277.6 ms. Both implementations used
+the same two CPUs and independent copies of one closed index. The added
+parent checks cost about 15 ms per request on this checkout.
+
+Run `python -m pytest -q tests/test_navigation_parent_admission.py` for
+the navigation, read-scope, synchronization and reopening regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
