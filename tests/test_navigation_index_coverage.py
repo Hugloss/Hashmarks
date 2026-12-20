@@ -293,3 +293,79 @@ def test_coverage_reconciles_changed_scope_in_the_same_profile_generation(
     assert set(second_languages) == {"python"}
     assert before["repository_identity"] != after["repository_identity"]
     assert assert_object(after["freshness"])["state"] == "current"
+
+
+def test_navigation_scope_preserves_literal_paths_visibility_and_bounds(
+    tmp_path: Path,
+) -> None:
+    scope = "lib_é%'s"
+    good = f"{scope}/nested/use.py"
+    broken = f"{scope}/a.py"
+    _write(tmp_path, good, "from other import call\ndef use(): return call()\n")
+    _write(tmp_path, broken, "def broken(\n")
+    _write(tmp_path, f"{scope}/b.py", "def hidden(): pass\n")
+    _write(tmp_path, f"{scope}/z.py", "def last(): pass\n")
+    _write(tmp_path, f"{scope}-copy/no.py", "def sibling(): pass\n")
+    _write(tmp_path, f"{scope}0/no.py", "def sibling(): pass\n")
+    _write(tmp_path, "libXétwo's/no.py", "def wildcard(): pass\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        f'[[rule]]\npattern="{scope}/b.py"\nvisibility="outline"\n',
+    )
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        (counts,) = store.navigation_scope_counts(scope)
+        assert counts["indexed_files"] == 3
+        assert counts["parse_error_files"] == 1
+        assert counts["indexed_callables"] == 2
+        assert counts["indexed_call_edges"] == counts["indexed_import_edges"] == 1
+        assert store.navigation_files(scope, limit=1) == [good]
+        assert store.navigation_files(scope, limit=10) == [good, f"{scope}/z.py"]
+        assert store.navigation_files(good, limit=2) == [good]
+        assert store.navigation_files(broken, limit=2) == []
+        assert store.navigation_scope_counts(good) == store.navigation_scope_counts(
+            "", paths=[good, good, f"{scope}/b.py", "missing.py"]
+        )
+        assert store.navigation_scope_counts(f"{scope}/missing") == []
+
+
+def test_narrow_navigation_work_does_not_scale_with_unrelated_files(
+    tmp_path: Path,
+) -> None:
+    """Count SQLite instructions instead of relying on wall-clock timings."""
+    member = "middle/target.py"
+    _write(tmp_path, member, "def target(): return 1\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+
+        def measure() -> list[int]:
+            ticks = 0
+
+            def step() -> int:
+                nonlocal ticks
+                ticks += 1
+                return 0
+
+            store._db.set_progress_handler(step, 10)
+            try:
+                (directory,) = store.navigation_scope_counts("middle")
+                counted = ticks
+                assert store.navigation_scope_counts("", paths=[member]) == [directory]
+                explicit = ticks - counted
+                assert store.navigation_files("middle", limit=2) == [member]
+                return [counted, explicit, ticks - counted - explicit]
+            finally:
+                store._db.set_progress_handler(None, 0)
+
+        before = measure()
+        for folder in ("aaa", "zzz"):
+            for i in range(128):
+                _write(tmp_path, f"{folder}/{i}.py", "pass\n")
+        cm.index.sync()
+        after = measure()
+        # Allow for callback granularity and small planner differences.
+        for small, large in zip(before, after, strict=True):
+            assert large <= 2 * small + 2
