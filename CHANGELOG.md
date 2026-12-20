@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warm navigation profiles reuse filename parts and directory marker paths. Synchronization still checks each marker and samples the current parser provider for every artifact key.
 - Repository discovery checks each candidate's file type and size together after admission checks. This reduces warm navigation work and rejects a leaf replaced by a symlink during policy evaluation.
 - Navigation profiles skip Git base snapshot accounting while still synchronizing the workspace on every request and continuation. Explicit index syncs keep their existing Git behavior. Discovery now uses the same policy decision for admission and visibility on canonical file paths.
 - Scoped navigation profiles use the existing path index for coverage counts and overlap sampling. A request for a file, directory or explicit target set can skip unrelated file rows.

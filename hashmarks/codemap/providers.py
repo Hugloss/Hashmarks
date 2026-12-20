@@ -6,8 +6,9 @@ from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from dataclasses import dataclass, replace
 from importlib import metadata
-from pathlib import PurePath
 from typing import TYPE_CHECKING, Literal, Protocol, cast, runtime_checkable
+
+from hashmarks.paths import member_name_and_suffix
 
 from .ecmascript_bindings import ecmascript_module_calls
 from .ecmascript_syntax import SyntaxObservationBound, module_declarations
@@ -126,7 +127,7 @@ class _SyntaxReuse:
 
 def source_grammar(path: str) -> str | None:
     """Select the native grammar once, independently of the public language family."""
-    suffix = PurePath(path).suffix.lower()
+    suffix = member_name_and_suffix(path)[1].lower()
     return "tsx" if suffix == ".tsx" else SOURCE_LANGUAGES.get(suffix)
 
 

@@ -1045,6 +1045,43 @@ the same ordered file inventory, languages, visibility, sizes and warnings.
 The regression tests in `tests/test_indexing_lifecycle_discovery_metadata.py`
 cover the leaf replacement and the fresh size check across repeated walks.
 
+## Repeated path work after PR #607
+
+The five profiles on `4ee29db` compared 280 production files and 190
+CodeMap files in the scoped overlap samples without skips. The default
+root sample stopped at 256 files. A warm production request made 10,738
+marker checks and 3,921 grammar selections, including two selections for
+each artifact key with a provider.
+
+The path owner now retains bounded pairs of filename and suffix for exact
+path spellings. Grammar selection and index classification consume these
+parts independently. Each artifact key uses one grammar for both the key
+and provider signature. Parsing still checks the provider again after
+enrichment. Discovery also reuses the joined paths of checkout and
+environment markers, checking their current presence for each member.
+
+| Median over 16 paired warm reads | PR #607 | Updated |
+| --- | ---: | ---: |
+| File discovery | 69.1 ms | 66.7 ms |
+| Indexing discovered files | 51.4 ms | 42.4 ms |
+| Synchronization | 147.7 ms | 129.0 ms |
+| Complete navigation profile | 247.5 ms | 225.9 ms |
+
+Two warmed CPython 3.14.8 processes used independent copies of one closed
+index and the same two CPUs on Linux. The first implementation in each
+pair alternated. Each request selected 16 production targets with wide
+overlap and a 1,024-file limit. All 32 reads reused all 1,663 indexed
+members and preserved the generation. The updated profile was faster in
+all 16 pairs. These local measurements depend on the working set fitting
+the bounded caches.
+
+On a separate warmed discovery pass, marker path joins fell from 8,766 to
+zero while calls to `os.stat` and `os.lstat` stayed at 8,768 and 2,262.
+Recomputing all indexed artifact keys took 1,663 grammar selections
+instead of 3,326 and still sampled the provider 1,663 times. All recorded
+keys and surface classifications matched. A further 2,128 path cases
+covered casing, extensions, Unicode, separators and long spellings.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

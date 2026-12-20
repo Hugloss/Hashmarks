@@ -54,12 +54,18 @@ def parser_signature(
     *,
     path: str | None = None,
 ) -> str:
+    grammar = source_grammar(path) or language if path is not None else language
+    return _signature_for_grammar(language, grammar, range_provider)
+
+
+def _signature_for_grammar(
+    language: str, grammar: str, range_provider: SourceRangeProvider | None
+) -> str:
+    """Sample the provider for the exact grammar used by this artifact."""
     base = python_parser_signature() if language == "python" else parser_id(language)
     if range_provider is None:
         return base
-    extra = range_provider.signature(
-        source_grammar(path) or language if path is not None else language
-    )
+    extra = range_provider.signature(grammar)
     return base if extra is None else f"{base}+{extra}"
 
 
@@ -97,7 +103,7 @@ def artifact_key_for(
         file_digest,
         language,
         grammar,
-        parser_signature(language, range_provider, path=path),
+        _signature_for_grammar(language, grammar, range_provider),
     )
 
 
@@ -323,7 +329,7 @@ def parse_source(
     path: str | None = None,
 ) -> ParsedArtifact:
     grammar = source_grammar(path) or language if path is not None else language
-    expected_parser = parser_signature(language, range_provider, path=path)
+    expected_parser = _signature_for_grammar(language, grammar, range_provider)
     expected = _artifact_key(file_digest, language, grammar, expected_parser)
     text = (
         source.decode("utf-8", errors="replace")
