@@ -1342,6 +1342,39 @@ Run `python -m pytest -q tests/test_artifact_key_encoding.py
 tests/test_tree_sitter_range_provider.py tests/test_python_source_syntax.py`
 for compatibility, escaping and provider change controls.
 
+## Digest path reuse after PR #616
+
+The warm production profile on `c476246` reused all 1,665 indexed files.
+Discovery already supplied native paths, but the digest store constructed
+another `Path` for every metadata check in the four batches. The updated
+store reused all 1,665 input objects and still checked each file once.
+
+Single and batched digest lookups, stable byte reads and file hashing now
+share the same path conversion rule. Strings and custom path subclasses
+still pass through the native constructor. Reconciliation uses the existing
+repository member spelling after normalization. Reusing the spelling does
+not resolve a link, cache a stat result or qualify a file for admission.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Four digest batches combined | 16.05 ms | 7.64 ms | 32 of 32 |
+| Synchronization | 110.87 ms | 101.71 ms | 30 of 32 |
+| Full warm profile | 177.38 ms | 166.83 ms | 31 of 32 |
+
+Two warmed CPython 3.14.8 processes on Linux used the same two CPUs
+and independent copies of one closed index. Request order alternated.
+Both produced the same ordered sequence of 22,124 workspace metadata
+probes. The times describe nested stages of the same requests.
+
+An independent 1,108-file fixture replaced 110 files while preserving
+size and modification time and changed executable bits on 110 others.
+Both versions rehashed all 220 changed files, reused the other 888
+digests and returned identical results after a forced read and reopen.
+
+Run `python -m pytest -q tests/test_digest_path_reuse.py
+tests/test_file_store_bounded_reads.py tests/test_navigation_parent_admission.py`
+for path reuse, stable-read and link-replacement regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
