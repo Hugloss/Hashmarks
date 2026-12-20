@@ -13,7 +13,7 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
-from hashmarks.paths import normalize_relative_path
+from hashmarks.paths import is_canonical_member_path, normalize_relative_path
 
 from . import repository_file_discovery
 from .index_surfaces import index_surface_for_path
@@ -26,7 +26,7 @@ from .parsers import (
     parser_configuration_identity,
 )
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
-from .repository_file_discovery import _AdmittedRepositoryFile
+from .repository_file_discovery import DirectoryStamps, _AdmittedRepositoryFile
 from .repository_index_store import (
     ArtifactStore,
     WorkspaceMapStore,
@@ -95,6 +95,7 @@ _NOISY_TEXT_NAMES = {
 }
 _ANALYSIS_SCOPE_CONFORMANCE_SCHEMA = "hashmarks.analysis-scope-conformance.v1"
 _DISCOVERY_SCOPE = "sync.discovery_scope"
+_DIRECTORY_STAMPS = "sync.discovery_directories.v1"
 _MAX_INDEX_BYTES = 2 * 1024 * 1024
 
 
@@ -428,10 +429,12 @@ class RepositoryIndex(IndexWatchMixin):
             size,
         )
 
-    def _discover(self) -> tuple[list[_DiscoveredFile], list[str]]:
+    def _discover(
+        self, *, directories: DirectoryStamps | None = None
+    ) -> tuple[list[_DiscoveredFile], list[str]]:
         result: list[_DiscoveredFile] = []
         warnings: list[str] = []
-        for admitted in self.files.iter_files():
+        for admitted in self.files.iter_files(directories=directories):
             item = self._indexable_discovered_file(admitted, warnings=warnings)
             if item is not None:
                 result.append(item)
@@ -672,7 +675,11 @@ class RepositoryIndex(IndexWatchMixin):
     ) -> _SyncDiscovery:
         """Resolve the exact repository surface admitted to this indexing pass."""
         if paths is None:
-            discovered, discovered_warnings = self._discover()
+            directories: DirectoryStamps = {}
+            discovered, discovered_warnings = self._discover(directories=directories)
+            self.store.set_meta(
+                _DIRECTORY_STAMPS, json.dumps(directories, sort_keys=True)
+            )
             warnings.extend(discovered_warnings)
             return _SyncDiscovery(discovered, True, ())
         requested_paths = tuple(self.files.discovery_prefix(raw) for raw in paths)
@@ -1443,6 +1450,47 @@ class RepositoryIndex(IndexWatchMixin):
         baseline = self.store.meta(_DISCOVERY_SCOPE)
         return bool(baseline) and baseline == self.store.meta(
             "analysis_scope_conformance_identity"
+        )
+
+    def reconcile_new_files(self) -> None:
+        """Refresh positive membership hints before an unpinned task or search."""
+        if (
+            not self.has_discovery_baseline()
+            or self.store.meta("sync.build_state") != "COMPLETE"
+        ):
+            return
+        raw = self.store.meta(_DIRECTORY_STAMPS)
+        previous = self.files.directory_stamps(raw)
+        if previous is None:
+            self.sync()
+            return
+        current, candidates = self.files.changed_directory_members(previous)
+        if current == previous:
+            return
+        missing = self.store.unindexed_paths(candidates)
+        if any(not is_canonical_member_path(path) for path in missing):
+            # Literal host names cannot safely round-trip through a scoped sync.
+            self.sync()
+            return
+        additions = tuple(
+            rel
+            for rel in missing
+            if _language_for_path(self.workspace / rel) is not None
+            and self.files.is_admitted(rel)
+        )
+        if additions:
+            # Never advance the daemon binding past unrelated dirty members.
+            observation = self._observation_source.observe()
+            if observation is not None and str(
+                observation.generation
+            ) != self.store.meta("identity_generation"):
+                return
+            if self.sync(additions).skipped:
+                return
+        # A failed publication must leave the previous stamps available. A
+        # concurrent full discovery can supersede them while we inspect files.
+        self.store.compare_and_set_meta(
+            _DIRECTORY_STAMPS, expected=raw, value=json.dumps(current, sort_keys=True)
         )
 
     def reconcile_partial_discovery(self) -> None:

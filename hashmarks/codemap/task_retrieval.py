@@ -8,7 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, cast
 
-from .decision_session import ReadScopeOwner, decision_scoped
+from .decision_session import ReadScopeOwner, search_scoped
 from .model import EvidenceVisibility, SearchHit
 from .query_primitives import (
     _TASK_EVIDENCE_FAMILIES,
@@ -153,6 +153,8 @@ class TaskRetrievalMixin(ReadScopeOwner):
         if not isinstance(task, str) or type(limit) is not int or limit < 1:
             return
         self._reconcile_cached_task_paths(task, limit, probe_on_miss=True)
+        if not self.reads.depth:
+            self.reads.index.reconcile_new_files()
 
     def _reconcile_cached_task_paths(
         self, task: str, limit: int, *, probe_on_miss: bool = False
@@ -1501,12 +1503,12 @@ class TaskRetrievalMixin(ReadScopeOwner):
             task, limit=limit, ensure_ready=ensure_ready
         ).hits
 
-    @decision_scoped
+    @search_scoped
     def find_task(self, task: str, *, limit: int = 20) -> tuple[SearchHit, ...]:
         """Retrieve a full task description through bounded path-level RRF."""
         return self._find_task_impl(task, limit=limit)
 
-    @decision_scoped
+    @search_scoped
     def observe_task(self, task: str, *, limit: int = 20) -> _TaskRetrievalResult:
         """Return the same candidate retrieval together with its explicit bounds."""
         return self._find_task_evidence_impl(task, limit=limit)

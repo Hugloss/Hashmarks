@@ -108,10 +108,13 @@ def test_cross_limit_recheck_stays_task_local_and_skips_unavailable_paths(
                 pytest.skip("symlinks unavailable")
             cm.tasks.action_map(_TASK, limit=3)
             assert cm.store.file_row("b.py") is None
+            sync.assert_not_called()
             path.unlink()
             path.write_text("def replacement(): pass\n", encoding="utf-8")
+            # A directory change can independently reveal the file even to a
+            # different task. The original task must not sync it a second time.
             cm.tasks.action_map("Change another_fee", limit=1)
-            sync.assert_not_called()
+            sync.assert_called_once_with(("b.py",))
             observed = cm.tasks.action_map(_TASK, limit=2)
             assert assert_present(observed["admitted_edit"])["path"] == "a.py"
             assert cm.index.is_current("b.py")
