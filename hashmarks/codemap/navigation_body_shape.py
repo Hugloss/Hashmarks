@@ -17,6 +17,8 @@ from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import chain, islice
 
+from hashmarks.python_ast_cache import iter_python_child_nodes
+
 from .structural_locality import _body_without_docstring
 
 _MAX_NODES = 512
@@ -71,14 +73,29 @@ def _arguments(node: ast.FunctionDef | ast.AsyncFunctionDef) -> Iterator[ast.arg
 
 @dataclass(slots=True)
 class _BodyNodeFacts:
-    """Disposable bounded syntax facts shared by body-shape calculations."""
+    """Ordered syntax facts from the same bounded walk that counts the body."""
 
-    bindings: dict[str, tuple[str, int]]
-    identifiers: list[tuple[str, object]]
-    literals: list[ast.Constant]
+    node_count: int = 0
+    local_names: dict[str, None] = field(default_factory=dict)
+    identifiers: list[tuple[str, object]] = field(default_factory=list)
+    literals: list[ast.Constant] = field(default_factory=list)
     has_comprehension: bool = False
     unsupported_scope: bool = False
     unsupported_syntax: bool = False
+
+    def observe(self, node: ast.AST) -> None:
+        field_name = _IDENTIFIER_FIELDS.get(type(node))
+        if field_name is not None:
+            self.identifiers.append((type(node).__name__, getattr(node, field_name)))
+
+        if isinstance(node, ast.Name):
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                self.local_names[node.id] = None
+        elif isinstance(node, ast.ExceptHandler):
+            if node.name is not None:
+                self.local_names[node.name] = None
+        else:
+            self.observe_literal_or_scope(node)
 
     def observe_literal_or_scope(self, node: ast.AST) -> None:
         if isinstance(node, ast.Constant):
@@ -90,43 +107,31 @@ class _BodyNodeFacts:
         elif sys.version_info >= (3, 14) and isinstance(node, ast.TemplateStr):
             self.unsupported_syntax = True
 
-
-def _collect_body_node_facts(
-    parameters: Sequence[ast.arg], nodes: Sequence[ast.AST]
-) -> _BodyNodeFacts:
-    """Derive bindings, names, constants and exclusions in one node-list pass.
-
-    The body tree is already bounded by observe_python_body. This collector
-    does not walk another AST, interpret values, or retain any facts outside
-    that single body observation.
-    """
-    facts = _BodyNodeFacts(
-        bindings={
+    def bindings(self, parameters: Sequence[ast.arg]) -> dict[str, tuple[str, int]]:
+        # A reassigned parameter keeps its position and consumes no local slot.
+        result = {
             parameter.arg: ("parameter", index)
             for index, parameter in enumerate(parameters)
-        },
-        identifiers=[],
-        literals=[],
-    )
-    local_index = 0
+        }
+        for name in self.local_names:
+            if name not in result:
+                result[name] = ("local-binding", len(result) - len(parameters))
+        return result
+
+
+def _bounded_body_facts(block: ast.Module, max_nodes: int) -> _BodyNodeFacts:
+    """Collect facts in lexical BFS order, stopping at the first excess node."""
+    facts = _BodyNodeFacts()
+    nodes: list[ast.AST] = [block]
     for node in nodes:
         if not node._fields:
             continue
-
-        field_name = _IDENTIFIER_FIELDS.get(type(node))
-        if field_name is not None:
-            facts.identifiers.append((type(node).__name__, getattr(node, field_name)))
-
-        if isinstance(node, ast.Name):
-            name = node.id if isinstance(node.ctx, (ast.Store, ast.Del)) else None
-        elif isinstance(node, ast.ExceptHandler):
-            name = node.name
-        else:
-            facts.observe_literal_or_scope(node)
-            continue
-        if name is not None and name not in facts.bindings:
-            facts.bindings[name] = ("local-binding", local_index)
-            local_index += 1
+        facts.observe(node)
+        for child in iter_python_child_nodes(node):
+            nodes.append(child)
+            if len(nodes) > max_nodes:
+                return _BodyNodeFacts(node_count=len(nodes))
+    facts.node_count = len(nodes)
     return facts
 
 
@@ -140,13 +145,13 @@ class _BodyShape:
 
     def field(self, node: ast.AST, name: str, value: object) -> object:
         if self.bindings is not None and (
-            (isinstance(node, ast.Name) and name == "id")
-            or (isinstance(node, ast.ExceptHandler) and name == "name")
+            (name == "id" and isinstance(node, ast.Name))
+            or (name == "name" and isinstance(node, ast.ExceptHandler))
         ):
             if isinstance(value, str) and value in self.bindings:
                 return self.bindings[value]
             return ("free-name", value)
-        if isinstance(node, ast.Constant) and name == "value":
+        if name == "value" and isinstance(node, ast.Constant):
             if type(value) in _NORMALIZED_LITERAL_TYPES:
                 return ("scalar-literal", type(value).__name__)
             # Boolean control flags, None and Ellipsis have no variable spelling.
@@ -194,28 +199,25 @@ class _BodyShape:
 def _shape_observation(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
     block: ast.Module,
-    nodes: Sequence[ast.AST],
+    facts: _BodyNodeFacts,
     exact: bytes,
     max_nodes: int,
 ) -> BodySyntaxObservation:
     parameters = tuple(islice(_arguments(node), max_nodes + 1))
     if len(parameters) > max_nodes:
         return BodySyntaxObservation(
-            "observed", len(nodes), "parameter-limit", exact=exact
+            "observed", facts.node_count, "parameter-limit", exact=exact
         )
-    if len({arg.arg for arg in parameters}) != len(parameters):
+    if facts.unsupported_scope or len({arg.arg for arg in parameters}) != len(
+        parameters
+    ):
         return BodySyntaxObservation(
-            "observed", len(nodes), "unsupported-scope", exact=exact
-        )
-    facts = _collect_body_node_facts(parameters, nodes)
-    if facts.unsupported_scope:
-        return BodySyntaxObservation(
-            "observed", len(nodes), "unsupported-scope", exact=exact
+            "observed", facts.node_count, "unsupported-scope", exact=exact
         )
     if facts.unsupported_syntax:
         # A template retains authored expression text alongside its AST.
         return BodySyntaxObservation(
-            "observed", len(nodes), "unsupported-syntax", exact=exact
+            "observed", facts.node_count, "unsupported-syntax", exact=exact
         )
     normalization = (
         "literal-normalized"
@@ -225,11 +227,13 @@ def _shape_observation(
     # Preserving every identifier avoids inferring comprehension binding
     # correspondence, including outer iterables, shadowing and assignment
     # expressions. The AST's written scope structure remains significant.
-    shape = _BodyShape(None if facts.has_comprehension else facts.bindings).value(block)
+    shape = _BodyShape(
+        None if facts.has_comprehension else facts.bindings(parameters)
+    ).value(block)
     literals = tuple(ast.dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
-        len(nodes),
+        facts.node_count,
         "observed",
         normalization=normalization,
         exact=exact,
@@ -237,19 +241,6 @@ def _shape_observation(
         identifiers=_digest(facts.identifiers),
         literals=_digest(literals),
     )
-
-
-def _bounded_body_nodes(block: ast.Module, max_nodes: int) -> list[ast.AST]:
-    """Keep lexical BFS order without enqueuing a whole oversized sibling list."""
-    nodes: list[ast.AST] = [block]
-    for node in nodes:
-        if not node._fields:
-            continue
-        for child in ast.iter_child_nodes(node):
-            nodes.append(child)
-            if len(nodes) > max_nodes:
-                return nodes
-    return nodes
 
 
 def observe_python_body(
@@ -276,21 +267,21 @@ def observe_python_body(
         return BodySyntaxObservation("node-limit", max_nodes + 1, "node-limit")
     body = _body_without_docstring(node)
     block = ast.Module(body=body, type_ignores=[])
-    nodes = _bounded_body_nodes(block, max_nodes)
-    if len(nodes) > max_nodes:
-        return BodySyntaxObservation("node-limit", len(nodes), "node-limit")
-    if not body or (len(body) == 1 and len(nodes) < _MIN_SINGLE_STATEMENT_NODES):
-        return BodySyntaxObservation("trivial", len(nodes), "trivial")
+    facts = _bounded_body_facts(block, max_nodes)
+    if facts.node_count > max_nodes:
+        return BodySyntaxObservation("node-limit", facts.node_count, "node-limit")
+    if not body or (len(body) == 1 and facts.node_count < _MIN_SINGLE_STATEMENT_NODES):
+        return BodySyntaxObservation("trivial", facts.node_count, "trivial")
     try:
         exact = sha256(ast.dump(block).encode("utf-8")).digest()
     except (RecursionError, ValueError):
         # Deep trees and oversized decimal representations are bounded evidence,
         # not parser or source failure. Do not retain source-bearing exceptions.
-        return BodySyntaxObservation("syntax-limit", len(nodes), "syntax-limit")
+        return BodySyntaxObservation("syntax-limit", facts.node_count, "syntax-limit")
     try:
-        return _shape_observation(node, block, nodes, exact, max_nodes)
+        return _shape_observation(node, block, facts, exact, max_nodes)
     except (RecursionError, ValueError):
         # A shape-only bound cannot withdraw an already observed exact body.
         return BodySyntaxObservation(
-            "observed", len(nodes), "syntax-limit", exact=exact
+            "observed", facts.node_count, "syntax-limit", exact=exact
         )

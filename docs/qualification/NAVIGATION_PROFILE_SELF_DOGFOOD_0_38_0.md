@@ -1174,6 +1174,40 @@ Run `python -m pytest -q tests/test_python_binding_lazy_children.py
 tests/test_python_export_authority.py tests/test_python_expression_call_scope.py`
 for traversal order, scope boundaries and shadowing regressions.
 
+## Python body-shape traversal after PR #611
+
+The wide production profile on `7185738` examined 4,808 Python bodies.
+The observer counted nodes in breadth-first order, then scanned the retained
+node list again to collect identifiers, local bindings, literal occurrences
+and scope exclusions. It now collects those facts while counting. If the
+walk encounters a 513th node it discards all partial facts and reports the
+same bound. Reassigned parameters retain their argument positions. A
+comprehension still disables identifier renaming for the entire body.
+
+The Python syntax owner supplies the parser-ordered children of names,
+constants, calls and attributes directly for known layouts. This preserves
+context nodes and lets a wide argument list stop at the bound. The binding
+observer shares the call and attribute cases while keeping its own scope
+rules. Exact body serialization and normalized shape comparison remain
+separate so a shape exclusion can retain exact evidence.
+
+| Production body observation | Before | Updated |
+| --- | ---: | ---: |
+| Calls to `ast.iter_child_nodes` | 327,249 | 97,815 |
+| Calls to `ast.iter_fields` | 468,068 | 238,634 |
+| Exact body keys | 4,530 | 4,530 |
+| Normalized shape keys | 4,186 | 4,186 |
+
+These are counts from a separate pass over admitted trees on CPython 3.14.8.
+The iterator counts measure generic dispatch, not a reduction in syntax
+coverage. Across 13,606 bodies in production, tests, scripts and benchmarks,
+both versions agreed on every node count, exclusion, normalization mode
+and private exact, shape, identifier and literal key.
+
+Run `python -m pytest -q tests/test_navigation_body_shape_reuse.py
+tests/test_navigation_body_shape.py tests/test_python_binding_lazy_children.py`
+for the independent multi-pass comparison, bounds and parser-order controls.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

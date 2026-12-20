@@ -13,6 +13,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
+from itertools import chain
 from pathlib import Path
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -168,6 +169,27 @@ def parse_python_ast(source: str | bytes, *, filename: str = "<unknown>") -> ast
     if trees is not None:
         trees.retain(key, tree)
     return tree
+
+
+def iter_python_child_nodes(node: ast.AST) -> Iterator[ast.AST]:
+    """Visit direct children of an admitted tree in native parser order.
+
+    Only skip scalar fields on known layouts. Context nodes still count,
+    and argument lists stay lazy so callers can stop at their own bound.
+    """
+    try:
+        if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
+            return chain((node.func,), node.args, node.keywords)
+        if type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
+            return iter((node.value, node.ctx))
+        if type(node) is ast.Name and node._fields == ("id", "ctx"):
+            return iter((node.ctx,))
+        if type(node) is ast.Constant and node._fields == ("value", "kind"):
+            return iter(())
+    except AttributeError:
+        # A partial node can lack a field. iter_fields skips missing values.
+        pass
+    return ast.iter_child_nodes(node)
 
 
 def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, str]]:
