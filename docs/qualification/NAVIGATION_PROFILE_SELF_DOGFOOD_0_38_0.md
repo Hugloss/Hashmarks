@@ -1004,6 +1004,47 @@ observations and the benefit depends on Git status cost. The tests in
 `tests/test_codemap_worktree_overlay.py` also exercise a same-size edit
 with restored modification time, a deletion and an untracked addition.
 
+## File discovery after PR #606
+
+The five profiles on `20da898` covered 280 production files and 190
+CodeMap files in the scoped overlap samples, with no skipped files.
+The default root sample was partial at 256 files. A CPU profile of the
+wide production request identified discovery as the largest remaining
+synchronization phase.
+
+The previous walk checked a candidate's symlink status and file type
+before evaluating policy. Indexing then requested the file size separately.
+In a controlled fixture, replacing the file with a symlink during policy
+evaluation allowed the target to enter the index. RepositoryFiles now
+checks the leaf after policy and ancestor checks. A single non-following
+stat establishes regular-file type and size for this discovery pass.
+Indexing uses that size for eligibility and preflight. Digest validation
+and stable source reads retain their own fresh checks.
+
+Ordinary relative spellings with no empty, dot or parent components and
+no colon can pass through the existing normalization owner directly after
+separator and NUL handling. A comparison of 49,392 path inputs and root
+options found identical normalized spellings and rejection messages.
+
+| Median over 16 paired warm reads | PR #606 | Updated |
+| --- | ---: | ---: |
+| Discovery | 107.2 ms | 74.1 ms |
+| Synchronization including discovery | 197.5 ms | 167.6 ms |
+| Complete navigation profile | 324.7 ms | 277.4 ms |
+
+Two CPython 3.14.8 processes used independent copies of one closed index,
+the same clean Git checkout and the same two CPUs. The first process in
+each pair alternated. Each request selected 16 production targets with
+wide overlap and a 1,024-file limit. All 32 reads reused all 1,663 indexed
+members and preserved the generation. The updated profile was faster in
+14 of 16 pairs. These are local timings.
+
+Separate instrumentation counted 14,440 calls to `os.stat` and `os.lstat`
+on the original discovery pass and 11,030 on the updated pass. Both returned
+the same ordered file inventory, languages, visibility, sizes and warnings.
+The regression tests in `tests/test_indexing_lifecycle_discovery_metadata.py`
+cover the leaf replacement and the fresh size check across repeated walks.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

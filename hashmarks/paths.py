@@ -71,6 +71,11 @@ def canonical_event_relative_path(
 
 
 def _normalize_spelling(raw: str) -> str:
+    # The caller already normalized separators and rejected NUL. Empty
+    # components include absolute paths, UNC roots and repeated separators.
+    # Leave drives and dot components to the full path parsers below.
+    if ":" not in raw and all(part not in ("", ".", "..") for part in raw.split("/")):
+        return raw
     path = PurePosixPath(raw)
     # Check the final spelling. Removing a leading "./" can expose a drive.
     normalized = "/".join(path.parts)
