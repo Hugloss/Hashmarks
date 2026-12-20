@@ -932,6 +932,38 @@ verification projection.
 Run `python -m pytest -q tests/test_new_member_discovery.py tests/test_index_discovery_baseline.py`
 for the membership, admission, publication and read-scope checks.
 
+## Scoped navigation queries after PR #604
+
+The rerun on `5e3e19c` covered 280 production files and 190 CodeMap files
+with no skips in either sample. The root sample was partial at 256 files.
+The three explicit entry points needed coverage for only three files.
+SQLite still scanned the 1,663-row file inventory three times to compute
+their counts. A narrow overlap sample also scanned the file path index.
+
+The store now selects the SQL for the requested scope. Explicit file sets
+use indexed membership. Directory scopes use two disjoint probes for the
+exact path and its descendants. This preserves literal path segments,
+including underscores and percent signs. Coverage still includes parse
+failures, while overlap checks eligibility before limiting its ordered
+sample. The repository root still requests the whole visible inventory.
+
+| Store operation | Previous median (ms) | Indexed median (ms) |
+| --- | ---: | ---: |
+| Coverage of `hashmarks/codemap/navigation_profile.py` | 3.589 | 0.093 |
+| Overlap file selection for the same path | 0.323 | 0.040 |
+| Coverage of the three entry point files | 5.385 | 0.532 |
+| Coverage of `hashmarks/adapters` | 3.602 | 0.212 |
+| Overlap file selection for `hashmarks/adapters` | 0.329 | 0.043 |
+
+These are local medians of 15 warm calls per store operation on copies
+of one closed index. They exclude synchronization, caller analysis and
+syntax comparison. The profile still synchronizes the workspace before
+measurement. All 13 measured queries, including root controls, returned
+identical rows in the same order. SQLite used path lookups for all 11
+non-root queries. The regression in `tests/test_navigation_index_coverage.py`
+also compares SQLite instruction counts before and after adding unrelated
+files on both sides of the selected path.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
