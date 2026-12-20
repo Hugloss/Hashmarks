@@ -341,10 +341,7 @@ class VerificationEcmascriptMixin:
                         "ecmascript-source-reference-hop-bound"
                     )
                     continue
-                if (
-                    self._verification_path_kind(path, reconcile=False)["kind"]
-                    == "verifier"
-                ):
+                if self._verification_reference_role(state, path) == "verifier":
                     yield path, name, via
                 else:
                     pending.append((path, (path, *via)))

@@ -17,6 +17,7 @@ from hashmarks.verification_nomination_validation import (
 )
 
 from .decision_session import ReadScopeOwner, decision_scoped, reconcile_decision
+from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 
 if TYPE_CHECKING:
     from .evidence_verification import RepositoryVerification
@@ -75,6 +76,21 @@ class VerificationMembershipMixin:
         ):
             return "mismatch"
         return "matched"
+
+    def _verification_inputs_current(
+        self, members: tuple[dict[str, object], ...]
+    ) -> bool:
+        """Check exact bytes and qualified absences without refreshing a pinned read."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryVerification", self)
+        for claimed in members:
+            observed, _ = self.source._bounded_source_observation(
+                str(claimed["path"]),
+                VERIFICATION_RELEVANCE_DEFAULTS.source_member_bytes,
+            )
+            if self._nomination_member_correspondence(claimed, observed) != "matched":
+                return False
+        return True
 
     def _observe_nomination_source_member(self, path: str) -> dict[str, object]:
         if TYPE_CHECKING:

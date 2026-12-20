@@ -1,10 +1,13 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 from hashmarks import CodeMap
+from hashmarks.codemap import verification_relevance_model
 from hashmarks.codemap.task_action_types import _TaskActionSelectionState
 from hashmarks.codemap.task_retrieval import _TaskRetrievalResult
+from hashmarks.codemap.verification_relevance_model import _VerificationInputs
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -131,3 +134,57 @@ def test_task_action_cache_is_not_reused_across_decision_sessions(
             codemap.tasks.action_map(task)
 
         assert calls == 2
+
+
+def test_unchanged_action_rechecks_each_verification_input_once(tmp_path: Path) -> None:
+    task = _repo(tmp_path)
+    (tmp_path / "pyproject.toml").write_text("[tool.pytest.ini_options]\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            earlier = cm.tasks.action_map(task)
+            with patch.object(
+                cm.source,
+                "_bounded_source_observation",
+                wraps=cm.source._bounded_source_observation,
+            ) as reads:
+                assert cm.tasks.action_map(task) == earlier
+            paths = [call.args[0] for call in reads.call_args_list]
+            assert {"pyproject.toml", "tests/pytest.ini", "tests/test_owner.py"} <= set(
+                paths
+            )
+            assert len(paths) == len(set(paths))
+            assert cm.reads.stats()["task_action_hit"] == 1
+
+
+def test_input_bound_disables_reuse_without_clipping_results(
+    tmp_path: Path, monkeypatch: MonkeyPatch
+) -> None:
+    task = _repo(tmp_path)
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        expected = cm.tasks.action_map(task)
+        monkeypatch.setattr(verification_relevance_model, "_MAX_REUSE_MEMBERS", 1)
+        with cm.reads.session():
+            assert cm.tasks.action_map(task) == expected
+            assert cm.tasks.action_map(task) == expected
+            assert cm.reads.stats()["task_action_hit"] == 0
+            assert cm.reads.stats()["task_action_miss"] == 2
+
+
+def test_uncertain_or_conflicting_inputs_cannot_authorize_a_hit() -> None:
+    absent = {"path": "pytest.ini", "state": "known-absent"}
+    for unsupported in (
+        None,
+        {"state": "known-absent"},
+        {"path": "other", "state": "unknown"},
+        {"path": "other", "state": "known-present"},
+        {"path": "other", "state": "known-absent", "member_revision": "a"},
+        {"path": "pytest.ini", "state": "known-present", "member_revision": "b"},
+    ):
+        inputs = _VerificationInputs()
+        inputs.record([absent, unsupported, absent])
+        assert inputs.claims() is None
+    inputs = _VerificationInputs()
+    inputs.record_support({"available": False})
+    assert inputs.claims() is None

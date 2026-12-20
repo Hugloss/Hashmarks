@@ -43,6 +43,7 @@ from .verification_reference_syntax import (
 )
 from .verification_relevance_model import (
     VerificationRequest,
+    _TaskVerificationRequest,
     _VerificationRelevanceState,
     verification_without_edit_owner,
 )
@@ -669,8 +670,8 @@ class RepositoryVerification(
     ) -> bool:
         """Qualify shared test helpers once per bounded reference observation."""
         if path not in state.reference_path_roles:
-            state.reference_path_roles[path] = str(
-                self._verification_path_kind(path, reconcile=False)["kind"]
+            state.reference_path_roles[path] = self._verification_reference_role(
+                state, path
             )
         kind = state.reference_path_roles[path]
         if kind == "unknown":
@@ -1063,23 +1064,28 @@ class RepositoryVerification(
             ),
             # This is repository-declared nomination availability. Installed
             # executables and physical commands are external consumer concerns.
-            "runner_available": self._verification_nomination_available(path),
+            "runner_available": self._verification_nomination_available(state, path),
             "supporting_source_members": self._verification_candidate_members(
                 state, path
             ),
             **self._verification_candidate_import_context(state, path),
         }
 
-    def _verification_nomination_available(self, path: str) -> bool:
+    def _verification_nomination_available(
+        self, state: _VerificationRelevanceState, path: str
+    ) -> bool:
         """Qualify optional availability without refreshing indexed selection."""
         assert self.reads.scope is not None
         try:
-            return bool(self.nomination(path)["available"])
+            nomination = self.nomination(path)
         except DecisionRefreshRequired:
             # The active parent scope keeps this probe non-mutating. A stale
             # source or manifest makes availability unqualified; the selection
             # owner retains its indexed binding and existing freshness fence.
-            return False
+            nomination = {"available": False}
+        if state.inputs is not None:
+            state.inputs.record_support(nomination)
+        return bool(nomination["available"])
 
     def _verification_candidate_members(
         self, state: _VerificationRelevanceState, path: str
@@ -1544,6 +1550,8 @@ class RepositoryVerification(
         )
         edit_path = str(edit.get("path") or "") if isinstance(edit, Mapping) else ""
         state = self._verification_state(request.query, edit_path, current_path, rows)
+        if isinstance(request, _TaskVerificationRequest):
+            state.inputs = request.inputs
         # A caller may have already pinned a member-only map. Never widen
         # that generation mid-read or turn its omissions into negative evidence.
         if not self.source.index.has_discovery_baseline():

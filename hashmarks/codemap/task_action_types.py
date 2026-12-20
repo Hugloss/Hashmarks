@@ -15,12 +15,18 @@ if TYPE_CHECKING:
     from .task_retrieval import _TaskRetrievalResult
 
 
+@dataclass(frozen=True, slots=True)
+class _TaskActionEntry:
+    action: TaskActionMap
+    verification_inputs: tuple[dict[str, object], ...]
+
+
 @dataclass
 class _TaskActionReuse:
     """Disposable task action reuse bound to one read scope."""
 
     scope: ReadScope | None = None
-    entries: dict[tuple[int, str, int, int], TaskActionMap] = field(
+    entries: dict[tuple[int, str, int, int], _TaskActionEntry] = field(
         default_factory=dict
     )
 
