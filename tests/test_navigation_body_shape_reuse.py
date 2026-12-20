@@ -9,6 +9,7 @@ from copy import copy
 from hashlib import sha256
 from itertools import islice
 from typing import TypeVar
+from unittest.mock import patch
 
 import pytest
 
@@ -147,6 +148,56 @@ def test_one_pass_shape_facts_preserve_full_observation(source: str) -> None:
     node = parse_python_ast(source).body[0]
     assert isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
     assert shape.observe_python_body(node) == _reference_observe(node)
+
+
+def test_plain_literals_need_only_the_exact_body_dump() -> None:
+    node = parse_python_ast(
+        r"""def f():
+    values = (True, 1, 1.0, False, 0, None, ..., 2j, 1e999, 0xff)
+    return values, "a'\n\x00☃", b'\xff', "", 1, f"prefix {values!r}"
+"""
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    expected = _reference_observe(node)
+    assert expected.exact and expected.shape and expected.literals
+    with patch.object(ast, "dump", wraps=ast.dump) as dump:
+        assert shape.observe_python_body(node) == expected
+    dump.assert_called_once()
+    assert isinstance(dump.call_args.args[0], ast.Module)
+
+
+def test_tagged_and_nonstandard_constants_keep_native_serialization() -> None:
+    class CustomConstant(ast.Constant):
+        pass
+
+    class CustomText(str):
+        pass
+
+    nodes = (
+        ast.Constant(value="text", kind="u"),
+        CustomConstant(value=1),
+        ast.Constant(value=CustomText("text")),
+    )
+    expected = [ast.dump(node) for node in nodes]
+    with patch.object(ast, "dump", wraps=ast.dump) as dump:
+        assert [shape._literal_dump(node) for node in nodes] == expected
+    assert [call.args[0] for call in dump.call_args_list] == list(nodes)
+
+
+def test_unqualified_scalar_format_falls_back_to_native_dump(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(shape, "_SCALAR_DUMP_TYPES", frozenset())
+    node = parse_python_ast("def f():\n    a = 1\n    return a, 'text'\n").body[0]
+    assert isinstance(node, ast.FunctionDef)
+    expected = _reference_observe(node)
+    with patch.object(ast, "dump", wraps=ast.dump) as dump:
+        assert shape.observe_python_body(node) == expected
+    assert [type(call.args[0]) for call in dump.call_args_list] == [
+        ast.Module,
+        ast.Constant,
+        ast.Constant,
+    ]
 
 
 _T = TypeVar("_T", bound=ast.AST)

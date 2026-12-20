@@ -139,6 +139,32 @@ def _digest(value: object) -> bytes:
     return sha256(repr(value).encode("utf-8")).digest()
 
 
+def _scalar_dump(value: object) -> str:
+    return f"Constant(value={value!r})"
+
+
+# Check the runtime's dump convention once per built-in scalar type. Retain
+# only types, never repository literals or their serialized values.
+_SCALAR_DUMP_TYPES = frozenset(
+    type(sample)
+    for sample in ("text", b"bytes", 1, 1.5, 1j, True, None, Ellipsis)
+    if ast.dump(ast.Constant(value=sample)) == _scalar_dump(sample)
+)
+
+
+def _literal_dump(node: ast.Constant) -> str:
+    """Preserve the private literal key without walking ordinary leaves twice."""
+    if (
+        type(node) is ast.Constant
+        and node._fields == ("value", "kind")
+        and node.kind is None
+        and hasattr(node, "value")
+        and type(node.value) in _SCALAR_DUMP_TYPES
+    ):
+        return _scalar_dump(node.value)
+    return ast.dump(node)
+
+
 @dataclass(frozen=True)
 class _BodyShape:
     bindings: dict[str, tuple[str, int]] | None
@@ -230,7 +256,7 @@ def _shape_observation(
     shape = _BodyShape(
         None if facts.has_comprehension else facts.bindings(parameters)
     ).value(block)
-    literals = tuple(ast.dump(item) for item in facts.literals)
+    literals = tuple(_literal_dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
         facts.node_count,
