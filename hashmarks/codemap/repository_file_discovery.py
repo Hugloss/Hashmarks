@@ -75,57 +75,77 @@ def _regular_file_size(path: Path) -> int | None:
     return info.st_size
 
 
-@lru_cache(maxsize=512)
-def _marker_path(directory: str, name: str) -> str:
-    return os.path.join(directory, name)
+@dataclass(frozen=True, slots=True)
+class _DirectoryPaths:
+    """Only spellings. Admission and filesystem status are never shared."""
+
+    directory: str
+    checkout: str
+    environment: str
 
 
-def _marker_exists(directory: Path, name: str) -> bool:
-    """Reuse the marker spelling across siblings, always probing its current state."""
-    parent = str(directory)
-    path = (
-        _marker_path(parent, name)
-        if len(parent) + len(name) <= 1024
-        else os.path.join(parent, name)
+def _marker_paths(path: str) -> _DirectoryPaths:
+    return _DirectoryPaths(
+        path, os.path.join(path, ".git"), os.path.join(path, _VENV_CONFIG)
     )
+
+
+_cached_marker_paths = lru_cache(maxsize=256)(_marker_paths)
+
+
+def _directory_paths(directory: Path) -> _DirectoryPaths:
+    path = str(directory)
+    if len(path) + len(_VENV_CONFIG) > 1024:
+        return _marker_paths(path)
+    return _cached_marker_paths(path)
+
+
+def _marker_exists(path: str) -> bool:
+    """Always probe the current marker, even between siblings."""
     try:
         os.stat(path)
     except (FileNotFoundError, NotADirectoryError):
         return False
     except OSError:
         # Preserve the host's Path.exists behaviour for other filesystem errors.
-        return (directory / name).exists()
+        return Path(path).exists()
     return True
 
 
-def _separate_tree(directory: Path) -> bool:
+def _separate_tree(paths: _DirectoryPaths) -> bool:
     """Stop before entering a nested checkout or a Python environment."""
-    if _marker_exists(directory, ".git"):
+    if _marker_exists(paths.checkout):
         return True
-    if not _marker_exists(directory, _VENV_CONFIG):
+    if not _marker_exists(paths.environment):
         return False
-    config = directory / _VENV_CONFIG
+    config = Path(paths.environment)
     # A config template alone does not establish an environment layout.
     return (
         config.is_file()
         and not config.is_symlink()
         and any(
             entry.is_dir() and not entry.is_symlink()
-            for entry in (directory / name for name in _VENV_SCRIPT_DIRS)
+            for entry in (config.parent / name for name in _VENV_SCRIPT_DIRS)
         )
     )
 
 
-def _tree_exclusion(path: Path) -> str | None:
+def _tree_exclusion(path: Path | _DirectoryPaths) -> str | None:
     """Reject links before testing directory markers through this component."""
     try:
-        mode = path.lstat().st_mode
+        mode = (
+            os.lstat(path.directory)
+            if isinstance(path, _DirectoryPaths)
+            else path.lstat()
+        ).st_mode
     except (FileNotFoundError, NotADirectoryError):
         return None
     if stat.S_ISLNK(mode):
         return "symlink-evidence-not-observed"
-    if stat.S_ISDIR(mode) and _separate_tree(path):
-        return "repository-evidence-not-admitted"
+    if stat.S_ISDIR(mode):
+        paths = path if isinstance(path, _DirectoryPaths) else _directory_paths(path)
+        if _separate_tree(paths):
+            return "repository-evidence-not-admitted"
     return None
 
 
@@ -144,12 +164,12 @@ def _directory_chain(workspace: _PathType, parent: str) -> Iterator[_PathType]:
 
 
 @lru_cache(maxsize=256)
-def _cached_ancestors(workspace: str, parent: str) -> tuple[Path, ...]:
+def _cached_ancestors(workspace: str, parent: str) -> tuple[_DirectoryPaths, ...]:
     """Key lexical paths by exact spelling, including case on Windows."""
-    return tuple(_directory_chain(Path(workspace), parent))
+    return tuple(map(_directory_paths, _directory_chain(Path(workspace), parent)))
 
 
-@lru_cache(maxsize=512)
+@lru_cache(maxsize=4096)
 def _cached_member_path(workspace: str, rel: str) -> Path:
     """Share only the lexical leaf. Its filesystem status needs a fresh probe."""
     return Path(workspace) / rel
@@ -246,7 +266,7 @@ class RepositoryFiles:
             return parent
         return rel
 
-    def _member_ancestors(self, rel: str) -> Iterable[Path]:
+    def _member_ancestors(self, rel: str) -> Iterable[_DirectoryPaths]:
         """Share lexical parents across siblings. Always probe with fresh stat calls."""
         parent = normalize_relative_path(rel).rpartition("/")[0]
         if not parent:
@@ -254,12 +274,15 @@ class RepositoryFiles:
         # Avoid retaining all prefixes of arbitrarily long or deep paths.
         root = str(self._workspace)
         if len(root) + len(parent) > 1024 or parent.count("/") >= 16:
-            return _directory_chain(self._workspace, parent)
+            return map(_directory_paths, _directory_chain(self._workspace, parent))
         return _cached_ancestors(root, parent)
 
     def _member_path(self, rel: str) -> Path:
         """Use the same workspace spelling for admission and source reads."""
-        member = normalize_relative_path(rel, allow_root=False)
+        return self._spelled_path(normalize_relative_path(rel, allow_root=False))
+
+    def _spelled_path(self, member: str) -> Path:
+        """Join a checked lookup key or an exact name from the directory walk."""
         root = str(self._workspace)
         if len(root) + len(member) > 1024:
             return self._workspace / member
@@ -270,9 +293,7 @@ class RepositoryFiles:
 
     def _path_exclusion(self, rel: str, *, check_leaf: bool = True) -> str | None:
         """Check each component in order, even when the file bytes still match."""
-        if self._is_internal(rel) or any(
-            part in _PRUNE_DIRS for part in rel.split("/")
-        ):
+        if self._is_internal(rel) or not _PRUNE_DIRS.isdisjoint(rel.split("/")):
             return "repository-evidence-not-admitted"
         for parent in self._member_ancestors(rel):
             if reason := _tree_exclusion(parent):
@@ -306,7 +327,7 @@ class RepositoryFiles:
             and (key := member_lookup_path(prefix + name)) is not None
             and not self._is_internal(key)
             and not (root_path / name).is_symlink()
-            and not _separate_tree(root_path / name)
+            and not _separate_tree(_directory_paths(root_path / name))
         )
 
     def _admitted_repository_file(
@@ -378,9 +399,8 @@ class RepositoryFiles:
                     if (stamp := _directory_stamp(root_path / name))
                 )
             for name in sorted(files):
-                item = self._admitted_repository_file(
-                    root_path / name, rel=prefix + name
-                )
+                rel = prefix + name
+                item = self._admitted_repository_file(self._spelled_path(rel), rel=rel)
                 if item is not None:
                     yield item
 
@@ -459,7 +479,7 @@ class RepositoryFiles:
             if previous.get(rel) == stamp:
                 current[rel] = stamp
                 continue
-            if rel and _separate_tree(directory):
+            if rel and _separate_tree(_directory_paths(directory)):
                 continue
             children, leaves = self._directory_entries(rel)
             pending.extend(child for child in children if child not in previous)

@@ -1119,6 +1119,34 @@ parent checks cost about 15 ms per request on this checkout.
 Run `python -m pytest -q tests/test_navigation_parent_admission.py` for
 the navigation, read-scope, synchronization and reopening regressions.
 
+## Warm path preparation after PR #609
+
+On `a2ac124` the warm production profile checked 1,664 indexed members.
+Sibling files shared the same ancestors, but each check still converted
+each parent to a host path and looked up both marker names separately.
+Discovery also rebuilt the paths of files it had just seen on the previous
+walk.
+
+RepositoryFiles now prepares the directory, `.git` and `pyvenv.cfg`
+spellings together. Discovery shares exact member spellings with later
+reads. A literal POSIX backslash stays distinct from a directory separator.
+The normalized spelling and member path caches each retain at most 4,096
+entries, up from 512. The 1,024-character path bounds and the limits of
+256 parent chains and 16 components per chain still apply. Larger working
+sets can evict paths and reduce the speedup.
+
+The two warm profiles issued the same ordered sequence of 22,112 workspace
+`stat` and `lstat` probes, including 10,742 marker probes. The comparison
+included each path and whether the probe followed links. All five CLI
+profiles agreed after accounting for implementation and derived identities.
+The index generation stayed unchanged. The parent substitution controls
+continued to reject all eight links, and both interrupted profiles matched
+fresh observations.
+
+Run `python -m pytest -q tests/test_repository_member_paths.py
+tests/test_navigation_parent_admission.py tests/test_repository_files_component.py`
+to check path reuse, mid-walk changes and read-scope freshness.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
