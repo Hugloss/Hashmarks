@@ -75,8 +75,8 @@ def test_sibling_probes_share_parents_and_skip_impossible_leaf_markers(
 
     assert chains.call_count == 1
     assert [call.args for call in markers.call_args_list] == [
-        (parent, ".git"),
-        (parent, "pyvenv.cfg"),
+        (str(parent / ".git"),),
+        (str(parent / "pyvenv.cfg"),),
     ] * 3
 
 
@@ -112,15 +112,15 @@ def test_parent_checks_survive_marker_permission_and_symlink_changes(
             marker.rmdir()
             assert cm.source.member(rel)[0] == earlier
 
-            lstat = Path.lstat
+            lstat = os.lstat
 
-            def blocked(path: Path) -> os.stat_result:
-                if path == parent:
+            def blocked(path: str | Path) -> os.stat_result:
+                if Path(path) == parent:
                     raise PermissionError("cannot inspect current parent")
                 return lstat(path)
 
             with monkeypatch.context() as limited:
-                limited.setattr(Path, "lstat", blocked)
+                limited.setattr(os, "lstat", blocked)
                 assert cm.source.member(rel)[0]["state"] == "unknown"
             parent.rmdir()
             parent.symlink_to("missing", target_is_directory=True)
@@ -164,7 +164,7 @@ def test_path_reuse_does_not_change_validation_or_truncate_deep_inputs(
     assert normalize_relative_path(path) == path
     ancestors = tuple(files._member_ancestors(path))
     assert len(ancestors) == 18
-    assert ancestors[-1] == tmp_path / parent
+    assert ancestors[-1].directory == str(tmp_path / parent)
 
 
 @pytest.mark.parametrize(
@@ -211,6 +211,42 @@ def test_sibling_marker_spellings_reuse_paths_but_recheck_membership(
         )
         == 1
     )
+
+
+def test_warm_walk_reuses_spellings_and_rechecks_each_parent(tmp_path: Path) -> None:
+    directory = tmp_path / "src/pkg"
+    directory.mkdir(parents=True)
+    for name in ("first.py", "second.py"):
+        (directory / name).write_bytes(b"pass\n")
+    files = RepositoryFiles(tmp_path)
+    first, second = files.iter_files()
+    (directory / "first.py").write_bytes(b"changed\n")
+    with patch.object(os, "lstat", wraps=os.lstat) as probes:
+        repeated = list(files.iter_files())
+    assert repeated[0].path is first.path
+    assert repeated[1].path is second.path
+    assert repeated[0].size == len(b"changed\n")
+    for parent in (tmp_path / "src", directory):
+        assert (
+            sum(str(call.args[0]) == str(parent) for call in probes.call_args_list) >= 2
+        )
+
+
+def test_warm_subtree_stops_before_probing_markers_through_link(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    directory = root / "src/pkg"
+    directory.mkdir(parents=True)
+    for name in ("first.py", "second.py"):
+        (directory / name).write_bytes(b"pass\n")
+    files = RepositoryFiles(root)
+    assert len(list(files.iter_files("src/pkg"))) == 2
+    walking = files.iter_files("src/pkg")
+    assert next(walking).rel == "src/pkg/first.py"
+    moved = tmp_path / "moved"
+    (root / "src").rename(moved)
+    (root / "src").symlink_to(moved, target_is_directory=True)
+    with patch.object(discovery, "_marker_exists", side_effect=AssertionError):
+        assert list(walking) == []
 
 
 def test_filename_parts_are_lexical_bounded_and_shared_across_readers() -> None:
