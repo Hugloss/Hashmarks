@@ -409,12 +409,7 @@ class RepositoryIndex(IndexWatchMixin):
         language = _language_for_path(admitted.path)
         if language is None:
             return None
-        try:
-            size = int(admitted.path.stat().st_size)
-        except OSError as exc:
-            if warnings is not None:
-                warnings.append(f"cannot stat {admitted.rel}: {exc}")
-            return None
+        size = admitted.size
         if size > self.max_index_bytes:
             if warnings is not None:
                 warnings.append(
