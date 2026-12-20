@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Repository discovery prepares parent paths once for sibling files in ordinary directories. Every file still gets fresh checks for symlinks, nested checkouts and Python environments.
 - Warm navigation profiles now fetch indexed file rows in batches when rechecking targets and overlap groups. Each source still gets its live admission and revision checks.
 - Repository admission now normalizes each file or directory name once per request. Parent and leaf checks still read current filesystem metadata, including when a link or checkout appears between files.
 - Repository discovery builds each child directory path once. On POSIX, it also rechecks literal backslash directories between files so a new symlink, nested checkout or Python environment stops the walk from admitting later siblings.

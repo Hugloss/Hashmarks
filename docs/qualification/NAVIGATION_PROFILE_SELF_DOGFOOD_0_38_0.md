@@ -1462,6 +1462,28 @@ store's 500-row query boundary, a smaller sample, edits, renames, deletion
 and policy changes. In `tests/test_navigation_target_reuse.py`, an edit
 after the batch read still invalidates the affected overlap groups.
 
+## Parent components after PR #620
+
+On the frozen `0e34774` checkout, discovery prepared ancestor paths 154
+times instead of 1,750. Each directory containing files could share its
+bounded tuple of parent paths across siblings. The walk still evaluated
+policy 1,750 times and made 4,215 component checks, 8,772 marker probes
+and 1,750 regular-file probes. Both versions returned the same 1,666
+indexable members in order and the same 172 directory stamps. The full
+warm profile preserved all 22,129 workspace metadata probes in order.
+
+The walk reuses only spellings. Long or deep paths get a new iterator for
+each file. If normalization changes the member name, admission checks
+the full lookup key and retains the physical spelling. A 36-case fixture
+compared the second sibling with a fresh walk across ordinary, deep, long
+and literal-backslash directories. Both versions produced the same results
+and probe traces, including permission errors and mid-walk changes to
+links, markers, policy and file size.
+
+Run `python -m pytest -q tests/test_repository_member_paths.py
+tests/test_repository_files_component.py tests/test_navigation_parent_admission.py`
+for parent reuse, pruning and live admission regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
