@@ -5,6 +5,7 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, BinaryIO, Protocol
 
+from .paths import native_file_path
 from .schema import DIGEST_ALGORITHM
 
 DEFAULT_CHUNK_SIZE = 1024 * 1024
@@ -66,7 +67,7 @@ def hash_file(
     chunk_size: int = DEFAULT_CHUNK_SIZE,
     domain: bytes = FILE_DOMAIN,
 ) -> Digest:
-    path = Path(path)
+    path = native_file_path(path)
     # buffering=0 avoids an extra Python buffering layer for large sequential
     # reads; the OS page cache still applies.
     with path.open("rb", buffering=0) as f:

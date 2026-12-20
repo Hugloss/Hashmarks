@@ -5,6 +5,14 @@ from functools import lru_cache
 from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 _GLOB_CHARS = frozenset("*?[")
+_NATIVE_PATH_TYPE = type(Path())
+
+
+def native_file_path(value: str | Path) -> Path:
+    """Reuse a native spelling without resolving it or trusting subclass I/O."""
+    if isinstance(value, str) or type(value) is not _NATIVE_PATH_TYPE:
+        return Path(value)
+    return value
 
 
 def _name_and_suffix(path: str) -> tuple[str, str]:
