@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation profiles skip Git base snapshot accounting while still synchronizing the workspace on every request and continuation. Explicit index syncs keep their existing Git behavior. Discovery now uses the same policy decision for admission and visibility on canonical file paths.
 - Scoped navigation profiles use the existing path index for coverage counts and overlap sampling. A request for a file, directory or explicit target set can skip unrelated file rows.
 - Task and search queries can discover newly added source files and tests without a full repository walk. After the initial sync, CodeMap checks directory metadata and lists changed directories and new subtrees. Older indexes need one full refresh to establish these hints.
 - Changing a task's result limit now preserves freshness checks for previously observed files. When a competing definition returns, task evidence can report ambiguity again without a manual repository sync.

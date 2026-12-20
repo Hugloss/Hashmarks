@@ -266,6 +266,8 @@ def test_current_map_validates_base_without_repeated_payload_or_path_reads(
     with CodeMap(repo) as cm:
         cold = cm.index.sync()
         first = cm.structure.navigation_profile(overlap=True)
+        # Only an explicit base observation primes the shared binding cache.
+        assert cm.index.sync().base_snapshot_reused == 2
         statements: list[str] = []
         cm.artifacts._db.set_trace_callback(statements.append)
         with patch.object(cm.store, "file_row", wraps=cm.store.file_row) as per_path:
@@ -326,3 +328,58 @@ def test_misbound_artifact_cannot_publish_into_an_empty_map(
         assert result.workspace_fingerprint == canonical.workspace_fingerprint
         assert result.base_snapshot_reused == result.reused_artifacts == 1
         assert result.parsed_artifacts == 1
+
+
+def test_navigation_sync_observes_workspace_without_git_snapshot_accounting(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from unittest.mock import patch
+
+    from hashmarks.codemap import indexing_lifecycle as lifecycle
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    base = git_base_identity(repo)
+    assert base is not None
+    snapshot = default_base_snapshot(repo, base)
+    with CodeMap(repo, state_dir=tmp_path / "state") as cm:
+        with (
+            patch.object(lifecycle, "git_base_identity", side_effect=AssertionError),
+            patch.object(lifecycle, "git_overlay_paths", side_effect=AssertionError),
+            patch.object(
+                lifecycle, "default_base_snapshot", side_effect=AssertionError
+            ),
+            patch.object(cm.artifacts, "binding", side_effect=AssertionError),
+        ):
+            first = cm.structure.navigation_profile(overlap=True)
+            assert cm.structure.navigation_profile(overlap=True) == first
+            assert not snapshot.exists()
+        explicit = cm.index.sync()
+        assert explicit.base_identity == base
+        assert explicit.overlay_paths == 0
+        assert snapshot.is_file()
+        clean = snapshot.read_bytes()
+        assert cm.index.sync().base_snapshot_reused == 2
+
+        source = repo / "a.py"
+        before = source.stat()
+        source.write_text("def alpha():\n    return 3\n")
+        os.utime(source, ns=(before.st_atime_ns, before.st_mtime_ns))
+        (repo / "b.py").unlink()
+        (repo / "extra.py").write_text("def extra(): return 42\n")
+        with patch.object(lifecycle, "git_overlay_paths", side_effect=AssertionError):
+            changed = cm.structure.navigation_profile(overlap=True)
+            assert changed["repository_identity"] != first["repository_identity"]
+            assert cm.store.paths() == {"a.py", "extra.py"}
+            assert cm.index.is_current("a.py")
+            assert cm.index.is_current("extra.py")
+            assert snapshot.read_bytes() == clean
+            observed = cm.index.publication_binding()
+        dirty = cm.index.sync()
+        assert (dirty.generation, dirty.workspace_fingerprint) == observed
+        assert dirty.base_identity == base
+        assert dirty.overlay_paths == 3
+        assert dirty.base_snapshot_reused == 0
+        assert cm.structure.navigation_profile(overlap=True) == changed

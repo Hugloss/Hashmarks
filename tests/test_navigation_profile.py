@@ -35,7 +35,7 @@ def test_profile_uses_one_sync_and_agrees_with_detail(tmp_path: Path) -> None:
     with _codemap(tmp_path) as cm:
         with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
             profile = cm.structure.navigation_profile(targets)
-            sync.assert_called_once_with()
+            sync.assert_called_once_with(include_base_snapshot=False)
         rows = assert_records(profile["targets"])
         assert [row["target"] for row in rows] == targets
         for target, row in zip(targets, rows, strict=True):
