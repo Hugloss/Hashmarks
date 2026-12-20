@@ -49,6 +49,27 @@ def configure_symbol_indexes(db: sqlite3.Connection) -> None:
             db.execute(definition)
 
 
+def _navigation_file_scope(
+    prefix: str, paths: Sequence[str] = ()
+) -> tuple[str, dict[str, str]]:
+    """Select source-visible members without scanning unrelated directories."""
+    visible = "SELECT path,language,parse_error FROM file_map WHERE evidence_visibility='source'"
+    if paths:
+        return (
+            f"{visible} AND path IN (SELECT value FROM json_each(:paths))",
+            {"paths": json.dumps(list(paths))},
+        )
+    if not prefix:
+        return visible, {}
+    # These binary ranges are disjoint. Separate probes let SQLite merge
+    # their ordered results and stop at the overlap limit.
+    return (
+        f"{visible} AND path=:root UNION ALL "
+        f"{visible} AND path>=:lower AND path<:upper",
+        {"root": prefix, "lower": prefix + "/", "upper": prefix + "0"},
+    )
+
+
 @dataclass(slots=True)
 class _DecodedSymbols:
     """Disposable SQLite row decoding for one store and publication."""
@@ -869,16 +890,10 @@ class WorkspaceMapQueryMixin:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         self._count_read("navigation_scope_counts")
+        scope, params = _navigation_file_scope(prefix, paths)
         with self._lock:
             rows = self._db.execute(
-                """WITH scoped AS (
-                     SELECT path,language,parse_error FROM file_map
-                     WHERE evidence_visibility='source' AND (
-                       (:explicit=0 AND (:root='' OR path=:root
-                         OR (path>=:lower AND path<:upper)))
-                       OR (:explicit=1 AND path IN (SELECT value FROM json_each(:paths)))
-                     )
-                   ), symbols AS (
+                f"""WITH scoped AS ({scope}), symbols AS (
                      SELECT s.path,COUNT(*) AS symbol_count,
                             SUM(s.kind IN ('function','method','class')) AS declarations,
                             SUM(s.kind IN ('function','method')) AS callable_count
@@ -908,13 +923,7 @@ class WorkspaceMapQueryMixin:
                    FROM scoped f LEFT JOIN symbols s ON s.path=f.path
                                  LEFT JOIN edges e ON e.path=f.path
                    GROUP BY f.language ORDER BY f.language""",
-                {
-                    "root": prefix,
-                    "lower": prefix + "/",
-                    "upper": prefix + "0",
-                    "explicit": bool(paths),
-                    "paths": json.dumps(list(paths)),
-                },
+                params,
             ).fetchall()
         return [dict(row) for row in rows]
 
@@ -922,21 +931,16 @@ class WorkspaceMapQueryMixin:
         """Read a deterministic prefix of visible parsed files for overlap evidence."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
         with self._lock:
             rows = self._db.execute(
-                """SELECT path FROM file_map f
-                   WHERE f.evidence_visibility='source' AND f.parse_error IS NULL
-                     AND (:root='' OR path=:root OR (path>=:lower AND path<:upper))
+                f"""SELECT path FROM ({scope}) f
+                   WHERE f.parse_error IS NULL
                      AND (f.language='python' OR EXISTS (
                        SELECT 1 FROM symbol s WHERE s.path=f.path
                        AND s.kind IN ('function','method','class')))
                    ORDER BY path LIMIT :bound""",
-                {
-                    "root": prefix,
-                    "lower": prefix + "/",
-                    "upper": prefix + "0",
-                    "bound": limit,
-                },
+                {**params, "bound": limit},
             ).fetchall()
         return [str(row[0]) for row in rows]
 
