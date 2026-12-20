@@ -1147,6 +1147,33 @@ Run `python -m pytest -q tests/test_repository_member_paths.py
 tests/test_navigation_parent_admission.py tests/test_repository_files_component.py`
 to check path reuse, mid-walk changes and read-scope freshness.
 
+## Python caller analysis after PR #610
+
+The wide production profile on `a487cd6` selected 16 of 4,807 eligible
+callables. On the first request against an existing index, the observer
+resolved 1,576 call targets. Caller analysis repeatedly inspected Python
+statements to find names that could shadow a declaration or import.
+
+The binding observer used to build a set of every statement in a nested
+definition, then iterate over those statements again to exclude them from
+the header. It now skips the body field directly. Decorators, defaults,
+base classes and other header fields keep their original order. Class
+construction still has a separate check for writes declared global.
+The write walk also skips recursion into literal and load-only leaves,
+while still checking assignments inside receivers, arguments and keywords.
+
+A separate traversal of all 280 production modules compared the names
+written by each statement, including order and duplicates. Across 5,688
+module, class and function scopes and 34,379 statements, both versions
+reported the same 26,566 writes. Calls to the write generator fell from
+492,177 to 225,583. This measures traversal work, not whole-request time.
+All five CLI profiles and both continuation samples matched after accounting
+for implementation and derived identities.
+
+Run `python -m pytest -q tests/test_python_binding_lazy_children.py
+tests/test_python_export_authority.py tests/test_python_expression_call_scope.py`
+for traversal order, scope boundaries and shadowing regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import ast
+from collections.abc import Iterator
+from copy import copy
+from unittest.mock import patch
 
 import pytest
 
+from hashmarks.codemap import python_exports
 from hashmarks.codemap.python_exports import (
     _binding_children,
     _binding_write_children,
     _binding_writes,
 )
+from hashmarks.python_ast_cache import parse_python_ast
 
 
 def _original_children(node: ast.AST) -> list[ast.AST]:
@@ -99,6 +104,69 @@ def test_annotation_only_preserves_remove_one_semantics_for_shared_ast() -> None
     assert original == [reused]
     actual = list(_binding_write_children(node, annotation_targets_bind=False))
     assert actual == original
+
+
+@pytest.mark.parametrize(
+    "header",
+    [
+        "def f(arg=(default := value))",
+        "async def f(arg=(default := value))",
+        "class C((base := Parent), metaclass=(meta := Factory))",
+    ],
+)
+def test_header_walk_keeps_order_without_iterating_the_suite(header: str) -> None:
+    class UnvisitedSuite(list[ast.stmt]):
+        def __iter__(self) -> Iterator[ast.stmt]:
+            raise AssertionError("the header walk entered the definition body")
+
+    node = parse_python_ast(
+        f"@decorate((setting := option))\n{header}:\n    nested = 1\n"
+    ).body[0]
+    assert isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
+    expected = _original_children(node)
+    node = copy(node)
+    node.body = UnvisitedSuite(node.body)
+    assert list(_binding_children(node)) == expected
+    names = list(_binding_writes(node, include_class_globals=False))
+    assert names == (
+        ["C", "base", "meta", "setting"]
+        if isinstance(node, ast.ClassDef)
+        else ["f", "default", "setting"]
+    )
+
+
+def test_write_walk_skips_loads_but_visits_receivers_and_call_arguments() -> None:
+    tree = parse_python_ast(
+        "result = (receiver := obj).run(0, (a := first), *args, "
+        "key=(b := second), **options)\ndel old\n"
+    )
+    with patch.object(python_exports, "_binding_writes", wraps=_binding_writes) as walk:
+        assert list(_binding_writes(tree)) == ["result", "receiver", "a", "b", "old"]
+    for call in walk.call_args_list:
+        node = call.args[0]
+        assert not isinstance(node, ast.Constant)
+        assert not (isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load))
+    for node in ast.walk(tree):
+        assert list(_binding_children(node)) == _original_children(node)
+
+
+def test_partial_expression_keeps_the_remaining_children_in_order() -> None:
+    call = parse_python_ast("service.send(payload, key=value)").body[0]
+    assert isinstance(call, ast.Expr) and isinstance(call.value, ast.Call)
+    partial = copy(call.value)
+    del partial.func
+    assert list(_binding_children(partial)) == _original_children(partial)
+
+
+def test_nested_class_global_writes_still_escape_to_module_scope() -> None:
+    tree = parse_python_ast(
+        "class Outer:\n"
+        "    class Inner:\n"
+        "        global exported\n"
+        "        exported = local = 1\n"
+    )
+    assert list(_binding_writes(tree)) == ["exported", "Outer"]
+    assert list(_binding_writes(tree, frozenset({"exported"}))) == ["exported"]
 
 
 def test_binding_observations_keep_legacy_result_on_multiple_scopes(

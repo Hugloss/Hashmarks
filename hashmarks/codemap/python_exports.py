@@ -200,11 +200,35 @@ def python_export_is_declaration(tree: ast.Module, exported_name: str) -> bool:
     return _export_binding(tree.body, exported_name).declaration is not None
 
 
+def _definition_header(
+    node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef,
+) -> Iterator[ast.AST]:
+    """Keep the parser's field order without enumerating the nested suite."""
+    for field_name, value in ast.iter_fields(node):
+        if field_name == "body":
+            continue
+        if isinstance(value, ast.AST):
+            yield value
+        elif isinstance(value, list):
+            for child in value:
+                if isinstance(child, ast.AST):
+                    yield child
+
+
 def _binding_children(node: ast.AST) -> Iterator[ast.AST]:
     """Visit direct children without allocating a list for every AST node."""
+    # Preserve parser order for common expression layouts, including every
+    # argument and keyword that may contain a named assignment.
+    try:
+        if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
+            return chain((node.func,), node.args, node.keywords)
+        if type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
+            return iter((node.value, node.ctx))
+    except AttributeError:
+        # A partial node can lack a field. iter_fields skips missing values.
+        pass
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        body = set(node.body)
-        return (child for child in ast.iter_child_nodes(node) if child not in body)
+        return _definition_header(node)
     if isinstance(node, ast.Lambda):
         return iter((node.args,))
     if isinstance(node, ast.comprehension):
@@ -292,6 +316,15 @@ def _binding_writes(
             if names is None or name in names
         )
     for child in _binding_write_children(node, annotation_targets_bind):
+        # Loads and literal leaves cannot bind a name. Avoid opening a
+        # recursive generator for each one, without skipping expressions
+        # that could contain a named assignment.
+        if (
+            not child._fields
+            or type(child) is ast.Constant
+            or (type(child) is ast.Name and isinstance(child.ctx, ast.Load))
+        ):
+            continue
         yield from _binding_writes(
             child,
             names,
