@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 
-from .decision_session import decision_scoped
+from .decision_session import search_scoped
 from .model import EvidenceVisibility, SearchHit
 from .query_primitives import _WORD_RE, _query_terms
 from .query_router import QueryRoute, route_query
@@ -202,7 +202,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         """Return the deterministic retrieval route without executing search."""
         return route_query(query)
 
-    @decision_scoped
+    @search_scoped
     def find(
         self,
         query: str,
@@ -211,7 +211,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
     ) -> tuple[SearchHit, ...]:
         return self._find_evidence(query, limit=limit).hits
 
-    @decision_scoped
+    @search_scoped
     def packet(
         self,
         query: str,

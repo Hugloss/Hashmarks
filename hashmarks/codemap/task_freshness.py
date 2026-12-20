@@ -52,6 +52,7 @@ class TaskFreshnessMixin:
         restored = self.source.reconcile_restored_contributors(
             sorted({*recent, *retrieval_recent, *active_stale})
         )
+        self.index.reconcile_new_files()
         return tuple(sorted({*active_stale, *restored}))
 
     def _remember_recent_paths(self, task: str, paths: Iterable[str]) -> None:

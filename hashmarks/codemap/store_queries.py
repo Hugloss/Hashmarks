@@ -116,6 +116,21 @@ class WorkspaceMapQueryMixin:
                 result.update(str(row[0]) for row in rows)
         return result
 
+    def unindexed_paths(self, paths: Sequence[str]) -> list[str]:
+        """Probe candidate names against the file_map primary key only."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        if not paths:
+            return []
+        with self._lock:
+            rows = self._db.execute(
+                """SELECT value FROM json_each(?) AS candidates
+                WHERE NOT EXISTS (SELECT 1 FROM file_map WHERE path=candidates.value)
+                ORDER BY value""",
+                (json.dumps(paths),),
+            )
+            return [str(row[0]) for row in rows]
+
     def file_reuse_rows(
         self, paths: Iterable[str]
     ) -> dict[str, tuple[str, str, str, str, bool]]:

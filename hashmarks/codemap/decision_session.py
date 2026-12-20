@@ -125,12 +125,17 @@ def reconcile_decision(
 
 
 def _decision_scoped(
-    method: Callable[Concatenate[_S, _P], _R], *, allow_incomplete: bool
+    method: Callable[Concatenate[_S, _P], _R],
+    *,
+    allow_incomplete: bool,
+    discover: bool = False,
 ) -> Callable[Concatenate[_S, _P], _R]:
     """Bind one public CodeMap decision to one freshness/readiness sample."""
 
     @wraps(method)
     def wrapped(self: _S, *args: _P.args, **kwargs: _P.kwargs) -> _R:
+        if discover and not self.reads.depth:
+            self.reads.index.reconcile_new_files()
         return self.reads.observe(
             lambda _scope: method(self, *args, **kwargs),
             _allow_incomplete=allow_incomplete,
@@ -144,6 +149,13 @@ def decision_scoped(
 ) -> Callable[Concatenate[_S, _P], _R]:
     """Bind a decision to one complete repository-intelligence generation."""
     return _decision_scoped(method, allow_incomplete=False)
+
+
+def search_scoped(
+    method: Callable[Concatenate[_S, _P], _R],
+) -> Callable[Concatenate[_S, _P], _R]:
+    """Discover additions before opening the outermost search decision."""
+    return _decision_scoped(method, allow_incomplete=False, discover=True)
 
 
 def incomplete_decision_scoped(

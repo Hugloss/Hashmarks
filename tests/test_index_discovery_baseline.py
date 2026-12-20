@@ -1,7 +1,7 @@
 """Member-only publication cannot establish the repository's verification scope."""
 
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import ANY, patch
 
 import pytest
 from contract_assertions import assert_object, assert_records
@@ -53,7 +53,7 @@ def test_scoped_source_then_repository_query_finds_the_existing_verifier(
             )
             assert relevance["candidate_count"] == 1
             assert assert_object(relevance["selected"])["path"] == "test_owner.py"
-            discover.assert_called_once_with()
+            discover.assert_called_once_with(directories=ANY)
     finally:
         surface.close()
 
@@ -85,7 +85,7 @@ def test_full_then_partial_sync_survives_reopen_but_clean_resets_discovery(
                 ]
                 == "selected"
             )
-            discover.assert_called_once_with()
+            discover.assert_called_once_with(directories=ANY)
 
 
 def test_pinned_partial_scope_cannot_prove_absence_or_change_the_generation(
