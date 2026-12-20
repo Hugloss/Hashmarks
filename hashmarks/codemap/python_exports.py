@@ -11,6 +11,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 from weakref import WeakKeyDictionary
 
+from hashmarks.python_ast_cache import iter_python_child_nodes
+
 from .model import symbol_occurrence_parts
 
 if TYPE_CHECKING:
@@ -217,16 +219,10 @@ def _definition_header(
 
 def _binding_children(node: ast.AST) -> Iterator[ast.AST]:
     """Visit direct children without allocating a list for every AST node."""
-    # Preserve parser order for common expression layouts, including every
-    # argument and keyword that may contain a named assignment.
-    try:
-        if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
-            return chain((node.func,), node.args, node.keywords)
-        if type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
-            return iter((node.value, node.ctx))
-    except AttributeError:
-        # A partial node can lack a field. iter_fields skips missing values.
-        pass
+    # Calls and attributes need all expression children and have no scope
+    # boundary of their own. Avoid testing each one for nested scopes.
+    if type(node) is ast.Call or type(node) is ast.Attribute:
+        return iter_python_child_nodes(node)
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         return _definition_header(node)
     if isinstance(node, ast.Lambda):
@@ -340,10 +336,10 @@ def _binding_write_children(
     # possible expression effects without assuming runtime annotation timing.
     children = _binding_children(node)
     if (
-        isinstance(node, ast.AnnAssign)
+        not annotation_targets_bind
+        and isinstance(node, ast.AnnAssign)
         and node.value is None
         and isinstance(node.target, ast.Name)
-        and not annotation_targets_bind
     ):
         # Keep the original remove-one semantics even for shared AST nodes.
         remaining = list(children)
