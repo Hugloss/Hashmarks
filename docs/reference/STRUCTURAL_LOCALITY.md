@@ -505,7 +505,10 @@ Replace `TOKEN` with the joined cursor from the first response.
 {"path": "src", "overlap": true, "overlap_preview": "wide", "overlap_cursor": "TOKEN"}
 ```
 
-Each request revalidates the bounded sample's source bytes. Compatible
+Each request revalidates the bounded sample's source bytes. For a partial
+sample, the cursor also binds each skipped position and its reason. Swapping
+two failures can invalidate a cursor even when the totals and visible groups
+are identical. Skipped names remain outside the public skip summary. Compatible
 observations may reuse derived groups in memory without rescanning their ASTs.
 A change to the repository,
 policy, provider, canonical parser signature, scope, scan bound or observed groups can
@@ -540,6 +543,17 @@ Hashmarks does **not** infer that a helper is a good abstraction, that a wrapper
 ## Fresh measurement
 
 The CLI/API performs an explicit CodeMap sync by default before producing the packet. The packet therefore records `freshness.state = "current"` with basis `explicit-sync`.
+
+Python call resolution can depend on files outside the measured declaration
+spans. The first syntax read of each such file checks current readability,
+including on another request in a caller-held read session. A retained
+navigation target measurement requires the same qualified source bytes and
+grammar for all its Python call inputs, including aliases, re-exports and
+unresolved candidates. A failed, conflicting or noncanonical input prevents
+retention. The existing limit of 64 measured files and a separate limit of
+512 distinct call inputs bound reuse. Exceeding either limit still permits
+the ordinary measurement. Checking a caller adds no declaration lines to the
+displayed context.
 
 The Python API may request `refresh=False` for diagnostic use. Such a packet retains the ordinary observer freshness state and may be `unknown` or `stale`. Consumers that need architectural authority should fail closed on non-current evidence.
 
