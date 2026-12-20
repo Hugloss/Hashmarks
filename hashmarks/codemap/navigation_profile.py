@@ -13,6 +13,7 @@ from hashmarks._version import __version__
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
+from hashmarks.python_ast_cache import python_syntax_key
 
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
@@ -50,6 +51,7 @@ class _NavigationTargetSnapshot:
     summary: dict[str, object]
     source_sizes: dict[str, int]
     line_bounds: dict[str, int]
+    call_inputs: dict[str, tuple[str, bytes]]
 
 
 @dataclass(frozen=True)
@@ -201,8 +203,9 @@ def _validated_target_snapshot(
     cached = structure._navigation_target_snapshot
     if not isinstance(cached, _NavigationTargetSnapshot) or cached.key != key:
         return None
-    for path, size in cached.source_sizes.items():
-        structure.source.ensure_current(path)
+    for path in sorted(cached.source_sizes.keys() | cached.call_inputs.keys()):
+        if path in cached.source_sizes:
+            structure.source.ensure_current(path)
         member, raw = source_member_once(
             structure.source, path, max_bytes=structure.index.max_index_bytes
         )
@@ -212,7 +215,12 @@ def _validated_target_snapshot(
         if (
             row.get("parse_error") is not None
             or row.get("evidence_visibility") != EvidenceVisibility.SOURCE.value
-            or len(raw) != size
+            or (path in cached.source_sizes and len(raw) != cached.source_sizes[path])
+        ):
+            return None
+        if (
+            path in cached.call_inputs
+            and python_syntax_key(raw) != cached.call_inputs[path]
         ):
             return None
     return (
@@ -243,17 +251,18 @@ def _target_measurements(
     symbols: dict[str, LocalityNode] = {}
     paths: set[str] = set()
     reuse = LocalityReadReuse(require_parsed_source=True)
-    for target in targets:
-        row, nodes, verifiers = _measure(structure, target, reuse)
-        path = nodes[0]["path"]
-        row["file"] = {
-            name: value
-            for name, value in reuse.files[path].items()
-            if name != "_line_bound"
-        }
-        rows.append(row)
-        symbols.update((node["symbol_id"], node) for node in nodes)
-        paths.update(verifiers)
+    with structure.imports._observe_call_inputs() as inputs:
+        for target in targets:
+            row, nodes, verifiers = _measure(structure, target, reuse)
+            path = nodes[0]["path"]
+            row["file"] = {
+                name: value
+                for name, value in reuse.files[path].items()
+                if name != "_line_bound"
+            }
+            rows.append(row)
+            symbols.update((node["symbol_id"], node) for node in nodes)
+            paths.update(verifiers)
     summary: dict[str, object] = {
         "symbol_count": len(symbols),
         "file_count": len({node["path"] for node in symbols.values()}),
@@ -269,11 +278,17 @@ def _target_measurements(
             line_bounds[path] = lines
     if (
         targets
+        and inputs.reusable
         and len(reuse.files) <= _MAX_CACHED_TARGET_FILES
         and len(source_sizes) == len(reuse.files)
     ):
         structure._navigation_target_snapshot = _NavigationTargetSnapshot(
-            key, tuple(deepcopy(rows)), deepcopy(summary), source_sizes, line_bounds
+            key,
+            tuple(deepcopy(rows)),
+            deepcopy(summary),
+            source_sizes,
+            line_bounds,
+            inputs.keys,
         )
     return rows, summary, line_bounds
 
@@ -286,6 +301,9 @@ def _profile(
     file_limit: int,
     overlap_preview: str | None,
 ) -> dict[str, object]:
+    scope = structure.reads.scope
+    assert scope is not None
+    scope._source_member_reads.discard_members()
     eligible, targets = selection.choose(structure)
     fingerprint = structure.index.publication_binding()[1]
     if not fingerprint:

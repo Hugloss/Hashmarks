@@ -93,6 +93,14 @@ def python_ast_signature() -> str:
     return f"hashmarks.python-source.v3:{sys.implementation.name}:{version}"
 
 
+def python_syntax_key(raw: bytes, *, grammar: str | None = None) -> tuple[str, bytes]:
+    """Identify exact parser input before decoding or normalizing newlines."""
+    return (
+        python_ast_signature() if grammar is None else grammar,
+        hashlib.sha256(raw).digest(),
+    )
+
+
 def qualify_python_source_encoding(
     text: str, *, raw: bytes | None = None, filename: str = "<unknown>"
 ) -> None:
@@ -330,9 +338,7 @@ def _metadata(path: Path) -> _FileIdentity:
     )
 
 
-# Large modules expand to many times their source size in CPython nodes.
-@lru_cache(maxsize=16)
-def _cached_source(
+def _stable_source(
     absolute_path: str,
     identity: _FileIdentity,
     encoding: str,
@@ -360,8 +366,12 @@ def _cached_source(
         _filename=absolute_path,
         _text=text,
         identity=identity,
-        _syntax_key=(grammar, hashlib.sha256(raw).digest()),
+        _syntax_key=python_syntax_key(raw, grammar=grammar),
     )
+
+
+# Large modules expand to many times their source size in CPython nodes.
+_cached_source = lru_cache(maxsize=16)(_stable_source)
 
 
 def read_python_source(
@@ -370,6 +380,7 @@ def read_python_source(
     encoding: str = "utf-8",
     errors: str = "strict",
     max_attempts: int = 3,
+    fresh: bool = False,
 ) -> PythonSourceSnapshot:
     """Read the exact member before deciding whether syntax needs to be built.
 
@@ -377,16 +388,16 @@ def read_python_source(
     never becomes repository identity authority: callers still observe a miss
     whenever device/inode/size/mtime/ctime changes, and a concurrent edit
     during the read is retried rather than cached as a stable snapshot.
+    A fresh read also rechecks availability when the metadata is unchanged.
     """
     absolute = os.path.abspath(os.fspath(path))
     candidate = Path(absolute)
+    read = _stable_source if fresh else _cached_source
     last_error: UnstablePythonSourceError | None = None
     for _ in range(max_attempts):
         identity = _metadata(candidate)
         try:
-            return _cached_source(
-                absolute, identity, encoding, errors, python_ast_signature()
-            )
+            return read(absolute, identity, encoding, errors, python_ast_signature())
         except UnstablePythonSourceError as exc:
             last_error = exc
     if last_error is not None:

@@ -4,13 +4,20 @@ import ast
 import os
 import posixpath
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
 from itertools import islice, pairwise
 from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
-from hashmarks.python_ast_cache import parse_python_ast, read_python_ast
+from hashmarks.paths import is_canonical_member_path
+from hashmarks.python_ast_cache import (
+    parse_python_ast,
+    read_python_ast,
+    read_python_source,
+)
 
 from .go_module_declaration import declared_go_module
 from .python_call_bindings import (
@@ -253,6 +260,37 @@ class _CallReferenceSearch:
         return self.rows, sorted(self.reasons)
 
 
+_MAX_CACHED_CALL_INPUTS = 512
+
+
+@dataclass(slots=True)
+class _PythonCallInputs:
+    """Track actual syntax inputs, including aliases and rejected candidates."""
+
+    keys: dict[str, tuple[str, bytes]] = field(default_factory=dict)
+    reusable: bool = True
+    active: bool = True
+
+    def read(self, workspace: Path, path: str) -> PythonAstSnapshot:
+        # A previous parser hit cannot establish readability for this request.
+        previous = self.keys.get(path)
+        source = read_python_source(workspace / path, fresh=previous is None)
+        if previous is not None and source.syntax_key != previous:
+            # The cached parse and the first stable read disagree.
+            self.reusable = False
+            source = read_python_source(workspace / path, fresh=True)
+        if previous is None:
+            if len(self.keys) < _MAX_CACHED_CALL_INPUTS and is_canonical_member_path(
+                path
+            ):
+                self.keys[path] = source.syntax_key
+            else:
+                # Literal host spellings can still inform locality, but cannot
+                # be revalidated through a different repository lookup key.
+                self.reusable = False
+        return source.parsed
+
+
 class RepositoryImports:
     """Own bounded repository import, alias and re-export identity."""
 
@@ -265,6 +303,29 @@ class RepositoryImports:
         self.reads = source.reads
         self.store = source.store
         self.workspace = source.workspace
+        self._call_inputs: ContextVar[_PythonCallInputs | None] = ContextVar(
+            "python_call_inputs", default=None
+        )
+
+    @contextmanager
+    def _observe_call_inputs(self) -> Iterator[_PythonCallInputs]:
+        inputs = _PythonCallInputs()
+        token = self._call_inputs.set(inputs)
+        try:
+            yield inputs
+        finally:
+            inputs.active = False
+            self._call_inputs.reset(token)
+
+    def _read_python_ast(self, path: str) -> PythonAstSnapshot:
+        inputs = self._call_inputs.get()
+        if inputs is None or not inputs.active:
+            return read_python_ast(self.workspace / path)
+        try:
+            return inputs.read(self.workspace, path)
+        except (OSError, UnicodeError, SyntaxError, ValueError):
+            inputs.reusable = False
+            raise
 
     """Own repository import/re-export identity resolution for CodeMap evidence."""
 
@@ -320,7 +381,7 @@ class RepositoryImports:
         ):
             return [], {"source-unavailable"}
         try:
-            snapshot = read_python_ast(self.workspace / path)
+            snapshot = self._read_python_ast(path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], {"source-unavailable"}
         candidates = python_import_alias_targets(snapshot.tree, name)
@@ -654,7 +715,7 @@ class RepositoryImports:
     ) -> PythonAstSnapshot | None:
         """A syntactic export does not survive competing namespace writes."""
         try:
-            snapshot = read_python_ast(self.workspace / path)
+            snapshot = self._read_python_ast(path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return None
         if python_local_call_bindings(snapshot).module_name_changed(name):
@@ -878,7 +939,7 @@ class RepositoryImports:
         if not facade_path.endswith(".py") or not exported_name:
             return []
         try:
-            tree = read_python_ast(self.workspace / facade_path).tree
+            tree = self._read_python_ast(facade_path).tree
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return []
         return python_reexport_targets(tree, exported_name)
@@ -908,7 +969,7 @@ class RepositoryImports:
             return PythonExportBinding("unknown")
         self.source.ensure_current(facade_path)
         try:
-            snapshot = read_python_ast(self.workspace / facade_path)
+            snapshot = self._read_python_ast(facade_path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return PythonExportBinding("unknown")
         exports = python_export_bindings(
@@ -1005,7 +1066,7 @@ class RepositoryImports:
             return None
         owner = owners[0]
         try:
-            tree = read_python_ast(self.workspace / owner).tree
+            tree = self._read_python_ast(owner).tree
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return None
 

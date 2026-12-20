@@ -14,7 +14,6 @@ from hashmarks.operation_contract import (
 )
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
-from hashmarks.python_ast_cache import read_python_ast
 
 from .decision_session import ReadScopeOwner, decision_scoped
 from .model import EvidenceVisibility
@@ -206,7 +205,7 @@ class RepositoryStructure(ReadScopeOwner):
 
     def _python_snapshot(self, path: str) -> PythonAstSnapshot | None:
         try:
-            return read_python_ast(self.workspace / path)
+            return self.imports._read_python_ast(path)
         except (OSError, SyntaxError, UnicodeError, ValueError):
             return None
 
@@ -975,7 +974,8 @@ class RepositoryStructure(ReadScopeOwner):
         )
         if refresh:
             self.index.sync()
-        with self.reads.session():
+        with self.reads.session() as scope, self.imports._observe_call_inputs():
+            scope._source_member_reads.discard_members()
             if result_mode == "relationships":
                 result = semantic_relationship_observation(
                     self, exact_relationship_target(self, target), captures
