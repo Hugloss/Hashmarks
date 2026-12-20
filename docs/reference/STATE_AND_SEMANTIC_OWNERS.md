@@ -539,12 +539,18 @@ device, inode, modification time and change time of traversed directories
 in the existing CodeMap metadata. Before an unpinned task or search,
 RepositoryFiles checks these hints and lists changed directories and new
 subtrees. RepositoryIndex queries the existing file inventory and sends new
-paths through normal scoped sync. The hints confer no file identity, negative
+paths and previously tracked directories that left the sample through
+normal scoped sync. The hints confer no file identity, negative
 evidence or additional coverage. The index publishes them with the full
 baseline and conditionally replaces them after successful incremental checks.
 Missing or invalid hints on an older full baseline require one full refresh.
 
-This check targets additions. It depends on directory metadata changing
+RepositoryFiles checks parent components in order before probing markers
+or accepting the leaf. The analysis scope binds the exclusion of symlinks
+at every component, so old maps requalify rows on first use. A matching
+file digest alone cannot preserve admission through a replaced parent.
+
+The check for additions depends on directory metadata changing
 when entries change. It cannot detect every edit to an existing file or
 replace a caller's explicit sync on a filesystem that conceals changes.
 Existing contributor checks, policy reconciliation, daemon observations

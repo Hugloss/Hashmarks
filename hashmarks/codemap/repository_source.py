@@ -391,11 +391,10 @@ class RepositorySource(
 
     def _member_path_problem(self, rel: str, path: Path) -> tuple[str, str] | None:
         if not self.files.is_admitted(rel):
-            return "unsupported", "repository-evidence-not-admitted"
+            # A second probe can explain rejection but cannot reverse it.
+            reason = self.files._path_exclusion(rel)
+            return "unsupported", reason or "repository-evidence-not-admitted"
         try:
-            for parent in self.files._member_ancestors(rel):
-                if stat.S_ISLNK(parent.lstat().st_mode):
-                    return "unsupported", "symlink-evidence-not-observed"
             mode = path.lstat().st_mode
             if stat.S_ISLNK(mode):
                 return "unsupported", "symlink-evidence-not-observed"

@@ -116,15 +116,17 @@ def _separate_tree(directory: Path) -> bool:
     )
 
 
-def _leaf_separate_tree(path: Path) -> bool:
-    """A missing entry or regular file cannot contain checkout or venv markers."""
+def _tree_exclusion(path: Path) -> str | None:
+    """Reject links before testing directory markers through this component."""
     try:
-        mode = os.lstat(path).st_mode
+        mode = path.lstat().st_mode
     except (FileNotFoundError, NotADirectoryError):
-        return False
-    except OSError:
-        return _separate_tree(path)
-    return not stat.S_ISREG(mode) and _separate_tree(path)
+        return None
+    if stat.S_ISLNK(mode):
+        return "symlink-evidence-not-observed"
+    if stat.S_ISDIR(mode) and _separate_tree(path):
+        return "repository-evidence-not-admitted"
+    return None
 
 
 _PathType = TypeVar("_PathType", bound=PurePath)
@@ -266,20 +268,26 @@ class RepositoryFiles:
     def is_admitted(self, rel: str) -> bool:
         return self._admitted_decision(normalize_relative_path(rel)) is not None
 
+    def _path_exclusion(self, rel: str, *, check_leaf: bool = True) -> str | None:
+        """Check each component in order, even when the file bytes still match."""
+        if self._is_internal(rel) or any(
+            part in _PRUNE_DIRS for part in rel.split("/")
+        ):
+            return "repository-evidence-not-admitted"
+        for parent in self._member_ancestors(rel):
+            if reason := _tree_exclusion(parent):
+                return reason
+        if check_leaf and rel:
+            return _tree_exclusion(self._member_path(rel))
+        return None
+
     def _admitted_decision(
         self, rel: str, *, check_leaf: bool = True
     ) -> PolicyDecision | None:
-        if (
-            self._is_internal(rel)
-            or any(part in _PRUNE_DIRS for part in rel.split("/"))
-            or any(_separate_tree(parent) for parent in self._member_ancestors(rel))
-        ):
-            return None
-        # A separate regular-file check can qualify the exact leaf only.
-        if check_leaf and rel and _leaf_separate_tree(self._member_path(rel)):
-            return None
         decision = self.decide(rel)
-        return decision if decision.index else None
+        if not decision.index or self._path_exclusion(rel, check_leaf=check_leaf):
+            return None
+        return decision
 
     def relative_path(self, path: Path) -> str | None:
         try:
@@ -334,9 +342,9 @@ class RepositoryFiles:
     def _repository_walk_root(self, prefix: str) -> Path | None:
         rel = normalize_relative_path(prefix, allow_root=True)
         root = self._workspace if not rel else self._workspace / rel
-        if root.is_symlink():
-            return None
         if rel and not self.is_admitted(rel):
+            return None
+        if root.is_symlink():
             return None
         return root
 

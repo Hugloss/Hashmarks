@@ -21,7 +21,7 @@ def test_admission_and_stable_reads_share_only_the_lexical_leaf(tmp_path: Path) 
         with (
             cm.reads.session(),
             patch.object(
-                discovery, "_leaf_separate_tree", wraps=discovery._leaf_separate_tree
+                discovery, "_tree_exclusion", wraps=discovery._tree_exclusion
             ) as leaves,
             patch.object(
                 cm.source.file_store, "_metadata", wraps=cm.source.file_store._metadata
