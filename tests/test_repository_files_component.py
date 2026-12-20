@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 import pytest
 
+from hashmarks.codemap import repository_file_discovery as discovery
 from hashmarks.codemap.model import EvidenceVisibility
 from hashmarks.codemap.repository_file_discovery import RepositoryFiles
 
@@ -94,6 +95,60 @@ def test_walk_checks_ancestors_again_when_an_environment_appears_mid_walk(
     assert files.visible_file("tools/before.py") is None
     marker.unlink()
     assert files.visible_file("tools/later.py") is not None
+
+
+@pytest.mark.skipif(sys.platform == "win32", reason="literal POSIX backslash")
+@pytest.mark.parametrize("change", ["checkout", "environment", "link"])
+def test_walk_rechecks_literal_directory_between_siblings(
+    tmp_path: Path, change: str
+) -> None:
+    root = tmp_path / "repo"
+    directory = root / r"src\pkg"
+    (directory / "bin").mkdir(parents=True)
+    for name in ("a.py", "b.py"):
+        (directory / name).write_text("pass\n")
+    files = RepositoryFiles(root)
+    walking = files.iter_files()
+    assert next(walking).rel == r"src\pkg/a.py"
+    if change == "checkout":
+        (directory / ".git").write_text("gitdir: ../nested\n")
+    elif change == "environment":
+        (directory / "pyvenv.cfg").write_text("home = /external/python\n")
+    else:
+        moved = directory.rename(tmp_path / "moved")
+        directory.symlink_to(moved, target_is_directory=True)
+    assert list(walking) == []
+    assert list(files.iter_files()) == []
+
+
+def test_walk_reuses_child_path_for_pre_descent_stamp(tmp_path: Path) -> None:
+    child = tmp_path / "pkg"
+    child.mkdir()
+    files = RepositoryFiles(tmp_path)
+    with (
+        patch.object(
+            Path, "is_symlink", autospec=True, side_effect=Path.is_symlink
+        ) as links,
+        patch.object(
+            discovery, "_directory_stamp", wraps=discovery._directory_stamp
+        ) as stamps,
+    ):
+        assert list(files.iter_files(directories={})) == []
+    [checked] = [call.args[0] for call in links.call_args_list if call.args[0] == child]
+    [sampled] = [
+        call.args[0] for call in stamps.call_args_list if call.args[0] == child
+    ]
+    assert checked is sampled
+
+
+def test_relative_path_requires_whole_workspace_components(tmp_path: Path) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    files = RepositoryFiles(root)
+    assert files.relative_path(root) == ""
+    assert files.relative_path(root / "Δ/ name.py") == "Δ/ name.py"
+    assert files.relative_path(tmp_path / "repo-other/name.py") is None
+    assert files.relative_path(Path("relative.py")) is None
 
 
 @pytest.mark.parametrize("prefix", ["", "src/package"])

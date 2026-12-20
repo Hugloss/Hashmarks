@@ -153,7 +153,7 @@ _PathType = TypeVar("_PathType", bound=PurePath)
 
 
 def _directory_chain(workspace: _PathType, parent: str) -> Iterator[_PathType]:
-    """Yield each component of a normalized directory below the workspace."""
+    """Yield each component of a slash-delimited directory below the workspace."""
     # Join whole prefixes like the final member. A later component such as
     # "d:src" joined on its own would reset the drive on Windows.
     end = parent.find("/")
@@ -267,8 +267,11 @@ class RepositoryFiles:
         return rel
 
     def _member_ancestors(self, rel: str) -> Iterable[_DirectoryPaths]:
-        """Share lexical parents across siblings. Always probe with fresh stat calls."""
         parent = normalize_relative_path(rel).rpartition("/")[0]
+        return self._directory_ancestors(parent)
+
+    def _directory_ancestors(self, parent: str) -> Iterable[_DirectoryPaths]:
+        """Share exact parent spellings across siblings, never their stat results."""
         if not parent:
             return ()
         # Avoid retaining all prefixes of arbitrarily long or deep paths.
@@ -311,6 +314,13 @@ class RepositoryFiles:
         return decision
 
     def relative_path(self, path: Path) -> str | None:
+        # Walked directories normally have exactly the workspace's component
+        # spelling. Avoid building intermediate parents to find that prefix.
+        root = self._workspace.parts
+        parts = path.parts
+        if parts[: len(root)] == root:
+            return "/".join(parts[len(root) :])
+        # Keep pathlib's host-specific handling of different spellings.
         try:
             value = path.relative_to(self._workspace).as_posix()
         except ValueError:
@@ -318,17 +328,33 @@ class RepositoryFiles:
         return "" if value == "." else value
 
     def _prune_discovery_dirs(
-        self, root_path: Path, prefix: str, dirs: list[str]
+        self,
+        root_path: Path,
+        prefix: str,
+        dirs: list[str],
+        directories: DirectoryStamps | None = None,
     ) -> None:
-        dirs[:] = sorted(
-            name
-            for name in dirs
-            if name not in _PRUNE_DIRS
-            and (key := member_lookup_path(prefix + name)) is not None
-            and not self._is_internal(key)
-            and not (root_path / name).is_symlink()
-            and not _separate_tree(_directory_paths(root_path / name))
-        )
+        kept: dict[str, Path] = {}
+        for name in dirs:
+            if name in _PRUNE_DIRS:
+                continue
+            key = member_lookup_path(prefix + name)
+            if key is None or self._is_internal(key):
+                continue
+            # Use the actual directory spelling, even if the lookup key
+            # normalized a literal backslash on a POSIX host.
+            child = root_path / name
+            if not child.is_symlink() and not _separate_tree(_directory_paths(child)):
+                kept[name] = child
+        dirs[:] = sorted(kept)
+        if directories is not None:
+            # Sample before os.walk lists this child. A concurrent addition
+            # after enumeration must remain visible on the next check.
+            directories.update(
+                (prefix + name, stamp)
+                for name in dirs
+                if (stamp := _directory_stamp(kept[name]))
+            )
 
     def _admitted_repository_file(
         self,
@@ -350,6 +376,14 @@ class RepositoryFiles:
             return None
         if key != rel:
             decision = self.decide(rel)
+            # A POSIX directory can contain a literal backslash. Its lookup
+            # spelling checked a different chain, so recheck the walked parents
+            # too, after policy evaluation and before inspecting the leaf.
+            parent = rel.rpartition("/")[0]
+            if "\\" in parent and any(
+                _tree_exclusion(item) for item in self._directory_ancestors(parent)
+            ):
+                return None
         size = _regular_file_size(path)
         if size is None:
             return None
@@ -389,15 +423,7 @@ class RepositoryFiles:
                 dirs.clear()
                 continue
             prefix = root_rel + "/" if root_rel else ""
-            self._prune_discovery_dirs(root_path, prefix, dirs)
-            if directories is not None:
-                # Sample before os.walk lists this child. A concurrent addition
-                # after enumeration must remain visible on the next check.
-                directories.update(
-                    (prefix + name, stamp)
-                    for name in dirs
-                    if (stamp := _directory_stamp(root_path / name))
-                )
+            self._prune_discovery_dirs(root_path, prefix, dirs, directories)
             for name in sorted(files):
                 rel = prefix + name
                 item = self._admitted_repository_file(self._spelled_path(rel), rel=rel)

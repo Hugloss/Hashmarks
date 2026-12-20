@@ -1375,6 +1375,36 @@ Run `python -m pytest -q tests/test_digest_path_reuse.py
 tests/test_file_store_bounded_reads.py tests/test_navigation_parent_admission.py`
 for path reuse, stable-read and link-replacement regressions.
 
+## Repository discovery after PR #617
+
+Two warmed CPython 3.14.8 processes on Linux alternated request order on
+the same two CPUs. Each used its own copy of one closed index of `03c6a7a`.
+The production profile covered `hashmarks` with 16 targets, a 1,024-file
+overlap limit and wide previews. The stages below are nested.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Repository discovery | 56.37 ms | 50.06 ms | 32 of 32 |
+| Synchronization | 99.99 ms | 92.72 ms | 32 of 32 |
+| Full warm profile | 163.39 ms | 155.92 ms | 32 of 32 |
+
+Discovery projected exact workspace prefixes from path components and
+reused each child path for link checks, marker checks and the directory
+stamp taken before descent. On this tree, directory joins fell from 513
+to 171 and `Path.relative_to` calls from 172 to zero. Both versions
+returned the same 1,666 members and 172 directory stamps. The warm profile
+made the same 22,129 metadata probes in the same order.
+
+The walk holds child paths only while processing their parent. Sharing the
+4,096-entry file cache with directories slowed a separate 4,000-file fixture
+by evicting file paths. With parent-local reuse, its median walk took
+86.66 ms of CPU time against 91.94 ms before (eight pairs).
+
+On POSIX, a lookup key can map a literal backslash to a separator.
+`tests/test_repository_files_component.py` checks that the walk also
+rechecks the actual parent if a link, checkout or environment appears
+between siblings. All three cases now agree with a fresh walk.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
