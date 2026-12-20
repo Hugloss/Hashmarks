@@ -811,6 +811,42 @@ the same index preserved the packets after rebinding producer identities.
 Run `python -m pytest -q tests/test_unicode_*.py` to exercise the ownership,
 language and lookup bounds regressions.
 
+## Indexed Unicode lookup after PR #601
+
+The preceding fix compared Unicode spellings correctly but evaluated
+Python's `str.lower` on stored rows at query time. The two existing SQLite
+expression indexes now store that same comparison key for names and
+qualified names. The lookup combines matching row IDs before ordering
+and limiting the results. A declaration matching both keys appears once.
+Python-specific identifier normalization remains with the ownership query.
+
+The following local measurements compare `e07b2d7` with the indexed lookup
+on CPython 3.14.8. Each cell reports the median of 35 warm calls to
+`exact_symbol_candidates` with a 1,025-row limit. The two Hashmarks runs
+used copies of the same closed index with 15,939 symbols. Small generated
+repositories supplied real hits for the Unicode queries.
+
+| Corpus | Lookup | Previous (ms) | Indexed (ms) |
+| --- | --- | ---: | ---: |
+| Hashmarks | `écharge_fee` miss | 12.994 | 0.041 |
+| Hashmarks | `fee_rateβ` miss | 13.065 | 0.042 |
+| Hashmarks | `fee_rateβ` and `lexical_records` | 13.731 | 0.058 |
+| Hashmarks | `lexical_records` hit | 0.047 | 0.048 |
+| 1,028 symbols | `café.évaluer` hit | 0.465 | 0.048 |
+| 16,388 symbols | `café.évaluer` hit | 7.377 | 0.074 |
+
+All 18 measured query plans searched both expression indexes. Returned
+rows matched the baseline in order. A separate linear comparison matched
+640 result prefixes, and the 42 ownership observations remained unchanged.
+
+The first open of the older Hashmarks copy took 29.4 ms including index
+replacement. The next open took 0.76 ms. The SQL function name includes
+the Unicode data version. Reopening with a different version replaces
+outdated indexes in one transaction. Switching between Python 3.14 and
+3.11 preserved the indexed generation and both lookup results. Use the
+CodeMap store for writes and maintenance such as `VACUUM`, which require
+the registered function. These timings describe local observations.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

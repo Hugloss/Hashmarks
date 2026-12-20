@@ -1,12 +1,16 @@
 from __future__ import annotations
 
 import json
+import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from string import whitespace
 from typing import TYPE_CHECKING, cast
 
+from hashmarks.sqlite_boundary import sqlite_transaction
+
 if TYPE_CHECKING:
+    import sqlite3
     from collections.abc import Iterable, Sequence
 
     from .repository_index_store import WorkspaceMapStore
@@ -21,34 +25,28 @@ MAX_REFERENCE_QUERY_ROWS = 1025
 # as their variable-size text (signatures can dwarf all other columns).
 _MAX_SYMBOL_ROWS = 8192
 _MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
-_MAX_INDEXED_SPELLINGS = 256
 
 
-def _indexed_symbol_spellings(names: list[str]) -> list[str] | None:
-    """Map Python-lowercase keys to the existing ASCII-only SQLite indexes."""
-    if not all(name.isascii() for name in names):
-        return None
-    # The Kelvin sign is the only non-ASCII character that lowercases to
-    # ASCII. Include every spelling, or fall back to Python lower in SQL.
-    spellings = names.copy()
-    for name in names:
-        if "k" not in name:
-            continue
-        count = name.count("k")
-        if count >= _MAX_INDEXED_SPELLINGS.bit_length() or (
-            len(spellings) + (1 << count) - 1 > _MAX_INDEXED_SPELLINGS
-        ):
-            return None
-        variants = [name]
-        for index, letter in enumerate(name):
-            if letter != "k":
+# A different Unicode data version can change str.lower(). Include it in the
+# indexed expression so a reader cannot silently use another runtime's keys.
+_SYMBOL_LOWER = "hashmarks_lower_" + unicodedata.unidata_version.replace(".", "_")
+
+
+def configure_symbol_indexes(db: sqlite3.Connection) -> None:
+    """Bind the exact lookup and its two SQLite indexes to the same spelling."""
+    db.create_function(_SYMBOL_LOWER, 1, str.lower, deterministic=True)
+    with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+        for column in ("name", "qualname"):
+            index = f"symbol_{column}_lower_idx"
+            definition = f"CREATE INDEX {index} ON symbol({_SYMBOL_LOWER}({column}))"
+            row = db.execute(
+                "SELECT sql FROM sqlite_master WHERE type='index' AND name=?",
+                (index,),
+            ).fetchone()
+            if row is not None and row[0] == definition:
                 continue
-            variants += [
-                value[:index] + "\N{KELVIN SIGN}" + value[index + 1 :]
-                for value in variants
-            ]
-        spellings.extend(variants[1:])
-    return spellings
+            db.execute(f"DROP INDEX IF EXISTS {index}")
+            db.execute(definition)
 
 
 @dataclass(slots=True)
@@ -626,16 +624,19 @@ class WorkspaceMapQueryMixin:
         if not unique:
             return []
         self._count_read("exact_symbol_candidates")
-        indexed = _indexed_symbol_spellings(unique)
-        lower = "lower" if indexed is not None else "hashmarks_lower"
-        keys = indexed if indexed is not None else unique
-        placeholders = ",".join("?" for _ in keys)
+        placeholders = ",".join("?" for _ in unique)
+        # Probe each expression index directly. IN collapses a row matching
+        # both spellings before ordering and limiting the joined evidence.
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
-                WHERE {lower}(s.name) IN ({placeholders}) OR {lower}(s.qualname) IN ({placeholders})
+                WHERE s.rowid IN (
+                    SELECT rowid FROM symbol WHERE {_SYMBOL_LOWER}(name) IN ({placeholders})
+                    UNION ALL
+                    SELECT rowid FROM symbol WHERE {_SYMBOL_LOWER}(qualname) IN ({placeholders})
+                )
                 ORDER BY s.path,s.start_line LIMIT ?""",
-                (*keys, *keys, limit),
+                (*unique, *unique, limit),
             ).fetchall()
         return [{"row_type": "symbol", **dict(row)} for row in rows]
 
