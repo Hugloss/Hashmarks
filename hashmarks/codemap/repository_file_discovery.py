@@ -75,10 +75,21 @@ def _regular_file_size(path: Path) -> int | None:
     return info.st_size
 
 
+@lru_cache(maxsize=512)
+def _marker_path(directory: str, name: str) -> str:
+    return os.path.join(directory, name)
+
+
 def _marker_exists(directory: Path, name: str) -> bool:
-    """Avoid constructing Path objects for absent markers on every ancestor."""
+    """Reuse the marker spelling across siblings, always probing its current state."""
+    parent = str(directory)
+    path = (
+        _marker_path(parent, name)
+        if len(parent) + len(name) <= 1024
+        else os.path.join(parent, name)
+    )
     try:
-        os.stat(os.path.join(directory, name))
+        os.stat(path)
     except (FileNotFoundError, NotADirectoryError):
         return False
     except OSError:

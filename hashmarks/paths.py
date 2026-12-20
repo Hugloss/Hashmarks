@@ -2,9 +2,24 @@ from __future__ import annotations
 
 import os
 from functools import lru_cache
-from pathlib import Path, PurePosixPath, PureWindowsPath
+from pathlib import Path, PurePath, PurePosixPath, PureWindowsPath
 
 _GLOB_CHARS = frozenset("*?[")
+
+
+def _name_and_suffix(path: str) -> tuple[str, str]:
+    member = PurePath(path)
+    return member.name, member.suffix
+
+
+_cached_name_and_suffix = lru_cache(maxsize=4096)(_name_and_suffix)
+
+
+def member_name_and_suffix(path: str) -> tuple[str, str]:
+    """Share only host-lexical filename parts, keyed by the exact spelling."""
+    if type(path) is str and len(path) <= 512:
+        return _cached_name_and_suffix(path)
+    return _name_and_suffix(path)
 
 
 def _raw_path(value: str | Path) -> str:

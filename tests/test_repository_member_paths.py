@@ -189,3 +189,45 @@ def test_discovery_spelling_preserves_literal_components(
 def test_discovery_spelling_cannot_bypass_path_validation(raw: str) -> None:
     with pytest.raises(ValueError):
         normalize_relative_path(raw)
+
+
+def test_sibling_marker_spellings_reuse_paths_but_recheck_membership(
+    tmp_path: Path,
+) -> None:
+    parent = tmp_path / "pkg"
+    parent.mkdir()
+    files = RepositoryFiles(tmp_path)
+    marker = parent / ".git"
+    with patch.object(os.path, "join", wraps=os.path.join) as join:
+        assert files.is_admitted("pkg/first.py")
+        marker.write_text("gitdir: ../nested\n")
+        assert not files.is_admitted("pkg/second.py")
+        marker.unlink()
+        assert files.is_admitted("pkg/third.py")
+    assert (
+        sum(
+            str(call.args[0]) == str(parent) and call.args[1:] == (".git",)
+            for call in join.call_args_list
+        )
+        == 1
+    )
+
+
+def test_filename_parts_are_lexical_bounded_and_shared_across_readers() -> None:
+    from hashmarks import paths
+    from hashmarks.codemap.index_surfaces import index_surface_for_path
+    from hashmarks.codemap.providers import source_grammar
+
+    member = "src/équipe/filename_probe.tsx"
+    long_path = "directory/" * 64 + "filename_probe.tsx"
+    paths._cached_name_and_suffix.cache_clear()
+    with patch.object(paths, "PurePath", wraps=paths.PurePath) as parse:
+        assert index_surface_for_path(member) == "source"
+        assert source_grammar(member) == "tsx"
+        assert paths.member_name_and_suffix(member) == ("filename_probe.tsx", ".tsx")
+        assert parse.call_count == 1
+        assert source_grammar(long_path) == source_grammar(long_path) == "tsx"
+        assert parse.call_count == 3
+    for raw in ("src/Foo.TSX", "src/foo.tsx", "src/name.", ".tsx", "dir.with.dot/file"):
+        expected = Path(raw)
+        assert paths.member_name_and_suffix(raw) == (expected.name, expected.suffix)

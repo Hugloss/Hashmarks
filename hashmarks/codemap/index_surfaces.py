@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from pathlib import Path
+from hashmarks.paths import member_name_and_suffix
 
 
 def _special_index_surface(
@@ -37,8 +37,7 @@ def _special_index_surface(
 def index_surface_for_path(path: str) -> str:
     """Classify one indexed repository path for measurement-only economics."""
     lower = path.lower()
-    name = Path(lower).name
-    suffix = Path(lower).suffix
+    name, suffix = member_name_and_suffix(lower)
     parts = set(lower.split("/"))
     special = _special_index_surface(lower, name, suffix, parts)
     if special is not None:
