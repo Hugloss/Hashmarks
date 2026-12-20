@@ -601,8 +601,8 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
 
     facts = _Observations()
     used = 0
-    skipped: Counter[str] = Counter()
-    for path in sample:
+    skipped: list[tuple[int, str]] = []
+    for position, path in enumerate(sample):
         bound = (
             indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
         )
@@ -611,7 +611,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         )
         used += consumed
         if reason is not None:
-            skipped[reason] += 1
+            skipped.append((position, reason))
     observation: dict[str, object] = {
         "scope": "target-files" if targets else "scoped-files",
         "bounds": {
@@ -623,9 +623,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             "python_body_nodes": _MAX_BODY_NODES,
         },
         "scanned_path_range": [sample[0], sample[-1]] if sample else [],
-        "files_observed": len(sample) - skipped.total(),
-        "files_skipped": skipped.total(),
-        "skip_reasons": dict(skipped),
+        "files_observed": len(sample) - len(skipped),
+        "files_skipped": len(skipped),
+        "skip_reasons": dict(Counter(reason for _, reason in skipped)),
         "more_files": len(paths) > file_limit,
         "body_limit_count": facts.body_limit_count,
         "body_shape_exclusions": dict(sorted(facts.shape_exclusions.items())),
@@ -650,6 +650,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         "syntax": syntax,
         "selection": (prefix, targets, selection_limit),
         "sample": sample,
+        # Equal totals can hide a change in which members qualified. Bind
+        # reasons to the ordered sample privately, preserving complete cursors.
+        **({"skipped_members": skipped} if skipped else {}),
         "observation": observation,
     }
     group_digests: dict[str, list[str]] = {}
@@ -663,7 +666,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     )
     prefix_token = projected.get("cursor_prefix")
     if (
-        skipped.total() == 0
+        not skipped
         and isinstance(prefix_token, str)
         and _bounded_reuse(families, encoded_group_sizes=encoded_group_sizes)
     ):
