@@ -838,7 +838,7 @@ class TaskEvidenceRetrievalMixin:
         )
         exact, complete = (
             self.ownership._task_action_qualified_identifier_index_evidence(
-                terms, set(), canonical_rank=canonical_rank
+                terms, set(), canonical_rank=canonical_rank, task=task
             )
         )
         if literal_path is None:

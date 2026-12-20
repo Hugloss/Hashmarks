@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.paths import normalize_relative_path
 
 from .model import EvidenceVisibility
-from .query_primitives import _TASK_STOPWORDS, _query_terms
+from .query_primitives import _TASK_STOPWORDS, _query_terms, _task_identifiers
 from .repository_domains import RepositoryDomain
 from .task_action_types import (
     _TaskActionExactIdentifierEvidence,
@@ -123,8 +123,11 @@ class OwnershipCandidateResolutionMixin:
         path = str(candidate.get("path") or "")
         if candidate.get("qualified_import_owner_projection"):
             return "exact-import-owner"
-        if qualified_terms and self._task_action_qualified_identifier_matches_symbol(
-            path, candidate, qualified_terms
+        if candidate.get("qualified_identifier_index_projection") or (
+            qualified_terms
+            and self._task_action_matching_qualified_identifiers(
+                path, candidate, qualified_terms
+            )
         ):
             return "qualified-symbol"
         if candidate.get("plain_identifier_index_projection"):
@@ -172,6 +175,26 @@ class OwnershipCandidateResolutionMixin:
         }
         return literal_row, literal_task_path
 
+    @staticmethod
+    def _task_action_literal_symbol_name(
+        task: str,
+        edit: dict[str, object] | None,
+        evidence: _TaskActionExactIdentifierEvidence,
+    ) -> dict[str, object] | None:
+        """A named file may establish a shared spelling without a unique span."""
+        if edit is None or not evidence.candidates:
+            return edit
+        spellings = {
+            (row.get("name"), str(row.get("qualname") or "").partition("@L")[0])
+            for row in evidence.candidates
+        }
+        if len(spellings) != 1:
+            return edit
+        name, qualname = spellings.pop()
+        if qualname not in _task_identifiers(task):
+            return edit
+        return {**edit, "name": name, "qualname": qualname}
+
     def _task_action_exact_owner(
         self,
         request: _TaskActionOwnerResolutionRequest,
@@ -218,6 +241,10 @@ class OwnershipCandidateResolutionMixin:
                     owner_basis = self._task_action_exact_owner_basis(
                         request.task, exact_identifier_edits[0]
                     )
+            elif literal_task_path:
+                edit = self._task_action_literal_symbol_name(
+                    request.task, edit, evidence
+                )
         return evidence, edit, owner_basis
 
     @staticmethod

@@ -773,6 +773,44 @@ cursors after those changes. The updated cursor binds the skipped positions
 and reasons privately. It rejects both continuations until the original
 qualification is restored.
 
+## Unicode task ownership after PR #600
+
+The navigation overlap review highlighted two copies of an ASCII word
+pattern in task ownership. On `166a0d5`, a repository containing both
+`écharge_fee` and `charge_fee` produced an exact edit owner for the latter
+when asked to change the former. The same issue affected a trailing
+letter in `fee_rateβ`. SQLite's built-in lowercase comparison could also
+miss an uppercase Unicode declaration outside the displayed results.
+
+Task retrieval and ownership now read whole identifier spellings, including
+combining marks and dotted members. Python's parser uses NFKC, so a request
+can also match that spelling on an indexed Python path. JavaScript retains
+its own spelling. The existing lowercase comparison applies to both symbol
+names and qualified names before the exact lookup limit. The store uses the
+existing SQLite indexes for ordinary ASCII queries and a scan for Unicode
+keys or too many alternate spellings. No index migration is required.
+
+The comparison used 21 small Python and JavaScript fixtures at result limits
+1 and 20, with one result per role. Each observation compared the admitted
+edit in the action map with the owner in task evidence.
+
+| Outcome | PR #600 | Updated |
+| --- | ---: | ---: |
+| Correct owner | 2 | 32 |
+| Wrong owner | 32 | 0 |
+| Unresolved | 5 | 6 |
+| Ambiguous | 3 | 4 |
+
+All six unresolved observations lacked the requested declaration. The four
+ambiguous observations had competing definitions. A separate regression
+puts an uppercase match at position 1,025 and verifies that the 1,024-row
+window cannot establish uniqueness. Python, CLI and MCP task evidence
+agreed on five controls. Repeating two existing Hashmarks tasks against
+the same index preserved the packets after rebinding producer identities.
+
+Run `python -m pytest -q tests/test_unicode_*.py` to exercise the ownership,
+language and lookup bounds regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

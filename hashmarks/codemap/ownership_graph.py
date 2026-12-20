@@ -22,7 +22,7 @@ from .ownership_relation_types import (
     OwnershipRelationGraph,
     StructuralOwnerCandidate,
 )
-from .query_primitives import _WORD_RE, _query_terms
+from .query_primitives import _query_terms, _task_words
 from .query_router import QueryRoute
 from .repository_domains import RepositoryDomain, classify_repository_path
 
@@ -404,7 +404,7 @@ class RepositoryOwnership(
     def _entry_explicit_roles(
         cls, task: str, role_rows: dict[str, list[dict[str, object]]]
     ) -> list[str]:
-        cue_words = {value.lower() for value in _WORD_RE.findall(task)}
+        cue_words = {value.lower() for value in _task_words(task)}
         return [
             role
             for role, cues in cls._entry_role_cues().items()
@@ -424,7 +424,7 @@ class RepositoryOwnership(
     def _entry_distinctive_tokens(cls, task: str) -> list[str]:
         return [
             token.lower()
-            for token in _WORD_RE.findall(task)
+            for token in _task_words(task)
             if cls._is_distinctive_entry_token(token)
         ]
 
