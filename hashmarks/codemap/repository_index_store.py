@@ -428,6 +428,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             );
             CREATE INDEX IF NOT EXISTS symbol_name_idx ON symbol(name);
             CREATE INDEX IF NOT EXISTS symbol_qualname_idx ON symbol(qualname);
+            CREATE INDEX IF NOT EXISTS symbol_callable_path_idx ON symbol(path) WHERE kind IN ('function','method');
             CREATE TABLE IF NOT EXISTS edge (
               path TEXT NOT NULL,
               source TEXT,
@@ -443,6 +444,8 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             CREATE INDEX IF NOT EXISTS edge_source_idx ON edge(source);
             CREATE INDEX IF NOT EXISTS edge_path_line_idx ON edge(path,line);
             CREATE INDEX IF NOT EXISTS edge_path_source_line_idx ON edge(path,source,line);
+            CREATE INDEX IF NOT EXISTS edge_call_path_idx ON edge(path) WHERE kind='call';
+            CREATE INDEX IF NOT EXISTS edge_import_path_idx ON edge(path) WHERE kind='import';
             CREATE TABLE IF NOT EXISTS lexical (
               path TEXT NOT NULL,
               token TEXT NOT NULL,

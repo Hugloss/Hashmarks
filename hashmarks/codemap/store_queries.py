@@ -892,24 +892,18 @@ class WorkspaceMapQueryMixin:
             self = cast("WorkspaceMapStore", self)
         self._count_read("navigation_scope_counts")
         scope, params = _navigation_file_scope(prefix, paths)
+        # Count each relationship independently in the same SQLite snapshot.
+        # The symbol primary key and partial path indexes let each file probe
+        # only its own rows, without materializing grouped tables or joining
+        # symbols to edges. A file with neither still contributes to coverage.
         with self._lock:
             rows = self._db.execute(
-                f"""WITH scoped AS ({scope}), symbols AS (
-                     SELECT s.path,COUNT(*) AS symbol_count,
-                            SUM(s.kind IN ('function','method','class')) AS declarations,
-                            SUM(s.kind IN ('function','method')) AS callable_count
-                     FROM symbol s WHERE s.path IN (SELECT path FROM scoped)
-                     GROUP BY s.path
-                   ), edges AS (
-                     SELECT e.path,SUM(e.kind='call') AS call_count,
-                            SUM(e.kind='import') AS import_count
-                     FROM edge e WHERE e.path IN (SELECT path FROM scoped)
-                     GROUP BY e.path
-                   )
-                   SELECT f.language,COUNT(*) AS indexed_files,
+                f"""SELECT f.language,COUNT(*) AS indexed_files,
                      SUM(f.parse_error IS NULL) AS files_without_parse_error,
-                     SUM(f.parse_error IS NULL AND f.language!='python' AND
-                         COALESCE(s.declarations,0)=0) AS no_declaration_files,
+                     SUM(CASE WHEN f.parse_error IS NULL AND f.language!='python'
+                              AND NOT EXISTS (SELECT 1 FROM symbol s WHERE s.path=f.path
+                                AND s.kind IN ('function','method','class'))
+                              THEN 1 ELSE 0 END) AS no_declaration_files,
                      SUM(f.parse_error IS 'native-syntax-node-bound') AS node_bound_files,
                      SUM(f.parse_error IS 'native-syntax-parse-failed') AS syntax_failed_files,
                      SUM(f.parse_error IS 'native-syntax-provider-changed') AS provider_changed_files,
@@ -917,12 +911,14 @@ class WorkspaceMapQueryMixin:
                               THEN 1 ELSE 0 END) AS syntax_unavailable_files,
                      SUM(f.parse_error IS NOT NULL
                          AND f.parse_error!='native-syntax-unavailable') AS parse_error_files,
-                     SUM(COALESCE(s.symbol_count,0)) AS indexed_symbols,
-                     SUM(COALESCE(s.callable_count,0)) AS indexed_callables,
-                     SUM(COALESCE(e.call_count,0)) AS indexed_call_edges,
-                     SUM(COALESCE(e.import_count,0)) AS indexed_import_edges
-                   FROM scoped f LEFT JOIN symbols s ON s.path=f.path
-                                 LEFT JOIN edges e ON e.path=f.path
+                     SUM((SELECT COUNT(*) FROM symbol s WHERE s.path=f.path)) AS indexed_symbols,
+                     SUM((SELECT COUNT(*) FROM symbol s WHERE s.path=f.path
+                          AND s.kind IN ('function','method'))) AS indexed_callables,
+                     SUM((SELECT COUNT(*) FROM edge e WHERE e.path=f.path
+                          AND e.kind='call')) AS indexed_call_edges,
+                     SUM((SELECT COUNT(*) FROM edge e WHERE e.path=f.path
+                          AND e.kind='import')) AS indexed_import_edges
+                   FROM ({scope}) f
                    GROUP BY f.language ORDER BY f.language""",
                 params,
             ).fetchall()

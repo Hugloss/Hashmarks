@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation coverage now counts callables, calls and imports using partial SQLite indexes. Existing CodeMaps add the indexes on first open without rebuilding repository evidence.
 - Automatic navigation target selection now checks each indexed path once before ranking its callables. It skips files without symbols and uses Python's whitespace rules for both paths and qualified names.
 - Python overlap analysis avoids a second AST dump for ordinary literals. Exact body comparisons still use Python's full syntax dump.
 - Navigation overlap collects Python body-shape facts while counting syntax nodes. It keeps the same comparison keys, scope exclusions and node limits.

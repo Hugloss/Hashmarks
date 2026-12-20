@@ -1272,6 +1272,38 @@ agreed after accounting for implementation and derived identities.
 Run `python -m pytest -q tests/test_navigation_profile_selection.py`
 for the ranking, literal path, Unicode and query work regressions.
 
+## Navigation coverage aggregation after PR #614
+
+On `061f46c`, the production profile covered 280 source-visible files,
+6,181 indexed symbols, 36,340 call edges and 4,293 import edges. The
+coverage query grouped all symbols and edges by path, including unrelated
+edge kinds, then joined both sets of counts to the file inventory.
+
+The store now starts with the same source-visible files and counts
+symbols, callables, calls and imports independently within a single SQL
+statement. The symbol primary key covers all symbols. Three partial
+indexes hold paths for function and method declarations, call edges and
+import edges. Repeated edges still count separately. Files with no
+symbols or with parse failures still contribute to coverage. The absence
+of a non-Python declaration is checked only for files without parse
+errors. These counts do not establish repository-wide completeness.
+
+Opening a copy of the previous map added 6,656,000 bytes (1.08%) to
+the 615,223,296-byte workspace database. Reopening it preserved the same
+size and generation. SQLite maintains these indexes when rows change.
+In a separate production query, SQLite progress callbacks every ten
+instructions fell from 149,342 to 19,336. This measures database work
+on this checkout and SQLite version, not elapsed time.
+
+An independent Python reduction of the underlying rows matched all 3,603
+scoped and explicit-file comparisons. Adding sparse, dense and mixed
+language fixtures expanded the comparison to 14,086 cases. The five CLI
+profiles and both continuation samples matched after accounting for
+implementation and derived identities.
+
+Run `python -m pytest -q tests/test_navigation_index_coverage.py` for
+scope, visibility, reopening, replacement and query work regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
