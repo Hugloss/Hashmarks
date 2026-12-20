@@ -436,6 +436,8 @@ def _source_sample_still_current(
     structure: RepositoryStructure, sample: list[str]
 ) -> bool:
     """Revalidate every indexed byte member before reusing prior derived groups."""
+    # The read scope already holds rows shared with the navigation targets.
+    indexed = structure.reads.file_rows(sample)
     used = 0
     for path in sample:
         meta, raw = source_member_once(
@@ -443,7 +445,7 @@ def _source_sample_still_current(
         )
         if raw is None or meta.get("index_state") != "indexed":
             return False
-        row = structure.reads.file_row(path)
+        row = indexed.get(path)
         if row is None or row.get("parse_error") is not None:
             return False
         used += len(raw)
