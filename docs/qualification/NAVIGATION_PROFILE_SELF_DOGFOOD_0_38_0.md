@@ -1434,6 +1434,34 @@ within each pair.
 These runs show a consistent reduction in normalization work. The
 end-to-end timing benefit varied with the run.
 
+## Batched navigation file reads after PR #619
+
+On the frozen `d455904` checkout, a warm production profile issued 528
+single-row queries against `file_map`. The updated profile fetched 224
+target contributors in one query. Overlap shared 88 of those rows and
+loaded the remaining 192 in a second query. The 112 independent revision
+checks still queried the current index individually. That reduced these
+SQL statements from 528 to 114.
+
+Two warmed CPython 3.14.8 processes on Linux alternated request order on
+one CPU. Each used its own copy of the same closed index. The one-minute
+host load average was 5.28 before the comparison and 4.71 after it. The
+profile selected 16 targets under `hashmarks` with wide previews and a
+1,024-file overlap limit. The full time includes both revalidation stages.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Target revalidation | 25.05 ms | 22.50 ms | 63 of 64 |
+| Overlap revalidation | 22.83 ms | 21.16 ms | 61 of 64 |
+| Both stages combined | 47.98 ms | 43.60 ms | 63 of 64 |
+| Full warm profile | 154.53 ms | 150.05 ms | 63 of 64 |
+
+Both versions read the same 416 source members and made the same 22,129
+workspace metadata probes in order. A 521-file fixture also exercised the
+store's 500-row query boundary, a smaller sample, edits, renames, deletion
+and policy changes. In `tests/test_navigation_target_reuse.py`, an edit
+after the batch read still invalidates the affected overlap groups.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

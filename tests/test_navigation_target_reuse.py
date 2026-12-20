@@ -80,6 +80,54 @@ def test_repeated_target_measurements_preserve_exact_public_packet(
     assert first == cached == fresh
 
 
+def test_warm_profile_batches_rows_once_and_still_checks_every_source(
+    tmp_path: Path,
+) -> None:
+    _fixture(tmp_path)
+    _write(tmp_path, "src/other.py", "def other():\n    return 42\n")
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        with (
+            patch.object(cm.store, "file_rows", wraps=cm.store.file_rows) as batches,
+            patch.object(cm.store, "file_row", wraps=cm.store.file_row) as singles,
+            patch.object(cm.source, "member", wraps=cm.source.member) as member,
+            patch.object(
+                cm.source, "ensure_current", wraps=cm.source.ensure_current
+            ) as current,
+        ):
+            repeated = cm.structure.navigation_profile(path="src", overlap=True)
+    assert repeated == first
+    targets = ["src/other.py", "src/worker.py"]
+    settings = ["src/settings_0.py", "src/settings_1.py"]
+    assert [call.args[0] for call in batches.call_args_list] == [targets, settings]
+    assert [call.args[0] for call in member.call_args_list] == targets + settings
+    # Each target is checked again when overlap reuses the admitted bytes.
+    assert [call.args[0] for call in current.call_args_list] == targets * 2
+    assert singles.call_args_list == current.call_args_list
+
+
+def test_edit_after_overlap_row_batch_rejects_stale_groups(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        first = cm.structure.navigation_profile(path="src", overlap=True)
+        lookup = cm.store.file_rows
+
+        def edit_after_lookup(paths: list[str]) -> dict[str, dict[str, object]]:
+            rows = lookup(paths)
+            if "src/settings_0.py" in rows:
+                path = tmp_path / "src/settings_0.py"
+                path.write_bytes(path.read_bytes().replace(b" = 0", b" = 9"))
+            return rows
+
+        with patch.object(cm.store, "file_rows", side_effect=edit_after_lookup):
+            changed = cm.structure.navigation_profile(path="src", overlap=True)
+    overlap = assert_object(changed["overlap"])
+    assert overlap["skip_reasons"] == {"member-revision-mismatch": 1}
+    assert overlap["negative_evidence_admissible"] is False
+    assert _family(first)["observed_groups"] == 54
+    assert _family(changed)["observed_groups"] == 0
+
+
 def test_source_edit_invalidates_target_cache_and_old_overlap_cursor(
     tmp_path: Path,
 ) -> None:

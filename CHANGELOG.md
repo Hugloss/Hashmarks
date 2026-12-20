@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warm navigation profiles now fetch indexed file rows in batches when rechecking targets and overlap groups. Each source still gets its live admission and revision checks.
 - Repository admission now normalizes each file or directory name once per request. Parent and leaf checks still read current filesystem metadata, including when a link or checkout appears between files.
 - Repository discovery builds each child directory path once. On POSIX, it also rechecks literal backslash directories between files so a new symlink, nested checkout or Python environment stops the walk from admitting later siblings.
 - Warm synchronization and member reconciliation reuse prepared file paths for digest checks. Filesystem metadata and content checks still run as before.

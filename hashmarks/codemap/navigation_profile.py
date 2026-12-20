@@ -203,13 +203,17 @@ def _validated_target_snapshot(
     cached = structure._navigation_target_snapshot
     if not isinstance(cached, _NavigationTargetSnapshot) or cached.key != key:
         return None
-    for path in sorted(cached.source_sizes.keys() | cached.call_inputs.keys()):
+    paths = sorted(cached.source_sizes.keys() | cached.call_inputs.keys())
+    # Share indexed rows with Source in this generation. Each contributing
+    # member still needs its live admission, revision and byte checks below.
+    indexed = structure.reads.file_rows(paths)
+    for path in paths:
         if path in cached.source_sizes:
             structure.source.ensure_current(path)
         member, raw = source_member_once(
             structure.source, path, max_bytes=structure.index.max_index_bytes
         )
-        row = structure.reads.file_row(path)
+        row = indexed.get(path)
         if raw is None or member.get("index_state") != "indexed" or row is None:
             return None
         if (
