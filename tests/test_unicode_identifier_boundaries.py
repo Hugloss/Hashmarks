@@ -50,8 +50,14 @@ def test_repeated_qualified_declarations_cannot_resolve_a_unique_edit(
     with CodeMap(tmp_path) as cm:
         cm.index.sync()
         action = cm.tasks.action_map("Change München.calculate_fee", limit=1)
+        literal = cm.tasks.action_map("Change München.calculate_fee in owner.py")
     assert action["admitted_edit"] is None
     assert action["ownership_authority"]["owner_resolved"] is False
+    edit = assert_present(literal["edit"])
+    assert edit.get("qualname") == "München.calculate_fee"
+    assert edit.get("start_line") is None
+    assert edit.get("end_line") is None
+    assert edit.get("signature") is None
 
 
 @pytest.mark.parametrize(

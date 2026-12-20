@@ -278,15 +278,18 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
     ) -> None:
         bound = max(100, ctx.limit * 8)
+        exact_bound = min(bound, 1024)
+        identifier = ctx.route.intent.value == "identifier"
+        # The lowercase lookup can also enumerate Unicode declarations.
+        # Keep it within the same window as the literal spelling lookup.
+        if identifier and not ctx.query.isascii():
+            bound = exact_bound
         rows = self.reads.exact_symbol_candidates(ctx.terms, limit=bound)
         if len(rows) >= bound:
             ctx.bound_reasons.add("find-exact-symbol-limit")
-        if ctx.route.intent.value == "identifier" and (
-            "." in ctx.query or not ctx.query.isascii()
-        ):
+        if identifier and ("." in ctx.query or not ctx.query.isascii()):
             # Preserve dotted Python declaration occurrences and exact Unicode
             # spelling, neither of which lexical terms reliably enumerate.
-            exact_bound = min(bound, 1024)
             exact_rows = self.store.visible_symbol_candidates(
                 ctx.query.strip(), limit=exact_bound
             )
