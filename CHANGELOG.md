@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python caller analysis skips nested definition bodies when checking headers and avoids revisiting simple reads and literals when looking for assignments. This reduces work on the first navigation profile after opening an index.
 - Warm navigation and repository discovery reuse parent, marker and member path spellings. Each file still gets fresh checks for links, nested checkouts and Python environments.
 - Navigation, search and scoped sync recheck parent directories before accepting repository members. Replacing a directory with a symlink now withdraws its indexed children even when the file bytes are unchanged. Existing CodeMaps refresh their admission scope once.
 - Warm navigation profiles reuse filename parts and directory marker paths. Synchronization still checks each marker and samples the current parser provider for every artifact key.
