@@ -51,15 +51,80 @@ def test_known_oversized_source_is_refused_before_opening_its_contents(
 
 
 class _TrackingReader:
-    def __init__(self, stream: BinaryIO, returned: list[int]) -> None:
+    def __init__(self, stream: BinaryIO, requests: list[int], max_bytes: int) -> None:
         self.stream = stream
-        self.returned = returned
+        self.requests = requests
+        self.remaining = max_bytes + 1
 
     def read(self, size: int = -1) -> bytes:
-        assert 0 <= size <= 5, "growth cannot turn a bounded transfer into a full read"
+        assert 0 <= size <= self.remaining, "reads must share one transfer budget"
+        self.requests.append(size)
         data = self.stream.read(size)
-        self.returned.append(len(data))
+        self.remaining -= len(data)
         return data
+
+
+def _track_reads(
+    path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    max_bytes: int,
+    *,
+    grow_to: bytes | None = None,
+) -> list[int]:
+    native_open = Path.open
+    requests: list[int] = []
+
+    @contextmanager
+    def tracked_open(
+        selected: Path, mode: str = "r"
+    ) -> Generator[_TrackingReader, None, None]:
+        assert selected == path and mode == "rb"
+        if grow_to is not None and not requests:
+            with native_open(path, "wb") as writer:
+                writer.write(grow_to)
+        with native_open(path, mode) as stream:
+            yield _TrackingReader(cast(BinaryIO, stream), requests, max_bytes)
+
+    monkeypatch.setattr(Path, "open", tracked_open)
+    return requests
+
+
+@pytest.mark.parametrize("raw", [b"", b"small"])
+def test_small_member_requests_its_size_plus_one_under_large_budget(
+    tmp_path: Path, store: FileDigestStore, monkeypatch: pytest.MonkeyPatch, raw: bytes
+) -> None:
+    path = tmp_path / "member.bin"
+    path.write_bytes(raw)
+    budget = 1_048_576
+    requests = _track_reads(path, monkeypatch, budget)
+
+    observed, digest = store.read_bytes_stable(path, max_bytes=budget)
+
+    assert requests == [len(raw) + 1]
+    assert observed == raw
+    assert digest == hash_bytes(raw, domain=FILE_DOMAIN)
+
+
+@pytest.mark.parametrize("budget", [5, 8, 12])
+def test_understated_size_cannot_qualify_a_prefix(
+    tmp_path: Path, store: FileDigestStore, monkeypatch: pytest.MonkeyPatch, budget: int
+) -> None:
+    path = tmp_path / "member.bin"
+    raw = b"abcdefgh"
+    path.write_bytes(raw)
+    # Stable before/after stamps must not turn the initial hint into EOF.
+    monkeypatch.setattr(store, "_metadata", lambda _path: (1, 2, 2, 3, 4, 0))
+    requests = _track_reads(path, monkeypatch, budget)
+
+    if budget < len(raw):
+        with pytest.raises(FileReadBoundError):
+            store.read_bytes_stable(path, max_bytes=budget)
+    else:
+        observed, digest = store.read_bytes_stable(path, max_bytes=budget)
+        assert observed == raw
+        assert digest == hash_bytes(raw, domain=FILE_DOMAIN)
+    assert requests[0] == 3
+    assert len(requests) >= 2
 
 
 def test_growth_after_preflight_cannot_accumulate_the_oversized_member(
@@ -67,25 +132,29 @@ def test_growth_after_preflight_cannot_accumulate_the_oversized_member(
 ) -> None:
     path = tmp_path / "member.bin"
     path.write_bytes(b"tiny")
-    native_open = Path.open
-    returned: list[int] = []
-
-    @contextmanager
-    def grow_before_open(
-        selected: Path, mode: str = "r"
-    ) -> Generator[_TrackingReader, None, None]:
-        assert selected == path and mode == "rb"
-        with native_open(path, "wb") as writer:
-            writer.write(b"oversized after metadata observation")
-        with native_open(path, mode) as stream:
-            yield _TrackingReader(cast(BinaryIO, stream), returned)
-
-    monkeypatch.setattr(Path, "open", grow_before_open)
+    requests = _track_reads(
+        path, monkeypatch, 4, grow_to=b"oversized after metadata observation"
+    )
 
     with pytest.raises(FileReadBoundError):
         store.read_bytes_stable(path, max_bytes=4)
 
-    assert sum(returned) <= 5
+    assert sum(requests) <= 5
+
+
+def test_growth_within_budget_retries_before_returning_a_digest(
+    tmp_path: Path, store: FileDigestStore, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    path = tmp_path / "member.bin"
+    path.write_bytes(b"ab")
+    grown = b"abcdefgh"
+    requests = _track_reads(path, monkeypatch, len(grown), grow_to=grown)
+
+    raw, digest = store.read_bytes_stable(path, max_bytes=len(grown))
+
+    assert requests == [3, 6, 9]
+    assert raw == grown
+    assert digest == hash_bytes(grown, domain=FILE_DOMAIN)
 
 
 @pytest.mark.parametrize("bound", [-1, True, 1.5])

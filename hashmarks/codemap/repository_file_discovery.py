@@ -102,6 +102,12 @@ def _cached_ancestors(workspace: str, parent: str) -> tuple[Path, ...]:
     return tuple(_directory_chain(Path(workspace), parent))
 
 
+@lru_cache(maxsize=512)
+def _cached_member_path(workspace: str, rel: str) -> Path:
+    """Share only the lexical leaf. Its filesystem status needs a fresh probe."""
+    return Path(workspace) / rel
+
+
 @dataclass(frozen=True)
 class _AdmittedRepositoryFile:
     rel: str
@@ -202,6 +208,14 @@ class RepositoryFiles:
             return _directory_chain(self._workspace, parent)
         return _cached_ancestors(root, parent)
 
+    def _member_path(self, rel: str) -> Path:
+        """Use the same workspace spelling for admission and source reads."""
+        member = normalize_relative_path(rel, allow_root=False)
+        root = str(self._workspace)
+        if len(root) + len(member) > 1024:
+            return self._workspace / member
+        return _cached_member_path(root, member)
+
     def is_admitted(self, rel: str) -> bool:
         return self._is_admitted(normalize_relative_path(rel))
 
@@ -217,7 +231,7 @@ class RepositoryFiles:
             and (
                 regular_file
                 or not rel
-                or not _leaf_separate_tree(self._workspace / rel)
+                or not _leaf_separate_tree(self._member_path(rel))
             )
             and self.decide(rel).index
         )

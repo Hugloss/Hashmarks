@@ -101,7 +101,12 @@ def test_identical_task_rechecks_a_nearer_config_and_its_removal(
             assert cm.tasks.verification_relevance(task) == earlier
 
 
-def test_identical_task_rechecks_same_size_pythonpath_rewrite(tmp_path: Path) -> None:
+@pytest.mark.parametrize(
+    "freeze_metadata", [False, True], ids=["restored-mtime", "same-metadata"]
+)
+def test_identical_task_rechecks_same_size_pythonpath_rewrite(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, freeze_metadata: bool
+) -> None:
     _repository(tmp_path)
     task = "Change quote_fee in lib/owner.py"
     manifest = tmp_path / "pyproject.toml"
@@ -109,11 +114,22 @@ def test_identical_task_rechecks_same_size_pythonpath_rewrite(tmp_path: Path) ->
     before = manifest.stat()
     with CodeMap(tmp_path) as cm:
         cm.index.sync()
+        if freeze_metadata:
+            # Simulate a filesystem whose metadata cannot distinguish the two writes.
+            metadata = cm.file_store._metadata
+            sample = metadata(manifest)
+            monkeypatch.setattr(
+                cm.file_store,
+                "_metadata",
+                lambda path: sample if path == manifest else metadata(path),
+            )
         with cm.reads.session():
             earlier = cm.tasks.verification_relevance(task)
             (qualified,) = earlier["candidates"]
             assert qualified.get("direct_reference") is True
             assert earlier.get("negative_evidence_admissible") is True
+            assert cm.tasks.verification_relevance(task) == earlier
+            assert cm.reads.stats()["task_action_hit"] == 1
 
             manifest.write_bytes(original.replace(b"'lib'", b"'app'"))
             os.utime(manifest, ns=(before.st_atime_ns, before.st_mtime_ns))

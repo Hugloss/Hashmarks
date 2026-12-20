@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 
 _Metadata = tuple[int, int, int, int, int, int]
 _CachedRow = tuple[int, int, int, int, int, int, str]
+_NATIVE_PATH_TYPE = type(Path())
 
 
 class UnstableFileError(RuntimeError):
@@ -29,6 +30,20 @@ class UnstableFileError(RuntimeError):
 
 class FileReadBoundError(ValueError):
     """A byte-returning observation exceeded its explicit transfer budget."""
+
+
+def _read_bounded_bytes(path: Path, size: int, max_bytes: int) -> bytes:
+    """Size the first request from metadata, then prove EOF within the budget."""
+    if size > max_bytes:
+        raise FileReadBoundError("source bytes exceed the transfer bound")
+    with path.open("rb") as stream:
+        data = stream.read(max(0, size) + 1)
+        # A growing file or a misleading size must never qualify a prefix.
+        if size < len(data) <= max_bytes:
+            data += stream.read(max_bytes + 1 - len(data))
+    if len(data) > max_bytes:
+        raise FileReadBoundError("source bytes exceed the transfer bound")
+    return data
 
 
 class FileDigestStore:
@@ -202,18 +217,16 @@ class FileDigestStore:
         """
         if max_bytes is not None and (type(max_bytes) is not int or max_bytes < 0):
             raise ValueError("max_bytes must be a non-negative integer or None")
-        path = Path(path)
+        # Preserve the lexical path prepared by Source, while still converting
+        # strings and custom path subclasses to a native filesystem path.
+        if isinstance(path, str) or type(path) is not _NATIVE_PATH_TYPE:
+            path = Path(path)
         before = self._metadata(path)
         for _ in range(max_attempts):
             if max_bytes is None:
                 data = path.read_bytes()
             else:
-                if before[2] > max_bytes:
-                    raise FileReadBoundError("source bytes exceed the transfer bound")
-                with path.open("rb") as stream:
-                    data = stream.read(max_bytes + 1)
-                if len(data) > max_bytes:
-                    raise FileReadBoundError("source bytes exceed the transfer bound")
+                data = _read_bounded_bytes(path, before[2], max_bytes)
             after = self._metadata(path)
             if after == before:
                 return data, hash_bytes(data, domain=FILE_DOMAIN)
