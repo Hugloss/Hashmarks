@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation, search and scoped sync recheck parent directories before accepting repository members. Replacing a directory with a symlink now withdraws its indexed children even when the file bytes are unchanged. Existing CodeMaps refresh their admission scope once.
 - Warm navigation profiles reuse filename parts and directory marker paths. Synchronization still checks each marker and samples the current parser provider for every artifact key.
 - Repository discovery checks each candidate's file type and size together after admission checks. This reduces warm navigation work and rejects a leaf replaced by a symlink during policy evaluation.
 - Navigation profiles skip Git base snapshot accounting while still synchronizing the workspace on every request and continuation. Explicit index syncs keep their existing Git behavior. Discovery now uses the same policy decision for admission and visibility on canonical file paths.

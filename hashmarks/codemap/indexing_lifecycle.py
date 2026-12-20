@@ -303,6 +303,7 @@ class RepositoryIndex(IndexWatchMixin):
     def _analysis_scope_conformance_payload(self) -> dict[str, object]:
         return {
             "schema": _ANALYSIS_SCOPE_CONFORMANCE_SCHEMA,
+            "member_symlinks": "exclude-all-components",
             "pruned_segments": sorted(repository_file_discovery._PRUNE_DIRS),
             "python_environment": {
                 "config": repository_file_discovery._VENV_CONFIG,
@@ -1324,9 +1325,9 @@ class RepositoryIndex(IndexWatchMixin):
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.file_row(rel)
         path = self.workspace / rel
-        if row is None or path.is_symlink() or not path.is_file():
-            return False
         try:
+            if row is None or self._path_unavailable(rel, path):
+                return False
             actual = self.file_store.digest(
                 path, workspace=self.workspace, relative_path=rel, force=True
             ).hash
@@ -1456,7 +1457,7 @@ class RepositoryIndex(IndexWatchMixin):
         )
 
     def reconcile_new_files(self) -> None:
-        """Refresh positive membership hints before an unpinned task or search."""
+        """Check new files and previously observed directories that left scope."""
         if (
             not self.has_discovery_baseline()
             or self.store.meta("sync.build_state") != "COMPLETE"
@@ -1475,20 +1476,25 @@ class RepositoryIndex(IndexWatchMixin):
             # Literal host names cannot safely round-trip through a scoped sync.
             self.sync()
             return
-        additions = tuple(
+        additions = [
             rel
             for rel in missing
             if _language_for_path(self.workspace / rel) is not None
             and self.files.is_admitted(rel)
-        )
-        if additions:
+        ]
+        # A directory replaced by a link can leave previously indexed children.
+        # Missing hints only nominate prefixes. Scoped sync rechecks admission
+        # before retiring any rows, without walking unrelated directories.
+        lost = previous.keys() - current.keys() - {""}
+        changed = _minimal_path_prefixes([*additions, *lost])
+        if changed:
             # Never advance the daemon binding past unrelated dirty members.
             observation = self._observation_source.observe()
             if observation is not None and str(
                 observation.generation
             ) != self.store.meta("identity_generation"):
                 return
-            if self.sync(additions).skipped:
+            if self.sync(changed).skipped:
                 return
         # A failed publication must leave the previous stamps available. A
         # concurrent full discovery can supersede them while we inspect files.
