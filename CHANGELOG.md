@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation overlap collects Python body-shape facts while counting syntax nodes. It keeps the same comparison keys, scope exclusions and node limits.
 - Python caller analysis skips nested definition bodies when checking headers and avoids revisiting simple reads and literals when looking for assignments. This reduces work on the first navigation profile after opening an index.
 - Warm navigation and repository discovery reuse parent, marker and member path spellings. Each file still gets fresh checks for links, nested checkouts and Python environments.
 - Navigation, search and scoped sync recheck parent directories before accepting repository members. Replacing a directory with a symlink now withdraws its indexed children even when the file bytes are unchanged. Existing CodeMaps refresh their admission scope once.

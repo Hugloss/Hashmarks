@@ -13,7 +13,7 @@ from typing import TypeVar
 import pytest
 
 from hashmarks.codemap import navigation_body_shape as shape
-from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.python_ast_cache import iter_python_child_nodes, parse_python_ast
 
 
 class _GenericShape(shape._BodyShape):
@@ -137,6 +137,8 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
         "def f(a, a):\n    result = a + 1\n    return result\n",
         "def f():\n    result = 0xFFFF\n    return result\n",
         "def f(a, b):\n    del a\n    return b, None, False, ..., u'abc', b'bytes'\n",
+        "def f(a, b):\n    a = b\n    c = a\n    c = b\n    d = c\n    return a, c, d\n",
+        "def f(x):\n    first = x\n    return [first + 1 for first in x]\n",
         "def f(x):\n    raise RuntimeError('private message')\n",
         "def f(value):\n    try:\n        result = value + 1\n    except Exception as error:\n        result = str(error)\n    return result\n",
     ],
@@ -195,20 +197,85 @@ def test_body_limit_preserves_exact_and_shape_keys_at_the_boundary() -> None:
     ("expression", "literal_only"),
     [("value + 1", False), ("[x + 1 for x in value]", True)],
 )
-def test_bounded_node_facts_are_collected_in_one_iteration(
-    expression: str, literal_only: bool
+def test_bounded_node_facts_are_collected_during_the_breadth_first_walk(
+    expression: str, literal_only: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     node = parse_python_ast(
         f"def f(value):\n    total = {expression}\n    return total * 2\n"
     ).body[0]
     assert isinstance(node, ast.FunctionDef)
     block = ast.Module(body=node.body, type_ignores=[])
-    nodes = _CountedNodeList(ast.walk(block))
-    facts = shape._collect_body_node_facts(tuple(node.args.args), nodes)
-    assert nodes.passes == 1
+    expected = list(ast.walk(block))
+    observed: list[ast.AST] = []
+    observe = shape._BodyNodeFacts.observe
+
+    def record(facts: shape._BodyNodeFacts, item: ast.AST) -> None:
+        observed.append(item)
+        observe(facts, item)
+
+    def children(item: ast.AST) -> Iterator[ast.AST]:
+        # A separate pass over an already counted node list would be too late.
+        assert observed[-1] is item
+        return iter_python_child_nodes(item)
+
+    monkeypatch.setattr(shape._BodyNodeFacts, "observe", record)
+    monkeypatch.setattr(shape, "iter_python_child_nodes", children)
+    facts = shape._bounded_body_facts(block, 512)
+    assert facts.node_count == len(expected)
+    assert observed == [item for item in expected if item._fields]
     assert facts.has_comprehension is literal_only
-    assert facts.bindings["value"] == ("parameter", 0)
-    assert facts.bindings["total"] == ("local-binding", 0)
+    bindings = facts.bindings(node.args.args)
+    assert bindings["value"] == ("parameter", 0)
+    assert bindings["total"] == ("local-binding", 0)
     assert len(facts.identifiers) > 0
     assert len(facts.literals) == 2
     assert not facts.unsupported_scope and not facts.unsupported_syntax
+
+
+def test_excess_node_discards_partial_binding_and_literal_facts() -> None:
+    tree = parse_python_ast("x = 1\ny = x + 2\n")
+    limit = len(list(ast.walk(tree))) - 1
+    facts = shape._bounded_body_facts(tree, limit)
+    assert facts == shape._BodyNodeFacts(node_count=limit + 1)
+
+
+def test_body_limit_stops_inside_call_before_reading_keywords() -> None:
+    original = parse_python_ast("def f(): pass\n").body[0]
+    assert isinstance(original, ast.FunctionDef)
+    node = copy(original)
+    args = _CountedNodeList[ast.expr](ast.Constant(value=i) for i in range(4096))
+    keywords = _CountedNodeList([ast.keyword(arg="k", value=ast.Constant(value=1))])
+    call = ast.Call(func=ast.Name(id="f", ctx=ast.Load()), args=args, keywords=keywords)
+    node.body = [ast.Return(value=call)]
+    assert shape.observe_python_body(node) == shape.BodySyntaxObservation(
+        "node-limit", 513, "node-limit"
+    )
+    # Module, return, call and callee precede the arguments in BFS order.
+    assert args.visits == 509
+    assert keywords.visits == 0
+
+
+def test_common_expression_children_keep_parser_order_and_contexts() -> None:
+    tree = parse_python_ast(
+        "result = obj.method(1, *args, key=other.value, **kwargs)\ndel result\n"
+    )
+    for node in ast.walk(tree):
+        assert list(iter_python_child_nodes(node)) == list(ast.iter_child_nodes(node))
+
+
+def test_repeated_and_late_bindings_match_the_reference_at_every_limit() -> None:
+    node = parse_python_ast(
+        "def f(x, /, *args, flag=True, **kwargs):\n"
+        "    a = obj.send(x, *args, key=flag, **kwargs)\n"
+        "    x = a\n"
+        "    try:\n"
+        "        a = b = x\n"
+        "    except LookupError as err:\n"
+        "        b = err\n"
+        "    return a, b, x, flag\n"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    for bound in range(1, _reference_observe(node).node_count + 2):
+        assert shape.observe_python_body(node, max_nodes=bound) == _reference_observe(
+            node, max_nodes=bound
+        )
