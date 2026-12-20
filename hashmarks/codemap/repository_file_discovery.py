@@ -58,6 +58,23 @@ def _directory_stamp(path: Path) -> list[int] | None:
     return [info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns]
 
 
+def _regular_file_size(path: Path) -> int | None:
+    """Observe type and size together without following a leaf symlink."""
+    try:
+        info = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    except OSError:
+        # Keep the host's unavailable-path behavior. A following probe
+        # alone cannot qualify a file when the link check failed.
+        if path.is_symlink() or not path.is_file():
+            return None
+        raise
+    if not stat.S_ISREG(info.st_mode):
+        return None
+    return info.st_size
+
+
 def _marker_exists(directory: Path, name: str) -> bool:
     """Avoid constructing Path objects for absent markers on every ancestor."""
     try:
@@ -130,6 +147,8 @@ class _AdmittedRepositoryFile:
     rel: str
     path: Path
     visibility: EvidenceVisibility
+    # One discovery observation. Digest and source readers recheck the file.
+    size: int
 
 
 class RepositoryFiles:
@@ -237,7 +256,7 @@ class RepositoryFiles:
         return self._admitted_decision(normalize_relative_path(rel)) is not None
 
     def _admitted_decision(
-        self, rel: str, *, regular_file: bool = False
+        self, rel: str, *, check_leaf: bool = True
     ) -> PolicyDecision | None:
         if (
             self._is_internal(rel)
@@ -245,8 +264,8 @@ class RepositoryFiles:
             or any(_separate_tree(parent) for parent in self._member_ancestors(rel))
         ):
             return None
-        # A regular leaf cannot contain a marker. Its ancestors still can.
-        if not regular_file and rel and _leaf_separate_tree(self._member_path(rel)):
+        # A separate regular-file check can qualify the exact leaf only.
+        if check_leaf and rel and _leaf_separate_tree(self._member_path(rel)):
             return None
         decision = self.decide(rel)
         return decision if decision.index else None
@@ -277,8 +296,6 @@ class RepositoryFiles:
         *,
         rel: str | None = None,
     ) -> _AdmittedRepositoryFile | None:
-        if path.is_symlink() or not path.is_file():
-            return None
         if rel is None:
             rel = self.relative_path(path)
         if not rel:
@@ -288,15 +305,19 @@ class RepositoryFiles:
         key = member_lookup_path(rel)
         if key is None:
             return None
-        decision = self._admitted_decision(key, regular_file=key == rel)
+        decision = self._admitted_decision(key, check_leaf=key != rel)
         if decision is None:
             return None
         if key != rel:
             decision = self.decide(rel)
+        size = _regular_file_size(path)
+        if size is None:
+            return None
         return _AdmittedRepositoryFile(
             rel=rel,
             path=path,
             visibility=decision.evidence_visibility,
+            size=size,
         )
 
     def _repository_walk_root(self, prefix: str) -> Path | None:

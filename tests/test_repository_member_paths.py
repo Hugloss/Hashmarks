@@ -165,3 +165,27 @@ def test_path_reuse_does_not_change_validation_or_truncate_deep_inputs(
     ancestors = tuple(files._member_ancestors(path))
     assert len(ancestors) == 18
     assert ancestors[-1] == tmp_path / parent
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("src/équipe/名.py", "src/équipe/名.py"),
+        ("tests/.../ .hidden", "tests/.../ .hidden"),
+        (r"src\pkg\module.py", "src/pkg/module.py"),
+        ("./src//pkg/./file.py/", "src/pkg/file.py"),
+        ("src/d:child/path", "src/d:child/path"),
+    ],
+)
+def test_discovery_spelling_preserves_literal_components(
+    raw: str, expected: str
+) -> None:
+    assert normalize_relative_path(raw) == expected
+
+
+@pytest.mark.parametrize(
+    "raw", ["./C:/drive", "//server/share", "/absolute", "a/../b", r"a\..\b", "a\x00b"]
+)
+def test_discovery_spelling_cannot_bypass_path_validation(raw: str) -> None:
+    with pytest.raises(ValueError):
+        normalize_relative_path(raw)
