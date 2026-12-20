@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Task and search queries can discover newly added source files and tests without a full repository walk. After the initial sync, CodeMap checks directory metadata and lists changed directories and new subtrees. Older indexes need one full refresh to establish these hints.
 - Changing a task's result limit now preserves freshness checks for previously observed files. When a competing definition returns, task evidence can report ambiguity again without a manual repository sync.
 - Exact symbol and ownership lookups now use indexed Unicode lowercase names, including qualified names. Opening an older CodeMap or switching Unicode data versions rebuilds the two affected indexes automatically.
 - Task ownership preserves Unicode identifiers and qualified names. A request for `écharge_fee` can no longer select `charge_fee` as an exact match. Case variants and Python-normalized spellings participate in ambiguity checks before result limits apply.

@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import json
 import os
 import stat
+from collections import deque
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import lru_cache
@@ -10,6 +12,7 @@ from typing import TypeVar
 
 from hashmarks.paths import (
     canonical_host_path,
+    is_canonical_member_path,
     member_lookup_path,
     normalize_relative_path,
 )
@@ -39,6 +42,20 @@ _PRUNE_DIRS = {
 
 _VENV_CONFIG = "pyvenv.cfg"
 _VENV_SCRIPT_DIRS = ("bin", "Scripts")
+
+# Directory metadata only nominates where to look for additions. It cannot
+# establish membership, byte freshness or the absence of an unseen file.
+DirectoryStamps = dict[str, list[int]]
+
+
+def _directory_stamp(path: Path) -> list[int] | None:
+    try:
+        info = path.lstat()
+    except (FileNotFoundError, NotADirectoryError):
+        return None
+    if not stat.S_ISDIR(info.st_mode):
+        return None
+    return [info.st_dev, info.st_ino, info.st_mtime_ns, info.st_ctime_ns]
 
 
 def _marker_exists(directory: Path, name: str) -> bool:
@@ -252,6 +269,7 @@ class RepositoryFiles:
             if name not in _PRUNE_DIRS
             and (key := member_lookup_path(prefix + name)) is not None
             and not self._is_internal(key)
+            and not (root_path / name).is_symlink()
             and not _separate_tree(root_path / name)
         )
 
@@ -291,7 +309,10 @@ class RepositoryFiles:
     def _iter_admitted_directory_files(
         self,
         root: Path,
+        directories: DirectoryStamps | None,
     ) -> Iterator[_AdmittedRepositoryFile]:
+        if directories is not None:
+            directories[""] = _directory_stamp(root) or []
         for current_root, dirs, files in os.walk(
             root,
             topdown=True,
@@ -306,6 +327,14 @@ class RepositoryFiles:
                 continue
             prefix = root_rel + "/" if root_rel else ""
             self._prune_discovery_dirs(root_path, prefix, dirs)
+            if directories is not None:
+                # Sample before os.walk lists this child. A concurrent addition
+                # after enumeration must remain visible on the next check.
+                directories.update(
+                    (prefix + name, stamp)
+                    for name in dirs
+                    if (stamp := _directory_stamp(root_path / name))
+                )
             for name in sorted(files):
                 item = self._admitted_repository_file(
                     root_path / name, rel=prefix + name
@@ -316,6 +345,8 @@ class RepositoryFiles:
     def iter_files(
         self,
         prefix: str = "",
+        *,
+        directories: DirectoryStamps | None = None,
     ) -> Iterator[_AdmittedRepositoryFile]:
         root = self._repository_walk_root(prefix)
         if root is None:
@@ -326,7 +357,73 @@ class RepositoryFiles:
                 yield item
             return
         if root.is_dir():
-            yield from self._iter_admitted_directory_files(root)
+            yield from self._iter_admitted_directory_files(root, directories)
+
+    def directory_stamps(self, raw: str | None) -> DirectoryStamps | None:
+        """Treat obsolete or malformed hints as requiring canonical discovery."""
+        try:
+            rows = json.loads(raw or "{}")
+        except (ValueError, RecursionError):
+            return None
+        if not isinstance(rows, dict) or "" not in rows:
+            return None
+        for rel, stamp in rows.items():
+            if rel and (
+                not is_canonical_member_path(rel)
+                or self._is_internal(rel)
+                or rel.rpartition("/")[0] not in rows
+                or any(part in _PRUNE_DIRS for part in rel.split("/"))
+            ):
+                return None
+            if (
+                not isinstance(stamp, list)
+                or len(stamp) != 4
+                or any(type(v) is not int for v in stamp)
+            ):
+                return None
+        return rows
+
+    def _directory_entries(self, rel: str) -> tuple[list[str], list[str]]:
+        """List one changed directory, without entering its existing children."""
+        folders: list[str] = []
+        leaves: list[str] = []
+        prefix = rel + "/" if rel else ""
+        root = self._workspace / rel
+        with os.scandir(root) as entries:
+            for entry in entries:
+                path = prefix + entry.name
+                if entry.is_dir(follow_symlinks=False):
+                    folders.append(entry.name)
+                elif entry.is_file(follow_symlinks=False):
+                    leaves.append(path)
+        self._prune_discovery_dirs(root, prefix, folders)
+        return [prefix + name for name in folders], leaves
+
+    def changed_directory_members(
+        self, previous: DirectoryStamps
+    ) -> tuple[DirectoryStamps, list[str]]:
+        """Probe known directories parent first and descend into new trees."""
+        current: DirectoryStamps = {}
+        candidates: list[str] = []
+        pending = deque(sorted(previous))
+        while pending:
+            rel = pending.popleft()
+            if rel and rel.rpartition("/")[0] not in current:
+                continue
+            directory = self._workspace / rel
+            stamp = _directory_stamp(directory)
+            if stamp is None:
+                continue
+            if previous.get(rel) == stamp:
+                current[rel] = stamp
+                continue
+            if rel and _separate_tree(directory):
+                continue
+            children, leaves = self._directory_entries(rel)
+            pending.extend(child for child in children if child not in previous)
+            candidates.extend(leaves)
+            current[rel] = stamp
+        return current, candidates
 
     def visible_file(
         self,

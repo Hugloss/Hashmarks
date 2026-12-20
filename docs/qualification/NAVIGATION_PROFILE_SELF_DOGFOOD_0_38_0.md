@@ -892,6 +892,46 @@ Run `python -m pytest -q tests/test_task_limit_freshness.py tests/test_task_acti
 for the regression cases, including path-scoped restoration, symlinks,
 task isolation and cache pressure.
 
+## Previously unseen files after PR #603
+
+The preceding task comparison covered paths observed before deletion.
+Adding a second definition under a new name exposed a different defect.
+An ordinary task read could still admit the first file as the sole owner.
+A newly added verifier could remain invisible until a full sync.
+
+**Observer ownership (OBSERVER).** RepositoryFiles observes directory
+changes and admits candidates. RepositoryIndex uses current repository
+bytes and the existing publication transaction for the selected paths.
+Directory metadata only narrows discovery. It never proves completeness,
+absence or freshness. No background watcher, execution policy or consumer
+decision is introduced.
+
+The comparison used a new root file, a sibling, a file in a previously
+empty directory, a new nested tree and a new test. Each case ran at limits
+1 and 20 on both a warm and a reopened map. On `a256277`, none of the
+20 next reads matched the owner, ambiguity and verifier projection after
+full sync. The updated reads agreed in all 20 cases, including generation
+and fingerprint, without invoking full discovery.
+
+On a copy of Hashmarks with 1,662 indexed files, the initial refresh
+recorded 172 directories in 18,782 bytes of metadata. Adding one Python
+file under `hashmarks/codemap` produced the following local observations.
+
+| Operation | Directory metadata probes | Directories listed for additions | Files processed by indexing | Time |
+| --- | ---: | ---: | ---: | ---: |
+| Unchanged check | 172 | 0 | 0 | 3.74 ms |
+| Discover addition | 172 | 1 | 1 | 15.44 ms |
+| Unchanged repeat | 172 | 0 | 0 | 3.37 ms |
+| Explicit full sync | 172 | Full walk | 1,663 | 2,825 ms |
+
+The full sync preserved the incremental generation and fingerprint.
+These measurements include instrumentation. They describe the discovery
+and indexing operations on one machine, excluding task ranking and
+verification projection.
+
+Run `python -m pytest -q tests/test_new_member_discovery.py tests/test_index_discovery_baseline.py`
+for the membership, admission, publication and read-scope checks.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

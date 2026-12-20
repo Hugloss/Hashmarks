@@ -534,6 +534,22 @@ Changing producer serialization may change exact artifact/occurrence provenance 
 
 On CodeMap reopen, the existing indexed file inventory supplies nested Python manifest candidates; each candidate is admitted again through the current repository-file policy before interpreting packaging roots. The inventory is not admission or freshness authority. Reopening an unchanged index does not add full repository discovery or synchronization; native sync retains discovery of newly introduced manifests and normal policy/projection convergence.
 
+After a full discovery pass, `sync.discovery_directories.v1` stores the
+device, inode, modification time and change time of traversed directories
+in the existing CodeMap metadata. Before an unpinned task or search,
+RepositoryFiles checks these hints and lists changed directories and new
+subtrees. RepositoryIndex queries the existing file inventory and sends new
+paths through normal scoped sync. The hints confer no file identity, negative
+evidence or additional coverage. The index publishes them with the full
+baseline and conditionally replaces them after successful incremental checks.
+Missing or invalid hints on an older full baseline require one full refresh.
+
+This check targets additions. It depends on directory metadata changing
+when entries change. It cannot detect every edit to an existing file or
+replace a caller's explicit sync on a filesystem that conceals changes.
+Existing contributor checks, policy reconciliation, daemon observations
+and full discovery keep their own freshness responsibilities.
+
 `repository_declaration_provider.py` owns the explicit provider SPI, the Hashmarks-owned revision-binding provider read context, bounded provider input/path-enumeration observations, and provider input/evidence envelope validation. `repository_declaration_discovery.py` deterministically composes caller-selected providers into a discovery wrapper around the canonical declaration packet and reuses `repository_file_discovery.py` to enumerate admitted files across producer formats; it then revalidates provider reads/enumerations around nested declaration qualification. The public provider context does not expose a raw workspace filesystem handle. Provider detection/provenance/warnings/input/enumeration observations remain separate from declaration semantics; there is no ambient provider registry, plugin entry-point loading, MCP provider execution authority, provider sandbox, retry/timeout owner, or provider-result certification authority. Provider code is caller-selected trusted in-process extension code under a read-only contract.
 
 This is a new semantic projection owner for **declaration correspondence**, not a new repository observer. It must reuse canonical repository member/span observation, repository identity/generation, freshness, and evidence-binding identities. Semantic extraction, normalized values, expected membership, correspondence, and coverage remain provider claims unless a separate Hashmarks authority explicitly establishes them.
