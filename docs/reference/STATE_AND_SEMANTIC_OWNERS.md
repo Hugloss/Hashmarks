@@ -48,6 +48,15 @@ member bytes after Source qualifies the input. Nomination still checks for
 settings. Each projection receives its own option values. Paths, revisions,
 nearer absences and applicability remain specific to the current observation.
 
+Tasks retains a private copy of the verification inputs for each reusable
+action map. Verification records the paths, qualified absences and revisions
+it observed for pytest import contexts, test roles, compiler configuration and
+runner nominations before candidate disclosure. Source rechecks them within
+the current read scope. A mismatch or an unqualified check prevents a cache
+hit. The existing observation and index generation remain pinned. A new
+composition must qualify verification and ownership again. Neither the
+public verification request nor the action packet carries the reuse data.
+
 A canonical owner is a responsibility, not necessarily one class or file.
 `CodeMap` constructs resources and named components; it inherits no domain
 implementation. Internal domain traits belong to their actual component and

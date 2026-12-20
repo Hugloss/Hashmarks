@@ -179,6 +179,9 @@ class VerificationSupportMixin:
             return ()
         members: list[dict[str, object]] = []
         declared = self._pytest_selection_declarations(path, members, reconcile=False)
+        if state.inputs is not None:
+            # Missing or competing declarations can suppress the entire context.
+            state.inputs.record(members)
         declarations = cast("list[dict[str, object]]", declared.get("declarations", []))
         if declared.get("state") != "declared" or len(declarations) != 1:
             return ()
@@ -373,6 +376,15 @@ class VerificationSupportMixin:
         if path.suffix in _JS_SUFFIXES or path.suffix == ".go":
             return self._native_path_details(path, raw)
         return "verification-support", "test-domain-repository-member", []
+
+    def _verification_reference_role(
+        self, state: _VerificationRelevanceState, path: str
+    ) -> str:
+        """Keep role inputs even if this reference never reaches a candidate row."""
+        role = self._verification_path_kind(path, reconcile=False)
+        if state.inputs is not None:
+            state.inputs.record_support(role)
+        return str(role["kind"])
 
     def _verification_path_kind(
         self, path: str, *, reconcile: bool = True
