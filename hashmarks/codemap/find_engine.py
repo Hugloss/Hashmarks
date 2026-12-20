@@ -171,7 +171,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         self.workspace = source.workspace
         self._find_flight: SingleFlight[_FindEvidence] = SingleFlight()
         self._task_result_cache: dict[tuple[int, str, int], _TaskRetrievalResult] = {}
-        self._task_recent_retrieval_paths: dict[tuple[str, int], tuple[str, ...]] = {}
+        self._task_recent_retrieval_paths: dict[str, tuple[str, ...]] = {}
 
     @property
     def reads(self) -> DecisionScope:
@@ -183,7 +183,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         """Return cached contributors for reconciliation, without claiming currentness."""
         key = (self.store.generation(), task, int(limit))
         return self._task_result_cache.get(key), self._task_recent_retrieval_paths.get(
-            (task, int(limit)), ()
+            task, ()
         )
 
     def _recent_changed_paths(self) -> set[str]:
