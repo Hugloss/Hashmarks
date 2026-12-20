@@ -11,6 +11,7 @@ from ..ownership_decision import bounded_presentation_contract
 from .decision_session import ReadScopeOwner, decision_scoped, diagnostic_producer
 from .task_action_types import (
     _TaskActionAmbiguityPayloadState,
+    _TaskActionEntry,
     _TaskActionFinalState,
     _TaskActionMapContext,
     _TaskActionProjectionChoices,
@@ -19,7 +20,8 @@ from .task_action_types import (
 from .task_evidence_contract import read_task_candidate
 from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .verification_relevance_model import (
-    VerificationRequest,
+    _TaskVerificationRequest,
+    _VerificationInputs,
     verification_without_edit_owner,
 )
 
@@ -79,14 +81,17 @@ class TaskActionProjectionMixin(ReadScopeOwner):
             self._task_observation(task, limit), limit
         )
         selection = self.ownership.nominate(task, context, limit, per_role)
-        choices = self._task_action_projection_choices(task, context, selection, limit)
+        inputs = _VerificationInputs()
+        choices = self._task_action_projection_choices(
+            task, context, selection, limit, inputs=inputs
+        )
         final = self.ownership.qualify(
             task, context, selection, choices, (limit, per_role)
         )
         result = self._task_action_projection_result(
             task, context, selection, final, (limit, per_role)
         )
-        self._task_action_record_result(task, limit, action_key, result)
+        self._task_action_record_result(task, limit, action_key, result, inputs)
         return result
 
     def _task_action_cache_lookup(
@@ -103,8 +108,12 @@ class TaskActionProjectionMixin(ReadScopeOwner):
         action_key = (generation, task, int(limit), int(per_role))
         cached = self._task_action_reuse.entries.get(action_key)
         if cached is not None:
-            self.reads.count("task_action_hit")
-            return action_key, deepcopy(cached)
+            if self.verification._verification_inputs_current(
+                cached.verification_inputs
+            ):
+                self.reads.count("task_action_hit")
+                return action_key, deepcopy(cached.action)
+            del self._task_action_reuse.entries[action_key]
         self.reads.count("task_action_miss")
         return action_key, None
 
@@ -114,6 +123,8 @@ class TaskActionProjectionMixin(ReadScopeOwner):
         context: _TaskActionMapContext,
         selection: _TaskActionSelectionState,
         limit: int,
+        *,
+        inputs: _VerificationInputs | None = None,
     ) -> _TaskActionProjectionChoices:
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
@@ -146,13 +157,14 @@ class TaskActionProjectionMixin(ReadScopeOwner):
             }
         ):
             verification_relevance = self.verification.for_owner(
-                VerificationRequest(
+                _TaskVerificationRequest(
                     context.observation.scope,
                     context.observation.query,
                     "nominated",
                     edit,
                     selection.verify,
                     tuple(context.rows),
+                    inputs=inputs,
                 ),
                 limit=VERIFICATION_RELEVANCE_DEFAULTS.candidate_limit,
             )
@@ -314,6 +326,7 @@ class TaskActionProjectionMixin(ReadScopeOwner):
         limit: int,
         action_key: tuple[int, str, int, int] | None,
         result: TaskActionMap,
+        inputs: _VerificationInputs,
     ) -> None:
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
@@ -341,5 +354,8 @@ class TaskActionProjectionMixin(ReadScopeOwner):
                 if path
             )
         self.remember_paths(task, authority_paths, limit=limit)
-        if action_key is not None:
-            self._task_action_reuse.entries[action_key] = deepcopy(result)
+        claims = inputs.claims()
+        if action_key is not None and claims is not None:
+            self._task_action_reuse.entries[action_key] = _TaskActionEntry(
+                deepcopy(result), claims
+            )

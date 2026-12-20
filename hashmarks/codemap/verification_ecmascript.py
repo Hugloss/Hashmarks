@@ -8,6 +8,8 @@ from __future__ import annotations
 
 from collections import deque
 from collections.abc import Iterator, Mapping
+from copy import deepcopy
+from functools import cached_property
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from weakref import WeakKeyDictionary
@@ -16,12 +18,16 @@ from .ecmascript_syntax import SyntaxProjection
 from .providers import SourceSyntaxProvider, source_grammar
 from .repository_observation import evidence_identity
 from .source_binding_contract import MAX_BINDING_RESULTS
+from .verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 
 if TYPE_CHECKING:
     from .decision_session import ReadScope
     from .evidence_verification import RepositoryVerification
     from .providers import StructuralNode
-    from .verification_relevance_model import _VerificationRelevanceState
+    from .verification_relevance_model import (
+        _VerificationInputs,
+        _VerificationRelevanceState,
+    )
 
 _SUFFIXES = frozenset({".ts", ".tsx", ".mts", ".cts", ".js", ".jsx", ".mjs", ".cjs"})
 
@@ -120,7 +126,11 @@ def _direct_consumers(
 
 
 class VerificationEcmascriptMixin:
-    _ecmascript_read_scopes: WeakKeyDictionary[ReadScope, dict[str, object]]
+    @cached_property
+    def _ecmascript_read_scopes(
+        self,
+    ) -> WeakKeyDictionary[ReadScope, dict[str, object]]:
+        return WeakKeyDictionary()
 
     def _verification_attach_ecmascript_static(
         self, path: str, payload: dict[str, object], supporting: list[dict[str, object]]
@@ -139,35 +149,64 @@ class VerificationEcmascriptMixin:
                 cast("list[dict[str, object]]", fact["configuration_inputs"])
             )
 
-    def _ecmascript_observation(self) -> dict[str, object]:
+    def _ecmascript_observation(
+        self, inputs: _VerificationInputs | None = None
+    ) -> dict[str, object] | None:
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
         scope = self.reads.scope
         assert scope is not None
-        cache = getattr(self, "_ecmascript_read_scopes", None)
-        if cache is None:
-            cache = WeakKeyDictionary()
-            self._ecmascript_read_scopes = cache
-        if scope in cache:
-            return cast("dict[str, object]", cache[scope])
-        result = self._ecmascript_reference_projection()
+        cache = self._ecmascript_read_scopes
+        result = cache.get(scope)
+        if result is not None:
+            members = cast("list[dict[str, object]]", result["configuration_inputs"])
+            if not self._verification_inputs_current(tuple(members)):
+                del cache[scope]
+                result = None
+        if result is None:
+            result = self._ecmascript_reference_projection()
+        # A compiler failure can omit the very input that would restore a match.
+        if result is None or result["warnings"] or not result["configuration_inputs"]:
+            if inputs is not None:
+                inputs.discard()
+            return result
         cache[scope] = result
+        if inputs is not None:
+            inputs.record(
+                cast("list[dict[str, object]]", result["configuration_inputs"])
+            )
         return result
 
-    def _ecmascript_reference_projection(self) -> dict[str, object]:
+    def _compiler_configuration_members(
+        self, inputs: tuple[tuple[str, bytes], ...]
+    ) -> dict[str, dict[str, object]] | None:
+        """Bind retained revisions to the exact bytes the compiler observed."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryVerification", self)
+        members: dict[str, dict[str, object]] = {}
+        for path, raw in inputs:
+            member, current = self.source._bounded_source_observation(
+                path, VERIFICATION_RELEVANCE_DEFAULTS.source_member_bytes
+            )
+            if member.get("state") != "known-present" or current != raw:
+                return None
+            members[path] = member
+        return members
+
+    def _ecmascript_reference_projection(self) -> dict[str, object] | None:
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
         resolution = self.native._collect_typescript_resolution()
+        members = self._compiler_configuration_members(resolution.inputs)
+        if members is None:
+            return None
+        configuration_inputs = list(members.values())
         resolved: dict[tuple[str, str], set[str]] = {}
         for edge in resolution.edges:
             if edge.specifier is not None:
                 resolved.setdefault((edge.source, edge.specifier), set()).add(
                     edge.target
                 )
-        members: dict[str, dict[str, object]] = {}
-        for path, _raw in resolution.inputs:
-            member, _ = self.source.member(path)
-            members[path] = member
         uses: dict[str, list[tuple[str, str]]] = {}
         exports: dict[tuple[str, str], list[tuple[str, str]]] = {}
         pure_types: dict[str, dict[str, object] | None] = {}
@@ -212,7 +251,7 @@ class VerificationEcmascriptMixin:
             "binding_observations": binding_observations,
             "consumers": consumers,
             "search_bound_reasons": sorted(exhausted),
-            "configuration_inputs": [members[path] for path, _raw in resolution.inputs],
+            "configuration_inputs": configuration_inputs,
         }
         return result
 
@@ -271,7 +310,11 @@ class VerificationEcmascriptMixin:
         self, path: str
     ) -> dict[str, object] | None:
         observation = self._ecmascript_observation()
-        if not observation["compilers"] or observation["warnings"]:
+        if (
+            observation is None
+            or not observation["compilers"]
+            or observation["warnings"]
+        ):
             return None
         fact = cast(
             "dict[str, dict[str, object] | None]", observation["type_only"]
@@ -294,7 +337,8 @@ class VerificationEcmascriptMixin:
             "configuration_inputs": observation["configuration_inputs"],
         }
         return {
-            **packet,
+            # Callers may edit the projection. Keep the reuse checks private.
+            **deepcopy(packet),
             "evidence_identity": evidence_identity(
                 "hashmarks.typescript-static-source.v1", packet
             ),
@@ -306,7 +350,10 @@ class VerificationEcmascriptMixin:
         if Path(state.edit_path).suffix not in _SUFFIXES:
             return
         state.search_bound_reasons.add("ecmascript-source-reference-scope")
-        observation = self._ecmascript_observation()
+        observation = self._ecmascript_observation(state.inputs)
+        if observation is None:
+            state.search_bound_reasons.add("native-typescript-resolution-unavailable")
+            return
         state.search_bound_reasons.update(
             cast("list[str]", observation["search_bound_reasons"])
         )
@@ -341,10 +388,7 @@ class VerificationEcmascriptMixin:
                         "ecmascript-source-reference-hop-bound"
                     )
                     continue
-                if (
-                    self._verification_path_kind(path, reconcile=False)["kind"]
-                    == "verifier"
-                ):
+                if self._verification_reference_role(state, path) == "verifier":
                     yield path, name, via
                 else:
                     pending.append((path, (path, *via)))

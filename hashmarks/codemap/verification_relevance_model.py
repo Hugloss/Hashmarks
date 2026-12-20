@@ -2,9 +2,9 @@
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.operation_contract import operation_schema
 
@@ -49,6 +49,59 @@ class _VerificationSelectionState:
     verification_digest: str
 
 
+_MAX_REUSE_MEMBERS = 1024
+
+
+@dataclass(slots=True)
+class _VerificationInputs:
+    """Keep distinct source claims before verification filters or clips candidates."""
+
+    _members: dict[str, dict[str, object]] | None = field(
+        default_factory=dict, init=False, repr=False
+    )
+
+    def discard(self) -> None:
+        """A missing or inconsistent input prevents reuse of the whole result."""
+        self._members = None
+
+    def record(self, members: Iterable[object]) -> None:
+        if self._members is None:
+            return
+        for value in members:
+            if not isinstance(value, Mapping):
+                self.discard()
+                return
+            member = cast("Mapping[str, object]", value)
+            path = member.get("path")
+            state = member.get("state")
+            revision = member.get("member_revision")
+            if not isinstance(path, str) or not path:
+                self.discard()
+                return
+            claim: dict[str, object] = {"path": path, "state": state}
+            if state == "known-present" and isinstance(revision, str) and revision:
+                claim["member_revision"] = revision
+            elif state != "known-absent" or "member_revision" in member:
+                self.discard()
+                return
+            previous = self._members.setdefault(path, claim)
+            if previous != claim or len(self._members) > _MAX_REUSE_MEMBERS:
+                self.discard()
+                return
+
+    def record_support(self, observation: Mapping[str, object]) -> None:
+        members = observation.get("supporting_source_members")
+        if not isinstance(members, list) or not members:
+            # Unavailable nominations can omit their source observations.
+            self.discard()
+            return
+        self.record(members)
+
+    def claims(self) -> tuple[dict[str, object], ...] | None:
+        """None disables reuse of this result, never the underlying observation."""
+        return tuple(self._members.values()) if self._members is not None else None
+
+
 @dataclass(frozen=True)
 class VerificationRequest:
     scope: ReadScope
@@ -58,6 +111,13 @@ class VerificationRequest:
     current_verify: Mapping[str, object] | None
     rows: tuple[Mapping[str, object], ...]
     observe_fixture_inputs: bool = False
+
+
+@dataclass(frozen=True, kw_only=True)
+class _TaskVerificationRequest(VerificationRequest):
+    """Keep undisclosed contributors private to task composition."""
+
+    inputs: _VerificationInputs | None = field(repr=False, compare=False)
 
 
 @dataclass
@@ -74,6 +134,7 @@ class _VerificationRelevanceState:
     indirect_via_paths: dict[str, set[str]]
     source_ref_paths: set[str]
     unresolved_import_identity_paths: set[str]
+    inputs: _VerificationInputs | None = None
     file_read_references: dict[str, list[dict[str, object]]] = field(
         default_factory=dict
     )

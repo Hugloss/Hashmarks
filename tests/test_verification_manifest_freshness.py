@@ -1,5 +1,6 @@
-"""A nearer pytest configuration can appear during a single read scope."""
+"""Pytest configuration can change during a single read scope."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -68,11 +69,13 @@ def test_nearer_symlink_blocks_previously_qualified_parent(
             assert cm.verification.nomination(_TEST) == earlier
 
 
-def test_dangling_pytest_ini_withdraws_parent_pythonpath_inside_read(
-    tmp_path: Path,
+@pytest.mark.parametrize("filename", ["tests/pytest.ini", _NEAR])
+def test_identical_task_rechecks_a_nearer_config_and_its_removal(
+    tmp_path: Path, filename: str
 ) -> None:
     _repository(tmp_path)
     task = "Change quote_fee in lib/owner.py"
+    nearer = tmp_path / filename
     with CodeMap(tmp_path) as cm:
         cm.index.sync()
         with cm.reads.session():
@@ -80,11 +83,107 @@ def test_dangling_pytest_ini_withdraws_parent_pythonpath_inside_read(
             (qualified,) = earlier["candidates"]
             assert assert_object(qualified.get("import_context"))["roots"] == ["lib"]
             assert qualified.get("direct_reference") is True
-            (tmp_path / "tests/pytest.ini").symlink_to("missing.ini")
-            # A different task exercises a new selection in the same read.
-            current = cm.tasks.verification_relevance(task + " to handle discounts")
+            if filename == _NEAR:
+                nearer.write_text("[tool.pytest.ini_options]\npythonpath=['app']\n")
+            else:
+                nearer.symlink_to("missing.ini")
+            current = cm.tasks.verification_relevance(task)
             (uncertain,) = current["candidates"]
             assert uncertain["path"] == _TEST
             assert "import_context" not in uncertain
             assert uncertain.get("direct_reference") is False
             assert current.get("negative_evidence_admissible") is False
+            assert current == cm.tasks.verification_relevance(
+                task + " to handle discounts"
+            )
+
+            nearer.unlink()
+            assert cm.tasks.verification_relevance(task) == earlier
+
+
+def test_identical_task_rechecks_same_size_pythonpath_rewrite(tmp_path: Path) -> None:
+    _repository(tmp_path)
+    task = "Change quote_fee in lib/owner.py"
+    manifest = tmp_path / "pyproject.toml"
+    original = manifest.read_bytes()
+    before = manifest.stat()
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            earlier = cm.tasks.verification_relevance(task)
+            (qualified,) = earlier["candidates"]
+            assert qualified.get("direct_reference") is True
+            assert earlier.get("negative_evidence_admissible") is True
+
+            manifest.write_bytes(original.replace(b"'lib'", b"'app'"))
+            os.utime(manifest, ns=(before.st_atime_ns, before.st_mtime_ns))
+            current = cm.tasks.verification_relevance(task)
+            (uncertain,) = current["candidates"]
+            assert "import_context" not in uncertain
+            assert uncertain.get("direct_reference") is False
+            assert current.get("negative_evidence_admissible") is False
+
+            manifest.write_bytes(original)
+            assert cm.tasks.verification_relevance(task) == earlier
+
+
+def test_hidden_verifier_configuration_can_withdraw_action_authority(
+    tmp_path: Path,
+) -> None:
+    _repository(tmp_path)
+    original = tmp_path / _TEST
+    content = original.read_bytes()
+    original.unlink()
+    paths = {f"tests/case_{i}/test_fee.py" for i in range(12)}
+    for path in paths:
+        (tmp_path / path).parent.mkdir()
+        (tmp_path / path).write_bytes(content)
+
+    task = "Change quote_fee in lib/owner.py"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            earlier = cm.tasks.action_map(task)
+            relevance = earlier["verification_relevance"]
+            visible = {row["path"] for row in relevance["candidates"]}
+            assert visible < paths
+            assert relevance.get("negative_evidence_admissible") is True
+            assert cm.tasks.action_map(task) == earlier
+            assert cm.reads.stats()["task_action_hit"] == 1
+
+            hidden = min(paths - visible)
+            config = (tmp_path / hidden).with_name("pytest.ini")
+            config.symlink_to("missing.ini")
+            changed = cm.tasks.action_map(task)
+            current = changed["verification_relevance"]
+            assert current.get("verifier_identity_ambiguous") is True
+            assert current.get("negative_evidence_admissible") is False
+            assert (
+                changed["ambiguity"]["reason"] == "unresolved-qualified-import-identity"
+            )
+            assert cm.reads.stats()["task_action_miss"] == 2
+            config.unlink()
+            assert cm.tasks.action_map(task) == earlier
+
+
+def test_initially_missing_pythonpath_can_qualify_the_same_task(tmp_path: Path) -> None:
+    _repository(tmp_path)
+    config = tmp_path / "pyproject.toml"
+    raw = config.read_bytes()
+    config.unlink()
+    task = "Change quote_fee in lib/owner.py"
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            original = cm.tasks.verification_relevance(task)
+            assert "import_context" not in original["candidates"][0]
+            assert original.get("negative_evidence_admissible") is False
+            config.write_bytes(raw)
+            current = cm.tasks.verification_relevance(task)
+            (row,) = current["candidates"]
+            assert row.get("direct_reference") is True
+            assert assert_object(row.get("import_context"))["roots"] == ["lib"]
+            # A pinned index cannot refresh the newly added runner input.
+            assert assert_object(row)["runner_available"] is False
+            config.unlink()
+            assert cm.tasks.verification_relevance(task) == original
