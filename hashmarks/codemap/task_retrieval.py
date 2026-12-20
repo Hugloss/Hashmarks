@@ -14,8 +14,8 @@ from .query_primitives import (
     _TASK_EVIDENCE_FAMILIES,
     _TASK_GOVERNANCE_CUES,
     _TASK_STOPWORDS,
-    _WORD_RE,
     _query_terms,
+    _task_words,
 )
 from .query_router import QueryRoute, route_query
 from .repository_domains import RepositoryDomain, classify_repository_path, is_test_path
@@ -490,7 +490,7 @@ class TaskRetrievalMixin(ReadScopeOwner):
     ) -> str:
         if TYPE_CHECKING:
             self = cast("RepositorySearch", self)
-        raw_tokens = _WORD_RE.findall(task)
+        raw_tokens = _task_words(task)
         words: list[str] = []
         original: dict[str, str] = {}
         for raw in raw_tokens:
@@ -535,7 +535,7 @@ class TaskRetrievalMixin(ReadScopeOwner):
         self, task: str, bound_reasons: set[str] | None = None
     ) -> dict[str, str]:
         base = self._formulate_task_query_base(task, bound_reasons=bound_reasons)
-        raw_tokens = _WORD_RE.findall(task)
+        raw_tokens = _task_words(task)
         visible_words = {value.lower() for value in raw_tokens}
         additions: list[str] = []
         if visible_words & _TASK_GOVERNANCE_CUES:
@@ -691,7 +691,7 @@ class TaskRetrievalMixin(ReadScopeOwner):
         """Return bounded rare lexical terms eligible for locality evidence."""
         if TYPE_CHECKING:
             self = cast("RepositorySearch", self)
-        if len(_WORD_RE.findall(task)) < 2:
+        if len(tuple(_task_words(task))) < 2:
             return ()
         locality_generic = {
             "accepted",
@@ -917,14 +917,12 @@ class TaskRetrievalMixin(ReadScopeOwner):
     @classmethod
     def _task_raw_identifier_tokens(cls, task: str) -> list[str]:
         return [
-            token
-            for token in _WORD_RE.findall(task)
-            if cls._task_is_identifier_token(token)
+            token for token in _task_words(task) if cls._task_is_identifier_token(token)
         ]
 
     @staticmethod
     def _task_cue_words(task: str) -> set[str]:
-        return {value.lower() for value in _WORD_RE.findall(task)}
+        return {value.lower() for value in _task_words(task)}
 
     @staticmethod
     def _task_broad_authority_cues() -> set[str]:
@@ -1215,7 +1213,7 @@ class TaskRetrievalMixin(ReadScopeOwner):
         cls, task: str, *, include_derivations: bool = False
     ) -> tuple[tuple[str, ...], bool]:
         candidates: list[str] = []
-        for raw in _WORD_RE.findall(task):
+        for raw in _task_words(task):
             lowered = raw.lower().strip("_-")
             if len(lowered) < 4 or lowered in _TASK_STOPWORDS:
                 continue
@@ -1282,7 +1280,7 @@ class TaskRetrievalMixin(ReadScopeOwner):
         }
         tokens = (
             token
-            for token in _WORD_RE.findall(task)
+            for token in _task_words(task)
             if cls._task_is_omitted_alnum_candidate(token, visible_terms)
         )
         eligible = tuple(dict.fromkeys(tokens))

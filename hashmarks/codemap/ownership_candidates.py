@@ -16,7 +16,14 @@ from hashmarks.ownership_decision import (
 from .model import EvidenceVisibility, SearchHit
 from .ownership_candidate_evidence import OwnershipCandidateEvidenceMixin
 from .ownership_candidate_resolution import OwnershipCandidateResolutionMixin
-from .query_primitives import _TASK_STOPWORDS, _query_terms
+from .query_primitives import (
+    _TASK_STOPWORDS,
+    _has_structural_term,
+    _python_identifier_aliases,
+    _query_terms,
+    _task_identifiers,
+    _task_words,
+)
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .task_action_types import (
     _TaskActionAmbiguityPayloadState,
@@ -38,10 +45,6 @@ if TYPE_CHECKING:
         TaskAmbiguity,
     )
 
-_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
-_QUALIFIED_IDENTIFIER_RE = re.compile(
-    r"[A-Za-z_$][A-Za-z0-9_$]*(?:\.#?[A-Za-z_$][A-Za-z0-9_$]*)+"
-)
 _EXACT_IDENTIFIER_INDEX_LIMIT = 1024
 
 
@@ -53,7 +56,7 @@ class OwnershipCandidatesMixin(
     ) -> _TaskActionDiscriminationState:
         task_terms = [
             value.lower()
-            for value in _WORD_RE.findall(task)
+            for value in _task_words(task)
             if len(value) >= 4 and value.lower() not in _TASK_STOPWORDS
         ]
         row_text = {id(row): self._task_action_discrimination_text(row) for row in rows}
@@ -118,11 +121,7 @@ class OwnershipCandidatesMixin(
         if not verification_anchor_tokens:
             return False
         text = self._task_action_row_text(row, state)
-        compact = re.sub(r"[^a-z0-9]+", "", text.lower())
-        return any(
-            re.sub(r"[^a-z0-9]+", "", token.lower()) in compact
-            for token in verification_anchor_tokens
-        )
+        return self._identifier_anchor_count(text, verification_anchor_tokens) > 0
 
     def _task_action_specific_test_candidate(
         self,
@@ -167,11 +166,7 @@ class OwnershipCandidatesMixin(
                 continue
             text = self._task_action_row_text(row, discrimination)
             matched = (
-                [
-                    term
-                    for term in exact_terms
-                    if re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text)
-                ]
+                [term for term in exact_terms if _has_structural_term(text, term)]
                 if exact_terms
                 else sorted(task_terms.intersection(_query_terms(text)))
             )
@@ -497,15 +492,13 @@ class OwnershipCandidatesMixin(
     @classmethod
     def _task_action_exact_identifier_terms(cls, task: str) -> list[str]:
         """Return explicit identifier references without promoting generic task words."""
-        qualified = _QUALIFIED_IDENTIFIER_RE.findall(task)
-        masked = task
-        for value in qualified:
-            masked = masked.replace(value, " ")
-        standalone = [
-            token
-            for token in _WORD_RE.findall(masked)
-            if cls._is_task_identifier_anchor(token)
-        ]
+        qualified: list[str] = []
+        standalone: list[str] = []
+        for token in _task_identifiers(task):
+            if "." in token:
+                qualified.append(token)
+            elif cls._is_task_identifier_anchor(token):
+                standalone.append(token)
         return list(dict.fromkeys(value.lower() for value in [*qualified, *standalone]))
 
     def _task_action_reference_backed_source_projection(
@@ -585,13 +578,12 @@ class OwnershipCandidatesMixin(
             self = cast("RepositoryOwnership", self)
         terms = set(self._task_action_exact_identifier_terms(task))
         explicit = bool(terms)
-        masked = task
-        for value in _QUALIFIED_IDENTIFIER_RE.findall(task):
-            masked = masked.replace(value, " ")
         plain_tokens = {
             token.lower()
-            for token in _WORD_RE.findall(masked)
-            if len(token) >= 4 and token.lower() not in _TASK_STOPWORDS
+            for token in _task_identifiers(task)
+            if "." not in token
+            and len(token) >= 4
+            and token.lower() not in _TASK_STOPWORDS
         }
         indexed, complete = self._task_action_exact_symbol_index_window(
             tuple(sorted(plain_tokens))
@@ -676,24 +668,21 @@ class OwnershipCandidatesMixin(
             projection_flag: True,
         }
 
-    def _task_action_qualified_identifier_matches_symbol(
+    def _task_action_matching_qualified_identifiers(
         self,
         path: str,
         symbol: Mapping[str, object],
         qualified_terms: Sequence[str],
-    ) -> bool:
+        python_aliases: tuple[str, ...] = (),
+    ) -> set[str]:
         if TYPE_CHECKING:
             self = cast("RepositoryOwnership", self)
-        identities = tuple(
-            dict.fromkeys(
-                value.lower()
-                for value in (
-                    str(symbol.get("qualname") or ""),
-                    str(symbol.get("name") or ""),
-                )
-                if value
-            )
-        )
+        if not qualified_terms:
+            return set()
+        # A module prefix cannot stand in for a missing enclosing class.
+        # Repeated declarations share a spelling but keep distinct indexed IDs.
+        identity = str(symbol.get("qualname") or symbol.get("name") or "")
+        identity = identity.partition("@L")[0].lower()
         module_aliases = self._task_action_path_module_aliases(path)
         file_row = self.reads.file_row(path)
         module_name = (
@@ -706,11 +695,17 @@ class OwnershipCandidatesMixin(
             module_aliases.update(
                 ".".join(module_parts[index:]) for index in range(len(module_parts))
             )
-        accepted = set(identities)
-        accepted.update(
-            f"{alias}.{identity}" for alias in module_aliases for identity in identities
-        )
-        return any(term.lower() in accepted for term in qualified_terms)
+        if python_aliases and file_row and file_row.get("language") == "python":
+            qualified_terms = (*qualified_terms, *python_aliases)
+        accepted = {identity}
+        accepted.update(f"{alias}.{identity}" for alias in module_aliases)
+        return accepted.intersection(qualified_terms)
+
+    def _task_action_python_path(self, path: str) -> bool:
+        if TYPE_CHECKING:
+            self = cast("RepositoryOwnership", self)
+        row = self.reads.file_row(path)
+        return row is not None and row.get("language") == "python"
 
     def _task_action_exact_symbol_index_window(
         self,
@@ -728,18 +723,36 @@ class OwnershipCandidatesMixin(
             len(probe) <= _EXACT_IDENTIFIER_INDEX_LIMIT,
         )
 
+    def _task_action_import_spellings(
+        self, terms: Sequence[str], python_aliases: Mapping[str, str]
+    ) -> tuple[str, ...]:
+        """Resolve Python exports with the names recorded by the parser."""
+        if TYPE_CHECKING:
+            self = cast("RepositoryOwnership", self)
+        spellings = dict.fromkeys(terms)
+        for literal, canonical in python_aliases.items():
+            raw_paths = self.reads.module_paths(literal.rsplit(".", 1)[0])
+            if all(self._task_action_python_path(path) for path in raw_paths):
+                spellings.pop(literal, None)
+            paths = self.reads.module_paths(canonical.rsplit(".", 1)[0])
+            if any(self._task_action_python_path(path) for path in paths):
+                spellings[canonical] = None
+        return tuple(spellings)
+
     def _task_action_qualified_identifier_index_evidence(
         self,
         qualified_terms: Sequence[str],
         failed: set[str],
         *,
         canonical_rank: int,
+        task: str = "",
     ) -> tuple[list[dict[str, object]], bool]:
         """Recover explicit qualified symbols without strengthening a hit bound."""
+        python_aliases = _python_identifier_aliases(task, set(qualified_terms))
         terminal_names = tuple(
             dict.fromkeys(
                 term.rsplit(".", 1)[-1].lower()
-                for term in qualified_terms
+                for term in (*qualified_terms, *python_aliases.values())
                 if "." in term
             )
         )
@@ -750,13 +763,9 @@ class OwnershipCandidatesMixin(
         import_complete = True
         for symbol in indexed:
             path = str(symbol.get("path") or "")
-            matched_terms = {
-                term
-                for term in qualified_terms
-                if self._task_action_qualified_identifier_matches_symbol(
-                    path, symbol, (term,)
-                )
-            }
+            matched_terms = self._task_action_matching_qualified_identifiers(
+                path, symbol, qualified_terms, tuple(python_aliases.values())
+            )
             if not matched_terms:
                 continue
             candidate = self._task_action_index_projection(
@@ -776,7 +785,7 @@ class OwnershipCandidatesMixin(
             seen.add(key)
             direct_terms.update(matched_terms)
             candidates.append(candidate)
-        for term in qualified_terms:
+        for term in self._task_action_import_spellings(qualified_terms, python_aliases):
             candidate, resolved = self._task_action_qualified_import_candidate(
                 term, failed, canonical_rank, direct=term in direct_terms
             )
@@ -841,9 +850,12 @@ class OwnershipCandidatesMixin(
         failed: set[str],
         *,
         canonical_rank: int,
+        python_aliases: tuple[str, ...] = (),
     ) -> tuple[list[dict[str, object]], bool]:
         """Recover exact identifiers without letting a bound prove uniqueness."""
-        plain_terms = tuple(sorted(term for term in terms if "." not in term))
+        plain_terms = tuple(
+            sorted(term for term in (*terms, *python_aliases) if "." not in term)
+        )
         indexed, complete = self._task_action_exact_symbol_index_window(plain_terms)
         candidates: list[dict[str, object]] = []
         seen: set[tuple[str, str]] = set()
@@ -851,7 +863,10 @@ class OwnershipCandidatesMixin(
             path = str(symbol.get("path") or "")
             name = str(symbol.get("name") or "").lower()
             qualname = str(symbol.get("qualname") or "").lower()
-            if terms.isdisjoint((name, qualname)):
+            if terms.isdisjoint((name, qualname)) and not (
+                (name in python_aliases or qualname in python_aliases)
+                and self._task_action_python_path(path)
+            ):
                 continue
             candidate = self._task_action_index_projection(
                 symbol,
@@ -911,23 +926,29 @@ class OwnershipCandidatesMixin(
 
     def _task_action_exact_index_evidence(
         self,
+        task: str,
         terms: set[str],
         qualified_terms: Sequence[str],
         failed: set[str],
         *,
         canonical_rank: int,
     ) -> _TaskActionExactIdentifierEvidence:
+        aliases = _python_identifier_aliases(
+            task, {term for term in terms if "." not in term}
+        )
         qualified, qualified_complete = (
             self._task_action_qualified_identifier_index_evidence(
                 qualified_terms,
                 failed,
                 canonical_rank=canonical_rank,
+                task=task,
             )
         )
         plain, plain_complete = self._task_action_plain_identifier_index_evidence(
             terms,
             failed,
             canonical_rank=canonical_rank,
+            python_aliases=tuple(aliases.values()),
         )
         reasons = tuple(
             reason
@@ -943,9 +964,10 @@ class OwnershipCandidatesMixin(
             bound_reasons=reasons,
         )
 
-    @staticmethod
-    def _task_action_requested_edit_span(task: str) -> str:
+    @classmethod
+    def _task_action_requested_edit_span(cls, task: str) -> str:
         """Return the bounded request span that names the edit surface."""
+        original = task
         task = re.sub(
             r"^\s*with\s+.+?,\s*(?=(?:fix|change|update|replace|edit|modify)\b)",
             "",
@@ -962,35 +984,18 @@ class OwnershipCandidatesMixin(
             task,
             flags=re.IGNORECASE,
         )
-        return (
+        span = (
             dependency_first.group(1)
             if dependency_first
             else task[: dependency_tail.start()]
             if dependency_tail
             else task
         )
-
-    @classmethod
-    def _task_action_requested_exact_identifier_edits(
-        cls,
-        task: str,
-        candidates: Sequence[dict[str, object]],
-    ) -> list[dict[str, object]]:
-        """Keep dependency identifiers as evidence when one edit role is explicit."""
-        span = cls._task_action_requested_edit_span(task).lower()
-        matched = [
-            candidate
-            for candidate in candidates
-            if any(
-                re.search(
-                    rf"(?<![a-z0-9_]){re.escape(str(candidate.get(key) or '').lower())}(?![a-z0-9_])",
-                    span,
-                )
-                for key in ("name", "qualname")
-                if candidate.get(key)
-            )
-        ]
-        return matched if len(matched) == 1 else list(candidates)
+        # A dependency cannot supply the edit owner when a different identifier
+        # is requested, even if only that dependency exists in the index.
+        if span != original and cls._task_action_exact_identifier_terms(span):
+            return span
+        return original
 
     def _task_action_exact_identifier_edit_candidates(
         self,
@@ -1006,12 +1011,13 @@ class OwnershipCandidatesMixin(
         """
         if TYPE_CHECKING:
             self = cast("RepositoryOwnership", self)
+        task = self._task_action_requested_edit_span(task)
         terms, term_bound_reasons = self._task_action_exact_identifier_terms_evidence(
             task, failed
         )
         qualified_terms = tuple(
             dict.fromkeys(
-                value.lower() for value in _QUALIFIED_IDENTIFIER_RE.findall(task)
+                value.lower() for value in _task_identifiers(task) if "." in value
             )
         )
         # A plain method name can still be an exact identifier even when it lacks
@@ -1036,7 +1042,7 @@ class OwnershipCandidatesMixin(
                 for symbol in self.reads.symbols_for_path(path)
                 if str(symbol.get("name") or "").lower() in terms
                 or str(symbol.get("qualname") or "").lower() in terms
-                or self._task_action_qualified_identifier_matches_symbol(
+                or self._task_action_matching_qualified_identifiers(
                     path, symbol, qualified_terms
                 )
             ]
@@ -1089,6 +1095,7 @@ class OwnershipCandidatesMixin(
             + 1
         )
         indexed_evidence = self._task_action_exact_index_evidence(
+            task,
             terms,
             qualified_terms,
             failed,
@@ -1109,9 +1116,6 @@ class OwnershipCandidatesMixin(
                 str(row.get("qualname") or row.get("name") or ""),
             )
             not in existing
-        )
-        candidates = self._task_action_requested_exact_identifier_edits(
-            task, candidates
         )
         bound_reasons = (*term_bound_reasons, *indexed_evidence.bound_reasons)
         return _TaskActionExactIdentifierEvidence(

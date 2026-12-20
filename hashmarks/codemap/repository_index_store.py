@@ -379,10 +379,10 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         self._db = sqlite3.connect(self.db_path, check_same_thread=False)
         self._db.row_factory = sqlite3.Row
         configure_sqlite_connection(self._db)
-        # Schema inspection, disposal, and creation are one cross-connection
-        # initialization authority. Without the writer lock, two first-open
-        # callers can observe each other's partial CREATE script and one can
-        # discard tables while the other is still creating indexes.
+        # Keep SQLite's built-in lower() unchanged for persisted expression indexes.
+        self._db.create_function("hashmarks_lower", 1, str.lower, deterministic=True)
+        # Serialize schema checks and creation so a concurrent first open
+        # cannot discard partially initialized tables during index creation.
         self._db.execute("BEGIN IMMEDIATE")
         if not self._schema_is_current():
             self._discard_incompatible_schema_locked()

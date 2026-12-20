@@ -21,6 +21,34 @@ MAX_REFERENCE_QUERY_ROWS = 1025
 # as their variable-size text (signatures can dwarf all other columns).
 _MAX_SYMBOL_ROWS = 8192
 _MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
+_MAX_INDEXED_SPELLINGS = 256
+
+
+def _indexed_symbol_spellings(names: list[str]) -> list[str] | None:
+    """Map Python-lowercase keys to the existing ASCII-only SQLite indexes."""
+    if not all(name.isascii() for name in names):
+        return None
+    # The Kelvin sign is the only non-ASCII character that lowercases to
+    # ASCII. Include every spelling, or fall back to Python lower in SQL.
+    spellings = names.copy()
+    for name in names:
+        if "k" not in name:
+            continue
+        count = name.count("k")
+        if count >= _MAX_INDEXED_SPELLINGS.bit_length() or (
+            len(spellings) + (1 << count) - 1 > _MAX_INDEXED_SPELLINGS
+        ):
+            return None
+        variants = [name]
+        for index, letter in enumerate(name):
+            if letter != "k":
+                continue
+            variants += [
+                value[:index] + "\N{KELVIN SIGN}" + value[index + 1 :]
+                for value in variants
+            ]
+        spellings.extend(variants[1:])
+    return spellings
 
 
 @dataclass(slots=True)
@@ -598,13 +626,16 @@ class WorkspaceMapQueryMixin:
         if not unique:
             return []
         self._count_read("exact_symbol_candidates")
-        placeholders = ",".join("?" for _ in unique)
+        indexed = _indexed_symbol_spellings(unique)
+        lower = "lower" if indexed is not None else "hashmarks_lower"
+        keys = indexed if indexed is not None else unique
+        placeholders = ",".join("?" for _ in keys)
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT s.*, f.evidence_visibility FROM symbol s JOIN file_map f ON f.path=s.path
-                WHERE lower(s.name) IN ({placeholders}) OR lower(s.qualname) IN ({placeholders})
+                WHERE {lower}(s.name) IN ({placeholders}) OR {lower}(s.qualname) IN ({placeholders})
                 ORDER BY s.path,s.start_line LIMIT ?""",
-                (*unique, *unique, limit),
+                (*keys, *keys, limit),
             ).fetchall()
         return [{"row_type": "symbol", **dict(row)} for row in rows]
 

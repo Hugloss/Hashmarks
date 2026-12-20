@@ -123,8 +123,11 @@ class OwnershipCandidateResolutionMixin:
         path = str(candidate.get("path") or "")
         if candidate.get("qualified_import_owner_projection"):
             return "exact-import-owner"
-        if qualified_terms and self._task_action_qualified_identifier_matches_symbol(
-            path, candidate, qualified_terms
+        if candidate.get("qualified_identifier_index_projection") or (
+            qualified_terms
+            and self._task_action_matching_qualified_identifiers(
+                path, candidate, qualified_terms
+            )
         ):
             return "qualified-symbol"
         if candidate.get("plain_identifier_index_projection"):
