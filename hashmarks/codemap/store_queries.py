@@ -4,7 +4,6 @@ import json
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from string import whitespace
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
@@ -33,8 +32,10 @@ _SYMBOL_LOWER = "hashmarks_lower_" + unicodedata.unidata_version.replace(".", "_
 
 
 def configure_symbol_indexes(db: sqlite3.Connection) -> None:
-    """Bind the exact lookup and its two SQLite indexes to the same spelling."""
+    """Bind symbol queries and indexes to Python's spelling rules."""
     db.create_function(_SYMBOL_LOWER, 1, str.lower, deterministic=True)
+    # Match locality_target_parts without maintaining a second Unicode space list.
+    db.create_function("hashmarks_strip", 1, str.strip, deterministic=True)
     with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
         for column in ("name", "qualname"):
             index = f"symbol_{column}_lower_idx"
@@ -952,38 +953,35 @@ class WorkspaceMapQueryMixin:
             self = cast("WorkspaceMapStore", self)
         if type(limit) is not int or limit < 1:
             raise ValueError("limit must be >= 1")
-        # Match the exact file or the same binary descendant range as paths_under.
+        # Probe the symbol index for the exact path and its disjoint descendant
+        # range. Files without symbols need no lookup, even at repository root.
+        paths = "SELECT DISTINCT path FROM symbol"
         scope = (
-            "AND (s.path=:prefix OR (s.path>=:lower AND s.path<:upper))"
+            f"{paths} WHERE path=:prefix UNION ALL "
+            f"{paths} WHERE path>=:lower AND path<:upper"
             if prefix
-            else ""
+            else paths
         )
-        # SQLite trim() needs the full str.strip() set used by target lookup.
-        # Filter before COUNT and LIMIT so an alias cannot displace a valid row.
-        spaces = (
-            whitespace + "\x1c\x1d\x1e\x1f\x85\xa0\u1680"
-            "\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a"
-            "\u2028\u2029\u202f\u205f\u3000"
-        )
+        # CROSS JOIN keeps file qualification outside the per-symbol loop.
+        # All eligibility rules still precede both the count and the limit.
         self._count_read("navigation_targets")
         with self._lock:
             rows = self._db.execute(
                 f"""SELECT s.path,s.qualname,COUNT(*) OVER () AS eligible
-                FROM symbol s JOIN file_map f ON f.path=s.path
-                WHERE f.evidence_visibility='source' AND f.parse_error IS NULL
+                FROM file_map f CROSS JOIN symbol s ON s.path=f.path
+                WHERE f.path IN ({scope})
+                  AND f.evidence_visibility='source' AND f.parse_error IS NULL
+                  AND f.path!='' AND f.path=hashmarks_strip(f.path)
+                  AND instr(f.path,'::')=0 AND instr(f.path,:backslash)=0
                   AND s.kind IN ('function','method')
                   AND s.start_line>=1 AND s.end_line>=s.start_line
-                  AND s.path!='' AND s.path=trim(s.path,:space)
-                  AND instr(s.path,'::')=0 AND instr(s.path,:backslash)=0
-                  AND s.qualname!='' AND s.qualname=trim(s.qualname,:space)
-                  {scope}
+                  AND s.qualname!='' AND s.qualname=hashmarks_strip(s.qualname)
                 ORDER BY (s.end_line-s.start_line) DESC,s.path,s.start_line,s.qualname
                 LIMIT :bound""",
                 {
                     "prefix": prefix,
                     "lower": prefix + "/",
                     "upper": prefix + "0",
-                    "space": spaces,
                     "backslash": "\\",
                     "bound": limit,
                 },
