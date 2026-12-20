@@ -637,6 +637,52 @@ requested twice inside one explicit read session still shares the original
 action map. A new task or a new session observed a newly introduced
 dangling configuration link and withdrew the prior import context.
 
+## Task verification freshness after PR #597
+
+The [merged checkout](https://github.com/Hugloss/Hashmarks/commit/e63edcc502d19f1911222d1e7fae2f629d685a64)
+kept a direct test reference after a dangling `tests/pytest.ini` appeared
+inside an explicit read session. A second call with the same task returned
+the earlier action map. A different task or a new session withdrew the
+pytest import context. The same stale result appeared in verification
+relevance, the action map and task evidence.
+
+Verification now records the inputs used for pytest import contexts, test
+roles, compiler configuration and nominations before filtering or clipping
+candidates. A cache hit requires every distinct recorded path to retain its
+qualified absence or match its recorded revision through a bounded Source
+read. Unqualified, conflicting or missing supporting evidence prevents
+reuse. More than 1,024 distinct inputs also disables reuse for that action
+without clipping the observation. The task then recomputes verification
+and ownership against the same indexed selection.
+
+| Change during one held read | Observed result after the fix |
+| --- | --- |
+| Dangling configuration link, competing declaration, removal or same-size rewrite with restored mtime | The earlier direct reference and its negative-evidence permission are withdrawn. Restoring the input restores the original result. |
+| First usable `pythonpath` declaration appears | The test import can qualify. Runner availability remains unqualified while the new input is unindexed. |
+| One of 12 candidates gains a dangling configuration link outside the eight displayed rows | Ownership changes from resolved to uncertain, just as on an uncached request. |
+| Direct or inherited TypeScript path mapping changes while Vitest remains declared | Both identical and different tasks lose the earlier compiler-qualified reference. Restoring the mapping restores the match. Vitest nomination stays independent. |
+
+The TypeScript control used the repository's compiler API specimen through
+Node. The compiler observation rechecks its own configuration inputs even
+when the runner nomination depends only on the package manifest. Failed
+or incomplete compiler observations can require another collection.
+
+### Cost of checking an unchanged request
+
+On the frozen checkout, three processes per version each ran the two
+tasks above in separate read sessions, with two identical action-map
+repeats per task. The 12 repeat calls still reused the earlier composition.
+They now checked 80 and 101 distinct inputs per task respectively, once
+per path per hit. Median hit time rose from 0.36 to 7.11 ms. The median
+initial composition took 2.30 seconds on the candidate. A separate replay
+of the four ordinary task-evidence requests took 15.68 seconds on #597
+and 16.06 seconds on the candidate, measured as the median total over
+three fresh processes per version on CPython 3.14.8 and Linux.
+
+All unchanged action maps matched. Both producers' evidence contexts and
+packet digests validated. Rebinding the two producer-dependent identities
+reproduced the full task packets. CLI and MCP agreed on both tasks.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
