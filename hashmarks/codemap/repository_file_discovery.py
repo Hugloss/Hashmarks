@@ -266,10 +266,6 @@ class RepositoryFiles:
             return parent
         return rel
 
-    def _member_ancestors(self, rel: str) -> Iterable[_DirectoryPaths]:
-        parent = normalize_relative_path(rel).rpartition("/")[0]
-        return self._directory_ancestors(parent)
-
     def _directory_ancestors(self, parent: str) -> Iterable[_DirectoryPaths]:
         """Share exact parent spellings across siblings, never their stat results."""
         if not parent:
@@ -294,22 +290,25 @@ class RepositoryFiles:
     def is_admitted(self, rel: str) -> bool:
         return self._admitted_decision(normalize_relative_path(rel)) is not None
 
-    def _path_exclusion(self, rel: str, *, check_leaf: bool = True) -> str | None:
-        """Check each component in order, even when the file bytes still match."""
-        if self._is_internal(rel) or not _PRUNE_DIRS.isdisjoint(rel.split("/")):
+    def _path_exclusion(self, rel: str) -> str | None:
+        return self._key_exclusion(normalize_relative_path(rel), check_leaf=True)
+
+    def _key_exclusion(self, key: str, *, check_leaf: bool) -> str | None:
+        """Probe a normalized lookup key in order, even when file bytes still match."""
+        if self._is_internal(key) or not _PRUNE_DIRS.isdisjoint(key.split("/")):
             return "repository-evidence-not-admitted"
-        for parent in self._member_ancestors(rel):
+        for parent in self._directory_ancestors(key.rpartition("/")[0]):
             if reason := _tree_exclusion(parent):
                 return reason
-        if check_leaf and rel:
-            return _tree_exclusion(self._member_path(rel))
+        if check_leaf and key:
+            return _tree_exclusion(self._spelled_path(key))
         return None
 
     def _admitted_decision(
-        self, rel: str, *, check_leaf: bool = True
+        self, key: str, *, check_leaf: bool = True
     ) -> PolicyDecision | None:
-        decision = self.decide(rel)
-        if not decision.index or self._path_exclusion(rel, check_leaf=check_leaf):
+        decision = self.decide(key)
+        if not decision.index or self._key_exclusion(key, check_leaf=check_leaf):
             return None
         return decision
 
@@ -358,19 +357,12 @@ class RepositoryFiles:
 
     def _admitted_repository_file(
         self,
-        path: Path,
+        key: str,
         *,
-        rel: str | None = None,
+        spelling: str | None = None,
     ) -> _AdmittedRepositoryFile | None:
-        if rel is None:
-            rel = self.relative_path(path)
-        if not rel:
-            return None
-        # Policy needs a valid lookup key. Keep the actual filesystem spelling
-        # on the index row so distinct POSIX members never collapse into one.
-        key = member_lookup_path(rel)
-        if key is None:
-            return None
+        # Walked names may differ from the validated lookup key on POSIX.
+        rel = key if spelling is None else spelling
         decision = self._admitted_decision(key, check_leaf=key != rel)
         if decision is None:
             return None
@@ -384,6 +376,7 @@ class RepositoryFiles:
                 _tree_exclusion(item) for item in self._directory_ancestors(parent)
             ):
                 return None
+        path = self._spelled_path(rel)
         size = _regular_file_size(path)
         if size is None:
             return None
@@ -393,15 +386,6 @@ class RepositoryFiles:
             visibility=decision.evidence_visibility,
             size=size,
         )
-
-    def _repository_walk_root(self, prefix: str) -> Path | None:
-        rel = normalize_relative_path(prefix, allow_root=True)
-        root = self._workspace if not rel else self._workspace / rel
-        if rel and not self.is_admitted(rel):
-            return None
-        if root.is_symlink():
-            return None
-        return root
 
     def _iter_admitted_directory_files(
         self,
@@ -426,7 +410,10 @@ class RepositoryFiles:
             self._prune_discovery_dirs(root_path, prefix, dirs, directories)
             for name in sorted(files):
                 rel = prefix + name
-                item = self._admitted_repository_file(self._spelled_path(rel), rel=rel)
+                key = member_lookup_path(rel)
+                if key is None:
+                    continue
+                item = self._admitted_repository_file(key, spelling=rel)
                 if item is not None:
                     yield item
 
@@ -436,11 +423,20 @@ class RepositoryFiles:
         *,
         directories: DirectoryStamps | None = None,
     ) -> Iterator[_AdmittedRepositoryFile]:
-        root = self._repository_walk_root(prefix)
-        if root is None:
+        yield from self._iter_files_for_key(
+            normalize_relative_path(prefix), directories
+        )
+
+    def _iter_files_for_key(
+        self, key: str, directories: DirectoryStamps | None
+    ) -> Iterator[_AdmittedRepositoryFile]:
+        root = self._spelled_path(key) if key else self._workspace
+        if key and self._admitted_decision(key) is None:
+            return
+        if root.is_symlink():
             return
         if root.is_file():
-            item = self._admitted_repository_file(root)
+            item = self._admitted_repository_file(key) if key else None
             if item is not None:
                 yield item
             return
@@ -520,7 +516,7 @@ class RepositoryFiles:
         rel = member_lookup_path(relpath)
         if rel is None:
             return None
-        item = self._admitted_repository_file(self._workspace / rel)
+        item = self._admitted_repository_file(rel)
         if item is None or item.visibility is EvidenceVisibility.DENY:
             return None
         return item
@@ -543,7 +539,7 @@ class RepositoryFiles:
             rel = normalize_relative_path(prefix, allow_root=True)
         except ValueError:
             return False
-        for item in self.iter_files(rel):
+        for item in self._iter_files_for_key(rel, None):
             if item.visibility is not EvidenceVisibility.DENY:
                 return True
         return False
