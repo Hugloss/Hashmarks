@@ -59,6 +59,77 @@ def test_navigation_scope_uses_literal_segments_and_exact_files(
     assert select("pkg", limit=2) == (0, [])
 
 
+@pytest.mark.parametrize("prefix", ["", "pkg", "pkg/many.py"])
+def test_target_selection_qualifies_each_file_once_before_limiting(
+    index: RepositoryIndex, prefix: str
+) -> None:
+    directory = index.workspace / "pkg"
+    directory.mkdir()
+    path = "pkg/many.py"
+    (index.workspace / path).write_text(
+        "".join(f"def item_{n}(): pass\n" for n in range(128))
+        + "def longest():\n    value = 1\n    return value\n"
+    )
+    (directory / "empty.py").write_text("pass\n")
+    index.sync()
+    checked: list[str] = []
+
+    def counted_strip(value: str) -> str:
+        checked.append(value)
+        return value.strip()
+
+    index.store._db.create_function(
+        "hashmarks_strip", 1, counted_strip, deterministic=True
+    )
+    assert index.store.navigation_targets(prefix, limit=1) == (129, [(path, "longest")])
+    assert checked.count(path) == 1
+    assert "pkg/empty.py" not in checked
+
+
+def test_sparse_target_selection_skips_symbol_free_and_unrelated_members(
+    index: RepositoryIndex,
+) -> None:
+    scope = "lib_é%'s"
+    member = f"{scope}/target.py"
+    directory = index.workspace / scope
+    directory.mkdir()
+    (index.workspace / member).write_text("def run(): pass\n")
+    index.sync()
+
+    def measure(prefix: str) -> int:
+        ticks = 0
+
+        def step() -> int:
+            nonlocal ticks
+            ticks += 1
+            return 0
+
+        index.store._db.set_progress_handler(step, 10)
+        try:
+            assert index.store.navigation_targets(prefix, limit=1) == (
+                1,
+                [(member, "run")],
+            )
+        finally:
+            index.store._db.set_progress_handler(None, 0)
+        return ticks
+
+    root = measure("")
+    scoped = measure(scope)
+    for i in range(128):
+        (directory / f"empty{i}.py").write_text("pass\n")
+    index.sync()
+    assert measure("") <= 2 * root + 2
+    for neighbor in (scope + "-copy", scope + "0", "libXétwo's"):
+        sibling = index.workspace / neighbor
+        sibling.mkdir()
+        (sibling / "busy.py").write_text(
+            "".join(f"def other_{i}():\n    return {i}\n" for i in range(128))
+        )
+    index.sync()
+    assert measure(scope) <= 2 * scoped + 2
+
+
 def test_navigation_targets_reject_unaddressable_or_unparsed_spans(
     index: RepositoryIndex,
 ) -> None:

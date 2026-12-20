@@ -1238,6 +1238,40 @@ Run `python -m pytest -q tests/test_navigation_body_shape_reuse.py
 tests/test_navigation_body_shape.py` for the native dump comparison,
 fallback cases and exact-key regressions.
 
+## Automatic target selection after PR #613
+
+The wide production profile on `a72adae` selected 16 of 4,812 eligible
+callables in 264 files. SQLite repeated path checks for every callable.
+Starting with the entire file inventory avoided that repetition but made
+selection expensive on a fixture with 5,000 files and only one callable.
+
+The store now reads distinct paths from the existing symbol index. It
+probes the exact path and the binary descendant range separately, then
+checks each candidate file before examining its declarations. Both path
+and qualified-name checks use Python's `str.strip`, the same rule used by
+explicit lookup. The query still filters ineligible spans before counting
+and limiting, and keeps the original ordering for ties.
+
+The production query made 277 path whitespace checks, down from 4,812.
+The 277 include files with symbols but no eligible callable. A separate
+comparison ranked the full indexed inventory in Python. Counts and
+ordered results agreed for 1,835 scopes at limits 1, 5 and 16. The same
+check covered sparse and dense synthetic inventories.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Target selection within a warm profile | 14.28 ms | 9.11 ms | 32 of 32 |
+| Full warm profile | 202.42 ms | 197.07 ms | 30 of 32 |
+
+Two warmed CPython 3.14.8 processes on Linux used the same two CPUs and
+independent copies of one closed index. The first implementation in each
+pair alternated. Each request reused all 1,664 indexed members and kept
+the same generation. The five CLI profiles and both continuation samples
+agreed after accounting for implementation and derived identities.
+
+Run `python -m pytest -q tests/test_navigation_profile_selection.py`
+for the ranking, literal path, Unicode and query work regressions.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
