@@ -1,11 +1,98 @@
 from __future__ import annotations
 
 import re
+import unicodedata
+from collections.abc import Iterator
 from functools import lru_cache
 
 from .python_ast import identifier_terms
 
 _WORD_RE = re.compile(r"[^\W\d]\w*")
+
+
+def _identifier_continuation(char: str) -> bool:
+    # Unlike regex \w, identifier continuations include combining marks.
+    # Keep JavaScript's dollar sign and join controls inside task names too.
+    return (
+        char.isalnum()
+        or char in "_$"
+        or (
+            not char.isascii()
+            and (("a" + char).isidentifier() or char in "\u200c\u200d")
+        )
+    )
+
+
+def _task_identifier_end(text: str, start: int) -> int:
+    pos = start
+    if pos < len(text) and text[pos] == "#":
+        pos += 1
+    if pos == len(text) or not (text[pos].isidentifier() or text[pos] == "$"):
+        return start
+    pos += 1
+    while pos < len(text) and _identifier_continuation(text[pos]):
+        pos += 1
+    return pos
+
+
+def _task_identifiers(task: str) -> Iterator[str]:
+    """Keep task names whole, including dotted scopes and private members."""
+    start = 0
+    while start < len(task):
+        end = _task_identifier_end(task, start)
+        if end == start:
+            start += 1
+            continue
+        while end < len(task) and task[end] == ".":
+            member_end = _task_identifier_end(task, end + 1)
+            if member_end == end + 1:
+                break
+            end = member_end
+        yield task[start:end]
+        start = end
+
+
+def _task_words(task: str) -> Iterator[str]:
+    for identifier in _task_identifiers(task):
+        yield from identifier.split(".")
+
+
+def _python_identifier_aliases(task: str, terms: set[str]) -> dict[str, str]:
+    """Python's parser normalizes identifiers before the index sees them."""
+    if task.isascii():
+        return {}
+    aliases = {}
+    for token in _task_identifiers(task):
+        literal = token.lower()
+        if literal in terms and all(part.isidentifier() for part in token.split(".")):
+            canonical = unicodedata.normalize("NFKC", token).lower()
+            if canonical != literal:
+                aliases[literal] = canonical
+    return aliases
+
+
+def _identifier_shape(text: str) -> str:
+    """Compare snake and camel shapes without dropping non-ASCII letters."""
+    return "".join(
+        char for char in text.lower() if char != "_" and _identifier_continuation(char)
+    )
+
+
+def _has_structural_term(text: str, term: str) -> bool:
+    """Allow underscore-delimited test markers, never a partial Unicode name."""
+
+    def boundary(char: str) -> bool:
+        return char == "_" or (char != "#" and not _identifier_continuation(char))
+
+    start = text.find(term)
+    while start >= 0:
+        end = start + len(term)
+        if (start == 0 or boundary(text[start - 1])) and (
+            end == len(text) or boundary(text[end])
+        ):
+            return True
+        start = text.find(term, start + 1)
+    return False
 
 
 def _identifier_query_parts(query: str) -> tuple[str, ...]:

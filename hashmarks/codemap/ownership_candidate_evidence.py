@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.operation_contract import operation_schema
 
 from .model import EvidenceVisibility, SearchHit
-from .query_primitives import _TASK_STOPWORDS
+from .query_primitives import _TASK_STOPWORDS, _identifier_shape, _task_words
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .task_action_types import (
     _TaskActionConfigState,
@@ -21,8 +21,6 @@ from .task_action_types import (
 if TYPE_CHECKING:
     from .ownership_graph import RepositoryOwnership
     from .ownership_relation_types import StructuralOwnerResolution
-
-_WORD_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 
 
 def _task_row_domains(row: Mapping[str, object]) -> Iterable[object]:
@@ -72,7 +70,7 @@ class OwnershipCandidateEvidenceMixin:
             or re.search(r"\b(?:add|write|create)\s+(?:a\s+)?regression\b", task_lower)
         )
         return _TaskActionCues(
-            words=frozenset(value.lower() for value in _WORD_RE.findall(task)),
+            words=frozenset(value.lower() for value in _task_words(task)),
             explicit_test_edit=explicit_test_edit,
             explicit_policy_surface=bool(
                 re.search(
@@ -236,7 +234,7 @@ class OwnershipCandidateEvidenceMixin:
             self = cast("RepositoryOwnership", self)
         terms = [
             value.lower()
-            for value in _WORD_RE.findall(task)
+            for value in _task_words(task)
             if len(value) >= 4 and value.lower() not in _TASK_STOPWORDS
         ]
         _, document_frequency = self.reads.lexical_document_frequencies(terms)
@@ -407,16 +405,15 @@ class OwnershipCandidateEvidenceMixin:
     def _task_identifier_anchor_tokens(cls, task: str) -> list[str]:
         return [
             token.lower()
-            for token in _WORD_RE.findall(task)
+            for token in _task_words(task)
             if cls._is_task_identifier_anchor(token)
         ]
 
     @staticmethod
     def _identifier_anchor_count(text: str, tokens: Sequence[str]) -> int:
-        compact = re.sub(r"[^a-z0-9]+", "", text.lower())
-        return sum(
-            re.sub(r"[^a-z0-9]+", "", token.lower()) in compact for token in tokens
-        )
+        compact = _identifier_shape(text)
+        shapes = (_identifier_shape(token) for token in tokens)
+        return sum(shape in compact for shape in shapes if shape)
 
     def _task_identifier_verification_row(
         self, rows: Sequence[dict[str, object]], tokens: Sequence[str]
@@ -780,7 +777,7 @@ class OwnershipCandidateEvidenceMixin:
             self = cast("RepositoryOwnership", self)
         task_terms = [
             value.lower()
-            for value in _WORD_RE.findall(task)
+            for value in _task_words(task)
             if len(value) >= 4 and value.lower() not in _TASK_STOPWORDS
         ]
         row_text = {id(row): self._task_action_discrimination_text(row) for row in rows}
