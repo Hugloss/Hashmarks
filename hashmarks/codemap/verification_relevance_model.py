@@ -60,36 +60,40 @@ class _VerificationInputs:
         default_factory=dict, init=False, repr=False
     )
 
+    def discard(self) -> None:
+        """A missing or inconsistent input prevents reuse of the whole result."""
+        self._members = None
+
     def record(self, members: Iterable[object]) -> None:
         if self._members is None:
             return
         for value in members:
             if not isinstance(value, Mapping):
-                self._members = None
+                self.discard()
                 return
             member = cast("Mapping[str, object]", value)
             path = member.get("path")
             state = member.get("state")
             revision = member.get("member_revision")
             if not isinstance(path, str) or not path:
-                self._members = None
+                self.discard()
                 return
             claim: dict[str, object] = {"path": path, "state": state}
             if state == "known-present" and isinstance(revision, str) and revision:
                 claim["member_revision"] = revision
             elif state != "known-absent" or "member_revision" in member:
-                self._members = None
+                self.discard()
                 return
             previous = self._members.setdefault(path, claim)
             if previous != claim or len(self._members) > _MAX_REUSE_MEMBERS:
-                self._members = None
+                self.discard()
                 return
 
     def record_support(self, observation: Mapping[str, object]) -> None:
         members = observation.get("supporting_source_members")
         if not isinstance(members, list) or not members:
             # Unavailable nominations can omit their source observations.
-            self._members = None
+            self.discard()
             return
         self.record(members)
 

@@ -6,6 +6,7 @@ import json
 import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import patch
 
 import pytest
 from contract_assertions import assert_array, assert_object, assert_records, assert_text
@@ -120,6 +121,112 @@ def test_changed_set_qualifies_used_native_import_identity_without_runtime_claim
     source = assert_object(evidence["source_reference_evidence"])
     assert source["runtime_execution"] == "not-established"
     assert assert_records(source["compilers"])[0]["entry_file_sha256"]
+
+
+def test_static_project_keeps_private_configuration_checks(
+    compiler_workspace: Path,
+) -> None:
+    root = compiler_workspace
+    path = _project_test(
+        root, "export interface Value { name: string }", name="types.ts"
+    )
+    config = root / "tsconfig.json"
+    with CodeMap(root) as cm:
+        cm.index.sync()
+        with (
+            cm.reads.session(),
+            patch.object(
+                cm.native,
+                "_collect_typescript_resolution",
+                wraps=cm.native._collect_typescript_resolution,
+            ) as resolve,
+        ):
+            first = cm.verification._verification_path_kind(path)
+            project = assert_object(first["static_project"])
+            assert_array(project["configuration_inputs"]).clear()
+            assert_records(project["compilers"])[0]["version"] = "edited"
+            second = cm.verification._verification_path_kind(path)
+            current = assert_object(second["static_project"])
+            assert current["configuration_inputs"]
+            assert assert_records(current["compilers"])[0]["version"] == "specimen"
+            assert resolve.call_count == 1
+            config.write_bytes(config.read_bytes() + b"\n")
+            assert "static_project" not in cm.verification._verification_path_kind(path)
+
+
+def test_task_cannot_modify_another_tasks_compiler_provenance(
+    compiler_workspace: Path,
+) -> None:
+    root = compiler_workspace
+    (root / "src/value.ts").write_text("export function value() { return 1; }\n")
+    _project_test(root, "import {value} from '@app/value';\nvalue();")
+    task = "Change value in src/value.ts"
+    with CodeMap(root) as cm:
+        cm.index.sync()
+
+        def source_evidence(query: str) -> dict[str, object]:
+            result = cm.tasks.verification_relevance(query)
+            (row,) = assert_records(result["candidates"])
+            return assert_object(row["source_reference_evidence"])
+
+        with cm.reads.session():
+            earlier = source_evidence(task)
+            assert_records(earlier["compilers"])[0]["version"] = "edited"
+            assert_object(earlier["binding_observations"]).clear()
+            current = source_evidence(task + " safely")
+            assert assert_records(current["compilers"])[0]["version"] == "specimen"
+            assert current["binding_observations"]
+
+
+@pytest.mark.parametrize("name", ["tsconfig.json", "base.options"])
+@pytest.mark.parametrize("suffix", ["", " safely"], ids=["identical", "different"])
+def test_task_rechecks_compiler_inputs_within_one_read(
+    compiler_workspace: Path, name: str, suffix: str
+) -> None:
+    root = compiler_workspace
+    (root / "src/value.ts").write_text("export function value() { return 1; }\n")
+    (root / "src/other.ts").write_text("export function value() { return 2; }\n")
+    test = _project_test(root, "import {value} from '@app/value';\nvalue();")
+    project = root / "tsconfig.json"
+    config = json.loads(project.read_text())
+    config["files"].append("src/other.ts")
+    selected = root / name
+    if selected != project:
+        selected.write_text(
+            json.dumps({"compilerOptions": config.pop("compilerOptions")})
+        )
+        config["extends"] = "./" + name
+    project.write_text(json.dumps(config))
+    original = selected.read_bytes()
+    changed = json.loads(original)
+    changed["compilerOptions"]["paths"]["@app/value"] = ["src/other.ts"]
+    task = "Change value in src/value.ts"
+
+    with CodeMap(root) as cm:
+        cm.index.sync()
+        with cm.reads.session():
+            earlier = cm.tasks.verification_relevance(task)
+            (qualified,) = assert_records(earlier["candidates"])
+            assert qualified["path"] == test
+            assert qualified["reference_strength"] == "qualified-source-reference"
+            assert name in {
+                row["path"]
+                for row in assert_records(qualified["supporting_source_members"])
+            }
+
+            selected.write_text(json.dumps(changed))
+            current = cm.tasks.verification_relevance(task + suffix)
+            (withdrawn,) = assert_records(current["candidates"])
+            assert withdrawn["path"] == test
+            # Vitest remains declared independently of the compiler mapping.
+            assert withdrawn["runner_available"] is True
+            assert withdrawn["direct_reference"] is False
+            assert "source_reference_evidence" not in withdrawn
+            assert current.get("negative_evidence_admissible") is False
+
+            selected.write_bytes(original)
+            restored = cm.tasks.verification_relevance(task + suffix)
+            assert restored["candidates"] == earlier["candidates"]
 
 
 @pytest.mark.parametrize(

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeAlias, cast
@@ -954,7 +955,7 @@ class RepositoryVerification(
         if TYPE_CHECKING:
             self = cast("RepositoryVerification", self)
         if state is not None and path in state.ecmascript_reference_evidence:
-            return state.ecmascript_reference_evidence[path]
+            return deepcopy(state.ecmascript_reference_evidence[path])
         if not path.endswith(".py") or not symbols:
             strength = "syntactic" if symbols else "none"
             return {
