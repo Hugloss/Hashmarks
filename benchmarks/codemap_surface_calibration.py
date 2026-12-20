@@ -28,6 +28,7 @@ from hashmarks.codemap.engine import (
     CodeMap,
 )
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
+from hashmarks.codemap.store_queries import configure_symbol_indexes
 
 logger = logging.getLogger(__name__)
 
@@ -299,6 +300,8 @@ def apply_variant(
     db = sqlite3.connect(db_path)
     try:
         db.execute("PRAGMA journal_mode=WAL")
+        # VACUUM rebuilds the symbol expression indexes on the benchmark copy.
+        configure_symbol_indexes(db)
         db.execute("BEGIN IMMEDIATE")
         db.execute("CREATE TEMP TABLE selected_path(path TEXT PRIMARY KEY)")
         db.executemany(
