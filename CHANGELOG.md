@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation profiles now recheck the Python files used to resolve callers, aliases and re-exports before reusing target measurements. Overlap cursors reject a change in which sampled files were skipped, even when skip totals stay the same.
 - Rechecking an unchanged task reuses the prepared file path and sizes bounded reads to the observed file length. Verification still reads and hashes every present input, checks for growth and rechecks missing files.
 - Repeating a task in one read session now rechecks the configuration used to qualify tests. A changed pytest import context or TypeScript compiler input can withdraw an earlier match, including one outside the displayed candidate list.
 - Repeated verification lookups reuse path spellings and parent paths. Hashmarks still checks current admission and symlinks, and skips nested repository and environment markers beneath missing files and regular files.

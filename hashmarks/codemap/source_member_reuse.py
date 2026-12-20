@@ -70,10 +70,14 @@ class SourceMemberReadReuse:
             "active": self.active,
         }
 
-    def clear(self) -> None:
-        """Invalidate even when an external caller retains the old read scope."""
+    def discard_members(self) -> None:
+        """A new measurement in a held read must reestablish byte availability."""
         self._members.clear()
         self.bytes_retained = 0
+
+    def clear(self) -> None:
+        """Invalidate even when an external caller retains the old read scope."""
+        self.discard_members()
         self.active = False
 
 

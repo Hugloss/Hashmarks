@@ -718,6 +718,61 @@ under a 1 MiB cap reduced the median peak Python allocation measured by
 read on this host. Process memory and end-to-end task times are separate
 measurements.
 
+## Navigation rerun after PR #599
+
+The [merged checkout](https://github.com/Hugloss/Hashmarks/commit/ef1dbfb77155b3f2ee2af03afc94527a5772b8c3)
+and a clean Git copy produced identical CLI packets for all five queries
+below. The root sample ended at the default 256-file limit. The two
+production scopes reached the end of their samples with no skipped files.
+
+| Scope | Selected / eligible | Context lines / files | Files compared | Exact body groups | Shape groups | Default groups |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Root | 5 / 13,600 | 2,914 / 16 | 256, partial | 12 | 14 | 173 |
+| `hashmarks` | 16 / 4,777 | 5,223 / 23 | 280 | 15 | 16 | 209 |
+| `hashmarks/codemap` | 16 / 3,557 | 4,433 / 28 | 190 | 6 | 9 | 136 |
+| Three navigation entry points | 3 / 3 | 293 / 5 | 3 | 0 | 0 | 10 |
+| Seven explicit follow-up targets | 7 / 7 | 2,557 / 9 | 6 | 0 | 0 | 38 |
+
+### Caller evidence can change without a new generation
+
+The 16 production targets measured declaration spans in 23 files. Python
+call resolution consulted 222 files. The retained target rows previously
+rechecked only the measured files. To reproduce the difference, observe
+`hashmarks/mcp_server.py::build_server`, then temporarily refuse reads
+of `tests/test_diagnostic_correspondence_workflows.py` without changing
+the index. Compare the next profile with a forced remeasurement and restore
+access. All observations stayed at generation 1.
+
+| Observation | #599 exact callers / direct test files | Updated exact callers / direct test files |
+| --- | ---: | ---: |
+| Initial and unchanged repeat | 29 / 15 | 29 / 15 |
+| Access withdrawn, warm | 29 / 15 | 28 / 14 |
+| Access withdrawn, forced remeasurement | 28 / 14 | 28 / 14 |
+| Access restored | 28 / 14 | 29 / 15 |
+
+With the file withheld, the updated profile reports incomplete reference
+coverage with `source-unavailable`. Restoring access reproduces the initial
+packet. Separate controls exercised direct imports, aliases, a re-export,
+an already warm parser and a caller-held read scope.
+
+The production run repeated the wide overlap profile five times in one
+CodeMap on CPython 3.14.8 and Linux. Median warm time rose from 441 to
+468 ms. Neither repeated requests nor the tested group and site pages
+rebuilt the 16 target graphs. Forced remeasurement took 4.03 seconds on
+the candidate. These are local observations. Unchanged target rows,
+summaries, coverage and overlap groups matched across the five queries.
+The production CLI, Python and MCP packets agreed.
+
+### Partial overlap continuations
+
+In a four-file control, two files supplied the displayed groups. Moving
+a read failure between the other two files preserved the skip count, path
+range and groups. Swapping two different failure reasons also preserved
+the totals. The original implementation accepted both group and site
+cursors after those changes. The updated cursor binds the skipped positions
+and reasons privately. It rejects both continuations until the original
+qualification is restored.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
