@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from dataclasses import replace
+from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from hashmarks.python_ast_cache import UNQUALIFIED_SOURCE_ENCODING
@@ -107,10 +108,12 @@ def artifact_key_for(
     )
 
 
-def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) -> str:
-    payload = json.dumps(
+def _artifact_payload(
+    file_digest: str, language: str, grammar: str, parser: str, schema: str
+) -> bytes:
+    return json.dumps(
         {
-            "schema": CODEMAP_SCHEMA,
+            "schema": schema,
             "parser": parser,
             "grammar": grammar,
             "file_digest": file_digest,
@@ -119,6 +122,34 @@ def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) ->
         sort_keys=True,
         separators=(",", ":"),
     ).encode("utf-8")
+
+
+@lru_cache(maxsize=64)
+def _artifact_key_parts(
+    language: str, grammar: str, parser: str, schema: str
+) -> tuple[bytes, bytes] | None:
+    """Split the canonical encoding at the empty digest, never at provider text."""
+    payload = _artifact_payload("", language, grammar, parser, schema)
+    before, slot, after = payload.partition(b'"file_digest":""')
+    if not slot:
+        return None
+    return before + slot[:-2], after
+
+
+def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) -> str:
+    # Share only bounded parser metadata. The provider has already been
+    # sampled for this grammar, and the current digest is always JSON encoded.
+    metadata = (language, grammar, parser, CODEMAP_SCHEMA)
+    parts = None
+    if type(file_digest) is str and all(
+        type(item) is str and len(item) <= 512 for item in metadata
+    ):
+        parts = _artifact_key_parts(*metadata)
+    if parts is None:
+        payload = _artifact_payload(file_digest, *metadata)
+    else:
+        before, after = parts
+        payload = before + json.dumps(file_digest).encode("utf-8") + after
     # Retire workspace rows with coerced, invalid or lost source coordinates.
     return hashlib.sha256(_ARTIFACT_KEY_DOMAIN + payload).hexdigest()
 
