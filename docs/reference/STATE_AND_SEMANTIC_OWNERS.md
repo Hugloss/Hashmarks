@@ -232,7 +232,15 @@ presence. RepositoryIndex still decides whether the path needs reconciliation
 against live admission, metadata and parser inputs. Full rows used by
 navigation and overlap retain their normal DecisionScope lifetime.
 
-The compact rows are discarded before leaving the SQLite snapshot, including
+The same view can retain up to 512 exact visible-symbol searches, 8,192
+candidate rows and 4 MiB of UTF-8 text across keys and rows. These limits
+are independent of decoded path groups. The key includes query spelling,
+path scope and requested limit. The store keeps the entire ordered probe,
+including empty results and truncation lookahead, or skips retention and
+queries again on the next use. Structural locality still owns call-site
+binding and completeness. No decision about absence or uniqueness is shared.
+
+The store discards both kinds of inputs before leaving the snapshot, including
 on errors. The surrounding read owner can then reconcile changed source or
 reject a concurrent generation change. A repeated request revalidating an
 existing target snapshot uses the ordinary independent revision lookups.
