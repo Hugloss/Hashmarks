@@ -1819,6 +1819,53 @@ for the type breakdown. `tests/test_python_scope_visitor.py` compares
 native child order, scope ownership and every possible node limit on a
 fixture that includes the new layouts.
 
+## Caller projection and overlap parsing after PR #631
+
+On frozen `323ce9d` the first native profile spent 3.910 seconds on
+target measurement and 3.585 seconds on overlap analysis. Caller analysis
+accounted for 3.024 seconds within target measurement. The production
+profile selected 16 callables under `hashmarks` with wide previews and a
+1,024-file overlap limit. The populated index contained 1,672 files.
+
+The Python caller projection scanned the full list of 521,186 syntax
+visits three times. It now takes function and class declarations from
+the existing scopes and calls from the ordered mutation candidates.
+The overlap scan can still use a tree from target measurement, even when
+many single-use files precede it. Repeated content in the sample remains
+eligible for retention. Both the 32-tree and 8 MiB limits are unchanged.
+
+| First accepted read | Before | Updated |
+| --- | ---: | ---: |
+| Python call fact requests | 6,204 | 6,204 |
+| Call fact builds | 194 | 194 |
+| Projection candidate visits | 1,563,558 | 44,804 |
+| Exact-source tree hits | 305 | 329 |
+| Exact-source misses | 573 | 549 |
+| Successful misses deliberately left unretained | 0 | 257 |
+
+For the counts above the baseline added the new counters to the
+original implementation. The timings below compare the original build
+to the updated one, using six alternating pairs on one Linux CPU with
+CPython 3.14.8. Each first request ran in a fresh process. The one-minute
+host load average was between 1.0 and 1.4 before each pair.
+
+| Median | Before | Updated |
+| --- | ---: | ---: |
+| Target measurement | 3.755 s | 3.644 s |
+| Overlap analysis | 3.456 s | 3.155 s |
+| Full first request | 7.382 s | 6.971 s |
+| Peak process memory | 121.1 MiB | 114.5 MiB |
+
+All six first requests improved. Across 64 separate warm pairs median
+wall time was 139.20 ms before and 139.76 ms after. Warm revalidation
+did no call fact construction or whole-member parsing. Independent traces
+matched all 5,998 candidate rows, 4,645 revision checks and 68,164 workspace
+metadata probes in order.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the measurement units. `tests/test_navigation_python_work.py` covers
+syntax boundaries, duplicate content, retention and qualified call sites.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

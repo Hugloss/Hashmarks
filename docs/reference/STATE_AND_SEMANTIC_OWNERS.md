@@ -182,6 +182,15 @@ revision, and no Python cache supplies repository freshness. Lexical retrieval
 terms and approximate model-token budgets are separate projections and never
 establish structural source facts.
 
+A navigation overlap scan considers each selected path once. It uses
+the already-loaded indexed digest counts to decide whether to retain a
+newly parsed Python tree for repeated content in that sample. This is
+only a retention hint. Every path still requires its own live source and
+revision checks, and only the exact text and grammar key can supply a
+tree. A unique input may hit an existing tree. On a miss it can be
+observed without displacing other entries. The default parser behavior
+and both cache limits remain unchanged.
+
 The ownership guard in `tests/test_semantic_ownership_architecture.py` resolves
 absolute/relative imports and aliases, rejects consumer access to native parser
 construction, and exercises renamed bypass controls. Behavioral source and
@@ -231,6 +240,14 @@ The readers skip those empty slots and retain operator and context nodes.
 Binding qualification begins only after the entire syntax visit fits
 the node bound. The temporary collections are consumed during construction.
 They supply no subsequent read, alias resolution or freshness decision.
+
+After binding and mutation qualification, `python_call_bindings.py`
+uses the lexical scope list to find function and class declarations.
+Every call already occurs in visitor order among the mutation candidates.
+The projection filters those entries for calls, preserving duplicate and
+nested sites. A reference to `__init__` only nominates an initializer
+candidate. The original owner, receiver and base checks still decide
+whether delegation is supported. Only detached facts can outlive the tree.
 
 ### Qualified source binding interpretation
 

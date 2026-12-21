@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
 from itertools import chain
 from pathlib import Path
+from time import perf_counter_ns
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
@@ -54,12 +55,29 @@ class PythonSourceEncodingError(SyntaxError):
 
 
 @dataclass(slots=True)
+class _ParseCosts:
+    hits: int = 0
+    misses: int = 0
+    streamed: int = 0
+    elapsed_ns: int = 0
+
+    def record(self) -> dict[str, int | float]:
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "streamed": self.streamed,
+            "miss_seconds": self.elapsed_ns / 1e9,
+        }
+
+
+@dataclass(slots=True)
 class _SourceTrees:
     entries: OrderedDict[tuple[str, str], ast.Module] = field(
         default_factory=OrderedDict
     )
     size: int = 0
     active: bool = True
+    costs: _ParseCosts | None = None
 
     def get(self, key: tuple[str, str]) -> ast.Module | None:
         if not self.active or key not in self.entries:
@@ -86,6 +104,22 @@ class _SourceTrees:
 _source_trees: ContextVar[_SourceTrees | None] = ContextVar(
     "hashmarks_python_source_trees", default=None
 )
+
+
+@contextmanager
+def observe_parse_costs() -> Iterator[_ParseCosts]:
+    """Measure exact-source reuse within the active syntax session."""
+    trees = _source_trees.get()
+    costs = _ParseCosts()
+    if trees is None or not trees.active:
+        yield costs
+        return
+    previous = trees.costs
+    trees.costs = costs
+    try:
+        yield costs
+    finally:
+        trees.costs = previous
 
 
 def python_ast_signature() -> str:
@@ -145,29 +179,43 @@ def _bom_tree(raw: bytes, filename: str) -> ast.Module:
     return tree
 
 
-def parse_python_ast(source: str | bytes, *, filename: str = "<unknown>") -> ast.Module:
+def parse_python_ast(
+    source: str | bytes, *, filename: str = "<unknown>", retain_on_miss: bool = True
+) -> ast.Module:
     """Parse admitted UTF-8 source, reusing exact input within one observation.
 
     Consumers must treat returned trees as immutable. Filenames affect syntax
     diagnostics only; successful AST nodes contain coordinates in this source.
-    Reuse never establishes repository identity or freshness.
+    A single-pass reader may decline retention on a miss while still
+    consuming a matching tree. Reuse never establishes freshness.
     """
     text = source.decode("utf-8") if isinstance(source, bytes) else source
     key = (python_ast_signature(), text)
     trees = _source_trees.get()
     cached = trees.get(key) if trees is not None else None
+    costs = trees.costs if trees is not None else None
     if cached is not None:
+        if costs is not None:
+            costs.hits += 1
         return cached
-    qualify_python_source_encoding(
-        text, raw=source if isinstance(source, bytes) else None, filename=filename
-    )
-    if text.startswith("\ufeff"):
-        raw = source if isinstance(source, bytes) else text.encode("utf-8")
-        tree = _bom_tree(raw, filename)
-    else:
-        tree = ast.parse(text, filename=filename)
-    if trees is not None:
+    started = perf_counter_ns() if costs is not None else 0
+    try:
+        qualify_python_source_encoding(
+            text, raw=source if isinstance(source, bytes) else None, filename=filename
+        )
+        if text.startswith("\ufeff"):
+            raw = source if isinstance(source, bytes) else text.encode("utf-8")
+            tree = _bom_tree(raw, filename)
+        else:
+            tree = ast.parse(text, filename=filename)
+    finally:
+        if costs is not None:
+            costs.misses += 1
+            costs.elapsed_ns += perf_counter_ns() - started
+    if trees is not None and retain_on_miss:
         trees.retain(key, tree)
+    elif costs is not None:
+        costs.streamed += 1
     return tree
 
 

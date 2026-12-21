@@ -288,6 +288,27 @@ def _target_work_rows(value: object) -> list[str]:
     ]
 
 
+def _python_cost_rows(read: dict[str, object]) -> list[str]:
+    calls = cast("dict[str, float]", read.get("python_call_facts"))
+    parsing = cast("dict[str, float]", read.get("python_parsing"))
+    rows = []
+    if calls and calls["requests"]:
+        rows.extend(
+            [
+                f"Python call facts (included)  {calls['seconds'] * 1000:.2f} ms  "
+                f"{calls['requests']} requests  {calls['builds']} builds",
+                f"  Projection  {calls['projection_seconds'] * 1000:.2f} ms  "
+                f"{calls['candidate_visits']} candidate visits",
+            ]
+        )
+    if parsing and (parsing["hits"] or parsing["misses"]):
+        rows.append(
+            f"Python parsing (included)  {parsing['miss_seconds'] * 1000:.2f} ms on misses  "
+            f"{parsing['hits']} tree hits  {parsing['misses']} misses  {parsing['streamed']} streamed"
+        )
+    return rows
+
+
 def _generic_walk_rows(value: object) -> list[str]:
     counts = cast("dict[str, int]", value)
     if not counts:
@@ -349,6 +370,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Overlap {_reuse_label(read['overlap_reused'])}",
         *_phase_times(read["phase_seconds"]),
         *_target_work_rows(read.get("target_work")),
+        *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),
         f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "
         f"{source['hits']} reuse hits  {source['misses']} misses",

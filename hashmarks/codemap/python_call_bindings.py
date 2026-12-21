@@ -8,10 +8,13 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
+from time import perf_counter_ns
 from types import MappingProxyType
-from typing import cast
+from typing import TypeVar, cast
 
 from hashmarks.python_ast_cache import PythonAstSnapshot
 
@@ -36,6 +39,48 @@ _Position = tuple[int, int]
 # Import statement end and either the from-import's target spelling or
 # the explicit module alias position in the admitted tree.
 _FunctionImport = tuple[int, str | _Position]
+
+
+@dataclass(slots=True)
+class _CallCosts:
+    requests: int = 0
+    builds: int = 0
+    candidate_visits: int = 0
+    elapsed_ns: int = 0
+    projection_ns: int = 0
+
+    def record(self) -> dict[str, int | float]:
+        return {
+            "requests": self.requests,
+            "builds": self.builds,
+            "candidate_visits": self.candidate_visits,
+            "seconds": self.elapsed_ns / 1e9,
+            "projection_seconds": self.projection_ns / 1e9,
+        }
+
+
+_call_costs: ContextVar[_CallCosts | None] = ContextVar(
+    "python_call_costs", default=None
+)
+_T = TypeVar("_T")
+
+
+@contextmanager
+def observe_call_costs() -> Iterator[_CallCosts]:
+    """Collect aggregate work only, without retaining syntax or call identities."""
+    costs = _CallCosts()
+    token = _call_costs.set(costs)
+    try:
+        yield costs
+    finally:
+        _call_costs.reset(token)
+
+
+def _candidates(items: list[_T]) -> list[_T]:
+    # Each projection pass consumes its entire input, including rejected nodes.
+    if (costs := _call_costs.get()) is not None:
+        costs.candidate_visits += len(items)
+    return items
 
 
 def _position(node: ast.AST) -> _Position:
@@ -183,15 +228,10 @@ def _initializer_targets(
 
 def _initializer_bases(
     bindings: PythonBindings,
+    calls: list[tuple[ast.Call, ast.expr]],
 ) -> Mapping[int, frozenset[_Position]]:
     delegated: dict[ast.FunctionDef, set[ast.expr]] = {}
-    for node in bindings.syntax.nodes:
-        if not (
-            isinstance(node, ast.Call)
-            and isinstance(node.func, ast.Attribute)
-            and node.func.attr == "__init__"
-        ):
-            continue
+    for node, target in _candidates(calls):
         method = bindings.syntax.owners[node].node
         if (
             not isinstance(method, ast.FunctionDef)
@@ -201,9 +241,7 @@ def _initializer_bases(
             continue
         owner = bindings.syntax.owners[method].node
         if isinstance(owner, ast.ClassDef):
-            targets = _initializer_targets(
-                bindings, method, owner, node, node.func.value
-            )
+            targets = _initializer_targets(bindings, method, owner, node, target)
             delegated.setdefault(method, set()).update(targets)
     return MappingProxyType(
         {
@@ -219,7 +257,8 @@ def _base_origins(
     """Keep lexical origins for dotted and assigned bases, scoped to this tree."""
     origins: dict[_Position, str | int] = {}
     object_bases = set()
-    for node in bindings.syntax.nodes:
+    for scope in _candidates(bindings.syntax.scopes):
+        node = scope.node
         if not isinstance(node, ast.ClassDef):
             continue
         for base in node.bases:
@@ -248,10 +287,17 @@ def _call_facts(
 
 def python_local_call_bindings(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     """Retain only immutable source coordinates and names across tree eviction."""
-    source = python_binding_scope.PythonBindingSource.from_snapshot(snapshot)
-    if source is None:
-        return _observe_calls(snapshot)
-    return _call_facts(source)
+    costs = _call_costs.get()
+    started = perf_counter_ns() if costs is not None else 0
+    try:
+        source = python_binding_scope.PythonBindingSource.from_snapshot(snapshot)
+        if source is None:
+            return _observe_calls(snapshot)
+        return _call_facts(source)
+    finally:
+        if costs is not None:
+            costs.requests += 1
+            costs.elapsed_ns += perf_counter_ns() - started
 
 
 def _function_imports(
@@ -321,6 +367,9 @@ def _same_class_dataclass(node: ast.ClassDef, bindings: PythonBindings) -> bool:
 
 
 def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
+    costs = _call_costs.get()
+    if costs is not None:
+        costs.builds += 1
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
     except BindingObservationBound:
@@ -339,10 +388,19 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
             frozenset(),
             frozenset(),
         )
+    started = perf_counter_ns() if costs is not None else 0
+    result = _project_calls(snapshot, bindings)
+    if costs is not None:
+        costs.projection_ns += perf_counter_ns() - started
+    return result
+
+
+def _method_descriptors(bindings: PythonBindings) -> Mapping[int, str]:
+    # Function and class declarations each enter a scope. Only examine
+    # these after the complete, bounded syntax and mutation observations.
     descriptors: dict[int, str] = {}
-    nested_calls: dict[tuple[_Position, int, str], int] = {}
-    receiver_calls: set[tuple[_Position, int, str]] = set()
-    for node in bindings.syntax.nodes:
+    for scope_entry in _candidates(bindings.syntax.scopes):
+        node = scope_entry.node
         if (
             isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
             and len(node.decorator_list) == 1
@@ -351,12 +409,26 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
             path = bindings.builtin_path(decorator)
             if path and path in {("classmethod",), ("staticmethod",), ("property",)}:
                 descriptors[node.lineno] = path[0]
-        elif (
-            isinstance(node, ast.Call)
-            and (receiver := bindings.qualified_receiver_call(node)) is not None
-        ):
+    return MappingProxyType(descriptors)
+
+
+def _project_calls(
+    snapshot: PythonAstSnapshot, bindings: PythonBindings
+) -> PythonLocalCallBindings:
+    descriptors = _method_descriptors(bindings)
+    nested_calls: dict[tuple[_Position, int, str], int] = {}
+    receiver_calls: set[tuple[_Position, int, str]] = set()
+    initializers: list[tuple[ast.Call, ast.expr]] = []
+    # The visitor includes every call in this sequence, in original order.
+    # Keep duplicate and nested sites. A spelling only nominates a candidate.
+    for node in _candidates(bindings.syntax.mutation_candidates):
+        if not isinstance(node, ast.Call):
+            continue
+        if isinstance(node.func, ast.Attribute) and node.func.attr == "__init__":
+            initializers.append((node, node.func.value))
+        if (receiver := bindings.qualified_receiver_call(node)) is not None:
             receiver_calls.add((_position(receiver[0]), receiver[1], receiver[2]))
-        elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        elif isinstance(node.func, ast.Name):
             declaration = bindings.direct_nested_declaration(node.func)
             if declaration is not None:
                 scope = bindings.syntax.owners[node]
@@ -366,7 +438,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
                     node.func.id,
                 ] = declaration.lineno
     return PythonLocalCallBindings(
-        MappingProxyType(descriptors),
+        descriptors,
         MappingProxyType(nested_calls),
         _function_imports(bindings),
         frozenset(receiver_calls),
@@ -375,7 +447,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
         frozenset(
             (init.lineno, name) for init, name in bindings.initializer_member_writes
         ),
-        _initializer_bases(bindings),
+        _initializer_bases(bindings, initializers),
         *_base_origins(bindings),
         bindings.module_name_writes(),
         frozenset(
