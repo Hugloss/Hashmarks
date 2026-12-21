@@ -353,6 +353,15 @@ reader deliberately left out of the tree cache. It is included in
 another tree lookup. The counters exclude synchronization and do not
 establish source freshness. Both sections show zero work when unused.
 
+The optional `by_phase` breakdown accounts for the same hits, misses,
+streamed successes and miss time, without paths or source identities.
+`target_measurement` and `overlap_analysis` identify parser work within
+those navigation stages; `other` covers parser calls outside them. A
+nested phase restores its outer attribution. The phase totals equal the
+overall integer counters, and no new ASTs or source bytes are retained.
+The breakdown cannot by itself prove a miss is redundant: a streamed
+overlap parse may be intentional to protect retained target syntax.
+
 For Python caller analysis, `accepted_read.python_scopes` measures lexical
 scope construction during the accepted read. The elapsed time overlaps
 the stages above. Reusing previously computed call facts can avoid a
