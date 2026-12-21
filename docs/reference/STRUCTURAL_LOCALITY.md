@@ -327,6 +327,25 @@ list reaches its limit. A missing stage did no recorded work. Reusing the
 measured targets gives an empty `target_work` object. No names, paths,
 source text or call arguments are included in these aggregates.
 
+For Python caller analysis, `accepted_read.python_scopes` measures lexical
+scope construction during the accepted read. The elapsed time overlaps
+the stages above. Reusing previously computed call facts can avoid a
+build entirely. A zero count says nothing about repository contents.
+
+| Field | Unit |
+| --- | --- |
+| `builds` | Python scope constructions started, including bounded attempts |
+| `bounded` | Builds stopped at the binding syntax node limit |
+| `nodes` | Syntax visits charged to that limit, including leaves and expression contexts |
+| `scopes` | Module, function, class and comprehension scopes entered, including the module root |
+| `reused_entries` | Direct body statements or expressions whose complete write list came from the first visit |
+| `rescanned_entries` | Direct entries requiring the original lexical write walk |
+| `seconds` | Elapsed construction time in seconds, displayed in milliseconds in the table |
+
+Entry counts apply only after the syntax visit completes within the bound.
+They count whole entries, including ones with no writes. Comprehension
+iteration targets and function parameters are qualified separately.
+
 If revalidation fails, both validation and fresh analysis can appear.
 `targets_reused` and `overlap_reused` describe the derived results actually
 used. `overlap_reused` is null when overlap was off. Reuse requires current

@@ -288,6 +288,18 @@ def _target_work_rows(value: object) -> list[str]:
     ]
 
 
+def _scope_cost_rows(value: object) -> list[str]:
+    costs = cast("dict[str, float]", value)
+    if not costs or not costs["builds"]:
+        return []
+    return [
+        f"Python scopes (included)  {costs['seconds'] * 1000:.2f} ms  "
+        f"{costs['builds']} builds  {costs['bounded']} bounded  "
+        f"{costs['nodes']} nodes  {costs['scopes']} scopes",
+        f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned",
+    ]
+
+
 def _reuse_label(reused: object) -> str:
     if reused is None:
         return "off"
@@ -316,6 +328,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Overlap {_reuse_label(read['overlap_reused'])}",
         *_phase_times(read["phase_seconds"]),
         *_target_work_rows(read.get("target_work")),
+        *_scope_cost_rows(read.get("python_scopes")),
         f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "
         f"{source['hits']} reuse hits  {source['misses']} misses",
         f"Retained source  {source['retained_members']} members  "

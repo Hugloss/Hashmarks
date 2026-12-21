@@ -1704,6 +1704,46 @@ See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diag
 for the nested timing definitions and `tests/test_python_export_authority.py`
 for equivalence with the complete ordered binding walk.
 
+## Python lexical scope construction after PR #628
+
+A first request on frozen `36a970b` built 6,176 Python scopes across
+193 syntax trees. The visitor charged 517,619 nodes to the same bounds
+before and after the change. It now collects ordered writes during the
+visit and can reuse them for 28,470 of 30,984 direct body entries.
+The remaining 2,514 entries still use the full lexical walk.
+
+Six rounds rotated the original build, the build with just the new
+diagnostics and the optimized build through every order. Each request
+started a fresh CPython 3.14.8 process on one Linux CPU with a populated
+index of 1,670 files. The target-only profile selected 16 callables
+under `hashmarks`.
+
+| Median elapsed time | Before | Updated |
+| --- | ---: | ---: |
+| Lexical scope construction | 905 ms | 657 ms |
+| Caller analysis | 3.179 s | 2.993 s |
+| Target measurement | 4.109 s | 3.882 s |
+
+The scope comparison uses the diagnostics-only build for its baseline.
+The other rows use the original build. These intervals overlap. Target
+measurement improved in all six comparisons.
+
+Six separate alternating pairs included wide overlap previews with a
+1,024-file limit. Median target time fell from 4.107 to 3.856 seconds
+and the full first request from 7.755 to 7.482 seconds. Both were
+faster in all six pairs on this host. Warm requests that revalidated
+their targets built no lexical scopes.
+
+A separate check compared write order and multiplicity with the original
+walk for all 116,901 body entries across 1,099 tracked Python files.
+With overlap enabled, independent traces matched all 5,933 candidate
+rows, 4,644 revision checks and 68,140 workspace metadata probes in order.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the scope counters. `tests/test_python_scope_writes.py` covers
+shadowing, repeated writes, annotation and comprehension rules, scope
+boundaries and the syntax limit.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

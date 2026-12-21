@@ -11,11 +11,19 @@ import sys
 from bisect import bisect_right
 from collections import defaultdict
 from collections.abc import Callable, Iterable, Iterator
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field
+from time import perf_counter_ns
 from typing import TYPE_CHECKING
 from weakref import ReferenceType, ref
 
-from .python_exports import _binding_children, _binding_nodes, _binding_writes
+from .python_exports import (
+    _binding_children,
+    _binding_nodes,
+    _binding_writes,
+    _node_binding_writes,
+)
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_NODES,
@@ -31,6 +39,44 @@ _BuiltinPath = Callable[[ast.expr], tuple[str, ...] | None]
 _ScopeNames = set[str] | frozenset[str]
 _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+@dataclass(slots=True)
+class _ScopeCosts:
+    builds: int = 0
+    bounded: int = 0
+    nodes: int = 0
+    scopes: int = 0
+    reused_entries: int = 0
+    rescanned_entries: int = 0
+    elapsed_ns: int = 0
+
+    def record(self) -> dict[str, int | float]:
+        return {
+            "builds": self.builds,
+            "bounded": self.bounded,
+            "nodes": self.nodes,
+            "scopes": self.scopes,
+            "reused_entries": self.reused_entries,
+            "rescanned_entries": self.rescanned_entries,
+            "seconds": self.elapsed_ns / 1e9,
+        }
+
+
+_scope_costs: ContextVar[_ScopeCosts | None] = ContextVar(
+    "python_scope_costs", default=None
+)
+
+
+@contextmanager
+def observe_scope_costs() -> Iterator[_ScopeCosts]:
+    """Count work in one observation, including partial visits at the syntax bound."""
+    costs = _ScopeCosts()
+    token = _scope_costs.set(costs)
+    try:
+        yield costs
+    finally:
+        _scope_costs.reset(token)
 
 
 @dataclass(frozen=True, slots=True)
@@ -344,13 +390,23 @@ def _mutation_sites(
     )
 
 
-def _scope_bindings(scope: PythonScope) -> None:
+# None requests the canonical walk for the entire entry. An empty list
+# means the completed visitor found no writes. Preserve repeated occurrences.
+_BodyEntry = tuple[ast.AST, list[str] | None]
+
+
+def _scope_bindings(scope: PythonScope, entries: list[_BodyEntry]) -> None:
     writes: dict[str, list[ast.AST]] = defaultdict(list)
     candidates: dict[str, list[tuple[ast.AST, PythonBinding]]] = defaultdict(list)
-    for statement in _scope_body(scope):
-        for name in _binding_writes(
-            statement, annotation_targets_bind=scope.kind not in {"module", "class"}
-        ):
+    for statement, observed in entries:
+        names = (
+            observed
+            if observed is not None
+            else _binding_writes(
+                statement, annotation_targets_bind=scope.kind not in {"module", "class"}
+            )
+        )
+        for name in names:
             writes[name].append(statement)
         for binding in _statement_candidates(statement, scope):
             candidates[binding.name].append((statement, binding))
@@ -432,14 +488,32 @@ class PythonScopes(ast.NodeVisitor):
         self.formatted_string_parts: set[ast.Constant] = set()
         self._argument_call: tuple[ast.Call, ast.AST] | None = None
         self._in_type = False
-        self.visit(tree)
-        for scope in self.scopes:
-            _scope_bindings(scope)
-        self._qualify_scope_declarations()
-        self._qualify_external_writes()
+        self._entries: dict[PythonScope, list[_BodyEntry]] = {}
+        self._current_writes: list[str] | None = None
+        costs = _scope_costs.get()
+        started = perf_counter_ns() if costs is not None else 0
+        try:
+            self.visit(tree)
+            for scope in self.scopes:
+                entries = self._entries.pop(scope)
+                _scope_bindings(scope, entries)
+                if costs is not None:
+                    rescanned = sum(names is None for _, names in entries)
+                    costs.rescanned_entries += rescanned
+                    costs.reused_entries += len(entries) - rescanned
+            self._qualify_scope_declarations()
+            self._qualify_external_writes()
+        finally:
+            if costs is not None:
+                costs.builds += 1
+                costs.nodes += len(self.nodes)
+                costs.scopes += len(self.scopes)
+                costs.elapsed_ns += perf_counter_ns() - started
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
+            if (costs := _scope_costs.get()) is not None:
+                costs.bounded += 1
             raise BindingObservationBound("Python syntax node bound")
         self.nodes.append(node)
         self.owners[node] = self.current
@@ -457,8 +531,36 @@ class PythonScopes(ast.NodeVisitor):
             self.mutation_candidates.append(node)
         super().visit(node)
 
+    def _visit_body(self) -> None:
+        # Keep each write attached to its direct suite entry, even under
+        # conditional statements. Bind only after the whole tree fits the bound.
+        outer = self._current_writes
+        entries: list[_BodyEntry] = []
+        self._entries[self.current] = entries
+        for statement in _scope_body(self.current):
+            self._current_writes = []
+            self.visit(statement)
+            entries.append((statement, self._current_writes))
+        self._current_writes = outer
+
+    def visit_Module(self, node: ast.Module) -> None:
+        self._visit_body()
+        for ignore in getattr(node, "type_ignores", ()):
+            self.visit(ignore)
+
     def visit_Name(self, node: ast.Name) -> None:
+        if not isinstance(node.ctx, ast.Load) and self._current_writes is not None:
+            self._current_writes.extend(_binding_writes(node))
         self.visit(node.ctx)
+
+    def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
+        # Exception and pattern captures can bind without a Name store.
+        self._current_writes = None
+        self.generic_visit(node)
+
+    def visit_Match(self, node: ast.Match) -> None:
+        self._current_writes = None
+        self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
         self.mutation_candidates.append(node)
@@ -506,6 +608,8 @@ class PythonScopes(ast.NodeVisitor):
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if node.value is None:
             self.annotation_only_targets.add(node.target)
+            if self.current.kind in {"module", "class"}:
+                self._current_writes = None
         else:
             self._note_alias(node.target, node.value)
         self.visit(node.target)
@@ -520,6 +624,10 @@ class PythonScopes(ast.NodeVisitor):
         return before
 
     def _function(self, node: FunctionNode) -> None:
+        # The declaration and header write to the enclosing entry. Its body
+        # gets a separate collector, including for a lambda.
+        if self._current_writes is not None:
+            self._current_writes.extend(_node_binding_writes(node))
         for child in _binding_children(node):
             if child is getattr(node, "returns", None):
                 self._visit_type(child)
@@ -527,8 +635,7 @@ class PythonScopes(ast.NodeVisitor):
                 self.visit(child)
         before = self._enter(node, "function", getattr(node, "name", "<lambda>"))
         self.function_scopes[node] = self.current
-        for statement in _scope_body(self.current):
-            self.visit(statement)
+        self._visit_body()
         self.current = before
 
     def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
@@ -541,22 +648,25 @@ class PythonScopes(ast.NodeVisitor):
         self._function(node)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
+        # Immediate class bodies can publish globals through nested classes.
+        self._current_writes = None
         for child in _binding_children(node):
             self.visit(child)
         before = self._enter(node, "class", node.name)
-        for statement in node.body:
-            self.visit(statement)
+        self._visit_body()
         self.current = before
 
     def _comprehension(
         self, node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
     ) -> None:
+        # Evaluation order differs from the lexical write walk. Walrus
+        # expressions can also bind outside the comprehension.
+        self._current_writes = None
         self.visit(node.generators[0].iter)
         before = self._enter(node, "comprehension", None)
         for generator in node.generators:
             self.visit(generator.target)
-        for expression in _scope_body(self.current):
-            self.visit(expression)
+        self._visit_body()
         self.current = before
 
     def visit_ListComp(self, node: ast.ListComp) -> None:
@@ -583,7 +693,7 @@ class PythonScopes(ast.NodeVisitor):
         self.submodule_imports.update(
             (alias.name, position) for alias in node.names if "." in alias.name
         )
-        self.generic_visit(node)
+        self._visit_import_names(node)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
         # The imported names may be ordinary attributes. Only the module
@@ -594,7 +704,13 @@ class PythonScopes(ast.NodeVisitor):
             )
             self.submodule_imports.add(("." * node.level + node.module, position))
         self.current.star_import |= any(alias.name == "*" for alias in node.names)
+        self._visit_import_names(node)
+
+    def _visit_import_names(self, node: ast.Import | ast.ImportFrom) -> None:
+        # Charge every alias to the node bound before retaining its spelling.
         self.generic_visit(node)
+        if self._current_writes is not None:
+            self._current_writes.extend(_node_binding_writes(node))
 
     def _qualify_external_writes(self) -> None:
         for scope in self.scopes:
