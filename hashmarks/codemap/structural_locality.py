@@ -724,6 +724,7 @@ class RepositoryStructure(ReadScopeOwner):
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = _symbol_id(row)
         refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
+        self.reads.file_rows(str(ref["path"]) for ref in refs)
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
         for ref in refs:

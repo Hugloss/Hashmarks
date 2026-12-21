@@ -318,6 +318,34 @@ Its time overlaps the phases above. `store_reads` counts instrumented store
 operations, which can include batched lookups. Neither measure is a total
 of all filesystem probes or SQL statements.
 
+For file-row costs, inspect `accepted_read.store_reads` on a first request
+and a repeat in the same CodeMap. A missing counter means the operation
+was not recorded. Count each SQL statement in just one of these categories.
+
+| Counter | Unit |
+| --- | --- |
+| `store_file_row` | Direct full-row lookups |
+| `store_file_row_batches` | Full-row batch queries, up to 500 paths each |
+| `store_file_reuse_batches` | Compact batch queries for revision checks, up to 500 paths each |
+
+`store_singleton_file_batches` is the subset of both batch counters that
+bound only one path. Add it to `store_file_row` to count all single-path
+queries in those categories. The existing `store_file_rows` counts method
+calls, which can issue multiple queries.
+
+`store_reconciliation_reuse` and `store_reconciliation_point_read` count
+revision checks served from a retained row or requiring a lookup. Those
+lookups are already counted above. Every check still tests live repository
+admission and the applicable source, digest and parser conditions.
+
+First-time target measurement shares compact index inputs within a
+read-only SQLite snapshot. It retains at most 1,024 matching rows across
+selected targets, visible bounded references and indirect imports. A
+missing row stays unretained. Overflow falls back to individual queries
+without changing the reference or overlap bounds. The snapshot closes
+before source reconciliation and the enclosing generation check. No row
+or freshness result from that snapshot survives into the next request.
+
 **Observer scope (OBSERVER).** RepositoryStructure combines RepositoryIndex
 publication costs with DecisionScope phase totals and source reuse counters.
 The report is request-local and descriptive. It carries no source bytes,

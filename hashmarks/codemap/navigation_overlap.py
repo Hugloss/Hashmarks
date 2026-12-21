@@ -605,6 +605,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     structure._navigation_overlap_snapshot = None
 
     with structure.reads.diagnostic_phase("navigation.overlap_analysis"):
+        structure.reads.file_rows(sample)
         facts = _Observations()
         used = 0
         skipped: list[tuple[int, str]] = []

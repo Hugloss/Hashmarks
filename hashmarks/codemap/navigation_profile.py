@@ -263,8 +263,12 @@ def _target_measurements(
     reuse = LocalityReadReuse(require_parsed_source=True)
     with (
         structure.reads.diagnostic_phase("navigation.target_measurement"),
+        structure.store.reconciliation_snapshot(),
         structure.imports._observe_call_inputs() as inputs,
     ):
+        target_paths = [locality_target_parts(target)[0] for target in targets]
+        structure.store.preload_reconciliation_rows(target_paths)
+        structure.reads.file_rows(target_paths)
         for target in targets:
             row, nodes, verifiers = _measure(structure, target, reuse)
             path = nodes[0]["path"]

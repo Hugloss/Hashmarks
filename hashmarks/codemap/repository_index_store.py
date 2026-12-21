@@ -950,6 +950,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         with self._lock:
             for start in range(0, len(unique), 500):
                 chunk = unique[start : start + 500]
+                self._count_file_batch("file_row_batches", len(chunk))
                 placeholders = ",".join("?" for _ in chunk)
                 rows = self._db.execute(
                     f"SELECT * FROM file_map WHERE path IN ({placeholders})",
