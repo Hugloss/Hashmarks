@@ -275,6 +275,19 @@ def _phase_times(phases: object) -> list[str]:
     ]
 
 
+def _target_work_rows(value: object) -> list[str]:
+    work = cast("dict[str, dict[str, float]]", value)
+    if not work:
+        return []
+    return [
+        "Target work (included, nested)",
+        *(
+            f"  {_safe(name.replace('_', ' ')):<26} {item['seconds'] * 1000:10.2f}  {item['calls']} calls"
+            for name, item in work.items()
+        ),
+    ]
+
+
 def _reuse_label(reused: object) -> str:
     if reused is None:
         return "off"
@@ -302,6 +315,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Accepted read  Targets {_reuse_label(read['targets_reused'])}  "
         f"Overlap {_reuse_label(read['overlap_reused'])}",
         *_phase_times(read["phase_seconds"]),
+        *_target_work_rows(read.get("target_work")),
         f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "
         f"{source['hits']} reuse hits  {source['misses']} misses",
         f"Retained source  {source['retained_members']} members  "

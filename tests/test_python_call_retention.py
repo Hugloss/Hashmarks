@@ -44,6 +44,11 @@ def test_detached_call_facts_do_not_pin_the_file_or_its_declarations(
     references = [weakref.ref(n) for n in (snapshot.tree, *snapshot.tree.body)]
     exports = python_export_bindings(str(path), snapshot.identity, snapshot.tree)
     assert exports.binding("Worker").declaration is snapshot.tree.body[2]
+    selected = snapshot.tree.body[2]
+    assert isinstance(selected, ast.ClassDef)
+    references.extend(weakref.ref(method) for method in selected.body)
+    assert exports.class_scope(selected).binding("run").declaration is selected.body[0]
+    del selected
     assert not python_function_scope_binds(
         snapshot, "unrelated", "Worker", absolute_path=str(path)
     )

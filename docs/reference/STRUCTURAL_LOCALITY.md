@@ -304,6 +304,29 @@ finding the sample, computing groups, checking retained groups and preparing
 the requested page. Evidence identity measures the final packet digest.
 These intervals omit some setup and bookkeeping.
 
+To investigate a slow `target_measurement`, inspect
+`diagnostics.accepted_read.target_work`. Each entry gives the invocation
+count (`calls`) and inclusive elapsed time (`seconds`) for that stage,
+summed over the accepted attempt. The table displays milliseconds.
+These times **overlap**. For example, a caller lookup can resolve an
+import that in turn observes an export. Adding the entries would count
+that work several times. Use `phase_seconds` for separate intervals.
+
+| Stage | What one call measures |
+| --- | --- |
+| `graph` | Select the exact root and observe its bounded one-hop graph |
+| `callers` | Qualify reverse references for one measured symbol |
+| `reverse_references` | Find candidate call sites, including bounded alias expansion |
+| `call_resolution` | Qualify one incoming or outgoing call edge |
+| `import_resolution` | Resolve Python import syntax to declaration candidates and check witnesses |
+| `export_observation` | Check current source and observe a Python export binding |
+| `verification` | Derive verification evidence for one root |
+
+The totals cover all invocations even if the underlying diagnostic span
+list reaches its limit. A missing stage did no recorded work. Reusing the
+measured targets gives an empty `target_work` object. No names, paths,
+source text or call arguments are included in these aggregates.
+
 If revalidation fails, both validation and fresh analysis can appear.
 `targets_reused` and `overlap_reused` describe the derived results actually
 used. `overlap_reused` is null when overlap was off. Reuse requires current
