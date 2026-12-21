@@ -46,6 +46,32 @@ def test_streaming_reads_cached_syntax_without_displacing_it(
     assert (costs.hits, costs.misses, costs.streamed) == (1, 4, 3)
 
 
+def test_parse_phase_counters_are_aggregate_and_nested() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        with syntax.python_parse_phase("target_measurement"):
+            first = syntax.parse_python_ast("value = 1\\n")
+            with syntax.python_parse_phase("overlap_analysis"):
+                assert syntax.parse_python_ast("value = 1\\n") is first
+                syntax.parse_python_ast("value = 2\\n", retain_on_miss=False)
+                with pytest.raises(SyntaxError):
+                    syntax.parse_python_ast("def (", retain_on_miss=False)
+            assert syntax.parse_python_ast("value = 1\\n") is first
+        syntax.parse_python_ast("value = 3\\n", retain_on_miss=False)
+    recorded = costs.record()
+    phases = recorded["by_phase"]
+    assert set(phases) == {"target_measurement", "overlap_analysis", "other"}
+    assert (costs.hits, costs.misses, costs.streamed) == (2, 4, 2)
+    assert phases["target_measurement"]["hits"] == 1
+    assert phases["target_measurement"]["misses"] == 1
+    assert phases["overlap_analysis"]["hits"] == 1
+    assert phases["overlap_analysis"]["misses"] == 2
+    assert phases["overlap_analysis"]["streamed"] == 1
+    assert phases["other"]["misses"] == 1
+    assert phases["other"]["streamed"] == 1
+    for field in ("hits", "misses", "streamed"):
+        assert sum(phase[field] for phase in phases.values()) == recorded[field]
+
+
 def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -70,8 +96,16 @@ def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     assert group["site_count"] == 5
     costs = _costs(report, "python_parsing")
     assert (costs["misses"], costs["hits"], costs["streamed"]) == (2, 3, 1)
+    phases = costs["by_phase"]
+    assert phases["overlap_analysis"]["misses"] == 2
+    assert phases["overlap_analysis"]["hits"] == 3
+    assert phases["overlap_analysis"]["streamed"] == 1
+    assert sum(phase["misses"] for phase in phases.values()) == costs["misses"]
+    assert "overlap_analysis" in navigation_table(report)
     assert "Python parsing (included)" in navigation_table(report)
-    assert not any(_costs(warm, "python_parsing").values())
+    warm_parsing = _costs(warm, "python_parsing")
+    assert warm_parsing["by_phase"] == {}
+    assert not any(value for key, value in warm_parsing.items() if key != "by_phase")
 
 
 def test_projection_uses_only_qualified_scopes_and_call_candidates(
