@@ -123,6 +123,10 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
         yield costs
         return
     previous = trees.costs
+    if previous is None:
+        # The session outlives a retried read attempt; phase subtotals
+        # belong to one outermost collection, not to the session.
+        trees.phase_costs.clear()
     trees.costs = costs
     try:
         yield costs

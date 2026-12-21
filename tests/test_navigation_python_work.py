@@ -64,6 +64,18 @@ def test_parse_phase_merges_into_outer_total_and_is_noop_without_observer() -> N
         with syntax.observe_parse_phase("target_measurement"):
             syntax.parse_python_ast(b"value = 3\n")
         assert syntax.parse_phase_costs() == {}
+    # A new outermost collection starts with no phase subtotals, even
+    # when the session (and its tree cache) outlives the first attempt.
+    with syntax.python_ast_session():
+        with syntax.observe_parse_costs() as first:
+            with syntax.observe_parse_phase("target_measurement"):
+                syntax.parse_python_ast(b"value = 4\n")
+            assert first.misses == 1
+            assert syntax.parse_phase_costs()["target_measurement"]["misses"] == 1
+        with syntax.observe_parse_costs() as second:
+            syntax.parse_python_ast(b"value = 4\n")
+            assert (second.hits, second.misses) == (1, 0)
+            assert syntax.parse_phase_costs() == {}
 
 
 def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
