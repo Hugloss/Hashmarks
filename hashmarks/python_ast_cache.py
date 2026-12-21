@@ -228,7 +228,11 @@ def parse_python_ast(
     trees = _source_trees.get()
     cached = trees.get(key) if trees is not None else None
     costs = trees.costs if trees is not None else None
-    phase = costs.by_phase.setdefault(_parse_phase.get(), _ParsePhaseCosts()) if costs is not None else None
+    phase = (
+        costs.by_phase.setdefault(_parse_phase.get(), _ParsePhaseCosts())
+        if costs is not None
+        else None
+    )
     if cached is not None:
         if costs is not None:
             costs.hits += 1
