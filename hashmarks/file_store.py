@@ -171,14 +171,16 @@ class FileDigestStore:
     def _metadata(self, path: Path) -> _Metadata:
         with self._lock:
             self._stats["metadata_checks"] += 1
-        st = path.stat()
+        # All callers prepare a native path. Sample it on every visit and
+        # keep the native integer fields, including nanosecond timestamps.
+        st = os.stat(str(path))
         return (
-            int(st.st_dev),
-            int(st.st_ino),
-            int(st.st_size),
-            int(st.st_mtime_ns),
-            int(st.st_ctime_ns),
-            int(bool(st.st_mode & 0o111)),
+            st.st_dev,
+            st.st_ino,
+            st.st_size,
+            st.st_mtime_ns,
+            st.st_ctime_ns,
+            1 if st.st_mode & 0o111 else 0,
         )
 
     def _hash_stable(
@@ -342,10 +344,10 @@ class FileDigestStore:
 
         if not force:
             row = self._row(workspace_key, relative_path)
-            if row is not None and tuple(row[:6]) == metadata:
+            if row is not None and row[:6] == metadata:
                 with self._lock:
                     self._stats["digest_reuses"] += 1
-                return Digest(hash=row[6], size=metadata[2])
+                return Digest(row[6], metadata[2])
 
         digest, metadata = self._hash_stable(path, metadata)
         self._store(workspace_key, relative_path, metadata, digest)
@@ -370,10 +372,10 @@ class FileDigestStore:
         for path, rel in items:
             metadata = self._metadata(path)
             row = rows.get(rel)
-            if row is not None and tuple(row[:6]) == metadata:
+            if row is not None and row[:6] == metadata:
                 with self._lock:
                     self._stats["digest_reuses"] += 1
-                digest = Digest(hash=row[6], size=metadata[2])
+                digest = Digest(row[6], metadata[2])
             else:
                 digest, metadata = self._hash_stable(path, metadata)
                 changed.append((rel, metadata, digest))

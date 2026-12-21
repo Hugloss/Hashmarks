@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Index synchronization now reports phase durations and digest batch fallback counts in `map sync` and `map status`. Digest checks use native integer metadata directly and still sample each file on every batch visit.
 - Warm index reconciliation streams compact SQLite results in batches of up to 500 distinct paths. It avoids named-row wrappers and temporary result lists while preserving all five reuse checks.
 - Warm index reconciliation now compares compact index rows directly and uses individual digest reads only when a batch lacks a result. The same five reuse checks still apply to batch and single-file lookups.
 - Repository discovery prepares parent paths once for sibling files in ordinary directories. Every file still gets fresh checks for symlinks, nested checkouts and Python environments.
