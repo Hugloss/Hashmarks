@@ -49,14 +49,14 @@ def test_streaming_reads_cached_syntax_without_displacing_it(
 def test_parse_phase_counters_are_aggregate_and_nested() -> None:
     with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
         with syntax.python_parse_phase("target_measurement"):
-            first = syntax.parse_python_ast("value = 1\\n")
+            first = syntax.parse_python_ast("value = 1\n")
             with syntax.python_parse_phase("overlap_analysis"):
-                assert syntax.parse_python_ast("value = 1\\n") is first
-                syntax.parse_python_ast("value = 2\\n", retain_on_miss=False)
+                assert syntax.parse_python_ast("value = 1\n") is first
+                syntax.parse_python_ast("value = 2\n", retain_on_miss=False)
                 with pytest.raises(SyntaxError):
                     syntax.parse_python_ast("def (", retain_on_miss=False)
-            assert syntax.parse_python_ast("value = 1\\n") is first
-        syntax.parse_python_ast("value = 3\\n", retain_on_miss=False)
+            assert syntax.parse_python_ast("value = 1\n") is first
+        syntax.parse_python_ast("value = 3\n", retain_on_miss=False)
     recorded = costs.record()
     phases = recorded["by_phase"]
     assert set(phases) == {"target_measurement", "overlap_analysis", "other"}
