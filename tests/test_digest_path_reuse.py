@@ -3,6 +3,7 @@
 import os
 from contextlib import closing
 from pathlib import Path, PosixPath
+from types import SimpleNamespace
 from unittest.mock import patch
 
 import pytest
@@ -60,6 +61,45 @@ def test_forced_batch_reopens_the_prepared_file(tmp_path: Path) -> None:
         assert opened.call_args.args[0] is path
         assert store.stats()["metadata_checks"] == 2
         assert store.stats()["content_hashes"] == 1
+
+
+@pytest.mark.parametrize(
+    "field", ["st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns", "st_mode"]
+)
+def test_warm_batch_rechecks_each_metadata_field(tmp_path: Path, field: str) -> None:
+    path = tmp_path / "member.txt"
+    path.write_bytes(b"first")
+    files = [(path, path.name)]
+    with closing(FileDigestStore(tmp_path / "digests.sqlite3")) as store:
+        initial = store.digest_many_info(files, workspace=tmp_path)
+        store.reset_stats()
+        original_stat = os.stat
+        current = path.stat()
+        sampled = SimpleNamespace(
+            st_dev=current.st_dev,
+            st_ino=current.st_ino,
+            st_size=current.st_size,
+            st_mtime_ns=current.st_mtime_ns,
+            st_ctime_ns=current.st_ctime_ns,
+            st_mode=current.st_mode,
+        )
+        if field == "st_mode":
+            sampled.st_mode = 0 if current.st_mode & 0o111 else 0o100
+        else:
+            setattr(sampled, field, getattr(current, field) + 1)
+
+        def stat(target: str | Path, *, follow_symlinks: bool = True) -> object:
+            if str(target) == str(path):
+                return sampled
+            return original_stat(target, follow_symlinks=follow_symlinks)
+
+        with patch.object(os, "stat", side_effect=stat):
+            batch = store.digest_many_info(files, workspace=tmp_path)
+        assert batch[path.name][0] == initial[path.name][0]
+        assert batch[path.name][1] == bool(sampled.st_mode & 0o111)
+        assert store.stats()["content_hashes"] == 1
+        assert store.stats()["metadata_checks"] == 2
+        assert store.stats()["digest_reuses"] == 0
 
 
 @pytest.mark.skipif(os.name != "posix", reason="literal POSIX backslash")

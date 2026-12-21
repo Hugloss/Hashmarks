@@ -1540,6 +1540,38 @@ profile selected 16 targets under `hashmarks` with wide previews and a
 Run `python -m pytest -q tests/test_large_repo_warm_reconciliation.py`
 for the five reuse conditions, digest fallback and query bounds.
 
+## Digest metadata and phase costs after PR #623
+
+On frozen `3aea70a`, two warmed CPython 3.14.8 processes on Linux
+alternated request order on one CPU. Each used a separate copy of the
+same closed index. The production profile selected 16 targets under
+`hashmarks` with wide previews and a 1,024-file overlap limit. The stages
+below are nested.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Four digest calls combined | 7.325 ms | 6.509 ms | 63 of 64 |
+| Reconcile discovered files | 22.435 ms | 21.607 ms | 62 of 64 |
+| Full warm profile | 143.185 ms | 142.264 ms | 54 of 64 |
+
+Both versions made 2,718 digest-store metadata checks across the full
+profile. The ordered sequence of 22,129 workspace metadata probes matched.
+The store still samples each file and compares device, inode, size,
+nanosecond modification and change times, and executable mode.
+
+The new `phase_seconds` measurements in index economics covered discovery
+(47.43 ms), digest batches including setup and result collection (6.75 ms),
+compact row reads (5.26 ms) and per-file reconciliation (9.21 ms). These
+are medians from the updated runs. All 64 reported four digest batches
+and zero individual fallbacks. Forcing the middle batch to fail in a
+1,005-file fixture reported three attempts, one failure and 500 individual
+fallbacks with unchanged index rows and workspace identity.
+
+To inspect the breakdown after a profile, use `hashmarks --workspace . map
+status` with the same state directory and read `last_index_economics`.
+This reports the latest completed sync and excludes navigation work after
+synchronization.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

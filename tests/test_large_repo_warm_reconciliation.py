@@ -40,6 +40,11 @@ def test_batched_digest_failure_falls_back_without_losing_peer_files(
 
         monkeypatch.setattr(codemap.file_store, "digest_many_info", fail_batch)
         second = codemap.index.sync()
+        assert second.economics["digest_batches"] == {
+            "attempted": 1,
+            "failed": 1,
+            "fallback_files": 12,
+        }
     assert second.workspace_fingerprint == first.workspace_fingerprint
     assert second.skipped == 0
     assert second.parsed_artifacts == 0
@@ -61,6 +66,44 @@ def test_warm_batch_uses_compact_rows_and_batched_digests(tmp_path: Path) -> Non
         assert warm.reused_artifacts == first.indexed == 12
         assert warm.economics["persisted_file_writes"] == 0
         assert cm.file_store.stats()["metadata_checks"] == first.indexed
+
+
+def test_sync_reports_phase_costs_without_changing_repository_identity(
+    tmp_path: Path,
+) -> None:
+    _repo(tmp_path, count=2)
+    with CodeMap(tmp_path) as cm:
+        first = cm.index.sync()
+        with patch.object(cm.file_store, "digest_many_info", return_value={}):
+            fallback = cm.index.sync(["src/m000.py"])
+        assert fallback.economics["digest_batches"] == {
+            "attempted": 1,
+            "failed": 0,
+            "fallback_files": 1,
+        }
+        warm = cm.index.sync(include_base_snapshot=False)
+        assert (
+            first.workspace_fingerprint
+            == fallback.workspace_fingerprint
+            == warm.workspace_fingerprint
+        )
+        assert first.generation == fallback.generation == warm.generation
+        assert cm.index.status()["last_index_economics"] == warm.economics
+        assert warm.economics["digest_batches"] == {
+            "attempted": 1,
+            "failed": 0,
+            "fallback_files": 0,
+        }
+        for result in (first, fallback, warm):
+            phases = result.economics["phase_seconds"]
+            assert set(phases) == {
+                "discovery",
+                "digest_batches",
+                "reuse_rows",
+                "file_reconciliation",
+            }
+            assert all(value >= 0 for value in phases.values())
+            assert sum(phases.values()) <= result.seconds
 
 
 @pytest.mark.parametrize(

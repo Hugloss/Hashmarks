@@ -143,6 +143,12 @@ class _SyncIndexState:
     skipped: int = 0
     parse_errors: int = 0
     persisted_file_writes: int = 0
+    digest_batches: int = 0
+    failed_digest_batches: int = 0
+    digest_fallback_files: int = 0
+    digest_seconds: float = 0.0
+    reuse_row_seconds: float = 0.0
+    reconciliation_seconds: float = 0.0
     derived_changed: int = 0
     derived_preserved: int = 0
     semantic_shields: int = 0
@@ -156,6 +162,7 @@ class _SyncDiscovery:
     files: list[_DiscoveredFile]
     full: bool
     requested_paths: tuple[str, ...]
+    seconds: float
 
 
 @dataclass(frozen=True)
@@ -623,9 +630,9 @@ class RepositoryIndex(IndexWatchMixin):
         *,
         cache_state: str,
         elapsed: float,
-        discovered_count: int,
+        discovery: _SyncDiscovery,
         source_bytes: int,
-        persisted_file_writes: int,
+        state: _SyncIndexState,
     ) -> dict[str, object]:
         """Describe measured indexing economics without choosing execution policy."""
         store_stats = self.store.economics_counts_by_surface()
@@ -635,7 +642,20 @@ class RepositoryIndex(IndexWatchMixin):
             "schema": "hashmarks.codemap-index-economics.v1",
             "cache_state": cache_state,
             "seconds": elapsed,
-            "files_per_second": (discovered_count / elapsed) if elapsed > 0 else None,
+            "phase_seconds": {
+                "discovery": discovery.seconds,
+                "digest_batches": state.digest_seconds,
+                "reuse_rows": state.reuse_row_seconds,
+                "file_reconciliation": state.reconciliation_seconds,
+            },
+            "digest_batches": {
+                "attempted": state.digest_batches,
+                "failed": state.failed_digest_batches,
+                "fallback_files": state.digest_fallback_files,
+            },
+            "files_per_second": (len(discovery.files) / elapsed)
+            if elapsed > 0
+            else None,
             "source_bytes_per_second": (source_bytes / elapsed)
             if elapsed > 0
             else None,
@@ -648,7 +668,7 @@ class RepositoryIndex(IndexWatchMixin):
             "files": store_stats["files"],
             "parse_errors": store_stats["parse_errors"],
             "persistence_batch_files": 32,
-            "persisted_file_writes": persisted_file_writes,
+            "persisted_file_writes": state.persisted_file_writes,
             "surfaces": {
                 key: surface_economics[key] for key in sorted(surface_economics)
             },
@@ -662,6 +682,7 @@ class RepositoryIndex(IndexWatchMixin):
         warnings: list[str],
     ) -> _SyncDiscovery:
         """Resolve the exact repository surface admitted to this indexing pass."""
+        started = time.perf_counter()
         if paths is None:
             directories: DirectoryStamps = {}
             discovered, discovered_warnings = self._discover(directories=directories)
@@ -669,7 +690,7 @@ class RepositoryIndex(IndexWatchMixin):
                 _DIRECTORY_STAMPS, json.dumps(directories, sort_keys=True)
             )
             warnings.extend(discovered_warnings)
-            return _SyncDiscovery(discovered, True, ())
+            return _SyncDiscovery(discovered, True, (), time.perf_counter() - started)
         requested_paths = tuple(self.files.discovery_prefix(raw) for raw in paths)
         discovered: list[_DiscoveredFile] = []
         seen: set[str] = set()
@@ -679,7 +700,9 @@ class RepositoryIndex(IndexWatchMixin):
                     continue
                 discovered.append(item)
                 seen.add(item.rel)
-        return _SyncDiscovery(discovered, False, requested_paths)
+        return _SyncDiscovery(
+            discovered, False, requested_paths, time.perf_counter() - started
+        )
 
     def _sync_begin_build(
         self,
@@ -817,6 +840,7 @@ class RepositoryIndex(IndexWatchMixin):
     ) -> None:
         """Reuse or parse one already-discovered repository file and persist its evidence."""
         if digest is None:
+            state.digest_fallback_files += 1
             digest = self._sync_file_digest(item=item, warnings=warnings, state=state)
             if digest is None:
                 return
@@ -904,19 +928,24 @@ class RepositoryIndex(IndexWatchMixin):
         # per-file path so one unstable/unreadable file cannot poison its peers.
         digests: dict[str, Digest] = {}
         digest_batch_size = 500
+        started = time.perf_counter()
         for start in range(0, len(discovered), digest_batch_size):
             batch = discovered[start : start + digest_batch_size]
+            state.digest_batches += 1
             try:
                 info = self.file_store.digest_many_info(
                     ((item.path, item.rel) for item in batch),
                     workspace=self.workspace,
                 )
             except (OSError, UnstableFileError):
+                state.failed_digest_batches += 1
                 continue
             for rel, (digest, _executable) in info.items():
                 digests[rel] = digest
 
+        digested = time.perf_counter()
         reuse_rows = self.store.file_reuse_rows(state.present)
+        loaded = time.perf_counter()
         with self.store.bulk_file_writes(batch_size=32, on_commit=publish_persisted):
             for item in discovered:
                 self._sync_index_file(
@@ -927,6 +956,9 @@ class RepositoryIndex(IndexWatchMixin):
                     digest=digests.get(item.rel),
                     row=reuse_rows.get(item.rel),
                 )
+        state.digest_seconds = digested - started
+        state.reuse_row_seconds = loaded - digested
+        state.reconciliation_seconds = time.perf_counter() - loaded
         return state
 
     def _sync_finalize_identity(
@@ -1177,9 +1209,9 @@ class RepositoryIndex(IndexWatchMixin):
             economics = self._sync_economics(
                 cache_state=cache_state,
                 elapsed=elapsed,
-                discovered_count=len(discovery.files),
+                discovery=discovery,
                 source_bytes=int(cast("int", preflight.get("source_bytes") or 0)),
-                persisted_file_writes=state.persisted_file_writes,
+                state=state,
             )
             self.store.set_meta_many(
                 {

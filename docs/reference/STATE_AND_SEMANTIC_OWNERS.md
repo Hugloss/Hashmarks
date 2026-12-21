@@ -231,6 +231,22 @@ being collected. The current response keeps its original snapshot, and the next
 call can observe the newer publication. This also keeps publication metadata
 consistent when a no-change sync does not advance the repository generation.
 
+`RepositoryIndex.sync` measures its own work in the existing index economics
+record. `phase_seconds` reports four non-overlapping elapsed durations.
+`discovery` covers the initial full or requested walk. `digest_batches`
+includes preparing digest inputs and collecting results. `reuse_rows`
+measures the compact store query. `file_reconciliation` covers the subsequent
+per-file loop and bulk writes, including individual digest fallbacks. Other
+sync work is outside these four intervals.
+
+The sibling `digest_batches` object counts calls attempted, calls that raised
+a handled file or instability error, and files that required individual
+digest lookup. Missing results also cause individual lookup, so
+`fallback_files` can be positive with zero failed batches. These counters
+belong to one sync and carry no admission, freshness or completeness authority.
+Status exposes the latest completed sync, with no phase history. Older records
+can omit the breakdown.
+
 Status may describe never-synced or incomplete state without initiating indexing.
 Identity-daemon observations, provider availability, live source qualification,
 and shared artifact-cache counts retain their existing owners and observation
