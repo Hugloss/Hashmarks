@@ -288,10 +288,22 @@ def _target_work_rows(value: object) -> list[str]:
     ]
 
 
+def _generic_walk_rows(value: object) -> list[str]:
+    counts = cast("dict[str, int]", value)
+    if not counts:
+        return []
+    top = sorted(counts, key=lambda name: (-counts[name], name))[:5]
+    return [
+        "  Most frequent generic walks  "
+        + "  ".join(f"{_safe(name)} {counts[name]}" for name in top)
+    ]
+
+
 def _scope_cost_rows(value: object) -> list[str]:
-    costs = cast("dict[str, float]", value)
+    costs = cast("dict[str, object]", value)
     if not costs or not costs["builds"]:
         return []
+    seconds = cast(float, costs["seconds"])
     dispatch = (
         [
             f"  Visitor  {costs['handler_lookups']} handler lookups  {costs['generic_walks']} generic child walks"
@@ -300,10 +312,11 @@ def _scope_cost_rows(value: object) -> list[str]:
         else []
     )
     return [
-        f"Python scopes (included)  {costs['seconds'] * 1000:.2f} ms  "
+        f"Python scopes (included)  {seconds * 1000:.2f} ms  "
         f"{costs['builds']} builds  {costs['bounded']} bounded  "
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
+        *_generic_walk_rows(costs.get("generic_walks_by_type")),
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned",
     ]
 

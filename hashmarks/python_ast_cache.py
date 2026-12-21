@@ -8,7 +8,7 @@ import sys
 import tokenize
 from codecs import BOM_UTF8
 from collections import OrderedDict, deque
-from collections.abc import Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
@@ -16,7 +16,7 @@ from functools import cached_property, lru_cache
 from itertools import chain
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -181,41 +181,93 @@ def iter_python_child_nodes(node: ast.AST) -> Iterator[ast.AST]:
     return ast.iter_child_nodes(node) if children is None else children
 
 
+def _present(nodes: list[ast.expr | None]) -> Iterator[ast.expr]:
+    # Dict unpacking and required keyword-only parameters leave None slots.
+    for node in nodes:
+        if node is not None:
+            yield node
+
+
+def _argument_children(node: ast.arguments) -> Iterator[ast.AST]:
+    return chain(
+        node.posonlyargs,
+        node.args,
+        () if node.vararg is None else (node.vararg,),
+        node.kwonlyargs,
+        _present(node.kw_defaults),
+        () if node.kwarg is None else (node.kwarg,),
+        node.defaults,
+    )
+
+
+# Each reader is valid only for the paired exact class and field layout.
+# Field order, including contexts and operators, follows ast.iter_fields.
+_ChildLayout = tuple[tuple[str, ...], Callable[[Any], Iterator[ast.AST]]]
+_CHILD_LAYOUTS: dict[type[ast.AST], _ChildLayout] = {
+    ast.Attribute: (("value", "attr", "ctx"), lambda n: iter((n.value, n.ctx))),
+    ast.Subscript: (
+        ("value", "slice", "ctx"),
+        lambda n: iter((n.value, n.slice, n.ctx)),
+    ),
+    ast.Name: (("id", "ctx"), lambda n: iter((n.ctx,))),
+    ast.Constant: (("value", "kind"), lambda n: iter(())),
+    ast.Call: (
+        ("func", "args", "keywords"),
+        lambda n: chain((n.func,), n.args, n.keywords),
+    ),
+    ast.Compare: (
+        ("left", "ops", "comparators"),
+        lambda n: chain((n.left,), n.ops, n.comparators),
+    ),
+    ast.Assign: (
+        ("targets", "value", "type_comment"),
+        lambda n: chain(n.targets, (n.value,)),
+    ),
+    ast.Tuple: (("elts", "ctx"), lambda n: chain(n.elts, (n.ctx,))),
+    ast.List: (("elts", "ctx"), lambda n: chain(n.elts, (n.ctx,))),
+    ast.keyword: (("arg", "value"), lambda n: iter((n.value,))),
+    ast.Expr: (("value",), lambda n: iter((n.value,))),
+    ast.Return: (
+        ("value",),
+        lambda n: iter(()) if n.value is None else iter((n.value,)),
+    ),
+    ast.Assert: (
+        ("test", "msg"),
+        lambda n: iter((n.test,)) if n.msg is None else iter((n.test, n.msg)),
+    ),
+    ast.If: (("test", "body", "orelse"), lambda n: chain((n.test,), n.body, n.orelse)),
+    ast.arguments: (
+        (
+            "posonlyargs",
+            "args",
+            "vararg",
+            "kwonlyargs",
+            "kw_defaults",
+            "kwarg",
+            "defaults",
+        ),
+        _argument_children,
+    ),
+    ast.alias: (("name", "asname"), lambda n: iter(())),
+    ast.BinOp: (("left", "op", "right"), lambda n: iter((n.left, n.op, n.right))),
+    ast.BoolOp: (("op", "values"), lambda n: chain((n.op,), n.values)),
+    ast.UnaryOp: (("op", "operand"), lambda n: iter((n.op, n.operand))),
+    ast.Dict: (("keys", "values"), lambda n: chain(_present(n.keys), n.values)),
+    ast.Import: (("names",), lambda n: iter(n.names)),
+    ast.ImportFrom: (("module", "names", "level"), lambda n: iter(n.names)),
+}
+
+
 def known_python_children(node: ast.AST) -> Iterator[ast.AST] | None:
     """Return a lazy ordered iterator, or None to request the native field walk."""
+    layout = _CHILD_LAYOUTS.get(type(node))
+    if layout is None or node._fields != layout[0]:
+        return None
     try:
-        if type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
-            return iter((node.value, node.ctx))
-        if type(node) is ast.Subscript and node._fields == ("value", "slice", "ctx"):
-            return iter((node.value, node.slice, node.ctx))
-        if type(node) is ast.Name and node._fields == ("id", "ctx"):
-            return iter((node.ctx,))
-        if type(node) is ast.Constant and node._fields == ("value", "kind"):
-            return iter(())
-        return _sequence_children(node)
+        return layout[1](node)
     except AttributeError:
         # A partial node can lack a field. iter_fields skips missing values.
         return None
-
-
-def _sequence_children(node: ast.AST) -> Iterator[ast.AST] | None:
-    # Preserve parser field order, including operators and trailing contexts.
-    if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
-        return chain((node.func,), node.args, node.keywords)
-    if type(node) is ast.Compare and node._fields == ("left", "ops", "comparators"):
-        return chain((node.left,), node.ops, node.comparators)
-    if type(node) is ast.Assign and node._fields == (
-        "targets",
-        "value",
-        "type_comment",
-    ):
-        return chain(node.targets, (node.value,))
-    if (type(node) is ast.Tuple or type(node) is ast.List) and node._fields == (
-        "elts",
-        "ctx",
-    ):
-        return chain(node.elts, (node.ctx,))
-    return None
 
 
 def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, str]]:
