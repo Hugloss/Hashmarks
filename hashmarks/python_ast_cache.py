@@ -177,19 +177,45 @@ def iter_python_child_nodes(node: ast.AST) -> Iterator[ast.AST]:
     Only skip scalar fields on known layouts. Context nodes still count,
     and argument lists stay lazy so callers can stop at their own bound.
     """
+    children = known_python_children(node)
+    return ast.iter_child_nodes(node) if children is None else children
+
+
+def known_python_children(node: ast.AST) -> Iterator[ast.AST] | None:
+    """Return a lazy ordered iterator, or None to request the native field walk."""
     try:
-        if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
-            return chain((node.func,), node.args, node.keywords)
         if type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
             return iter((node.value, node.ctx))
+        if type(node) is ast.Subscript and node._fields == ("value", "slice", "ctx"):
+            return iter((node.value, node.slice, node.ctx))
         if type(node) is ast.Name and node._fields == ("id", "ctx"):
             return iter((node.ctx,))
         if type(node) is ast.Constant and node._fields == ("value", "kind"):
             return iter(())
+        return _sequence_children(node)
     except AttributeError:
         # A partial node can lack a field. iter_fields skips missing values.
-        pass
-    return ast.iter_child_nodes(node)
+        return None
+
+
+def _sequence_children(node: ast.AST) -> Iterator[ast.AST] | None:
+    # Preserve parser field order, including operators and trailing contexts.
+    if type(node) is ast.Call and node._fields == ("func", "args", "keywords"):
+        return chain((node.func,), node.args, node.keywords)
+    if type(node) is ast.Compare and node._fields == ("left", "ops", "comparators"):
+        return chain((node.left,), node.ops, node.comparators)
+    if type(node) is ast.Assign and node._fields == (
+        "targets",
+        "value",
+        "type_comment",
+    ):
+        return chain(node.targets, (node.value,))
+    if (type(node) is ast.Tuple or type(node) is ast.List) and node._fields == (
+        "elts",
+        "ctx",
+    ):
+        return chain(node.elts, (node.ctx,))
+    return None
 
 
 def iter_python_statement_contexts(tree: ast.Module) -> Iterator[tuple[ast.AST, str]]:

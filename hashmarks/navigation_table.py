@@ -292,10 +292,18 @@ def _scope_cost_rows(value: object) -> list[str]:
     costs = cast("dict[str, float]", value)
     if not costs or not costs["builds"]:
         return []
+    dispatch = (
+        [
+            f"  Visitor  {costs['handler_lookups']} handler lookups  {costs['generic_walks']} generic child walks"
+        ]
+        if "handler_lookups" in costs and "generic_walks" in costs
+        else []
+    )
     return [
         f"Python scopes (included)  {costs['seconds'] * 1000:.2f} ms  "
         f"{costs['builds']} builds  {costs['bounded']} bounded  "
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
+        *dispatch,
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned",
     ]
 
