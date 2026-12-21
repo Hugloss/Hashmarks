@@ -610,6 +610,7 @@ def _navigation_profile_code(args: Namespace) -> int:
             overlap_cursor=args.overlap_cursor,
             overlap_file_limit=args.overlap_file_limit,
             overlap_preview=args.overlap_preview,
+            result_mode=args.result_mode,
         ),
     )
     if args.table:
@@ -618,7 +619,11 @@ def _navigation_profile_code(args: Namespace) -> int:
         log_command_output(logger, navigation_table(value))
     else:
         _print_operation(
-            "navigation_profile", value, presentation=args.presentation, compact=True
+            "navigation_profile",
+            value,
+            mode=args.result_mode,
+            presentation=args.presentation,
+            compact=True,
         )
     return 0
 
@@ -1178,6 +1183,16 @@ def _add_navigation_profile_cli(
         choices=("wide",),
         help="return up to 32 groups per overlap family and 8 sites per group (default 8/4); repeat on continuations",
     )
+    mode = profile.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--diagnostics",
+        dest="result_mode",
+        action="store_const",
+        const="diagnostics",
+        help="show sync, navigation phase and source reuse costs alongside the profile",
+    )
+    mode.add_argument("--result-mode", choices=("default", "diagnostics"))
+    profile.set_defaults(result_mode="default")
     display = profile.add_mutually_exclusive_group()
     display.add_argument(
         "--presentation",

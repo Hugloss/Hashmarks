@@ -1,0 +1,210 @@
+"""Navigation costs belong to one request and never enter evidence or cursors."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from unittest.mock import patch
+
+import pytest
+from contract_assertions import assert_object
+from test_navigation_overlap_preview import _cursor
+from test_navigation_target_reuse import _fixture
+from test_structural_locality import _codemap, _write
+
+from hashmarks.cli import main
+from hashmarks.navigation_table import navigation_table
+
+
+def _read(report: dict[str, object]) -> dict[str, object]:
+    assert report["schema"] == "hashmarks.navigation-profile-diagnostics.v1"
+    assert report["negative_evidence_admissible"] is False
+    costs = assert_object(report["diagnostics"])
+    assert costs["authority"] == "runtime-diagnostics-only"
+    assert costs["execution_effect"] == "none"
+    read = assert_object(costs["accepted_read"])
+    profile = assert_object(report["profile"])
+    assert costs["profile_evidence_identity"] == profile["evidence_identity"]
+    assert read["generation"] == assert_object(profile["freshness"])["generation"]
+    assert "diagnostics" not in profile
+    phases = assert_object(read["phase_seconds"])
+    assert {"target_selection", "coverage", "evidence_identity"} <= phases.keys()
+    assert all(isinstance(v, float) and v >= 0 for v in phases.values())
+    return read
+
+
+def test_diagnostics_follow_cold_and_warm_work_without_extra_observations(
+    tmp_path: Path,
+) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
+            cold = profile(path="src", overlap=True, result_mode="diagnostics")
+            with patch.object(cm.source, "member", wraps=cm.source.member) as member:
+                warm = profile(path="src", overlap=True, result_mode="diagnostics")
+                observed_reads = member.call_args_list.copy()
+                member.reset_mock()
+                normal = profile(path="src", overlap=True)
+                assert member.call_args_list == observed_reads
+            assert sync.call_count == 3
+        assert cold["profile"] == warm["profile"] == normal
+        first = _read(cold)
+        assert first["targets_reused"] is first["overlap_reused"] is False
+        assert {
+            "target_measurement",
+            "overlap_analysis",
+            "overlap_projection",
+        } <= assert_object(first["phase_seconds"]).keys()
+        repeat = _read(warm)
+        assert repeat["targets_reused"] is repeat["overlap_reused"] is True
+        assert "Targets revalidated  Overlap revalidated" in navigation_table(warm)
+        phases = assert_object(repeat["phase_seconds"])
+        assert {
+            "target_validation",
+            "overlap_validation",
+            "overlap_projection",
+        } <= phases.keys()
+        assert "target_measurement" not in phases and "overlap_analysis" not in phases
+        source = assert_object(repeat["source_reads"])
+        assert source["misses"] == len(observed_reads) == 3
+        assert source["hits"] == 1
+        assert "store_file_rows" in assert_object(repeat["store_reads"])
+        costs = assert_object(warm["diagnostics"])
+        assert "worker.py" not in json.dumps(costs)
+        assert "phase_seconds" in assert_object(costs["sync"])
+        source.clear()
+        assert (
+            _read(profile(path="src", result_mode="diagnostics"))["overlap_reused"]
+            is None
+        )
+
+
+def test_diagnostic_pages_preserve_cursor_and_invalidation(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        first = profile(path="src", overlap=True)
+        cursor = _cursor(first)
+        report = profile(
+            path="src", overlap=True, overlap_cursor=cursor, result_mode="diagnostics"
+        )
+        assert report["profile"] == profile(
+            path="src", overlap=True, overlap_cursor=cursor
+        )
+        assert _read(report)["overlap_reused"] is True
+        _write(tmp_path, "src/worker.py", "def moved(): return 42\n")
+        with pytest.raises(ValueError, match="no longer matches"):
+            profile(
+                path="src",
+                overlap=True,
+                overlap_cursor=cursor,
+                result_mode="diagnostics",
+            )
+        updated = profile(path="src", overlap=True, result_mode="diagnostics")
+        assert _read(updated)["overlap_reused"] is False
+        assert (
+            assert_object(updated["profile"])["repository_identity"]
+            != first["repository_identity"]
+        )
+
+
+def test_diagnostics_separate_abandoned_work_from_the_accepted_read(
+    tmp_path: Path,
+) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        cm.structure.navigation_profile(path="src")
+        original = cm.source.ensure_current
+        changed = False
+
+        def edit_before_validation(path: str) -> None:
+            nonlocal changed
+            if not changed:
+                changed = True
+                _write(tmp_path, path, "def replaced(): return 123\n")
+            original(path)
+
+        with patch.object(
+            cm.source, "ensure_current", side_effect=edit_before_validation
+        ):
+            report = cm.structure.navigation_profile(
+                path="src", result_mode="diagnostics"
+            )
+        assert report["profile"] == cm.structure.navigation_profile(path="src")
+    costs = assert_object(report["diagnostics"])
+    observation = assert_object(costs["observation"])
+    assert observation["attempts"] == 2
+    assert observation["abandoned_attempts"] == observation["reconciliations"] == 1
+    read = _read(report)
+    assert "target_validation" not in assert_object(read["phase_seconds"])
+    assert read["generation"] != assert_object(costs["sync"])["generation"]
+
+
+def test_diagnostic_validation_precedes_sync(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        with (
+            cm.reads.session(),
+            patch.object(cm.index, "sync", side_effect=AssertionError),
+        ):
+            with pytest.raises(ValueError, match="outermost"):
+                cm.structure.navigation_profile(result_mode="diagnostics")
+            with pytest.raises(ValueError, match="result_mode"):
+                cm.structure.navigation_profile(result_mode="other")
+
+
+def test_diagnostics_cli_table_and_json(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _fixture(tmp_path)
+    args = ["--workspace", str(tmp_path), "navigation-profile", "--overlap"]
+    assert main([*args, "--diagnostics"]) == 0
+    report = json.loads(capsys.readouterr().out)
+    _read(report)
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out) == report["profile"]
+    assert main([*args, "--result-mode", "diagnostics", "--table"]) == 0
+    table = capsys.readouterr().out
+    assert "Navigation diagnostics (ms)" in table and "Source reads (included)" in table
+    assert "target selection" in table and "overlap projection" in table
+    assert "Targets measured  Overlap measured" in table
+
+
+@pytest.mark.host_mcp_sdk
+def test_diagnostics_mcp_matches_the_default_profile(tmp_path: Path) -> None:
+    import asyncio
+
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    _fixture(tmp_path)
+    server = build_server(
+        tmp_path, state_dir=tmp_path / "state", tool_names=("navigation_profile",)
+    )
+
+    async def request(mode: str) -> dict[str, object]:
+        result = await server.call_tool(
+            "navigation_profile",
+            {"path": "src", "overlap": True, "result_mode": mode},
+        )
+        assert isinstance(result, CallToolResult) and not result.is_error
+        body = result.content[0]
+        assert isinstance(body, TextContent)
+        packet = assert_object(result.structured_content)
+        assert json.loads(body.text) == packet
+        return packet
+
+    async def exercise() -> None:
+        normal = await request("default")
+        report = await request("diagnostics")
+        assert report["profile"] == normal
+        assert _read(report)["targets_reused"] is True
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)

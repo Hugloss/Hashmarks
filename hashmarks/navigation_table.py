@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from typing import cast
 
+from .operation_contract import operation_schema
+
 
 def _safe(value: object) -> str:
     return json.dumps(str(value))[1:-1]
@@ -266,8 +268,54 @@ def _overlap_rows(packet: dict[str, object]) -> list[str]:
     return lines
 
 
+def _phase_times(phases: object) -> list[str]:
+    return [
+        f"  {_safe(name.replace('_', ' ')):<26} {seconds * 1000:10.2f}"
+        for name, seconds in cast("dict[str, float]", phases).items()
+    ]
+
+
+def _reuse_label(reused: object) -> str:
+    if reused is None:
+        return "off"
+    return "revalidated" if reused else "measured"
+
+
+def _diagnostic_rows(value: object) -> list[str]:
+    costs = cast("dict[str, object]", value)
+    sync = cast("dict[str, object]", costs["sync"])
+    batches = cast("dict[str, int]", sync["digest_batches"])
+    observation = cast("dict[str, float]", costs["observation"])
+    read = cast("dict[str, object]", costs["accepted_read"])
+    source = cast("dict[str, float]", read["source_reads"])
+    total = cast("float", costs["total_seconds"])
+    sync_ms = cast("float", sync["seconds"]) * 1000
+    return [
+        f"Navigation diagnostics (ms)  Total {total * 1000:.2f}  Sync {sync_ms:.2f}  "
+        f"Observation {observation['seconds'] * 1000:.2f}",
+        f"Sync phases ({_safe(sync['cache_state'])} index)",
+        *_phase_times(sync["phase_seconds"]),
+        f"Digest batches  {batches['attempted']} attempted  {batches['failed']} failed  "
+        f"{batches['fallback_files']} fallback files",
+        f"Read attempts {observation['attempts']}  "
+        f"Reconciliations {observation['reconciliations']}",
+        f"Accepted read  Targets {_reuse_label(read['targets_reused'])}  "
+        f"Overlap {_reuse_label(read['overlap_reused'])}",
+        *_phase_times(read["phase_seconds"]),
+        f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "
+        f"{source['hits']} reuse hits  {source['misses']} misses",
+        f"Retained source  {source['retained_members']} members  "
+        f"{source['retained_source_bytes']} bytes",
+    ]
+
+
 def navigation_table(packet: dict[str, object]) -> str:
     """Summarize selected targets without adding a score or extrapolating totals."""
+    if packet.get("schema") == operation_schema("navigation_profile", "diagnostics"):
+        profile = cast("dict[str, object]", packet["profile"])
+        return "\n".join(
+            [navigation_table(profile), "", *_diagnostic_rows(packet["diagnostics"])]
+        )
     selection = cast("dict[str, object]", packet["selection"])
     summary = cast("dict[str, int]", packet["summary"])
     freshness = cast("dict[str, object]", packet["freshness"])

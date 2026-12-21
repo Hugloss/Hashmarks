@@ -109,7 +109,10 @@ _EXPECTED = {
         "default": "hashmarks.structural-locality.v1",
         "relationships": "hashmarks.semantic-relationship-observation.v1",
     },
-    "navigation_profile": {"default": "hashmarks.navigation-profile.v1"},
+    "navigation_profile": {
+        "default": "hashmarks.navigation-profile.v1",
+        "diagnostics": "hashmarks.navigation-profile-diagnostics.v1",
+    },
     "structural_locality_delta": {
         "default": "hashmarks.structural-locality-delta.v1",
         "relationships": "hashmarks.semantic-relationship-delta.v1",
@@ -450,10 +453,6 @@ _FIXED_MODE_CORE_BOUNDARIES = {
     "outline": ("hashmarks/codemap/repository_source.py", "outline"),
     "grep": ("hashmarks/codemap/repository_source.py", "grep"),
     "structural": ("hashmarks/codemap/structural_locality.py", "search"),
-    "navigation_profile": (
-        "hashmarks/codemap/structural_locality.py",
-        "navigation_profile",
-    ),
     "symbol": ("hashmarks/codemap/repository_source.py", "symbol"),
     "source": ("hashmarks/codemap/repository_source.py", "read"),
     "affected": ("hashmarks/codemap/evidence_graph.py", "affected"),

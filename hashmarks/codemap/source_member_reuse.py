@@ -12,6 +12,7 @@ The 8 MiB and 4096-member caps bound retained evidence, not source admission.
 
 from __future__ import annotations
 
+import time
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -40,6 +41,7 @@ class SourceMemberReadReuse:
     misses: int = 0
     admission_rejections: int = 0
     active: bool = True
+    elapsed_ns: int | None = None
 
     def _get(self, path: str) -> _ObservedSourceMember | None:
         if not self.active:
@@ -107,6 +109,21 @@ def source_member_once(
     read_owner = getattr(source, "reads", None)
     scope = getattr(read_owner, "scope", None)
     memo = scope._source_member_reads if scope is not None else None
+    if memo is None or memo.elapsed_ns is None:
+        return _read_member(source, relpath, max_bytes, memo)
+    # One aggregate per read attempt, without per-path diagnostic records.
+    started = time.perf_counter_ns()
+    result = _read_member(source, relpath, max_bytes, memo)
+    memo.elapsed_ns += time.perf_counter_ns() - started
+    return result
+
+
+def _read_member(
+    source: RepositorySource,
+    relpath: str,
+    max_bytes: int | None,
+    memo: SourceMemberReadReuse | None,
+) -> tuple[dict[str, object], bytes | None]:
     cached = memo._get(relpath) if memo is not None else None
     if cached is not None and memo is not None:
         # If the member drifted after its first stable read, discard the

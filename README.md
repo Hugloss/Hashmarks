@@ -141,6 +141,7 @@ and keep the exact targets fixed when comparing revisions.
 ```bash
 hashmarks navigation-profile --table
 hashmarks navigation-profile --path src --table
+hashmarks navigation-profile --path src --overlap --diagnostics --table
 hashmarks navigation-profile --path src/billing --overlap --overlap-preview wide --table
 hashmarks navigation-profile src/orders.py::total src/tax.py::estimate --table
 hashmarks structural-locality src/orders.py::total --max-depth 1 --call-limit 128
@@ -163,6 +164,15 @@ zero counts. A direct test caller and a file-level dependency give different
 reasons to inspect a test. Neither proves assertion coverage.
 See [navigation profiles](docs/reference/STRUCTURAL_LOCALITY.md#navigation-profiles)
 for selection limits and examples in Python.
+
+### Where did a navigation request spend time?
+
+Add `--diagnostics` for the costs of that request, including its own
+index sync. Combine it with `--table` to see milliseconds. In JSON, the
+ordinary packet is under `profile` and the timings and counters are under
+`diagnostics`. Python and MCP accept `result_mode="diagnostics"`.
+The [navigation diagnostics reference](docs/reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+explains how to distinguish initial analysis from source revalidation.
 
 ## MCP server for coding agents
 
@@ -537,7 +547,7 @@ Run `hashmarks --help` for the complete command surface.
 | `affected PATH` | Reverse change impact from repository relationships |
 | `tests QUERY` | Structurally related verification surfaces |
 | `structural-locality PATH::QUALNAME` | Fresh bounded structural-locality facts for one exact symbol |
-| `navigation-profile [PATH::QUALNAME ...]` | Compare selected symbols or use `--path src --limit 5` for the longest indexed functions. Add `--table` for a terminal summary. |
+| `navigation-profile [PATH::QUALNAME ...]` | Compare selected symbols or use `--path src --limit 5` for the longest indexed functions. Add `--diagnostics` for costs and `--table` for a terminal summary. |
 | `structural-locality-delta --before A --after B` | Compare two locality packets without deciding whether the tradeoff is good |
 | `task-evidence TASK` | Project bounded retrieval, explicit-target, ownership, verification, freshness, and related repository evidence |
 | `change-impact TASK --changed PATH` | Recompute impact and verification relevance from changed paths |

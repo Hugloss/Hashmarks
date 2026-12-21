@@ -5,7 +5,7 @@ import json
 import os
 import time
 from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from dataclasses import dataclass, field
 from functools import wraps
 from pathlib import Path
@@ -600,6 +600,12 @@ class DecisionScope:
             payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
         ).encode("utf-8")
         return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+    def diagnostic_phase(self, name: str) -> AbstractContextManager[None]:
+        """Time a fixed producer phase without recording any request arguments."""
+        if not self._diagnostics_enabled:
+            return nullcontext()
+        return self.diagnostic_span(name, (), {})
 
     @contextmanager
     def diagnostic_span(

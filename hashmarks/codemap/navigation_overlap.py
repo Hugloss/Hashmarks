@@ -436,20 +436,21 @@ def _source_sample_still_current(
     structure: RepositoryStructure, sample: list[str]
 ) -> bool:
     """Revalidate every indexed byte member before reusing prior derived groups."""
-    # The read scope already holds rows shared with the navigation targets.
-    indexed = structure.reads.file_rows(sample)
-    used = 0
-    for path in sample:
-        meta, raw = source_member_once(
-            structure.source, path, max_bytes=_MAX_BYTES - used
-        )
-        if raw is None or meta.get("index_state") != "indexed":
-            return False
-        row = indexed.get(path)
-        if row is None or row.get("parse_error") is not None:
-            return False
-        used += len(raw)
-    return True
+    with structure.reads.diagnostic_phase("navigation.overlap_validation"):
+        # The read scope already holds rows shared with the navigation targets.
+        indexed = structure.reads.file_rows(sample)
+        used = 0
+        for path in sample:
+            meta, raw = source_member_once(
+                structure.source, path, max_bytes=_MAX_BYTES - used
+            )
+            if raw is None or meta.get("index_state") != "indexed":
+                return False
+            row = indexed.get(path)
+            if row is None or row.get("parse_error") is not None:
+                return False
+            used += len(raw)
+        return True
 
 
 def _estimated_group_bytes(group: OverlapGroup) -> int:
@@ -536,12 +537,13 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     group_limit, site_limit = (
         (_WIDE_GROUPS, _WIDE_SITES) if preview == "wide" else (_MAX_GROUPS, _MAX_SITES)
     )
-    paths = (
-        sorted({target.split("::", 1)[0] for target in targets})
-        if targets
-        else structure.store.navigation_files(prefix, limit=file_limit + 1)
-    )
-    sample = paths[:file_limit]
+    with structure.reads.diagnostic_phase("navigation.overlap_selection"):
+        paths = (
+            sorted({target.split("::", 1)[0] for target in targets})
+            if targets
+            else structure.store.navigation_files(prefix, limit=file_limit + 1)
+        )
+        sample = paths[:file_limit]
     policy = structure.files.policy_fingerprint()
     provider = native_producer_implementation_identity()
     syntax = _provider_signatures(structure, sample)
@@ -579,13 +581,14 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             "observation": observation,
         }
         same_presentation = reused.binding == binding
-        projected = OverlapProjection(group_limit, site_limit).project(
-            reused.families,
-            binding,
-            cursor,
-            precomputed_prefix=reused.prefix if same_presentation else None,
-            group_digests=reused.group_digests,
-        )
+        with structure.reads.diagnostic_phase("navigation.overlap_projection"):
+            projected = OverlapProjection(group_limit, site_limit).project(
+                reused.families,
+                binding,
+                cursor,
+                precomputed_prefix=reused.prefix if same_presentation else None,
+                group_digests=reused.group_digests,
+            )
         next_prefix = projected.get("cursor_prefix")
         if isinstance(next_prefix, str):
             structure._navigation_overlap_snapshot = _OverlapReuse(
@@ -601,50 +604,53 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         return {**deepcopy(observation), **projected}
     structure._navigation_overlap_snapshot = None
 
-    facts = _Observations()
-    used = 0
-    skipped: list[tuple[int, str]] = []
-    for position, path in enumerate(sample):
-        bound = (
-            indexed_line_bounds.get(path) if indexed_line_bounds is not None else None
-        )
-        consumed, reason = _observe_file(
-            structure, facts, path, _MAX_BYTES - used, indexed_line_bound=bound
-        )
-        used += consumed
-        if reason is not None:
-            skipped.append((position, reason))
-    observation: dict[str, object] = {
-        "scope": "target-files" if targets else "scoped-files",
-        "bounds": {
-            "files": file_limit,
-            "bytes": _MAX_BYTES,
-            "groups_per_family": group_limit,
-            "sites_per_group": site_limit,
-            **({"preview": preview} if preview is not None else {}),
-            "python_body_nodes": _MAX_BODY_NODES,
-        },
-        "scanned_path_range": [sample[0], sample[-1]] if sample else [],
-        "files_observed": len(sample) - len(skipped),
-        "files_skipped": len(skipped),
-        "skip_reasons": dict(Counter(reason for _, reason in skipped)),
-        "more_files": len(paths) > file_limit,
-        "body_limit_count": facts.body_limit_count,
-        "body_shape_exclusions": dict(sorted(facts.shape_exclusions.items())),
-        "invalid_symbol_span_count": facts.invalid_symbol_span_count,
-        "negative_evidence_admissible": False,
-    }
-    families = {
-        "file_names": _names(facts, "file"),
-        "symbol_names": _names(facts, "symbol"),
-        "python_bodies": [
-            _group(sites)
-            for sites in facts.bodies.values()
-            if len({site.path for site in sites}) > 1
-        ],
-        "python_defaults": _defaults(facts),
-        "python_body_shapes": _shapes(facts),
-    }
+    with structure.reads.diagnostic_phase("navigation.overlap_analysis"):
+        facts = _Observations()
+        used = 0
+        skipped: list[tuple[int, str]] = []
+        for position, path in enumerate(sample):
+            bound = (
+                indexed_line_bounds.get(path)
+                if indexed_line_bounds is not None
+                else None
+            )
+            consumed, reason = _observe_file(
+                structure, facts, path, _MAX_BYTES - used, indexed_line_bound=bound
+            )
+            used += consumed
+            if reason is not None:
+                skipped.append((position, reason))
+        observation: dict[str, object] = {
+            "scope": "target-files" if targets else "scoped-files",
+            "bounds": {
+                "files": file_limit,
+                "bytes": _MAX_BYTES,
+                "groups_per_family": group_limit,
+                "sites_per_group": site_limit,
+                **({"preview": preview} if preview is not None else {}),
+                "python_body_nodes": _MAX_BODY_NODES,
+            },
+            "scanned_path_range": [sample[0], sample[-1]] if sample else [],
+            "files_observed": len(sample) - len(skipped),
+            "files_skipped": len(skipped),
+            "skip_reasons": dict(Counter(reason for _, reason in skipped)),
+            "more_files": len(paths) > file_limit,
+            "body_limit_count": facts.body_limit_count,
+            "body_shape_exclusions": dict(sorted(facts.shape_exclusions.items())),
+            "invalid_symbol_span_count": facts.invalid_symbol_span_count,
+            "negative_evidence_admissible": False,
+        }
+        families = {
+            "file_names": _names(facts, "file"),
+            "symbol_names": _names(facts, "symbol"),
+            "python_bodies": [
+                _group(sites)
+                for sites in facts.bodies.values()
+                if len({site.path for site in sites}) > 1
+            ],
+            "python_defaults": _defaults(facts),
+            "python_body_shapes": _shapes(facts),
+        }
     binding: dict[str, object] = {
         "repository_identity": repository_identity,
         "policy": policy,
@@ -659,13 +665,14 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     }
     group_digests: dict[str, list[str]] = {}
     encoded_group_sizes: dict[str, list[int]] = {}
-    projected = OverlapProjection(group_limit, site_limit).project(
-        families,
-        binding,
-        cursor,
-        group_digests=group_digests,
-        encoded_group_sizes=encoded_group_sizes,
-    )
+    with structure.reads.diagnostic_phase("navigation.overlap_projection"):
+        projected = OverlapProjection(group_limit, site_limit).project(
+            families,
+            binding,
+            cursor,
+            group_digests=group_digests,
+            encoded_group_sizes=encoded_group_sizes,
+        )
     prefix_token = projected.get("cursor_prefix")
     if (
         not skipped
