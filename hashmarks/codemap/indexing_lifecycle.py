@@ -1349,7 +1349,7 @@ class RepositoryIndex(IndexWatchMixin):
 
     def needs_reconcile(self, relpath: str) -> bool:
         rel = normalize_relative_path(relpath, allow_root=False)
-        row = self.store.file_row(rel)
+        row = self.store.reconciliation_row(rel)
         path = self.files._spelled_path(rel)
         if self._path_unavailable(rel, path):
             return row is not None

@@ -1604,6 +1604,38 @@ for the initial request and both group and site continuations.
 See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
 for the CLI, Python and MCP contracts.
 
+## First-request file rows after PR #625
+
+The native diagnostics on frozen `5b1280c` reported 5,035 direct file-row
+reads. A separate trace attributed 4,644 to revision checks across 195
+paths. The updated reader reused compact indexed inputs for 4,596 of
+those checks and looked up the other 48 individually. The same 4,644
+revision checks and 68,128 workspace metadata probes ran in the same order.
+
+| File-row queries in the accepted read | Before | Updated |
+| --- | ---: | ---: |
+| Direct full-row lookups | 5,035 | 40 |
+| Full-row batches | 15 | 42 |
+| Compact batches | 0 | 52 |
+| Total for these three categories | 5,050 | 134 |
+| Single-path queries included in that total | 5,050 | 99 |
+
+The single-path count includes batches of one. A SQL trace confirmed
+the totals independently of the native counters. These counts exclude
+the preceding sync, separate derived-node queries and other store work.
+
+Six alternating pairs each started a fresh CPython 3.14.8 process on
+one Linux CPU with a populated index and no retained navigation results.
+The profile selected 16 targets under `hashmarks` with wide previews and
+a 1,024-file overlap limit. Median target measurement fell from 4.926
+to 4.823 seconds and improved in all six pairs. Total first-request
+time fell from 8.835 to 8.765 seconds, faster in four pairs. In a separate
+64-pair warm comparison the median rose from 148.05 to 148.85 ms.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for counter definitions and `tests/test_navigation_first_reads.py` for
+the retention bound, source drift and concurrent publication checks.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

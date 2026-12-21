@@ -235,6 +235,7 @@ class _CallReferenceSearch:
         selected = refs[: self.remaining]
         self.remaining -= len(selected)
         imports: dict[str, bool] = {}
+        members: set[str] = set()
         for row in selected:
             path = str(row["path"])
             if str(row.get("evidence_visibility")) != "source":
@@ -242,8 +243,11 @@ class _CallReferenceSearch:
                 continue
             if row.get("kind") == "call":
                 self.rows.append(row)
+                members.add(path)
             elif row.get("kind") == "import" and self.target[0].endswith(".py"):
                 imports[path] = imports.get(path, False) or bool(row.get("source"))
+        # Only the selected, visible prefix contributes to this lookup.
+        self.resolver.store.preload_reconciliation_rows(members | imports.keys())
         for path, local in imports.items():
             self._aliases(path, name, local, depth)
 
