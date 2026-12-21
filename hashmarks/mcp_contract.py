@@ -327,7 +327,7 @@ MCP_TOOL_CONTRACTS = (
         (
             "Profile symbols or longest functions. overlap_file_limit 1–4096. "
             "overlap_preview=wide shows 32 groups/8 sites (default 8/4). "
-            "Continue using overlap_cursor and returned cursor_prefix+suffix."
+            "Use overlap_cursor=cursor_prefix+suffix. result_mode=diagnostics adds costs."
         ),
         "navigation_profile",
     ),

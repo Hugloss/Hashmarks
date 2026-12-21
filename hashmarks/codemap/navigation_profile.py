@@ -7,10 +7,11 @@ from copy import deepcopy
 from dataclasses import dataclass
 from heapq import nsmallest
 from itertools import chain
+from time import perf_counter
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
-from hashmarks.operation_contract import operation_schema
+from hashmarks.operation_contract import operation_schema, require_operation_mode
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import python_syntax_key
@@ -34,6 +35,7 @@ from .structural_locality_model import (
 )
 
 if TYPE_CHECKING:
+    from .decision_session import ReadScope
     from .structural_locality import RepositoryStructure
 
 MAX_NAVIGATION_TARGETS = 16
@@ -203,35 +205,39 @@ def _validated_target_snapshot(
     cached = structure._navigation_target_snapshot
     if not isinstance(cached, _NavigationTargetSnapshot) or cached.key != key:
         return None
-    paths = sorted(cached.source_sizes.keys() | cached.call_inputs.keys())
-    # Share indexed rows with Source in this generation. Each contributing
-    # member still needs its live admission, revision and byte checks below.
-    indexed = structure.reads.file_rows(paths)
-    for path in paths:
-        if path in cached.source_sizes:
-            structure.source.ensure_current(path)
-        member, raw = source_member_once(
-            structure.source, path, max_bytes=structure.index.max_index_bytes
+    with structure.reads.diagnostic_phase("navigation.target_validation"):
+        paths = sorted(cached.source_sizes.keys() | cached.call_inputs.keys())
+        # Share indexed rows with Source in this generation. Each contributing
+        # member still needs its live admission, revision and byte checks below.
+        indexed = structure.reads.file_rows(paths)
+        for path in paths:
+            if path in cached.source_sizes:
+                structure.source.ensure_current(path)
+            member, raw = source_member_once(
+                structure.source, path, max_bytes=structure.index.max_index_bytes
+            )
+            row = indexed.get(path)
+            if raw is None or member.get("index_state") != "indexed" or row is None:
+                return None
+            if (
+                row.get("parse_error") is not None
+                or row.get("evidence_visibility") != EvidenceVisibility.SOURCE.value
+                or (
+                    path in cached.source_sizes
+                    and len(raw) != cached.source_sizes[path]
+                )
+            ):
+                return None
+            if (
+                path in cached.call_inputs
+                and python_syntax_key(raw) != cached.call_inputs[path]
+            ):
+                return None
+        return (
+            deepcopy(list(cached.rows)),
+            deepcopy(cached.summary),
+            dict(cached.line_bounds),
         )
-        row = indexed.get(path)
-        if raw is None or member.get("index_state") != "indexed" or row is None:
-            return None
-        if (
-            row.get("parse_error") is not None
-            or row.get("evidence_visibility") != EvidenceVisibility.SOURCE.value
-            or (path in cached.source_sizes and len(raw) != cached.source_sizes[path])
-        ):
-            return None
-        if (
-            path in cached.call_inputs
-            and python_syntax_key(raw) != cached.call_inputs[path]
-        ):
-            return None
-    return (
-        deepcopy(list(cached.rows)),
-        deepcopy(cached.summary),
-        dict(cached.line_bounds),
-    )
 
 
 def _target_measurements(
@@ -255,7 +261,10 @@ def _target_measurements(
     symbols: dict[str, LocalityNode] = {}
     paths: set[str] = set()
     reuse = LocalityReadReuse(require_parsed_source=True)
-    with structure.imports._observe_call_inputs() as inputs:
+    with (
+        structure.reads.diagnostic_phase("navigation.target_measurement"),
+        structure.imports._observe_call_inputs() as inputs,
+    ):
         for target in targets:
             row, nodes, verifiers = _measure(structure, target, reuse)
             path = nodes[0]["path"]
@@ -308,7 +317,8 @@ def _profile(
     scope = structure.reads.scope
     assert scope is not None
     scope._source_member_reads.discard_members()
-    eligible, targets = selection.choose(structure)
+    with structure.reads.diagnostic_phase("navigation.target_selection"):
+        eligible, targets = selection.choose(structure)
     fingerprint = structure.index.publication_binding()[1]
     if not fingerprint:
         raise RuntimeError(
@@ -333,6 +343,10 @@ def _profile(
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
     freshness = structure.reads.freshness_fields()
+    with structure.reads.diagnostic_phase("navigation.coverage"):
+        coverage = navigation_coverage(
+            structure, selection.prefix, selection.targets, selected_count=len(rows)
+        )
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
@@ -349,9 +363,7 @@ def _profile(
             "state": "stale" if freshness["stale"] else "current",
             "basis": "explicit-sync",
         },
-        "coverage": navigation_coverage(
-            structure, selection.prefix, selection.targets, selected_count=len(rows)
-        ),
+        "coverage": coverage,
         "selection": {
             "basis": "explicit" if selection.targets else "longest-indexed-callables",
             "path": None if selection.targets else selection.prefix or ".",
@@ -379,7 +391,19 @@ def _profile(
             preview=overlap_preview,
             indexed_line_bounds=line_bounds,
         )
-    return {**packet, "evidence_identity": locality_identity(packet)}
+    with structure.reads.diagnostic_phase("navigation.evidence_identity"):
+        return {**packet, "evidence_identity": locality_identity(packet)}
+
+
+def _diagnostics_requested(structure: RepositoryStructure, result_mode: str) -> bool:
+    if not isinstance(result_mode, str):
+        raise ValueError("result_mode must be a string")
+    diagnostics = (
+        require_operation_mode("navigation_profile", result_mode) == "diagnostics"
+    )
+    if diagnostics and structure.reads.depth:
+        raise ValueError("navigation diagnostics require an outermost read")
+    return diagnostics
 
 
 def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and projection bounds
@@ -392,12 +416,14 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     overlap_cursor: str | None = None,
     overlap_file_limit: int | None = None,
     overlap_preview: str | None = None,
+    result_mode: str = "default",
 ) -> dict[str, object]:
     from .navigation_overlap import (
         validate_overlap_file_limit,
         validate_overlap_preview,
     )
 
+    diagnostics = _diagnostics_requested(structure, result_mode)
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
     if overlap_file_limit is not None and not overlap:
@@ -410,12 +436,18 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")
-    # Navigation binds to the published workspace, independent of Git base
-    # attribution. Keep the full synchronization fence on every page.
+
+    def measure(_scope: ReadScope) -> dict[str, object]:
+        return _profile(structure, selection, overlap, cursor, file_limit, preview)
+
+    # Every page has the same publication fence, including diagnostic requests.
+    started = perf_counter() if diagnostics else 0.0
     publication = structure.index.sync(include_base_snapshot=False)
-    return structure.reads.observe(
-        lambda _scope: _profile(
-            structure, selection, overlap, cursor, file_limit, preview
-        ),
-        expected_generation=publication.generation,
-    )
+    if diagnostics:
+        synced = perf_counter()
+        from .navigation_diagnostics import diagnosed_profile
+
+        return diagnosed_profile(
+            structure.reads, measure, publication, synced - started
+        )
+    return structure.reads.observe(measure, expected_generation=publication.generation)

@@ -506,6 +506,7 @@ def _register_navigation_profile_tool(
         overlap_cursor: str | None = None,
         overlap_file_limit: _SourceInteger | None = None,
         overlap_preview: str | None = None,
+        result_mode: Literal["default", "diagnostics"] = "default",
         presentation: _Presentation = "none",
     ) -> CallToolResult:
         result = _call_surface(
@@ -517,6 +518,8 @@ def _register_navigation_profile_tool(
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
             overlap_preview=overlap_preview,
+            result_mode=result_mode,
+            response_mode=result_mode,
             path=path,
             limit=limit,
             presentation=presentation,

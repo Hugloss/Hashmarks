@@ -302,6 +302,13 @@ def native_packets(
                 codemap.structure.navigation_profile(["src/owner.py::widget"]),
             ),
             (
+                "navigation_profile",
+                "diagnostics",
+                codemap.structure.navigation_profile(
+                    ["src/owner.py::widget"], result_mode="diagnostics"
+                ),
+            ),
+            (
                 "structural_locality",
                 "default",
                 locality,

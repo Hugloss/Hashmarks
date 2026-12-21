@@ -1,0 +1,105 @@
+"""Bounded runtime measurements for one navigation request, outside its evidence."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING, cast
+
+from hashmarks.operation_contract import operation_schema, validate_operation_response
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from .decision_session import DecisionScope, ReadScope
+    from .model import SyncResult
+
+
+def _navigation_phases(receipt: dict[str, object]) -> dict[str, float]:
+    # The producer totals survive the bound on detailed spans. Navigation
+    # phases are disjoint. Nested component diagnostics stay with DecisionScope.
+    producers = cast("dict[str, dict[str, int]]", receipt["producers"])
+    return {
+        name.removeprefix("navigation."): stats["inclusive_ns"] / 1e9
+        for name, stats in producers.items()
+        if name.startswith("navigation.")
+    }
+
+
+def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
+    return {
+        "seconds": seconds,
+        "generation": publication.generation,
+        "indexed": publication.indexed,
+        "reused_artifacts": publication.reused_artifacts,
+        "parsed_artifacts": publication.parsed_artifacts,
+        "skipped": publication.skipped,
+        **{
+            key: publication.economics[key]
+            for key in (
+                "cache_state",
+                "phase_seconds",
+                "digest_batches",
+                "persisted_file_writes",
+            )
+        },
+    }
+
+
+def diagnosed_profile(
+    reads: DecisionScope,
+    measure: Callable[[ReadScope], dict[str, object]],
+    publication: SyncResult,
+    sync_seconds: float,
+) -> dict[str, object]:
+    """Pair only the accepted attempt's costs with the exact returned profile."""
+
+    def attempt(scope: ReadScope) -> tuple[dict[str, object], dict[str, object]]:
+        scope._source_member_reads.elapsed_ns = 0
+        profile = measure(scope)
+        source: dict[str, object] = dict(scope.source_statistics())
+        source.pop("active")
+        source["seconds"] = scope._source_member_reads.elapsed_ns / 1e9
+        return profile, source
+
+    profile, source = reads.observe(
+        attempt, diagnostics=True, expected_generation=publication.generation
+    )
+    validate_operation_response("navigation_profile", profile)
+    receipt = reads.diagnostics()
+    assert receipt is not None
+    observation = cast("dict[str, int]", receipt["observation"])
+    phases = _navigation_phases(receipt)
+    read_seconds = observation["wall_time_ns"] / 1e9
+    return {
+        "schema": operation_schema("navigation_profile", "diagnostics"),
+        "profile": profile,
+        "diagnostics": {
+            "profile_evidence_identity": profile["evidence_identity"],
+            "authority": "runtime-diagnostics-only",
+            "execution_effect": "none",
+            "total_seconds": sync_seconds + read_seconds,
+            "sync": _index_costs(publication, sync_seconds),
+            "observation": {
+                "seconds": read_seconds,
+                "attempts": observation["attempts"],
+                "abandoned_attempts": observation["abandoned_attempts"],
+                "reconciliations": observation["reconciliations"],
+                "reconciliation_seconds": observation["reconciliation_time_ns"] / 1e9,
+            },
+            "accepted_read": {
+                "generation": receipt["generation"],
+                "seconds": cast("int", receipt["wall_time_ns"]) / 1e9,
+                "phase_seconds": phases,
+                "source_reads": source,
+                "store_reads": receipt["store_reads"],
+                "targets_reused": "target_validation" in phases
+                and "target_measurement" not in phases,
+                "overlap_reused": (
+                    "overlap_validation" in phases and "overlap_analysis" not in phases
+                    if "overlap" in profile
+                    else None
+                ),
+            },
+        },
+        "negative_evidence_admissible": False,
+        "execution_effect": "none",
+    }
