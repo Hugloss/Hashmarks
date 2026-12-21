@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation profiles now offer opt-in diagnostics in the CLI, Python and MCP. Inspect sync costs, selection, target and overlap work, source reuse and store reads for one request. The ordinary evidence packet and cursor rules stay unchanged.
 - Index synchronization now reports phase durations and digest batch fallback counts in `map sync` and `map status`. Digest checks use native integer metadata directly and still sample each file on every batch visit.
 - Warm index reconciliation streams compact SQLite results in batches of up to 500 distinct paths. It avoids named-row wrappers and temporary result lists while preserving all five reuse checks.
 - Warm index reconciliation now compares compact index rows directly and uses individual digest reads only when a batch lacks a result. The same five reuse checks still apply to batch and single-file lookups.

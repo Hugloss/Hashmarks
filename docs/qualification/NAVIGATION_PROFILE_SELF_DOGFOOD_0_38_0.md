@@ -1572,6 +1572,38 @@ status` with the same state directory and read `last_index_economics`.
 This reports the latest completed sync and excludes navigation work after
 synchronization.
 
+## Native navigation diagnostics after PR #624
+
+The public diagnostic mode measured one request and ten repeats on a
+frozen Git checkout of `5a8eac3`. One live CodeMap on CPython 3.14.8
+used a populated index and initially empty navigation snapshots. Each
+request selected 16 targets under `hashmarks` with wide previews and a
+1,024-file overlap limit. No private timing hooks ran in this series.
+
+| Work | First request | Median repeat |
+| --- | ---: | ---: |
+| Target selection | 8.03 ms | 7.94 ms |
+| Measure targets | 4,858.44 ms | skipped |
+| Validate retained targets | skipped | 22.89 ms |
+| Analyze overlap | 3,705.91 ms | skipped |
+| Validate retained overlap | skipped | 21.13 ms |
+| Project overlap page | 15.00 ms | 0.38 ms |
+
+The repeated request reported 416 source misses and 88 reuse hits.
+Source-member work took 32.84 ms at the median and overlaps the phase
+times. The cold and warm distinction matters even with a warm index.
+The first request made 5,030 individual file-row store calls, versus
+112 on repeats. Store counters describe operations, not distinct paths.
+
+In a separate comparison with diagnostics off, the median warm profile
+took 143.06 ms before and 143.26 ms after over 64 alternating pairs on
+one CPU. The ordered sequence of 22,129 workspace probes matched.
+The default and diagnostic modes returned identical profile evidence
+for the initial request and both group and site continuations.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the CLI, Python and MCP contracts.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

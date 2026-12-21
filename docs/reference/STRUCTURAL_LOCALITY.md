@@ -257,6 +257,74 @@ generation. The measurements describe code a reader may need to follow.
 Measuring a person's or model's success, judging whether to split a function
 and executing tests remain with the consumer.
 
+### Navigation diagnostics
+
+Use the same selection and overlap options as a normal request.
+
+```bash
+hashmarks navigation-profile --path src --overlap --diagnostics --table
+hashmarks navigation-profile --path src --overlap --result-mode diagnostics
+```
+
+In Python, request diagnostics at the outermost read boundary. In MCP,
+send `"result_mode": "diagnostics"` to `navigation_profile`.
+
+```python
+report = cm.structure.navigation_profile(
+    path="src", overlap=True, result_mode="diagnostics"
+)
+profile = report["profile"]
+costs = report["diagnostics"]
+print(costs["sync"]["phase_seconds"])
+print(costs["accepted_read"]["phase_seconds"])
+```
+
+The opt-in `hashmarks.navigation-profile-diagnostics.v1` response pairs the
+unchanged `hashmarks.navigation-profile.v1` packet with runtime measurements.
+Pass `profile` to evidence helpers and use its cursor prefix and suffixes as
+usual. A continuation can switch diagnostic mode without changing the
+underlying measurement. The default mode returns the profile directly.
+
+JSON durations are elapsed seconds. The table shows milliseconds.
+
+| Field under `diagnostics` | What it measures |
+| --- | --- |
+| `profile_evidence_identity` | The identity of the accompanying profile. Timings and counters never enter that identity. |
+| `total_seconds` | Time in the sync and read observation together. Excludes argument parsing, transport and presentation. |
+| `sync` | The initial publication's generation, artifact counts, elapsed time, phase costs and digest batch counts. These come from this request, without a separate status read. |
+| `observation` | Read time across all attempts, including reconciliation, with attempt and abandonment counts. |
+| `accepted_read` | Generation, elapsed time and costs of the final successful attempt. A source change can advance the generation after the initial sync. |
+
+`accepted_read.phase_seconds` contains only the phases that ran. Target
+selection chooses exact or automatic targets. Target measurement builds
+the one-hop rows and verification evidence. Target validation rechecks
+contributors before reusing those rows. Coverage measures the selected
+scope. Overlap selection, analysis, validation and projection distinguish
+finding the sample, computing groups, checking retained groups and preparing
+the requested page. Evidence identity measures the final packet digest.
+These intervals omit some setup and bookkeeping.
+
+If revalidation fails, both validation and fresh analysis can appear.
+`targets_reused` and `overlap_reused` describe the derived results actually
+used. `overlap_reused` is null when overlap was off. Reuse requires current
+source checks. A warm index alone does not establish a warm profile. Use
+one live CodeMap to observe reuse across requests.
+
+`source_reads` measures the shared source-member reader within that attempt.
+Hits recheck current admission and revision. Misses include unsuccessful
+reads. Admission rejections count successful reads that exceeded memo
+capacity. Retained members and bytes describe the memo before disposal.
+Its time overlaps the phases above. `store_reads` counts instrumented store
+operations, which can include batched lookups. Neither measure is a total
+of all filesystem probes or SQL statements.
+
+**Observer scope (OBSERVER).** RepositoryStructure combines RepositoryIndex
+publication costs with DecisionScope phase totals and source reuse counters.
+The report is request-local and descriptive. It carries no source bytes,
+paths or per-symbol traces in the diagnostic section. It adds no freshness,
+absence, ranking, scheduling or certification authority. Consumers own
+comparisons, retention and any performance thresholds.
+
 ### Find overlap across files
 
 ```bash

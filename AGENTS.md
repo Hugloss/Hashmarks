@@ -260,6 +260,21 @@ Real-world ownership rule: do not classify production `src/**/test_*.py` modules
 
 Hashmarks owns measurement semantics intrinsic to repository intelligence: index preflight shape, build completeness, cold/warm/incremental cache state, phase/index economics, lexical evidence volume, persistence amplification, per-surface evidence cost, and the edit/verification surface selected in a worker packet. These facts may be consumed by an external observability system.
 
+### Make missing repository-cost diagnostics native
+
+Use the existing native diagnostics first when investigating where Hashmarks
+spends time. Temporary instrumentation can isolate a gap. Once a missing
+measurement is confirmed to explain repository-intelligence work, add it
+to the responsible Hashmarks component and expose it through its supported
+diagnostic surface in the same change. A private hook or a one-off benchmark
+alone leaves the gap open. Document the units and scope, and test that the
+native observation preserves evidence, freshness checks and query bounds.
+
+For navigation, start with `navigation-profile --diagnostics`. Use the
+request's own sync economics, read counts and phase timings. Keep diagnostics
+bounded and separate from evidence identities and cursors. Leave comparisons
+between runs, historical retention and performance policy to consumers.
+
 Hashmarks does **not** own historical telemetry retention, dashboards, heatmaps, alerts, fleet/run comparisons, timeout decisions, retries, restart/resume orchestration, scheduling, process management, or certification policy. Do not add those features here. Expensive evidence surfaces must be measured against correctness before changing indexing authority.
 
 ### Real-world evidence-value calibration

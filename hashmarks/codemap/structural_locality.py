@@ -922,7 +922,6 @@ class RepositoryStructure(ReadScopeOwner):
         ordered_nodes = sorted(nodes.values(), key=_locality_node_sort_key)
         return ordered_nodes, edges, unresolved_calls, external_calls
 
-    @operation_response("navigation_profile")
     def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds
         self,
         targets: Sequence[str] | None = None,
@@ -933,11 +932,12 @@ class RepositoryStructure(ReadScopeOwner):
         overlap_cursor: str | None = None,
         overlap_file_limit: int | None = None,
         overlap_preview: str | None = None,
+        result_mode: str = "default",
     ) -> dict[str, object]:
         """Measure selected symbols and their direct calls in one fresh read."""
         from .navigation_profile import navigation_profile
 
-        return navigation_profile(
+        result = navigation_profile(
             self,
             targets,
             path=path,
@@ -946,6 +946,10 @@ class RepositoryStructure(ReadScopeOwner):
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
             overlap_preview=overlap_preview,
+            result_mode=result_mode,
+        )
+        return validate_operation_response(
+            "navigation_profile", result, mode=result_mode
         )
 
     def locality(  # noqa: PLR0913 - retain traversal bounds alongside explicit observation inputs
