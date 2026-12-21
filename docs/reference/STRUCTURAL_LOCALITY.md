@@ -340,7 +340,14 @@ build entirely. A zero count says nothing about repository contents.
 | `scopes` | Module, function, class and comprehension scopes entered, including the module root |
 | `reused_entries` | Direct body statements or expressions whose complete write list came from the first visit |
 | `rescanned_entries` | Direct entries requiring the original lexical write walk |
+| `handler_lookups` | Visitor method selections by name, once per dispatched node type per build |
+| `generic_walks` | Parent nodes that required Python’s generic field walk |
 | `seconds` | Elapsed construction time in seconds, displayed in milliseconds in the table |
+
+A handler lookup selects how to visit a node. The same method can serve
+many visits in a build. A generic walk enumerates the fields of one parent.
+The counts can overlap, and neither count measures the number of children.
+The node limit applies before dispatch, including on method reuse.
 
 Entry counts apply only after the syntax visit completes within the bound.
 They count whole entries, including ones with no writes. Comprehension

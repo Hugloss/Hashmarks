@@ -212,6 +212,15 @@ assignments at module or class scope can require a full entry walk.
 For these cases the visitor discards the partial collection and uses
 the existing `python_exports.py` write rules for that entry.
 
+During construction, `PythonScopes` selects a visitor method once per
+concrete node type. It clears the bound methods on success and on error.
+`python_ast_cache.known_python_children` enumerates direct children only
+for recognized parser field layouts. An unfamiliar layout or missing
+required child returns control to Python’s native field traversal.
+Scope-specific handlers continue to own definition headers, argument
+tracking and comprehension order. Every child passes through the same
+visit limit and scope assignment, including operators and contexts.
+
 Binding qualification begins only after the entire syntax visit fits
 the node bound. The temporary collections are consumed during construction.
 They supply no subsequent read, alias resolution or freshness decision.

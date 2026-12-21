@@ -1744,6 +1744,40 @@ for the scope counters. `tests/test_python_scope_writes.py` covers
 shadowing, repeated writes, annotation and comprehension rules, scope
 boundaries and the syntax limit.
 
+## Python scope visitor after PR #629
+
+On frozen `8224cac`, native navigation diagnostics recorded 518,594
+visits across 193 Python syntax builds and 6,188 scopes. A baseline
+with only the new diagnostic counters reproduced the independent
+counts of visitor dispatch and field enumeration. The optimized visitor
+preserved every visit and scope while reducing the following work.
+
+| First profile | Original | Updated |
+| --- | ---: | ---: |
+| Method lookups by name | 282,020 | 6,444 |
+| Generic parent field walks | 124,025 | 52,816 |
+| Direct body entries using collected writes | 28,523 | 28,523 |
+| Direct body entries requiring the original walk | 2,517 | 2,517 |
+
+Six rounds rotated the original, diagnostics-only and optimized builds
+through every order on one Linux CPU with CPython 3.14.8. Each fresh
+process measured 16 targets under `hashmarks` with a populated index
+of 1,671 files and overlap disabled. Median scope construction fell
+from 683 to 589 ms against the original build, faster in all six rounds.
+Median target measurement fell from 4.097 to 4.012 seconds, faster in
+five rounds. The scope time is included in target measurement.
+
+Six separate alternating pairs enabled wide overlap previews with a
+1,024-file limit. Median target measurement fell from 4.197 to 4.002
+seconds and the full first request from 8.110 to 7.859 seconds. Both
+improved in every pair on this host. Warm revalidation skipped scope
+construction entirely.
+
+Independent traces matched 5,923 candidate rows, 4,643 revision checks
+and 68,131 filesystem probes in order. See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the counter definitions and `tests/test_python_scope_visitor.py` for
+native traversal equivalence, partial layouts and node limit checks.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
