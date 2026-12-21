@@ -327,6 +327,32 @@ list reaches its limit. A missing stage did no recorded work. Reusing the
 measured targets gives an empty `target_work` object. No names, paths,
 source text or call arguments are included in these aggregates.
 
+For repeated Python caller work, inspect `accepted_read.python_call_facts`.
+These costs are included in target measurement. They refer to source-local
+binding facts used to qualify calls, including callers that remain unresolved.
+
+| Field | Unit |
+| --- | --- |
+| `requests` | Requests for Python call facts, including reuse of detached facts |
+| `builds` | New builds attempted, including inputs without a reusable syntax key and attempts stopped by the syntax bound |
+| `candidate_visits` | Entries inspected by the descriptor, call-site, initializer and base-origin passes, including rejected candidates |
+| `seconds` | Elapsed time across requests, including binding construction on misses |
+| `projection_seconds` | Time within those requests spent projecting call facts after successful binding construction |
+
+A scope inspected for both descriptors and bases counts twice. These are
+visits to the input collections, independent of how many callers are
+returned. A bound that prevents binding construction yields no projection.
+
+`accepted_read.python_parsing` covers the exact-source tree lookups made
+by `parse_python_ast` during the accepted read, including overlap work.
+`hits` counts matching trees and `misses` counts attempts to qualify and
+parse an uncached input, including failures. `miss_seconds` measures that
+work in seconds. `streamed` counts successful misses that the overlap
+reader deliberately left out of the tree cache. It is included in
+`misses`. A previously parsed file snapshot can supply syntax without
+another tree lookup. The counters exclude synchronization and do not
+establish source freshness. Both sections show zero work when unused.
+
 For Python caller analysis, `accepted_read.python_scopes` measures lexical
 scope construction during the accepted read. The elapsed time overlaps
 the stages above. Reusing previously computed call facts can avoid a

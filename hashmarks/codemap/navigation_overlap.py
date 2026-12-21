@@ -146,6 +146,7 @@ def _normalized_name_keys(name: str) -> tuple[str, ...]:
 
 @dataclass
 class _Observations:
+    python_digest_counts: Counter[str] = field(default_factory=Counter, repr=False)
     body_limit_count: int = 0
     invalid_symbol_span_count: int = 0
     names: dict[tuple[str, str], list[OverlapSite]] = field(
@@ -394,7 +395,14 @@ def _observe_file(
     tree = None
     if row["language"] == "python":
         try:
-            tree = parse_python_ast(raw, filename=path)
+            # Indexed multiplicity is only a retention hint. The syntax
+            # owner still checks exact admitted bytes and grammar on every hit.
+            tree = parse_python_ast(
+                raw,
+                filename=path,
+                retain_on_miss=facts.python_digest_counts[str(row.get("file_digest"))]
+                > 1,
+            )
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
     facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
@@ -605,8 +613,16 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     structure._navigation_overlap_snapshot = None
 
     with structure.reads.diagnostic_phase("navigation.overlap_analysis"):
-        structure.reads.file_rows(sample)
-        facts = _Observations()
+        rows = structure.reads.file_rows(sample)
+        # One pass over distinct paths. Avoid displacing target trees with
+        # single-use parses, but allow repeated content to share a new tree.
+        facts = _Observations(
+            python_digest_counts=Counter(
+                str(row.get("file_digest"))
+                for row in rows.values()
+                if row["language"] == "python"
+            )
+        )
         used = 0
         skipped: list[tuple[int, str]] = []
         for position, path in enumerate(sample):
