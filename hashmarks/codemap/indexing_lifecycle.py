@@ -48,6 +48,7 @@ if TYPE_CHECKING:
     from .providers import SourceRangeProvider
     from .repository_file_discovery import RepositoryFiles
     from .repository_observation import RepositoryObservationSource
+    from .store_queries import FileReuseRow
 
 _SOURCE_EXTENSIONS = SOURCE_LANGUAGES
 
@@ -203,15 +204,6 @@ class _AnalysisScopeConformance:
     payload: dict[str, object]
     encoded: str
     identity: str
-
-
-@dataclass(frozen=True)
-class _FileReuseState:
-    digest: str | None
-    artifact: str | None
-    visibility: str | None
-    module: str | None
-    has_derived: bool
 
 
 def _minimal_path_prefixes(paths: Sequence[str]) -> tuple[str, ...]:
@@ -755,10 +747,7 @@ class RepositoryIndex(IndexWatchMixin):
         item: _DiscoveredFile,
         warnings: list[str],
         state: _SyncIndexState,
-        digest: Digest | None = None,
     ) -> Digest | None:
-        if digest is not None:
-            return digest
         try:
             return self.file_store.digest(
                 item.path,
@@ -770,43 +759,32 @@ class RepositoryIndex(IndexWatchMixin):
             state.skipped += 1
             return None
 
-    def _sync_reuse_state(
-        self, rel: str, row: sqlite3.Row | tuple[str, str, str, str, bool] | None
-    ) -> _FileReuseState:
-        if isinstance(row, tuple):
-            digest, artifact, visibility, module, has_derived = row
-            return _FileReuseState(
-                str(digest) if digest is not None else None,
-                str(artifact) if artifact is not None else None,
-                str(visibility) if visibility is not None else None,
-                str(module) if module is not None else None,
-                bool(has_derived),
-            )
-        if row is None:
-            return _FileReuseState(None, None, None, None, False)
-        return _FileReuseState(
-            str(row["file_digest"]),
-            str(row["artifact_key"]),
-            str(row["evidence_visibility"]),
-            str(row["module_name"] or ""),
-            self.store.has_derived_nodes(rel),
-        )
-
-    @staticmethod
     def _sync_file_reusable(
-        reuse: _FileReuseState,
+        self,
+        rel: str,
+        row: sqlite3.Row | FileReuseRow,
         *,
         digest_hash: str,
         expected_artifact: str,
         visibility: EvidenceVisibility,
         module_name: str,
     ) -> bool:
+        # The batch query already normalized these fields. Only a single-row
+        # lookup needs a separate probe for derived evidence.
+        if isinstance(row, tuple):
+            digest, artifact, stored_visibility, module, has_derived = row
+        else:
+            digest = str(row["file_digest"])
+            artifact = str(row["artifact_key"])
+            stored_visibility = str(row["evidence_visibility"])
+            module = str(row["module_name"] or "")
+            has_derived = self.store.has_derived_nodes(rel)
         return (
-            reuse.digest == digest_hash
-            and reuse.artifact == expected_artifact
-            and reuse.visibility == visibility.value
-            and reuse.module == module_name
-            and reuse.has_derived
+            digest == digest_hash
+            and artifact == expected_artifact
+            and stored_visibility == visibility.value
+            and module == module_name
+            and has_derived
         )
 
     @staticmethod
@@ -835,18 +813,14 @@ class RepositoryIndex(IndexWatchMixin):
         warnings: list[str],
         state: _SyncIndexState,
         digest: Digest | None = None,
-        row: sqlite3.Row | tuple[str, str, str, str, bool] | None = None,
+        row: FileReuseRow | None = None,
     ) -> None:
         """Reuse or parse one already-discovered repository file and persist its evidence."""
-        digest = self._sync_file_digest(
-            item=item,
-            warnings=warnings,
-            state=state,
-            digest=digest,
-        )
         if digest is None:
-            return
-        row = self.store.file_row(item.rel) if row is None else row
+            digest = self._sync_file_digest(item=item, warnings=warnings, state=state)
+            if digest is None:
+                return
+        existing = self.store.file_row(item.rel) if row is None else row
         expected_artifact = artifact_key_for(
             digest.hash,
             item.language,
@@ -855,8 +829,9 @@ class RepositoryIndex(IndexWatchMixin):
         )
         module_name = _module_name(item.rel, self._python_import_roots) or ""
         nominated = base.matches(item, digest.hash, expected_artifact)
-        if row is not None and self._sync_file_reusable(
-            self._sync_reuse_state(item.rel, row),
+        if existing is not None and self._sync_file_reusable(
+            item.rel,
+            existing,
             digest_hash=digest.hash,
             expected_artifact=expected_artifact,
             visibility=item.visibility,
@@ -1365,7 +1340,8 @@ class RepositoryIndex(IndexWatchMixin):
         return not (
             row is not None
             and self._sync_file_reusable(
-                self._sync_reuse_state(rel, row),
+                rel,
+                row,
                 digest_hash=digest.hash,
                 expected_artifact=expected_artifact,
                 visibility=decision.evidence_visibility,

@@ -19,6 +19,9 @@ if TYPE_CHECKING:
 # additional row to distinguish a complete prefix from a truncated universe.
 MAX_REFERENCE_QUERY_ROWS = 1025
 
+# Digest, artifact key, visibility, module name and derived-node presence.
+FileReuseRow = tuple[str, str, str, str, bool]
+
 
 # Only complete, nonempty groups are reusable. Bound scalar rows as well
 # as their variable-size text (signatures can dwarf all other columns).
@@ -153,14 +156,12 @@ class WorkspaceMapQueryMixin:
             )
             return [str(row[0]) for row in rows]
 
-    def file_reuse_rows(
-        self, paths: Iterable[str]
-    ) -> dict[str, tuple[str, str, str, str, bool]]:
+    def file_reuse_rows(self, paths: Iterable[str]) -> dict[str, FileReuseRow]:
         """Load only warm-reuse authority fields in bounded SQLite batches."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         unique = sorted({str(path) for path in paths if path})
-        result: dict[str, tuple[str, str, str, str, bool]] = {}
+        result: dict[str, FileReuseRow] = {}
         with self._lock:
             for start in range(0, len(unique), 500):
                 chunk = unique[start : start + 500]
