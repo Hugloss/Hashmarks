@@ -306,6 +306,12 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
             f"Python parsing (included)  {parsing['miss_seconds'] * 1000:.2f} ms on misses  "
             f"{parsing['hits']} tree hits  {parsing['misses']} misses  {parsing['streamed']} streamed"
         )
+        phases = cast("dict[str, dict[str, float]]", parsing.get("by_phase", {}))
+        for name, phase in sorted(phases.items()):
+            rows.append(
+                f"  {_safe(name)}  {phase['miss_seconds'] * 1000:.2f} ms  "
+                f"{phase['hits']} hits  {phase['misses']} misses  {phase['streamed']} streamed"
+            )
     return rows
 
 
