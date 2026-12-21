@@ -60,6 +60,27 @@ class _ParseCosts:
     misses: int = 0
     streamed: int = 0
     elapsed_ns: int = 0
+    by_phase: dict[str, _ParsePhaseCosts] = field(default_factory=dict)
+
+    def record(self) -> dict[str, object]:
+        return {
+            "hits": self.hits,
+            "misses": self.misses,
+            "streamed": self.streamed,
+            "miss_seconds": self.elapsed_ns / 1e9,
+            "by_phase": {
+                name: costs.record()
+                for name, costs in sorted(self.by_phase.items())
+            },
+        }
+
+
+@dataclass(slots=True)
+class _ParsePhaseCosts:
+    hits: int = 0
+    misses: int = 0
+    streamed: int = 0
+    elapsed_ns: int = 0
 
     def record(self) -> dict[str, int | float]:
         return {
@@ -68,6 +89,19 @@ class _ParseCosts:
             "streamed": self.streamed,
             "miss_seconds": self.elapsed_ns / 1e9,
         }
+
+
+_parse_phase: ContextVar[str] = ContextVar("python_parse_phase", default="other")
+
+
+@contextmanager
+def python_parse_phase(name: str) -> Iterator[None]:
+    """Attribute parse attempts without carrying file names or syntax identities."""
+    token = _parse_phase.set(name)
+    try:
+        yield
+    finally:
+        _parse_phase.reset(token)
 
 
 @dataclass(slots=True)
@@ -194,9 +228,12 @@ def parse_python_ast(
     trees = _source_trees.get()
     cached = trees.get(key) if trees is not None else None
     costs = trees.costs if trees is not None else None
+    phase = costs.by_phase.setdefault(_parse_phase.get(), _ParsePhaseCosts()) if costs is not None else None
     if cached is not None:
         if costs is not None:
             costs.hits += 1
+            assert phase is not None
+            phase.hits += 1
         return cached
     started = perf_counter_ns() if costs is not None else 0
     try:
@@ -210,12 +247,18 @@ def parse_python_ast(
             tree = ast.parse(text, filename=filename)
     finally:
         if costs is not None:
+            duration = perf_counter_ns() - started
             costs.misses += 1
-            costs.elapsed_ns += perf_counter_ns() - started
+            costs.elapsed_ns += duration
+            assert phase is not None
+            phase.misses += 1
+            phase.elapsed_ns += duration
     if trees is not None and retain_on_miss:
         trees.retain(key, tree)
     elif costs is not None:
         costs.streamed += 1
+        assert phase is not None
+        phase.streamed += 1
     return tree
 
 
