@@ -279,7 +279,11 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
 ) -> None:
     _write(tmp_path, "service.py", "def produce(value): return value\n")
     prefix = "from service import produce\ndef run(items):\n"
-    _write(tmp_path, "caller.py", prefix + "    return produce([v for v in items])\n")
+    _write(
+        tmp_path,
+        "caller.py",
+        prefix + "    return produce([v for v in items]) if items else None\n",
+    )
     targets = ["service.py::produce"]
     with _codemap(tmp_path) as cm:
         profile = cm.structure.navigation_profile
@@ -303,6 +307,9 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
         table = navigation_table(first)
         assert "Python scopes (included)" in table
         assert "handler lookups" in table and "generic child walks" in table
+        assert costs["generic_walks_by_type"] == {"IfExp": 1}
+        assert costs["generic_walks"] == 1
+        assert "Most frequent generic walks  IfExp 1" in table
         assert all(
             value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
         )

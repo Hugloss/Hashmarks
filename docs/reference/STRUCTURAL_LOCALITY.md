@@ -342,12 +342,19 @@ build entirely. A zero count says nothing about repository contents.
 | `rescanned_entries` | Direct entries requiring the original lexical write walk |
 | `handler_lookups` | Visitor method selections by name, once per dispatched node type per build |
 | `generic_walks` | Parent nodes that required Python’s generic field walk |
+| `generic_walks_by_type` | Counts by native Python AST parent type, omitted when no generic walk ran |
 | `seconds` | Elapsed construction time in seconds, displayed in milliseconds in the table |
 
 A handler lookup selects how to visit a node. The same method can serve
 many visits in a build. A generic walk enumerates the fields of one parent.
 The counts can overlap, and neither count measures the number of children.
 The node limit applies before dispatch, including on method reuse.
+
+The type counts sum to `generic_walks`. For example, an `IfExp` entry
+counts a walk of a conditional expression once, regardless of how many
+children it has. The keys come from the Python grammar. Custom classes
+share the label `other`. JSON includes all observed types. The table shows
+up to five, ordered by count and then by name for ties.
 
 Entry counts apply only after the syntax visit completes within the bound.
 They count whole entries, including ones with no writes. Comprehension

@@ -10,7 +10,11 @@ import pytest
 
 from hashmarks.codemap import python_binding_scope as lexical
 from hashmarks.codemap.source_binding_contract import BindingObservationBound
-from hashmarks.python_ast_cache import iter_python_child_nodes, parse_python_ast
+from hashmarks.python_ast_cache import (
+    iter_python_child_nodes,
+    known_python_children,
+    parse_python_ast,
+)
 
 
 class _NativeDispatch(lexical.PythonScopes):
@@ -69,8 +73,13 @@ def test_every_node_boundary_accepts_the_same_prefix(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     tree = parse_python_ast(
-        "def f(arg: T):\n"
+        "from pkg import item as fallback\n"
+        "def f(arg: T, /, *args, required, named=fallback, **kwargs):\n"
         "    a, b = [arg.x, arg[1]]\n"
+        "    if a and not b:\n"
+        "        assert required, a + b\n"
+        "        invoke(**{'a': a, **kwargs})\n"
+        "        return\n"
         "    return invoke(a < b < arg, flag=b)\n"
     )
     expected = _NativeDispatch(tree)
@@ -135,3 +144,81 @@ def test_cached_methods_belong_only_to_their_visitor() -> None:
     assert seen == [(visitor, name) for visitor in (first, second) for name in "abcd"]
     # Module, Assign and Name dispatch once per tree. Context leaves never dispatch.
     assert costs.handler_lookups == 6 and costs.generic_walks == 0
+
+
+def test_common_child_layouts_preserve_identity_and_skip_only_missing_slots() -> None:
+    tree = parse_python_ast(
+        """import first, second as alias
+from pkg import member
+def f(a, /, b=one, *rest, required, optional=two, **extra):
+    if a and not b:
+        assert required
+        assert optional, b + a
+        return
+    else:
+        invoke(limit=a, **extra)
+    return {a: one, **extra, b: two}
+"""
+    )
+    direct = {
+        ast.keyword,
+        ast.Expr,
+        ast.Return,
+        ast.Assert,
+        ast.If,
+        ast.arguments,
+        ast.alias,
+        ast.BinOp,
+        ast.BoolOp,
+        ast.UnaryOp,
+        ast.Dict,
+        ast.Import,
+        ast.ImportFrom,
+    }
+    seen = set()
+    for node in ast.walk(tree):
+        if type(node) in direct:
+            children = known_python_children(node)
+            assert children is not None
+            assert list(children) == list(ast.iter_child_nodes(node))
+            seen.add(type(node))
+    assert seen == direct
+    _, expected = _events(_NativeDispatch, tree)
+    with lexical.observe_scope_costs() as costs:
+        _, actual = _events(lexical.PythonScopes, tree)
+    assert actual == expected
+    assert costs.generic_walks == 0
+
+
+def test_parameter_walk_keeps_later_default_lists_lazy() -> None:
+    class Defaults(list[ast.expr | None]):
+        def __iter__(self) -> Iterator[ast.expr | None]:
+            raise AssertionError("keyword defaults were read before their field")
+
+    node = ast.parse("def f(x, /, *, key): pass").body[0]
+    assert isinstance(node, ast.FunctionDef)
+    node.args.kw_defaults = Defaults([None])
+    children = iter_python_child_nodes(node.args)
+    assert next(children) is node.args.posonlyargs[0]
+
+
+def test_generic_fallback_counts_only_native_type_names(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    class PrivateStatement(ast.Expr):
+        pass
+
+    tree = ast.parse("assert a, b\nassert x, y\n")
+    first, second = tree.body
+    assert isinstance(first, ast.Assert) and isinstance(second, ast.Assert)
+    monkeypatch.setattr(first, "_fields", ("msg", "test"))
+    del second.test
+    tree.body.append(PrivateStatement(value=ast.Constant(value=1)))
+    for node in tree.body:
+        assert known_python_children(node) is None
+        assert list(iter_python_child_nodes(node)) == list(ast.iter_child_nodes(node))
+    with lexical.observe_scope_costs() as costs:
+        actual = lexical.PythonScopes(tree)
+    assert actual.nodes == _NativeDispatch(tree).nodes
+    assert costs.generic_walks == 3
+    assert costs.record()["generic_walks_by_type"] == {"Assert": 2, "other": 1}
