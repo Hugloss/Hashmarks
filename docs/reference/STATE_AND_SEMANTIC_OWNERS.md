@@ -224,6 +224,19 @@ not create another generation or retain a snapshot after the call. An existing
 write transaction cannot supply status, and callbacks cannot mutate the reader
 connection. Exceptions release the snapshot and restore the connection settings.
 
+First-time navigation target measurement also uses this transaction through
+`WorkspaceMapStore.reconciliation_snapshot()`. The store holds up to 1,024
+positive compact rows for the current measurement. Each row supplies the
+indexed digest, artifact key, visibility, module name and derived-node
+presence. RepositoryIndex still decides whether the path needs reconciliation
+against live admission, metadata and parser inputs. Full rows used by
+navigation and overlap retain their normal DecisionScope lifetime.
+
+The compact rows are discarded before leaving the SQLite snapshot, including
+on errors. The surrounding read owner can then reconcile changed source or
+reject a concurrent generation change. A repeated request revalidating an
+existing target snapshot uses the ordinary independent revision lookups.
+
 The workspace generation, fingerprint, build/economics metadata, row counts,
 watch continuity, and retained native-evidence records come from the selected
 committed snapshot. A writer on another connection can publish while status is

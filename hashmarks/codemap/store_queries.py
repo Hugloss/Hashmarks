@@ -3,14 +3,16 @@ from __future__ import annotations
 import json
 import unicodedata
 from collections import OrderedDict
+from contextlib import contextmanager
 from dataclasses import dataclass, field
+from itertools import islice
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
 
 if TYPE_CHECKING:
     import sqlite3
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Iterable, Iterator, Sequence
 
     from .repository_index_store import WorkspaceMapStore
 
@@ -21,6 +23,7 @@ MAX_REFERENCE_QUERY_ROWS = 1025
 
 # Digest, artifact key, visibility, module name and derived-node presence.
 FileReuseRow = tuple[str, str, str, str, bool]
+_MAX_RECONCILIATION_ROWS = 1024
 
 
 # Only complete, nonempty groups are reusable. Bound scalar rows as well
@@ -113,6 +116,61 @@ class _DecodedSymbols:
 
 
 class WorkspaceMapQueryMixin:
+    _reconciliation_rows: dict[str, FileReuseRow] | None = None
+
+    @contextmanager
+    def reconciliation_snapshot(self) -> Iterator[None]:
+        """Share only compact index inputs within one read-only SQLite view."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self.read_snapshot():
+            if self._reconciliation_rows is not None:
+                yield
+                return
+            self._reconciliation_rows = {}
+            try:
+                yield
+            finally:
+                self._reconciliation_rows = None
+
+    def preload_reconciliation_rows(self, paths: Iterable[str]) -> None:
+        """Batch already selected members. Excess and missing paths use live lookups."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            rows = self._reconciliation_rows
+            if rows is None or len(rows) >= _MAX_RECONCILIATION_ROWS:
+                return
+            remaining = _MAX_RECONCILIATION_ROWS - len(rows)
+            missing = set(islice(paths, _MAX_RECONCILIATION_ROWS)).difference(rows)
+            if missing:
+                rows.update(self.file_reuse_rows(sorted(missing)[:remaining]))
+
+    def reconciliation_row(self, path: str) -> sqlite3.Row | FileReuseRow | None:
+        """The caller must still check live admission, digest and parser identity."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            rows = self._reconciliation_rows
+            if rows is not None and path in rows:
+                self._count_read("reconciliation_reuse")
+                return rows[path]
+            self._count_read("reconciliation_point_read")
+            if rows is None or len(rows) >= _MAX_RECONCILIATION_ROWS:
+                return self.file_row(path)
+            # Indirect imports can introduce a path after preloading.
+            # Retain only a positive projection in this same snapshot.
+            rows.update(self.file_reuse_rows((path,)))
+            return rows.get(path)
+
+    def _count_file_batch(self, name: str, size: int) -> None:
+        """Include one-path batches so diagnostics can expose individual queries."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        self._count_read(name)
+        if size == 1:
+            self._count_read("singleton_file_batches")
+
     def has_derived_nodes(self, path: str) -> bool:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
@@ -166,6 +224,7 @@ class WorkspaceMapQueryMixin:
             for start in range(0, len(unique), 500):
                 chunk = unique[start : start + 500]
                 values = ",".join(["(?)"] * len(chunk))
+                self._count_file_batch("file_reuse_batches", len(chunk))
                 # Drive indexed lookups from the already deduplicated batch.
                 # CROSS JOIN keeps the bounded path list in the outer loop.
                 cursor = self._db.execute(
