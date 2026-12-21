@@ -3,8 +3,6 @@
 ## Unreleased
 
 - Python child enumeration now covers the remaining common AST layouts, including suites, match patterns and f-string parts. Lexical scope construction no longer needs generic child walks for any native parent type.
-- Navigation coverage now reports a Python interpreter ceiling when parse failures occur under an interpreter below the nearest ancestor project's declared `requires-python` minimum, instead of leaving the exclusions unexplained.
-- Navigation profile target coverage now previews identified unresolved caller candidates with their search qualifications and counts call rows cut by the per-symbol call limit, instead of reporting only a candidate count and a limit boolean. Overlap samples report the eligible file count, how many files the limit left unscanned, and the first unscanned path. Skipped sampled files now also name the first skipped path.
 - Navigation diagnostics now break Python parse costs down by target measurement and overlap analysis. Caller analysis reuses a byte-bounded, operation-local snapshot memo revalidated by syntax key on every read, avoiding repeat parses after the session tree cache evicts.
 - Navigation profiles now derive Python call facts from the existing scope and call collections. One-pass overlap scans reuse matching syntax without evicting target trees for single-use inputs. Diagnostics show call projection work and Python parse costs.
 - Python traversal now reads 13 more common AST layouts directly, including function parameters and dictionary unpacking. Navigation diagnostics break down generic child walks by node type.
