@@ -24,10 +24,12 @@ MAX_REFERENCE_QUERY_ROWS = 1025
 # Digest, artifact key, visibility, module name and derived-node presence.
 FileReuseRow = tuple[str, str, str, str, bool]
 _MAX_RECONCILIATION_ROWS = 1024
+_MAX_CANDIDATE_SEARCHES = 512
+_CandidateKey = tuple[str, str | None, int]
 
 
-# Only complete, nonempty groups are reusable. Bound scalar rows as well
-# as their variable-size text (signatures can dwarf all other columns).
+# Independent limits for path groups and snapshot-local candidate probes.
+# Signatures can dwarf all other columns.
 _MAX_SYMBOL_ROWS = 8192
 _MAX_SYMBOL_TEXT_BYTES = 4 * 1024 * 1024
 
@@ -77,6 +79,54 @@ def _navigation_file_scope(
     )
 
 
+def _plain_probe(query: str, path: str | None, limit: int) -> bool:
+    # Preserve the SQL path for nonstandard inputs (e.g. 1.0 hashes like 1).
+    return (
+        type(query) is str
+        and (path is None or type(path) is str)
+        and type(limit) is int
+        and 1 <= limit <= 1024
+    )
+
+
+def _symbol_text_bytes(rows: list[dict]) -> int:
+    return sum(
+        len(value.encode("utf-8"))
+        for row in rows
+        for value in row.values()
+        if isinstance(value, str)
+    )
+
+
+@dataclass(slots=True)
+class _ReconciliationInputs:
+    """Raw inputs for one read-only view, never binding or freshness decisions."""
+
+    files: dict[str, FileReuseRow] = field(default_factory=dict)
+    probes: dict[_CandidateKey, list[dict]] = field(default_factory=dict)
+    rows: int = 0
+    text_bytes: int = 0
+
+    def retain_probe(self, key: _CandidateKey, rows: list[dict]) -> bool:
+        if (
+            len(self.probes) >= _MAX_CANDIDATE_SEARCHES
+            or self.rows + len(rows) > _MAX_SYMBOL_ROWS
+        ):
+            return False
+        query, path, _ = key
+        size = (
+            len(query.encode()) + len((path or "").encode()) + _symbol_text_bytes(rows)
+        )
+        if self.text_bytes + size > _MAX_SYMBOL_TEXT_BYTES:
+            return False
+        # Keep the entire ordered probe, including any truncation lookahead.
+        # SQLite columns are scalars. Never share mutable rows with callers.
+        self.probes[key] = [row.copy() for row in rows]
+        self.rows += len(rows)
+        self.text_bytes += size
+        return True
+
+
 @dataclass(slots=True)
 class _DecodedSymbols:
     """Disposable SQLite row decoding for one store and publication."""
@@ -98,12 +148,7 @@ class _DecodedSymbols:
     def retain(self, path: str, rows: list[dict]) -> None:
         if not rows or len(rows) > _MAX_SYMBOL_ROWS:
             return
-        size = sum(
-            len(value.encode("utf-8"))
-            for row in rows
-            for value in row.values()
-            if isinstance(value, str)
-        )
+        size = _symbol_text_bytes(rows)
         if size > _MAX_SYMBOL_TEXT_BYTES:
             return
         self.groups[path] = rows, size
@@ -116,29 +161,30 @@ class _DecodedSymbols:
 
 
 class WorkspaceMapQueryMixin:
-    _reconciliation_rows: dict[str, FileReuseRow] | None = None
+    _reconciliation_inputs: _ReconciliationInputs | None = None
 
     @contextmanager
     def reconciliation_snapshot(self) -> Iterator[None]:
-        """Share only compact index inputs within one read-only SQLite view."""
+        """Share bounded index inputs within one read-only SQLite view."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         with self.read_snapshot():
-            if self._reconciliation_rows is not None:
+            if self._reconciliation_inputs is not None:
                 yield
                 return
-            self._reconciliation_rows = {}
+            self._reconciliation_inputs = _ReconciliationInputs()
             try:
                 yield
             finally:
-                self._reconciliation_rows = None
+                self._reconciliation_inputs = None
 
     def preload_reconciliation_rows(self, paths: Iterable[str]) -> None:
         """Batch already selected members. Excess and missing paths use live lookups."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         with self._lock:
-            rows = self._reconciliation_rows
+            inputs = self._reconciliation_inputs
+            rows = inputs.files if inputs is not None else None
             if rows is None or len(rows) >= _MAX_RECONCILIATION_ROWS:
                 return
             remaining = _MAX_RECONCILIATION_ROWS - len(rows)
@@ -151,7 +197,8 @@ class WorkspaceMapQueryMixin:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         with self._lock:
-            rows = self._reconciliation_rows
+            inputs = self._reconciliation_inputs
+            rows = inputs.files if inputs is not None else None
             if rows is not None and path in rows:
                 self._count_read("reconciliation_reuse")
                 return rows[path]
@@ -376,10 +423,23 @@ class WorkspaceMapQueryMixin:
         """Look up visible occurrences, including a repeated Python lexical name."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
-        self._count_read("visible_symbol_candidates")
-        return self._visible_symbol_occurrences(
-            query, path=path, limit=limit, include_short_name=path is None
-        )
+        with self._lock:
+            inputs = self._reconciliation_inputs
+            if inputs is not None and not _plain_probe(query, path, limit):
+                inputs = None
+            key = query, path, limit
+            if inputs is not None:
+                probe = inputs.probes.get(key)
+                if probe is not None:
+                    self._count_read("visible_symbol_candidate_reuse")
+                    return [row.copy() for row in probe]
+            self._count_read("visible_symbol_candidates")
+            rows = self._visible_symbol_occurrences(
+                query, path=path, limit=limit, include_short_name=path is None
+            )
+            if inputs is not None and not inputs.retain_probe(key, rows):
+                self._count_read("visible_symbol_candidate_bypass")
+            return rows
 
     def _visible_symbol_occurrences(
         self, query: str, *, path: str | None, limit: int, include_short_name: bool
