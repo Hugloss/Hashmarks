@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object
+from contract_assertions import assert_object, assert_records
 from test_navigation_overlap_preview import _cursor
 from test_navigation_target_reuse import _fixture
 from test_structural_locality import _codemap, _write
@@ -272,3 +272,49 @@ def test_target_work_counts_nested_calls_beyond_the_span_limit(tmp_path: Path) -
         assert isinstance(elapsed, float) and 0 <= elapsed <= measurement
     assert "import resolution" in navigation_table(report)
     assert "invoke" not in json.dumps(report["diagnostics"])
+
+
+def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    prefix = "from service import produce\ndef run(items):\n"
+    _write(tmp_path, "caller.py", prefix + "    return produce([v for v in items])\n")
+    targets = ["service.py::produce"]
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        first = profile(targets, result_mode="diagnostics")
+        warm = profile(targets, result_mode="diagnostics")
+        assert first["profile"] == warm["profile"]
+        costs = assert_object(_read(first)["python_scopes"])
+        for name in (
+            "builds",
+            "scopes",
+            "nodes",
+            "reused_entries",
+            "rescanned_entries",
+        ):
+            value = costs[name]
+            assert isinstance(value, int) and value > 0
+        assert costs["bounded"] == 0
+        assert isinstance(costs["seconds"], float)
+        assert "Python scopes (included)" in navigation_table(first)
+        assert all(
+            value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
+        )
+        assert "Python scopes (included)" not in navigation_table(warm)
+        _write(
+            tmp_path,
+            "caller.py",
+            prefix + "    produce = items\n    return produce(items)\n",
+        )
+        changed = profile(targets, result_mode="diagnostics")
+        assert changed["profile"] == profile(targets)
+        assert _read(changed)["targets_reused"] is False
+
+    def callers(report: dict[str, object]) -> object:
+        (row,) = assert_records(assert_object(report["profile"])["targets"])
+        return assert_object(row["dimensions"])["target_exact_caller_count"]
+
+    assert callers(first) == 1
+    assert callers(changed) == 0

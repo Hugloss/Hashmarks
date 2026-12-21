@@ -203,6 +203,19 @@ Source-only helpers observe their supplied tree on each call.
 package conflicts. Structural locality still resolves every call site
 and applies the original reference, ambiguity and truncation rules.
 
+`PythonScopes` in `python_binding_scope.py` collects ordered writes during
+its existing node visit. Each direct statement or expression keeps its
+own write occurrences, including duplicates. Definition headers belong
+to the enclosing scope. The body gets its own collection. Classes,
+comprehensions, exception handlers, pattern matches and annotation-only
+assignments at module or class scope can require a full entry walk.
+For these cases the visitor discards the partial collection and uses
+the existing `python_exports.py` write rules for that entry.
+
+Binding qualification begins only after the entire syntax visit fits
+the node bound. The temporary collections are consumed during construction.
+They supply no subsequent read, alias resolution or freshness decision.
+
 ### Qualified source binding interpretation
 
 [`source.bindings()`](SOURCE_BINDINGS.md) extends Source's admitted-member

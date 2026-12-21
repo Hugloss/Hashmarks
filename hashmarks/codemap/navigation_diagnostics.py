@@ -6,6 +6,8 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 
+from .python_binding_scope import observe_scope_costs
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -65,15 +67,18 @@ def diagnosed_profile(
 ) -> dict[str, object]:
     """Pair only the accepted attempt's costs with the exact returned profile."""
 
-    def attempt(scope: ReadScope) -> tuple[dict[str, object], dict[str, object]]:
+    def attempt(
+        scope: ReadScope,
+    ) -> tuple[dict[str, object], dict[str, object], dict[str, int | float]]:
         scope._source_member_reads.elapsed_ns = 0
-        profile = measure(scope)
+        with observe_scope_costs() as costs:
+            profile = measure(scope)
         source: dict[str, object] = dict(scope.source_statistics())
         source.pop("active")
         source["seconds"] = scope._source_member_reads.elapsed_ns / 1e9
-        return profile, source
+        return profile, source, costs.record()
 
-    profile, source = reads.observe(
+    profile, source, scope_costs = reads.observe(
         attempt, diagnostics=True, expected_generation=publication.generation
     )
     validate_operation_response("navigation_profile", profile)
@@ -104,6 +109,7 @@ def diagnosed_profile(
                 "phase_seconds": phases,
                 "target_work": _target_work(receipt),
                 "source_reads": source,
+                "python_scopes": scope_costs,
                 "store_reads": receipt["store_reads"],
                 "targets_reused": "target_validation" in phases
                 and "target_measurement" not in phases,
