@@ -14,9 +14,12 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from itertools import chain
 from time import perf_counter_ns
 from typing import TYPE_CHECKING
 from weakref import ReferenceType, ref
+
+from hashmarks.python_ast_cache import known_python_children
 
 from .python_exports import (
     _binding_children,
@@ -49,6 +52,8 @@ class _ScopeCosts:
     scopes: int = 0
     reused_entries: int = 0
     rescanned_entries: int = 0
+    handler_lookups: int = 0
+    generic_walks: int = 0
     elapsed_ns: int = 0
 
     def record(self) -> dict[str, int | float]:
@@ -59,6 +64,8 @@ class _ScopeCosts:
             "scopes": self.scopes,
             "reused_entries": self.reused_entries,
             "rescanned_entries": self.rescanned_entries,
+            "handler_lookups": self.handler_lookups,
+            "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
 
@@ -490,7 +497,9 @@ class PythonScopes(ast.NodeVisitor):
         self._in_type = False
         self._entries: dict[PythonScope, list[_BodyEntry]] = {}
         self._current_writes: list[str] | None = None
-        costs = _scope_costs.get()
+        # Bound methods belong to this visitor only. Drop them on every exit.
+        self._handlers: dict[type[ast.AST], Callable[[ast.AST], None]] = {}
+        costs = self._costs = _scope_costs.get()
         started = perf_counter_ns() if costs is not None else 0
         try:
             self.visit(tree)
@@ -504,6 +513,8 @@ class PythonScopes(ast.NodeVisitor):
             self._qualify_scope_declarations()
             self._qualify_external_writes()
         finally:
+            self._handlers.clear()
+            self._costs = None
             if costs is not None:
                 costs.builds += 1
                 costs.nodes += len(self.nodes)
@@ -512,24 +523,47 @@ class PythonScopes(ast.NodeVisitor):
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
-            if (costs := _scope_costs.get()) is not None:
-                costs.bounded += 1
-            raise BindingObservationBound("Python syntax node bound")
+            self._node_limit()
         self.nodes.append(node)
         self.owners[node] = self.current
         if self._in_type:
             self.type_nodes.add(node)
-        if isinstance(node, (ast.Constant, ast.JoinedStr)) and self._argument_call:
+        if self._argument_call and isinstance(node, (ast.Constant, ast.JoinedStr)):
             self.literal_arguments[node] = self._argument_call
-        # Count every syntax node, including expression contexts, before
-        # bypassing generic visitor dispatch for nodes with no AST children.
+        # Contexts and operator leaves still spend the node budget and get owners.
         if not node._fields or isinstance(node, ast.Constant):
             return
         if isinstance(node, (ast.Attribute, ast.Subscript)) and isinstance(
             node.ctx, (ast.Store, ast.Del)
         ):
             self.mutation_candidates.append(node)
-        super().visit(node)
+        kind = type(node)
+        handler = self._handlers.get(kind)
+        if handler is None:
+            handler = self._resolve_handler(kind)
+        handler(node)
+
+    def _node_limit(self) -> None:
+        if self._costs is not None:
+            self._costs.bounded += 1
+        raise BindingObservationBound("Python syntax node bound")
+
+    def _resolve_handler(self, kind: type[ast.AST]) -> Callable[[ast.AST], None]:
+        if self._costs is not None:
+            self._costs.handler_lookups += 1
+        handler = getattr(self, "visit_" + kind.__name__, self.generic_visit)
+        self._handlers[kind] = handler
+        return handler
+
+    def generic_visit(self, node: ast.AST) -> None:
+        children = known_python_children(node)
+        if children is None:
+            if self._costs is not None:
+                self._costs.generic_walks += 1
+            super().generic_visit(node)
+            return
+        for child in children:
+            self.visit(child)
 
     def _visit_body(self) -> None:
         # Keep each write attached to its direct suite entry, even under
@@ -566,7 +600,7 @@ class PythonScopes(ast.NodeVisitor):
         self.mutation_candidates.append(node)
         self.visit(node.func)
         before = self._argument_call
-        for argument in (*node.args, *node.keywords):
+        for argument in chain(node.args, node.keywords):
             self._argument_call = (node, argument)
             self.visit(argument)
         self._argument_call = before

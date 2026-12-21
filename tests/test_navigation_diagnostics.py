@@ -293,12 +293,16 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
             "nodes",
             "reused_entries",
             "rescanned_entries",
+            "handler_lookups",
+            "generic_walks",
         ):
             value = costs[name]
             assert isinstance(value, int) and value > 0
         assert costs["bounded"] == 0
         assert isinstance(costs["seconds"], float)
-        assert "Python scopes (included)" in navigation_table(first)
+        table = navigation_table(first)
+        assert "Python scopes (included)" in table
+        assert "handler lookups" in table and "generic child walks" in table
         assert all(
             value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
         )

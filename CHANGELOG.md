@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python lexical scope construction reuses visitor methods within each tree and enumerates common child layouts directly. Navigation diagnostics now count handler lookups and generic child walks. Every visited node still counts toward the syntax limit.
 - Python caller analysis now collects lexical writes while visiting syntax. Navigation diagnostics show how many statements and expressions needed another walk, along with construction time, node counts and bound hits.
 - Navigation diagnostics now show call counts and nested timings for target graphs, callers, reverse references, call resolution, Python imports and exports, and verification evidence. Python import and caller analysis reuse ordered binding statements from the same parsed source.
 - First-request navigation reuses repeated visible-symbol searches within one read-only SQLite snapshot. Diagnostics count queries, reuses and budget bypasses. Each caller still resolves its own imports, ambiguity and freshness.
