@@ -1484,6 +1484,33 @@ Run `python -m pytest -q tests/test_repository_member_paths.py
 tests/test_repository_files_component.py tests/test_navigation_parent_admission.py`
 for parent reuse, pruning and live admission regressions.
 
+## Warm index reconciliation after PR #621
+
+On the frozen `88fb637` checkout, the production profile selected 16
+targets under `hashmarks` with wide previews and a 1,024-file overlap
+limit. Two warmed CPython 3.14.8 processes on Linux alternated request
+order on one CPU using separate copies of the same closed index.
+The times below cover nested stages of the same requests.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Reconcile discovered files | 26.91 ms | 24.52 ms | 64 of 64 |
+| Synchronization | 95.44 ms | 93.27 ms | 62 of 64 |
+| Full warm profile | 157.79 ms | 155.28 ms | 61 of 64 |
+
+The index compared the store's compact rows directly. The full profile
+avoided 1,778 temporary reuse records and 1,666 calls to the individual
+digest helper. Both versions performed all 1,778 artifact-key and reuse
+checks and the same 22,129 workspace metadata probes in order.
+
+A separate 1,005-file fixture forced the second of three digest batches
+to fail. Only those 500 files needed individual digest reads. Both
+versions retained the same workspace identity and rows. They also agreed
+after a same-size edit with preserved modification time, a rename, deletion,
+addition, partial sync and reopen. In `tests/test_large_repo_warm_reconciliation.py`,
+changing any one of the stored digest, artifact key, visibility, module
+name or derived-node presence prevents reuse until the index repairs it.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
