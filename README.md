@@ -362,6 +362,26 @@ hashmarks --workspace . map status
 
 This is useful for large repositories where a coding agent needs to understand projects, languages, areas, and freshness before deciding what source to inspect.
 
+### Where did index synchronization spend time?
+
+Run a navigation profile and inspect the latest completed sync in the same workspace and state directory.
+
+```bash
+hashmarks --workspace . navigation-profile --overlap
+hashmarks --workspace . map status
+```
+
+In `last_index_economics`, inspect `phase_seconds` for discovery, digest batches,
+compact row loading and file reconciliation. The four durations cover separate
+parts of synchronization. Other work, including publication, also takes time.
+`digest_batches` reports attempted batches, failed batches and how many files
+needed individual digest lookups. A fallback can succeed and can reuse a digest.
+
+`map sync` and Python's `cm.index.sync()` return the same fields under `economics`
+for that specific sync. Status can show a later sync from another caller.
+Older indexes may lack the breakdown until the next sync. These measurements
+do not establish freshness or change navigation evidence.
+
 ### Change impact analysis before editing
 
 Ask what depends on a file and which tests are structurally relevant:
