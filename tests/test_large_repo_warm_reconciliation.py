@@ -1,6 +1,7 @@
+import sqlite3
 from pathlib import Path
 from typing import Never
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -107,3 +108,40 @@ def test_compact_reuse_rows_match_per_path_authority(tmp_path: Path) -> None:
                 str(row["module_name"] or ""),
                 codemap.store.has_derived_nodes(path),
             )
+
+
+def test_compact_rows_stream_only_requested_paths_in_bounded_batches(
+    tmp_path: Path,
+) -> None:
+    requested = ["a.py", "m'iddle.py", "末尾.txt"]
+    for name in [*requested, "unrequested.py"]:
+        (tmp_path / name).write_text("VALUE = 1\n")
+    # One hit per batch, with missing paths on both sides of the middle hit.
+    paths = requested + [f"b{i}" for i in range(499)] + [f"n{i}" for i in range(499)]
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        db = cm.store._db
+        original_factory = db.row_factory
+        named_row = Mock(wraps=original_factory)
+        db.row_factory = named_row
+        previous_limit = db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, 500)
+        statements: list[str] = []
+        db.set_trace_callback(statements.append)
+        try:
+            assert cm.store.file_reuse_rows([""]) == {}
+            assert not statements
+            rows = cm.store.file_reuse_rows(reversed(paths + paths))
+            named_row.assert_not_called()
+            assert db.row_factory is named_row
+        finally:
+            db.row_factory = original_factory
+            db.set_trace_callback(None)
+            db.setlimit(sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER, previous_limit)
+        assert len(statements) == 3
+        assert set(rows) == set(requested)
+        assert rows["末尾.txt"][3] == ""
+        for path in requested:
+            row = cm.store.file_row(path)
+            assert row is not None
+            assert rows[path][0] == row["file_digest"]
+            assert rows[path][4] is True

@@ -165,22 +165,24 @@ class WorkspaceMapQueryMixin:
         with self._lock:
             for start in range(0, len(unique), 500):
                 chunk = unique[start : start + 500]
-                if not chunk:
-                    continue
-                placeholders = ",".join("?" for _ in chunk)
-                rows = self._db.execute(
-                    f"""SELECT f.path,f.file_digest,f.artifact_key,f.evidence_visibility,f.module_name,
+                values = ",".join(["(?)"] * len(chunk))
+                # Drive indexed lookups from the already deduplicated batch.
+                # CROSS JOIN keeps the bounded path list in the outer loop.
+                cursor = self._db.execute(
+                    f"""WITH wanted(path) AS (VALUES {values})
+                    SELECT f.path,f.file_digest,f.artifact_key,f.evidence_visibility,f.module_name,
                     EXISTS(SELECT 1 FROM derived_node d WHERE d.path=f.path)
-                    FROM file_map f WHERE f.path IN ({placeholders})""",
-                    tuple(chunk),
-                ).fetchall()
-                for row in rows:
-                    result[str(row[0])] = (
-                        str(row[1]),
-                        str(row[2]),
-                        str(row[3]),
-                        str(row[4] or ""),
-                        bool(row[5]),
+                    FROM wanted w CROSS JOIN file_map f ON f.path=w.path""",
+                    chunk,
+                )
+                cursor.row_factory = None
+                for path, digest, artifact, visibility, module, derived in cursor:
+                    result[str(path)] = (
+                        str(digest),
+                        str(artifact),
+                        str(visibility),
+                        str(module or ""),
+                        bool(derived),
                     )
         return result
 

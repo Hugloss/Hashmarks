@@ -1511,6 +1511,35 @@ addition, partial sync and reopen. In `tests/test_large_repo_warm_reconciliation
 changing any one of the stored digest, artifact key, visibility, module
 name or derived-node presence prevents reuse until the index repairs it.
 
+## Compact SQLite reads after PR #622
+
+PR #622 removed the second per-file reuse record from reconciliation.
+The store still wrapped each SQLite result in a named row and collected
+each batch in a list. The compact reader now iterates positional results
+directly. A parameterized `VALUES` clause supplies at most 500 distinct
+paths per query. SQLite looked up each path using the file map's primary
+key and checked derived evidence using the derived-node path index.
+
+On frozen `6dfb58c`, both versions returned the same 1,666 compact rows
+in four queries. The updated cursor created zero named-row wrappers,
+down from 1,666. Ten request sizes from zero through 1,666 produced
+identical row digests and query counts. The warm profile retained all
+1,778 reuse checks and 22,129 workspace metadata probes in order.
+
+Two warmed CPython 3.14.8 processes on Linux alternated request order
+on one CPU using separate copies of the same closed index. The production
+profile selected 16 targets under `hashmarks` with wide previews and a
+1,024-file overlap limit. The stages below are nested.
+
+| Median elapsed time | Before | Updated | Faster pairs |
+| --- | ---: | ---: | ---: |
+| Load compact rows | 6.54 ms | 5.42 ms | 64 of 64 |
+| Reconcile discovered files | 24.54 ms | 23.38 ms | 62 of 64 |
+| Full warm profile | 150.84 ms | 149.36 ms | 53 of 64 |
+
+Run `python -m pytest -q tests/test_large_repo_warm_reconciliation.py`
+for the five reuse conditions, digest fallback and query bounds.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

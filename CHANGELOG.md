@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Warm index reconciliation streams compact SQLite results in batches of up to 500 distinct paths. It avoids named-row wrappers and temporary result lists while preserving all five reuse checks.
 - Warm index reconciliation now compares compact index rows directly and uses individual digest reads only when a batch lacks a result. The same five reuse checks still apply to batch and single-file lookups.
 - Repository discovery prepares parent paths once for sibling files in ordinary directories. Every file still gets fresh checks for symlinks, nested checkouts and Python environments.
 - Warm navigation profiles now fetch indexed file rows in batches when rechecking targets and overlap groups. Each source still gets its live admission and revision checks.
