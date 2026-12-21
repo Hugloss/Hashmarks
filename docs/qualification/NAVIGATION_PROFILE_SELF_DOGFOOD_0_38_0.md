@@ -1636,6 +1636,41 @@ See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diag
 for counter definitions and `tests/test_navigation_first_reads.py` for
 the retention bound, source drift and concurrent publication checks.
 
+## Visible symbol searches after PR #626
+
+On frozen `f46cb00`, native diagnostics counted 1,586 visible-symbol
+lookups on the first request. An independent SQL trace found 221 distinct
+searches. All requested 65 rows. Of the distinct searches, 49 returned
+nothing and one reached the limit. The store now reuses exact probes
+only within the read-only snapshot for target measurement.
+
+| First accepted read | Before | Updated |
+| --- | ---: | ---: |
+| Visible-symbol SQL queries | 1,586 | 221 |
+| Searches served from the snapshot | 0 | 1,365 |
+| Candidate rows delivered to callers | 5,933 | 5,933 |
+| Revision checks | 4,644 | 4,644 |
+| Workspace metadata probes | 68,135 | 68,135 |
+
+A separate trace matched the ordered searches, returned rows, revision
+checks and metadata probes. All 11 requests reaching the limit kept
+the extra row used to detect truncation.
+
+Six alternating pairs ran on one Linux CPU with CPython 3.14.8. Each
+first request used a fresh process and a populated index of 1,669 files.
+The profile selected 16 targets under `hashmarks` with wide previews and
+a 1,024-file overlap limit. Median target measurement fell from 4.640
+to 4.368 seconds. Total time fell from 8.416 to 8.147 seconds. Both
+improved in all six pairs. Across 64 separate warm pairs, median time
+rose from 241.35 to 245.77 ms while median CPU time moved from 224.53
+to 224.41 ms. Host load increased during this series. Warm requests
+reused target measurements and issued no visible-symbol queries.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the counter definitions. `tests/test_navigation_candidate_reuse.py`
+covers caller-specific binding, bounded ambiguity, visibility changes,
+empty results and budget overflow.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
