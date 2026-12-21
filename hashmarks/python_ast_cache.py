@@ -638,6 +638,7 @@ __all__ = [
     "ast_cache_info",
     "clear_ast_cache",
     "iter_python_statement_contexts",
+    "observe_parse_costs",
     "observe_parse_phase",
     "parse_phase_costs",
     "parse_python_ast",

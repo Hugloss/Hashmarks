@@ -47,6 +47,14 @@ def test_streaming_reads_cached_syntax_without_displacing_it(
     assert (costs.hits, costs.misses, costs.streamed) == (1, 4, 3)
 
 
+def test_parse_observers_are_exported_by_the_syntax_owner() -> None:
+    # Diagnostics stay in the owning module; all three parse observers
+    # must be discoverable there, not only via direct attribute access.
+    for name in ("observe_parse_costs", "observe_parse_phase", "parse_phase_costs"):
+        assert name in syntax.__all__
+        assert callable(getattr(syntax, name))
+
+
 def test_parse_phase_merges_into_outer_total_and_is_noop_without_observer() -> None:
     with syntax.python_ast_session(), syntax.observe_parse_costs() as outer:
         with syntax.observe_parse_phase("target_measurement"):
