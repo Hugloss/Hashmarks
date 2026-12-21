@@ -1883,6 +1883,20 @@ and 4.1 s after). Overlap misses were unchanged. The 32-tree and
 8 MiB session limits, freshness revalidation, and call-fact counts
 (6,215 requests, 194 builds) are unchanged.
 
+## Remaining child layouts enumerated
+
+The self-profile still recorded 9,262 generic child walks across
+26 parent types, led by `FormattedValue`, `withitem`, `With`,
+`Raise` and `For`. Direct child layouts now cover those types,
+plus match patterns, suites, slices and the remaining expression
+forms. A differential check over every node in `hashmarks/` and
+`tests/` matched `ast.iter_child_nodes` exactly on Python 3.11
+and 3.14 (about 1.03 million covered nodes, zero mismatches).
+The same self-profile then recorded zero generic child walks,
+with parse misses, call-fact builds and phase times unchanged.
+This removes the last generic-walk class; it is not claimed as
+a wall-time improvement.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
