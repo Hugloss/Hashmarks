@@ -69,6 +69,12 @@ class _ParseCosts:
             "miss_seconds": self.elapsed_ns / 1e9,
         }
 
+    def absorb(self, other: _ParseCosts) -> None:
+        self.hits += other.hits
+        self.misses += other.misses
+        self.streamed += other.streamed
+        self.elapsed_ns += other.elapsed_ns
+
 
 @dataclass(slots=True)
 class _SourceTrees:
@@ -78,6 +84,7 @@ class _SourceTrees:
     size: int = 0
     active: bool = True
     costs: _ParseCosts | None = None
+    phase_costs: dict[str, _ParseCosts] = field(default_factory=dict)
 
     def get(self, key: tuple[str, str]) -> ast.Module | None:
         if not self.active or key not in self.entries:
@@ -97,6 +104,7 @@ class _SourceTrees:
 
     def clear(self) -> None:
         self.entries.clear()
+        self.phase_costs.clear()
         self.size = 0
         self.active = False
 
@@ -120,6 +128,48 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
         yield costs
     finally:
         trees.costs = previous
+
+
+@contextmanager
+def observe_parse_phase(phase: str) -> Iterator[_ParseCosts]:
+    """Record one phase's parse costs inside an enclosing diagnostics observer.
+
+    Without an enclosing observer this is a no-op, so production reads keep
+    the zero-cost ``costs is None`` path. With one, the phase counts are
+    merged into the enclosing total on exit and retained on the session
+    under ``phase`` for the diagnostics owner to report.
+    """
+    trees = _source_trees.get()
+    costs = _ParseCosts()
+    if trees is None or not trees.active or trees.costs is None:
+        yield costs
+        return
+    previous = trees.costs
+    trees.costs = costs
+    try:
+        yield costs
+    finally:
+        trees.costs = previous
+        previous.absorb(costs)
+        stored = trees.phase_costs.get(phase)
+        if stored is None:
+            trees.phase_costs[phase] = costs
+        else:
+            stored.absorb(costs)
+
+
+def parse_phase_costs() -> dict[str, dict[str, int | float]]:
+    """Report phase parse subtotals recorded on the active syntax session."""
+    trees = _source_trees.get()
+    if trees is None:
+        return {}
+    return {
+        name: trees.phase_costs[name].record()
+        for name in sorted(trees.phase_costs)
+        if trees.phase_costs[name].hits
+        or trees.phase_costs[name].misses
+        or trees.phase_costs[name].streamed
+    }
 
 
 def python_ast_signature() -> str:
@@ -584,6 +634,8 @@ __all__ = [
     "ast_cache_info",
     "clear_ast_cache",
     "iter_python_statement_contexts",
+    "observe_parse_phase",
+    "parse_phase_costs",
     "parse_python_ast",
     "python_ast_session",
     "python_ast_signature",

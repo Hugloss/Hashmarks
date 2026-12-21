@@ -14,7 +14,7 @@ from hashmarks._version import __version__
 from hashmarks.operation_contract import operation_schema, require_operation_mode
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
-from hashmarks.python_ast_cache import python_syntax_key
+from hashmarks.python_ast_cache import observe_parse_phase, python_syntax_key
 
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
@@ -267,6 +267,7 @@ def _target_measurements(
         structure.reads.diagnostic_phase("navigation.target_measurement"),
         structure.store.reconciliation_snapshot(),
         structure.imports._observe_call_inputs() as inputs,
+        observe_parse_phase("target_measurement"),
     ):
         target_paths = [locality_target_parts(target)[0] for target in targets]
         structure.store.preload_reconciliation_rows(target_paths)

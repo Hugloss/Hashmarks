@@ -14,6 +14,7 @@ from test_structural_locality import _codemap, _write
 from hashmarks import python_ast_cache as syntax
 from hashmarks.codemap import python_binding_scope
 from hashmarks.codemap import python_call_bindings as calls
+from hashmarks.codemap.import_resolution import _PythonCallInputs
 from hashmarks.codemap.python_bindings import PythonBindings
 from hashmarks.navigation_table import navigation_table
 
@@ -46,6 +47,25 @@ def test_streaming_reads_cached_syntax_without_displacing_it(
     assert (costs.hits, costs.misses, costs.streamed) == (1, 4, 3)
 
 
+def test_parse_phase_merges_into_outer_total_and_is_noop_without_observer() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as outer:
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"value = 1\n")
+            syntax.parse_python_ast(b"value = 1\n")
+        with syntax.observe_parse_phase("overlap_analysis"):
+            syntax.parse_python_ast(b"value = 2\n", retain_on_miss=False)
+        assert (outer.hits, outer.misses, outer.streamed) == (1, 2, 1)
+        phases = syntax.parse_phase_costs()
+        assert phases["target_measurement"]["hits"] == 1
+        assert phases["target_measurement"]["misses"] == 1
+        assert phases["overlap_analysis"]["misses"] == 1
+        assert phases["overlap_analysis"]["streamed"] == 1
+    with syntax.python_ast_session():
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"value = 3\n")
+        assert syntax.parse_phase_costs() == {}
+
+
 def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -70,7 +90,12 @@ def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     assert group["site_count"] == 5
     costs = _costs(report, "python_parsing")
     assert (costs["misses"], costs["hits"], costs["streamed"]) == (2, 3, 1)
+    by_phase = assert_object(costs["by_phase"])
+    overlap = assert_object(by_phase["overlap_analysis"])
+    assert isinstance(overlap["misses"], int) and overlap["misses"] >= 1
+    assert isinstance(overlap["streamed"], int) and overlap["streamed"] >= 1
     assert "Python parsing (included)" in navigation_table(report)
+    assert "overlap analysis" in navigation_table(report)
     assert not any(_costs(warm, "python_parsing").values())
 
 
@@ -161,3 +186,22 @@ def test_call_fact_measurements_are_local_to_the_accepted_profile(
     )
     assert not any(_costs(warm, "python_call_facts").values())
     assert "Python call facts (included)" in navigation_table(report)
+
+
+def test_call_input_snapshot_memo_survives_source_cache_clear_and_invalidates(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "caller.py", "def entry(): return 1\n")
+    inputs = _PythonCallInputs()
+    first = inputs.read(tmp_path, "caller.py")
+    syntax.clear_ast_cache()
+    # The stable-source cache is gone, but the operation-local memo still
+    # returns the same parsed snapshot after revalidating its syntax key.
+    assert inputs.read(tmp_path, "caller.py") is first
+    assert inputs.reusable
+    _write(tmp_path, "caller.py", "def entry(): return 42\n")
+    syntax.clear_ast_cache()
+    changed = inputs.read(tmp_path, "caller.py")
+    assert changed is not first
+    assert "42" in changed.source
+    assert not inputs.reusable

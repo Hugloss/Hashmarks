@@ -353,6 +353,17 @@ reader deliberately left out of the tree cache. It is included in
 another tree lookup. The counters exclude synchronization and do not
 establish source freshness. Both sections show zero work when unused.
 
+When a phase made a parse lookup, `python_parsing.by_phase` repeats the
+same four counters for `target_measurement` and `overlap_analysis`
+only. Phase subtotals merge into the total above, so the total can
+exceed their sum when other accepted-read work parses Python (for
+example coverage or selection). Caller analysis reads through an
+operation-local snapshot memo keyed by path and revalidated by
+`syntax_key` on every read; memo hits do not reach `parse_python_ast`
+and therefore appear in neither `hits` nor `misses`. The memo is
+byte-bounded, dropped with the enclosing read, and never establishes
+freshness.
+
 For Python caller analysis, `accepted_read.python_scopes` measures lexical
 scope construction during the accepted read. The elapsed time overlaps
 the stages above. Reusing previously computed call facts can avoid a

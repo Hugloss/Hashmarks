@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import (
     iter_python_scoped_statements,
+    observe_parse_phase,
     parse_python_ast,
 )
 
@@ -612,7 +613,10 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         return {**deepcopy(observation), **projected}
     structure._navigation_overlap_snapshot = None
 
-    with structure.reads.diagnostic_phase("navigation.overlap_analysis"):
+    with (
+        structure.reads.diagnostic_phase("navigation.overlap_analysis"),
+        observe_parse_phase("overlap_analysis"),
+    ):
         rows = structure.reads.file_rows(sample)
         # One pass over distinct paths. Avoid displacing target trees with
         # single-use parses, but allow repeated content to share a new tree.

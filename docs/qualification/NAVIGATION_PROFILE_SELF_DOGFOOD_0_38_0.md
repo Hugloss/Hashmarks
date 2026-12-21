@@ -1866,6 +1866,23 @@ See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diag
 for the measurement units. `tests/test_navigation_python_work.py` covers
 syntax boundaries, duplicate content, retention and qualified call sites.
 
+## Python parsing phase attribution and caller-input snapshot memo
+
+Phase attribution on frozen `fc5f040` split the 549 misses into
+293 in target measurement (305 tree hits) and 256 in overlap
+analysis (all streamed first-parses). Caller analysis now memoizes
+the stable source snapshot per path, byte-bounded at 8 MiB and
+revalidated by `syntax_key` on every read, so repeat reads return
+the memoized parse instead of re-parsing after the 32-tree session
+cache evicts. Four alternating fresh-state pairs on CPython 3.11
+(16 targets under `hashmarks`, overlap limit 1024, wide preview)
+recorded parse misses falling from 549 to 483 and tree hits from
+329 to 48 (memo hits do not reach the parser), with target
+measurement faster in all four pairs (medians about 5.9 s before
+and 4.1 s after). Overlap misses were unchanged. The 32-tree and
+8 MiB session limits, freshness revalidation, and call-fact counts
+(6,215 requests, 194 builds) are unchanged.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
