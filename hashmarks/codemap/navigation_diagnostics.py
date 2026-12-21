@@ -5,8 +5,10 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
+from hashmarks.python_ast_cache import observe_parse_costs
 
 from .python_binding_scope import observe_scope_costs
+from .python_call_bindings import observe_call_costs
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -71,14 +73,26 @@ def diagnosed_profile(
         scope: ReadScope,
     ) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
         scope._source_member_reads.elapsed_ns = 0
-        with observe_scope_costs() as costs:
+        with (
+            observe_scope_costs() as costs,
+            observe_call_costs() as calls,
+            observe_parse_costs() as parsing,
+        ):
             profile = measure(scope)
         source: dict[str, object] = dict(scope.source_statistics())
         source.pop("active")
         source["seconds"] = scope._source_member_reads.elapsed_ns / 1e9
-        return profile, source, costs.record()
+        return (
+            profile,
+            source,
+            {
+                "python_scopes": costs.record(),
+                "python_call_facts": calls.record(),
+                "python_parsing": parsing.record(),
+            },
+        )
 
-    profile, source, scope_costs = reads.observe(
+    profile, source, python_costs = reads.observe(
         attempt, diagnostics=True, expected_generation=publication.generation
     )
     validate_operation_response("navigation_profile", profile)
@@ -109,7 +123,7 @@ def diagnosed_profile(
                 "phase_seconds": phases,
                 "target_work": _target_work(receipt),
                 "source_reads": source,
-                "python_scopes": scope_costs,
+                **python_costs,
                 "store_reads": receipt["store_reads"],
                 "targets_reused": "target_validation" in phases
                 and "target_measurement" not in phases,
