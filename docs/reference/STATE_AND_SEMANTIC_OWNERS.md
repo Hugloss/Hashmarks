@@ -221,6 +221,13 @@ Scope-specific handlers continue to own definition headers, argument
 tracking and comprehension order. Every child passes through the same
 visit limit and scope assignment, including operators and contexts.
 
+The direct readers in `python_ast_cache` match both the concrete node
+class and its ordered `_fields` tuple. Each lookup checks the current
+node. Child sequences remain lazy, so a traversal can stop at its bound
+before reading later fields. Dictionary keys precede all values, even
+with unpacking. Required keyword-only parameters have no default node.
+The readers skip those empty slots and retain operator and context nodes.
+
 Binding qualification begins only after the entire syntax visit fits
 the node bound. The temporary collections are consumed during construction.
 They supply no subsequent read, alias resolution or freshness decision.

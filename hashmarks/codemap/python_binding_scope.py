@@ -53,11 +53,22 @@ class _ScopeCosts:
     reused_entries: int = 0
     rescanned_entries: int = 0
     handler_lookups: int = 0
-    generic_walks: int = 0
+    generic_walks_by_type: dict[str, int] = field(default_factory=dict)
     elapsed_ns: int = 0
 
-    def record(self) -> dict[str, int | float]:
-        return {
+    @property
+    def generic_walks(self) -> int:
+        return sum(self.generic_walks_by_type.values())
+
+    def generic_walk(self, node: ast.AST) -> None:
+        # Restrict labels to the native grammar. Never report custom class names.
+        kind = type(node)
+        name = kind.__name__ if getattr(ast, kind.__name__, None) is kind else "other"
+        counts = self.generic_walks_by_type
+        counts[name] = counts.get(name, 0) + 1
+
+    def record(self) -> dict[str, object]:
+        record: dict[str, object] = {
             "builds": self.builds,
             "bounded": self.bounded,
             "nodes": self.nodes,
@@ -68,6 +79,11 @@ class _ScopeCosts:
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.generic_walks_by_type:
+            record["generic_walks_by_type"] = dict(
+                sorted(self.generic_walks_by_type.items())
+            )
+        return record
 
 
 _scope_costs: ContextVar[_ScopeCosts | None] = ContextVar(
@@ -559,7 +575,7 @@ class PythonScopes(ast.NodeVisitor):
         children = known_python_children(node)
         if children is None:
             if self._costs is not None:
-                self._costs.generic_walks += 1
+                self._costs.generic_walk(node)
             super().generic_visit(node)
             return
         for child in children:

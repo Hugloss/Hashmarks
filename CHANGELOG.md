@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Python traversal now reads 13 more common AST layouts directly, including function parameters and dictionary unpacking. Navigation diagnostics break down generic child walks by node type.
 - Python lexical scope construction reuses visitor methods within each tree and enumerates common child layouts directly. Navigation diagnostics now count handler lookups and generic child walks. Every visited node still counts toward the syntax limit.
 - Python caller analysis now collects lexical writes while visiting syntax. Navigation diagnostics show how many statements and expressions needed another walk, along with construction time, node counts and bound hits.
 - Navigation diagnostics now show call counts and nested timings for target graphs, callers, reverse references, call resolution, Python imports and exports, and verification evidence. Python import and caller analysis reuse ordered binding statements from the same parsed source.

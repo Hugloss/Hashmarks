@@ -1778,6 +1778,47 @@ and 68,131 filesystem probes in order. See [navigation diagnostics](../reference
 for the counter definitions and `tests/test_python_scope_visitor.py` for
 native traversal equivalence, partial layouts and node limit checks.
 
+## Common Python child layouts after PR #630
+
+On frozen `12feeec`, the first profile recorded 52,946 generic child
+walks across 194 Python scope builds. The five most frequent parent
+types accounted for 24,284 of these walks.
+
+| Python AST type | Generic walks before | Generic walks after |
+| --- | ---: | ---: |
+| `keyword` | 6,179 | 0 |
+| `Expr` | 5,552 | 0 |
+| `Assert` | 4,711 | 0 |
+| `If` | 3,989 | 0 |
+| `arguments` | 3,853 | 0 |
+| Eight other newly supported types | 19,437 | 0 |
+| Remaining types | 9,225 | 9,225 |
+
+The updated observer enumerated children directly for 43,721 more
+parents. All 520,108 visits, 6,215 scopes and 6,474 visitor method
+lookups remained. Independent traces matched all 5,998 candidate rows,
+4,645 revision checks and 68,164 workspace metadata probes in order.
+
+Six rounds rotated the original build, the build with just the new
+diagnostics and the optimized build through every order on one Linux
+CPU with CPython 3.14.8. Each fresh process selected 16 targets under
+`hashmarks` from a populated index of 1,672 files. With overlap disabled,
+median scope construction fell from 586 to 575 ms against the original
+build, faster in every round. Median target measurement rose from 3.969
+to 3.985 seconds.
+
+Six alternating pairs enabled wide overlap previews with a 1,024-file
+limit. Median scope construction fell from 591 to 572 ms. Full first
+requests were faster in three pairs, with median time rising from 7.822
+to 7.854 seconds. Host load increased during this series. The measurements
+support a reduction in scope work. They show no consistent improvement
+in total request time.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the type breakdown. `tests/test_python_scope_visitor.py` compares
+native child order, scope ownership and every possible node limit on a
+fixture that includes the new layouts.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

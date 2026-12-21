@@ -69,7 +69,7 @@ def diagnosed_profile(
 
     def attempt(
         scope: ReadScope,
-    ) -> tuple[dict[str, object], dict[str, object], dict[str, int | float]]:
+    ) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
         scope._source_member_reads.elapsed_ns = 0
         with observe_scope_costs() as costs:
             profile = measure(scope)
