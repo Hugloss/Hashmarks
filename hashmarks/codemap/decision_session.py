@@ -165,6 +165,27 @@ def incomplete_decision_scoped(
     return _decision_scoped(method, allow_incomplete=True)
 
 
+def diagnostic_stage(
+    name: str,
+) -> Callable[[Callable[Concatenate[_S, _P], _R]], Callable[Concatenate[_S, _P], _R]]:
+    """Time nested component work without inspecting arguments or retaining source."""
+
+    def decorate(
+        method: Callable[Concatenate[_S, _P], _R],
+    ) -> Callable[Concatenate[_S, _P], _R]:
+        @wraps(method)
+        def wrapped(self: _S, *args: _P.args, **kwargs: _P.kwargs) -> _R:
+            owner = self.reads
+            if not owner._diagnostics_enabled:
+                return method(self, *args, **kwargs)
+            with owner.diagnostic_phase(name):
+                return method(self, *args, **kwargs)
+
+        return wrapped
+
+    return decorate
+
+
 def diagnostic_producer(
     method: Callable[Concatenate[_S, _P], _R],
 ) -> Callable[Concatenate[_S, _P], _R]:

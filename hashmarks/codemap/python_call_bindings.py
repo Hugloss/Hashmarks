@@ -20,8 +20,10 @@ from .model import symbol_occurrence_parts
 from .python_bindings import PythonBindings
 from .python_exports import (
     PythonExportBinding,
+    PythonExportBindings,
     python_class_member_binding,
     python_class_node,
+    python_export_bindings,
     python_import_target,
     python_reference_line,
     python_source_functions,
@@ -421,22 +423,26 @@ def python_import_member_changed(
 
 
 def python_direct_method(
-    snapshot: PythonAstSnapshot | None, class_name: str, member: str
+    snapshot: PythonAstSnapshot | None,
+    class_name: str,
+    member: str,
+    *,
+    absolute_path: str = "",
 ) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | None, bool]:
     """Qualify a declared member or report uncertainty before inheriting it."""
-    owner = (
-        python_class_node(snapshot.tree, class_name, require_unwrapped=True)
-        if snapshot
-        else None
-    )
-    if snapshot is None or owner is None:
+    if snapshot is None:
+        return None, True
+    exports = python_export_bindings(absolute_path, snapshot.identity, snapshot.tree)
+    owner = python_class_node(exports, class_name, require_unwrapped=True)
+    if owner is None:
         return None, True
     bindings = python_local_call_bindings(snapshot)
     if bindings.class_member_may_be_changed(owner, member):
         return None, True
-    kind, declaration = python_class_member_binding(owner, member)
+    observed = exports.class_scope(owner).binding(member)
+    declaration = observed.declaration
     if declaration is None:
-        return None, kind != "unknown"
+        return None, observed.kind != "unknown"
     if declaration.decorator_list and (
         isinstance(declaration, ast.ClassDef)
         or bindings.method_descriptor(declaration)
@@ -469,18 +475,24 @@ def _imported_initializer_changed(
 
 
 def python_initializer_effect(
-    snapshot: PythonAstSnapshot | None, class_name: str, member: str
+    snapshot: PythonAstSnapshot | None,
+    class_name: str,
+    member: str,
+    *,
+    absolute_path: str = "",
 ) -> PythonInitializerEffect:
     """Keep authored delegation separate from implicit base lookup."""
     if snapshot is None:
         return PythonInitializerEffect(True)
-    owner = python_class_node(snapshot.tree, class_name, require_unwrapped=True)
+    exports = python_export_bindings(absolute_path, snapshot.identity, snapshot.tree)
+    owner = python_class_node(exports, class_name, require_unwrapped=True)
     if owner is None:
         return PythonInitializerEffect(True)
     bindings = python_local_call_bindings(snapshot)
     if bindings.class_member_may_be_changed(owner, "__init__"):
         return PythonInitializerEffect(True)
-    kind, initializer = python_class_member_binding(owner, "__init__")
+    observed = exports.class_scope(owner).binding("__init__")
+    initializer = observed.declaration
     # A qualified builtin object contributes no instance member writes.
     bases = tuple(
         base for base in owner.bases if _position(base) not in bindings.object_bases
@@ -489,7 +501,9 @@ def python_initializer_effect(
         # An absent local binding permits inheritance. An assigned or
         # conditional initializer cannot prove the instance member unchanged.
         return PythonInitializerEffect(
-            kind != "unknown" or _imported_initializer_changed(snapshot, bases), bases
+            observed.kind != "unknown"
+            or _imported_initializer_changed(snapshot, bases),
+            bases,
         )
     writes = bindings.initializer_member_writes
     if (
@@ -531,7 +545,7 @@ class PythonMethodCall:
         )
 
     def receiver_method(
-        self, class_node: ast.ClassDef
+        self, class_node: ast.ClassDef, *, exports: PythonExportBindings | None = None
     ) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
         name, line = symbol_occurrence_parts(self.source_method)
         methods = [
@@ -544,7 +558,12 @@ class PythonMethodCall:
         if len(methods) != 1:
             return None
         method = methods[0]
-        if python_class_member_binding(class_node, name)[1] is not method:
+        selected = (
+            exports.class_scope(class_node).binding(name).declaration
+            if exports is not None
+            else python_class_member_binding(class_node, name)[1]
+        )
+        if selected is not method:
             return None
         positional = method.args.posonlyargs or method.args.args
         return method if positional and positional[0].arg == self.receiver else None

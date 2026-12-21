@@ -15,7 +15,7 @@ from hashmarks.operation_contract import (
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
-from .decision_session import ReadScopeOwner, decision_scoped
+from .decision_session import ReadScopeOwner, decision_scoped, diagnostic_stage
 from .model import EvidenceVisibility
 from .ownership.filesystem_lifecycle import locality_lifecycle
 from .python_call_bindings import (
@@ -29,8 +29,8 @@ from .python_call_bindings import (
 from .python_exports import (
     PythonExportBinding,
     python_class_node,
+    python_export_bindings,
     python_expression_call_scope,
-    python_function_body_binds,
     python_function_scope_binds,
 )
 from .repository_domains import is_test_path
@@ -322,11 +322,12 @@ class RepositoryStructure(ReadScopeOwner):
         if not path.endswith(".py") or not qualname:
             return None
         snapshot = self._python_snapshot(path)
-        return (
-            python_class_node(snapshot.tree, qualname, require_unwrapped=True)
-            if snapshot
-            else None
+        if snapshot is None:
+            return None
+        exports = python_export_bindings(
+            str(self.workspace / path), snapshot.identity, snapshot.tree
         )
+        return python_class_node(exports, qualname, require_unwrapped=True)
 
     def _python_class_bases(
         self,
@@ -451,7 +452,9 @@ class RepositoryStructure(ReadScopeOwner):
         method: str,
     ) -> tuple[list[dict[str, object]], bool]:
         snapshot = self._python_snapshot(path) if path.endswith(".py") else None
-        declaration, unresolved = python_direct_method(snapshot, class_qualname, method)
+        declaration, unresolved = python_direct_method(
+            snapshot, class_qualname, method, absolute_path=str(self.workspace / path)
+        )
         if declaration is None:
             return [], unresolved
         owners = [
@@ -477,7 +480,10 @@ class RepositoryStructure(ReadScopeOwner):
         if key in seen:
             return True
         effect = python_initializer_effect(
-            self._python_snapshot(path), class_name, member
+            self._python_snapshot(path),
+            class_name,
+            member,
+            absolute_path=str(self.workspace / path),
         )
         if effect.may_shadow or not effect.bases:
             return effect.may_shadow
@@ -513,17 +519,24 @@ class RepositoryStructure(ReadScopeOwner):
             or (snapshot := self._python_snapshot(source_path)) is None
         ):
             return None
-        # The source method remains authored even if decoration replaced its class.
-        class_node = python_class_node(snapshot.tree, call_target.class_qualname)
-        source_node = call_target.receiver_method(class_node) if class_node else None
-        if source_node is None or class_node is None:
+        exports = python_export_bindings(
+            str(self.workspace / source_path), snapshot.identity, snapshot.tree
+        )
+        # Decoration can replace the class without erasing its authored method.
+        owner_class = python_class_node(exports, call_target.class_qualname)
+        source_node = (
+            call_target.receiver_method(owner_class, exports=exports)
+            if owner_class
+            else None
+        )
+        if source_node is None:
             return None
         candidate_ids = sorted(_symbol_id(row) for row in candidates)
         bindings = python_local_call_bindings(snapshot)
         receiver = bindings.method_receiver(source_node, call_target.method, line)
         if receiver != call_target.receiver:
             return (None, candidate_ids, True) if receiver is None else None
-        if python_function_body_binds(source_node, call_target.receiver):
+        if exports.function_body_binds(source_node, call_target.receiver):
             return None, candidate_ids, True
 
         owner, unresolved = self._python_method_owner(
@@ -663,6 +676,7 @@ class RepositoryStructure(ReadScopeOwner):
             )
         return None, candidate_ids, kind in {"local", "ambiguous", "star"}, True
 
+    @diagnostic_stage("target.call_resolution")
     def _resolve_call_target(self, edge: Mapping[str, object]) -> LocalityCallTarget:
         target = str(edge.get("target") or "").strip()
         short = target.rsplit(".", 1)[-1]
@@ -719,6 +733,7 @@ class RepositoryStructure(ReadScopeOwner):
         unresolved = search.truncated or (bool(ids) and not dynamic)
         return None, ids, unresolved, search
 
+    @diagnostic_stage("target.callers")
     def _locality_callers(
         self, row: Mapping[str, object], *, ref_limit: int
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
@@ -728,20 +743,13 @@ class RepositoryStructure(ReadScopeOwner):
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
         for ref in refs:
-            (
-                resolved,
-                candidates,
-                repository_unresolved,
-                search,
-            ) = self._resolve_call_target(ref)
+            resolved, candidates, uncertain, search = self._resolve_call_target(ref)
             if resolved is None or _symbol_id(resolved) != target_id:
                 candidate_ids = list(candidates)
                 if not search.complete and target_id not in candidate_ids:
                     candidate_ids.append(target_id)
                     candidate_ids.sort()
-                if repository_unresolved and (
-                    target_id in candidate_ids or not search.complete
-                ):
+                if uncertain and (target_id in candidate_ids or not search.complete):
                     unresolved.append(
                         {
                             "path": str(ref.get("path") or ""),
@@ -892,23 +900,16 @@ class RepositoryStructure(ReadScopeOwner):
                 and edge.get("source") == row["qualname"]
             ]
             for edge in outgoing[:call_limit_per_symbol]:
-                (
-                    resolved,
-                    candidates,
-                    repository_unresolved,
-                    search,
-                ) = self._resolve_call_target(edge)
+                resolved, candidates, uncertain, search = self._resolve_call_target(
+                    edge
+                )
                 record = _locality_edge_record(
-                    symbol_id,
-                    edge,
-                    resolved,
-                    candidates,
-                    search=search,
+                    symbol_id, edge, resolved, candidates, search=search
                 )
                 edges.append(record)
                 if resolved is not None:
                     queue.append((resolved, depth + 1))
-                elif repository_unresolved:
+                elif uncertain:
                     unresolved_calls.append(record)
                 else:
                     external_calls.append(record)

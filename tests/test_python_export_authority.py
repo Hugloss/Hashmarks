@@ -210,3 +210,79 @@ def test_local_probe_does_not_inspect_unrelated_module_writes(tmp_path: Path) ->
     assert exports.binding("OTHER").kind == "local"
     with patch.object(python_exports, "_binding_writes", side_effect=AssertionError):
         assert exports.binding("OTHER").kind == "local"
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from a import value as alias\nfrom b import value as alias\n",
+        "from a import *\nfrom b import value as alias\n",
+        "from a import value as alias\nif flag:\n    from b import *\n",
+        "from a import value as alias\nalias: int\n",
+        "def first(arg=(alias := 2)): pass\n",
+        "class Holder:\n    global alias\n    alias = 3\n",
+        "def alias(): pass\nalias = None\ndef alias(): pass\n",
+        "from a import value as alias\nif flag:\n    del alias\n",
+        "import package.member as alias\nimport other.member\n",
+    ],
+)
+def test_export_index_preserves_complete_ordered_walk(source: str) -> None:
+    tree = ast.parse(source)
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    for query in ("alias", "other", "value", "missing"):
+        for line in (None, 1, 2, 4):
+            assert exports.binding(
+                query, before_line=line
+            ) == python_exports._export_binding(tree.body, query, before_line=line)
+
+
+def test_ordered_name_index_skips_unrelated_statements_without_caching_misses() -> None:
+    tree = ast.parse("import a\nfrom b import value as public\nimport c\n")
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    with patch.object(
+        python_exports,
+        "_statement_export_binding",
+        wraps=python_exports._statement_export_binding,
+    ) as observe:
+        assert exports.binding("public").targets == ("b.value",)
+        assert exports.binding("public", before_line=2).kind == "ambiguous"
+        for n in range(100):
+            assert exports.binding(f"missing{n}").kind == "unknown"
+    assert [call.args[0] for call in observe.call_args_list] == [tree.body[1]] * 2
+    assert set(exports._by_name) == {"a", "public", "c"}
+
+
+def test_class_lookups_reuse_only_the_selected_tree_and_namespace() -> None:
+    source = (
+        "class Outer:\n"
+        "    def member(self): pass\n"
+        "    class Inner:\n"
+        "        global escaped\n"
+        "        escaped = 1\n"
+        "        def member(self): pass\n"
+    )
+    tree = ast.parse(source)
+    origin = (1, 2, 3, 4, 5)
+    exports = python_export_bindings("/repo/mod.py", origin, tree)
+    outer = python_exports.python_class_node(exports, "Outer")
+    inner = python_exports.python_class_node(exports, "Outer.Inner")
+    assert outer is not None and inner is not None
+    assert exports.class_scope(inner).binding("escaped").kind == "ambiguous"
+    assert exports.class_scope(outer).binding("escaped").kind == "unknown"
+    assert exports.binding("escaped").kind == "ambiguous"
+    assert exports.class_scope(inner).binding("member").declaration is inner.body[-1]
+    with patch.object(python_exports, "_binding_writes", side_effect=AssertionError):
+        assert python_exports.python_class_node(exports, "Outer.Inner") is inner
+        assert exports.class_scope(outer).binding("member").declaration is outer.body[0]
+        assert (
+            exports.class_scope(inner).binding("member", before_line=6).kind
+            == "ambiguous"
+        )
+    other = ast.parse(source.replace("member", "renamed"))
+    updated = python_export_bindings("/repo/mod.py", origin, other)
+    current = python_exports.python_class_node(updated, "Outer.Inner")
+    assert current is not None and current is not inner
+    assert updated.class_scope(current).binding("member").kind == "unknown"
+    assert (
+        updated.class_scope(current).binding("renamed").declaration is current.body[-1]
+    )

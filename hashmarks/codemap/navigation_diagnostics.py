@@ -24,6 +24,19 @@ def _navigation_phases(receipt: dict[str, object]) -> dict[str, float]:
     }
 
 
+def _target_work(receipt: dict[str, object]) -> dict[str, dict[str, float | int]]:
+    """Inclusive nested costs. These must stay outside the disjoint phase totals."""
+    producers = cast("dict[str, dict[str, int]]", receipt["producers"])
+    return {
+        name.removeprefix("target."): {
+            "calls": stats["calls"],
+            "seconds": stats["inclusive_ns"] / 1e9,
+        }
+        for name, stats in producers.items()
+        if name.startswith("target.")
+    }
+
+
 def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
     return {
         "seconds": seconds,
@@ -89,6 +102,7 @@ def diagnosed_profile(
                 "generation": receipt["generation"],
                 "seconds": cast("int", receipt["wall_time_ns"]) / 1e9,
                 "phase_seconds": phases,
+                "target_work": _target_work(receipt),
                 "source_reads": source,
                 "store_reads": receipt["store_reads"],
                 "targets_reused": "target_validation" in phases

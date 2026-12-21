@@ -19,6 +19,7 @@ from hashmarks.python_ast_cache import (
     read_python_source,
 )
 
+from .decision_session import diagnostic_stage
 from .go_module_declaration import declared_go_module
 from .python_call_bindings import (
     python_import_member_changed,
@@ -363,6 +364,7 @@ class RepositoryImports:
                 return False
         return True
 
+    @diagnostic_stage("target.reverse_references")
     def _python_call_reference_candidates(
         self, row: Mapping[str, object], limit: int
     ) -> tuple[list[dict[str, object]], list[str]]:
@@ -494,6 +496,7 @@ class RepositoryImports:
             ),
         )
 
+    @diagnostic_stage("target.import_resolution")
     def _resolve_import_symbol_evidence(
         self,
         source_path: str,
@@ -965,6 +968,7 @@ class RepositoryImports:
         )
         return observed.kind, list(observed.targets)
 
+    @diagnostic_stage("target.export_observation")
     def _python_export_observation(
         self, facade_path: str, exported_name: str, *, before_line: int | None = None
     ) -> PythonExportBinding:

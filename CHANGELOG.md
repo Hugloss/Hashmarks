@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation diagnostics now show call counts and nested timings for target graphs, callers, reverse references, call resolution, Python imports and exports, and verification evidence. Python import and caller analysis reuse ordered binding statements from the same parsed source.
 - First-request navigation reuses repeated visible-symbol searches within one read-only SQLite snapshot. Diagnostics count queries, reuses and budget bypasses. Each caller still resolves its own imports, ambiguity and freshness.
 - First-request navigation batches indexed rows for targets, callers and overlap samples. Native diagnostics show full and compact batch queries, including single-path batches, and distinguish reused rows from individual revision lookups.
 - Navigation profiles now offer opt-in diagnostics in the CLI, Python and MCP. Inspect sync costs, selection, target and overlap work, source reuse and store reads for one request. The ordinary evidence packet and cursor rules stay unchanged.
