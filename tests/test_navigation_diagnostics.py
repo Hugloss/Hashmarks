@@ -138,6 +138,7 @@ def test_diagnostics_separate_abandoned_work_from_the_accepted_read(
     assert observation["abandoned_attempts"] == observation["reconciliations"] == 1
     read = _read(report)
     assert "target_validation" not in assert_object(read["phase_seconds"])
+    assert assert_object(assert_object(read["target_work"])["graph"])["calls"] == 1
     assert read["generation"] != assert_object(costs["sync"])["generation"]
 
 
@@ -208,3 +209,66 @@ def test_diagnostics_mcp_matches_the_default_profile(tmp_path: Path) -> None:
         asyncio.run(exercise())
     finally:
         close_sdk_server(server)
+
+
+def test_target_work_counts_nested_calls_beyond_the_span_limit(tmp_path: Path) -> None:
+    _write(tmp_path, "service.py", "def compute(): return 42\n")
+    _write(
+        tmp_path,
+        "client.py",
+        "from service import compute as invoke\n"
+        + "".join(f"def caller_{n}(): return invoke()\n" for n in range(80)),
+    )
+    with _codemap(tmp_path) as cm:
+        targets = ["service.py::compute"]
+        cm.index.sync()
+        imports = cm.structure.imports
+        with (
+            patch.object(
+                imports,
+                "_resolve_import_symbol_evidence",
+                wraps=imports._resolve_import_symbol_evidence,
+            ) as resolve,
+            patch.object(
+                imports,
+                "_python_export_observation",
+                wraps=imports._python_export_observation,
+            ) as exports,
+            patch.object(
+                cm.structure,
+                "_resolve_call_target",
+                wraps=cm.structure._resolve_call_target,
+            ) as calls,
+        ):
+            report = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+        warm = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+        assert (
+            report["profile"]
+            == warm["profile"]
+            == cm.structure.navigation_profile(targets)
+        )
+        assert _read(warm)["target_work"] == {}
+        assert "Target work" not in navigation_table(warm)
+    read = _read(report)
+    work = assert_object(read["target_work"])
+    expected = {
+        "graph": 1,
+        "verification": 1,
+        "callers": 1,
+        "reverse_references": 1,
+        "call_resolution": calls.call_count,
+        "import_resolution": resolve.call_count,
+        "export_observation": exports.call_count,
+    }
+    assert calls.call_count == 80 and exports.call_count > 256
+    phases = assert_object(read["phase_seconds"])
+    assert work.keys() == expected.keys() and work.keys().isdisjoint(phases)
+    measurement = phases["target_measurement"]
+    assert isinstance(measurement, float)
+    for name, count in expected.items():
+        stats = assert_object(work[name])
+        assert stats["calls"] == count
+        elapsed = stats["seconds"]
+        assert isinstance(elapsed, float) and 0 <= elapsed <= measurement
+    assert "import resolution" in navigation_table(report)
+    assert "invoke" not in json.dumps(report["diagnostics"])

@@ -80,6 +80,10 @@ class PythonExportBindings:
     """Read-only binding syntax within one already parsed file snapshot."""
 
     body: tuple[ast.stmt, ...]
+    _class: ast.ClassDef | None = None
+    _classes: dict[ast.ClassDef, PythonExportBindings] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
     _function_writes: dict[ast.FunctionDef | ast.AsyncFunctionDef, frozenset[str]] = (
         field(default_factory=dict, init=False, repr=False, compare=False)
     )
@@ -91,13 +95,40 @@ class PythonExportBindings:
         return MappingProxyType(
             {
                 statement: frozenset(
-                    _binding_writes(statement, annotation_targets_bind=False)
+                    _binding_writes(
+                        statement,
+                        include_class_globals=self._class is None,
+                        annotation_targets_bind=False,
+                    )
                 )
                 for statement in self.body
             }
         )
 
-    def _function_body_binds(
+    @cached_property
+    def _by_name(self) -> dict[str, list[ast.stmt]]:
+        # Index authored names only. A wildcard can compete at any position,
+        # so those scopes must retain the full ordered walk.
+        by_name: dict[str, list[ast.stmt]] = {}
+        for statement in self.body:
+            for name in self.writes[statement]:
+                by_name.setdefault(name, []).append(statement)
+        return by_name
+
+    @cached_property
+    def _globals(self) -> frozenset[str]:
+        return (
+            _class_global_names(self._class) if self._class is not None else frozenset()
+        )
+
+    def class_scope(self, node: ast.ClassDef) -> PythonExportBindings:
+        """Share only syntax of a class selected from this same tree."""
+        with _export_lock:
+            if node not in self._classes:
+                self._classes[node] = PythonExportBindings(tuple(node.body), node)
+            return self._classes[node]
+
+    def function_body_binds(
         self, function: ast.FunctionDef | ast.AsyncFunctionDef, name: str
     ) -> bool:
         # Retain at most one complete set per queried declaration in this tree.
@@ -122,7 +153,10 @@ class PythonExportBindings:
         # This owner describes import syntax. The call and binding observers
         # qualify actual member writes, including aliases and shadowing, against
         # the same snapshot. A same-spelled receiver alone proves no mutation.
-        return _export_binding(self.body, name, self.writes, before_line=before_line)
+        if name in self._globals:
+            return PythonExportBinding("ambiguous")
+        statements = self.body if "*" in self._by_name else self._by_name.get(name, ())
+        return _export_binding(statements, name, self.writes, before_line=before_line)
 
 
 # Do not extend a parsed module's lifetime with a second strong cache key.
@@ -143,6 +177,8 @@ def python_export_bindings(
     Path, full parser-snapshot identity and the actual tree bind this disposable
     acceleration. Source-only APIs remain uncached and observe their input tree.
     """
+    if not absolute_path:
+        return PythonExportBindings(tuple(tree.body))
     origin = absolute_path, source_identity
     with _export_lock:
         cached = _export_indexes.get(tree)
@@ -526,7 +562,7 @@ def python_function_scope_binds(
             exports = python_export_bindings(
                 absolute_path, snapshot.identity, snapshot.tree
             )
-        if exports._function_body_binds(function, name):
+        if exports.function_body_binds(function, name):
             return True
     return False
 
@@ -600,30 +636,26 @@ def _assignment_binds(node: ast.stmt, name: str) -> bool:
 def python_class_export_binding(
     node: ast.ClassDef, name: str, *, before_line: int | None = None
 ) -> PythonExportBinding:
-    if name in _class_global_names(node):
-        return PythonExportBinding("ambiguous")
-    writes = {
-        statement: frozenset(
-            _binding_writes(
-                statement, include_class_globals=False, annotation_targets_bind=False
-            )
-        )
-        for statement in node.body
-    }
-    return _export_binding(node.body, name, writes, before_line=before_line)
+    # Source-only observations must see any mutation of the supplied AST.
+    return PythonExportBindings(tuple(node.body), node).binding(
+        name, before_line=before_line
+    )
 
 
 def python_class_node(
-    tree: ast.Module, qualname: str, *, require_unwrapped: bool = False
+    tree: ast.Module | PythonExportBindings,
+    qualname: str,
+    *,
+    require_unwrapped: bool = False,
 ) -> ast.ClassDef | None:
-    """Locate a declaration; a call through its published path must qualify every component."""
+    """Qualify every component against the same source, including nested classes."""
+    exports = (
+        PythonExportBindings(tuple(tree.body)) if isinstance(tree, ast.Module) else tree
+    )
     selected: ast.ClassDef | None = None
     for part in qualname.split("."):
-        binding = (
-            _export_binding(tree.body, part)
-            if selected is None
-            else python_class_export_binding(selected, part)
-        )
+        scope = exports if selected is None else exports.class_scope(selected)
+        binding = scope.binding(part)
         if not isinstance(binding.declaration, ast.ClassDef) or (
             require_unwrapped and not binding.unwrapped_declaration
         ):

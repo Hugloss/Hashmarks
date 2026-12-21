@@ -188,6 +188,21 @@ construction, and exercises renamed bypass controls. Behavioral source and
 verification regressions separately prove that parser unavailability and
 comment/string decoys cannot revive the retired structural fallbacks.
 
+### Python import and caller syntax
+
+`PythonExportBindings` in `python_exports.py` indexes statements by
+the names they can write, in source order. The same snapshot can reuse
+class bodies and complete function write sets. A wildcard requires the
+full ordered scope. Module and class global writes have separate rules.
+The index grows with the admitted syntax, independent of how many absent
+names a consumer asks about.
+
+Reuse stays bound to the parser tree, absolute path and source identity.
+Source-only helpers observe their supplied tree on each call.
+`RepositoryImports` still checks current source, alias witnesses and
+package conflicts. Structural locality still resolves every call site
+and applies the original reference, ambiguity and truncation rules.
+
 ### Qualified source binding interpretation
 
 [`source.bindings()`](SOURCE_BINDINGS.md) extends Source's admitted-member

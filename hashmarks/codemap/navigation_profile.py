@@ -120,9 +120,11 @@ def _qualified_graph(
 def _measure(
     structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
 ) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
-    nodes, edges, unresolved, external = _qualified_graph(structure, target, reuse)
+    with structure.reads.diagnostic_phase("target.graph"):
+        nodes, edges, unresolved, external = _qualified_graph(structure, target, reuse)
     root = nodes[0]  # Structural locality orders nodes by depth, starting at zero.
-    verification = structure._locality_verification(root, reuse)
+    with structure.reads.diagnostic_phase("target.verification"):
+        verification = structure._locality_verification(root, reuse)
     verifiers = verification.impact | verification.callers
     preview = nsmallest(
         _VERIFIER_PREVIEW, verifiers, key=lambda p: (p not in verification.callers, p)

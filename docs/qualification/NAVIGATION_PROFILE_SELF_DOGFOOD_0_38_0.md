@@ -1671,6 +1671,39 @@ for the counter definitions. `tests/test_navigation_candidate_reuse.py`
 covers caller-specific binding, bounded ambiguity, visibility changes,
 empty results and budget overflow.
 
+## Target analysis after PR #627
+
+On frozen `8de15da`, the first native profile measured 4.43 seconds in
+`target_measurement`. It selected 16 targets under `hashmarks` from
+a populated index of 1,670 files, with wide overlap previews and a
+1,024-file limit. The new `accepted_read.target_work` breakdown recorded
+93 caller analyses, 1,586 call resolutions, 1,144 Python import resolutions
+and 4,042 export observations. Those counts stayed the same after the change.
+
+The repeated work was inside the binding lookup. The syntax owner now
+considers the ordered statements that can write the requested name and
+shares class projections in the same parsed tree. Scopes with wildcard
+writes still require the complete walk. Separate CPython 3.14.8 profiles
+with overlap disabled counted the following function calls.
+
+| Operation | Before | Updated |
+| --- | ---: | ---: |
+| `_statement_export_binding` | 146,867 | 4,040 |
+| `_import_from_binding` | 42,035 | 1,372 |
+| `_binding_writes`, including recursive calls | 453,292 | 329,721 |
+| `_read_python_ast`, including parser hits | 7,796 | 7,796 |
+
+With overlap enabled, independent traces matched all 5,933 candidate
+rows in order, 4,644 revision checks and 68,140 workspace metadata probes.
+Six comparison rounds rotated the original build, the build with only
+diagnostics added and the optimized build through every order. Host load
+varied substantially during this series, so the operation counts are the
+more reliable measure of avoided work.
+
+See [navigation diagnostics](../reference/STRUCTURAL_LOCALITY.md#navigation-diagnostics)
+for the nested timing definitions and `tests/test_python_export_authority.py`
+for equivalence with the complete ordered binding walk.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
