@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import sys
 from pathlib import Path
 from unittest.mock import patch
 
@@ -247,6 +248,52 @@ def test_syntax_bound_is_reported_without_recovering_call_edges(
     assert profile["negative_evidence_admissible"] is False
 
 
+@pytest.mark.skipif(
+    sys.version_info >= (3, 12), reason="PEP 695 syntax parses on Python 3.12+"
+)
+def test_parse_failures_report_interpreter_ceiling_below_declared_floor(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "pkg/pyproject.toml",
+        '[project]\nname = "demo"\nversion = "0.1.0"\nrequires-python = ">=3.12,<3.15"\n',
+    )
+    _write(tmp_path, "pkg/src/ok.py", "def ok():\n    return 1\n")
+    _write(tmp_path, "pkg/src/new_syntax.py", "type Alias = int\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(
+            cm.structure.navigation_profile(path="pkg/src")["coverage"]
+        )
+    assert coverage["excluded_files"] == {"parse-failed": 1}
+    assert coverage["python_interpreter_ceiling"] == {
+        "interpreter": ".".join(str(part) for part in sys.version_info[:3]),
+        "declared_requires_python": ">=3.12,<3.15",
+        "declared_minimum": "3.12",
+        "manifest_path": "pkg/pyproject.toml",
+        "parse_failed_files": 1,
+    }
+
+
+@pytest.mark.skipif(
+    sys.version_info >= (3, 12), reason="PEP 695 syntax parses on Python 3.12+"
+)
+def test_parse_failures_without_ceiling_when_floor_satisfied(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        "pkg/pyproject.toml",
+        '[project]\nname = "demo"\nversion = "0.1.0"\nrequires-python = ">=3.11"\n',
+    )
+    _write(tmp_path, "pkg/src/ok.py", "def ok():\n    return 1\n")
+    _write(tmp_path, "pkg/src/new_syntax.py", "type Alias = int\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(
+            cm.structure.navigation_profile(path="pkg/src")["coverage"]
+        )
+    assert coverage["excluded_files"] == {"parse-failed": 1}
+    assert "python_interpreter_ceiling" not in coverage
+
+
 def test_nested_default_owners_and_empty_group_previews(tmp_path: Path) -> None:
     _write(tmp_path, "settings.py", "TIMEOUT = 4\n")
     _write(
@@ -284,3 +331,22 @@ def test_syntactic_call_does_not_authorize_an_indexed_typescript_call(
     )
     assert rendered.split()[5:7] == ["?", "?"]
     assert profile["negative_evidence_admissible"] is False
+
+
+def test_interpreter_floor_requires_qualified_nearest_manifest(tmp_path: Path) -> None:
+    _write(tmp_path, "pyproject.toml", '[project]\nrequires-python = ">=99"\n')
+    _write(tmp_path, "pkg/src/broken.py", "def broken(:\n")
+    with _codemap(tmp_path) as cm:
+
+        def coverage() -> dict[str, object]:
+            return assert_object(
+                cm.structure.navigation_profile(path="pkg/src")["coverage"]
+            )
+
+        assert "python_interpreter_ceiling" in coverage()
+        _write(tmp_path, "pkg/pyproject.toml", "#" * (256 * 1024 + 1))
+        assert "python_interpreter_ceiling" not in coverage()
+        _write(
+            tmp_path, "pkg/pyproject.toml", '[project]\nrequires-python = ">=99,<3"\n'
+        )
+        assert "python_interpreter_ceiling" not in coverage()

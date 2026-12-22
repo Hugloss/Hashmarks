@@ -65,6 +65,8 @@ if TYPE_CHECKING:
         validate_native_consumer_bundle as validate_native_consumer_bundle,
     )
     from .identity import RepositoryIdentity as RepositoryIdentity
+    from .locality_projection import LocalityEvidence as LocalityEvidence
+    from .locality_projection import locality_evidence as locality_evidence
     from .navigation_overlap_evidence import (
         OVERLAP_EVIDENCE_FAMILIES as OVERLAP_EVIDENCE_FAMILIES,
     )
@@ -99,6 +101,8 @@ __all__ = [
     "overlap_evidence_pages",
     "NavigationTargetEvidence",
     "navigation_target_evidence",
+    "LocalityEvidence",
+    "locality_evidence",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
@@ -151,6 +155,8 @@ def __getattr__(name: str) -> object:
         "overlap_evidence_pages",
         "NavigationTargetEvidence",
         "navigation_target_evidence",
+        "LocalityEvidence",
+        "locality_evidence",
     }:
         from importlib import import_module
 
@@ -165,6 +171,8 @@ def __getattr__(name: str) -> object:
             "overlap_evidence_pages": ".navigation_overlap_evidence",
             "NavigationTargetEvidence": ".navigation_target_projection",
             "navigation_target_evidence": ".navigation_target_projection",
+            "LocalityEvidence": ".locality_projection",
+            "locality_evidence": ".locality_projection",
         }[name]
         return getattr(import_module(owner, __name__), name)
     if name == "native_producer_implementation_identity":

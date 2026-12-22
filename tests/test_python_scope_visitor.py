@@ -190,6 +190,59 @@ def f(a, /, b=one, *rest, required, optional=two, **extra):
     assert costs.generic_walks == 0
 
 
+def test_suite_and_match_layouts_preserve_native_order_without_generic_walks() -> None:
+    tree = parse_python_ast(
+        """async def collect(items, opts):
+    total = 0
+    with open("x") as fh, ctx() as other:
+        total += len(items)
+    for i, v in enumerate(items):
+        total += v
+    while total < 10:
+        total += 1
+    try:
+        result = await fetch(items[0:2], *items, **opts)
+    except ValueError as err:
+        raise RuntimeError("bad") from err
+    except (TypeError, KeyError):
+        result = {i: v for i, v in enumerate(items)}
+    else:
+        result = {*items}
+    finally:
+        pass
+    data = f"{result!r:>10} {total}"
+    return result if total else None
+
+def gen(data):
+    yield 1
+    yield from range(2)
+    if (n := len([1])):
+        print(n)
+    del data
+    match data:
+        case [first, *rest] if first:
+            return first
+        case {"key": value, **others}:
+            return value
+        case Point(x=px, y=py):
+            return px
+        case 42 | 43:
+            return 0
+        case _:
+            return None
+"""
+    )
+    for node in ast.walk(tree):
+        children = known_python_children(node)
+        if children is not None:
+            assert list(children) == list(ast.iter_child_nodes(node))
+    _, expected = _events(_NativeDispatch, tree)
+    with lexical.observe_scope_costs() as costs:
+        _, actual = _events(lexical.PythonScopes, tree)
+    assert actual == expected
+    assert costs.generic_walks == 0
+
+
 def test_parameter_walk_keeps_later_default_lists_lazy() -> None:
     class Defaults(list[ast.expr | None]):
         def __iter__(self) -> Iterator[ast.expr | None]:
