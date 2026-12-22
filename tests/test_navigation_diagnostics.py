@@ -298,18 +298,18 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
             "reused_entries",
             "rescanned_entries",
             "handler_lookups",
-            "generic_walks",
         ):
             value = costs[name]
             assert isinstance(value, int) and value > 0
+        # Every parent type in this fixture has a direct child layout.
+        assert costs["generic_walks"] == 0
+        assert "generic_walks_by_type" not in costs
         assert costs["bounded"] == 0
         assert isinstance(costs["seconds"], float)
         table = navigation_table(first)
         assert "Python scopes (included)" in table
         assert "handler lookups" in table and "generic child walks" in table
-        assert costs["generic_walks_by_type"] == {"IfExp": 1}
-        assert costs["generic_walks"] == 1
-        assert "Most frequent generic walks  IfExp 1" in table
+        assert "Most frequent generic walks" not in table
         assert all(
             value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
         )

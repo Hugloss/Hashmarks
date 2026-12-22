@@ -11,6 +11,8 @@ EXPECTED_PUBLIC = {
     "overlap_evidence_pages",
     "NavigationTargetEvidence",
     "navigation_target_evidence",
+    "LocalityEvidence",
+    "locality_evidence",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",

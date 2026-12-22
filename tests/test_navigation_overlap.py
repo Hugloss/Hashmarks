@@ -131,6 +131,59 @@ def test_overlap_reports_limits_and_omissions(
     assert assert_object(limited["overlap"])["files_skipped"] == 5
 
 
+def test_overlap_quantifies_the_unscanned_file_tail(tmp_path: Path) -> None:
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        limited = cm.structure.navigation_profile(overlap=True, overlap_file_limit=2)
+        full = cm.structure.navigation_profile(overlap=True)
+    overlap = assert_object(limited["overlap"])
+    assert overlap["files_eligible"] == 3
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "gamma.py"
+    assert overlap["more_files"] is True
+    full_overlap = assert_object(full["overlap"])
+    assert full_overlap["files_eligible"] == 3
+    assert full_overlap["files_unscanned"] == 0
+    assert full_overlap["first_unscanned_path"] is None
+    assert full_overlap["more_files"] is False
+
+
+def test_overlap_reports_first_skipped_path_under_byte_budget(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        with patch.object(navigation_overlap, "_MAX_BYTES", 0):
+            limited = cm.structure.navigation_profile(overlap=True)
+        full = cm.structure.navigation_profile(overlap=True)
+    overlap = assert_object(limited["overlap"])
+    assert overlap["files_skipped"] == 3
+    assert overlap["skip_reasons"] == {"source-size-bound": 3}
+    assert overlap["first_skipped_path"] == "alpha.py"
+    assert assert_object(full["overlap"])["first_skipped_path"] is None
+
+
+def test_explicit_target_overlap_quantifies_truncated_target_files(
+    tmp_path: Path,
+) -> None:
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(
+            ["alpha.py::run", "beta.py::run", "gamma.py::run"],
+            overlap=True,
+            overlap_file_limit=2,
+        )
+    overlap = assert_object(profile["overlap"])
+    assert overlap["scope"] == "target-files"
+    assert overlap["files_eligible"] == 3
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "gamma.py"
+    assert overlap["more_files"] is True
+
+
 def test_terminal_profile_counts_whole_files_and_keeps_distinct_bodies(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -221,3 +274,44 @@ def test_class_only_members_contribute_names_across_languages(tmp_path: Path) ->
         )
     assert _groups(overlap, "symbol_names")[0]["shared_terms"] == "invoice item"
     assert not _groups(overlap, "python_bodies")
+
+
+def test_reused_sample_reports_only_current_explicit_paths(tmp_path: Path) -> None:
+    for name in ("a", "b", "c", "d"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n" + "LIMIT = 1\n" * 8)
+
+    with _codemap(tmp_path) as cm:
+
+        def profile(last: str) -> dict[str, object]:
+            return cm.structure.navigation_profile(
+                ["a.py::run", "b.py::run", f"{last}.py::run"],
+                overlap=True,
+                overlap_file_limit=2,
+            )
+
+        first = profile("c")
+        assert assert_object(first["overlap"])["first_unscanned_path"] == "c.py"
+        assert cm.structure._navigation_overlap_snapshot is not None
+        second = profile("d")
+        assert assert_object(second["overlap"])["first_unscanned_path"] == "d.py"
+        assert "c.py" not in json.dumps(second)
+
+
+def test_overlap_tail_counts_only_admitted_files(tmp_path: Path) -> None:
+    _write(tmp_path, "a.py", "def run(): pass\n")
+    _write(tmp_path, "b.py", "def broken(:\n")
+    _write(tmp_path, "c.py", "def hidden(): pass\n")
+    _write(tmp_path, "d.css", ".name {}\n")
+    _write(tmp_path, "e.py", "LIMIT = 1\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="c.py"\nvisibility="deny"\n',
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(overlap=True, overlap_file_limit=1)
+    overlap = assert_object(profile["overlap"])
+    assert overlap["files_eligible"] == 2
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "e.py"
+    assert "c.py" not in json.dumps(profile)

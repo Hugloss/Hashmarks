@@ -133,7 +133,11 @@ def test_detached_pages_retain_partial_sample_and_requested_family(
         "files_observed": 6,
         "files_skipped": 0,
         "skip_reasons": {},
+        "first_skipped_path": None,
         "scanned_path_range": ["source0.py", "source5.py"],
+        "files_eligible": 7,
+        "files_unscanned": 1,
+        "first_unscanned_path": "source6.py",
         "more_files": True,
         "body_limit_count": 0,
         "body_shape_exclusions": {"trivial": 6},
@@ -158,6 +162,7 @@ def test_sample_preserves_only_disclosed_qualifications(tmp_path: Path) -> None:
     assert not view.groups and view.sample["more_files"] is True
     assert view.sample["files_observed"] == 0 and view.sample["files_skipped"] == 1
     assert view.sample["skip_reasons"] == {"source-size-bound": 1}
+    assert view.sample["first_skipped_path"] == "src/settings_0.py"
     assert view.negative_evidence_admissible is False
     assert "invalid_symbol_span_count" not in view.sample
     assert "unrelated_metadata" not in view.sample

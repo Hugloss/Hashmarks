@@ -64,7 +64,12 @@ def _limits(target: dict[str, object]) -> list[str]:
     coverage = cast("dict[str, object]", target["coverage"])
     limits = []
     if coverage["call_limit_reached"]:
-        limits.append("calls")
+        truncated = coverage.get("call_limit_truncated_rows")
+        limits.append(
+            f"calls ({truncated} truncated)"
+            if type(truncated) is int and truncated > 0
+            else "calls"
+        )
     if coverage["candidate_search_bounded"]:
         limits.append("candidates")
     if not coverage["caller_reference_bound_complete"]:
@@ -168,6 +173,18 @@ def _group_row(group: dict[str, object], prefix: str) -> str:
     return f"  {title}{count}{syntax}  {locations}{more}"
 
 
+def _first_path_lines(detail: dict[str, object]) -> list[str]:
+    lines = []
+    for key, label in (
+        ("first_unscanned_path", "First unscanned"),
+        ("first_skipped_path", "First skipped"),
+    ):
+        value = detail.get(key)
+        if isinstance(value, str):
+            lines.append(f"{label}: {_safe(value)}")
+    return lines
+
+
 def _overlap_scope(
     detail: dict[str, object], selection: dict[str, object]
 ) -> tuple[list[str], str]:
@@ -177,11 +194,19 @@ def _overlap_scope(
     prefix = (
         f"{path}/" if path and path != "." and scanned and scanned[0] != path else ""
     )
+    unscanned = detail.get("files_unscanned")
     lines = [
         f"Overlap in {detail['files_observed']} files, {detail['files_skipped']} skipped"
-        + (" (file limit reached)" if detail["more_files"] else "")
+        + (
+            f" (file limit reached: {unscanned} more files unscanned)"
+            if detail["more_files"] and type(unscanned) is int and unscanned > 0
+            else " (file limit reached)"
+            if detail["more_files"]
+            else ""
+        )
         + f", {detail['body_limit_count']} exact bodies over the limit"
     ]
+    lines.extend(_first_path_lines(detail))
     page_bounds = detail.get("bounds")
     if isinstance(page_bounds, dict) and page_bounds.get("preview") == "wide":
         lines.append(
@@ -306,6 +331,15 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
             f"Python parsing (included)  {parsing['miss_seconds'] * 1000:.2f} ms on misses  "
             f"{parsing['hits']} tree hits  {parsing['misses']} misses  {parsing['streamed']} streamed"
         )
+        by_phase = cast("dict[str, dict[str, float]] | None", parsing.get("by_phase"))
+        if by_phase:
+            for name, phase in by_phase.items():
+                rows.append(
+                    f"  {_safe(name.replace('_', ' ')):<26} "
+                    f"{phase['miss_seconds'] * 1000:10.2f} ms on misses  "
+                    f"{phase['hits']} tree hits  {phase['misses']} misses  "
+                    f"{phase['streamed']} streamed"
+                )
     return rows
 
 
