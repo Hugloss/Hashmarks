@@ -60,6 +60,7 @@ class _ParseCosts:
     misses: int = 0
     streamed: int = 0
     elapsed_ns: int = 0
+    phases: dict[str, _ParseCosts] = field(default_factory=dict)
 
     def record(self) -> dict[str, int | float]:
         return {
@@ -84,7 +85,6 @@ class _SourceTrees:
     size: int = 0
     active: bool = True
     costs: _ParseCosts | None = None
-    phase_costs: dict[str, _ParseCosts] = field(default_factory=dict)
 
     def get(self, key: tuple[str, str]) -> ast.Module | None:
         if not self.active or key not in self.entries:
@@ -104,7 +104,6 @@ class _SourceTrees:
 
     def clear(self) -> None:
         self.entries.clear()
-        self.phase_costs.clear()
         self.size = 0
         self.active = False
 
@@ -123,10 +122,6 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
         yield costs
         return
     previous = trees.costs
-    if previous is None:
-        # The session outlives a retried read attempt; phase subtotals
-        # belong to one outermost collection, not to the session.
-        trees.phase_costs.clear()
     trees.costs = costs
     try:
         yield costs
@@ -140,7 +135,7 @@ def observe_parse_phase(phase: str) -> Iterator[_ParseCosts]:
 
     Without an enclosing observer this is a no-op, so production reads keep
     the zero-cost ``costs is None`` path. With one, the phase counts are
-    merged into the enclosing total on exit and retained on the session
+    merged into the enclosing total on exit and retained by that observer
     under ``phase`` for the diagnostics owner to report.
     """
     trees = _source_trees.get()
@@ -155,24 +150,22 @@ def observe_parse_phase(phase: str) -> Iterator[_ParseCosts]:
     finally:
         trees.costs = previous
         previous.absorb(costs)
-        stored = trees.phase_costs.get(phase)
+        stored = previous.phases.get(phase)
         if stored is None:
-            trees.phase_costs[phase] = costs
+            previous.phases[phase] = costs
         else:
             stored.absorb(costs)
 
 
 def parse_phase_costs() -> dict[str, dict[str, int | float]]:
-    """Report phase parse subtotals recorded on the active syntax session."""
+    """Report only the active observer's nonempty phase subtotals."""
     trees = _source_trees.get()
-    if trees is None:
+    if trees is None or trees.costs is None:
         return {}
     return {
-        name: trees.phase_costs[name].record()
-        for name in sorted(trees.phase_costs)
-        if trees.phase_costs[name].hits
-        or trees.phase_costs[name].misses
-        or trees.phase_costs[name].streamed
+        name: costs.record()
+        for name, costs in sorted(trees.costs.phases.items())
+        if costs.hits or costs.misses or costs.streamed
     }
 
 
@@ -300,11 +293,6 @@ def _argument_children(node: ast.arguments) -> Iterator[ast.AST]:
         () if node.kwarg is None else (node.kwarg,),
         node.defaults,
     )
-
-
-def _match_mapping_children(node: ast.MatchMapping) -> Iterator[ast.AST]:
-    # `rest` is the capture name (a string), not a pattern node.
-    return chain(_present(node.keys), node.patterns)
 
 
 # Each reader is valid only for the paired exact class and field layout.
@@ -454,7 +442,7 @@ _CHILD_LAYOUTS: dict[type[ast.AST], _ChildLayout] = {
     ),
     ast.MatchMapping: (
         ("keys", "patterns", "rest"),
-        _match_mapping_children,
+        lambda n: chain(n.keys, n.patterns),
     ),
     ast.MatchStar: (("name",), lambda n: iter(())),
     ast.MatchSingleton: (("value",), lambda n: iter(())),

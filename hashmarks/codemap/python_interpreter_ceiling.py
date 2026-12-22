@@ -17,8 +17,8 @@ import tomllib
 from collections.abc import Iterator, Mapping
 from typing import TYPE_CHECKING
 
-from packaging.specifiers import InvalidSpecifier, SpecifierSet
-from packaging.version import InvalidVersion, Version
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 
 from .source_member_reuse import source_member_once
 
@@ -30,7 +30,7 @@ _MAX_MANIFEST_BYTES = 256 * 1024
 
 
 class _Unusable:
-    """Sentinel: an indexed manifest was observed but carries no usable floor."""
+    """The nearest manifest cannot establish a floor or qualified absence."""
 
 
 _UNUSABLE = _Unusable()
@@ -43,49 +43,52 @@ def _ancestor_manifest_paths(prefix: str) -> Iterator[str]:
         yield f"{base}/pyproject.toml" if base else "pyproject.toml"
 
 
-def _lower_bound(operator: str, version: str) -> Version | None:
-    try:
-        parsed = Version(version)
-    except InvalidVersion:
-        return None
-    if operator in (">=", "==", "~="):
-        return parsed
-    if operator == ">":
-        release = list(parsed.release) + [0] * (3 - len(parsed.release))
-        return Version(".".join(str(part) for part in (*release[:2], release[2] + 1)))
-    return None
-
-
 def _declared_minimum(expression: str) -> Version | None:
+    """Only project bounded, numeric releases with an attainable lower bound."""
+    if len(expression) > 256 or not expression.isascii():
+        return None
     try:
         specifiers = SpecifierSet(expression)
-    except InvalidSpecifier:
+        bounds = []
+        for specifier in specifiers:
+            version = specifier.version
+            # Exclude local labels, arbitrary equality and prerelease semantics.
+            if not all(part.isdecimal() for part in version.split(".")):
+                return None
+            parsed = Version(version)
+            if len(parsed.release) > 3 or specifier.operator == "===":
+                return None
+            if specifier.operator in (">=", "==", "~="):
+                bounds.append(parsed)
+            elif specifier.operator == ">":
+                bounds.append(
+                    Version(f"{parsed.major}.{parsed.minor}.{parsed.micro + 1}")
+                )
+        minimum = max(bounds, default=None)
+        return minimum if minimum is not None and minimum in specifiers else None
+    except ValueError:
         return None
-    bounds = [
-        bound
-        for specifier in specifiers
-        if (bound := _lower_bound(specifier.operator, specifier.version)) is not None
-    ]
-    return max(bounds) if bounds else None
 
 
 def _read_manifest(
     source: RepositorySource, path: str
 ) -> tuple[str, Version] | _Unusable | None:
-    """Return ``(expression, minimum)``, ``_UNUSABLE``, or ``None`` if absent.
-
-    ``_UNUSABLE`` means an indexed, source-visible manifest was observed but
-    carries no usable ``project.requires-python`` floor; the nearest
-    declaration is authoritative, so callers stop rather than look higher.
-    """
+    """Continue to a parent only after Source proves this path absent."""
     meta, raw = source_member_once(source, path, max_bytes=_MAX_MANIFEST_BYTES)
-    if raw is None or meta.get("index_state") != "indexed":
+    if meta.get("state") == "known-absent":
         return None
+    if (
+        raw is None
+        or meta.get("state") != "known-present"
+        or meta.get("index_state") != "indexed"
+        or meta.get("evidence_visibility") != "source"
+    ):
+        return _UNUSABLE
     try:
         document = tomllib.loads(raw.decode("utf-8"))
-    except (UnicodeDecodeError, tomllib.TOMLDecodeError):
+    except (ValueError, RecursionError):
         return _UNUSABLE
-    project = document.get("project") if isinstance(document, dict) else None
+    project = document.get("project")
     if not isinstance(project, dict):
         return _UNUSABLE
     expression = project.get("requires-python")
@@ -100,7 +103,11 @@ def _python_parse_failed(coverage: Mapping[str, object]) -> int:
     if not isinstance(languages, list):
         return 0
     for row in languages:
-        if isinstance(row, Mapping) and row.get("language") == "python":
+        if (
+            isinstance(row, Mapping)
+            and row.get("language") == "python"
+            and row.get("declaration_basis") == "python-ast"
+        ):
             excluded = row.get("excluded")
             if isinstance(excluded, Mapping):
                 count = excluded.get("parse-failed")

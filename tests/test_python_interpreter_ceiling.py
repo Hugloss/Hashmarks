@@ -2,50 +2,14 @@
 
 from __future__ import annotations
 
-import sys
-from types import SimpleNamespace
+from pathlib import Path
 
 import pytest
+from contract_assertions import assert_object
 from packaging.version import Version
+from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap.python_interpreter_ceiling import (
-    _declared_minimum,
-    python_interpreter_ceiling,
-)
-
-
-class _FakeSource:
-    def __init__(self, manifests: dict[str, bytes | None]) -> None:
-        self._manifests = manifests
-
-    def member(
-        self, relpath: str, *, include_bytes: bool = False, max_bytes: int | None = None
-    ) -> tuple[dict[str, object], bytes | None]:
-        raw = self._manifests.get(relpath)
-        if raw is None:
-            return {"index_state": "unindexed"}, None
-        return {"index_state": "indexed"}, raw
-
-
-def _coverage(parse_failed: int) -> dict[str, object]:
-    return {
-        "languages": [
-            {
-                "language": "python",
-                "excluded": {"parse-failed": parse_failed} if parse_failed else {},
-            }
-        ]
-    }
-
-
-def _structure(manifests: dict[str, bytes | None]) -> SimpleNamespace:
-    return SimpleNamespace(source=_FakeSource(manifests))
-
-
-def _manifest(expression: str) -> bytes:
-    return (
-        f'[project]\nname = "demo"\nversion = "0.1.0"\nrequires-python = "{expression}"\n'
-    ).encode()
+from hashmarks.codemap.python_interpreter_ceiling import _declared_minimum
 
 
 @pytest.mark.parametrize(
@@ -58,6 +22,12 @@ def _manifest(expression: str) -> bytes:
         ("==3.12", Version("3.12")),
         ("<3.15", None),
         ("garbage!!", None),
+        (">=3.12,<3.11", None),
+        (">=3.12,!=3.12", None),
+        (">3.12rc1", None),
+        ("==3.14+private", None),
+        (">=3.12,!=3.14+private", None),
+        (">=3.12" + " " * 256, None),
     ],
 )
 def test_declared_minimum_reads_lower_bounds_only(
@@ -66,52 +36,23 @@ def test_declared_minimum_reads_lower_bounds_only(
     assert _declared_minimum(expression) == expected
 
 
-def test_ceiling_reported_when_runtime_below_declared_floor(
-    monkeypatch: pytest.MonkeyPatch,
+@pytest.mark.parametrize(
+    "inner", [None, "[project]\n", "bad TOML", '[project]\nrequires-python = ">=3.11"']
+)
+def test_project_floor_is_scoped_to_native_parse_failures(
+    tmp_path: Path, inner: str | None
 ) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 11, 15, "final", 0))
-    structure = _structure({"backend/pyproject.toml": _manifest(">=3.12,<3.15")})
-    ceiling = python_interpreter_ceiling(structure, "backend/src", _coverage(23))  # type: ignore[arg-type]
-    assert ceiling == {
-        "interpreter": "3.11.15",
-        "declared_requires_python": ">=3.12,<3.15",
-        "declared_minimum": "3.12",
-        "manifest_path": "backend/pyproject.toml",
-        "parse_failed_files": 23,
-    }
+    _write(tmp_path, "pyproject.toml", '[project]\nrequires-python = ">=99"\n')
+    _write(tmp_path, "pkg/src/valid.py", "def valid(): pass\n")
+    if inner is not None:
+        _write(tmp_path, "pkg/pyproject.toml", inner)
+    with _codemap(tmp_path) as cm:
 
+        def coverage() -> dict[str, object]:
+            return assert_object(
+                cm.structure.navigation_profile(path="pkg/src")["coverage"]
+            )
 
-def test_ceiling_absent_when_runtime_satisfies_floor(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 12, 0, "final", 0))
-    structure = _structure({"backend/pyproject.toml": _manifest(">=3.12,<3.15")})
-    assert python_interpreter_ceiling(structure, "backend/src", _coverage(1)) is None  # type: ignore[arg-type]
-
-
-def test_ceiling_absent_without_parse_failures(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 11, 15, "final", 0))
-    structure = _structure({"backend/pyproject.toml": _manifest(">=3.12")})
-    assert python_interpreter_ceiling(structure, "backend/src", _coverage(0)) is None  # type: ignore[arg-type]
-
-
-def test_nearest_manifest_without_floor_stops_the_search(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 11, 15, "final", 0))
-    structure = _structure(
-        {
-            "a/b/pyproject.toml": b'[project]\nname = "inner"\nversion = "0.1.0"\n',
-            "a/pyproject.toml": _manifest(">=3.12"),
-        }
-    )
-    assert python_interpreter_ceiling(structure, "a/b/src", _coverage(1)) is None  # type: ignore[arg-type]
-
-
-def test_ceiling_absent_without_any_manifest(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(sys, "version_info", (3, 11, 15, "final", 0))
-    assert python_interpreter_ceiling(_structure({}), "src", _coverage(1)) is None  # type: ignore[arg-type]
+        assert "python_interpreter_ceiling" not in coverage()
+        _write(tmp_path, "pkg/src/invalid.py", "def invalid(:\n")
+        assert ("python_interpreter_ceiling" in coverage()) == (inner is None)

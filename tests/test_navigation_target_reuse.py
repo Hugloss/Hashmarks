@@ -275,17 +275,41 @@ def test_target_evidence_binds_packet_to_its_request(tmp_path: Path) -> None:
         explicit = cm.structure.navigation_profile(["src/worker.py::worker_0"])
     view = navigation_target_evidence(packet, path="src", limit=5)
     assert view.selection["path"] == "src"
-    for kwargs in (
-        {"path": "other"},
-        {"path": "src", "limit": 3},
-        {"path": "src", "targets": ["src/worker.py::worker_0"]},
-        {"limit": 3},
-    ):
-        with pytest.raises(ValueError):
-            navigation_target_evidence(packet, **kwargs)
+    with pytest.raises(ValueError):
+        navigation_target_evidence(packet, path="other")
+    with pytest.raises(ValueError):
+        navigation_target_evidence(packet, path="src", limit=3)
+    with pytest.raises(ValueError):
+        navigation_target_evidence(
+            packet, path="src", targets=["src/worker.py::worker_0"]
+        )
+    with pytest.raises(ValueError):
+        navigation_target_evidence(packet, limit=3)
     bound = navigation_target_evidence(explicit, targets=["src/worker.py::worker_0"])
     assert bound.selection["basis"] == "explicit"
     tampered = deepcopy(explicit)
-    tampered["selection"]["omitted_count"] = 1
+    assert_object(tampered["selection"])["omitted_count"] = 1
     with pytest.raises(ValueError):
         navigation_target_evidence(tampered, targets=["src/worker.py::worker_0"])
+
+
+def test_request_binding_uses_the_producer_selector_and_basis(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        automatic = cm.structure.navigation_profile(path="./src/", limit=1)
+        targets = ["./src/worker.py::worker_0"]
+        explicit = cm.structure.navigation_profile(targets)
+    navigation_target_evidence(automatic, path="./src/", limit=1)
+    navigation_target_evidence(explicit, targets=targets)
+    with pytest.raises(ValueError):
+        navigation_target_evidence(explicit, limit=1)
+    for key, value in (("limit", True), ("selected_count", True), ("path", "other")):
+        changed = deepcopy(automatic)
+        assert_object(changed["selection"])[key] = value
+        with pytest.raises(ValueError):
+            navigation_target_evidence(changed, limit=1)
+    for value in (["bad"], "../other.py::worker", "src/other.py"):
+        changed = deepcopy(automatic)
+        assert_records(changed["targets"])[0]["target"] = value
+        with pytest.raises(ValueError):
+            navigation_target_evidence(changed, limit=1)

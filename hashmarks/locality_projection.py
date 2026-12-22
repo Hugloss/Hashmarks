@@ -9,8 +9,9 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from copy import deepcopy
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
+from .codemap.structural_locality_model import locality_target_parts
 from .operation_contract import operation_schema
 
 
@@ -40,18 +41,13 @@ class LocalityEvidence:
     measurement_configuration_identity: str
     evidence_identity: str
     freshness: dict[str, object]
-    bounds: dict[str, object] = field(default_factory=dict)
+    bounds: dict[str, object]
+    unresolved_calls: tuple[dict[str, object], ...]
+    external_or_unindexed_calls: tuple[dict[str, object], ...]
 
     def target_node(self) -> dict[str, object] | None:
         """Return a detached copy of the measured target node, if present."""
-        return next(
-            (
-                deepcopy(node)
-                for node in self.nodes
-                if node.get("symbol_id") == self.target_symbol_id
-            ),
-            None,
-        )
+        return self.node(self.target_symbol_id)
 
     def node(self, symbol_id: str) -> dict[str, object] | None:
         """Return a detached copy of one already-observed node, if present."""
@@ -71,6 +67,30 @@ class LocalityEvidence:
         return deepcopy(list(self.nodes))
 
 
+def _records(packet: Mapping[str, object], key: str) -> tuple[dict[str, object], ...]:
+    rows = packet.get(key)
+    if not isinstance(rows, list):
+        raise ValueError(f"locality {key} must be a list")
+    return tuple(deepcopy(_object(row, key)) for row in rows)
+
+
+def _validate_nodes(view: LocalityEvidence) -> None:
+    if "::".join(locality_target_parts(view.target)) != view.target_symbol_id:
+        raise ValueError("locality target differs from its symbol")
+    identifiers = set()
+    for node in view.nodes:
+        identifier = _identity(node, "symbol_id")
+        if (
+            identifier in identifiers
+            or identifier != f"{_identity(node, 'path')}::{_identity(node, 'qualname')}"
+        ):
+            raise ValueError("inconsistent locality node identity")
+        identifiers.add(identifier)
+    root = view.target_node()
+    if root is None or root.get("symbol_source_identity") != view.source_identity:
+        raise ValueError("locality target lacks its source binding")
+
+
 def locality_evidence(packet: Mapping[str, object]) -> LocalityEvidence:
     """Project public locality facts without re-running CodeMap.
 
@@ -82,20 +102,13 @@ def locality_evidence(packet: Mapping[str, object]) -> LocalityEvidence:
         "structural_locality"
     ):
         raise ValueError("expected a public structural-locality packet")
-    raw_nodes = packet.get("nodes")
-    if not isinstance(raw_nodes, list):
-        raise ValueError("locality nodes must be a list")
-    raw_edges = packet.get("edges", [])
-    if not isinstance(raw_edges, list):
-        raise ValueError("locality edges must be a list")
-    target = packet.get("target")
-    if not isinstance(target, str) or not target:
-        raise ValueError("locality packet lacks target")
-    return LocalityEvidence(
-        target=target,
+    view = LocalityEvidence(
+        target=_identity(packet, "target"),
         target_symbol_id=_identity(packet, "target_symbol_id"),
-        nodes=tuple(deepcopy(_object(node, "node")) for node in raw_nodes),
-        edges=tuple(deepcopy(_object(edge, "edge")) for edge in raw_edges),
+        nodes=_records(packet, "nodes"),
+        edges=_records(packet, "edges"),
+        unresolved_calls=_records(packet, "unresolved_calls"),
+        external_or_unindexed_calls=_records(packet, "external_or_unindexed_calls"),
         source_identity=_identity(packet, "source_identity"),
         repository_identity=_identity(packet, "repository_identity"),
         measurement_configuration_identity=_identity(
@@ -103,5 +116,7 @@ def locality_evidence(packet: Mapping[str, object]) -> LocalityEvidence:
         ),
         evidence_identity=_identity(packet, "evidence_identity"),
         freshness=deepcopy(_object(packet.get("freshness"), "freshness")),
-        bounds=deepcopy(_object(packet.get("bounds", {}), "bounds")),
+        bounds=deepcopy(_object(packet.get("bounds"), "bounds")),
     )
+    _validate_nodes(view)
+    return view

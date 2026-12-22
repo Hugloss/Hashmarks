@@ -79,11 +79,11 @@ def diagnosed_profile(
             observe_parse_costs() as parsing,
         ):
             profile = measure(scope)
+            phases = parse_phase_costs()
         source: dict[str, object] = dict(scope.source_statistics())
         source.pop("active")
         source["seconds"] = scope._source_member_reads.elapsed_ns / 1e9
         parsing_record: dict[str, object] = dict(parsing.record())
-        phases = parse_phase_costs()
         if phases:
             parsing_record["by_phase"] = phases
         return (

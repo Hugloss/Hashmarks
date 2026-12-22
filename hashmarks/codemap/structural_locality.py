@@ -896,8 +896,7 @@ class RepositoryStructure(ReadScopeOwner):
                 for edge in self.store.edges_from(
                     str(row["path"]), str(row["qualname"])
                 )
-                if str(edge.get("kind") or "") == "call"
-                and edge.get("source") == row["qualname"]
+                if edge.get("kind") == "call" and edge.get("source") == row["qualname"]
             ]
             for edge in outgoing[:call_limit_per_symbol]:
                 resolved, candidates, uncertain, search = self._resolve_call_target(

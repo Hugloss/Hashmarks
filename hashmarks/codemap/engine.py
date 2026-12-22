@@ -1,8 +1,6 @@
 from __future__ import annotations
 
-import tempfile
-from collections.abc import Iterator
-from contextlib import ExitStack, contextmanager
+from contextlib import ExitStack
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -285,35 +283,6 @@ class CodeMap:
     @property
     def views(self) -> RepositoryViews:
         return self._views
-
-    @classmethod
-    @contextmanager
-    def ephemeral(
-        cls,
-        workspace: str | Path = ".",
-        *,
-        policy_path: str | Path | None = None,
-        max_index_bytes: int = _MAX_INDEX_BYTES,
-        range_provider: SourceRangeProvider | None = None,
-    ) -> Iterator[CodeMap]:
-        """Yield a CodeMap whose derived state lives only for this block.
-
-        State and artifact storage are created in a disposable temporary
-        directory and removed on exit. This is the neutral lifetime for
-        one-shot observations; consumers that need policy capture, root
-        pinning, or persistent state use :class:`CodeMap` directly.
-        """
-        with tempfile.TemporaryDirectory(prefix="hashmarks-ephemeral-") as directory:
-            root = Path(directory)
-            with cls(
-                workspace,
-                state_dir=root / "state",
-                artifact_db=root / "artifacts.sqlite3",
-                policy_path=policy_path,
-                max_index_bytes=max_index_bytes,
-                range_provider=range_provider,
-            ) as codemap:
-                yield codemap
 
     def __enter__(self) -> CodeMap:
         return self

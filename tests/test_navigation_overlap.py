@@ -274,3 +274,44 @@ def test_class_only_members_contribute_names_across_languages(tmp_path: Path) ->
         )
     assert _groups(overlap, "symbol_names")[0]["shared_terms"] == "invoice item"
     assert not _groups(overlap, "python_bodies")
+
+
+def test_reused_sample_reports_only_current_explicit_paths(tmp_path: Path) -> None:
+    for name in ("a", "b", "c", "d"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n" + "LIMIT = 1\n" * 8)
+
+    with _codemap(tmp_path) as cm:
+
+        def profile(last: str) -> dict[str, object]:
+            return cm.structure.navigation_profile(
+                ["a.py::run", "b.py::run", f"{last}.py::run"],
+                overlap=True,
+                overlap_file_limit=2,
+            )
+
+        first = profile("c")
+        assert assert_object(first["overlap"])["first_unscanned_path"] == "c.py"
+        assert cm.structure._navigation_overlap_snapshot is not None
+        second = profile("d")
+        assert assert_object(second["overlap"])["first_unscanned_path"] == "d.py"
+        assert "c.py" not in json.dumps(second)
+
+
+def test_overlap_tail_counts_only_admitted_files(tmp_path: Path) -> None:
+    _write(tmp_path, "a.py", "def run(): pass\n")
+    _write(tmp_path, "b.py", "def broken(:\n")
+    _write(tmp_path, "c.py", "def hidden(): pass\n")
+    _write(tmp_path, "d.css", ".name {}\n")
+    _write(tmp_path, "e.py", "LIMIT = 1\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="c.py"\nvisibility="deny"\n',
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(overlap=True, overlap_file_limit=1)
+    overlap = assert_object(profile["overlap"])
+    assert overlap["files_eligible"] == 2
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "e.py"
+    assert "c.py" not in json.dumps(profile)

@@ -110,15 +110,3 @@ def native_producer_implementation_identity(package_root: Path | None = None) ->
     if package_root is None:
         return _native_package_identity()
     return _producer_implementation_identity(package_root)
-
-
-def producer_identity_matches(expected: str | None) -> bool:
-    """Report whether the loaded runtime's producer identity equals ``expected``.
-
-    A ``None`` expectation matches trivially (no binding was requested).
-    This is a neutral comparison only; whether a mismatch must fail closed
-    is the consumer's admission policy.
-    """
-    if expected is None:
-        return True
-    return native_producer_implementation_identity() == expected

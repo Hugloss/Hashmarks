@@ -225,3 +225,28 @@ def test_call_input_snapshot_memo_survives_source_cache_clear_and_invalidates(
     assert changed is not first
     assert "42" in changed.source
     assert not inputs.reusable
+
+
+def test_nested_parse_observers_keep_phase_costs_private() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs():
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"a = 1")
+        with syntax.observe_parse_costs():
+            assert syntax.parse_phase_costs() == {}
+            with syntax.observe_parse_phase("overlap_analysis"):
+                syntax.parse_python_ast(b"b = 2")
+        assert list(syntax.parse_phase_costs()) == ["target_measurement"]
+
+
+def test_replaced_caller_with_identical_bytes_keeps_current_identity(
+    tmp_path: Path,
+) -> None:
+    inputs = _PythonCallInputs()
+    for name in ("caller.py", "replacement.py"):
+        _write(tmp_path, name, "def entry(): return 1\n")
+    first = inputs.read(tmp_path, "caller.py")
+    path = tmp_path / "caller.py"
+    (tmp_path / "replacement.py").replace(path)
+    second = inputs.read(tmp_path, "caller.py")
+    assert second.identity != first.identity
+    assert second.identity == syntax.read_python_source(path, fresh=True).identity

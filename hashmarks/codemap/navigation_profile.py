@@ -64,6 +64,16 @@ class _Selection:
     prefix: str
     limit: int
 
+    def record(self, eligible: int, selected: int) -> dict[str, object]:
+        return {
+            "basis": "explicit" if self.targets else "longest-indexed-callables",
+            "path": None if self.targets else self.prefix or ".",
+            "limit": self.limit,
+            "eligible_count": eligible,
+            "selected_count": selected,
+            "omitted_count": eligible - selected,
+        }
+
     def choose(self, structure: RepositoryStructure) -> tuple[int, tuple[str, ...]]:
         if self.targets:
             return len(self.targets), self.targets
@@ -73,7 +83,7 @@ class _Selection:
         return eligible, tuple(f"{path}::{name}" for path, name in rows)
 
 
-def _selection(
+def navigation_selection(
     targets: Sequence[str] | None, path: str | None, limit: int | None
 ) -> _Selection:
     if targets is None:
@@ -87,6 +97,7 @@ def _selection(
         raise ValueError("explicit targets cannot be combined with path or limit")
     if (
         isinstance(targets, (str, bytes))
+        or not isinstance(targets, Sequence)
         or not 1 <= len(targets) <= MAX_NAVIGATION_TARGETS
     ):
         raise ValueError(f"provide 1 to {MAX_NAVIGATION_TARGETS} exact targets")
@@ -141,6 +152,11 @@ def _measure(
     language, call_analysis = target_capability(structure, root["path"])
     start, end = root["lines"]
     candidates = root["unresolved_caller_candidates"]
+    truncated_rows = sum(
+        cast("int", item["truncated"])
+        for item in unresolved
+        if item.get("reason") == "call-limit-reached"
+    )
     return (
         {
             "target": root["symbol_id"],
@@ -151,15 +167,8 @@ def _measure(
             "dimensions": dimensions,
             "coverage": {
                 "call_analysis": call_analysis,
-                "call_limit_reached": any(
-                    item.get("reason") == "call-limit-reached" for item in unresolved
-                ),
-                "call_limit_truncated_rows": sum(
-                    cast("int", item["truncated"])
-                    for item in unresolved
-                    if item.get("reason") == "call-limit-reached"
-                    and type(item.get("truncated")) is int
-                ),
+                "call_limit_reached": truncated_rows > 0,
+                "call_limit_truncated_rows": truncated_rows,
                 "candidate_search_bounded": any(
                     cast("dict[str, object]", site["candidate_search"])["truncation"]
                     == "truncated"
@@ -174,9 +183,9 @@ def _measure(
                     else {}
                 ),
                 "unresolved_caller_candidates": len(candidates),
-                "unresolved_caller_candidate_sites": deepcopy(
-                    list(candidates[:_UNRESOLVED_CANDIDATE_PREVIEW])
-                ),
+                "unresolved_caller_candidate_sites": candidates[
+                    :_UNRESOLVED_CANDIDATE_PREVIEW
+                ],
                 "unresolved_caller_candidates_omitted": max(
                     0, len(candidates) - _UNRESOLVED_CANDIDATE_PREVIEW
                 ),
@@ -387,14 +396,7 @@ def _profile(
             "basis": "explicit-sync",
         },
         "coverage": coverage,
-        "selection": {
-            "basis": "explicit" if selection.targets else "longest-indexed-callables",
-            "path": None if selection.targets else selection.prefix or ".",
-            "limit": selection.limit,
-            "eligible_count": eligible,
-            "selected_count": len(rows),
-            "omitted_count": eligible - len(rows),
-        },
+        "selection": selection.record(eligible, len(rows)),
         "summary": summary,
         "targets": rows,
         "negative_evidence_admissible": False,
@@ -408,6 +410,7 @@ def _profile(
             selection.prefix,
             selection.targets,
             selection_limit=selection.limit,
+            admitted_files=cast("int", coverage["admitted_files"]),
             repository_identity="sha256:" + fingerprint,
             cursor=cursor,
             file_limit=file_limit,
@@ -455,7 +458,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     if overlap_preview is not None and not overlap:
         raise ValueError("overlap_preview requires overlap=True")
     preview = validate_overlap_preview(overlap_preview)
-    selection = _selection(targets, path, limit)
+    selection = navigation_selection(targets, path, limit)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")

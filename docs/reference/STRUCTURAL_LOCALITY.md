@@ -60,21 +60,20 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
-Each target row's `coverage` keeps its historical counts and adds the
-evidence behind them: `unresolved_caller_candidate_sites` previews up to
-eight identified caller candidates (path, line, source, target,
-`candidate_symbol_ids` and `candidate_search` qualifications) with
-`unresolved_caller_candidates_omitted` for the remainder, and
-`call_limit_truncated_rows` counts the outgoing call rows cut by the
-per-symbol call limit across the target's one-hop symbols.
-`call_limit_reached` and `unresolved_caller_candidates` remain the
-boolean/count summaries of the same facts.
+Each target row reports up to eight unresolved caller sites in
+`coverage.unresolved_caller_candidate_sites`. Each site retains its path,
+line, source, target, `candidate_symbol_ids` and `candidate_search`
+qualifications. The total and omitted counts appear in
+`unresolved_caller_candidates` and `unresolved_caller_candidates_omitted`.
+When `call_limit_reached` is true, `call_limit_truncated_rows` counts the
+outgoing call rows beyond the target's one-hop call limit.
 
 An overlap sample reports `files_eligible` (every file the sample could
 have taken), `files_unscanned` (eligible files beyond the file limit) and
 `first_unscanned_path`, alongside `more_files`. `files_eligible` counts
-the same admission set as the sample itself, so it is exact rather than
-a scope-wide inventory count. `first_skipped_path` names the first sampled file skipped when every
+the distinct target files for explicit selection and the admitted files
+in coverage for automatic selection. `first_skipped_path` names the
+first sampled file skipped when every
 skip is a measurement reason (byte budget, syntax unavailable, or parse
 failure). It is `null` when every sampled file was observed or when any
 skip was an availability failure, whose identities stay aggregate-only.
@@ -98,10 +97,12 @@ identity continues to identify source bytes only.
 When Python files fail to parse and the nearest ancestor project's declared
 `requires-python` minimum exceeds the running interpreter, `coverage` adds
 `python_interpreter_ceiling` with the interpreter, the declared expression and
-minimum, the manifest path, and the parse-failure count. The field states the
-ceiling relationship only; it does not attribute any specific file's failure
-to grammar, and it stays absent when the floor is not established from an
-indexed, source-visible manifest.
+minimum, the manifest path, and the native parse-failure count. This
+comparison describes the requested scope. It cannot explain a particular
+file's failure. The observer follows ancestors only after establishing
+absence of a nearer manifest. It requires an indexed, source-visible
+manifest within 256 KiB and a numeric release expression of at most 256
+ASCII characters with a lower bound that satisfies all constraints.
 
 Parser qualification is conservative across the configured grammar set because
 reverse references and verification relationships can cross target languages.
@@ -386,10 +387,10 @@ only. Phase subtotals merge into the total above, so the total can
 exceed their sum when other accepted-read work parses Python (for
 example coverage or selection). Caller analysis reads through an
 operation-local snapshot memo keyed by path and revalidated by
-`syntax_key` on every read; memo hits do not reach `parse_python_ast`
-and therefore appear in neither `hits` nor `misses`. The memo is
-byte-bounded, dropped with the enclosing read, and never establishes
-freshness.
+file identity and `syntax_key` on every read. Memo hits bypass
+`parse_python_ast` and therefore appear in neither `hits` nor `misses`.
+The memo retains at most 512 snapshots and 8 MiB of source input within
+the enclosing read. It never establishes freshness.
 
 For Python caller analysis, `accepted_read.python_scopes` measures lexical
 scope construction during the accepted read. The elapsed time overlaps
@@ -615,7 +616,16 @@ with CodeMap(".") as repository:
 view with selection, coverage, summary, freshness and the packet's measurement
 `bounds`. Call
 `.target("src/orders.py::total")` for one selected row or `.target_records()`
-for copies of all selected rows.
+for copies of all selected rows. Pass `path` and/or `limit` to check an
+automatic selection, or `targets` to check an ordered explicit selection.
+The reader checks the supplied selectors and reported counts using the
+producer's selection rules. It cannot establish current repository contents.
+
+`locality_evidence(packet)` reads a structural-locality packet and returns
+a detached `LocalityEvidence` view. Use `.target_node()` for the root and
+`.node(symbol_id)` for a measured symbol. The view retains measurement
+bounds, unresolved calls, external or unindexed calls and original freshness.
+A missing node means only that the packet did not include that symbol.
 
 `overlap_evidence_pages(packet)` returns a `NavigationOverlapEvidencePage`
 for each family in `hashmarks.OVERLAP_EVIDENCE_FAMILIES` order.

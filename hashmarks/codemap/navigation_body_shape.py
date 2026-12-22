@@ -222,99 +222,6 @@ class _BodyShape:
         return value
 
 
-class _ShapeDigest:
-    """Hash ``repr((normalization, _BodyShape.value(block)))`` incrementally.
-
-    Emits exactly the representation ``_digest`` would hash, in the same
-    order, without materializing the nested tuple tree or its full repr.
-    """
-
-    def __init__(self, normalization: str, bindings: dict[str, tuple[str, int]] | None):
-        self._hash = sha256()
-        self._parts: list[str] = []
-        self._append = self._parts.append
-        self._bindings = bindings
-        self._append("(")
-        self._append(repr(normalization))
-        self._append(", ")
-
-    def _value(self, value: object) -> None:
-        append = self._append
-        if isinstance(value, ast.AST):
-            append("(")
-            append(repr(type(value).__name__))
-            append(", (")
-            for index, name in enumerate(value._fields):
-                if index:
-                    append(", ")
-                append("(")
-                append(repr(name))
-                append(", ")
-                self._field(value, name, getattr(value, name))
-                append(")")
-            if len(value._fields) == 1:
-                append(",")
-            append("))")
-            return
-        if isinstance(value, list):
-            self._list(value)
-            return
-        append(repr(value))
-
-    def _list(self, value: list[object]) -> None:
-        append = self._append
-        append("(")
-        for index, item in enumerate(value):
-            if index:
-                append(", ")
-            self._value(item)
-        if len(value) == 1:
-            append(",")
-        append(")")
-
-    def _field(self, node: ast.AST, name: str, value: object) -> None:
-        append = self._append
-        if self._bindings is not None and (
-            (name == "id" and isinstance(node, ast.Name))
-            or (name == "name" and isinstance(node, ast.ExceptHandler))
-        ):
-            if isinstance(value, str) and value in self._bindings:
-                append(repr(self._bindings[value]))
-            else:
-                append("('free-name', ")
-                append(repr(value))
-                append(")")
-            return
-        if name == "value" and isinstance(node, ast.Constant):
-            if type(value) in _NORMALIZED_LITERAL_TYPES:
-                append("('scalar-literal', ")
-                append(repr(type(value).__name__))
-                append(")")
-            else:
-                append("('fixed-literal', ")
-                append(repr(type(value).__name__))
-                append(", ")
-                append(repr(value))
-                append(")")
-            return
-        self._value(value)
-
-    def digest(self, block: ast.Module) -> bytes:
-        self._value(block)
-        self._append(")")
-        # One bounded body (<= 512 nodes) fits in a single join.
-        self._hash.update("".join(self._parts).encode("utf-8"))
-        return self._hash.digest()
-
-
-def _shape_digest(
-    normalization: str,
-    block: ast.Module,
-    bindings: dict[str, tuple[str, int]] | None,
-) -> bytes:
-    return _ShapeDigest(normalization, bindings).digest(block)
-
-
 def _shape_observation(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
     block: ast.Module,
@@ -346,11 +253,9 @@ def _shape_observation(
     # Preserving every identifier avoids inferring comprehension binding
     # correspondence, including outer iterables, shadowing and assignment
     # expressions. The AST's written scope structure remains significant.
-    shape = _shape_digest(
-        normalization,
-        block,
-        None if facts.has_comprehension else facts.bindings(parameters),
-    )
+    shape = _BodyShape(
+        None if facts.has_comprehension else facts.bindings(parameters)
+    ).value(block)
     literals = tuple(_literal_dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
@@ -358,7 +263,7 @@ def _shape_observation(
         "observed",
         normalization=normalization,
         exact=exact,
-        shape=shape,
+        shape=_digest((normalization, shape)),
         identifiers=_digest(facts.identifiers),
         literals=_digest(literals),
     )

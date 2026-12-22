@@ -1872,7 +1872,7 @@ Phase attribution on frozen `fc5f040` split the 549 misses into
 293 in target measurement (305 tree hits) and 256 in overlap
 analysis (all streamed first-parses). Caller analysis now memoizes
 the stable source snapshot per path, byte-bounded at 8 MiB and
-revalidated by `syntax_key` on every read, so repeat reads return
+revalidated by file identity and `syntax_key` on every read, so repeat reads return
 the memoized parse instead of re-parsing after the 32-tree session
 cache evicts. Four alternating fresh-state pairs on CPython 3.11
 (16 targets under `hashmarks`, overlap limit 1024, wide preview)
@@ -1894,8 +1894,8 @@ forms. A differential check over every node in `hashmarks/` and
 and 3.14 (about 1.03 million covered nodes, zero mismatches).
 The same self-profile then recorded zero generic child walks,
 with parse misses, call-fact builds and phase times unchanged.
-This removes the last generic-walk class; it is not claimed as
-a wall-time improvement.
+Unknown layouts still use the native traversal. These counts alone
+cannot establish a wall-time improvement.
 
 ## Reproduce the comparison
 

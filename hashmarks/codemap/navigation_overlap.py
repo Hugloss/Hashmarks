@@ -542,6 +542,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     targets: tuple[str, ...],
     *,
     selection_limit: int,
+    admitted_files: int,
     repository_identity: str,
     cursor: OverlapCursor | None,
     file_limit: int | None = None,
@@ -559,9 +560,11 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             paths = sorted({target.split("::", 1)[0] for target in targets})
             eligible = len(paths)
         else:
+            # Coverage counted this same visible, parsed scope before projection.
+            eligible = admitted_files
             paths = structure.store.navigation_files(prefix, limit=file_limit + 1)
-            eligible = structure.store.navigation_file_count(prefix)
         sample = paths[:file_limit]
+        first_unscanned = paths[file_limit] if len(paths) > file_limit else None
     policy = structure.files.policy_fingerprint()
     provider = native_producer_implementation_identity()
     syntax = _provider_signatures(structure, sample)
@@ -575,6 +578,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         file_limit,
         bool(targets),
         eligible,
+        first_unscanned,
     )
     reused = structure._navigation_overlap_snapshot
     if (
@@ -672,9 +676,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             ),
             "files_eligible": eligible,
             "files_unscanned": eligible - len(sample),
-            "first_unscanned_path": paths[file_limit]
-            if len(paths) > file_limit
-            else None,
+            "first_unscanned_path": first_unscanned,
             "more_files": eligible > len(sample),
             "body_limit_count": facts.body_limit_count,
             "body_shape_exclusions": dict(sorted(facts.shape_exclusions.items())),

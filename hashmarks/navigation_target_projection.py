@@ -11,8 +11,9 @@ from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 
+from .codemap.navigation_profile import navigation_selection
+from .codemap.structural_locality_model import locality_target_parts
 from .operation_contract import operation_schema
-from .paths import normalize_relative_path
 
 
 def _object(value: object, label: str) -> dict[str, object]:
@@ -57,144 +58,53 @@ class NavigationTargetEvidence:
         return deepcopy(list(self.targets))
 
 
-def _is_canonical(value: str, *, allow_root: bool) -> bool:
-    try:
-        normalized = normalize_relative_path(value, allow_root=allow_root)
-    except ValueError:
-        return False
-    return normalized == value or (value == "." and normalized == "")
-
-
-def _target_path(target: object) -> str:
-    if not isinstance(target, str):
-        raise ValueError("navigation targets require exact path::qualname locators")
-    path, separator, qualname = target.partition("::")
-    if not separator or not qualname or "\x00" in qualname:
-        raise ValueError("navigation targets require exact path::qualname locators")
-    if (
-        path != path.strip()
-        or qualname != qualname.strip()
-        or not _is_canonical(path, allow_root=False)
-    ):
-        raise ValueError("navigation targets require exact path::qualname locators")
-    return path
-
-
-def _counts(selection: Mapping[str, object]) -> tuple[int, int, int]:
-    eligible, selected, omitted = (
-        selection.get("eligible_count"),
-        selection.get("selected_count"),
-        selection.get("omitted_count"),
-    )
-    if (
-        type(eligible) is not int
-        or type(selected) is not int
-        or type(omitted) is not int
-    ):
-        raise ValueError("navigation selection accounting is missing or malformed")
-    return eligible, selected, omitted
-
-
-def _validate_explicit(
-    selection: Mapping[str, object],
-    rows: list[dict[str, object]],
-    targets: Sequence[str],
-) -> None:
-    delivered = [row.get("target") for row in rows]
-    if selection.get("basis") != "explicit" or delivered != list(targets):
-        raise ValueError("navigation targets differ from the requested symbols")
-    eligible, selected, omitted = _counts(selection)
-    if (
-        eligible != len(targets)
-        or selected != len(rows)
-        or omitted != eligible - selected
-    ):
-        raise ValueError("navigation selection accounting differs from the request")
-
-
-def _validate_path_scope(
-    selection: Mapping[str, object], rows: list[dict[str, object]], path: str
-) -> None:
-    if not _is_canonical(path, allow_root=True):
-        raise ValueError("navigation path must be a contained canonical path")
-    if selection.get("basis") != "longest-indexed-callables" or selection.get(
-        "path"
-    ) != (path or "."):
-        raise ValueError("navigation selection differs from the requested scope")
+def _delivered(rows: list[dict[str, object]], prefix: str) -> tuple[str, ...]:
+    targets = []
     for row in rows:
-        target_path = _target_path(row.get("target"))
-        if (
-            path != "."
-            and target_path != path
-            and not target_path.startswith(path + "/")
-        ):
-            raise ValueError("navigation target differs from the requested scope")
-
-
-def _validate_limit(
-    selection: Mapping[str, object], rows: list[dict[str, object]], limit: int
-) -> None:
-    eligible, selected, _ = _counts(selection)
-    if type(limit) is not int or selection.get("limit") != limit or len(rows) > limit:
-        raise ValueError("navigation selection differs from the requested limit")
-    if selected != min(limit, eligible):
-        raise ValueError("navigation selection accounting differs from the request")
-
-
-def _validate_rows(rows: list[dict[str, object]]) -> None:
-    for row in rows:
-        if (
-            not isinstance(row.get("source_identity"), str)
-            or not row["source_identity"]
-        ):
-            raise ValueError("navigation target is missing its source binding")
-    delivered = [row.get("target") for row in rows]
-    if len(set(delivered)) != len(delivered):
-        raise ValueError("navigation targets must be distinct")
-
-
-def _validate_accounting(
-    selection: Mapping[str, object], rows: list[dict[str, object]]
-) -> None:
-    eligible, selected, omitted = _counts(selection)
-    if eligible < len(rows) or selected != len(rows) or omitted != eligible - selected:
-        raise ValueError(
-            "navigation selection accounting differs from the delivered targets"
-        )
+        target = _identity(row, "target")
+        _identity(row, "source_identity")
+        path, qualname = locality_target_parts(target)
+        if target != f"{path}::{qualname}":
+            raise ValueError("navigation target is not canonical")
+        if prefix and path != prefix and not path.startswith(prefix + "/"):
+            raise ValueError("navigation target outside selection")
+        targets.append(target)
+    if len(set(targets)) != len(targets):
+        raise ValueError("duplicate navigation target")
+    return tuple(targets)
 
 
 def _validate_request(
-    packet: Mapping[str, object],
+    selection: Mapping[str, object],
     rows: list[dict[str, object]],
     *,
     path: str | None,
     targets: Sequence[str] | None,
     limit: int | None,
 ) -> None:
-    """Bind a packet to the request that supposedly produced it.
-
-    Validation applies per supplied parameter: explicit targets require an
-    exact, ordered delivery with matching selection accounting; a path
-    requires the automatic basis and prefix containment; a limit requires
-    the selection to match it. Nothing here re-runs CodeMap or strengthens
-    freshness.
-    """
-    if targets is not None and (path is not None or limit is not None):
-        raise ValueError(
-            "exact navigation targets cannot be combined with path or limit"
-        )
-    selection = packet.get("selection")
-    if not isinstance(selection, Mapping):
-        raise ValueError("navigation selection is missing")
-    _validate_rows(rows)
-    if targets is not None:
-        _validate_explicit(selection, rows, targets)
-        return
-    if path is not None:
-        _validate_path_scope(selection, rows, path)
-    _validate_accounting(selection, rows)
-    if limit is not None:
-        _validate_limit(selection, rows, limit)
+    """Compare supplied selectors and check the producer's selection accounting."""
+    eligible = selection.get("eligible_count")
+    bound = selection.get("limit")
+    if type(eligible) is not int or type(bound) is not int:
+        raise ValueError("invalid navigation counts")
+    if targets is None:
+        # A caller may bind only the path or only the limit. Still check the
+        # remaining packet fields against the same automatic selection rules.
+        path = _identity(selection, "path") if path is None else path
+        limit = bound if limit is None else limit
+    request = navigation_selection(targets, path, limit)
+    delivered = _delivered(rows, request.prefix)
+    if request.targets and (request.targets != delivered or eligible != len(delivered)):
+        raise ValueError("navigation targets differ from the requested symbols")
+    if len(rows) != min(eligible, request.limit):
+        raise ValueError("navigation selection differs from the delivered rows")
+    for key, expected in request.record(eligible, len(rows)).items():
+        if (
+            key not in selection
+            or type(selection[key]) is not type(expected)
+            or selection[key] != expected
+        ):
+            raise ValueError("navigation selection differs from the request")
 
 
 def navigation_target_evidence(
@@ -222,13 +132,14 @@ def navigation_target_evidence(
     if not isinstance(raw_targets, list):
         raise ValueError("navigation target rows must be a list")
     rows = [deepcopy(_object(row, "target")) for row in raw_targets]
+    selection = deepcopy(_object(packet.get("selection"), "selection"))
     if path is not None or targets is not None or limit is not None:
-        _validate_request(packet, rows, path=path, targets=targets, limit=limit)
+        _validate_request(selection, rows, path=path, targets=targets, limit=limit)
     return NavigationTargetEvidence(
         targets=tuple(rows),
         summary=deepcopy(_object(packet.get("summary"), "summary")),
         coverage=deepcopy(_object(packet.get("coverage"), "coverage")),
-        selection=deepcopy(_object(packet.get("selection"), "selection")),
+        selection=selection,
         freshness=deepcopy(_object(packet.get("freshness"), "freshness")),
         bounds=deepcopy(_object(packet.get("bounds", {}), "bounds")),
         repository_identity=_identity(packet, "repository_identity"),

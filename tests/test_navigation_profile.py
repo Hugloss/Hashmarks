@@ -7,7 +7,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_array, assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks.cli import main
@@ -192,8 +192,9 @@ def test_candidate_bound_survives_both_directions_of_a_call(
     (site,) = assert_records(coverage["unresolved_caller_candidate_sites"])
     assert site["path"] == "core.py"
     assert site["source"] == "run"
-    assert "core.py::helper" in site["candidate_symbol_ids"]
-    assert len(site["candidate_symbol_ids"]) == (peers if bounded else 1)
+    ids = assert_array(site["candidate_symbol_ids"])
+    assert "core.py::helper" in ids
+    assert len(ids) == (peers if bounded else 1)
     assert assert_object(site["candidate_search"])["completeness"] == (
         "incomplete" if bounded else "complete"
     )

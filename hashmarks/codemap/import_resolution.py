@@ -306,7 +306,11 @@ class _PythonCallInputs:
             source = read_python_source(workspace / path, fresh=True)
         if previous is not None:
             memoized = self.snapshots.get(path)
-            if memoized is not None and memoized.syntax_key == source.syntax_key:
+            if (
+                memoized is not None
+                and memoized.identity == source.identity
+                and memoized.syntax_key == source.syntax_key
+            ):
                 self.snapshots.move_to_end(path)
                 return memoized.parsed
         if previous is None:
@@ -346,6 +350,8 @@ class RepositoryImports:
             yield inputs
         finally:
             inputs.active = False
+            inputs.snapshots.clear()
+            inputs.snapshot_bytes = 0
             self._call_inputs.reset(token)
 
     def _read_python_ast(self, path: str) -> PythonAstSnapshot:
