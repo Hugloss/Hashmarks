@@ -20,6 +20,36 @@ A finding is not automatically a requirement. Real-world traces and benchmarks m
 
 Existing implementation surfaces are not automatic precedent. Prefer extending the existing identity/CodeMap/evidence/freshness/delta owners over creating parallel graphs, generations, caches, policy engines, or workflow state.
 
+## Protect private repositories when working in public
+
+**Treat every commit pushed to a public repository as public, including draft
+PRs and temporary branches.** Permission to inspect a private repository does
+not grant permission to publish its contents or identify its owners. Treat
+material of uncertain visibility as private until cleared for publication.
+Public documentation of the Hashmarks and Oh-Goon integration is in scope.
+
+- Keep private source, review notes, traces, and benchmark outputs outside the
+  public working tree. Omit private repository, company and customer names,
+  internal URLs, proprietary methods, architecture and distinctive measurements.
+  Remove credentials and details that identify a person or machine, including
+  local checkout paths, usernames, hostnames and internal network addresses.
+- When private work reveals a Hashmarks defect, describe the observable
+  Hashmarks behavior and reproduce it with a minimal, independently written
+  synthetic fixture. Keep the original evidence private. If the example would
+  still reveal the source or its methods, omit it.
+- Before committing, inspect staged filenames and content. Before pushing,
+  inspect **every outgoing commit**, including author and committer addresses,
+  messages and deleted files. Use a public or no-reply address.
+  Check branch names, PR text, comments, documentation, examples, screenshots,
+  CI logs, and artifacts for the same disclosures. A clean final diff alone
+  cannot establish that the history is safe to publish.
+- If private material is found, stop publication and notify the user privately
+  without quoting it. Remove it from unpublished commits before pushing. If
+  already public, check historical patches, raw files, logs, and artifacts.
+  A later deletion, squash merge, branch deletion, or log cleanup can leave
+  other copies accessible. Request host removal where needed and verify
+  public access again before reporting that the exposure is resolved.
+
 ## Semantic knowledge graph boundary
 
 **Hashmarks must not drift into a semantic knowledge graph.** Semantic subjects, declaration roles, and explicit correspondence are bounded producer-owned repository claims, not nodes and edges in a global graph Hashmarks owns.
