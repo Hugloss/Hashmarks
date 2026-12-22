@@ -131,6 +131,59 @@ def test_overlap_reports_limits_and_omissions(
     assert assert_object(limited["overlap"])["files_skipped"] == 5
 
 
+def test_overlap_quantifies_the_unscanned_file_tail(tmp_path: Path) -> None:
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        limited = cm.structure.navigation_profile(overlap=True, overlap_file_limit=2)
+        full = cm.structure.navigation_profile(overlap=True)
+    overlap = assert_object(limited["overlap"])
+    assert overlap["files_eligible"] == 3
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "gamma.py"
+    assert overlap["more_files"] is True
+    full_overlap = assert_object(full["overlap"])
+    assert full_overlap["files_eligible"] == 3
+    assert full_overlap["files_unscanned"] == 0
+    assert full_overlap["first_unscanned_path"] is None
+    assert full_overlap["more_files"] is False
+
+
+def test_overlap_reports_first_skipped_path_under_byte_budget(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        with patch.object(navigation_overlap, "_MAX_BYTES", 0):
+            limited = cm.structure.navigation_profile(overlap=True)
+        full = cm.structure.navigation_profile(overlap=True)
+    overlap = assert_object(limited["overlap"])
+    assert overlap["files_skipped"] == 3
+    assert overlap["skip_reasons"] == {"source-size-bound": 3}
+    assert overlap["first_skipped_path"] == "alpha.py"
+    assert assert_object(full["overlap"])["first_skipped_path"] is None
+
+
+def test_explicit_target_overlap_quantifies_truncated_target_files(
+    tmp_path: Path,
+) -> None:
+    for name in ("alpha", "beta", "gamma"):
+        _write(tmp_path, f"{name}.py", "def run(): pass\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(
+            ["alpha.py::run", "beta.py::run", "gamma.py::run"],
+            overlap=True,
+            overlap_file_limit=2,
+        )
+    overlap = assert_object(profile["overlap"])
+    assert overlap["scope"] == "target-files"
+    assert overlap["files_eligible"] == 3
+    assert overlap["files_unscanned"] == 1
+    assert overlap["first_unscanned_path"] == "gamma.py"
+    assert overlap["more_files"] is True
+
+
 def test_terminal_profile_counts_whole_files_and_keeps_distinct_bodies(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

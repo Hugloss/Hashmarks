@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Consumer conveniences now remove repeated wrapper plumbing: `CodeMap.ephemeral` owns disposable state for one-shot observations, `canonical_packet_json`/`canonical_packet_bytes` own the single canonical packet encoding, `tree_identity` returns a file/directory contents identity without a managed state directory, and `producer_identity_matches` compares the loaded producer identity neutrally. `navigation_target_evidence` now binds packets to an optional request (path/targets/limit with selection accounting), and a new `locality_evidence` typed view exposes target-node lookup without re-running CodeMap.
 - Python child enumeration now covers the remaining common AST layouts, including suites, match patterns and f-string parts. Lexical scope construction no longer needs generic child walks for any native parent type.
 - Navigation diagnostics now break Python parse costs down by target measurement and overlap analysis. Caller analysis reuses a byte-bounded, operation-local snapshot memo revalidated by syntax key on every read, avoiding repeat parses after the session tree cache evicts.
 - Navigation profiles now derive Python call facts from the existing scope and call collections. One-pass overlap scans reuse matching syntax without evicting target trees for single-use inputs. Diagnostics show call projection work and Python parse costs.

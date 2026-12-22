@@ -919,6 +919,7 @@ class RepositoryStructure(ReadScopeOwner):
                         "source_symbol_id": symbol_id,
                         "reason": "call-limit-reached",
                         "limit": call_limit_per_symbol,
+                        "truncated": len(outgoing) - call_limit_per_symbol,
                     }
                 )
         ordered_nodes = sorted(nodes.values(), key=_locality_node_sort_key)

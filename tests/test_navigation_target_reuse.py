@@ -266,3 +266,26 @@ def test_public_target_evidence_is_detached_and_fails_closed(tmp_path: Path) -> 
         changed.update(invalid)
         with pytest.raises(ValueError):
             navigation_target_evidence(changed)
+
+
+def test_target_evidence_binds_packet_to_its_request(tmp_path: Path) -> None:
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        packet = cm.structure.navigation_profile(path="src")
+        explicit = cm.structure.navigation_profile(["src/worker.py::worker_0"])
+    view = navigation_target_evidence(packet, path="src", limit=5)
+    assert view.selection["path"] == "src"
+    for kwargs in (
+        {"path": "other"},
+        {"path": "src", "limit": 3},
+        {"path": "src", "targets": ["src/worker.py::worker_0"]},
+        {"limit": 3},
+    ):
+        with pytest.raises(ValueError):
+            navigation_target_evidence(packet, **kwargs)
+    bound = navigation_target_evidence(explicit, targets=["src/worker.py::worker_0"])
+    assert bound.selection["basis"] == "explicit"
+    tampered = deepcopy(explicit)
+    tampered["selection"]["omitted_count"] = 1
+    with pytest.raises(ValueError):
+        navigation_target_evidence(tampered, targets=["src/worker.py::worker_0"])

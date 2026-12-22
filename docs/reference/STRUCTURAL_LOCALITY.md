@@ -60,6 +60,25 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
+Each target row's `coverage` keeps its historical counts and adds the
+evidence behind them: `unresolved_caller_candidate_sites` previews up to
+eight identified caller candidates (path, line, source, target,
+`candidate_symbol_ids` and `candidate_search` qualifications) with
+`unresolved_caller_candidates_omitted` for the remainder, and
+`call_limit_truncated_rows` counts the outgoing call rows cut by the
+per-symbol call limit across the target's one-hop symbols.
+`call_limit_reached` and `unresolved_caller_candidates` remain the
+boolean/count summaries of the same facts.
+
+An overlap sample reports `files_eligible` (every file the sample could
+have taken), `files_unscanned` (eligible files beyond the file limit) and
+`first_unscanned_path`, alongside `more_files`. `files_eligible` counts
+the same admission set as the sample itself, so it is exact rather than
+a scope-wide inventory count. `first_skipped_path` names the first sampled file skipped when every
+skip is a measurement reason (byte budget, syntax unavailable, or parse
+failure). It is `null` when every sampled file was observed or when any
+skip was an availability failure, whose identities stay aggregate-only.
+
 ### Parser provenance
 
 Navigation and locality packets carry `parser_provenance` alongside the package
@@ -75,6 +94,14 @@ requested bounds. Package bytes alone do not describe the parser environment:
 Python annotation evaluation, for example, can change which calls belong to an
 enclosing function across interpreter versions. The package implementation
 identity continues to identify source bytes only.
+
+When Python files fail to parse and the nearest ancestor project's declared
+`requires-python` minimum exceeds the running interpreter, `coverage` adds
+`python_interpreter_ceiling` with the interpreter, the declared expression and
+minimum, the manifest path, and the parse-failure count. The field states the
+ceiling relationship only; it does not attribute any specific file's failure
+to grammar, and it stays absent when the floor is not established from an
+indexed, source-visible manifest.
 
 Parser qualification is conservative across the configured grammar set because
 reverse references and verification relationships can cross target languages.

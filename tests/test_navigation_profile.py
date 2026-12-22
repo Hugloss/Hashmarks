@@ -143,8 +143,12 @@ def test_truncated_calls_do_not_create_spurious_unresolved_calls(
             "source_symbol_id": "worker.py::run",
             "reason": "call-limit-reached",
             "limit": 64,
+            "truncated": 6 + bool(first_call),
         }
     ]
+    assert assert_object(row["coverage"])["call_limit_truncated_rows"] == 6 + bool(
+        first_call
+    )
 
 
 @pytest.mark.parametrize(("peers", "bounded"), [(63, False), (64, True)])
@@ -177,8 +181,23 @@ def test_candidate_bound_survives_both_directions_of_a_call(
         assert coverage["candidate_search_bounded"] is bounded
         assert coverage["caller_reference_bound_complete"] is True
         assert coverage["call_limit_reached"] is False
+        assert coverage["call_limit_truncated_rows"] == 0
         line = next(line for line in table.splitlines() if str(row["target"]) in line)
         assert ("[limited: candidates]" in line) is bounded
+    helper = next(
+        row for row in assert_records(profile["targets"]) if row["target"] == targets[0]
+    )
+    coverage = assert_object(helper["coverage"])
+    assert coverage["unresolved_caller_candidates"] == 1
+    (site,) = assert_records(coverage["unresolved_caller_candidate_sites"])
+    assert site["path"] == "core.py"
+    assert site["source"] == "run"
+    assert "core.py::helper" in site["candidate_symbol_ids"]
+    assert len(site["candidate_symbol_ids"]) == (peers if bounded else 1)
+    assert assert_object(site["candidate_search"])["completeness"] == (
+        "incomplete" if bounded else "complete"
+    )
+    assert coverage["unresolved_caller_candidates_omitted"] == 0
 
 
 def test_no_competing_target_contributes_to_context(tmp_path: Path) -> None:

@@ -19,6 +19,7 @@ from hashmarks.python_ast_cache import observe_parse_phase, python_syntax_key
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
+from .python_interpreter_ceiling import python_interpreter_ceiling
 from .source_member_reuse import source_member_once
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
 MAX_NAVIGATION_TARGETS = 16
 _DEFAULT_LIMIT = 5
 _VERIFIER_PREVIEW = 3
+_UNRESOLVED_CANDIDATE_PREVIEW = 8
 _MAX_CACHED_TARGET_FILES = 64
 
 
@@ -138,6 +140,7 @@ def _measure(
     )
     language, call_analysis = target_capability(structure, root["path"])
     start, end = root["lines"]
+    candidates = root["unresolved_caller_candidates"]
     return (
         {
             "target": root["symbol_id"],
@@ -150,6 +153,12 @@ def _measure(
                 "call_analysis": call_analysis,
                 "call_limit_reached": any(
                     item.get("reason") == "call-limit-reached" for item in unresolved
+                ),
+                "call_limit_truncated_rows": sum(
+                    cast("int", item["truncated"])
+                    for item in unresolved
+                    if item.get("reason") == "call-limit-reached"
+                    and type(item.get("truncated")) is int
                 ),
                 "candidate_search_bounded": any(
                     cast("dict[str, object]", site["candidate_search"])["truncation"]
@@ -164,8 +173,12 @@ def _measure(
                     if (reasons := root.get("caller_reference_incomplete_reasons"))
                     else {}
                 ),
-                "unresolved_caller_candidates": len(
-                    root["unresolved_caller_candidates"]
+                "unresolved_caller_candidates": len(candidates),
+                "unresolved_caller_candidate_sites": deepcopy(
+                    list(candidates[:_UNRESOLVED_CANDIDATE_PREVIEW])
+                ),
+                "unresolved_caller_candidates_omitted": max(
+                    0, len(candidates) - _UNRESOLVED_CANDIDATE_PREVIEW
                 ),
             },
             "verification_paths": preview,
@@ -354,6 +367,9 @@ def _profile(
         coverage = navigation_coverage(
             structure, selection.prefix, selection.targets, selected_count=len(rows)
         )
+        ceiling = python_interpreter_ceiling(structure, selection.prefix, coverage)
+        if ceiling is not None:
+            coverage["python_interpreter_ceiling"] = ceiling
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",

@@ -1063,6 +1063,22 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [str(row[0]) for row in rows]
 
+    def navigation_file_count(self, prefix: str) -> int:
+        """Count every file `navigation_files` could return for a prefix."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        with self._lock:
+            row = self._db.execute(
+                f"""SELECT COUNT(*) FROM ({scope}) f
+                   WHERE f.parse_error IS NULL
+                     AND (f.language='python' OR EXISTS (
+                       SELECT 1 FROM symbol s WHERE s.path=f.path
+                       AND s.kind IN ('function','method','class')))""",
+                params,
+            ).fetchone()
+        return int(row[0]) if row is not None else 0
+
     def navigation_targets(
         self, prefix: str, *, limit: int
     ) -> tuple[int, list[tuple[str, str]]]:

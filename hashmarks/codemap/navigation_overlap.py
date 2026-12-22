@@ -55,6 +55,14 @@ _REUSE_MAX_GROUPS = 8192
 _REUSE_MAX_SITES = 32768
 _REUSE_MAX_DERIVED_BYTES = 16 * 1024 * 1024
 _MAX_RETAINED_NAME_KEYS = 4096
+# Only these skip reasons prove the member was read or size-checked, so
+# naming the first skipped file cannot reveal an availability failure.
+# Disclosure requires every skip to be measurement-bound: any availability
+# skip keeps all skipped identities aggregate-only, so swapping which
+# interior file is unavailable cannot change the disclosed sample.
+_DISCLOSABLE_SKIP_REASONS = frozenset(
+    {"source-size-bound", "syntax-unavailable", "parse-failed"}
+)
 
 
 @dataclass(frozen=True)
@@ -547,11 +555,12 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         (_WIDE_GROUPS, _WIDE_SITES) if preview == "wide" else (_MAX_GROUPS, _MAX_SITES)
     )
     with structure.reads.diagnostic_phase("navigation.overlap_selection"):
-        paths = (
-            sorted({target.split("::", 1)[0] for target in targets})
-            if targets
-            else structure.store.navigation_files(prefix, limit=file_limit + 1)
-        )
+        if targets:
+            paths = sorted({target.split("::", 1)[0] for target in targets})
+            eligible = len(paths)
+        else:
+            paths = structure.store.navigation_files(prefix, limit=file_limit + 1)
+            eligible = structure.store.navigation_file_count(prefix)
         sample = paths[:file_limit]
     policy = structure.files.policy_fingerprint()
     provider = native_producer_implementation_identity()
@@ -565,7 +574,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         tuple(sample),
         file_limit,
         bool(targets),
-        len(paths) > file_limit,
+        eligible,
     )
     reused = structure._navigation_overlap_snapshot
     if (
@@ -655,7 +664,18 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             "files_observed": len(sample) - len(skipped),
             "files_skipped": len(skipped),
             "skip_reasons": dict(Counter(reason for _, reason in skipped)),
-            "more_files": len(paths) > file_limit,
+            "first_skipped_path": (
+                sample[skipped[0][0]]
+                if skipped
+                and all(reason in _DISCLOSABLE_SKIP_REASONS for _, reason in skipped)
+                else None
+            ),
+            "files_eligible": eligible,
+            "files_unscanned": eligible - len(sample),
+            "first_unscanned_path": paths[file_limit]
+            if len(paths) > file_limit
+            else None,
+            "more_files": eligible > len(sample),
             "body_limit_count": facts.body_limit_count,
             "body_shape_exclusions": dict(sorted(facts.shape_exclusions.items())),
             "invalid_symbol_span_count": facts.invalid_symbol_span_count,
