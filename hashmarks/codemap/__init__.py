@@ -14,6 +14,7 @@ if TYPE_CHECKING:
         validate_evidence_locator_claim as validate_evidence_locator_claim,
     )
     from .make_shell_declarations import MakeShellDeclarations as MakeShellDeclarations
+    from .manifest_family import observe_manifest_family as observe_manifest_family
     from .model import ContextDisclosure as ContextDisclosure
     from .model import ContextPack as ContextPack
     from .model import EvidenceVisibility as EvidenceVisibility
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
     from .worktree_overlay import (
         WorktreeOverlayBaseChangedError as WorktreeOverlayBaseChangedError,
     )
+    from .yaml_declarations import YamlDeclarations as YamlDeclarations
 
 _EXPORTS: dict[str, str] = {
     "CodeMap": "engine",
@@ -67,6 +69,7 @@ _EXPORTS: dict[str, str] = {
     "RepositoryDeclarationProviderContext": "repository_declaration_provider",
     "RepositoryDeclarationProviderError": "repository_declaration_provider",
     "RepositoryDeclarationProviderResult": "repository_declaration_provider",
+    "observe_manifest_family": "manifest_family",
     "MakeShellDeclarations": "make_shell_declarations",
     "PythonUvManifestDeclarations": "python_uv_manifest_declarations",
     "NpmManifestDeclarations": "npm_manifest_declarations",
@@ -80,6 +83,7 @@ _EXPORTS: dict[str, str] = {
     "SearchHit": "model",
     "SyncResult": "model",
     "WorktreeOverlay": "worktree_overlay",
+    "YamlDeclarations": "yaml_declarations",
     "WorktreeOverlayBaseChangedError": "worktree_overlay",
     "COMPACT_PROJECT_IMPACT_SCHEMA": "project_impact_codec",
     "compact_project_impact": "project_impact_codec",
@@ -98,6 +102,7 @@ __all__ = [
     "RepositoryDeclarationProviderContext",
     "RepositoryDeclarationProviderError",
     "RepositoryDeclarationProviderResult",
+    "observe_manifest_family",
     "MakeShellDeclarations",
     "PythonUvManifestDeclarations",
     "NpmManifestDeclarations",
@@ -112,6 +117,7 @@ __all__ = [
     "SyncResult",
     "WorktreeOverlay",
     "WorktreeOverlayBaseChangedError",
+    "YamlDeclarations",
     "COMPACT_PROJECT_IMPACT_SCHEMA",
     "compact_project_impact",
     "expand_project_impact",

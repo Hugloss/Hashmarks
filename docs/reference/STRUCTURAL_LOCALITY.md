@@ -104,6 +104,22 @@ absence of a nearer manifest. It requires an indexed, source-visible
 manifest within 256 KiB and a numeric release expression of at most 256
 ASCII characters with a lower bound that satisfies all constraints.
 
+Parse-failed files are reported only as counts: coverage never discloses
+their paths or source fragments, so consumers identify them through the
+interpreter-ceiling explanation or their own parser, not from coverage.
+
+`CodeMap.structure.absence(prefix, kind="definition"|"import", value=...)`
+reports presence from one generation-bound read and qualifies absence only
+when every source-visible file in the scope parsed; any parse failure makes
+the result unqualified rather than absent.
+`CodeMap.structure.noncode_verifiers(path)` nominates indexed `test_*.py`
+files in the changed path's directory or up to two parents, qualified as
+proximity-only: it never claims impact, ownership, or sufficiency for
+non-code surfaces. `observe_manifest_family(root)` reports which
+dependency-manifest families a project root declares (uv, PEP 621,
+Poetry/PDM/Rye, pip-tools, pip-requirements) without classifying readiness
+or conversion policy.
+
 Parser qualification is conservative across the configured grammar set because
 reverse references and verification relationships can cross target languages.
 A change to a configured parser can therefore invalidate comparison even when

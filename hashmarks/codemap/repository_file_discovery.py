@@ -42,6 +42,7 @@ _PRUNE_DIRS = {
 
 _VENV_CONFIG = "pyvenv.cfg"
 _VENV_SCRIPT_DIRS = ("bin", "Scripts")
+_MAX_NESTED_WALK_DIRS = 4096
 
 # Directory metadata only nominates where to look for additions. It cannot
 # establish membership, byte freshness or the absence of an unseen file.
@@ -238,12 +239,58 @@ class RepositoryFiles:
         state = self._internal_state_path
         return bool(state and (clean == state or clean.startswith(state + "/")))
 
+    def nested_checkout_count(self) -> tuple[int, bool]:
+        """Count directories below the workspace that stop discovery.
+
+        Only directory names are probed (a ``.git`` marker), never file
+        contents, and the walk is bounded so a huge tree cannot stall the
+        observation. Returns ``(count, bound_hit)``; a hit means the count
+        is a lower bound.
+        """
+        count = 0
+        visited = 0
+        stack: list[Path] = [self._workspace]
+        while stack:
+            directory = stack.pop()
+            visited += 1
+            if visited > _MAX_NESTED_WALK_DIRS:
+                return count, True
+            if directory != self._workspace and _marker_exists(str(directory / ".git")):
+                count += 1
+                continue
+            stack.extend(self._child_directories(directory))
+        return count, False
+
     @staticmethod
-    def discovery_coverage(admitted_count: int) -> dict[str, object]:
-        """Project known admission scope without enumerating excluded members."""
+    def _child_directories(directory: Path) -> list[Path]:
+        try:
+            entries = list(os.scandir(directory))
+        except OSError:
+            return []
+        children: list[Path] = []
+        for entry in entries:
+            if entry.name in _PRUNE_DIRS:
+                continue
+            try:
+                if entry.is_dir(follow_symlinks=False):
+                    children.append(Path(entry.path))
+            except OSError:
+                continue
+        return children
+
+    def discovery_coverage(self, admitted_count: int) -> dict[str, object]:
+        """Project known admission scope without enumerating excluded members.
+
+        Nested-checkout roots are counted (names only) so a consumer can
+        tell that indexed files are a subset of the visible tree; their
+        contents are never enumerated or disclosed.
+        """
+        nested, bound_hit = self.nested_checkout_count()
         return {
             "scope": "discovered-policy-admitted-indexable-members",
             "admitted_member_count": admitted_count,
+            "nested_checkout_count": nested,
+            "nested_checkout_bound_hit": bound_hit,
             "known_pruned_directory_classes": sorted(_PRUNE_DIRS),
             "pruned_member_count": None,
             "unreadable_member_count": None,

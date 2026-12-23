@@ -6,7 +6,15 @@ from collections import Counter
 from typing import TYPE_CHECKING, cast
 
 from .model import EvidenceVisibility
-from .parsers import GO_PARSER, NODE_PARSER, PYTHON_PARSER, RUST_PARSER, parser_id
+from .parsers import (
+    GO_PARSER,
+    JAVA_PARSER,
+    NODE_PARSER,
+    PYTHON_PARSER,
+    RUST_PARSER,
+    SQL_PARSER,
+    parser_id,
+)
 from .providers import TreeSitterRangeProvider
 
 if TYPE_CHECKING:
@@ -51,7 +59,7 @@ def _language_coverage(row: dict, *, canonical_provider: bool) -> dict[str, obje
         declarations = "python-ast"
     elif parser == NODE_PARSER:
         declarations = "native-syntax"
-    elif parser in {GO_PARSER, RUST_PARSER}:
+    elif parser in {GO_PARSER, RUST_PARSER, JAVA_PARSER, SQL_PARSER}:
         declarations = "advisory-outline-with-optional-native-ranges"
     else:
         declarations = "path-only-with-optional-native-ranges"
@@ -114,6 +122,7 @@ def navigation_coverage(
         state = "policy-denied"
     else:
         state = "no-source-visible-indexed-files-observed"
+    nested, nested_bound_hit = structure.files.nested_checkout_count()
     return {
         "scope": "target-files" if targets else "scoped-files",
         "basis": "source-visible-indexed-files",
@@ -121,6 +130,15 @@ def navigation_coverage(
         "indexed_files": count,
         "admitted_files": count - excluded.total(),
         "excluded_files": dict(excluded),
+        # Nested checkouts stop discovery, so indexed files can be a
+        # subset of the visible tree. Counted by directory name only;
+        # their contents are never enumerated or disclosed.
+        "nested_checkout_count": nested,
+        "nested_checkout_bound_hit": nested_bound_hit,
+        # The provider fact explains every ``native-syntax-unavailable``
+        # count: an unavailable provider is an environment fact, not a
+        # property of the files that were indexed without native syntax.
+        "native_syntax_provider": structure.index.range_provider.status().as_dict(),
         "languages": languages,
         "negative_evidence_admissible": False,
     }

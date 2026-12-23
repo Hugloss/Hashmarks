@@ -924,6 +924,18 @@ class RepositoryStructure(ReadScopeOwner):
         ordered_nodes = sorted(nodes.values(), key=_locality_node_sort_key)
         return ordered_nodes, edges, unresolved_calls, external_calls
 
+    def absence(self, prefix: str, *, kind: str, value: str) -> dict[str, object]:
+        """Report presence or qualified absence of a definition or import."""
+        from .absence import absence_query
+
+        return absence_query(self, prefix, kind=kind, value=value)
+
+    def noncode_verifiers(self, path: str) -> list[dict[str, object]]:
+        """Nominate co-located test files for a changed non-code path."""
+        from .noncode_verification import nominate_noncode_verifiers
+
+        return nominate_noncode_verifiers(self, path)
+
     def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds
         self,
         targets: Sequence[str] | None = None,

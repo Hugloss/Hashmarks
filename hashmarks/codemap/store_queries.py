@@ -1046,6 +1046,51 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def absence_scope_state(self, prefix: str) -> dict[str, int]:
+        """Count source-visible Python files in scope and how many failed to parse.
+
+        Absence is only qualified when every Python file in scope parsed:
+        a parse-failed Python file could hide the definition or import
+        being denied. Other languages do not affect Python absence.
+        """
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        with self._lock:
+            row = self._db.execute(
+                f"""SELECT COUNT(*), SUM(parse_error IS NOT NULL)
+                    FROM ({scope}) WHERE language = 'python'""",
+                params,
+            ).fetchone()
+        return {"files": int(row[0]), "parse_error_files": int(row[1] or 0)}
+
+    def absence_definition_count(self, prefix: str, name: str) -> int:
+        """Count indexed Python symbols with this exact name in the scope."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        with self._lock:
+            row = self._db.execute(
+                f"""SELECT COUNT(*) FROM symbol s JOIN ({scope}) f ON f.path = s.path
+                    WHERE s.name = :name AND f.language = 'python'""",
+                {**params, "name": name},
+            ).fetchone()
+        return int(row[0])
+
+    def absence_import_count(self, prefix: str, module: str) -> int:
+        """Count indexed Python import edges for this exact module in the scope."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        with self._lock:
+            row = self._db.execute(
+                f"""SELECT COUNT(*) FROM edge e JOIN ({scope}) f ON f.path = e.path
+                    WHERE e.kind = 'import' AND e.target = :module
+                      AND f.language = 'python'""",
+                {**params, "module": module},
+            ).fetchone()
+        return int(row[0])
+
     def navigation_files(self, prefix: str, *, limit: int) -> list[str]:
         """Read a deterministic prefix of visible parsed files for overlap evidence."""
         if TYPE_CHECKING:

@@ -36,6 +36,12 @@ from .specs import (
 )
 
 if TYPE_CHECKING:
+    from .canonical_json import (
+        canonical_packet_bytes as canonical_packet_bytes,
+    )
+    from .canonical_json import (
+        canonical_packet_json as canonical_packet_json,
+    )
     from .client import RepositoryIdentityMode as RepositoryIdentityMode
     from .codemap import (
         CodeMap as CodeMap,
@@ -64,6 +70,8 @@ if TYPE_CHECKING:
     from .consumer_conformance import (
         validate_native_consumer_bundle as validate_native_consumer_bundle,
     )
+    from .contents_identity import TreeIdentity as TreeIdentity
+    from .contents_identity import tree_identity as tree_identity
     from .identity import RepositoryIdentity as RepositoryIdentity
     from .locality_projection import LocalityEvidence as LocalityEvidence
     from .locality_projection import locality_evidence as locality_evidence
@@ -88,6 +96,9 @@ if TYPE_CHECKING:
     from .producer_identity import (
         native_producer_implementation_identity as native_producer_implementation_identity,
     )
+    from .producer_identity import (
+        producer_identity_matches as producer_identity_matches,
+    )
     from .repository_intelligence_validation import (
         validate_repository_intelligence_evidence as validate_repository_intelligence_evidence,
     )
@@ -103,6 +114,11 @@ __all__ = [
     "navigation_target_evidence",
     "LocalityEvidence",
     "locality_evidence",
+    "TreeIdentity",
+    "tree_identity",
+    "canonical_packet_json",
+    "canonical_packet_bytes",
+    "producer_identity_matches",
     "Digest",
     "RepositoryIdentity",
     "RepositoryIdentityMode",
@@ -157,6 +173,11 @@ def __getattr__(name: str) -> object:
         "navigation_target_evidence",
         "LocalityEvidence",
         "locality_evidence",
+        "TreeIdentity",
+        "tree_identity",
+        "canonical_packet_json",
+        "canonical_packet_bytes",
+        "producer_identity_matches",
     }:
         from importlib import import_module
 
@@ -173,6 +194,11 @@ def __getattr__(name: str) -> object:
             "navigation_target_evidence": ".navigation_target_projection",
             "LocalityEvidence": ".locality_projection",
             "locality_evidence": ".locality_projection",
+            "TreeIdentity": ".contents_identity",
+            "tree_identity": ".contents_identity",
+            "canonical_packet_json": ".canonical_json",
+            "canonical_packet_bytes": ".canonical_json",
+            "producer_identity_matches": ".producer_identity",
         }[name]
         return getattr(import_module(owner, __name__), name)
     if name == "native_producer_implementation_identity":

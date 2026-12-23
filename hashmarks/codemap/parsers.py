@@ -33,20 +33,25 @@ if TYPE_CHECKING:
 NODE_PARSER = "hashmarks.ecmascript-syntax.v7"
 GO_PARSER = "hashmarks.go-outline.v4"
 RUST_PARSER = "hashmarks.rust-outline.v4"
+JAVA_PARSER = "hashmarks.java-outline.v1"
+SQL_PARSER = "hashmarks.sql-outline.v1"
 PATH_ONLY_PARSER = "hashmarks.path-only.v4"
 _ARTIFACT_KEY_DOMAIN = b"hashmarks.codemap-artifact.v6\0"
 
 
+_PARSER_BY_LANGUAGE = {
+    "python": PYTHON_PARSER,
+    "go": GO_PARSER,
+    "rust": RUST_PARSER,
+    "java": JAVA_PARSER,
+    "sql": SQL_PARSER,
+}
+
+
 def parser_id(language: str) -> str:
-    if language == "python":
-        return PYTHON_PARSER
     if language in ECMASCRIPT_GRAMMARS:
         return NODE_PARSER
-    if language == "go":
-        return GO_PARSER
-    if language == "rust":
-        return RUST_PARSER
-    return PATH_ONLY_PARSER
+    return _PARSER_BY_LANGUAGE.get(language, PATH_ONLY_PARSER)
 
 
 def parser_signature(
@@ -299,6 +304,109 @@ def _rust_outline(source: str, *, file_digest: str) -> ParsedArtifact:
     )
 
 
+_JAVA_KEYWORDS = frozenset(
+    {"if", "for", "while", "switch", "catch", "return", "new", "super", "this"}
+)
+_JAVA_TYPE = re.compile(
+    r"^(?:(?:public|private|protected|abstract|final|sealed|non-sealed|static)\s+)*"
+    r"(@interface|class|interface|enum|record)\s+([A-Za-z_][A-Za-z0-9_]*)\b"
+)
+_JAVA_METHOD = re.compile(
+    r"^(?:(?:public|private|protected|static|final|abstract|synchronized|native|"
+    r"strictfp|default)\s+)*"
+    r"(?:<[^>{}]*>\s*)?"
+    r"(?:([\w<>\[\],.? ]+?)\s+)?"
+    r"([A-Za-z_][A-Za-z0-9_]*)\s*\([^;{}]*\)"
+    r"(?:\s*throws\s+[\w.,\s]+)?\s*(?:\{|;)?\s*$"
+)
+
+
+def _java_type_symbol(
+    stripped: str, line_no: int, depth: int, type_stack: list[tuple[str, int]]
+) -> tuple[SymbolRecord | None, int]:
+    """Return a type symbol and the new brace depth, or ``(None, depth)``."""
+    match = _JAVA_TYPE.match(stripped)
+    if not match:
+        return None, depth
+    kind = "annotation" if match.group(1) == "@interface" else match.group(1)
+    new_depth = depth + stripped.count("{") - stripped.count("}")
+    if "{" in stripped:
+        type_stack.append((match.group(2), new_depth))
+    while type_stack and type_stack[-1][1] > new_depth:
+        type_stack.pop()
+    return (
+        _symbol(
+            name=match.group(2),
+            kind=kind,
+            signature=stripped.split("{")[0].rstrip(),
+            line=line_no,
+        ),
+        new_depth,
+    )
+
+
+def _java_method_symbol(
+    stripped: str, line_no: int, type_stack: list[tuple[str, int]]
+) -> SymbolRecord | None:
+    if not (stripped.endswith("{") or stripped.endswith(";")):
+        return None
+    match = _JAVA_METHOD.match(stripped)
+    if not match or match.group(2) in _JAVA_KEYWORDS:
+        return None
+    parent = type_stack[-1][0] if type_stack else None
+    return _symbol(
+        name=match.group(2),
+        kind="method" if parent else "function",
+        signature=stripped.split("{")[0].rstrip(),
+        line=line_no,
+        parent=parent,
+    )
+
+
+def _java_outline(source: str, *, file_digest: str) -> ParsedArtifact:
+    """Advisory Java declarations: types, methods, and imports, line-based.
+
+    Like the Go/Rust outlines this is lexical only: it reports declared
+    types and method signatures and import edges, never call targets,
+    resolution, or runtime behavior.
+    """
+    symbols: list[SymbolRecord] = []
+    edges: list[EdgeRecord] = []
+    depth = 0
+    type_stack: list[tuple[str, int]] = []
+    for line_no, raw in enumerate(source.split("\n"), 1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("//") or stripped.startswith("*"):
+            continue
+        match = re.match(r"^import\s+(?:static\s+)?([\w.*]+)\s*;", stripped)
+        if match:
+            edges.append(EdgeRecord(None, "import", match.group(1), line_no, "lexical"))
+        type_symbol, depth = _java_type_symbol(stripped, line_no, depth, type_stack)
+        if type_symbol is not None:
+            symbols.append(type_symbol)
+            continue
+        method = _java_method_symbol(stripped, line_no, type_stack)
+        if method is not None:
+            symbols.append(method)
+        depth += stripped.count("{") - stripped.count("}")
+        while type_stack and type_stack[-1][1] > depth:
+            type_stack.pop()
+    outline = "\n".join(
+        f"{symbol.signature}  [{symbol.start_line}]" for symbol in symbols
+    )
+    return ParsedArtifact(
+        artifact_key=artifact_key_for(file_digest, "java"),
+        file_digest=file_digest,
+        language="java",
+        parser=JAVA_PARSER,
+        full_tokens=estimate_tokens(source),
+        outline=outline,
+        symbols=tuple(symbols),
+        edges=tuple(edges),
+        lexical=lexical_records(source),
+    )
+
+
 def _unique_symbol_occurrences(
     symbols: tuple[SymbolRecord, ...],
 ) -> tuple[SymbolRecord, ...]:
@@ -351,6 +459,62 @@ def _path_only(source: str, *, file_digest: str, language: str) -> ParsedArtifac
     )
 
 
+_SQL_CREATE = re.compile(
+    r"^\s*CREATE\s+(?:OR\s+REPLACE\s+)?(?:TEMP(?:ORARY)?\s+)?(?:UNIQUE\s+)?"
+    r"(TABLE|VIEW|INDEX|TRIGGER|FUNCTION|SCHEMA|SEQUENCE)\s+"
+    r"(?:IF\s+NOT\s+EXISTS\s+)?"
+    r'("?[\w$]+"?(?:\s*\.\s*"?[\w$]+"?)*)',
+    re.IGNORECASE,
+)
+
+
+def _sql_outline(source: str, *, file_digest: str) -> ParsedArtifact:
+    """Advisory SQL declarations: created objects, line-based.
+
+    Like the Go/Rust/Java outlines this is lexical only: it reports
+    created tables, views, indexes, triggers, functions, schemas, and
+    sequences, never query semantics, dependencies, or execution.
+    """
+    symbols: list[SymbolRecord] = []
+    for line_no, raw in enumerate(source.split("\n"), 1):
+        stripped = raw.strip()
+        if not stripped or stripped.startswith("--") or stripped.startswith("/*"):
+            continue
+        match = _SQL_CREATE.match(stripped)
+        if not match:
+            continue
+        name = match.group(2).replace('"', "").replace(" ", "")
+        symbols.append(
+            _symbol(
+                name=name,
+                kind=match.group(1).lower(),
+                signature=stripped.split("(")[0].rstrip(),
+                line=line_no,
+            )
+        )
+    outline = "\n".join(
+        f"{symbol.signature}  [{symbol.start_line}]" for symbol in symbols
+    )
+    return ParsedArtifact(
+        artifact_key=artifact_key_for(file_digest, "sql"),
+        file_digest=file_digest,
+        language="sql",
+        parser=SQL_PARSER,
+        full_tokens=estimate_tokens(source),
+        outline=outline,
+        symbols=tuple(symbols),
+        lexical=lexical_records(source),
+    )
+
+
+_OUTLINE_PARSERS = {
+    "go": _go_outline,
+    "rust": _rust_outline,
+    "java": _java_outline,
+    "sql": _sql_outline,
+}
+
+
 def parse_source(
     source: str | bytes,
     *,
@@ -369,10 +533,8 @@ def parse_source(
     )
     if language == "python":
         artifact = parse_python(source, file_digest=file_digest)
-    elif language == "go":
-        artifact = _go_outline(text, file_digest=file_digest)
-    elif language == "rust":
-        artifact = _rust_outline(text, file_digest=file_digest)
+    elif language in _OUTLINE_PARSERS:
+        artifact = _OUTLINE_PARSERS[language](text, file_digest=file_digest)
     else:
         artifact = _path_only(text, file_digest=file_digest, language=language)
 

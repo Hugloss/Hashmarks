@@ -63,6 +63,38 @@ def test_unavailable_syntax_is_distinct_from_empty_denied_and_failed(
     )
 
 
+def test_coverage_counts_nested_checkouts_without_enumerating_them(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "src/ok.py", "def ok():\n    return 1\n")
+    _write(tmp_path, "vendor/sub/.git/HEAD", "ref: refs/heads/main\n")
+    _write(tmp_path, "vendor/sub/hidden.py", "def hidden():\n    return 2\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    assert coverage["nested_checkout_count"] == 1
+    assert coverage["nested_checkout_bound_hit"] is False
+    assert "hidden.py" not in json.dumps(coverage)
+    assert coverage["indexed_files"] == 1
+
+
+def test_coverage_reports_no_nested_checkouts_for_flat_tree(tmp_path: Path) -> None:
+    _write(tmp_path, "src/ok.py", "def ok():\n    return 1\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    assert coverage["nested_checkout_count"] == 0
+
+
+def test_coverage_reports_native_syntax_provider_availability(tmp_path: Path) -> None:
+    _write(tmp_path, "ui/view.tsx", "export function View() { return <div/>; }")
+    with CodeMap(tmp_path, range_provider=TreeSitterRangeProvider(None)) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    provider = assert_object(coverage["native_syntax_provider"])
+    assert provider["name"] == "tree-sitter-ranges"
+    assert provider["available"] is False
+    # The unavailable provider explains the file-level exclusions.
+    assert coverage["excluded_files"] == {"native-syntax-unavailable": 1}
+
+
 def test_native_declarations_do_not_authorize_call_or_test_coverage(
     tmp_path: Path,
 ) -> None:
