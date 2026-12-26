@@ -287,7 +287,9 @@ def _target_measurements(
         observe_parse_phase("target_measurement"),
     ):
         reuse = LocalityReadReuse(
-            require_parsed_source=True, caller_sources=inputs.snapshots
+            require_parsed_source=True,
+            root_callers_only=True,
+            caller_sources=inputs.snapshots,
         )
         target_paths = [locality_target_parts(target)[0] for target in targets]
         structure.store.preload_reconciliation_rows(target_paths)

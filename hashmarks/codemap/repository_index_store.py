@@ -327,10 +327,10 @@ class ArtifactStore:
         self, key: str, *, binding_only: bool
     ) -> ParsedArtifact | ArtifactBinding | None:
         with self._lock:
-            cached, token = self._decoded_reuse.get(self._db, key)
-            if cached is not None and (
-                binding_only or not isinstance(cached, ArtifactBinding)
-            ):
+            cached, token = self._decoded_reuse.get(
+                self._db, key, binding_only=binding_only
+            )
+            if cached is not None:
                 return cached
             row = self._db.execute(
                 "SELECT payload FROM artifact WHERE artifact_key=?", (key,)
@@ -371,7 +371,7 @@ class ArtifactStore:
             return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
 
     def decoded_reuse_economics(self) -> dict[str, int]:
-        """Inspect disposable cache occupancy without exposing repository paths."""
+        """Count served hits, decode lookups and admissions since invalidation."""
         with self._lock:
             return self._decoded_reuse.economics(self._db)
 

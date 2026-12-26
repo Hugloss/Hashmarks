@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, TypeAlias, cast
 
@@ -65,6 +66,7 @@ if TYPE_CHECKING:
     from .task_evidence_types import (
         VerificationRelevance,
     )
+    from .verification_reference_cache import ReferenceIndexDiskCache
 
 
 class RepositoryVerification(
@@ -88,11 +90,15 @@ class RepositoryVerification(
         *,
         correlation: RepositoryCorrelation | None = None,
         native: RepositoryNativeEvidence | None = None,
+        reference_cache: ReferenceIndexDiskCache | None = None,
     ) -> None:
         self.source = source = imports.source
         self.imports = imports
         self.store = source.store
         self.files = source.files
+        self._reference_index = partial(
+            _verification_reference_index, disk_cache=reference_cache
+        )
         self.workspace = source.workspace
         if correlation is None:
             from .evidence_correlation import RepositoryCorrelation
@@ -424,17 +430,15 @@ class RepositoryVerification(
         state: _VerificationRelevanceState | None,
         path: str,
     ) -> _VerificationReferenceIndex | None:
-        if TYPE_CHECKING:
-            self = cast("RepositoryVerification", self)
         if state is not None and path in state.reference_indexes:
             return state.reference_indexes[path]
         try:
             snapshot = read_python_source(self.workspace / path)
-            index = _verification_reference_index(snapshot)
+            index = self._reference_index(snapshot)
             if index.used_typing_guard and self._verification_local_typing_module(
                 state, path
             ):
-                index = _verification_reference_index(snapshot, typing_guards=False)
+                index = self._reference_index(snapshot, typing_guards=False)
         except BindingObservationBound:
             if state is not None:
                 state.search_bound_reasons.add("python-binding-observation-bound")

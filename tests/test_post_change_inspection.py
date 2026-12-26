@@ -190,9 +190,11 @@ def test_one_exact_mcp_reference_per_edit_without_resending_source(
                 "previous_evidence": previous,
                 "view": "changes",
             }
-            with pytest.raises(ToolError, match="presentation=none"):
-                await server.call_tool("post_change", {**args, "presentation": "text"})
-            reply = await server.call_tool("post_change", args)
+            # presentation is accepted with the focused view; the display and
+            # structured delta are the same as with presentation=none.
+            reply = await server.call_tool(
+                "post_change", {**args, "presentation": "text"}
+            )
             assert isinstance(reply, CallToolResult)
             native = read_post_change_delta(reply.structured_content)
             assert native["path_changes"][0]["state"] == "changed"

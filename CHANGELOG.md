@@ -1,7 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.39.0 — 2026-12-26
 
+- Focused MCP views accept presentation options and keep their native structured responses. The source and calls views select full evidence automatically.
+- Navigation profiles skip incoming caller searches for depth-one callees while detailed locality still reports them. Artifact diagnostics count hits, misses, retentions and rejections.
+- Python verification reuses bounded, immutable reference facts across CodeMap sessions after checking the exact source, grammar, observation limit, typing mode and producer. Damaged cache rows fall back to source analysis.
+- The paired navigation benchmark reports median peak memory and identifies outlying trials. Any public evidence mismatch still disqualifies the comparison.
+- The OpenCode diagnostic pairs Python and TypeScript tasks with native-tool controls. It distinguishes confirmed tool events from call sites in submitted code and preserves unknown usage.
 - Navigation diagnostics now show Python parse misses by input size and distinguish first, repeated and unclassified inputs. Overlap can reuse caller syntax from another path after verifying the current bytes and grammar.
 - Navigation diagnostics now break down Python export source time into metadata checks, file reads, parsing and other work. Lookups reuse prepared absolute paths and grammar signature formatting while rechecking the file and runtime inputs.
 - Navigation reuses a member's policy decision during each freshness check and avoids repeated artifact-key encoding. Diagnostics separate admission, digest and artifact preparation time. Each visit still checks the filesystem and parser.

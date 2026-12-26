@@ -98,7 +98,11 @@ Wheel and sdist users can still opt into native parsing with the `syntax` extra.
 `make artifact-check` installs the wheel and source distribution separately.
 Both installs must expose the public navigation helpers and return the next
 group and site pages from a small Python repository. The source distribution
-ships the reports and Markdown reproduction guides. Links to the raw evidence
+ships public reports and Markdown reproduction guides. The checkout-only
+documentation index and selected historical reports stay out of both source
+distributions and Git exports. List each such document in `docs/.gitattributes`
+using its exact path relative to `docs/` followed by `export-ignore`. Use a
+full checkout for the navigation benchmarks and their tests. Links to the raw evidence
 point to the Git revision containing the recorded files. Keep logs, captured
 packets and replay scripts under `docs/qualification/evidence/` in the checkout.
 

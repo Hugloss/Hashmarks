@@ -45,6 +45,12 @@ def test_sdist_members_are_the_deliberate_public_source_surface() -> None:
     assert Path(".github/CONTRIBUTING.md") in members
     assert Path(".github/SECURITY.md") in members
     assert Path("docs/GETTING_STARTED.md") in members
+    assert Path("docs/.gitattributes") not in members
+    assert Path("docs/README.md") not in members
+    assert (
+        Path("docs/qualification/NAVIGATION_PROFILE_E2E_BENCHMARK_20261214.md")
+        not in members
+    )
     assert Path("docs/reference/PRODUCT_BOUNDARY.md") in members
     assert Path("examples/basic.py") in members
     assert Path("hashmarks/cli.py") in members
@@ -63,6 +69,12 @@ def test_sdist_archive_does_not_reintroduce_repository_only_material(
         }
     roots = {path.parts[0] for path in relative}
     assert roots == EXPECTED_SDIST_ROOTS
+    assert Path("docs/README.md") not in relative
+    assert (
+        Path("docs/qualification/NAVIGATION_PROFILE_CPU_ATTRIBUTION_20261214.md")
+        not in relative
+    )
+    assert Path("docs/qualification/REPOSITORY_QUALITY.md") in relative
 
     evidence = Path("docs/qualification/evidence")
     guides = {

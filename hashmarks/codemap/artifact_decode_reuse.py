@@ -49,6 +49,12 @@ class ParsedArtifactReadReuse:
         default_factory=dict, repr=False
     )
     _payload_chars: int = 0
+    # Source-free hit/miss accounting: occupancy alone cannot show whether a
+    # read was redundant. Counts reset with the cache on invalidation.
+    _hits: int = 0
+    _misses: int = 0
+    _retained: int = 0
+    _rejected: int = 0
 
     @staticmethod
     def _sqlite_token(db: sqlite3.Connection) -> tuple[int, int]:
@@ -65,10 +71,15 @@ class ParsedArtifactReadReuse:
         return token
 
     def get(
-        self, db: sqlite3.Connection, key: str
+        self, db: sqlite3.Connection, key: str, *, binding_only: bool
     ) -> tuple[ParsedArtifact | ArtifactBinding | None, tuple[int, int]]:
         token = self._observe(db)
-        return self._artifacts.get(key), token
+        cached = self._artifacts.get(key)
+        if cached is None or (not binding_only and isinstance(cached, ArtifactBinding)):
+            self._misses += 1
+            return None, token
+        self._hits += 1
+        return cached, token
 
     def retain(
         self,
@@ -82,17 +93,21 @@ class ParsedArtifactReadReuse:
         # Canonical reads can expose that mismatch but cannot retain it under
         # a *different* lookup key and thereby bypass that key's SQLite row.
         if artifact.artifact_key != key:
+            self._rejected += 1
             return
         # A writer may have modified or deleted the row during JSON decoding.
         if self._observe(db) != token:
+            self._rejected += 1
             return
         existing = self._artifacts.get(key)
         if existing is not None and (
             isinstance(artifact, ArtifactBinding)
             or not isinstance(existing, ArtifactBinding)
         ):
+            self._rejected += 1
             return
         if existing is None and len(self._artifacts) >= _MAX_CACHED_ARTIFACTS:
+            self._rejected += 1
             return
         # A caller that needs the full object can replace its binding in place,
         # but an over-budget read must leave the smaller projection intact.
@@ -108,22 +123,32 @@ class ParsedArtifactReadReuse:
             not self._max_payload_chars
             or delta > self._max_payload_chars - self._payload_chars
         ):
+            self._rejected += 1
             return
         # Do not evict existing entries under a sequential full-repo scan:
         # that would repeatedly miss on every subsequent identical scan.
         self._artifacts[key] = artifact
         self._payload_chars += delta
+        self._retained += 1
 
     def economics(self, db: sqlite3.Connection) -> dict[str, int]:
-        """Return source-free cache occupancy after checking SQLite mutation."""
+        """Return source-free cache occupancy and hit/miss accounting."""
         self._observe(db)
         return {
             "entries": len(self._artifacts),
             "payload_chars": self._payload_chars,
             "limit_chars": self._max_payload_chars,
+            "hits": self._hits,
+            "misses": self._misses,
+            "retained": self._retained,
+            "rejected": self._rejected,
         }
 
     def clear(self) -> None:
         self._artifacts.clear()
         self._payload_chars = 0
         self._token = None
+        self._hits = 0
+        self._misses = 0
+        self._retained = 0
+        self._rejected = 0

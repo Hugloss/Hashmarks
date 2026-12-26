@@ -2,6 +2,16 @@
 # Binary files remain binary through Git's normal text detection.
 * text=auto eol=lf
 
+# Keep checkout-only evaluation fixtures and captured runs out of source archives.
+.gitattributes export-ignore
+benchmarks/navigation_ast_leaf_skip.py export-ignore
+benchmarks/navigation_profile_*.py export-ignore
+tests/test_navigation_profile_*benchmark.py export-ignore
+docs/qualification/evidence/** export-ignore
+docs/qualification/evidence/navigation-profile-0.37.0 -export-ignore
+docs/qualification/evidence/navigation-retention-20261213 -export-ignore
+docs/qualification/evidence/**/REPRODUCE.md -export-ignore
+
 *.py   text eol=lf
 *.pyi  text eol=lf
 *.toml text eol=lf

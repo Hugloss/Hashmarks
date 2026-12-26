@@ -817,8 +817,8 @@ class RepositoryStructure(ReadScopeOwner):
                 start_line=start,
                 name=str(row["name"]),
             )
-        callers, reasons, unresolved_callers = self._locality_callers(
-            row, ref_limit=ref_limit
+        callers, reasons, unresolved_callers = reuse.callers(
+            self, row, navigation_depth, ref_limit
         )
         source_semantic = {
             "path": path,

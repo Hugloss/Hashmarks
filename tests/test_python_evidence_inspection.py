@@ -164,7 +164,6 @@ def test_calls_preserve_receiver_uncertainty_and_both_limits(tmp_path: Path) -> 
 
 
 async def _observe(server: MCPServer) -> dict[str, object]:
-    from mcp.server.mcpserver.exceptions import ToolError
     from mcp.types import CallToolResult, TextContent
 
     args = {"task": _TASK, "view": "first_look"}
@@ -179,10 +178,22 @@ async def _observe(server: MCPServer) -> dict[str, object]:
     )
     assert json.loads(text.text) == task_first_look(initial)
     assert estimate_tokens(text.text) < 300
-    with pytest.raises(ToolError, match="presentation=none"):
-        await server.call_tool("task_evidence", {**args, "presentation": "text"})
-    with pytest.raises(ToolError, match="result_mode=default"):
-        await server.call_tool("task_evidence", {**args, "view": "source"})
+    # Presentation is accepted with focused views; the display projection is
+    # unchanged and the structured form stays the lossless initial packet.
+    presented = await server.call_tool(
+        "task_evidence", {**args, "presentation": "text"}
+    )
+    assert isinstance(presented, CallToolResult)
+    assert isinstance(presented.content[0], TextContent)
+    assert json.loads(presented.content[0].text) == task_first_look(initial)
+    assert presented.structured_content == first.structured_content
+    # view=source implies result_mode=default instead of rejecting the call.
+    implied = await server.call_tool("task_evidence", {**args, "view": "source"})
+    assert isinstance(implied, CallToolResult)
+    assert (
+        assert_object(implied.structured_content)["schema"]
+        == "hashmarks.task-evidence.v5"
+    )
     source = await server.call_tool(
         "task_evidence", {**args, "view": "source", "result_mode": "default"}
     )
@@ -194,7 +205,12 @@ async def _observe(server: MCPServer) -> dict[str, object]:
     assert full["evidence_packet_identity"] == initial["source_evidence_identity"]
     calls = await server.call_tool(
         "structural_locality",
-        {"target": _PATH + "::normalize_value", "view": "calls"},
+        {
+            "target": _PATH + "::normalize_value",
+            "view": "calls",
+            "presentation": "compact",
+            "result_mode": "relationships",
+        },
     )
     assert isinstance(calls, CallToolResult)
     displayed = calls.content[0]

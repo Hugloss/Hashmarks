@@ -85,6 +85,39 @@ def test_diagnostics_follow_cold_and_warm_work_without_extra_observations(
         )
 
 
+def test_each_qualified_source_is_parsed_once_per_read_scope(
+    tmp_path: Path,
+) -> None:
+    """First request, warm replay, and continuation revalidate, never re-parse."""
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        first = profile(path="src", overlap=True, result_mode="diagnostics")
+        cold = _read(first)
+        parsing = assert_object(cold["python_parsing"])
+        inputs = assert_object(parsing["inputs"])
+        total = assert_object(inputs["total"])
+        assert assert_object(total["repeated"])["misses"] == 0
+        assert assert_object(total["unclassified"])["misses"] == 0
+        for phase in assert_object(inputs["by_phase"]).values():
+            assert assert_object(assert_object(phase)["repeated"])["misses"] == 0
+        for label, report in (
+            ("warm", profile(path="src", overlap=True, result_mode="diagnostics")),
+            (
+                "continuation",
+                profile(
+                    path="src",
+                    overlap=True,
+                    overlap_cursor=_cursor(assert_object(first["profile"])),
+                    result_mode="diagnostics",
+                ),
+            ),
+        ):
+            read = _read(report)
+            assert assert_object(read["python_parsing"])["misses"] == 0, label
+            assert read["overlap_reused"] is True, label
+
+
 def test_diagnostic_pages_preserve_cursor_and_invalidation(tmp_path: Path) -> None:
     _fixture(tmp_path)
     with _codemap(tmp_path) as cm:

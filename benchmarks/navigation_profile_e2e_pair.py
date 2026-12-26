@@ -23,6 +23,7 @@ import random
 import statistics
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import cast
 
@@ -176,6 +177,40 @@ def _parity(trials: list[dict[str, object]]) -> list[str]:
     return failures
 
 
+def _shape_outliers(trials: list[dict[str, object]]) -> list[int]:
+    """Locate deviations from a strict majority for diagnostics only."""
+    keys = [
+        json.dumps(
+            {field: result.get(field) for field in _RESULT_FIELDS}, sort_keys=True
+        )
+        if isinstance(result := trial.get("result"), dict)
+        else None
+        for trial in trials
+    ]
+    if not keys:
+        return []
+    common, count = Counter(keys).most_common(1)[0]
+    if common is None or 2 * count <= len(keys):
+        return []
+    return [i for i, key in enumerate(keys) if key != common]
+
+
+def _peak_rss(trials: list[dict[str, object]]) -> dict[str, float]:
+    peak: dict[str, float] = {}
+    for label in ("baseline", "candidate"):
+        values = [
+            value
+            for trial in trials
+            if trial.get("label") == label
+            and isinstance(result := trial.get("result"), dict)
+            and type(value := result.get("peak_process_rss_kib")) is int
+            and value > 0
+        ]
+        if values and len(values) == sum(t.get("label") == label for t in trials):
+            peak[f"{label}_median_kib"] = statistics.median(values)
+    return peak
+
+
 def _numeric(result: dict[str, object], phase: str, clock: str) -> float | None:
     if phase in {"first", "wide", "preindex"}:
         key = {
@@ -244,6 +279,8 @@ def _build_report(
         "checkout_commits": refs,
         "cpu_affinity": cores,
         "timings": timings,
+        "peak_process_rss_kib": _peak_rss(trials) if not errors else {},
+        "shape_outliers": _shape_outliers(trials),
         "runs": trials,
         "limitations": [
             "A first profile is measured after a separate initial index sync.",
@@ -251,7 +288,8 @@ def _build_report(
             "Python and OS caches may vary between paired process executions.",
             "No source edit is induced; source drift is covered by regression tests.",
             "Version-neutral shape fingerprints omit implementation and cursor hashes.",
-            "No speedup is admissible if any public-shape comparison fails.",
+            "Any visible shape mismatch disqualifies the comparison. "
+            "Outlier indices are diagnostic only.",
         ],
     }
 
@@ -317,6 +355,8 @@ def main() -> None:
             *cast("list[str]", report["qualifier_failures"]),
             str(exc),
         ]
+        report["timings"] = {}
+        report["peak_process_rss_kib"] = {}
         _record_report(report, args.output)
         raise SystemExit(1) from exc
     report = _build_report(trials, cores, refs)
