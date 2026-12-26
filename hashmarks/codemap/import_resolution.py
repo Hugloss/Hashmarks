@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING
 
 from hashmarks.paths import is_canonical_member_path
 from hashmarks.python_ast_cache import (
+    current_source_costs,
     parse_python_ast,
     read_python_ast,
     read_python_source,
@@ -44,6 +45,7 @@ if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot, PythonSourceSnapshot
 
     from .python_binding_scope import SubmoduleImport
+    from .python_exports import ExportCosts
     from .repository_file_discovery import RepositoryFiles
     from .repository_source import RepositorySource
 
@@ -322,7 +324,10 @@ class _PythonCallInputs:
                 and memoized.syntax_key == source.syntax_key
             ):
                 self.snapshots.move_to_end(path)
-                return memoized.parsed
+                parsed = memoized.parsed
+                if (costs := current_source_costs.get()) is not None:
+                    costs.snapshot_reuses += 1
+                return parsed
         if previous is None:
             if len(self.keys) < _MAX_CACHED_CALL_INPUTS and is_canonical_member_path(
                 path
@@ -1010,6 +1015,21 @@ class RepositoryImports:
         )
         return observed.kind, list(observed.targets)
 
+    def _export_snapshot(
+        self, path: str, costs: ExportCosts | None
+    ) -> PythonAstSnapshot | None:
+        """Attribute only the source lookup, excluding package and binding work."""
+        token = current_source_costs.set(costs.source) if costs is not None else None
+        try:
+            return self._read_python_ast(path)
+        except (OSError, UnicodeError, SyntaxError, ValueError):
+            if costs is not None:
+                costs.source.failures += 1
+            return None
+        finally:
+            if token is not None:
+                current_source_costs.reset(token)
+
     @diagnostic_stage("target.export_observation")
     def _python_export_observation(
         self, facade_path: str, exported_name: str, *, before_line: int | None = None
@@ -1024,15 +1044,13 @@ class RepositoryImports:
             checked = perf_counter_ns()
             costs.freshness_ns += checked - started
             started = checked
-        try:
-            snapshot = self._read_python_ast(facade_path)
-        except (OSError, UnicodeError, SyntaxError, ValueError):
+        snapshot = self._export_snapshot(facade_path, costs)
+        if costs is not None:
+            loaded = perf_counter_ns()
+            costs.source_ns += loaded - started
+            started = loaded
+        if snapshot is None:
             return PythonExportBinding("unknown")
-        finally:
-            if costs is not None:
-                loaded = perf_counter_ns()
-                costs.source_ns += loaded - started
-                started = loaded
         exports = python_export_bindings(
             os.path.abspath(self.files._spelled_path(facade_path)),
             snapshot.identity,
