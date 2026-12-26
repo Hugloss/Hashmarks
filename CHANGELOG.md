@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Caller analysis reuses complete Python export bindings from the same parsed module. Navigation diagnostics now count reused bindings and ordered walks and separate freshness, source and binding time.
 - Python callers can query exact indexed symbol and import occurrences and inspect nearby tests for non-code files. Incomplete searches preserve uncertainty.
 - Navigation reports advisory Java and SQL declarations, source provider availability and aggregate nested checkout counts from workspace discovery.
 - Added root manifest observations and an optional YAML declaration provider for explicitly selected text fields.

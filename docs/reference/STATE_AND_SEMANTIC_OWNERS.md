@@ -211,7 +211,11 @@ the names they can write, in source order. The same snapshot can reuse
 class bodies and complete function write sets. A wildcard requires the
 full ordered scope. Module and class global writes have separate rules.
 The index grows with the admitted syntax, independent of how many absent
-names a consumer asks about.
+names a consumer asks about. Each module index can retain up to 64 complete
+binding results for authored names, including ambiguous results with all
+their competing targets. Line cutoffs, wildcard scopes, class lookups and
+unknown results bypass this memo. Reaching the limit leaves the ordered
+lookup available. Nothing here retains a second module tree.
 
 Reuse stays bound to the parser tree, absolute path and source identity.
 Source-only helpers observe their supplied tree on each call.

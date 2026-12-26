@@ -286,3 +286,40 @@ def test_class_lookups_reuse_only_the_selected_tree_and_namespace() -> None:
     assert (
         updated.class_scope(current).binding("renamed").declaration is current.body[-1]
     )
+
+
+def test_complete_export_reuse_keeps_line_order_and_ambiguity() -> None:
+    tree = ast.parse(
+        "from left import public\nfrom right import public\ndef local(): pass\n"
+    )
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    costs = python_exports.ExportCosts()
+    first = exports.binding("public", costs=costs)
+    assert first.kind == "ambiguous"
+    assert first.targets == ("left.public", "right.public")
+    assert exports.binding("public", before_line=1, costs=costs).targets == (
+        "left.public",
+    )
+    assert exports.binding("public", costs=costs) is first
+    assert exports.binding("local", before_line=3, costs=costs).kind == "ambiguous"
+    assert exports.binding("local", costs=costs).declaration is tree.body[2]
+    assert (costs.walks, costs.reuses) == (4, 1)
+
+
+def test_export_results_are_bounded_and_do_not_retain_wildcard_or_absent_queries(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(python_exports, "_MAX_EXPORT_RESULTS", 1)
+    origin = (1, 2, 3, 4, 5)
+    tree = ast.parse("import a\nimport b")
+    exports = python_export_bindings("/repo/mod.py", origin, tree)
+    for name in ("missing", "a", "b", "b"):
+        assert exports.binding(name) == python_exports._export_binding(tree.body, name)
+    assert list(exports._resolved) == ["a"]
+    wildcard = ast.parse("from a import *\nfrom b import public\n")
+    competing = python_export_bindings("/repo/mod.py", origin, wildcard)
+    for name in ("public", "missing", "public"):
+        assert competing.binding(name) == python_exports._export_binding(
+            wildcard.body, name
+        )
+    assert not competing._resolved

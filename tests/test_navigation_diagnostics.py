@@ -248,6 +248,8 @@ def test_target_work_counts_nested_calls_beyond_the_span_limit(tmp_path: Path) -
             == cm.structure.navigation_profile(targets)
         )
         assert _read(warm)["target_work"] == {}
+        assert not any(assert_object(_read(warm)["python_exports"]).values())
+        assert "Python exports" not in navigation_table(warm)
         assert "Target work" not in navigation_table(warm)
     read = _read(report)
     work = assert_object(read["target_work"])
@@ -270,6 +272,18 @@ def test_target_work_counts_nested_calls_beyond_the_span_limit(tmp_path: Path) -
         assert stats["calls"] == count
         elapsed = stats["seconds"]
         assert isinstance(elapsed, float) and 0 <= elapsed <= measurement
+    costs = assert_object(read["python_exports"])
+    assert costs["requests"] == exports.call_count
+    hits, walks = costs["reuses"], costs["walks"]
+    assert isinstance(hits, int) and hits > 0
+    assert isinstance(walks, int) and 0 < walks < exports.call_count
+    assert hits + walks <= exports.call_count
+    elapsed = assert_object(work["export_observation"])["seconds"]
+    assert isinstance(elapsed, float)
+    for field in ("freshness_seconds", "source_seconds", "binding_seconds"):
+        duration = costs[field]
+        assert isinstance(duration, float) and 0 <= duration <= elapsed
+    assert f"{hits} reused  {walks} ordered walks" in navigation_table(report)
     assert "import resolution" in navigation_table(report)
     assert "invoke" not in json.dumps(report["diagnostics"])
 
