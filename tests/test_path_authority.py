@@ -261,3 +261,16 @@ def test_normalization_cannot_expose_a_drive_prefix(
 ) -> None:
     with pytest.raises(ValueError, match="relative to workspace"):
         normalize(value)
+
+
+def test_absolute_workspace_is_resolved_again_after_ancestor_replacement(
+    tmp_path: Path,
+) -> None:
+    parent = tmp_path / "parent"
+    workspace = parent / "repo"
+    workspace.mkdir(parents=True)
+    prepared = canonical_host_path(workspace)
+    moved = tmp_path / "moved"
+    parent.rename(moved)
+    _make_dir_symlink(parent, moved)
+    assert canonical_host_path(prepared) == moved.resolve() / "repo"
