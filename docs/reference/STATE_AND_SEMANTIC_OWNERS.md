@@ -189,6 +189,14 @@ the same memo, drops paths outside its sample and consumes each candidate
 once. Neither consumer promotes borrowed trees into the session cache.
 The profile releases remaining candidates even when overlap fails.
 
+The Python source reader reuses an exact native path only when its
+spelling already matches the absolute lookup key. It still samples the
+file identity on every lookup and checks it again after reading bytes.
+The grammar signature formatter retains one string keyed by interpreter
+implementation and version. Every grammar check still samples both
+inputs. Export diagnostics count this work only while obtaining syntax
+and retain no filenames, text or syntax identities.
+
 A navigation overlap scan considers each selected path once. It uses
 the already-loaded indexed digest counts to decide whether to retain a
 newly parsed Python tree for repeated content in that sample. This is

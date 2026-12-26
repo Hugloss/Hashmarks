@@ -9,7 +9,12 @@ from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import import_resolution
-from hashmarks.python_ast_cache import clear_ast_cache
+from hashmarks.codemap.python_exports import observe_export_costs
+from hashmarks.python_ast_cache import (
+    clear_ast_cache,
+    current_source_costs,
+    python_ast_session,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -150,3 +155,84 @@ def test_repeated_export_after_same_size_edit_observes_new_target(
             changed = imports._python_export_observation(path, "publish")
             assert changed.targets == ("west.publish",)
             assert not inputs.reusable
+
+
+def test_export_source_costs_distinguish_snapshot_and_stable_source_reuse(
+    tmp_path: Path,
+) -> None:
+    raw = b"def publish(): pass\r\n"
+    (tmp_path / "lib.py").write_bytes(raw)
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        clear_ast_cache()
+        imports = cm.structure.imports
+        with (
+            python_ast_session(),
+            imports._observe_call_inputs(),
+            observe_export_costs() as costs,
+        ):
+            first = imports._python_export_observation("lib.py", "publish")
+            assert first.kind == "local"
+            for _ in range(2):
+                assert imports._python_export_observation("lib.py", "publish") is first
+            # A memoized tree must not mask a newly failed source read.
+            clear_ast_cache()
+            with (
+                observe_export_costs() as failed,
+                patch.object(Path, "read_bytes", side_effect=PermissionError),
+            ):
+                assert (
+                    imports._python_export_observation("lib.py", "publish").kind
+                    == "unknown"
+                )
+            assert current_source_costs.get() is None
+
+    detail = assert_object(costs.record()["source_detail"])
+    assert detail["lookups"] == 3
+    assert detail["forced_lookups"] == detail["source_cache_hits"] == 1
+    assert detail["snapshot_reuses"] == detail["read_attempts"] == 2
+    assert detail["bytes_read"] == 2 * len(raw)
+    assert detail["metadata_checks"] == 5
+    assert detail["parse_misses"] == 1 and detail["tree_hits"] == 0
+    assert detail["longest_parse_seconds"] == detail["parse_seconds"]
+    failure = assert_object(failed.record()["source_detail"])
+    assert failure["failures"] == failure["read_attempts"] == 1
+    assert failure["source_cache_hits"] == failure["bytes_read"] == 0
+    assert failure["snapshot_reuses"] == failure["parse_misses"] == 0
+
+
+def test_export_source_costs_include_unstable_reads_and_failed_parses(
+    tmp_path: Path,
+) -> None:
+    path = tmp_path / "bad.py"
+    raw = b"def ("
+    path.write_bytes(raw)
+    original = Path.read_bytes
+    changed = False
+
+    def change_during_read(member: Path) -> bytes:
+        nonlocal changed
+        data = original(member)
+        if member == path and not changed:
+            changed = True
+            path.write_bytes(raw + b"\n")
+        return data
+
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        with (
+            cm.structure.imports._observe_call_inputs(),
+            observe_export_costs() as costs,
+            patch.object(Path, "read_bytes", change_during_read),
+        ):
+            binding = cm.structure.imports._python_export_observation(
+                "bad.py", "publish"
+            )
+        assert binding.kind == "unknown" and costs.requests == 0
+        assert current_source_costs.get() is None
+    detail = assert_object(costs.record()["source_detail"])
+    assert detail["unstable_reads"] == detail["parse_misses"] == detail["failures"] == 1
+    assert detail["forced_lookups"] == detail["read_attempts"] == 2
+    assert detail["metadata_checks"] == 4
+    assert detail["bytes_read"] == 2 * len(raw) + 1
+    assert detail["source_cache_hits"] == 0

@@ -1974,6 +1974,29 @@ that isolated freshness replay fell from 294.49 to 240.78 ms with
 replay. This isolates repeated validation on an unchanged checkout.
 It excludes parsing, selection and other profile work.
 
+## Python export source costs after PR #639
+
+On frozen `74f238f`, the wide 16-target production profile made 4,024
+source lookups during export observation. The source reader reused
+4,024 native paths. The 16,170 grammar checks needed no new signature
+formatting during this step because the same runtime had already
+supplied its signature.
+
+The order of 4,290 metadata checks, 266 file reads and 66 native parses
+matched the baseline. Reads returned 4,561,781 bytes. The stable-source
+cache served 3,758 lookups. Independently, 3,950 caller snapshots and
+eight session trees supplied syntax. The remaining 66 requests parsed
+the source. All 19 ambiguous export results were unchanged.
+
+Eight alternating pairs on CPython 3.14.8 used fresh processes and
+copies of the same populated index. Median export source time fell from
+375.9 to 346.4 ms, with all eight pairs faster. The updated medians
+were 261.5 ms parsing, 16.4 ms checking metadata, 9.0 ms reading bytes
+and 60.1 ms in other source work. These are separate medians. The
+median longest parse took 18.9 ms. Median total time for the diagnostic
+profile fell from 7.371 to 7.289 seconds with seven faster pairs.
+Median peak RSS was 268.16 vs 268.22 MiB.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

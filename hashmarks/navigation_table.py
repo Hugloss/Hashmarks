@@ -325,6 +325,25 @@ def _reconciliation_rows(value: object) -> list[str]:
     ]
 
 
+def _export_source_rows(value: object) -> list[str]:
+    detail = cast("dict[str, float]", value)
+    if not detail:
+        return []
+    return [
+        f"  Source {detail['lookups']} lookups  {detail['path_reuses']} paths reused  "
+        f"{detail['grammar_checks']} grammar checks  {detail['signature_builds']} signatures built",
+        f"  Metadata {detail['metadata_seconds'] * 1000:.2f} ms  {detail['metadata_checks']} checks  "
+        f"{detail['source_cache_hits']} source cache hits  {detail['forced_lookups']} forced lookups",
+        f"  File reads {detail['read_seconds'] * 1000:.2f} ms  {detail['read_attempts']} attempts  "
+        f"{detail['bytes_read']} bytes  {detail['unstable_reads']} unstable",
+        f"  Parsing {detail['parse_seconds'] * 1000:.2f} ms  {detail['parse_misses']} misses  "
+        f"{detail['tree_hits']} tree hits  {detail['snapshot_reuses']} snapshot reuses  "
+        f"longest miss {detail['longest_parse_seconds'] * 1000:.2f} ms",
+        f"  Other source work {detail['other_seconds'] * 1000:.2f} ms  "
+        f"{detail['failures']} failed source lookups",
+    ]
+
+
 def _python_cost_rows(read: dict[str, object]) -> list[str]:
     calls = cast("dict[str, float]", read.get("python_call_facts"))
     parsing = cast("dict[str, float]", read.get("python_parsing"))
@@ -339,6 +358,7 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
                 f"binding {exports['binding_seconds'] * 1000:.2f} ms",
             ]
         )
+        rows.extend(_export_source_rows(exports.get("source_detail")))
     if calls and calls["requests"]:
         rows.extend(
             [

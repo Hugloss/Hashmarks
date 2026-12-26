@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import hashlib
-import os
 import re
 import sys
 import tokenize
@@ -18,6 +17,8 @@ from pathlib import Path
 from time import perf_counter_ns
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
+
+from .paths import absolute_file_path
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -52,6 +53,62 @@ UNQUALIFIED_SOURCE_ENCODING = "python-source-encoding-unqualified"
 
 class PythonSourceEncodingError(SyntaxError):
     """The authored encoding cannot qualify syntax in the admitted UTF-8 bytes."""
+
+
+@dataclass(slots=True)
+class PythonSourceCosts:
+    """Bounded counters for a consumer's source and syntax lookups."""
+
+    failures: int = 0
+    metadata_checks: int = 0
+    metadata_ns: int = 0
+    path_reuses: int = 0
+    grammar_checks: int = 0
+    signature_builds: int = 0
+    lookups: int = 0
+    forced: int = 0
+    read_attempts: int = 0
+    read_ns: int = 0
+    bytes_read: int = 0
+    unstable_reads: int = 0
+    snapshot_reuses: int = 0
+    tree_hits: int = 0
+    parse_misses: int = 0
+    parse_ns: int = 0
+    longest_parse_ns: int = 0
+
+    def record(self, total_ns: int) -> dict[str, int | float]:
+        if not total_ns and not self.metadata_checks and not self.failures:
+            return {}
+        return {
+            "failures": self.failures,
+            "metadata_checks": self.metadata_checks,
+            "metadata_seconds": self.metadata_ns / 1e9,
+            "path_reuses": self.path_reuses,
+            "grammar_checks": self.grammar_checks,
+            "signature_builds": self.signature_builds,
+            "lookups": self.lookups,
+            "forced_lookups": self.forced,
+            "source_cache_hits": self.lookups - self.read_attempts,
+            "read_attempts": self.read_attempts,
+            "read_seconds": self.read_ns / 1e9,
+            "bytes_read": self.bytes_read,
+            "unstable_reads": self.unstable_reads,
+            "snapshot_reuses": self.snapshot_reuses,
+            "tree_hits": self.tree_hits,
+            "parse_misses": self.parse_misses,
+            "parse_seconds": self.parse_ns / 1e9,
+            "longest_parse_seconds": self.longest_parse_ns / 1e9,
+            "other_seconds": (
+                total_ns - self.metadata_ns - self.read_ns - self.parse_ns
+            )
+            / 1e9,
+        }
+
+
+current_source_costs: ContextVar[PythonSourceCosts | None] = ContextVar(
+    "python_source_costs", default=None
+)
 
 
 @dataclass(slots=True)
@@ -206,8 +263,17 @@ def parse_phase_costs() -> dict[str, dict[str, int | float]]:
 
 def python_ast_signature() -> str:
     """Identify the canonical Python grammar and source parsing implementation."""
-    version = ".".join(str(part) for part in sys.version_info[:3])
-    return f"hashmarks.python-source.v3:{sys.implementation.name}:{version}"
+    if (costs := current_source_costs.get()) is not None:
+        costs.grammar_checks += 1
+    return _runtime_signature(sys.implementation.name, sys.version_info[:3])
+
+
+@lru_cache(maxsize=1)
+def _runtime_signature(implementation: str, version: tuple[object, ...]) -> str:
+    """Reuse only formatting, never the choice of grammar for a lookup."""
+    if (costs := current_source_costs.get()) is not None:
+        costs.signature_builds += 1
+    return f"hashmarks.python-source.v3:{implementation}:{'.'.join(map(str, version))}"
 
 
 def python_syntax_key(raw: bytes, *, grammar: str | None = None) -> tuple[str, bytes]:
@@ -283,29 +349,48 @@ def parse_python_ast(
     costs = (
         trees.costs.active if trees is not None and trees.costs is not None else None
     )
+    source_costs = current_source_costs.get()
     if cached is not None:
         if costs is not None:
             costs.hits += 1
+        if source_costs is not None:
+            source_costs.tree_hits += 1
         return cached
-    started = perf_counter_ns() if costs is not None else 0
+    tree = _parse_uncached(text, source, filename, costs, source_costs)
+    if trees is not None and retain_on_miss:
+        trees.retain(key, tree)
+    elif costs is not None:
+        costs.streamed += 1
+    return tree
+
+
+def _parse_uncached(
+    text: str,
+    source: str | bytes,
+    filename: str,
+    costs: _ParseCounters | None,
+    source_costs: PythonSourceCosts | None,
+) -> ast.Module:
+    """Time qualification and parsing once, including failed attempts."""
+    timed = costs is not None or source_costs is not None
+    started = perf_counter_ns() if timed else 0
     try:
         qualify_python_source_encoding(
             text, raw=source if isinstance(source, bytes) else None, filename=filename
         )
         if text.startswith("\ufeff"):
             raw = source if isinstance(source, bytes) else text.encode("utf-8")
-            tree = _bom_tree(raw, filename)
-        else:
-            tree = ast.parse(text, filename=filename)
+            return _bom_tree(raw, filename)
+        return ast.parse(text, filename=filename)
     finally:
+        elapsed = perf_counter_ns() - started if timed else 0
         if costs is not None:
             costs.misses += 1
-            costs.elapsed_ns += perf_counter_ns() - started
-    if trees is not None and retain_on_miss:
-        trees.retain(key, tree)
-    elif costs is not None:
-        costs.streamed += 1
-    return tree
+            costs.elapsed_ns += elapsed
+        if source_costs is not None:
+            source_costs.parse_misses += 1
+            source_costs.parse_ns += elapsed
+            source_costs.longest_parse_ns = max(source_costs.longest_parse_ns, elapsed)
 
 
 def iter_python_child_nodes(node: ast.AST) -> Iterator[ast.AST]:
@@ -677,13 +762,20 @@ class PythonSourceSnapshot:
 
 
 def _metadata(path: Path) -> _FileIdentity:
-    stat = path.stat()
+    costs = current_source_costs.get()
+    started = perf_counter_ns() if costs is not None else 0
+    try:
+        stat = path.stat()
+    finally:
+        if costs is not None:
+            costs.metadata_checks += 1
+            costs.metadata_ns += perf_counter_ns() - started
     return (
-        int(stat.st_dev),
-        int(stat.st_ino),
-        int(stat.st_size),
-        int(stat.st_mtime_ns),
-        int(stat.st_ctime_ns),
+        stat.st_dev,
+        stat.st_ino,
+        stat.st_size,
+        stat.st_mtime_ns,
+        stat.st_ctime_ns,
     )
 
 
@@ -695,8 +787,19 @@ def _stable_source(
     grammar: str,
 ) -> PythonSourceSnapshot:
     path = Path(absolute_path)
-    raw = path.read_bytes()
+    costs = current_source_costs.get()
+    started = perf_counter_ns() if costs is not None else 0
+    try:
+        raw = path.read_bytes()
+    finally:
+        if costs is not None:
+            costs.read_attempts += 1
+            costs.read_ns += perf_counter_ns() - started
+    if costs is not None:
+        costs.bytes_read += len(raw)
     if _metadata(path) != identity:
+        if costs is not None:
+            costs.unstable_reads += 1
         raise UnstablePythonSourceError(f"Python source changed while reading: {path}")
     # A diagnostic decoding preference cannot repair invalid source or supply
     # a different program. Qualify the exact member before normalizing the
@@ -739,14 +842,20 @@ def read_python_source(
     during the read is retried rather than cached as a stable snapshot.
     A fresh read also rechecks availability when the metadata is unchanged.
     """
-    absolute = os.path.abspath(os.fspath(path))
-    candidate = Path(absolute)
+    absolute, candidate = absolute_file_path(path)
+    costs = current_source_costs.get()
+    if costs is not None and candidate is path:
+        costs.path_reuses += 1
     read = _stable_source if fresh else _cached_source
     last_error: UnstablePythonSourceError | None = None
     for _ in range(max_attempts):
         identity = _metadata(candidate)
+        grammar = python_ast_signature()
+        if costs is not None:
+            costs.lookups += 1
+            costs.forced += fresh
         try:
-            return read(absolute, identity, encoding, errors, python_ast_signature())
+            return read(absolute, identity, encoding, errors, grammar)
         except UnstablePythonSourceError as exc:
             last_error = exc
     if last_error is not None:
@@ -780,10 +889,12 @@ __all__ = [
     "UNQUALIFIED_SOURCE_ENCODING",
     "PythonAstSnapshot",
     "PythonSourceSnapshot",
+    "PythonSourceCosts",
     "PythonSourceEncodingError",
     "UnstablePythonSourceError",
     "ast_cache_info",
     "clear_ast_cache",
+    "current_source_costs",
     "iter_python_statement_contexts",
     "observe_parse_costs",
     "observe_parse_phase",

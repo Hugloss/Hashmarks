@@ -274,3 +274,20 @@ def test_absolute_workspace_is_resolved_again_after_ancestor_replacement(
     parent.rename(moved)
     _make_dir_symlink(parent, moved)
     assert canonical_host_path(prepared) == moved.resolve() / "repo"
+
+
+def test_absolute_file_path_preserves_lexical_identity_and_native_io(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.paths import absolute_file_path
+
+    monkeypatch.chdir(tmp_path)
+    leaf = tmp_path.resolve() / "member.py"
+    spelling, member = absolute_file_path(leaf)
+    assert spelling == str(leaf) and member is leaf
+    for value in ("member.py", Path("member.py"), leaf.parent / "other/../member.py"):
+        assert absolute_file_path(value) == (str(leaf), leaf)
+    other = tmp_path / "next"
+    other.mkdir()
+    monkeypatch.chdir(other)
+    assert absolute_file_path("member.py")[1] == other.resolve() / "member.py"

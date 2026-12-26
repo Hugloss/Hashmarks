@@ -7,7 +7,12 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import (
+    assert_integer,
+    assert_number,
+    assert_object,
+    assert_records,
+)
 from test_navigation_overlap_preview import _cursor
 from test_navigation_target_reuse import _fixture
 from test_structural_locality import _codemap, _write
@@ -272,20 +277,46 @@ def test_target_work_counts_nested_calls_beyond_the_span_limit(tmp_path: Path) -
         assert stats["calls"] == count
         elapsed = stats["seconds"]
         assert isinstance(elapsed, float) and 0 <= elapsed <= measurement
+    _assert_export_costs(report, exports.call_count)
+    assert "import resolution" in navigation_table(report)
+    assert "invoke" not in json.dumps(report["diagnostics"])
+
+
+def _assert_export_costs(report: dict[str, object], requests: int) -> None:
+    read = _read(report)
+    work = assert_object(read["target_work"])
     costs = assert_object(read["python_exports"])
-    assert costs["requests"] == exports.call_count
+    assert costs["requests"] == requests
     hits, walks = costs["reuses"], costs["walks"]
     assert isinstance(hits, int) and hits > 0
-    assert isinstance(walks, int) and 0 < walks < exports.call_count
-    assert hits + walks <= exports.call_count
+    assert isinstance(walks, int) and 0 < walks < requests
+    assert hits + walks <= requests
     elapsed = assert_object(work["export_observation"])["seconds"]
     assert isinstance(elapsed, float)
     for field in ("freshness_seconds", "source_seconds", "binding_seconds"):
         duration = costs[field]
         assert isinstance(duration, float) and 0 <= duration <= elapsed
-    assert f"{hits} reused  {walks} ordered walks" in navigation_table(report)
-    assert "import resolution" in navigation_table(report)
-    assert "invoke" not in json.dumps(report["diagnostics"])
+    detail = assert_object(costs["source_detail"])
+    assert detail["failures"] == detail["unstable_reads"] == 0
+    assert detail["lookups"] == detail["path_reuses"] == requests
+    assert (
+        assert_integer(detail["source_cache_hits"])
+        + assert_integer(detail["read_attempts"])
+        == detail["lookups"]
+    )
+    assert assert_integer(detail["grammar_checks"]) >= requests
+    assert assert_integer(detail["snapshot_reuses"]) > 0
+    parts = [
+        assert_number(detail[k])
+        for k in ("metadata_seconds", "read_seconds", "parse_seconds", "other_seconds")
+    ]
+    assert all(part >= 0 for part in parts)
+    assert sum(parts) == pytest.approx(assert_number(costs["source_seconds"]))
+    table = navigation_table(report)
+    assert f"{hits} reused  {walks} ordered walks" in table
+    assert "grammar checks" in table and "longest miss" in table
+    assert "source cache hits" in table and "snapshot reuses" in table
+    assert "client.py" not in json.dumps(report["diagnostics"])
 
 
 def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
