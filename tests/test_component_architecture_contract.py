@@ -421,6 +421,7 @@ def _root_contract(tree: ast.Module) -> list[str]:
     }
     allowed = {
         "__init__",
+        "ephemeral",  # A context-managed constructor with disposable storage.
         "_open_resources",
         "_compose_components",
         "__enter__",

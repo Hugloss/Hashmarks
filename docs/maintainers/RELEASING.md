@@ -122,9 +122,12 @@ The installers must preserve the executable bytes. During native qualification,
 exact JavaScript, TypeScript and TSX declaration ranges, including a class method,
 and observes a JavaScript import and call site through Source. Separate C# and
 Java fixtures require native method ranges and matching source identities. These
-two languages retain their optional native range capability: syntax qualification
-is unknown, call analysis is unavailable, and relationships remain
-not-established. Navigation must retain the relationship limits and keep negative
+two languages retain their optional native range capability. The v3 receipt
+records the declaration basis by language in
+`native_range_smoke.declaration_basis`. Java uses advisory outlines and
+C# uses path-only indexing when native ranges are unavailable. Syntax
+qualification is unknown, call analysis is unavailable and relationships
+remain not-established. Navigation must retain the relationship limits and keep negative
 evidence inadmissible. An empty or partial profile fails even when the executable
 exits successfully. These fixtures qualify five native grammars; they do not
 claim full executable coverage of every advertised parser.

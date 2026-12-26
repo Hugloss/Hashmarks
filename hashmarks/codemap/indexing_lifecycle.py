@@ -26,7 +26,11 @@ from .parsers import (
     parser_configuration_identity,
 )
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
-from .repository_file_discovery import DirectoryStamps, _AdmittedRepositoryFile
+from .repository_file_discovery import (
+    DirectoryStamps,
+    DiscoveryCounts,
+    _AdmittedRepositoryFile,
+)
 from .repository_index_store import (
     ArtifactStore,
     WorkspaceMapStore,
@@ -163,6 +167,7 @@ class _SyncDiscovery:
     full: bool
     requested_paths: tuple[str, ...]
     seconds: float
+    counts: DiscoveryCounts | None = None
 
 
 @dataclass(frozen=True)
@@ -425,11 +430,14 @@ class RepositoryIndex(IndexWatchMixin):
         )
 
     def _discover(
-        self, *, directories: DirectoryStamps | None = None
+        self,
+        *,
+        directories: DirectoryStamps | None = None,
+        counts: DiscoveryCounts | None = None,
     ) -> tuple[list[_DiscoveredFile], list[str]]:
         result: list[_DiscoveredFile] = []
         warnings: list[str] = []
-        for admitted in self.files.iter_files(directories=directories):
+        for admitted in self.files.iter_files(directories=directories, counts=counts):
             item = self._indexable_discovered_file(admitted, warnings=warnings)
             if item is not None:
                 result.append(item)
@@ -477,7 +485,9 @@ class RepositoryIndex(IndexWatchMixin):
         return index_surface_for_path(path)
 
     def _preflight_from_discovered(
-        self, discovered: Sequence[_DiscoveredFile]
+        self,
+        discovered: Sequence[_DiscoveredFile],
+        counts: DiscoveryCounts | None = None,
     ) -> dict[str, object]:
         language_files: dict[str, int] = {}
         language_bytes: dict[str, int] = {}
@@ -531,7 +541,7 @@ class RepositoryIndex(IndexWatchMixin):
             },
             "estimated_lexical_rows": None,
             "estimated_lexical_rows_reason": "not guessed before parsing",
-            "observation_coverage": self.files.discovery_coverage(count),
+            "observation_coverage": self.files.discovery_coverage(count, counts),
         }
 
     def preflight(self) -> dict[str, object]:
@@ -540,8 +550,9 @@ class RepositoryIndex(IndexWatchMixin):
         This reports directly measurable repository shape.  It does not choose a
         deadline, retry, worker count, or execution policy.
         """
-        discovered, warnings = self._discover()
-        result = self._preflight_from_discovered(discovered)
+        counts = DiscoveryCounts()
+        discovered, warnings = self._discover(counts=counts)
+        result = self._preflight_from_discovered(discovered, counts)
         result["warnings"] = list(warnings)
         return result
 
@@ -685,12 +696,17 @@ class RepositoryIndex(IndexWatchMixin):
         started = time.perf_counter()
         if paths is None:
             directories: DirectoryStamps = {}
-            discovered, discovered_warnings = self._discover(directories=directories)
+            counts = DiscoveryCounts()
+            discovered, discovered_warnings = self._discover(
+                directories=directories, counts=counts
+            )
             self.store.set_meta(
                 _DIRECTORY_STAMPS, json.dumps(directories, sort_keys=True)
             )
             warnings.extend(discovered_warnings)
-            return _SyncDiscovery(discovered, True, (), time.perf_counter() - started)
+            return _SyncDiscovery(
+                discovered, True, (), time.perf_counter() - started, counts
+            )
         requested_paths = tuple(self.files.discovery_prefix(raw) for raw in paths)
         discovered: list[_DiscoveredFile] = []
         seen: set[str] = set()
@@ -1170,7 +1186,9 @@ class RepositoryIndex(IndexWatchMixin):
                 requested_paths=discovery.requested_paths,
             )
             removed += python.removed
-            preflight = self._preflight_from_discovered(discovery.files)
+            preflight = self._preflight_from_discovered(
+                discovery.files, discovery.counts
+            )
             cache_state = self._sync_begin_build(
                 discovered=discovery.files,
                 full=discovery.full,

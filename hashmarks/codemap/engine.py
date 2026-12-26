@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-from contextlib import ExitStack
+import tempfile
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
@@ -284,6 +286,34 @@ class CodeMap:
     def views(self) -> RepositoryViews:
         return self._views
 
+    @classmethod
+    @contextmanager
+    def ephemeral(
+        cls,
+        workspace: str | Path = ".",
+        *,
+        policy_path: str | Path | None = None,
+        max_index_bytes: int = _MAX_INDEX_BYTES,
+        range_provider: SourceRangeProvider | None = None,
+    ) -> Iterator[CodeMap]:
+        """Yield a CodeMap whose derived state lives only for this block.
+
+        State and artifact storage are created in a disposable temporary
+        directory and removed on exit. Normal workspace, policy and
+        parser qualification still apply to every observation.
+        """
+        with tempfile.TemporaryDirectory(prefix="hashmarks-ephemeral-") as directory:
+            root = Path(directory)
+            with cls(
+                workspace,
+                state_dir=root,
+                artifact_db=root / "artifacts.sqlite3",
+                policy_path=policy_path,
+                max_index_bytes=max_index_bytes,
+                range_provider=range_provider,
+            ) as codemap:
+                yield codemap
+
     def __enter__(self) -> CodeMap:
         return self
 
@@ -297,3 +327,16 @@ class CodeMap:
 
     def close(self) -> None:
         self._resources.close()
+
+
+def observe_manifest_family(root: str | Path) -> dict[str, object]:
+    """Observe source-visible dependency manifest names and project tables at one root."""
+    from .manifest_family import manifest_family
+
+    workspace = Path(root)
+    if workspace.is_symlink() or not workspace.is_dir():
+        raise ValueError(
+            "manifest observation requires a non-symlink project directory"
+        )
+    with CodeMap.ephemeral(workspace) as codemap:
+        return manifest_family(codemap.source)

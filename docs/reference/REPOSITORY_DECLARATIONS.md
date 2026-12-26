@@ -43,6 +43,36 @@ configuration, consumer policy and execution remain outside this source view.
 The [Make/shell evidence contract](MAKE_SHELL_EVIDENCE.md) specifies supported
 forms, qualifiers and unsupported boundaries.
 
+## Selected YAML declarations
+
+Install the `yaml` extra to observe exact YAML fields from Python. The
+provider uses the same revision-bound declaration discovery as the other
+explicit providers.
+
+```python
+from hashmarks import CodeMap
+from hashmarks.codemap import YamlDeclarations
+
+provider = YamlDeclarations(("settings.yml",), fields=("metadata.name",))
+with CodeMap.ephemeral(".") as repository:
+    repository.index.sync()
+    packet = repository.declarations.discover([provider])
+```
+
+Each mapping document has its own zero-based document index. Dotted
+selectors traverse mapping keys. Selected scalars and flat scalar lists
+retain their decoded text without implicit conversion of dates, numbers
+or booleans. Missing fields and unsupported shapes yield no value.
+Use an empty selection for document scopes alone. Selected content can
+itself be sensitive, so select only fields appropriate for the recipient.
+
+Discovery accepts up to 16 paths and 16 distinct fields, with 256 KiB per
+file, a nesting depth limit of 64 and 128 documents across the observation.
+The shared packet limits still apply. Duplicate keys, complex keys, tags,
+anchors, aliases and merges fail the observation without returning partial
+values. Coverage remains incomplete and cannot support negative evidence.
+Each provider owns its declarations. Consumers decide how to compare them.
+
 ## Selected npm manifest declarations
 
 The public Python `NpmManifestDeclarations(paths=("frontend/package.json",

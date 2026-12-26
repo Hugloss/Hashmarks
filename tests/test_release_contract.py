@@ -263,7 +263,10 @@ def test_standalone_qualification_binds_native_smoke_and_checksum(
             },
             "syntax_qualified_files": None,
             "call_analysis": "unavailable",
-            "declaration_basis": "path-only-with-optional-native-ranges",
+            "declaration_basis": {
+                "java": "advisory-outline-with-optional-native-ranges",
+                "csharp": "path-only-with-optional-native-ranges",
+            },
             "relationship_completeness": "not-established",
         },
         "provider_implementation_identity": release_contract._source_implementation_identity(
