@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
-from hashmarks.python_ast_cache import observe_parse_costs, parse_phase_costs
+from hashmarks.python_ast_cache import observe_parse_costs
 
 from .python_binding_scope import observe_scope_costs
 from .python_call_bindings import observe_call_costs
@@ -79,20 +79,16 @@ def diagnosed_profile(
             observe_parse_costs() as parsing,
         ):
             profile = measure(scope)
-            phases = parse_phase_costs()
         source: dict[str, object] = dict(scope.source_statistics())
         source.pop("active")
         source["seconds"] = scope._source_member_reads.elapsed_ns / 1e9
-        parsing_record: dict[str, object] = dict(parsing.record())
-        if phases:
-            parsing_record["by_phase"] = phases
         return (
             profile,
             source,
             {
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
-                "python_parsing": parsing_record,
+                "python_parsing": parsing.record(),
             },
         )
 
