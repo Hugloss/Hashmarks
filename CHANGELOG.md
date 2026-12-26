@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation reuses caller syntax during target measurement and overlap after checking the current source and grammar. Python parsing diagnostics show how many tree hits came from caller snapshots.
 - Navigation profiles now show how many call rows and overlap files the limits excluded. Bounded caller previews retain their search qualifications. Detached navigation and locality views preserve the original source and measurement identities.
 - Python traversal now reads more AST layouts directly, including suites, match patterns and f-string expressions. Unknown layouts retain the native traversal.
 - Navigation diagnostics now break Python parse costs down by target measurement and overlap analysis. Caller analysis reuses a byte-bounded, operation-local snapshot memo revalidated by syntax key on every read, avoiding repeat parses after the session tree cache evicts.

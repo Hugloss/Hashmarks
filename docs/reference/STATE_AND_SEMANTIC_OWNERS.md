@@ -182,6 +182,13 @@ revision, and no Python cache supplies repository freshness. Lexical retrieval
 terms and approximate model-token budgets are separate projections and never
 establish structural source facts.
 
+Caller analysis retains at most 512 source snapshots and 8 MiB of input
+within one navigation read. Target measurement can borrow a completed
+parse from that memo after Source admits the current bytes. Overlap takes
+the same memo, drops paths outside its sample and consumes each candidate
+once. Neither consumer promotes borrowed trees into the session cache.
+The profile releases remaining candidates even when overlap fails.
+
 A navigation overlap scan considers each selected path once. It uses
 the already-loaded indexed digest counts to decide whether to retain a
 newly parsed Python tree for repeated content in that sample. This is
