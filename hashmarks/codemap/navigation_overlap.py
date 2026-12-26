@@ -41,6 +41,8 @@ from .structural_locality_model import locality_target_parts
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
+    from hashmarks.python_ast_cache import PythonSourceSnapshot
+
     from .structural_locality import RepositoryStructure
 
 _MAX_FILES = 256
@@ -155,6 +157,9 @@ def _normalized_name_keys(name: str) -> tuple[str, ...]:
 
 @dataclass
 class _Observations:
+    caller_sources: dict[str, PythonSourceSnapshot] = field(
+        default_factory=dict, repr=False
+    )
     python_digest_counts: Counter[str] = field(default_factory=Counter, repr=False)
     body_limit_count: int = 0
     invalid_symbol_span_count: int = 0
@@ -385,6 +390,17 @@ def _shapes(facts: _Observations) -> list[OverlapGroup]:
     return groups
 
 
+def _sample_sources(
+    snapshots: dict[str, PythonSourceSnapshot] | None, rows: Mapping[str, object]
+) -> dict[str, PythonSourceSnapshot]:
+    """Discard out-of-sample callers before the one-pass overlap walk."""
+    if not snapshots:
+        return {}
+    for unused in snapshots.keys() - rows.keys():
+        del snapshots[unused]
+    return snapshots
+
+
 def _observe_file(
     structure: RepositoryStructure,
     facts: _Observations,
@@ -394,6 +410,7 @@ def _observe_file(
     indexed_line_bound: int | None = None,
 ) -> tuple[int, str | None]:
     """Keep consumed source bytes separate from post-read qualification."""
+    snapshot = facts.caller_sources.pop(path, None)
     meta, raw = source_member_once(structure.source, path, max_bytes=remaining)
     consumed = len(raw) if raw is not None else 0
     if raw is None or meta.get("index_state") != "indexed":
@@ -409,6 +426,7 @@ def _observe_file(
             tree = parse_python_ast(
                 raw,
                 filename=path,
+                snapshot=snapshot,
                 retain_on_miss=facts.python_digest_counts[str(row.get("file_digest"))]
                 > 1,
             )
@@ -548,6 +566,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     file_limit: int | None = None,
     preview: str | None = None,
     indexed_line_bounds: Mapping[str, int] | None = None,
+    caller_sources: dict[str, PythonSourceSnapshot] | None = None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     file_limit = validate_overlap_file_limit(file_limit)
@@ -634,11 +653,12 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         # One pass over distinct paths. Avoid displacing target trees with
         # single-use parses, but allow repeated content to share a new tree.
         facts = _Observations(
+            caller_sources=_sample_sources(caller_sources, rows),
             python_digest_counts=Counter(
                 str(row.get("file_digest"))
                 for row in rows.values()
                 if row["language"] == "python"
-            )
+            ),
         )
         used = 0
         skipped: list[tuple[int, str]] = []

@@ -13,6 +13,8 @@ from .repository_source import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
+    from hashmarks.python_ast_cache import PythonSourceSnapshot
+
     from .structural_locality import RepositoryStructure
     from .structural_locality_model import LocalityNode
 
@@ -25,6 +27,7 @@ def locality_file_metrics(
     *,
     line_basis: Literal["python-universal", "physical-lf"] | None = None,
     python_forwarding: dict[str, _ForwardingFacts | None] | None = None,
+    caller_snapshot: PythonSourceSnapshot | None = None,
 ) -> dict[str, object]:
     meta, raw = source_member_once(
         structure.source, path, max_bytes=structure.index.max_index_bytes
@@ -33,7 +36,7 @@ def locality_file_metrics(
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
     if python_forwarding is not None:
         try:
-            tree = parse_python_ast(raw, filename=path)
+            tree = parse_python_ast(raw, filename=path, snapshot=caller_snapshot)
         except (SyntaxError, ValueError, RecursionError):
             python_forwarding[path] = None
         else:
@@ -58,6 +61,9 @@ class LocalityReadReuse:
     """Disposable for one traversal or profile in one synchronized read scope."""
 
     require_parsed_source: bool = False
+    caller_sources: Mapping[str, PythonSourceSnapshot] = field(
+        default_factory=dict, repr=False
+    )
     nodes: dict[tuple[str, str, int, int], LocalityNode] = field(default_factory=dict)
     impacts: dict[str, frozenset[str]] = field(default_factory=dict)
     files: dict[str, dict[str, object]] = field(default_factory=dict)
@@ -102,6 +108,7 @@ class LocalityReadReuse:
                 structure,
                 path,
                 line_basis=python_basis or "physical-lf",
+                caller_snapshot=self.caller_sources.get(path),
                 python_forwarding=self.python_forwarding
                 if python_basis is not None
                 else None,

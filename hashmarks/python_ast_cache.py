@@ -57,6 +57,7 @@ class PythonSourceEncodingError(SyntaxError):
 @dataclass(slots=True)
 class _ParseCounters:
     hits: int = 0
+    snapshot_hits: int = 0
     misses: int = 0
     streamed: int = 0
     elapsed_ns: int = 0
@@ -64,6 +65,7 @@ class _ParseCounters:
     def record(self) -> dict[str, int | float]:
         return {
             "hits": self.hits,
+            "snapshot_hits": self.snapshot_hits,
             "misses": self.misses,
             "streamed": self.streamed,
             "miss_seconds": self.elapsed_ns / 1e9,
@@ -85,6 +87,10 @@ class _ParseCosts:
         return sum(phase.hits for phase in self.phases.values())
 
     @property
+    def snapshot_hits(self) -> int:
+        return sum(phase.snapshot_hits for phase in self.phases.values())
+
+    @property
     def misses(self) -> int:
         return sum(phase.misses for phase in self.phases.values())
 
@@ -104,7 +110,13 @@ class _ParseCosts:
         }
 
     def record(self) -> dict[str, object]:
-        totals = _ParseCounters(self.hits, self.misses, self.streamed, self.elapsed_ns)
+        totals = _ParseCounters(
+            hits=self.hits,
+            snapshot_hits=self.snapshot_hits,
+            misses=self.misses,
+            streamed=self.streamed,
+            elapsed_ns=self.elapsed_ns,
+        )
         return {**totals.record(), "by_phase": self.phase_records()}
 
 
@@ -117,11 +129,19 @@ class _SourceTrees:
     active: bool = True
     costs: _ParseCosts | None = None
 
-    def get(self, key: tuple[str, str]) -> ast.Module | None:
-        if not self.active or key not in self.entries:
+    def get(
+        self, key: tuple[str, str], snapshot: PythonSourceSnapshot | None = None
+    ) -> ast.Module | None:
+        if not self.active:
             return None
-        self.entries.move_to_end(key)
-        return self.entries[key]
+        if key in self.entries:
+            self.entries.move_to_end(key)
+            return self.entries[key]
+        # Never insert a borrowed tree into this independent LRU.
+        tree = snapshot._matching_tree(key) if snapshot is not None else None
+        if tree is not None and self.costs is not None:
+            self.costs.active.snapshot_hits += 1
+        return tree
 
     def retain(self, key: tuple[str, str], tree: ast.Module) -> None:
         size = len(key[1].encode("utf-8"))
@@ -242,19 +262,24 @@ def _bom_tree(raw: bytes, filename: str) -> ast.Module:
 
 
 def parse_python_ast(
-    source: str | bytes, *, filename: str = "<unknown>", retain_on_miss: bool = True
+    source: str | bytes,
+    *,
+    filename: str = "<unknown>",
+    retain_on_miss: bool = True,
+    snapshot: PythonSourceSnapshot | None = None,
 ) -> ast.Module:
     """Parse admitted UTF-8 source, reusing exact input within one observation.
 
     Consumers must treat returned trees as immutable. Filenames affect syntax
     diagnostics only; successful AST nodes contain coordinates in this source.
     A single-pass reader may decline retention on a miss while still
-    consuming a matching tree. Reuse never establishes freshness.
+    consuming a matching tree. Within a session a previously parsed snapshot
+    can supply that tree only for identical input. Reuse never establishes freshness.
     """
     text = source.decode("utf-8") if isinstance(source, bytes) else source
     key = (python_ast_signature(), text)
     trees = _source_trees.get()
-    cached = trees.get(key) if trees is not None else None
+    cached = trees.get(key, snapshot) if trees is not None else None
     costs = (
         trees.costs.active if trees is not None and trees.costs is not None else None
     )
@@ -625,6 +650,18 @@ class PythonSourceSnapshot:
         """Check the captured grammar even when a fact hit skips parsing."""
         self._check_grammar()
         return self._syntax_key
+
+    def _matching_tree(self, key: tuple[str, str]) -> ast.Module | None:
+        """Borrow only a completed parse of the exact grammar and unnormalized text."""
+        # Do not evaluate the cached property here. An unparsed or failed
+        # snapshot must leave parsing and its diagnostics to the current call.
+        parsed = vars(self).get("parsed")
+        if isinstance(parsed, PythonAstSnapshot) and key == (
+            self._syntax_key[0],
+            self._text,
+        ):
+            return parsed.tree
+        return None
 
     @cached_property
     def parsed(self) -> PythonAstSnapshot:
