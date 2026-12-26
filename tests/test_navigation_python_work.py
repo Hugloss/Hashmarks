@@ -12,7 +12,11 @@ from contract_assertions import assert_integer, assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks import python_ast_cache as syntax
-from hashmarks.codemap import python_binding_scope
+from hashmarks.codemap import (
+    import_resolution,
+    navigation_overlap,
+    python_binding_scope,
+)
 from hashmarks.codemap import python_call_bindings as calls
 from hashmarks.codemap.import_resolution import _PythonCallInputs
 from hashmarks.codemap.python_bindings import PythonBindings
@@ -110,25 +114,28 @@ def test_parse_phase_counters_are_exclusive_and_restore_after_failure(
     assert (costs.hits, costs.misses, costs.streamed, costs.elapsed_ns) == (2, 4, 2, 15)
     assert phases["target_measurement"] == {
         "hits": 1,
+        "snapshot_hits": 0,
         "misses": 1,
         "streamed": 0,
         "miss_seconds": 1e-9,
     }
     assert phases["overlap_analysis"] == {
         "hits": 1,
+        "snapshot_hits": 0,
         "misses": 2,
         "streamed": 1,
         "miss_seconds": 6e-9,
     }
     assert phases["other"] == {
         "hits": 0,
+        "snapshot_hits": 0,
         "misses": 1,
         "streamed": 1,
         "miss_seconds": 8e-9,
     }
     recorded = costs.record()
     assert recorded["by_phase"] == phases
-    for field in ("hits", "misses", "streamed"):
+    for field in ("hits", "snapshot_hits", "misses", "streamed"):
         assert sum(phase[field] for phase in phases.values()) == recorded[field]
 
 
@@ -170,7 +177,7 @@ def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     by_phase = assert_object(costs["by_phase"])
     overlap = assert_object(by_phase["overlap_analysis"])
     assert set(by_phase) == {"overlap_analysis"}
-    for field in ("hits", "misses", "streamed", "miss_seconds"):
+    for field in ("hits", "snapshot_hits", "misses", "streamed", "miss_seconds"):
         assert overlap[field] == costs[field]
     assert "Python parsing (included)" in navigation_table(report)
     assert "overlap analysis" in navigation_table(report)
@@ -256,7 +263,7 @@ def test_call_fact_measurements_are_local_to_the_accepted_profile(
     parsing = _costs(report, "python_parsing")
     phases = assert_object(parsing["by_phase"])
     assert "target_measurement" in phases and "overlap_analysis" not in phases
-    for field in ("hits", "misses", "streamed"):
+    for field in ("hits", "snapshot_hits", "misses", "streamed"):
         assert (
             sum(
                 assert_integer(assert_object(phase)[field]) for phase in phases.values()
@@ -320,3 +327,115 @@ def test_replaced_caller_with_identical_bytes_keeps_current_identity(
     second = inputs.read(tmp_path, "caller.py")
     assert second.identity != first.identity
     assert second.identity == syntax.read_python_source(path, fresh=True).identity
+
+
+def test_borrow_only_completed_exact_syntax_without_displacing_session_tree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(syntax, "_MAX_SOURCE_TREES", 1)
+    raw = b"value = 1\r\n"
+    path = tmp_path / "source.py"
+    path.write_bytes(raw)
+    snapshot = syntax.read_python_source(path)
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        original = snapshot.parsed.tree
+        retained = syntax.parse_python_ast("other = 1")
+        assert syntax.parse_python_ast(raw, snapshot=snapshot) is original
+        assert syntax.parse_python_ast("other = 1", snapshot=snapshot) is retained
+        for changed in (b"value = 2\r\n", b"value = 1\n", b"\xef\xbb\xbf" + raw):
+            assert syntax.parse_python_ast(changed, snapshot=snapshot) is not original
+        monkeypatch.setattr(syntax, "python_ast_signature", lambda: "new")
+        assert syntax.parse_python_ast(raw, snapshot=snapshot) is not original
+        assert (costs.snapshot_hits, costs.hits, costs.misses) == (1, 2, 6)
+
+    path.write_bytes(b"def (")
+    failed = syntax.read_python_source(path)
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        with pytest.raises(SyntaxError):
+            _ = failed.parsed
+        with pytest.raises(SyntaxError) as error:
+            syntax.parse_python_ast(b"def (", filename="live.py", snapshot=failed)
+        assert error.value.filename == "live.py"
+        assert (costs.snapshot_hits, costs.misses) == (0, 2)
+
+
+def test_caller_handoff_moves_only_bounded_survivors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(import_resolution, "_MAX_CACHED_CALL_INPUTS", 3)
+    monkeypatch.setattr(import_resolution, "_MAX_CALL_SNAPSHOT_BYTES", 4)
+    inputs = _PythonCallInputs()
+    for name, value in (("a.py", "a=1"), ("b.py", "b=2"), ("c.py", ""), ("d.py", "")):
+        _write(tmp_path, name, value)
+        inputs.read(tmp_path, name)
+    assert inputs.snapshot_bytes == 3
+    assert not inputs.reusable
+    memo = inputs.snapshots
+    assert inputs.take_snapshots() is memo
+    assert list(memo) == ["b.py", "c.py"]
+    assert inputs.snapshot_bytes == 0 and not inputs.take_snapshots()
+
+
+def _write_callers(root: Path) -> None:
+    _write(
+        root,
+        "owner.py",
+        "def publish(value):\n    result = value + 1\n    return result\n",
+    )
+    for i in range(8):
+        _write(
+            root,
+            f"caller{i}.py",
+            f"from owner import publish\ndef run(): return publish({i})\n",
+        )
+
+
+def test_overlap_reuses_evicted_callers_without_changing_evidence(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(syntax, "_MAX_SOURCE_TREES", 1)
+    _write_callers(tmp_path)
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        report = cm.structure.navigation_profile(
+            limit=1, overlap=True, result_mode="diagnostics"
+        )
+    costs = _costs(report, "python_parsing")
+    phase = assert_object(assert_object(costs["by_phase"])["overlap_analysis"])
+    hits = phase["snapshot_hits"]
+    assert isinstance(hits, int) and hits > 0
+    assert costs["snapshot_hits"] == sum(
+        assert_integer(assert_object(row)["snapshot_hits"])
+        for row in assert_object(costs["by_phase"]).values()
+    )
+    assert f"({hits} from callers)" in navigation_table(report)
+    syntax.clear_ast_cache()
+    monkeypatch.setattr(import_resolution, "_MAX_CALL_SNAPSHOT_BYTES", 0)
+    with _codemap(tmp_path) as cm:
+        uncached = cm.structure.navigation_profile(
+            limit=1, overlap=True, result_mode="diagnostics"
+        )
+    assert report["profile"] == uncached["profile"]
+    assert _costs(report, "store_reads") == _costs(uncached, "store_reads")
+    assert _costs(uncached, "python_parsing")["snapshot_hits"] == 0
+
+
+def test_overlap_failure_releases_caller_snapshots(
+    tmp_path: Path,
+) -> None:
+    _write_callers(tmp_path)
+
+    def fail(*_args: object, **kwargs: object) -> None:
+        assert kwargs["caller_sources"]
+        raise RuntimeError("stop")
+
+    with (
+        _codemap(tmp_path) as cm,
+        patch.object(
+            navigation_overlap, "navigation_overlap", side_effect=fail
+        ) as overlap,
+    ):
+        cm.index.sync()
+        with pytest.raises(RuntimeError, match="stop"):
+            cm.structure.navigation_profile(limit=1, overlap=True)
+        assert overlap.call_args.kwargs["caller_sources"] == {}

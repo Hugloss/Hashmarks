@@ -373,15 +373,17 @@ returned. A bound that prevents binding construction yields no projection.
 
 `accepted_read.python_parsing` covers the exact-source tree lookups made
 by `parse_python_ast` during the accepted read, including overlap work.
-`hits` counts matching trees and `misses` counts attempts to qualify and
-parse an uncached input, including failures. `miss_seconds` measures that
+`hits` counts matching trees. Its subset `snapshot_hits` counts lookups
+that missed the session tree cache and borrowed a completed caller parse
+for the same path, exact UTF-8 input and grammar. `misses` counts attempts
+to qualify and parse an uncached input, including failures. `miss_seconds` measures that
 work in seconds. `streamed` counts successful misses that the overlap
 reader deliberately left out of the tree cache. It is included in
 `misses`. A previously parsed file snapshot can supply syntax without
 another tree lookup. The counters exclude synchronization and do not
 establish source freshness. Both sections show zero work when unused.
 
-`python_parsing.by_phase` reports the same four counters for each stage
+`python_parsing.by_phase` reports the same five fields for each stage
 that made a lookup. Each lookup counts once, in the innermost active
 stage (`target_measurement` or `overlap_analysis`). The `other` row
 covers all remaining lookups in the accepted read. The integer counts
@@ -392,7 +394,7 @@ miss can protect retained target syntax from eviction, so the count
 alone cannot establish redundant work.
 
 Caller analysis reuses snapshots by path within a single read. It checks
-file identity and `syntax_key` on every lookup. Memo hits bypass
+file identity and `syntax_key` on every lookup. Direct memo hits bypass
 `parse_python_ast` and therefore appear in neither `hits` nor `misses`.
 The memo retains at most 512 snapshots and 8 MiB of source input within
 the enclosing read. It never establishes freshness.

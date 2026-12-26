@@ -1897,6 +1897,31 @@ with parse misses, call-fact builds and phase times unchanged.
 Unknown layouts still use the native traversal. These counts alone
 cannot establish a wall-time improvement.
 
+## Reusing caller parses across navigation phases
+
+With the diagnostics from `f33c4d1` on frozen corpus `5d088c6`, the
+earlier caller memo had already reduced the 549 historical parse
+misses. This baseline had 485 misses for
+420 distinct inputs. One input repeated during target measurement and
+64 during overlap. The session cache had evicted trees that were still
+available in the 226 caller snapshots (3,998,417 source bytes).
+
+With the same 16 targets under `hashmarks`, wide preview and a 1,024-file
+overlap limit, the parser borrowed 64 exact trees from those snapshots.
+Target misses fell from 227 to 226 and overlap misses from 258 to 195.
+The remaining repeat was empty source at a different path. Repeated
+input volume fell from 1,411,393 bytes to zero. The first request kept
+all 4,655 revision checks, 68,322 metadata probes and 1,593 candidate
+requests. Both versions built 194 call projections for 6,217 requests.
+
+Six alternating pairs on CPython 3.14.8 used fresh processes and copies
+of one populated 1,677-file index. Median seconds for the first request
+fell from 7.080 to 6.591, with all six pairs faster. Time on parse misses
+fell from 1.910 to 1.484 seconds. These timings overlap. Median process
+peak RSS moved from 228.83 to 228.85 MiB. The existing source-byte and
+entry limits stayed fixed. Warm repeats already reused both projections
+and took 162.11 vs 163.21 ms at the median over 64 pairs.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used
