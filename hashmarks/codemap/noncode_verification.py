@@ -1,76 +1,78 @@
-"""Verification nomination for changed non-code paths by co-location.
-
-Code paths get impact-based nomination from call and reverse-reference
-evidence. Templates, generated files, and documents have no call graph,
-so this observer nominates indexed ``test_*.py`` files in the changed
-path's own directory or up to two parent directories. Nominations are
-proximity only: they never claim impact, ownership, or sufficiency.
-"""
+"""Bounded proximity evidence for an indexed, source-visible text member."""
 
 from __future__ import annotations
 
+from heapq import nsmallest
 from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
+
+from hashmarks.paths import is_canonical_member_path
+
+from .model import EvidenceVisibility
+from .repository_domains import RepositoryDomain, classify_repository_path, is_test_path
 
 if TYPE_CHECKING:
     from .structural_locality import RepositoryStructure
 
 _MAX_DEPTH = 2
+_MAX_NOMINATIONS = 32
 
 
-def _probe(
-    structure: RepositoryStructure,
-    directory: PurePosixPath,
-    depth: int,
-    seen: set[str],
-    nominated: list[dict[str, object]],
-    *,
-    recursive: bool = False,
-) -> None:
-    for candidate in structure.store.navigation_files(str(directory), limit=32):
-        candidate_path = PurePosixPath(candidate)
-        inside = (
-            candidate_path.is_relative_to(directory)
-            if recursive
-            else candidate_path.parent == directory
-        )
-        if (
-            not inside
-            or not candidate_path.name.startswith("test_")
-            or not candidate_path.name.endswith(".py")
-            or candidate in seen
+def _distance(
+    path: PurePosixPath, directories: tuple[PurePosixPath, ...]
+) -> int | None:
+    for depth, directory in enumerate(directories):
+        if path.parent == directory or path.is_relative_to(directory / "tests"):
+            return depth
+    return None
+
+
+def _nearby_tests(
+    structure: RepositoryStructure, owner: PurePosixPath
+) -> list[dict[str, object]]:
+    directories = tuple(owner.parents[: _MAX_DEPTH + 1])
+    prefix = directories[-1].as_posix() if directories[-1].parts else ""
+    matches = []
+    for candidate in structure.store.python_test_candidates(prefix):
+        path = PurePosixPath(candidate)
+        if not (
+            is_canonical_member_path(candidate)
+            and path.name.startswith("test_")
+            and is_test_path(candidate)
         ):
             continue
-        seen.add(candidate)
-        nominated.append(
-            {
-                "path": candidate,
-                "basis": "co-located-test",
-                "qualification": "proximity-only",
-                "directory_depth": depth,
-            }
-        )
+        depth = _distance(path, directories)
+        if depth is not None:
+            matches.append((depth, candidate))
+    preview = nsmallest(_MAX_NOMINATIONS, matches)
+    return [
+        {
+            "path": candidate,
+            "basis": "co-located-test",
+            "qualification": "proximity-only",
+            "directory_depth": depth,
+            "omitted_count": len(matches) - len(preview),
+            "negative_evidence_admissible": False,
+        }
+        for depth, candidate in preview
+    ]
 
 
 def nominate_noncode_verifiers(
     structure: RepositoryStructure, path: str
 ) -> list[dict[str, object]]:
-    """Nominate co-located test files for a changed non-code path.
-
-    Each ancestor directory (up to two levels) is probed directly and
-    through its ``tests/`` subdirectory, since ``docs/`` and ``tests/``
-    are usually siblings rather than parent and child.
-    """
-    if not path or path.endswith(".py"):
-        return []
-    structure.index.sync()
-    directory = PurePosixPath(path).parent
-    nominated: list[dict[str, object]] = []
-    seen: set[str] = set()
-    for depth in range(_MAX_DEPTH + 1):
-        _probe(structure, directory, depth, seen, nominated)
-        _probe(structure, directory / "tests", depth, seen, nominated, recursive=True)
-        if str(directory) in {".", ""}:
-            break
-        directory = directory.parent
-    return nominated
+    """Preview nearby Python test paths. No result proves coverage or absence."""
+    if not isinstance(path, str) or not is_canonical_member_path(path):
+        raise ValueError("noncode path must be a canonical repository member")
+    publication = structure.index.sync(include_base_snapshot=False)
+    with structure.reads.session(expected_generation=publication.generation):
+        row = structure.reads.file_row(path)
+        if (
+            publication.skipped
+            or row is None
+            or row["language"] != "text"
+            or row["evidence_visibility"] != EvidenceVisibility.SOURCE.value
+            or RepositoryDomain.SCRIPT in classify_repository_path(path)
+        ):
+            return []
+        return _nearby_tests(structure, PurePosixPath(path))

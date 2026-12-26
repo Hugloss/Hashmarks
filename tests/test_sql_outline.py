@@ -67,3 +67,40 @@ def test_sql_files_are_admitted_with_declarations(tmp_path: Path) -> None:
     )
     assert sql["declaration_basis"] == "advisory-outline-with-optional-native-ranges"
     assert type(sql["indexed_symbols"]) is int and sql["indexed_symbols"] == 6
+
+
+def test_sql_excludes_comments_body_strings_and_unsupported_names() -> None:
+    source = """/* outer
+/* inner */
+CREATE TABLE hidden (x integer);
+*/
+CREATE FUNCTION answer() RETURNS void AS $body$
+CREATE TABLE internal_table (x integer);
+$body$ LANGUAGE sql;
+SELECT '
+CREATE VIEW also_hidden AS SELECT 1;
+';
+CREATE TABLE "too many words" (x integer);
+CREATE TABLE data . "truncated name" (x integer);
+CREATE VIEW data . "Visible" AS SELECT 'do not include';
+"""
+    artifact = _artifact(source)
+    assert [(row.name, row.signature, row.start_line) for row in artifact.symbols] == [
+        ("answer", "CREATE FUNCTION answer", 5),
+        ('data."Visible"', 'CREATE VIEW data . "Visible"', 13),
+    ]
+    assert "do not include" not in artifact.outline
+
+
+def test_table_only_file_has_advisory_coverage(tmp_path: Path) -> None:
+    _write(tmp_path, "src/init.sql", "CREATE TABLE items (id INT);\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(path="src", overlap=True)
+    coverage = assert_object(profile["coverage"])
+    assert coverage["admitted_files"] == 1
+    assert (
+        assert_object(assert_array(coverage["languages"])[0])["syntax_qualified_files"]
+        is None
+    )
+    assert assert_object(profile["overlap"])["files_observed"] == 1
+    assert profile["targets"] == []

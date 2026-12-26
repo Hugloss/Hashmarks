@@ -91,6 +91,7 @@ def navigation_coverage(
     targets: tuple[str, ...],
     *,
     selected_count: int,
+    discovery: dict[str, object],
 ) -> dict[str, object]:
     """Project existing indexed facts within the caller's current read scope.
 
@@ -101,7 +102,8 @@ def navigation_coverage(
     paths = tuple(sorted({target.split("::", 1)[0] for target in targets}))
     # Custom enrichers may replace parser artifacts, including parse_error.
     # Their presence does not attest native syntax, even for a known language.
-    canonical_provider = type(structure.index.range_provider) is TreeSitterRangeProvider
+    provider = structure.index.range_provider
+    canonical_provider = type(provider) is TreeSitterRangeProvider
     languages = [
         _language_coverage(row, canonical_provider=canonical_provider)
         for row in structure.store.navigation_scope_counts(prefix, paths=paths)
@@ -122,7 +124,13 @@ def navigation_coverage(
         state = "policy-denied"
     else:
         state = "no-source-visible-indexed-files-observed"
-    nested, nested_bound_hit = structure.files.nested_checkout_count()
+    # The full sync observed these boundaries across the workspace. They
+    # cannot describe a narrower prefix or a selection of explicit files.
+    checkout_counts = {
+        key: discovery[key]
+        for key in ("nested_checkout_count", "nested_checkout_bound_hit")
+        if not prefix and not targets and key in discovery
+    }
     return {
         "scope": "target-files" if targets else "scoped-files",
         "basis": "source-visible-indexed-files",
@@ -130,15 +138,17 @@ def navigation_coverage(
         "indexed_files": count,
         "admitted_files": count - excluded.total(),
         "excluded_files": dict(excluded),
-        # Nested checkouts stop discovery, so indexed files can be a
-        # subset of the visible tree. Counted by directory name only;
-        # their contents are never enumerated or disclosed.
-        "nested_checkout_count": nested,
-        "nested_checkout_bound_hit": nested_bound_hit,
-        # The provider fact explains every ``native-syntax-unavailable``
-        # count: an unavailable provider is an environment fact, not a
-        # property of the files that were indexed without native syntax.
-        "native_syntax_provider": structure.index.range_provider.status().as_dict(),
+        **checkout_counts,
+        # Exclude arbitrary provider names, paths, versions and error detail.
+        # This is configuration availability, never a per-file parse result.
+        "native_syntax_provider": (
+            {
+                "name": provider.status().name,
+                "available": provider.available,
+            }
+            if type(provider) is TreeSitterRangeProvider
+            else {"name": "configured-provider", "available": None}
+        ),
         "languages": languages,
         "negative_evidence_admissible": False,
     }

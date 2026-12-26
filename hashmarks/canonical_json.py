@@ -1,26 +1,15 @@
-"""One canonical JSON encoding for evidence packets and binding comparisons.
-
-Consumers bind, freeze, and compare producer packets by their canonical
-form. This module is the single owner of that encoding: sorted keys, compact
-separators, no NaN/infinity. It decides nothing about packet contents.
-"""
+"""Compact JSON for comparing packet values within an existing contract."""
 
 from __future__ import annotations
 
-import json
-
-
-def canonical_packet_json(value: object) -> str:
-    """Return the canonical JSON string for a packet or comparable value."""
-    return json.dumps(
-        value,
-        ensure_ascii=False,
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    )
+from .json_value import CanonicalJsonValue
 
 
 def canonical_packet_bytes(value: object) -> bytes:
-    """Return the UTF-8 bytes of :func:`canonical_packet_json`."""
-    return canonical_packet_json(value).encode("utf-8")
+    """Encode finite JSON with string keys, without establishing packet identity."""
+    return CanonicalJsonValue(value, name="packet").encoded
+
+
+def canonical_packet_json(value: object) -> str:
+    """Return the UTF-8 text represented by :func:`canonical_packet_bytes`."""
+    return canonical_packet_bytes(value).decode("utf-8")

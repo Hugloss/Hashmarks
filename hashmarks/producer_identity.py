@@ -112,13 +112,10 @@ def native_producer_implementation_identity(package_root: Path | None = None) ->
     return _producer_implementation_identity(package_root)
 
 
-def producer_identity_matches(expected: str | None) -> bool:
-    """Report whether the loaded runtime's producer identity equals ``expected``.
-
-    A ``None`` expectation matches trivially (no binding was requested).
-    This is a neutral comparison only; whether a mismatch must fail closed
-    is the consumer's admission policy.
-    """
+def producer_identity_matches(expected: str | None) -> bool | None:
+    """Compare the loaded producer identity. No expectation leaves the match unknown."""
     if expected is None:
-        return True
+        return None
+    if not isinstance(expected, str) or not expected.strip():
+        raise ValueError("expected producer identity must be a non-empty string")
     return native_producer_implementation_identity() == expected

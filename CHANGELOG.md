@@ -2,11 +2,10 @@
 
 ## Unreleased
 
-- New repository-intelligence observations from consumer dogfood: `observe_manifest_family` reports which dependency-manifest families a project root declares; `CodeMap.structure.absence` answers qualified absence of definitions/imports only when every file in scope parsed; `CodeMap.structure.noncode_verifiers` nominates co-located test files for changed non-code paths as proximity-only evidence.
-- `YamlDeclarations` declaration provider reports scalar values at caller-selected dotted key paths from explicit `.yml`/`.yaml` documents (multi-document, bounded, PyYAML via the new `yaml` extra), so cross-artifact declaration correspondence between YAML manifests can be observed without choosing an authoritative side.
-- Java sources now get an advisory outline (types, methods, imports) like Go and Rust, instead of path-only indexing.
-- Navigation coverage and discovery coverage now report `nested_checkout_count` (bounded, directory names only) so consumers can tell when indexed files are a subset of the visible tree because nested checkouts stopped discovery.
-- Navigation coverage now reports the native syntax provider's status (`native_syntax_provider`), so `native-syntax-unavailable` counts read as an environment fact rather than a property of the indexed files.
+- Python callers can query exact indexed symbol and import occurrences and inspect nearby tests for non-code files. Incomplete searches preserve uncertainty.
+- Navigation reports advisory Java and SQL declarations, source provider availability and aggregate nested checkout counts from workspace discovery.
+- Added root manifest observations and an optional YAML declaration provider for explicitly selected text fields.
+- Added disposable CodeMap construction, compact native file and directory observations, packet encoding and producer identity comparison.
 - Navigation profiles now show how many call rows and overlap files the limits excluded. Bounded caller previews retain their search qualifications. Detached navigation and locality views preserve the original source and measurement identities.
 - Python traversal now reads more AST layouts directly, including suites, match patterns and f-string expressions. Unknown layouts retain the native traversal.
 - Navigation diagnostics now break Python parse costs down by target measurement and overlap analysis. Caller analysis reuses a byte-bounded, operation-local snapshot memo revalidated by syntax key on every read, avoiding repeat parses after the session tree cache evicts.

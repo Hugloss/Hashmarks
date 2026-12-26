@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_integer, assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks import python_ast_cache as syntax
@@ -83,7 +83,64 @@ def test_parse_phase_merges_into_outer_total_and_is_noop_without_observer() -> N
         with syntax.observe_parse_costs() as second:
             syntax.parse_python_ast(b"value = 4\n")
             assert (second.hits, second.misses) == (1, 0)
-            assert syntax.parse_phase_costs() == {}
+            phases = syntax.parse_phase_costs()
+            assert set(phases) == {"other"}
+            assert phases["other"]["hits"] == 1
+
+
+def test_parse_phase_counters_are_exclusive_and_restore_after_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ticks = iter((0, 1, 2, 4, 5, 9, 10, 18))
+    monkeypatch.setattr(syntax, "perf_counter_ns", lambda: next(ticks))
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        with syntax.observe_parse_phase("target_measurement"):
+            first = syntax.parse_python_ast("value = 1\n")
+            with (
+                pytest.raises(SyntaxError),
+                syntax.observe_parse_phase("overlap_analysis"),
+            ):
+                assert syntax.parse_python_ast("value = 1\n") is first
+                syntax.parse_python_ast("value = 2\n", retain_on_miss=False)
+                syntax.parse_python_ast("def (", retain_on_miss=False)
+            assert syntax.parse_python_ast("value = 1\n") is first
+        syntax.parse_python_ast("value = 3\n", retain_on_miss=False)
+        phases = syntax.parse_phase_costs()
+    assert set(phases) == {"target_measurement", "overlap_analysis", "other"}
+    assert (costs.hits, costs.misses, costs.streamed, costs.elapsed_ns) == (2, 4, 2, 15)
+    assert phases["target_measurement"] == {
+        "hits": 1,
+        "misses": 1,
+        "streamed": 0,
+        "miss_seconds": 1e-9,
+    }
+    assert phases["overlap_analysis"] == {
+        "hits": 1,
+        "misses": 2,
+        "streamed": 1,
+        "miss_seconds": 6e-9,
+    }
+    assert phases["other"] == {
+        "hits": 0,
+        "misses": 1,
+        "streamed": 1,
+        "miss_seconds": 8e-9,
+    }
+    recorded = costs.record()
+    assert recorded["by_phase"] == phases
+    for field in ("hits", "misses", "streamed"):
+        assert sum(phase[field] for phase in phases.values()) == recorded[field]
+
+
+def test_parse_phase_labels_are_bounded_and_do_not_disclose_paths() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs():
+        for label in ("other", "example.py", "sample.py"):
+            with syntax.observe_parse_phase(label):
+                syntax.parse_python_ast("pass")
+        phases = syntax.parse_phase_costs()
+    assert set(phases) == {"other"}
+    assert phases["other"]["hits"] == 2
+    assert phases["other"]["misses"] == 1
 
 
 def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
@@ -112,11 +169,14 @@ def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     assert (costs["misses"], costs["hits"], costs["streamed"]) == (2, 3, 1)
     by_phase = assert_object(costs["by_phase"])
     overlap = assert_object(by_phase["overlap_analysis"])
-    assert isinstance(overlap["misses"], int) and overlap["misses"] >= 1
-    assert isinstance(overlap["streamed"], int) and overlap["streamed"] >= 1
+    assert set(by_phase) == {"overlap_analysis"}
+    for field in ("hits", "misses", "streamed", "miss_seconds"):
+        assert overlap[field] == costs[field]
     assert "Python parsing (included)" in navigation_table(report)
     assert "overlap analysis" in navigation_table(report)
-    assert not any(_costs(warm, "python_parsing").values())
+    warm_parsing = _costs(warm, "python_parsing")
+    assert warm_parsing["by_phase"] == {}
+    assert not any(warm_parsing.values())
 
 
 def test_projection_uses_only_qualified_scopes_and_call_candidates(
@@ -192,6 +252,16 @@ def test_call_fact_measurements_are_local_to_the_accepted_profile(
             report["profile"]
             == warm["profile"]
             == cm.structure.navigation_profile(targets)
+        )
+    parsing = _costs(report, "python_parsing")
+    phases = assert_object(parsing["by_phase"])
+    assert "target_measurement" in phases and "overlap_analysis" not in phases
+    for field in ("hits", "misses", "streamed"):
+        assert (
+            sum(
+                assert_integer(assert_object(phase)[field]) for phase in phases.values()
+            )
+            == parsing[field]
         )
     costs = _costs(report, "python_call_facts")
     for field in ("requests", "builds", "candidate_visits"):

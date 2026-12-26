@@ -15,8 +15,10 @@ from hashmarks.operation_contract import (
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 
+from .absence import absence_query
 from .decision_session import ReadScopeOwner, decision_scoped, diagnostic_stage
 from .model import EvidenceVisibility
+from .noncode_verification import nominate_noncode_verifiers
 from .ownership.filesystem_lifecycle import locality_lifecycle
 from .python_call_bindings import (
     PythonMethodCall,
@@ -81,28 +83,17 @@ def _symbol_id(row: Mapping[str, object]) -> str:
 def _body_without_docstring(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> list[ast.stmt]:
-    body = list(node.body)
-    if (
-        body
-        and isinstance(body[0], ast.Expr)
-        and isinstance(body[0].value, ast.Constant)
-        and isinstance(body[0].value.value, str)
-    ):
-        body = body[1:]
-    return body
+    start = 1 if ast.get_docstring(node, clean=False) is not None else 0
+    return node.body[start:]
 
 
 def _is_call_value(node: ast.AST | None) -> bool:
-    if isinstance(node, ast.Call):
-        return True
-    return isinstance(node, ast.Await) and isinstance(node.value, ast.Call)
+    return isinstance(node.value if isinstance(node, ast.Await) else node, ast.Call)
 
 
 def _freshness(stale: object) -> str:
-    if stale is False:
-        return "current"
-    if stale is True:
-        return "stale"
+    if type(stale) is bool:
+        return "stale" if stale else "current"
     return "unknown"
 
 
@@ -925,15 +916,11 @@ class RepositoryStructure(ReadScopeOwner):
         return ordered_nodes, edges, unresolved_calls, external_calls
 
     def absence(self, prefix: str, *, kind: str, value: str) -> dict[str, object]:
-        """Report presence or qualified absence of a definition or import."""
-        from .absence import absence_query
-
+        """Check an exact indexed Python symbol name or import edge target."""
         return absence_query(self, prefix, kind=kind, value=value)
 
     def noncode_verifiers(self, path: str) -> list[dict[str, object]]:
         """Nominate co-located test files for a changed non-code path."""
-        from .noncode_verification import nominate_noncode_verifiers
-
         return nominate_noncode_verifiers(self, path)
 
     def navigation_profile(  # noqa: PLR0913 - explicit scan and preview bounds

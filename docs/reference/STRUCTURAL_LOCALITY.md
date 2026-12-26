@@ -104,22 +104,6 @@ absence of a nearer manifest. It requires an indexed, source-visible
 manifest within 256 KiB and a numeric release expression of at most 256
 ASCII characters with a lower bound that satisfies all constraints.
 
-Parse-failed files are reported only as counts: coverage never discloses
-their paths or source fragments, so consumers identify them through the
-interpreter-ceiling explanation or their own parser, not from coverage.
-
-`CodeMap.structure.absence(prefix, kind="definition"|"import", value=...)`
-reports presence from one generation-bound read and qualifies absence only
-when every source-visible file in the scope parsed; any parse failure makes
-the result unqualified rather than absent.
-`CodeMap.structure.noncode_verifiers(path)` nominates indexed `test_*.py`
-files in the changed path's directory or up to two parents, qualified as
-proximity-only: it never claims impact, ownership, or sufficiency for
-non-code surfaces. `observe_manifest_family(root)` reports which
-dependency-manifest families a project root declares (uv, PEP 621,
-Poetry/PDM/Rye, pip-tools, pip-requirements) without classifying readiness
-or conversion policy.
-
 Parser qualification is conservative across the configured grammar set because
 reverse references and verification relationships can cross target languages.
 A change to a configured parser can therefore invalidate comparison even when
@@ -149,6 +133,27 @@ recognizes a directory containing a regular `pyvenv.cfg` and a `bin` or
 `Scripts` directory. Both markers must be ordinary entries, without symlinks.
 A configuration template on its own does not exclude its directory. This check
 applies below the selected workspace root, including explicit path lookups.
+
+Whole-workspace profiles and full index preflight report
+`nested_checkout_count` from the directory markers encountered during
+discovery. Only source-visible checkout boundaries count. Discovery prunes
+their contents and reports no checkout names. A true
+`nested_checkout_bound_hit` means the count was capped at 4,096. A zero
+describes the discovery pass alone. Scoped profiles and incremental
+preflight omit workspace counts.
+
+`native_syntax_provider` reports the built-in provider's name and
+availability. Custom providers have unknown availability here. The field
+excludes free-form provider details. A configured provider can still fail
+to parse an individual member.
+
+Java and SQL have advisory outlines. Java recognizes single-line type
+and method headers and imports. Where available, native Java declarations
+supply scoped ranges. SQL recognizes simple names in single-line
+`CREATE` headers for tables, indexes, views, functions, triggers, schemas
+and sequences. These declarations can contribute name matches to overlap.
+They do not establish query behavior, resolved imports or complete syntax
+coverage.
 
 Language capabilities describe the admitted index. Python calls and references
 are bounded static observations. JavaScript and TypeScript declarations and
@@ -397,13 +402,18 @@ reader deliberately left out of the tree cache. It is included in
 another tree lookup. The counters exclude synchronization and do not
 establish source freshness. Both sections show zero work when unused.
 
-When a phase made a parse lookup, `python_parsing.by_phase` repeats the
-same four counters for `target_measurement` and `overlap_analysis`
-only. Phase subtotals merge into the total above, so the total can
-exceed their sum when other accepted-read work parses Python (for
-example coverage or selection). Caller analysis reads through an
-operation-local snapshot memo keyed by path and revalidated by
-file identity and `syntax_key` on every read. Memo hits bypass
+`python_parsing.by_phase` reports the same four counters for each stage
+that made a lookup. Each lookup counts once, in the innermost active
+stage (`target_measurement` or `overlap_analysis`). The `other` row
+covers all remaining lookups in the accepted read. The integer counts
+sum to the totals above. Miss time is summed in nanoseconds before
+conversion to seconds. With no lookups, `by_phase` is empty. The
+breakdown includes no paths or source identities. A streamed overlap
+miss can protect retained target syntax from eviction, so the count
+alone cannot establish redundant work.
+
+Caller analysis reuses snapshots by path within a single read. It checks
+file identity and `syntax_key` on every lookup. Memo hits bypass
 `parse_python_ast` and therefore appear in neither `hits` nor `misses`.
 The memo retains at most 512 snapshots and 8 MiB of source input within
 the enclosing read. It never establishes freshness.
@@ -678,7 +688,7 @@ The resolved bound appears in `bounds.overlap_file_limit` and the overlap
 observation's `bounds.files`, and participates in the measurement and cursor
 identities. This compares early and late files within the same admitted sample;
 fetching further group or site previews cannot recover files outside that sample.
-Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
+Non-Python files with indexed functions, methods or classes contribute names. Java type declarations and SQL objects can also contribute names. Each group spans multiple files.
 The response reports the first and last paths sampled, skip reasons, body
 limits and the groups and sites within the requested preview. The table
 shows shared terms, setting keys and the number of sites omitted by each
@@ -777,6 +787,31 @@ has preview rows on a continuation. Other families retain their totals.
 `bounds.overlap_continuation` gives zero-based offsets. No cursor extends
 the file, byte or body bounds. An omitted cursor means only that this page
 has no further continuation of that kind.
+
+## Additional Python observations
+
+`CodeMap.structure.absence(prefix, kind="definition", value="run")` checks
+an exact indexed Python symbol name under a file or directory. Use
+`kind="import"` for an exact indexed import target. For example,
+`from pkg import item` contributes `pkg.item`. These queries describe
+source-visible Python records in one synchronized generation. They cannot
+establish runtime bindings or absence outside that index.
+
+- A positive count with `qualified=False` is a lower bound.
+- `present=False` requires a nonempty qualified scope. Failed parses,
+  skipped files, discovery warnings, stale observations or a custom
+  provider prevent a negative claim. An unqualified zero returns
+  `present=None` and `count=None`.
+- Check the returned scope, repository identity and freshness before
+  comparing results. Live filesystem freshness can remain unknown.
+
+`CodeMap.structure.noncode_verifiers("docs/guide.md")` nominates nearby
+Python test paths for a source-visible indexed text member outside scripts.
+It checks the containing directory and up to two parents, including
+their `tests/` subtrees. Candidates must be parsed, source-visible
+`test_*.py` members with a test role. Up to 32 rows are shown by distance
+then path. Each includes the number omitted. Proximity cannot establish
+impact, ownership, test sufficiency or absence of tests.
 
 ## What the packet owns
 

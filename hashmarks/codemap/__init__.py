@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from .change_impact import ChangeImpactOptions as ChangeImpactOptions
     from .engine import CodeMap as CodeMap
+    from .engine import observe_manifest_family as observe_manifest_family
     from .evidence_correlation import evidence_component_fits as evidence_component_fits
     from .evidence_correlation import (
         evidence_request_budget_fits as evidence_request_budget_fits,
@@ -14,7 +15,6 @@ if TYPE_CHECKING:
         validate_evidence_locator_claim as validate_evidence_locator_claim,
     )
     from .make_shell_declarations import MakeShellDeclarations as MakeShellDeclarations
-    from .manifest_family import observe_manifest_family as observe_manifest_family
     from .model import ContextDisclosure as ContextDisclosure
     from .model import ContextPack as ContextPack
     from .model import EvidenceVisibility as EvidenceVisibility
@@ -69,7 +69,7 @@ _EXPORTS: dict[str, str] = {
     "RepositoryDeclarationProviderContext": "repository_declaration_provider",
     "RepositoryDeclarationProviderError": "repository_declaration_provider",
     "RepositoryDeclarationProviderResult": "repository_declaration_provider",
-    "observe_manifest_family": "manifest_family",
+    "observe_manifest_family": "engine",
     "MakeShellDeclarations": "make_shell_declarations",
     "PythonUvManifestDeclarations": "python_uv_manifest_declarations",
     "NpmManifestDeclarations": "npm_manifest_declarations",

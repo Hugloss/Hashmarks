@@ -395,7 +395,11 @@ class TreeSitterRangeProvider:
             (child for child in node.children if child.type in _IDENTIFIER_TYPES), None
         )
 
-    def _declared_kind(self, node: StructuralNode) -> str | None:
+    def _declared_kind(self, node: StructuralNode, language: str) -> str | None:
+        if language == "java" and node.type == "record_declaration":
+            return "record"
+        if language == "java" and node.type == "annotation_type_declaration":
+            return "annotation"
         kind = self._SYMBOL_TYPES.get(node.type)
         if node.type not in {"variable_declarator", "public_field_definition"}:
             return kind
@@ -420,9 +424,13 @@ class TreeSitterRangeProvider:
         )
 
     def _symbol_from_tree_node(
-        self, node: StructuralNode, parent: str | None, source_bytes: bytes
+        self,
+        node: StructuralNode,
+        parent: str | None,
+        source_bytes: bytes,
+        language: str,
     ) -> SymbolRecord | None:
-        kind = self._declared_kind(node)
+        kind = self._declared_kind(node, language)
         if kind is None:
             return None
         name_node = self._name_node(node)
@@ -512,7 +520,7 @@ class TreeSitterRangeProvider:
             parent: str | None = None,
             parent_occurrence: str | None = None,
         ) -> None:
-            symbol = self._symbol_from_tree_node(node, parent, source_bytes)
+            symbol = self._symbol_from_tree_node(node, parent, source_bytes, language)
             if symbol is not None:
                 lexical_name = symbol.qualname
                 if language == "python":
@@ -526,6 +534,8 @@ class TreeSitterRangeProvider:
                 found.append(symbol)
                 if symbol.kind in {
                     "class",
+                    "record",
+                    "annotation",
                     "interface",
                     "trait",
                     "struct",
@@ -646,6 +656,22 @@ class TreeSitterRangeProvider:
         merged.sort(key=lambda row: (row.start_line, row.qualname))
         return tuple(merged)
 
+    @staticmethod
+    def _outline(
+        artifact: ParsedArtifact, symbols: tuple[SymbolRecord, ...], language: str
+    ) -> str:
+        if language in ECMASCRIPT_GRAMMARS:
+            return "\n".join(f"{row.signature}  [{row.start_line}]" for row in symbols)
+        elif language == "java":
+            # Use the same native scopes in both views. Annotation arguments
+            # and field initializers do not belong in an advisory name outline.
+            return "\n".join(
+                f"{row.kind} {row.qualname}  [{row.start_line}]"
+                for row in symbols
+                if row.kind != "binding"
+            )
+        return artifact.outline
+
     def enrich(
         self, artifact: ParsedArtifact, source: str | bytes, language: str
     ) -> ParsedArtifact:
@@ -681,11 +707,11 @@ class TreeSitterRangeProvider:
             return self._unavailable(artifact, reason)
         if self.signature(language) != signature:
             return self._unavailable(artifact, "native-syntax-provider-changed")
-        # JS/TS native declarations include lexical scope and binding syntax.
-        # Mixing the flat advisory names back in creates false global symbols.
+        # Native declarations include lexical scope. Nearest-name matching
+        # can attach a class range to a Java constructor or mix sibling scopes.
         symbols = (
             tuple(structural)
-            if language in ECMASCRIPT_GRAMMARS
+            if language in ECMASCRIPT_GRAMMARS or language == "java"
             else self._merge(artifact.symbols, structural, language)
         )
         return replace(
@@ -693,11 +719,7 @@ class TreeSitterRangeProvider:
             parser=parser,
             symbols=symbols,
             edges=edges,
-            outline=(
-                "\n".join(f"{row.signature}  [{row.start_line}]" for row in symbols)
-                if language in ECMASCRIPT_GRAMMARS
-                else artifact.outline
-            ),
+            outline=self._outline(artifact, symbols, language),
             parse_error=None
             if language in ECMASCRIPT_GRAMMARS
             else artifact.parse_error,

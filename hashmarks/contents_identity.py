@@ -1,11 +1,4 @@
-"""Native contents identity for one file or directory tree.
-
-A thin convenience over the identity owners: files use ``hash_file`` and
-directories use a local ``RepositoryIdentity`` observation in a disposable
-state directory. The result reports only the snapshot hash and physical
-materialization counts; admission, exclusion policy, cancellation, and
-symlink handling belong to the caller.
-"""
+"""Compact local contents observations backed by RepositoryIdentity."""
 
 from __future__ import annotations
 
@@ -13,18 +6,43 @@ import tempfile
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
-from .digest import hash_file
 from .identity import RepositoryIdentity
+from .paths import is_canonical_member_path
+from .snapshot import InputCounts
+from .specs import File
 
 
 @dataclass(frozen=True, slots=True)
 class TreeIdentity:
-    """Snapshot hash and physical materialization counts for one path."""
+    """Native digest, hashed membership counts and separate physical counts."""
 
+    kind: Literal["file", "directory"]
     sha256: str
-    byte_count: int
-    entry_count: int
+    counts: InputCounts
+    materialization_counts: InputCounts
+    excluded_paths: tuple[str, ...]
+    freshness: str
+
+    @property
+    def byte_count(self) -> int:
+        """Physical regular-file bytes, including walk-ignored descendants."""
+        return self.materialization_counts.regular_file_bytes
+
+    @property
+    def entry_count(self) -> int:
+        """Physical entries, including walk-ignored descendants."""
+        return self.materialization_counts.entry_count
+
+
+def _exclusions(paths: Iterable[str | Path]) -> tuple[str | Path, ...]:
+    if isinstance(paths, (str, bytes, Path)):
+        raise ValueError("exclude_paths must be a collection of paths")
+    selected = tuple(paths)
+    if not all(isinstance(item, (str, Path)) for item in selected):
+        raise ValueError("exclusions must be strings or paths")
+    return selected
 
 
 def tree_identity(
@@ -33,34 +51,53 @@ def tree_identity(
     exclude_paths: Iterable[str | Path] = (),
     verify: bool = False,
 ) -> TreeIdentity:
-    """Observe the canonical contents identity of one file or directory.
+    """Observe one regular file revision or directory contents snapshot.
 
-    Directory observations are local-only and use a disposable state
-    directory, so no persistent index is created. Each requested child
-    directory needs its own observation: a directory member revision is a
-    different native identity and cannot replace it.
+    File names follow the native explicit File input rules. Directory exclusions
+    are literal paths relative to the selected root. The root cannot be a
+    symlink. Directory members retain native symlink and walk-ignore semantics.
     """
     candidate = Path(path)
-    if candidate.is_file():
-        digest = hash_file(candidate)
-        return TreeIdentity(sha256=digest.hash, byte_count=digest.size, entry_count=1)
-    if not candidate.is_dir():
-        raise ValueError(
-            f"tree identity requires an existing file or directory: {path!r}"
-        )
-    exclusions = tuple(str(item) for item in exclude_paths)
+    exclusions = _exclusions(exclude_paths)
+    if candidate.is_symlink():
+        raise ValueError("tree identity requires a non-symlink root")
+    single = candidate.is_file()
+    if single:
+        if exclusions or not is_canonical_member_path(candidate.name):
+            raise ValueError("a single file requires an exact name and no exclusions")
+    elif not candidate.is_dir():
+        raise ValueError("tree identity requires an existing file or directory")
+
     with tempfile.TemporaryDirectory(prefix="hashmarks-tree-identity-") as directory:
         with RepositoryIdentity(
-            candidate,
+            candidate.parent if single else candidate,
             mode="local",
             state_dir=Path(directory),
-            local_observer="reconcile",
         ) as identity:
+            if single:
+                inputs = identity.observe_inputs(
+                    File(candidate.name), verify=verify, max_members=1
+                )
+                (member,) = inputs.members
+                if member.kind != "file" or member.path != candidate.name:
+                    raise ValueError("tree identity requires the selected regular file")
+                return TreeIdentity(
+                    "file",
+                    member.revision,
+                    inputs.counts,
+                    inputs.counts,
+                    inputs.excluded_paths,
+                    inputs.freshness,
+                )
             observation = identity.observe_directory(
                 exclude_paths=exclusions, verify=verify
             )
+    inputs = observation.inputs
     return TreeIdentity(
-        sha256=observation.inputs.snapshot.hash,
-        byte_count=observation.materialization_counts.regular_file_bytes,
-        entry_count=observation.materialization_counts.entry_count,
+        "directory",
+        inputs.snapshot.hash,
+        inputs.counts,
+        observation.materialization_counts,
+        inputs.excluded_paths,
+        inputs.freshness,
     )

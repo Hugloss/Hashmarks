@@ -199,12 +199,15 @@ class _Observations:
         rows: Sequence[Mapping[str, object]],
         *,
         line_count: int,
-        python: bool,
+        language: str,
     ) -> _BodyTargets:
         """Use the same qualified rows for name sites and Python body handoff."""
         targets: _BodyTargets = {}
         for row in rows:
-            if row["kind"] not in {"function", "method", "class"}:
+            if row["kind"] == "binding" or (
+                language not in {"java", "sql"}
+                and row["kind"] not in {"function", "method", "class"}
+            ):
                 continue
             span = qualified_symbol_span(
                 row["start_line"], row["end_line"], line_count=line_count
@@ -214,7 +217,7 @@ class _Observations:
                 continue
             name = str(row["name"])
             self.name("symbol", OverlapSite(path, span[0], name))
-            if python and row["kind"] != "class":
+            if language == "python" and row["kind"] != "class":
                 lexical, _ = symbol_occurrence_parts(str(row["qualname"]))
                 key = (lexical, name, *span)
                 # A second indexed claim at this site defeats unique correspondence.
@@ -427,7 +430,7 @@ def _observe_file(
         path,
         structure.reads.symbols_for_path(path),
         line_count=line_count,
-        python=tree is not None,
+        language=str(row["language"]),
     )
     if tree is not None:
         facts.python(path, tree, targets)

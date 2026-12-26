@@ -338,9 +338,9 @@ def _target_measurements(
 def _profile(
     structure: RepositoryStructure,
     selection: _Selection,
-    overlap: bool,
+    discovery: dict[str, object],
     cursor: OverlapCursor | None,
-    file_limit: int,
+    file_limit: int | None,
     overlap_preview: str | None,
 ) -> dict[str, object]:
     scope = structure.reads.scope
@@ -363,9 +363,9 @@ def _profile(
         "ref_limit_per_symbol": DEFAULT_REF_LIMIT,
         "verification_max_depth": VERIFICATION_MAX_DEPTH,
         "verification_preview_per_target": _VERIFIER_PREVIEW,
-        "overlap": overlap,
+        "overlap": file_limit is not None,
     }
-    if overlap:
+    if file_limit is not None:
         bounds["overlap_file_limit"] = file_limit
         if overlap_preview is not None:
             bounds["overlap_preview"] = overlap_preview
@@ -374,7 +374,11 @@ def _profile(
     freshness = structure.reads.freshness_fields()
     with structure.reads.diagnostic_phase("navigation.coverage"):
         coverage = navigation_coverage(
-            structure, selection.prefix, selection.targets, selected_count=len(rows)
+            structure,
+            selection.prefix,
+            selection.targets,
+            selected_count=len(rows),
+            discovery=discovery,
         )
         ceiling = python_interpreter_ceiling(structure, selection.prefix, coverage)
         if ceiling is not None:
@@ -402,7 +406,7 @@ def _profile(
         "negative_evidence_admissible": False,
         "execution_effect": "none",
     }
-    if overlap:
+    if file_limit is not None:
         from .navigation_overlap import navigation_overlap
 
         packet["overlap"] = navigation_overlap(
@@ -464,7 +468,14 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
         raise ValueError("overlap_cursor requires overlap=True")
 
     def measure(_scope: ReadScope) -> dict[str, object]:
-        return _profile(structure, selection, overlap, cursor, file_limit, preview)
+        return _profile(
+            structure,
+            selection,
+            publication.preflight["observation_coverage"],
+            cursor,
+            file_limit if overlap else None,
+            preview,
+        )
 
     # Every page has the same publication fence, including diagnostic requests.
     started = perf_counter() if diagnostics else 0.0

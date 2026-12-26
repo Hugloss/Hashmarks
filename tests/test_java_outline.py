@@ -92,3 +92,93 @@ def test_java_files_are_admitted_with_declarations(tmp_path: Path) -> None:
     )
     assert java["declaration_basis"] == "advisory-outline-with-optional-native-ranges"
     assert type(java["indexed_symbols"]) is int and java["indexed_symbols"] > 0
+
+
+def test_java_headers_ignore_body_calls_block_comments_and_text_blocks() -> None:
+    source = '''/*
+import misleading.Example;
+class Fake {
+*/
+class Empty {}
+class Outer {
+    String value = """
+    class Example {}
+    String misleading();
+    """;
+    void call() {
+        String brace = "}";
+        run();
+        return another();
+    }
+    class Inner {
+        public void run() { }
+    }
+    void last() { }
+}
+class Next {
+    Next() { }
+}
+'''
+    artifact = _artifact(source)
+    assert [row.qualname for row in artifact.symbols] == [
+        "Empty",
+        "Outer",
+        "Outer.call",
+        "Outer.Inner",
+        "Outer.Inner.run",
+        "Outer.last",
+        "Next",
+        "Next.Next",
+    ]
+    assert artifact.edges == ()
+    assert "misleading" not in artifact.outline
+
+
+def test_java_native_constructor_and_class_ranges_remain_distinct() -> None:
+    import pytest
+
+    from hashmarks.codemap.providers import TreeSitterRangeProvider
+
+    pytest.importorskip("tree_sitter_language_pack")
+    # Same name and start line defeat nearest-name range matching.
+    source = "class Example { Example() {\n  }\n  public void run() {}\n}\n"
+    artifact = parse_source(
+        source,
+        file_digest="digest",
+        language="java",
+        range_provider=TreeSitterRangeProvider.auto(),
+    )
+    assert [
+        (row.qualname, row.start_line, row.end_line) for row in artifact.symbols
+    ] == [
+        ("Example.Example", 1, 2),
+        ("Example", 1, 4),
+        ("Example.run", 3, 3),
+    ]
+
+
+def test_interface_only_file_has_advisory_coverage(tmp_path: Path) -> None:
+    _write(tmp_path, "src/Empty.java", "interface Empty {}\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(path="src", overlap=True)
+    assert assert_object(profile["coverage"])["admitted_files"] == 1
+    assert assert_object(profile["overlap"])["files_observed"] == 1
+    assert profile["targets"] == []
+
+
+def test_java_native_outline_tracks_native_declarations_only() -> None:
+    import pytest
+
+    from hashmarks.codemap.providers import TreeSitterRangeProvider
+
+    pytest.importorskip("tree_sitter_language_pack")
+    source = 'class Sample { String label = "omitted"; void run() { int value = 2; } }'
+    artifact = parse_source(
+        source,
+        file_digest="test",
+        language="java",
+        range_provider=TreeSitterRangeProvider.auto(),
+    )
+    assert "Sample.run" in artifact.outline
+    assert "label" not in artifact.outline and "omitted" not in artifact.outline
+    assert "value" not in artifact.outline
