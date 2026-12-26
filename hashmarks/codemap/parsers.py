@@ -17,6 +17,7 @@ from .model import (
     SymbolRecord,
     allocate_symbol_occurrence,
 )
+from .outline_text import outline_lines
 from .providers import ECMASCRIPT_GRAMMARS, source_grammar
 from .python_ast import (
     PYTHON_PARSER,
@@ -33,20 +34,25 @@ if TYPE_CHECKING:
 NODE_PARSER = "hashmarks.ecmascript-syntax.v7"
 GO_PARSER = "hashmarks.go-outline.v4"
 RUST_PARSER = "hashmarks.rust-outline.v4"
+JAVA_PARSER = "hashmarks.java-outline.v2"
+SQL_PARSER = "hashmarks.sql-outline.v2"
 PATH_ONLY_PARSER = "hashmarks.path-only.v4"
 _ARTIFACT_KEY_DOMAIN = b"hashmarks.codemap-artifact.v6\0"
 
 
+_PARSER_BY_LANGUAGE = {
+    "python": PYTHON_PARSER,
+    "go": GO_PARSER,
+    "rust": RUST_PARSER,
+    "java": JAVA_PARSER,
+    "sql": SQL_PARSER,
+}
+
+
 def parser_id(language: str) -> str:
-    if language == "python":
-        return PYTHON_PARSER
     if language in ECMASCRIPT_GRAMMARS:
         return NODE_PARSER
-    if language == "go":
-        return GO_PARSER
-    if language == "rust":
-        return RUST_PARSER
-    return PATH_ONLY_PARSER
+    return _PARSER_BY_LANGUAGE.get(language, PATH_ONLY_PARSER)
 
 
 def parser_signature(
@@ -299,6 +305,92 @@ def _rust_outline(source: str, *, file_digest: str) -> ParsedArtifact:
     )
 
 
+_JAVA_NAME = r"[a-zA-Z_$][\w$]*"
+_JAVA_IMPORT = re.compile(
+    rf"import\s+(?:static\s+)?({_JAVA_NAME}(?:\.{_JAVA_NAME})+(?:\.\*)?)\s*;"
+)
+_JAVA_TYPE = re.compile(
+    r"(?:(?:public|private|protected|abstract|final|sealed|non-sealed|static)\s+)*+"
+    rf"(@interface|class|interface|enum|record)\s+({_JAVA_NAME})(?=[\s<({{]|$)"
+)
+_JAVA_MODIFIERS = re.compile(
+    r"^(?:(?:public|private|protected|static|final|abstract|synchronized|native|"
+    r"strictfp|default)\s+)*+"
+)
+
+
+def _java_method(header: str, parent: str, line: int) -> SymbolRecord | None:
+    head, sep, tail = header.partition("(")
+    if not sep or not re.fullmatch(r"[^;{}()]*\)(?:\s*throws\s+[\w.$,\s]+)?", tail):
+        return None
+    parts = _JAVA_MODIFIERS.sub("", head, count=1).rsplit(None, 1)
+    if not parts or not re.fullmatch(_JAVA_NAME, parts[-1]):
+        return None
+    if len(parts) == 1:
+        if parts[0] != parent.rsplit(".", 1)[-1]:
+            return None
+    elif parts[0] in {"new", "return", "throw"} or not re.fullmatch(
+        r"[\w$<>\[\],.?\s]+", parts[0]
+    ):
+        return None
+    return _symbol(
+        name=parts[-1], kind="method", signature=header, line=line, parent=parent
+    )
+
+
+def _java_header(text: str, parents: list[str], line: int) -> SymbolRecord | None:
+    header, brace, tail = text.partition("{")
+    if match := _JAVA_TYPE.match(header):
+        kind = "annotation" if match[1] == "@interface" else match[1]
+        row = _symbol(
+            name=match[2],
+            kind=kind,
+            signature=header,
+            line=line,
+            parent=parents[-1] if parents else None,
+        )
+        if brace and "}" not in tail:
+            parents.append(row.qualname)
+        return row
+    if parents and (brace or text.endswith(";")):
+        return _java_method(header.removesuffix(";").strip(), parents[-1], line)
+    return None
+
+
+def _java_outline(source: str, *, file_digest: str) -> ParsedArtifact:
+    """Single-line advisory headers only at top level or directly within a type."""
+    symbols: list[SymbolRecord] = []
+    edges: list[EdgeRecord] = []
+    depth = 0
+    parents: list[str] = []
+    for line_no, stripped in outline_lines(source, sql=False):
+        if depth == 0 and (match := _JAVA_IMPORT.fullmatch(stripped)):
+            edges.append(EdgeRecord(None, "import", match[1], line_no, "lexical"))
+        # Limit the cost of constructing qualified names for deeply nested types.
+        if depth == len(parents) and depth < 64:
+            row = _java_header(stripped, parents, line_no)
+            if row:
+                symbols.append(row)
+        depth += stripped.count("{") - stripped.count("}")
+        if depth < 0:
+            break
+        del parents[depth:]
+    outline = "\n".join(
+        f"{symbol.signature}  [{symbol.start_line}]" for symbol in symbols
+    )
+    return ParsedArtifact(
+        artifact_key=artifact_key_for(file_digest, "java"),
+        file_digest=file_digest,
+        language="java",
+        parser=JAVA_PARSER,
+        full_tokens=estimate_tokens(source),
+        outline=outline,
+        symbols=tuple(symbols),
+        edges=tuple(edges),
+        lexical=lexical_records(source),
+    )
+
+
 def _unique_symbol_occurrences(
     symbols: tuple[SymbolRecord, ...],
 ) -> tuple[SymbolRecord, ...]:
@@ -351,6 +443,51 @@ def _path_only(source: str, *, file_digest: str, language: str) -> ParsedArtifac
     )
 
 
+_SQL_NAME = r'(?:"[\w$]+"|[a-zA-Z_][\w$]*)'
+_SQL_CREATE = re.compile(
+    r"CREATE\s+(?:OR\s+REPLACE\s+)?(?:TEMP(?:ORARY)?\s+)?(?:UNIQUE\s+)?"
+    r"(TABLE|VIEW|INDEX|TRIGGER|FUNCTION|SCHEMA|SEQUENCE)\s+"
+    r"(?:IF\s+NOT\s+EXISTS\s+)?+(?!IF\b)"
+    rf"({_SQL_NAME}(?:\s*\.\s*{_SQL_NAME})*+)(?=\s|[;(]|$)(?!\s*\.)",
+    re.IGNORECASE,
+)
+
+
+def _sql_outline(source: str, *, file_digest: str) -> ParsedArtifact:
+    """Advisory SQL object names only. Do not retain query text in signatures."""
+    symbols: list[SymbolRecord] = []
+    for line_no, stripped in outline_lines(source, sql=True):
+        match = _SQL_CREATE.match(stripped)
+        if match:
+            name = "".join(match[2].split())
+            symbols.append(
+                _symbol(
+                    name=name, kind=match[1].lower(), signature=match[0], line=line_no
+                )
+            )
+    outline = "\n".join(
+        f"{symbol.signature}  [{symbol.start_line}]" for symbol in symbols
+    )
+    return ParsedArtifact(
+        artifact_key=artifact_key_for(file_digest, "sql"),
+        file_digest=file_digest,
+        language="sql",
+        parser=SQL_PARSER,
+        full_tokens=estimate_tokens(source),
+        outline=outline,
+        symbols=tuple(symbols),
+        lexical=lexical_records(source),
+    )
+
+
+_OUTLINE_PARSERS = {
+    "go": _go_outline,
+    "rust": _rust_outline,
+    "java": _java_outline,
+    "sql": _sql_outline,
+}
+
+
 def parse_source(
     source: str | bytes,
     *,
@@ -369,10 +506,8 @@ def parse_source(
     )
     if language == "python":
         artifact = parse_python(source, file_digest=file_digest)
-    elif language == "go":
-        artifact = _go_outline(text, file_digest=file_digest)
-    elif language == "rust":
-        artifact = _rust_outline(text, file_digest=file_digest)
+    elif language in _OUTLINE_PARSERS:
+        artifact = _OUTLINE_PARSERS[language](text, file_digest=file_digest)
     else:
         artifact = _path_only(text, file_digest=file_digest, language=language)
 
@@ -382,7 +517,7 @@ def parse_source(
     ):
         artifact = range_provider.enrich(artifact, source, grammar)
     if (
-        language in ECMASCRIPT_GRAMMARS | {"python"}
+        language in ECMASCRIPT_GRAMMARS | {"python", "java", "sql"}
         and parser_signature(language, range_provider, path=path) != expected_parser
     ):
         artifact = replace(

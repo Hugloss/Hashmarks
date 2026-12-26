@@ -68,6 +68,10 @@ _STANDALONE_SYNTAX_TARGETS = {
     "feature.ts::typedValue": [1, 3],
     "feature.tsx::Panel": [1, 3],
 }
+_NATIVE_RANGE_BASES = {
+    "java": "advisory-outline-with-optional-native-ranges",
+    "csharp": "path-only-with-optional-native-ranges",
+}
 _STANDALONE_NATIVE_RANGE_FILES = {
     "Feature.cs": (
         "public class Feature {\n  public int Render(int value) {\n"
@@ -583,7 +587,7 @@ def _check_standalone_language(
         "declaration_basis": (
             "native-syntax"
             if syntax_qualified
-            else "path-only-with-optional-native-ranges"
+            else _NATIVE_RANGE_BASES[str(row["language"])]
         ),
         "builtin_call_extraction": "not-emitted",
         "relationship_completeness": "not-established",
@@ -690,7 +694,7 @@ def _standalone_syntax_evidence() -> dict[str, object]:
             },
             "syntax_qualified_files": None,
             "call_analysis": "unavailable",
-            "declaration_basis": "path-only-with-optional-native-ranges",
+            "declaration_basis": dict(_NATIVE_RANGE_BASES),
             "relationship_completeness": "not-established",
         },
     }
