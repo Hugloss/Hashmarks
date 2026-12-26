@@ -344,6 +344,46 @@ def _export_source_rows(value: object) -> list[str]:
     ]
 
 
+def _parse_input_rows(value: object) -> list[str]:
+    inputs = cast("dict[str, dict[str, object]]", value)
+    if not inputs:
+        return []
+    rows = []
+    for key, title in (
+        ("total", "All parse inputs"),
+        ("exports", "Export parse inputs"),
+    ):
+        summary = inputs.get(key)
+        if not summary:
+            continue
+        repeats = cast("dict[str, float]", summary["repeated"])
+        unknown = cast("dict[str, float]", summary["unclassified"])
+        rows.extend(
+            [
+                f"{title}  {summary['misses']} misses  {summary['bytes']} bytes  "
+                f"largest {summary['max_bytes']} bytes  {summary['failures']} failed",
+                f"  {summary['first_misses']} first  {repeats['misses']} repeated "
+                f"({repeats['bytes']} bytes, {repeats['seconds'] * 1000:.2f} ms)  "
+                f"{unknown['misses']} unclassified",
+            ]
+        )
+        sizes = cast("dict[str, dict[str, float]]", summary["by_size"])
+        for band in (
+            "empty",
+            "1_to_4096",
+            "4097_to_16384",
+            "16385_to_65536",
+            "over_65536",
+        ):
+            if band in sizes:
+                bucket = sizes[band]
+                rows.append(
+                    f"  {band.replace('_', ' '):<16} {bucket['misses']:>5} misses  "
+                    f"{bucket['bytes']:>9} bytes  {bucket['seconds'] * 1000:>9.2f} ms"
+                )
+    return rows
+
+
 def _python_cost_rows(read: dict[str, object]) -> list[str]:
     calls = cast("dict[str, float]", read.get("python_call_facts"))
     parsing = cast("dict[str, float]", read.get("python_parsing"))
@@ -382,6 +422,7 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
                     f"{phase['hits']} tree hits ({phase.get('snapshot_hits', 0)} from callers)  {phase['misses']} misses  "
                     f"{phase['streamed']} streamed"
                 )
+        rows.extend(_parse_input_rows(parsing.get("inputs")))
     return rows
 
 

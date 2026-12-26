@@ -185,8 +185,11 @@ establish structural source facts.
 Caller analysis retains at most 512 source snapshots and 8 MiB of input
 within one navigation read. Target measurement can borrow a completed
 parse from that memo after Source admits the current bytes. Overlap takes
-the same memo, drops paths outside its sample and consumes each candidate
-once. Neither consumer promotes borrowed trees into the session cache.
+the same memo. Digests already present in the bounded reconciliation
+rows can nominate a caller snapshot for another sampled path without
+additional queries. The handoff keeps at most one reference per sample
+path and consumes it once. It adds no trees or source snapshots.
+Neither consumer promotes borrowed trees into the session cache.
 The profile releases remaining candidates even when overlap fails.
 
 The Python source reader reuses an exact native path only when its
@@ -202,9 +205,15 @@ the already-loaded indexed digest counts to decide whether to retain a
 newly parsed Python tree for repeated content in that sample. This is
 only a retention hint. Every path still requires its own live source and
 revision checks, and only the exact text and grammar key can supply a
-tree. A unique input may hit an existing tree. On a miss it can be
+tree. A stale digest hint cannot authorize reuse. A unique input may hit
+an existing tree. On a miss it can be
 observed without displacing other entries. The default parser behavior
 and both cache limits remain unchanged.
+
+The optional parse observer counts input bytes and repeated misses
+across phases. It discards its bounded comparison keys on exit, including
+exceptional exit. Neither those keys nor any diagnostic count can select
+a tree, qualify a member or alter evidence or cursor identity.
 
 The ownership guard in `tests/test_semantic_ownership_architecture.py` resolves
 absolute/relative imports and aliases, rejects consumer access to native parser
