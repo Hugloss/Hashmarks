@@ -268,6 +268,92 @@ def test_pair_detects_changed_python_version() -> None:
     assert pair._parity([left, right]) == ["trial 1 changed Python interpreter version"]
 
 
+def _labelled_trial(label: str, shape: str, rss: int = 1000) -> dict[str, object]:
+    return {
+        "label": label,
+        "python": "3.11",
+        "cpu_affinity": [0, 1],
+        "scope": "src",
+        "limit": 1,
+        "overlap_file_limit": 2,
+        "replays": 1,
+        "page_cap": 2,
+        "workspace_commit": "ws",
+        "implementation_commit": label,
+        "result": {
+            "first_packet_shape_sha256": shape,
+            "wide_packet_shape_sha256": shape,
+            "continued_page_shape_sha256": [],
+            "continuation_count": 0,
+            "continuation_truncated": False,
+            "continuation_family": "no-group-continuation",
+            "site_continued_page_shape_sha256": [],
+            "site_continuation_count": 0,
+            "site_continuation_truncated": False,
+            "site_continuation_family": "no-site-continuation",
+            "observed_groups": {},
+            "files_observed": 0,
+            "files_skipped": 0,
+            "peak_process_rss_kib": rss,
+        },
+    }
+
+
+def test_pair_rejects_even_one_public_shape_outlier() -> None:
+    trials = [
+        _labelled_trial("baseline", "drifted"),
+        _labelled_trial("candidate", "same"),
+        _labelled_trial("candidate", "same"),
+        _labelled_trial("baseline", "same"),
+        _labelled_trial("baseline", "same"),
+    ]
+    report = pair._build_report(
+        trials, [0, 1], {"baseline": "baseline", "candidate": "candidate"}
+    )
+    assert report["qualified"] is False
+    assert report["shape_outliers"] == [0]
+    assert report["timings"] == report["peak_process_rss_kib"] == {}
+    assert report["runs"] == trials
+
+
+def test_pair_majority_rejects_differing_label_shapes() -> None:
+    trials = [
+        _labelled_trial("baseline", "old"),
+        _labelled_trial("baseline", "old"),
+        _labelled_trial("candidate", "new"),
+        _labelled_trial("candidate", "new"),
+    ]
+    assert "trial 2 changed visible first_packet_shape_sha256" in pair._parity(trials)
+
+
+def test_pair_majority_rejects_split_label_without_majority() -> None:
+    trials = [
+        _labelled_trial("baseline", "a"),
+        _labelled_trial("baseline", "b"),
+        _labelled_trial("candidate", "a"),
+        _labelled_trial("candidate", "a"),
+    ]
+    assert "trial 1 changed visible wide_packet_shape_sha256" in pair._parity(trials)
+
+
+def test_pair_report_summarizes_peak_rss() -> None:
+    trials = [
+        _labelled_trial("baseline", "same", rss=1000),
+        _labelled_trial("baseline", "same", rss=1200),
+        _labelled_trial("candidate", "same", rss=900),
+        _labelled_trial("candidate", "same", rss=1100),
+    ]
+    report = pair._build_report(
+        trials, [0, 1], {"baseline": "baseline", "candidate": "candidate"}
+    )
+    assert report["qualified"] is True
+    assert report["peak_process_rss_kib"] == {
+        "baseline_median_kib": 1100.0,
+        "candidate_median_kib": 1000.0,
+    }
+    assert report["shape_outliers"] == []
+
+
 def test_site_continuation_uses_one_shared_bounded_cursor_loop() -> None:
     first = _packet()
     family = cast("dict[str, object]", _overlap(first)["python_defaults"])

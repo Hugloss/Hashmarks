@@ -48,6 +48,7 @@ from .repository_observation import RepositoryObservationSource
 from .repository_source import RepositorySource
 from .repository_tasks import RepositoryTasks
 from .structural_locality import RepositoryStructure
+from .verification_reference_cache import ReferenceIndexDiskCache
 
 # Generic repository evidence families. These are query-formulation hints only:
 # they never name project-specific files, never grant authority, and are emitted
@@ -145,6 +146,8 @@ class CodeMap:
         )
         self._context_cache = ContextCache(self.state_dir)
         resources.callback(self._context_cache.close)
+        self._reference_cache = ReferenceIndexDiskCache(self.state_dir)
+        resources.callback(self._reference_cache.close)
 
     def _compose_components(
         self, range_provider: SourceRangeProvider | None, max_index_bytes: int
@@ -181,7 +184,10 @@ class CodeMap:
         self._bindings = RepositoryBindings(self.source)
         self._correlation = RepositoryCorrelation(self.bindings)
         self._verification = RepositoryVerification(
-            self._imports, correlation=self.correlation, native=self.native
+            self._imports,
+            correlation=self.correlation,
+            native=self.native,
+            reference_cache=self._reference_cache,
         )
         self._declarations = RepositoryDeclarations(self.bindings)
         self._tasks = RepositoryTasks(

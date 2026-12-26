@@ -147,7 +147,9 @@ def test_profile_reuses_shared_reads_but_keeps_witnesses_per_symbol(
         ):
             result = cm.structure.navigation_profile(targets)
         assert impacts.call_count == 1
-        assert callers.call_count == 3
+        # Caller scans run for the two roots only; the shared depth-1 callee
+        # is measured for dimensions but its discarded callers are not scanned.
+        assert callers.call_count == 2
         bill, tax = assert_records(result["targets"])
         for row, target in zip((bill, tax), targets, strict=True):
             detail = cm.structure.locality(target, max_depth=1, refresh=False)

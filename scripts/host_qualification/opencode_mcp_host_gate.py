@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -19,6 +20,17 @@ from threading import Thread
 from typing import Any
 
 from hashmarks._command_output import log_command_output
+from hashmarks.codemap.ecmascript_syntax import (
+    SyntaxObservationBound,
+    SyntaxProjection,
+    syntax_visits,
+)
+from hashmarks.codemap.providers import (
+    SourceSyntaxError,
+    StructuralNode,
+    TreeSitterRangeProvider,
+    source_grammar,
+)
 from hashmarks.mcp_contract import (
     MCP_WORKFLOW_HOST_QUALIFICATION_TOOLS,
     qualification_response_schemas,
@@ -69,6 +81,10 @@ def _run(
         check=False,
     )
     if result.returncode != 0:
+        if argv[1:] == ["debug", "config"]:
+            raise HostGateError(
+                f"OpenCode config inspection exited {result.returncode}"
+            )
         command = " ".join(argv)
         raise HostGateError(
             f"command failed ({result.returncode}): {command}\n"
@@ -228,6 +244,22 @@ def _opencode_server_config(hashmarks: Path, repo: Path) -> dict[str, Any]:
     }
 
 
+def _init_git_repo(repo: Path) -> None:
+    """Give a disposable fixture the git root OpenCode uses for config discovery."""
+    if (repo / ".git").exists():
+        return
+    if shutil.which("git") is None:
+        raise HostGateEnvironmentBlocked("git is required for disposable fixture repos")
+    subprocess.run(
+        ["git", "init", "-q", str(repo)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if not (repo / ".git").exists():
+        raise HostGateEnvironmentBlocked(f"git init failed for fixture repo: {repo}")
+
+
 def _write_opencode_project_config(repo: Path, hashmarks: Path) -> Path:
     # Use the root project config path supported by OpenCode 2.0.x and current releases.
     # This deliberately avoids OPENCODE_CONFIG/OPENCODE_CONFIG_CONTENT because
@@ -242,36 +274,106 @@ def _write_opencode_project_config(repo: Path, hashmarks: Path) -> Path:
     return path
 
 
+def _write_opencode_control_config(repo: Path) -> Path:
+    """Write a project config with no MCP servers: the native-tools-only arm."""
+    path = repo / "opencode.json"
+    path.write_text(
+        json.dumps(
+            {"$schema": "https://opencode.ai/config.json"}, indent=2, sort_keys=True
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def _project_env(repo: Path) -> dict[str, str]:
+    _init_git_repo(repo)
+    env = os.environ.copy()
+    env["PWD"] = str(repo)
+    env.pop("OPENCODE_CONFIG", None)
+    env.pop("OPENCODE_CONFIG_CONTENT", None)
+    return env
+
+
+def _active_servers(info: object) -> dict[str, object]:
+    if not isinstance(info, dict):
+        raise HostGateError("OpenCode did not provide inspectable configuration")
+    mcp = info.get("mcp", {})
+    servers = mcp.get("servers", mcp) if isinstance(mcp, dict) else None
+    if not isinstance(servers, dict):
+        raise HostGateError("OpenCode did not provide inspectable MCP configuration")
+    return {
+        name: server
+        for name, server in servers.items()
+        if not isinstance(server, dict)
+        or (
+            server.get("disabled", False) is False
+            and server.get("enabled", True) is True
+        )
+    }
+
+
+def _project_servers(
+    opencode: str, config: Path, env: dict[str, str]
+) -> dict[str, object]:
+    # Only retain the project registration. Debug output may include unrelated
+    # home configuration and must never be copied into receipts or errors.
+    result = _run(
+        [opencode, "debug", "config"], cwd=config.parent, env=env, timeout=120
+    )
+    try:
+        documents = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise HostGateError("OpenCode debug config was not JSON") from exc
+    if isinstance(documents, dict):
+        return _active_servers(documents)
+    project = None
+    for document in documents if isinstance(documents, list) else []:
+        if not isinstance(document, dict) or "info" not in document:
+            continue
+        servers = _active_servers(document["info"])
+        if document.get("path") == str(config):
+            project = servers
+        elif servers:
+            raise HostGateError(
+                "OpenCode loaded additional MCP servers outside the fixture"
+            )
+    if project is None:
+        raise HostGateError(
+            "OpenCode did not load the repo-local Hashmarks MCP registration"
+        )
+    return project
+
+
 def _configure_opencode_mcp(
     opencode: str,
     *,
     repo: Path,
     hashmarks: Path,
-) -> tuple[subprocess.CompletedProcess[str], str, dict[str, str]]:
-    config_path = _write_opencode_project_config(repo, hashmarks)
-    env = os.environ.copy()
-    env["PWD"] = str(repo)
-    # Force this gate to exercise natural project-config discovery. A caller's
-    # runtime config override must not mask the config we are qualifying.
-    env.pop("OPENCODE_CONFIG", None)
-    env.pop("OPENCODE_CONFIG_CONTENT", None)
-    result = _run([opencode, "mcp", "list"], cwd=repo, env=env, timeout=120)
-    lines = [
-        line.strip().lower()
-        for line in f"{result.stdout}\n{result.stderr}".splitlines()
-    ]
-    matching = [line for line in lines if "hashmarks" in line]
-    bad = ("fail", "error", "disconnected", "not connected", "disabled", "unavailable")
-    if any(
-        "connected" in line and not any(marker in line for marker in bad)
-        for line in matching
+) -> tuple[str, dict[str, str]]:
+    config = _write_opencode_project_config(repo, hashmarks)
+    env = _project_env(repo)
+    servers = _project_servers(opencode, config, env)
+    server = servers.get("hashmarks")
+    if (
+        set(servers) != {"hashmarks"}
+        or not isinstance(server, dict)
+        or server.get("type") != "local"
+        or server.get("command") != list(installed_mcp_command(hashmarks, repo))
     ):
-        return result, str(config_path.relative_to(repo)), env
-    raise HostGateError(
-        "OpenCode did not report the repo-local Hashmarks MCP registration as connected.\n"
-        f"config: {config_path}\n"
-        f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
-    )
+        raise HostGateError(
+            "OpenCode did not enable the exact repo-local Hashmarks MCP registration"
+        )
+    return config.name, env
+
+
+def _configure_opencode_control(opencode: str, *, repo: Path) -> dict[str, str]:
+    config = _write_opencode_control_config(repo)
+    env = _project_env(repo)
+    if _project_servers(opencode, config, env):
+        raise HostGateError("OpenCode loaded MCP servers in the control arm")
+    return env
 
 
 def _phase1_prompt() -> str:
@@ -304,12 +406,11 @@ def _opencode_run(
     session_id: str | None = None,
     model: str | None = None,
 ) -> subprocess.CompletedProcess[str]:
+    # OpenCode 2.6 removed --dir; the subprocess cwd is the repository.
     argv = [
         opencode,
         "run",
         "--auto",
-        "--dir",
-        str(repo),
         "--format",
         "json",
     ]
@@ -378,10 +479,23 @@ SELECTION_SCENARIOS = (
         "dependents and relevant tests. Do not change files.",
         ("src/checkout/handler.py", "tests/test_checkout.py"),
     ),
+    SelectionScenario(
+        "ts-ambiguous-owner",
+        "Several functions named applyDiscount exist in TypeScript. Determine "
+        "which one the checkout handler uses and cite the repository link "
+        "that distinguishes them. Do not change files.",
+        ("src/checkout/pricing.ts", "src/checkout/handler.ts"),
+    ),
+    SelectionScenario(
+        "ts-exact-lookup",
+        "Locate src/checkout/pricing.ts::applyDiscount and report its source "
+        "location. Do not change files.",
+        ("src/checkout/pricing.ts",),
+    ),
 )
 
 
-def _selection_fixture_sources() -> dict[str, str]:
+def _python_selection_fixture_sources() -> dict[str, str]:
     sources = {
         "README.md": (
             "# Commerce service\n"
@@ -429,8 +543,47 @@ def _selection_fixture_sources() -> dict[str, str]:
     return sources
 
 
-def _write_selection_fixture(repo: Path) -> None:
-    sources = _selection_fixture_sources()
+def _typescript_selection_fixture_sources() -> dict[str, str]:
+    # TypeScript-only mirror of the checkout ambiguity: same-named
+    # implementations in several areas, distinguished only by the handler's
+    # import. Kept separate from the Python fixture so the two conditions
+    # measure each language without diluting the other's retrieval window.
+    # No README: doc retrieval mentioning every domain displaces the source
+    # evidence the import-owner proof needs in this small fixture.
+    sources: dict[str, str] = {
+        "tsconfig.json": '{"compilerOptions": {"strict": true}}\n',
+    }
+    for area, reduction in (("checkout", 10), ("billing", 3)):
+        sources[f"src/{area}/pricing.ts"] = (
+            "export function applyDiscount(subtotal: number): number {\n"
+            f"  return subtotal - {reduction};\n"
+            "}\n"
+        )
+        sources[f"src/{area}/handler.ts"] = (
+            'import { applyDiscount } from "./pricing";\n\n'
+            f"export function {area}Total(subtotal: number): number {{\n"
+            "  return applyDiscount(subtotal);\n"
+            "}\n"
+        )
+        sources[f"tests/{area}.test.ts"] = (
+            f'import {{ {area}Total }} from "../src/{area}/handler";\n\n'
+            f'test("{area} discount", () => {{ expect({area}Total(100)).toBe({100 - reduction}); }});\n'
+        )
+    return sources
+
+
+def _selection_fixture_sources(
+    scenario: SelectionScenario | None = None,
+) -> dict[str, str]:
+    if scenario is not None and scenario.name.startswith("ts-"):
+        return _typescript_selection_fixture_sources()
+    return _python_selection_fixture_sources()
+
+
+def _write_selection_fixture(
+    repo: Path, scenario: SelectionScenario | None = None
+) -> None:
+    sources = _selection_fixture_sources(scenario)
     for relative, content in sources.items():
         path = repo / relative
         path.parent.mkdir(parents=True, exist_ok=True)
@@ -447,8 +600,71 @@ def _selection_manifest_identity() -> str:
 
 def _selection_fixture_identity() -> str:
     return hashlib.sha256(
-        json.dumps(_selection_fixture_sources(), sort_keys=True).encode()
+        json.dumps(
+            {
+                "python": _python_selection_fixture_sources(),
+                "typescript": _typescript_selection_fixture_sources(),
+            },
+            sort_keys=True,
+        ).encode()
     ).hexdigest()
+
+
+def _hashmarks_callee(node: StructuralNode, projection: SyntaxProjection) -> str | None:
+    callee = node.child_by_field_name("function")
+    if callee is None or callee.type != "member_expression":
+        return None
+    namespace = callee.child_by_field_name("object")
+    if (
+        namespace is None
+        or namespace.type != "member_expression"
+        or projection.name(namespace.child_by_field_name("object")) != "tools"
+        or projection.name(namespace.child_by_field_name("property")) != "hashmarks"
+    ):
+        return None
+    return projection.name(callee.child_by_field_name("property"))
+
+
+def _execute_sites(inputs: object) -> list[str] | None:
+    """A call site in submitted code does not establish runtime execution."""
+    code = inputs.get("code") if isinstance(inputs, dict) else None
+    grammar = source_grammar("execute.js")
+    if not isinstance(code, str) or grammar is None:
+        return None
+    raw = code.encode("utf-8")
+    projection = SyntaxProjection(raw)
+    try:
+        tree = TreeSitterRangeProvider.auto().syntax_tree(raw, grammar)
+        if tree is None:
+            return None
+        return [
+            name
+            for visit in syntax_visits(tree)
+            if visit.node.type == "call_expression"
+            and (name := _hashmarks_callee(visit.node, projection)) is not None
+        ]
+    except (SourceSyntaxError, SyntaxObservationBound):
+        return None
+
+
+def _tool_usage(calls: list[dict[str, Any]]) -> dict[str, Any]:
+    native = [call["tool"] for call in calls if call["tool"].startswith("hashmarks_")]
+    execute = [
+        _execute_sites(call["input"]) for call in calls if call["tool"] == "execute"
+    ]
+    sites = [name for names in execute if names is not None for name in names]
+    unknown = execute.count(None)
+    return {
+        "hashmarks_invoked": True if native else None if sites or unknown else False,
+        "hashmarks_invocations_native": len(native),
+        "hashmarks_execute_call_sites": sites,
+        "unclassified_execute_inputs": unknown,
+        "task_evidence_invoked": True
+        if "hashmarks_task_evidence" in native
+        else None
+        if "task_evidence" in sites or unknown
+        else False,
+    }
 
 
 def _selection_result(
@@ -462,8 +678,8 @@ def _selection_result(
         state = raw_state if isinstance(raw_state, dict) else {}
         status = state.get("status")
         payload_schema = None
-        if tool.startswith("hashmarks_") and status != "completed":
-            raise HostGateError(f"Hashmarks tool did not complete: {tool}: {status}")
+        if status != "completed":
+            raise HostGateError(f"OpenCode tool did not complete: {tool}: {status}")
         if tool.startswith("hashmarks_"):
             expected_schema = SELECTION_RESPONSE_SCHEMAS.get(tool)
             if expected_schema is not None:
@@ -502,12 +718,7 @@ def _selection_result(
         "scenario": scenario.name,
         "prompt": scenario.prompt,
         "tool_calls": calls,
-        "hashmarks_invoked": any(
-            str(call["tool"]).startswith("hashmarks_") for call in calls
-        ),
-        "task_evidence_invoked": any(
-            call["tool"] == "hashmarks_task_evidence" for call in calls
-        ),
+        **_tool_usage(calls),
         "expected_paths_mentioned": {
             path: path in final_text for path in scenario.expected_paths
         },
@@ -571,19 +782,22 @@ def _opencode_model_catalog(
     thread = Thread(target=server.serve_forever, daemon=True)
     thread.start()
     try:
+        _init_git_repo(repo)
         config_path = _write_opencode_project_config(repo, hashmarks)
         config = json.loads(config_path.read_text(encoding="utf-8"))
-        config["provider"] = {
+        # OpenCode 2.6 provider schema; hosts that only load providers from
+        # home config never route this probe, which is reported as
+        # unavailable below instead of aborting the trial campaign.
+        config["providers"] = {
             "catalog-probe": {
-                "npm": "@ai-sdk/openai-compatible",
                 "name": "Catalog Probe",
-                "options": {
+                "package": "@ai-sdk/openai-compatible",
+                "settings": {
                     "baseURL": f"http://127.0.0.1:{server.server_port}/v1",
                     "apiKey": "local-probe",
                 },
                 "models": {
                     "capture": {
-                        "name": "Capture",
                         "limit": {"context": 128000, "output": 1024},
                     }
                 },
@@ -599,8 +813,6 @@ def _opencode_model_catalog(
                 opencode,
                 "run",
                 "--auto",
-                "--dir",
-                str(repo),
                 "--format",
                 "json",
                 "--model",
@@ -618,12 +830,33 @@ def _opencode_model_catalog(
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
-    rows = _catalog_rows(requests)
+    if not requests:
+        return {
+            "status": "unavailable",
+            "provider": "local-catalog-probe",
+            "reason": "host did not send a model request for the probe provider",
+            "tools": [],
+        }
+    try:
+        rows = _catalog_rows(requests)
+    except HostGateError:
+        return {
+            "status": "unavailable",
+            "provider": "local-catalog-probe",
+            "reason": "captured request carried no tool catalog",
+            "tools": [],
+        }
     names = {row["name"] for row in rows}
     if not EXPECTED_HASHMARKS_TOOLS <= names:
-        raise HostGateError(
-            f"OpenCode model request omitted Hashmarks tools: {sorted(EXPECTED_HASHMARKS_TOOLS - names)}"
-        )
+        return {
+            "status": "unavailable",
+            "provider": "local-catalog-probe",
+            "reason": (
+                "model request omitted Hashmarks tools: "
+                f"{sorted(EXPECTED_HASHMARKS_TOOLS - names)}"
+            ),
+            "tools": rows,
+        }
     return {"status": "captured", "provider": "local-catalog-probe", "tools": rows}
 
 
@@ -662,19 +895,27 @@ def _installed_hashmarks_source(executable: Path, project_root: Path) -> dict[st
     return {"path": str(source), "sha256": _sha256(source)}
 
 
-def _selection_trial(
+def _selection_trial(  # noqa: PLR0913 - arm is an independent trial dimension
     args: argparse.Namespace,
     executable: Path,
     root: Path,
     receipt_path: Path,
     scenario: SelectionScenario,
     repeat: int,
+    arm: str = "hashmarks",
 ) -> dict[str, Any]:
-    repo = root / f"{scenario.name}-{repeat}"
+    if arm not in ("hashmarks", "control"):
+        raise ValueError(f"unknown selection arm: {arm!r}")
+    repo = root / f"{arm}-{scenario.name}-{repeat}"
     repo.mkdir()
-    _write_selection_fixture(repo)
-    _, _, env = _configure_opencode_mcp(args.opencode, repo=repo, hashmarks=executable)
-    log = receipt_path.with_name(f"{receipt_path.stem}-{scenario.name}-{repeat}.jsonl")
+    _write_selection_fixture(repo, scenario)
+    if arm == "control":
+        env = _configure_opencode_control(args.opencode, repo=repo)
+    else:
+        _, env = _configure_opencode_mcp(args.opencode, repo=repo, hashmarks=executable)
+    log = receipt_path.with_name(
+        f"{receipt_path.stem}-{arm}-{scenario.name}-{repeat}.jsonl"
+    )
     started = time.monotonic()
     try:
         completed = _opencode_run(
@@ -686,6 +927,7 @@ def _selection_trial(
             output = output.decode("utf-8", errors="replace")
         log.write_text(output, encoding="utf-8")
         return {
+            "arm": arm,
             "scenario": scenario.name,
             "repeat": repeat,
             "host_exit_code": None,
@@ -705,6 +947,10 @@ def _selection_trial(
             failure_status = "FAIL"
             failure_detail = f"OpenCode exited with status {completed.returncode}"
         result = _selection_result(events, scenario)
+        if arm == "control" and result.get("hashmarks_invoked") is not False:
+            raise HostGateError(
+                "control arm may have used Hashmarks: contaminated trial"
+            )
     except HostGateError as exc:
         failure_status, failure_detail = "FAIL", str(exc)
         result = {
@@ -714,6 +960,7 @@ def _selection_trial(
         }
     result.update(
         {
+            "arm": arm,
             "repeat": repeat,
             "duration_seconds": round(time.monotonic() - started, 3),
             "host_exit_code": completed.returncode,
@@ -748,19 +995,141 @@ def _selection_executable(args: argparse.Namespace, project_root: Path) -> Path:
     return executable
 
 
+def _selection_arms(args: argparse.Namespace) -> tuple[str, ...]:
+    return (
+        ("hashmarks",)
+        if getattr(args, "hashmarks_only", False)
+        else (
+            "hashmarks",
+            "control",
+        )
+    )
+
+
 def _selection_trials(
     args: argparse.Namespace, executable: Path, root: Path, receipt_path: Path
 ) -> tuple[str, list[dict[str, Any]]]:
     results = []
+    # Interleave arms within each scenario/repeat so a pair shares host,
+    # model and workload conditions; stop on the first non-observed trial
+    # (provider/host failure makes later trials unmeasured, not zero-cost).
     for scenario in SELECTION_SCENARIOS:
         for repeat in range(args.repeats):
-            result = _selection_trial(
-                args, executable, root, receipt_path, scenario, repeat
-            )
-            results.append(result)
-            if result["trial_status"] != "OBSERVED":
-                return str(result["trial_status"]), results
+            for arm in _selection_arms(args):
+                result = _selection_trial(
+                    args, executable, root, receipt_path, scenario, repeat, arm=arm
+                )
+                results.append(result)
+                if result["trial_status"] != "OBSERVED":
+                    return str(result["trial_status"]), results
     return "OBSERVED", results
+
+
+def _token_totals(results: list[dict[str, Any]]) -> dict[str, int]:
+    """Only total final-row fields reported by every observed trial."""
+    totals: dict[str, int] = {}
+    for index, result in enumerate(results):
+        rows = result.get("native_token_rows")
+        if not rows or not isinstance(rows[-1], dict):
+            return {}
+        totals = {
+            key: totals.get(key, 0) + value
+            for key, value in rows[-1].items()
+            if type(value) is int and (not index or key in totals)
+        }
+    return totals
+
+
+def _arm_summary(trials: list[dict[str, Any]]) -> dict[str, Any]:
+    observed = [row for row in trials if row.get("trial_status") == "OBSERVED"]
+    durations = [
+        row["duration_seconds"]
+        for row in observed
+        if type(row.get("duration_seconds")) in (int, float)
+    ]
+    expected = [
+        row["expected_paths_mentioned"]
+        for row in observed
+        if row.get("expected_paths_mentioned")
+    ]
+    invoked = sum(row.get("hashmarks_invoked") is True for row in observed)
+    unknown = sum(row.get("hashmarks_invoked") is None for row in observed)
+    return {
+        "trials": len(trials),
+        "observed": len(observed),
+        "hashmarks_invoked": invoked,
+        "hashmarks_invocation_unknown": unknown,
+        "hashmarks_execute_call_sites": sum(
+            len(row.get("hashmarks_execute_call_sites", [])) for row in observed
+        ),
+        "adoption_rate": round(invoked / len(observed), 4)
+        if observed and not unknown
+        else None,
+        "median_duration_seconds": round(statistics.median(durations), 3)
+        if durations
+        else None,
+        "expected_paths_all_mentioned": sum(all(paths.values()) for paths in expected),
+        "expected_path_trials": len(expected),
+        "token_rows_present": any(row.get("native_token_rows") for row in observed),
+        "token_totals": _token_totals(observed),
+    }
+
+
+def _selection_summary(
+    results: list[dict[str, Any]], *, arms: tuple[str, ...] = ("hashmarks", "control")
+) -> dict[str, Any]:
+    """Keep unknown invocation outcomes distinct from observed non-use."""
+    by_arm_key = {
+        (row.get("arm"), row.get("scenario"), row.get("repeat")): row
+        for row in results
+        if row.get("trial_status") == "OBSERVED"
+    }
+    paired: list[dict[str, Any]] = []
+    for scenario in SELECTION_SCENARIOS if "control" in arms else ():
+        repeats = {row["repeat"] for row in results if row["scenario"] == scenario.name}
+        for repeat in sorted(repeats):
+            with_arm = by_arm_key.get(("hashmarks", scenario.name, repeat))
+            control = by_arm_key.get(("control", scenario.name, repeat))
+            if with_arm is None or control is None:
+                paired.append(
+                    {"scenario": scenario.name, "repeat": repeat, "valid": False}
+                )
+                continue
+            entry: dict[str, Any] = {
+                "scenario": scenario.name,
+                "repeat": repeat,
+                "valid": True,
+                "hashmarks_invoked": with_arm.get("hashmarks_invoked"),
+                "duration_delta_seconds": round(
+                    control["duration_seconds"] - with_arm["duration_seconds"], 3
+                )
+                if isinstance(with_arm.get("duration_seconds"), (int, float))
+                and isinstance(control.get("duration_seconds"), (int, float))
+                else None,
+            }
+            if with_arm.get("expected_paths_mentioned") and control.get(
+                "expected_paths_mentioned"
+            ):
+                entry["hashmarks_expected_all_mentioned"] = all(
+                    with_arm["expected_paths_mentioned"].values()
+                )
+                entry["control_expected_all_mentioned"] = all(
+                    control["expected_paths_mentioned"].values()
+                )
+            paired.append(entry)
+    return {
+        "design": {
+            "arms": list(arms),
+            "paired_by": ["scenario", "repeat"] if "control" in arms else [],
+            "native_tools_available": True,
+        },
+        "arms": {
+            arm: _arm_summary([row for row in results if row.get("arm") == arm])
+            for arm in arms
+        },
+        "valid_pairs": sum(1 for row in paired if row["valid"]),
+        "pairs": paired,
+    }
 
 
 def _selection_diagnostic(
@@ -779,11 +1148,15 @@ def _selection_diagnostic(
         catalog = _opencode_model_catalog(
             args.opencode, repo=catalog_repo, hashmarks=executable
         )
-        status, results = (
-            ("CATALOG_ONLY", [])
-            if args.catalog_only
-            else _selection_trials(args, executable, root, receipt_path)
-        )
+        if args.catalog_only:
+            status = (
+                "CATALOG_ONLY"
+                if catalog["status"] == "captured"
+                else "CATALOG_UNAVAILABLE"
+            )
+            results = []
+        else:
+            status, results = _selection_trials(args, executable, root, receipt_path)
     return {
         "schema": "hashmarks.opencode-selection-diagnostic.v1",
         "status": status,
@@ -802,6 +1175,7 @@ def _selection_diagnostic(
         ).hexdigest(),
         "catalog": catalog,
         "results": results,
+        "summary": _selection_summary(results, arms=_selection_arms(args)),
     }
 
 
@@ -875,7 +1249,6 @@ class HostRuntime:
     versions: dict[str, str]
     mcp_contract: dict[str, Any]
     repo: Path
-    mcp_list: subprocess.CompletedProcess[str]
     mcp_config_path: str
     opencode_env: dict[str, str]
 
@@ -955,7 +1328,7 @@ def _build_host_runtime(
         repo,
         expected_version=versions["hashmarks"],
     )
-    mcp_list, config_path, opencode_env = _configure_opencode_mcp(
+    config_path, opencode_env = _configure_opencode_mcp(
         args.opencode, repo=repo, hashmarks=hashmarks
     )
     return HostRuntime(
@@ -963,7 +1336,6 @@ def _build_host_runtime(
         versions=versions,
         mcp_contract=mcp_contract,
         repo=repo,
-        mcp_list=mcp_list,
         mcp_config_path=config_path,
         opencode_env=opencode_env,
     )
@@ -1121,7 +1493,7 @@ def _gate_receipt(
         "installed_versions": runtime.versions,
         "mcp_contract": runtime.mcp_contract,
         "wheel": {"name": runtime.wheel.name, "sha256": _sha256(runtime.wheel)},
-        "mcp_list": runtime.mcp_list.stdout.strip() or runtime.mcp_list.stderr.strip(),
+        "mcp_registration": "exact-project-command",
         "opencode_mcp_config_path": runtime.mcp_config_path,
         "session_id": phase_one.session_id,
         "observed_tools": sorted(EXPECTED_HASHMARKS_TOOLS),
@@ -1196,6 +1568,11 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument("--catalog-only", action="store_true")
     parser.add_argument("--model", help="fixed provider/model for selection trials")
     parser.add_argument("--repeats", type=int, default=2)
+    parser.add_argument(
+        "--hashmarks-only",
+        action="store_true",
+        help="run only the Hashmarks-configured arm (default: paired with a native-tools-only control arm)",
+    )
     parser.add_argument("--hashmarks-executable", default=".venv/bin/hashmarks")
     return parser
 

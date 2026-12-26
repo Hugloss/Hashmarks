@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Callable, Iterator, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from types import MappingProxyType
 from typing import TYPE_CHECKING, TypeVar
+from weakref import ReferenceType, ref
 
 from hashmarks.python_ast_cache import PythonSourceSnapshot
 
@@ -27,6 +28,8 @@ from .source_binding_contract import MAX_BINDING_EXPRESSION_DEPTH
 
 if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot
+
+    from .verification_reference_cache import ReferenceIndexDiskCache
 
 MAX_KEYWORD_IDENTIFIER_CHARS = 128
 _MAX_RETAINED_MEMBER_BYTES = 128 * 1024
@@ -618,23 +621,46 @@ class _VerificationReferenceIndexVisitor(PythonReferenceVisitor):
         )
 
 
+@dataclass(frozen=True, slots=True)
+class _ReferenceRequest:
+    source: PythonBindingSource
+    typing_guards: bool
+    # A store is only borrowed on a memory miss. It neither qualifies the
+    # syntax nor extends the lifetime of the CodeMap that owns the connection.
+    cache: ReferenceType[ReferenceIndexDiskCache] | None = field(compare=False)
+
+
 def verification_reference_index(
-    snapshot: PythonAstSnapshot | PythonSourceSnapshot, *, typing_guards: bool = True
+    snapshot: PythonAstSnapshot | PythonSourceSnapshot,
+    *,
+    typing_guards: bool = True,
+    disk_cache: ReferenceIndexDiskCache | None = None,
 ) -> VerificationReferenceIndex:
     """Reuse only detached facts. Oversized or unkeyed inputs still get a full scan."""
     source = PythonBindingSource.from_snapshot(snapshot)
     if source is None or snapshot.size_bytes > _MAX_RETAINED_MEMBER_BYTES:
         return _observe_references(snapshot, typing_guards)
-    return _reference_facts(source, typing_guards)
+    return _reference_facts(
+        _ReferenceRequest(
+            source, typing_guards, ref(disk_cache) if disk_cache else None
+        )
+    )
 
 
 @lru_cache(maxsize=1024)
-def _reference_facts(
-    source: PythonBindingSource, typing_guards: bool
-) -> VerificationReferenceIndex:
-    snapshot = source.snapshot()
+def _reference_facts(request: _ReferenceRequest) -> VerificationReferenceIndex:
+    snapshot = request.source.snapshot()
     assert snapshot is not None
-    return _observe_references(snapshot, typing_guards)
+    cache = request.cache() if request.cache else None
+    if cache is None:
+        return _observe_references(snapshot, request.typing_guards)
+    key = cache.key(request.source, request.typing_guards)
+    cached = cache.get(key)
+    if cached is not None:
+        return cached
+    index = _observe_references(snapshot, request.typing_guards)
+    cache.put(key, index)
+    return index
 
 
 def _observe_references(

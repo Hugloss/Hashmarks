@@ -200,13 +200,14 @@ def _call_surface(
     """Translate consumer errors and enforce the canonical response contract."""
 
     try:
-        if view != "normal" and presentation != "none":
-            raise McpSurfaceError("a focused view requires presentation=none")
-        if view in {"source", "calls"} and response_mode != "default":
-            raise McpSurfaceError(f"view={view} requires result_mode=default")
         if presentation not in FORMATS:
             raise McpSurfaceError(f"presentation must be one of: {', '.join(FORMATS)}")
         validate_presentation(presentation)
+        # Focused views supply their own display and retain the native packet.
+        if view != "normal":
+            presentation = "none"
+        if view in {"source", "calls"}:
+            kwargs["result_mode"] = response_mode = "default"
         if contract.operation == "repository_intelligence_query":
             kwargs["presentation"] = presentation
         result = dict(operation(*args, **kwargs))

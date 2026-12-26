@@ -137,7 +137,7 @@ def test_configure_opencode_mcp_uses_natural_project_config_discovery(
         timeout: int = 600,
     ) -> subprocess.CompletedProcess[str]:
         del timeout
-        assert argv == ["opencode", "mcp", "list"]
+        assert argv == ["opencode", "debug", "config"]
         assert cwd == repo
         assert env is not None
         assert env["PWD"] == str(repo)
@@ -148,13 +148,39 @@ def test_configure_opencode_mcp_uses_natural_project_config_discovery(
         assert "hashmarks" in config["mcp"]
         import subprocess
 
-        return subprocess.CompletedProcess(argv, 0, "hashmarks connected\n", "")
+        return subprocess.CompletedProcess(
+            argv,
+            0,
+            json.dumps(
+                [
+                    {
+                        "type": "document",
+                        "path": str(config_path),
+                        "info": {
+                            "mcp": {
+                                "servers": {
+                                    "hashmarks": {
+                                        "type": "local",
+                                        "command": config["mcp"]["hashmarks"][
+                                            "command"
+                                        ],
+                                        "disabled": False,
+                                    }
+                                }
+                            }
+                        },
+                    }
+                ]
+            )
+            + "\n",
+            "",
+        )
 
     monkeypatch.setattr(host_gate, "_run", fake_run)
-    result, config_path, env = host_gate._configure_opencode_mcp(
+    config_path, env = host_gate._configure_opencode_mcp(
         "opencode", repo=repo, hashmarks=fake_hashmarks
     )
-    assert "connected" in result.stdout
+    assert (repo / ".git").is_dir()
     assert config_path == "opencode.json"
     assert "OPENCODE_CONFIG" not in env
     assert "OPENCODE_CONFIG_CONTENT" not in env
@@ -178,7 +204,7 @@ def test_configure_opencode_mcp_fails_when_real_project_registration_is_not_load
         import subprocess
 
         return subprocess.CompletedProcess(
-            ["opencode", "mcp", "list"], 0, "No MCP servers configured\n", ""
+            ["opencode", "debug", "config"], 0, "[]\n", ""
         )
 
     monkeypatch.setattr(host_gate, "_run", fake_run)
@@ -190,7 +216,7 @@ def test_configure_opencode_mcp_fails_when_real_project_registration_is_not_load
         )
 
 
-def test_configure_opencode_mcp_rejects_misleading_failed_connected_text(
+def test_configure_opencode_mcp_rejects_disabled_registration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     repo = tmp_path / "repo"
@@ -207,7 +233,20 @@ def test_configure_opencode_mcp_rejects_misleading_failed_connected_text(
         del cwd, env, timeout
         import subprocess
 
-        return subprocess.CompletedProcess(argv, 0, "hashmarks FAILED to connect\n", "")
+        return subprocess.CompletedProcess(
+            argv,
+            0,
+            json.dumps(
+                [
+                    {
+                        "path": str(repo / "opencode.json"),
+                        "info": {"mcp": {"servers": {"hashmarks": {"disabled": True}}}},
+                    }
+                ]
+            )
+            + "\n",
+            "",
+        )
 
     monkeypatch.setattr(host_gate, "_run", fake_run)
     with pytest.raises(
@@ -250,13 +289,9 @@ def test_opencode_run_uses_native_model_authority(
     )
 
     assert "--model" not in captured
-    assert captured[:5] == [
-        "opencode",
-        "run",
-        "--auto",
-        "--dir",
-        str(tmp_path),
-    ]
+    # OpenCode 2.6 removed --dir; the subprocess cwd selects the repository.
+    assert "--dir" not in captured
+    assert captured[:4] == ["opencode", "run", "--auto", "--format"]
 
 
 def test_selection_scenarios_are_neutral_and_keep_negative_controls(
@@ -274,6 +309,8 @@ def test_selection_scenarios_are_neutral_and_keep_negative_controls(
         "exact-lookup",
         "orientation",
         "changed-paths",
+        "ts-ambiguous-owner",
+        "ts-exact-lookup",
     }
     forbidden = ("hashmarks", "mcp", "task_evidence", "repository_context")
     assert all(
@@ -286,7 +323,8 @@ def test_selection_scenarios_are_neutral_and_keep_negative_controls(
         in (tmp_path / "src/checkout/handler.py").read_text()
     )
     assert "def apply_discount" in (tmp_path / "src/legacy/pricing.py").read_text()
-    assert len(host_gate._selection_fixture_sources()) == 23
+    assert len(host_gate._python_selection_fixture_sources()) == 23
+    assert len(host_gate._typescript_selection_fixture_sources()) == 7
     assert len(host_gate._selection_manifest_identity()) == 64
     assert len(host_gate._selection_fixture_identity()) == 64
     surface = HashmarksMcpSurface(str(tmp_path), state_dir=str(tmp_path / "state"))
@@ -324,6 +362,30 @@ def test_selection_scenarios_are_neutral_and_keep_negative_controls(
         surface.close()
 
 
+def test_typescript_ambiguous_owner_resolves_in_ts_only_fixture(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.mcp_surface import HashmarksMcpSurface
+
+    # TypeScript scenarios run against a TS-only fixture, like the Python
+    # scenarios run against a Python-only fixture.
+    ts_root = tmp_path / "ts-fixture"
+    ts_root.mkdir()
+    ts_ambiguous = next(
+        row for row in host_gate.SELECTION_SCENARIOS if row.name == "ts-ambiguous-owner"
+    )
+    host_gate._write_selection_fixture(ts_root, ts_ambiguous)
+    ts_surface = HashmarksMcpSurface(str(ts_root), state_dir=str(ts_root / "state"))
+    try:
+        ts_packet = ts_surface.task_evidence(ts_ambiguous.prompt)
+        assert ts_packet["ownership"]["owner"] is not None
+        assert ts_packet["ownership"]["owner"]["path"] == "src/checkout/pricing.ts"
+        assert ts_packet["verification"]["selected"] is not None
+        assert ts_packet["verification"]["selected"]["path"] == "tests/checkout.test.ts"
+    finally:
+        ts_surface.close()
+
+
 def test_selection_result_keeps_native_calls_and_validates_hashmarks() -> None:
     scenario = host_gate.SELECTION_SCENARIOS[0]
     events = [
@@ -352,6 +414,57 @@ def test_selection_result_keeps_native_calls_and_validates_hashmarks() -> None:
     assert_object(assert_object(failed["part"])["state"])["status"] = "error"
     with pytest.raises(host_gate.HostGateError, match="did not complete"):
         host_gate._selection_result([failed], scenario)
+
+
+def test_selection_result_distinguishes_code_mode_sites_from_invocations() -> None:
+    scenario = host_gate.SELECTION_SCENARIOS[0]
+    execute = {
+        "type": "tool_use",
+        "part": {
+            "type": "tool",
+            "tool": "execute",
+            "state": {
+                "status": "completed",
+                "input": {
+                    "code": "return await tools.hashmarks.task_evidence({task: 'x'});"
+                },
+                "output": "{}",
+            },
+        },
+    }
+    result = host_gate._selection_result([execute], scenario)
+    assert result["hashmarks_invoked"] is None
+    assert result["hashmarks_execute_call_sites"] == ["task_evidence"]
+    assert result["task_evidence_invoked"] is None
+    state = assert_object(assert_object(execute["part"])["state"])
+    state["input"] = {
+        "code": "return 'tools.hashmarks.task_evidence()'; // tools.hashmarks.find()"
+    }
+    quoted = host_gate._selection_result([execute], scenario)
+    assert quoted["hashmarks_execute_call_sites"] == []
+    assert quoted["task_evidence_invoked"] is False
+    state["input"] = {"code": "tools.hashmarks.task_evidence("}
+    assert host_gate._selection_result([execute], scenario)["hashmarks_invoked"] is None
+    state["status"] = "error"
+    with pytest.raises(host_gate.HostGateError, match="did not complete"):
+        host_gate._selection_result([execute], scenario)
+    # A namespace search alone is not an invocation.
+    search_only = {
+        "type": "tool_use",
+        "part": {
+            "type": "tool",
+            "tool": "execute",
+            "state": {
+                "status": "completed",
+                "input": {"code": "return await search({namespace: 'hashmarks'});"},
+                "output": "{}",
+            },
+        },
+    }
+    assert (
+        host_gate._selection_result([search_only], scenario)["hashmarks_invoked"]
+        is False
+    )
 
 
 def test_selection_error_distinguishes_provider_from_host_failure() -> None:
@@ -418,7 +531,7 @@ def test_selection_trial_keeps_provider_error_unmeasured(
     monkeypatch.setattr(
         host_gate,
         "_configure_opencode_mcp",
-        lambda *_args, **_kwargs: (None, "opencode.json", {}),
+        lambda *_args, **_kwargs: ("opencode.json", {}),
     )
     error = {
         "type": "error",
@@ -503,8 +616,8 @@ def test_selection_stops_after_model_environment_failure(
 ) -> None:
     calls = []
 
-    def fake_trial(*args: object) -> dict[str, object]:
-        calls.append(args)
+    def fake_trial(*args: object, **kwargs: object) -> dict[str, object]:
+        calls.append((args, kwargs))
         return {"trial_status": "ENVIRONMENT_BLOCKED"}
 
     monkeypatch.setattr(host_gate, "_selection_trial", fake_trial)
@@ -516,6 +629,119 @@ def test_selection_stops_after_model_environment_failure(
     )
     assert status == "ENVIRONMENT_BLOCKED"
     assert len(calls) == len(rows) == 1
+    # The Hashmarks arm runs first so a provider outage still measures it.
+    assert calls[0][1]["arm"] == "hashmarks"
+
+
+def test_selection_trials_interleave_paired_arms(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = []
+
+    def fake_trial(*args: object, **kwargs: object) -> dict[str, object]:
+        calls.append(kwargs["arm"])
+        return {"trial_status": "OBSERVED", "arm": kwargs["arm"]}
+
+    monkeypatch.setattr(host_gate, "_selection_trial", fake_trial)
+    status, rows = host_gate._selection_trials(
+        Namespace(opencode="opencode", model="provider/model", repeats=1),
+        tmp_path / "hashmarks",
+        tmp_path,
+        tmp_path / "receipt.json",
+    )
+    assert status == "OBSERVED"
+    assert calls == ["hashmarks", "control"] * len(host_gate.SELECTION_SCENARIOS)
+    assert len(rows) == 2 * len(host_gate.SELECTION_SCENARIOS)
+
+
+def test_selection_summary_pairs_arms_and_preserves_unknown_tokens() -> None:
+    results = [
+        {
+            "arm": "hashmarks",
+            "scenario": "unresolved-task",
+            "repeat": 0,
+            "trial_status": "OBSERVED",
+            "hashmarks_invoked": True,
+            "duration_seconds": 10.0,
+            "expected_paths_mentioned": {"src/checkout/pricing.py": True},
+            # Host rows are cumulative; only the final row counts.
+            "native_token_rows": [{"input": 3, "output": 1}, {"input": 5, "output": 2}],
+        },
+        {
+            "arm": "control",
+            "scenario": "unresolved-task",
+            "repeat": 0,
+            "trial_status": "OBSERVED",
+            "hashmarks_invoked": False,
+            "duration_seconds": 14.0,
+            "expected_paths_mentioned": {"src/checkout/pricing.py": False},
+            "native_token_rows": [],
+        },
+        {
+            "arm": "control",
+            "scenario": "orientation",
+            "repeat": 0,
+            "trial_status": "FAIL",
+            "duration_seconds": 1.0,
+        },
+    ]
+    summary = host_gate._selection_summary(results)
+    assert summary["arms"]["hashmarks"]["adoption_rate"] == 1.0
+    assert summary["arms"]["hashmarks"]["token_totals"] == {"input": 5, "output": 2}
+    assert summary["arms"]["control"]["observed"] == 1
+    assert summary["arms"]["control"]["token_rows_present"] is False
+    assert summary["arms"]["control"]["token_totals"] == {}
+    assert summary["valid_pairs"] == 1
+    pair = summary["pairs"][0]
+    assert pair["valid"] is True
+    assert pair["duration_delta_seconds"] == 4.0
+    assert pair["hashmarks_expected_all_mentioned"] is True
+    assert pair["control_expected_all_mentioned"] is False
+
+
+def test_control_config_registers_no_mcp_server(tmp_path: Path) -> None:
+    path = host_gate._write_opencode_control_config(tmp_path)
+    config = json.loads(path.read_text())
+    assert "mcp" not in config
+    assert config["$schema"] == "https://opencode.ai/config.json"
+
+
+def test_selection_trial_control_arm_rejects_hashmarks_use(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(
+        host_gate,
+        "_configure_opencode_control",
+        lambda *_args, **_kwargs: {},
+    )
+    monkeypatch.setattr(
+        host_gate,
+        "_opencode_run",
+        lambda *_args, **_kwargs: subprocess.CompletedProcess(
+            [],
+            0,
+            json.dumps(
+                _tool_event(
+                    "hashmarks_find",
+                    {"schema": host_gate.SELECTION_RESPONSE_SCHEMAS["hashmarks_find"]},
+                )
+            )
+            + "\n",
+            "",
+        ),
+    )
+    result = host_gate._selection_trial(
+        Namespace(opencode="opencode", model="provider/model"),
+        tmp_path / "hashmarks",
+        tmp_path,
+        tmp_path / "receipt.json",
+        host_gate.SELECTION_SCENARIOS[3],
+        0,
+        arm="control",
+    )
+    assert result["trial_status"] == "FAIL"
+    assert result["arm"] == "control"
+    assert "contaminated" in str(result["host_error"])
 
 
 def test_selection_timeout_keeps_partial_event_log_as_incomplete(
@@ -524,7 +750,7 @@ def test_selection_timeout_keeps_partial_event_log_as_incomplete(
     monkeypatch.setattr(
         host_gate,
         "_configure_opencode_mcp",
-        lambda *_args, **_kwargs: (None, "opencode.json", {}),
+        lambda *_args, **_kwargs: ("opencode.json", {}),
     )
 
     def timed_out(*_args: object, **_kwargs: object) -> None:
@@ -632,7 +858,6 @@ def test_host_gate_runs_both_protocol_phases_and_binds_receipt(
         host_gate,
         "_configure_opencode_mcp",
         lambda *args, **kwargs: (
-            subprocess.CompletedProcess([], 0, "hashmarks connected\n", ""),
             "opencode.json",
             registration_env,
         ),
@@ -710,6 +935,7 @@ def test_host_gate_runs_both_protocol_phases_and_binds_receipt(
 
     assert receipt["status"] == "PASS"
     assert receipt["host"] == {"name": "opencode", "version": "opencode 2.0.4"}
+    assert "mcp_list" not in receipt
     assert receipt["model_authority"] == "opencode-native-config"
     assert receipt["mcp_contract"]["schema"] == "hashmarks.mcp-contract.v1"
     assert receipt["mcp_contract"]["server_version"] == "1.0.0"
@@ -721,3 +947,51 @@ def test_host_gate_runs_both_protocol_phases_and_binds_receipt(
     assert calls == [(registration_env, None), (registration_env, "ses_123")]
     assert Path(receipt["logs"]["phase1"]["path"]).is_file()
     assert Path(receipt["logs"]["phase2"]["path"]).is_file()
+
+
+def test_selection_single_arm_uses_true_median_and_preserves_partial_metrics() -> None:
+    base = {"arm": "hashmarks", "scenario": "orientation", "trial_status": "OBSERVED"}
+    summary = host_gate._selection_summary(
+        [
+            {
+                **base,
+                "duration_seconds": 2,
+                "repeat": 0,
+                "hashmarks_invoked": True,
+                "native_token_rows": [{"input": 50}],
+            },
+            {**base, "duration_seconds": 8, "repeat": 1, "hashmarks_invoked": None},
+        ],
+        arms=("hashmarks",),
+    )
+    assert summary["design"]["arms"] == ["hashmarks"]
+    assert summary["pairs"] == []
+    assert "control" not in summary["arms"]
+    arm = summary["arms"]["hashmarks"]
+    assert arm["median_duration_seconds"] == 5
+    assert arm["adoption_rate"] is None
+    assert arm["hashmarks_invocation_unknown"] == 1
+    assert arm["token_totals"] == {}
+
+
+def test_project_check_rejects_wrong_command_and_inherited_control_without_raw_config(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = {
+        "mcp": {"hashmarks": {"type": "local", "command": ["other", "mcp"]}},
+        "unrelated": "private-value",
+    }
+    monkeypatch.setattr(
+        host_gate,
+        "_run",
+        lambda *args, **kwargs: subprocess.CompletedProcess(
+            [], 0, json.dumps(config), ""
+        ),
+    )
+    with pytest.raises(host_gate.HostGateError, match="repo-local") as failure:
+        host_gate._configure_opencode_mcp(
+            "opencode", repo=tmp_path, hashmarks=tmp_path / "hashmarks"
+        )
+    assert "private-value" not in str(failure.value)
+    with pytest.raises(host_gate.HostGateError, match="control arm"):
+        host_gate._configure_opencode_control("opencode", repo=tmp_path)

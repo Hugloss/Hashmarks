@@ -167,6 +167,10 @@ def test_configured_decoded_budget_is_bounded_and_observable(
             "entries": 0,
             "payload_chars": 0,
             "limit_chars": mib * 1024 * 1024,
+            "hits": 0,
+            "misses": 0,
+            "retained": 0,
+            "rejected": 0,
         }
         first = store.get(frozen.artifact_key)
         second = store.get(frozen.artifact_key)
@@ -176,6 +180,11 @@ def test_configured_decoded_budget_is_bounded_and_observable(
         occupied = store.decoded_reuse_economics()
         assert occupied["entries"] == (1 if mib > 0 else 0)
         assert (occupied["payload_chars"] > 0) is (mib > 0)
+        # First read misses and retains; second read hits only when retained.
+        # With a zero budget nothing is retained, so both reads miss.
+        assert occupied["misses"] == (1 if mib > 0 else 2)
+        assert occupied["hits"] == (1 if mib > 0 else 0)
+        assert occupied["retained"] == (1 if mib > 0 else 0)
     finally:
         store.close()
 
@@ -232,6 +241,9 @@ def test_binding_projection_is_never_returned_as_a_full_artifact(
         )
         full = store.get(frozen.artifact_key)
         assert full == frozen
+        # A binding cannot serve a full read. Both reads and the absent key miss.
+        costs = store.decoded_reuse_economics()
+        assert (costs["hits"], costs["misses"], costs["retained"]) == (0, 3, 2)
         assert store.get(frozen.artifact_key) is full
         assert store.binding(frozen.artifact_key) == frozen.binding()
         assert store.decoded_reuse_economics()["entries"] == 1

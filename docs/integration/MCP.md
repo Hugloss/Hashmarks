@@ -415,8 +415,10 @@ complete v5 response and its JSON text mirror.
 The optional `view` selector changes the text sent to the model. The host still
 receives the complete selected response in `structuredContent`. Keep that
 response available for inspection and avoid sending the same facts twice.
-The default `view="normal"` preserves the usual delivery. Focused views require
-`presentation="none"`. Each request observes current evidence, so compare
+The default `view="normal"` preserves the usual delivery. Focused views accept
+valid `presentation` choices and supply their own display without wrapping the
+structured response. The `source` and `calls` views select `result_mode="default"`
+even if a shorter mode was requested. Each request observes current evidence, so compare
 identities before combining facts from different requests.
 
 | Tool | Additional input | Model-visible observation |
@@ -846,15 +848,31 @@ On success the command prints `HASHMARKS OPENCODE MCP HOST GATE: PASS` and persi
 
 ### Voluntary OpenCode selection dogfood
 
-The same host qualification script also offers a non-gating diagnostic with six neutral repository tasks. Its disposable commerce repository includes several similarly named implementations and an import-backed checkout owner. It leaves OpenCode's native tools available, asks for no named tool, and records the ordered `tool_use` stream, Hashmarks response schemas, host-reported token data when present, and duration. Each trial uses a fresh disposable repository and session. Run the same runner, model, and repeat count against separately installed baseline and candidate Hashmarks executables:
+The same host qualification script also offers a non-gating diagnostic with six Python and two TypeScript tasks. Its disposable commerce repository includes several similarly named implementations and an import-backed checkout owner. It leaves OpenCode's native tools available, asks for no named tool, and records the ordered `tool_use` stream, Hashmarks response schemas, host-reported token data when present, and duration. Each trial uses a fresh disposable repository and session. By default it runs paired arms interleaved within each scenario and repeat: a Hashmarks-configured arm and a native-tools-only control arm (project config with no MCP servers), so both arms share host, model and workload. `--hashmarks-only` restores the single-arm form:
 
 ```bash
 uv sync --frozen --extra mcp --group test
-python scripts/host_qualification/opencode_mcp_host_gate.py --selection-diagnostic --model provider/model --repeats 3 --hashmarks-executable /absolute/baseline/bin/hashmarks --receipt dist/opencode-selection-baseline.json
-python scripts/host_qualification/opencode_mcp_host_gate.py --selection-diagnostic --model provider/model --repeats 3 --hashmarks-executable /absolute/candidate/bin/hashmarks --receipt dist/opencode-selection-candidate.json
+python scripts/host_qualification/opencode_mcp_host_gate.py --selection-diagnostic --model provider/model --repeats 3 --hashmarks-executable /absolute/candidate/bin/hashmarks --receipt dist/opencode-selection-paired.json
 ```
 
-The receipt binds the prompt manifest, fixture content, runner, executable, installed MCP source, and captured catalog by SHA-256. The catalog comes from an actual OpenCode model request sent to a local non-reasoning endpoint. `--catalog-only` captures that wire catalog without an external model call. The catalog probe does not measure model choice; only completed real-model trials can do that. Provider authentication or connection failure is `ENVIRONMENT_BLOCKED`; timeouts are `INCOMPLETE`, and tool or host failures are `FAIL`. None counts as a selection outcome. Review the JSONL events and source-backed answers before judging use or cost; path mentions and invocation counts alone are not correctness measures. This diagnostic is not a release gate.
+The receipt binds the prompts, language-specific fixtures, runner, executable,
+installed MCP source and catalog with SHA-256. The runner checks the project
+command and rejects active MCP servers in the control configuration.
+`--catalog-only` uses a local model endpoint. A host that does not route
+the probe reports `CATALOG_UNAVAILABLE`. Normal trials can still run.
+
+The summary counts validated native Hashmarks tool events. For Code Mode
+`execute` events it separately records direct `tools.hashmarks.*` call sites
+in submitted JavaScript using the native parser. A site may be unreachable.
+If only sites are visible or parsing is unavailable, invocation stays unknown
+and the adoption rate is withheld. Inspect the JSONL events and final answers
+before judging correctness. Expected path mentions alone cannot establish it.
+
+Only observed trials contribute to the summary. Median durations are in
+seconds. Token totals sum the final reported row for fields present in every
+observed trial. These figures depend on the host's reporting convention.
+Provider failures are `ENVIRONMENT_BLOCKED`, timeouts are `INCOMPLETE` and
+host or tool failures are `FAIL`. This diagnostic has no release authority.
 
 ### Follow-up for low voluntary adoption
 
@@ -863,6 +881,11 @@ Hashmarks invocations and only two valid invoked pairs in campaign `000006`.
 Neither the absent calls nor the unassisted prefix-path mistake authorize
 changing repository semantic owners. Bounded delivery and intent descriptions
 are product repairs; they do not prove increased adoption or incremental value.
+
+Exploratory paired runs showed Code Mode call sites in both languages and
+higher reported input counts for the configured arm. The earlier runner
+counted submitted code as execution. Those runs cannot establish an adoption
+rate or incremental value. The harder tasks also produced incomplete results.
 
 EvalShot owns the next paired campaign, task difficulty, scoring and
 invocation-separated economics. Keep native tools available, use neutral prompts
