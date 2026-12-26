@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.39.1 — 2026-12-26
+
+- Published source packages use a reviewed documentation set. Navigation benchmarks now use a generic workspace scope by default.
+- The evaluation suite includes independent Python and TypeScript examples with separate task and grading inputs.
+
 ## 0.39.0 — 2026-12-26
 
 - Focused MCP views accept presentation options and keep their native structured responses. The source and calls views select full evidence automatically.
