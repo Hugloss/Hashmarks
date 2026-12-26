@@ -3,7 +3,7 @@ from __future__ import annotations
 import ast
 import os
 import posixpath
-from collections import deque
+from collections import OrderedDict, deque
 from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -39,7 +39,7 @@ from .python_exports import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
 
-    from hashmarks.python_ast_cache import PythonAstSnapshot
+    from hashmarks.python_ast_cache import PythonAstSnapshot, PythonSourceSnapshot
 
     from .python_binding_scope import SubmoduleImport
     from .repository_source import RepositorySource
@@ -266,6 +266,10 @@ class _CallReferenceSearch:
 
 
 _MAX_CACHED_CALL_INPUTS = 512
+# Operation-local snapshot memo: byte-bound like the session tree cache,
+# without its 32-entry count cap, which thrashed on many small files.
+# Dropped with the inputs when the enclosing read finishes.
+_MAX_CALL_SNAPSHOT_BYTES = 8 * 1024 * 1024
 
 
 @dataclass(slots=True)
@@ -273,8 +277,24 @@ class _PythonCallInputs:
     """Track actual syntax inputs, including aliases and rejected candidates."""
 
     keys: dict[str, tuple[str, bytes]] = field(default_factory=dict)
+    snapshots: OrderedDict[str, PythonSourceSnapshot] = field(
+        default_factory=OrderedDict
+    )
+    snapshot_bytes: int = 0
     reusable: bool = True
     active: bool = True
+
+    def _memoize(self, path: str, source: PythonSourceSnapshot) -> None:
+        if source.size_bytes > _MAX_CALL_SNAPSHOT_BYTES:
+            return
+        self.snapshots[path] = source
+        self.snapshot_bytes += source.size_bytes
+        while (
+            len(self.snapshots) > _MAX_CACHED_CALL_INPUTS
+            or self.snapshot_bytes > _MAX_CALL_SNAPSHOT_BYTES
+        ):
+            _evicted, snapshot = self.snapshots.popitem(last=False)
+            self.snapshot_bytes -= snapshot.size_bytes
 
     def read(self, workspace: Path, path: str) -> PythonAstSnapshot:
         # A previous parser hit cannot establish readability for this request.
@@ -284,11 +304,21 @@ class _PythonCallInputs:
             # The cached parse and the first stable read disagree.
             self.reusable = False
             source = read_python_source(workspace / path, fresh=True)
+        if previous is not None:
+            memoized = self.snapshots.get(path)
+            if (
+                memoized is not None
+                and memoized.identity == source.identity
+                and memoized.syntax_key == source.syntax_key
+            ):
+                self.snapshots.move_to_end(path)
+                return memoized.parsed
         if previous is None:
             if len(self.keys) < _MAX_CACHED_CALL_INPUTS and is_canonical_member_path(
                 path
             ):
                 self.keys[path] = source.syntax_key
+                self._memoize(path, source)
             else:
                 # Literal host spellings can still inform locality, but cannot
                 # be revalidated through a different repository lookup key.
@@ -320,6 +350,8 @@ class RepositoryImports:
             yield inputs
         finally:
             inputs.active = False
+            inputs.snapshots.clear()
+            inputs.snapshot_bytes = 0
             self._call_inputs.reset(token)
 
     def _read_python_ast(self, path: str) -> PythonAstSnapshot:

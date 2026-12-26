@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Navigation profiles now show how many call rows and overlap files the limits excluded. Bounded caller previews retain their search qualifications. Detached navigation and locality views preserve the original source and measurement identities.
+- Python traversal now reads more AST layouts directly, including suites, match patterns and f-string expressions. Unknown layouts retain the native traversal.
+- Navigation diagnostics now break Python parse costs down by target measurement and overlap analysis. Caller analysis reuses a byte-bounded, operation-local snapshot memo revalidated by syntax key on every read, avoiding repeat parses after the session tree cache evicts.
 - Navigation profiles now derive Python call facts from the existing scope and call collections. One-pass overlap scans reuse matching syntax without evicting target trees for single-use inputs. Diagnostics show call projection work and Python parse costs.
 - Python traversal now reads 13 more common AST layouts directly, including function parameters and dictionary unpacking. Navigation diagnostics break down generic child walks by node type.
 - Python lexical scope construction reuses visitor methods within each tree and enumerates common child layouts directly. Navigation diagnostics now count handler lookups and generic child walks. Every visited node still counts toward the syntax limit.

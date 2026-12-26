@@ -55,28 +55,7 @@ class PythonSourceEncodingError(SyntaxError):
 
 
 @dataclass(slots=True)
-class _ParseCosts:
-    hits: int = 0
-    misses: int = 0
-    streamed: int = 0
-    elapsed_ns: int = 0
-    by_phase: dict[str, _ParsePhaseCosts] = field(default_factory=dict)
-
-    def record(self) -> dict[str, object]:
-        return {
-            "hits": self.hits,
-            "misses": self.misses,
-            "streamed": self.streamed,
-            "miss_seconds": self.elapsed_ns / 1e9,
-            "by_phase": {
-                name: costs.record()
-                for name, costs in sorted(self.by_phase.items())
-            },
-        }
-
-
-@dataclass(slots=True)
-class _ParsePhaseCosts:
+class _ParseCounters:
     hits: int = 0
     misses: int = 0
     streamed: int = 0
@@ -91,17 +70,42 @@ class _ParsePhaseCosts:
         }
 
 
-_parse_phase: ContextVar[str] = ContextVar("python_parse_phase", default="other")
+class _ParseCosts:
+    """One counter per fixed phase. Each lookup writes to exactly one counter."""
 
+    def __init__(self) -> None:
+        self.phases = {
+            name: _ParseCounters()
+            for name in ("target_measurement", "overlap_analysis", "other")
+        }
+        self.active = self.phases["other"]
 
-@contextmanager
-def python_parse_phase(name: str) -> Iterator[None]:
-    """Attribute parse attempts without carrying file names or syntax identities."""
-    token = _parse_phase.set(name)
-    try:
-        yield
-    finally:
-        _parse_phase.reset(token)
+    @property
+    def hits(self) -> int:
+        return sum(phase.hits for phase in self.phases.values())
+
+    @property
+    def misses(self) -> int:
+        return sum(phase.misses for phase in self.phases.values())
+
+    @property
+    def streamed(self) -> int:
+        return sum(phase.streamed for phase in self.phases.values())
+
+    @property
+    def elapsed_ns(self) -> int:
+        return sum(phase.elapsed_ns for phase in self.phases.values())
+
+    def phase_records(self) -> dict[str, dict[str, int | float]]:
+        return {
+            name: phase.record()
+            for name, phase in self.phases.items()
+            if phase.hits or phase.misses
+        }
+
+    def record(self) -> dict[str, object]:
+        totals = _ParseCounters(self.hits, self.misses, self.streamed, self.elapsed_ns)
+        return {**totals.record(), "by_phase": self.phase_records()}
 
 
 @dataclass(slots=True)
@@ -154,6 +158,30 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
         yield costs
     finally:
         trees.costs = previous
+
+
+@contextmanager
+def observe_parse_phase(phase: str) -> Iterator[_ParseCounters]:
+    """Attribute lookups to the innermost phase of the current observer."""
+    trees = _source_trees.get()
+    if trees is None or not trees.active or trees.costs is None:
+        yield _ParseCounters()
+        return
+    costs = trees.costs
+    previous = costs.active
+    costs.active = costs.phases.get(phase, costs.phases["other"])
+    try:
+        yield costs.active
+    finally:
+        costs.active = previous
+
+
+def parse_phase_costs() -> dict[str, dict[str, int | float]]:
+    """Report only the active observer's nonempty phase subtotals."""
+    trees = _source_trees.get()
+    if trees is None or trees.costs is None:
+        return {}
+    return trees.costs.phase_records()
 
 
 def python_ast_signature() -> str:
@@ -227,17 +255,12 @@ def parse_python_ast(
     key = (python_ast_signature(), text)
     trees = _source_trees.get()
     cached = trees.get(key) if trees is not None else None
-    costs = trees.costs if trees is not None else None
-    phase = (
-        costs.by_phase.setdefault(_parse_phase.get(), _ParsePhaseCosts())
-        if costs is not None
-        else None
+    costs = (
+        trees.costs.active if trees is not None and trees.costs is not None else None
     )
     if cached is not None:
         if costs is not None:
             costs.hits += 1
-            assert phase is not None
-            phase.hits += 1
         return cached
     started = perf_counter_ns() if costs is not None else 0
     try:
@@ -251,18 +274,12 @@ def parse_python_ast(
             tree = ast.parse(text, filename=filename)
     finally:
         if costs is not None:
-            duration = perf_counter_ns() - started
             costs.misses += 1
-            costs.elapsed_ns += duration
-            assert phase is not None
-            phase.misses += 1
-            phase.elapsed_ns += duration
+            costs.elapsed_ns += perf_counter_ns() - started
     if trees is not None and retain_on_miss:
         trees.retain(key, tree)
     elif costs is not None:
         costs.streamed += 1
-        assert phase is not None
-        phase.streamed += 1
     return tree
 
 
@@ -350,6 +367,106 @@ _CHILD_LAYOUTS: dict[type[ast.AST], _ChildLayout] = {
     ast.Dict: (("keys", "values"), lambda n: chain(_present(n.keys), n.values)),
     ast.Import: (("names",), lambda n: iter(n.names)),
     ast.ImportFrom: (("module", "names", "level"), lambda n: iter(n.names)),
+    ast.With: (
+        ("items", "body", "type_comment"),
+        lambda n: chain(n.items, n.body),
+    ),
+    ast.AsyncWith: (
+        ("items", "body", "type_comment"),
+        lambda n: chain(n.items, n.body),
+    ),
+    ast.withitem: (
+        ("context_expr", "optional_vars"),
+        lambda n: (
+            iter((n.context_expr,))
+            if n.optional_vars is None
+            else iter((n.context_expr, n.optional_vars))
+        ),
+    ),
+    ast.For: (
+        ("target", "iter", "body", "orelse", "type_comment"),
+        lambda n: chain((n.target, n.iter), n.body, n.orelse),
+    ),
+    ast.AsyncFor: (
+        ("target", "iter", "body", "orelse", "type_comment"),
+        lambda n: chain((n.target, n.iter), n.body, n.orelse),
+    ),
+    ast.While: (
+        ("test", "body", "orelse"),
+        lambda n: chain((n.test,), n.body, n.orelse),
+    ),
+    ast.Raise: (
+        ("exc", "cause"),
+        lambda n: _present([n.exc, n.cause]),
+    ),
+    ast.IfExp: (
+        ("test", "body", "orelse"),
+        lambda n: iter((n.test, n.body, n.orelse)),
+    ),
+    ast.JoinedStr: (("values",), lambda n: iter(n.values)),
+    ast.FormattedValue: (
+        ("value", "conversion", "format_spec"),
+        lambda n: (
+            iter((n.value,))
+            if n.format_spec is None
+            else iter((n.value, n.format_spec))
+        ),
+    ),
+    ast.Set: (("elts",), lambda n: iter(n.elts)),
+    ast.Starred: (("value", "ctx"), lambda n: iter((n.value, n.ctx))),
+    ast.Slice: (
+        ("lower", "upper", "step"),
+        lambda n: _present([n.lower, n.upper, n.step]),
+    ),
+    ast.AugAssign: (
+        ("target", "op", "value"),
+        lambda n: iter((n.target, n.op, n.value)),
+    ),
+    ast.Delete: (("targets",), lambda n: iter(n.targets)),
+    ast.Try: (
+        ("body", "handlers", "orelse", "finalbody"),
+        lambda n: chain(n.body, n.handlers, n.orelse, n.finalbody),
+    ),
+    ast.TryStar: (
+        ("body", "handlers", "orelse", "finalbody"),
+        lambda n: chain(n.body, n.handlers, n.orelse, n.finalbody),
+    ),
+    ast.ExceptHandler: (
+        ("type", "name", "body"),
+        lambda n: chain(_present([n.type]), n.body),
+    ),
+    ast.Await: (("value",), lambda n: iter((n.value,))),
+    ast.Yield: (
+        ("value",),
+        lambda n: iter(()) if n.value is None else iter((n.value,)),
+    ),
+    ast.YieldFrom: (("value",), lambda n: iter((n.value,))),
+    ast.NamedExpr: (("target", "value"), lambda n: iter((n.target, n.value))),
+    ast.Match: (
+        ("subject", "cases"),
+        lambda n: chain((n.subject,), n.cases),
+    ),
+    ast.MatchAs: (
+        ("pattern", "name"),
+        lambda n: iter(()) if n.pattern is None else iter((n.pattern,)),
+    ),
+    ast.MatchOr: (("patterns",), lambda n: iter(n.patterns)),
+    ast.MatchValue: (("value",), lambda n: iter((n.value,))),
+    ast.MatchSequence: (("patterns",), lambda n: iter(n.patterns)),
+    ast.MatchClass: (
+        ("cls", "patterns", "kwd_attrs", "kwd_patterns"),
+        lambda n: chain((n.cls,), n.patterns, n.kwd_patterns),
+    ),
+    ast.MatchMapping: (
+        ("keys", "patterns", "rest"),
+        lambda n: chain(n.keys, n.patterns),
+    ),
+    ast.MatchStar: (("name",), lambda n: iter(())),
+    ast.MatchSingleton: (("value",), lambda n: iter(())),
+    ast.match_case: (
+        ("pattern", "guard", "body"),
+        lambda n: chain(_present([n.pattern, n.guard]), n.body),
+    ),
 }
 
 
@@ -631,6 +748,9 @@ __all__ = [
     "ast_cache_info",
     "clear_ast_cache",
     "iter_python_statement_contexts",
+    "observe_parse_costs",
+    "observe_parse_phase",
+    "parse_phase_costs",
     "parse_python_ast",
     "python_ast_session",
     "python_ast_signature",

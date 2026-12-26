@@ -8,12 +8,13 @@ from pathlib import Path
 from unittest.mock import patch
 
 import pytest
-from contract_assertions import assert_object, assert_records
+from contract_assertions import assert_integer, assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks import python_ast_cache as syntax
 from hashmarks.codemap import python_binding_scope
 from hashmarks.codemap import python_call_bindings as calls
+from hashmarks.codemap.import_resolution import _PythonCallInputs
 from hashmarks.codemap.python_bindings import PythonBindings
 from hashmarks.navigation_table import navigation_table
 
@@ -46,30 +47,100 @@ def test_streaming_reads_cached_syntax_without_displacing_it(
     assert (costs.hits, costs.misses, costs.streamed) == (1, 4, 3)
 
 
-def test_parse_phase_counters_are_aggregate_and_nested() -> None:
+def test_parse_observers_are_exported_by_the_syntax_owner() -> None:
+    # Diagnostics stay in the owning module; all three parse observers
+    # must be discoverable there, not only via direct attribute access.
+    for name in ("observe_parse_costs", "observe_parse_phase", "parse_phase_costs"):
+        assert name in syntax.__all__
+        assert callable(getattr(syntax, name))
+
+
+def test_parse_phase_merges_into_outer_total_and_is_noop_without_observer() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as outer:
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"value = 1\n")
+            syntax.parse_python_ast(b"value = 1\n")
+        with syntax.observe_parse_phase("overlap_analysis"):
+            syntax.parse_python_ast(b"value = 2\n", retain_on_miss=False)
+        assert (outer.hits, outer.misses, outer.streamed) == (1, 2, 1)
+        phases = syntax.parse_phase_costs()
+        assert phases["target_measurement"]["hits"] == 1
+        assert phases["target_measurement"]["misses"] == 1
+        assert phases["overlap_analysis"]["misses"] == 1
+        assert phases["overlap_analysis"]["streamed"] == 1
+    with syntax.python_ast_session():
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"value = 3\n")
+        assert syntax.parse_phase_costs() == {}
+    # A new outermost collection starts with no phase subtotals, even
+    # when the session (and its tree cache) outlives the first attempt.
+    with syntax.python_ast_session():
+        with syntax.observe_parse_costs() as first:
+            with syntax.observe_parse_phase("target_measurement"):
+                syntax.parse_python_ast(b"value = 4\n")
+            assert first.misses == 1
+            assert syntax.parse_phase_costs()["target_measurement"]["misses"] == 1
+        with syntax.observe_parse_costs() as second:
+            syntax.parse_python_ast(b"value = 4\n")
+            assert (second.hits, second.misses) == (1, 0)
+            phases = syntax.parse_phase_costs()
+            assert set(phases) == {"other"}
+            assert phases["other"]["hits"] == 1
+
+
+def test_parse_phase_counters_are_exclusive_and_restore_after_failure(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    ticks = iter((0, 1, 2, 4, 5, 9, 10, 18))
+    monkeypatch.setattr(syntax, "perf_counter_ns", lambda: next(ticks))
     with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
-        with syntax.python_parse_phase("target_measurement"):
+        with syntax.observe_parse_phase("target_measurement"):
             first = syntax.parse_python_ast("value = 1\n")
-            with syntax.python_parse_phase("overlap_analysis"):
+            with (
+                pytest.raises(SyntaxError),
+                syntax.observe_parse_phase("overlap_analysis"),
+            ):
                 assert syntax.parse_python_ast("value = 1\n") is first
                 syntax.parse_python_ast("value = 2\n", retain_on_miss=False)
-                with pytest.raises(SyntaxError):
-                    syntax.parse_python_ast("def (", retain_on_miss=False)
+                syntax.parse_python_ast("def (", retain_on_miss=False)
             assert syntax.parse_python_ast("value = 1\n") is first
         syntax.parse_python_ast("value = 3\n", retain_on_miss=False)
-    recorded = costs.record()
-    phases = recorded["by_phase"]
+        phases = syntax.parse_phase_costs()
     assert set(phases) == {"target_measurement", "overlap_analysis", "other"}
-    assert (costs.hits, costs.misses, costs.streamed) == (2, 4, 2)
-    assert phases["target_measurement"]["hits"] == 1
-    assert phases["target_measurement"]["misses"] == 1
-    assert phases["overlap_analysis"]["hits"] == 1
-    assert phases["overlap_analysis"]["misses"] == 2
-    assert phases["overlap_analysis"]["streamed"] == 1
-    assert phases["other"]["misses"] == 1
-    assert phases["other"]["streamed"] == 1
+    assert (costs.hits, costs.misses, costs.streamed, costs.elapsed_ns) == (2, 4, 2, 15)
+    assert phases["target_measurement"] == {
+        "hits": 1,
+        "misses": 1,
+        "streamed": 0,
+        "miss_seconds": 1e-9,
+    }
+    assert phases["overlap_analysis"] == {
+        "hits": 1,
+        "misses": 2,
+        "streamed": 1,
+        "miss_seconds": 6e-9,
+    }
+    assert phases["other"] == {
+        "hits": 0,
+        "misses": 1,
+        "streamed": 1,
+        "miss_seconds": 8e-9,
+    }
+    recorded = costs.record()
+    assert recorded["by_phase"] == phases
     for field in ("hits", "misses", "streamed"):
         assert sum(phase[field] for phase in phases.values()) == recorded[field]
+
+
+def test_parse_phase_labels_are_bounded_and_do_not_disclose_paths() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs():
+        for label in ("other", "example.py", "sample.py"):
+            with syntax.observe_parse_phase(label):
+                syntax.parse_python_ast("pass")
+        phases = syntax.parse_phase_costs()
+    assert set(phases) == {"other"}
+    assert phases["other"]["hits"] == 2
+    assert phases["other"]["misses"] == 1
 
 
 def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
@@ -96,16 +167,16 @@ def test_one_pass_overlap_keeps_repeated_inputs_and_preserves_every_site(
     assert group["site_count"] == 5
     costs = _costs(report, "python_parsing")
     assert (costs["misses"], costs["hits"], costs["streamed"]) == (2, 3, 1)
-    phases = costs["by_phase"]
-    assert phases["overlap_analysis"]["misses"] == 2
-    assert phases["overlap_analysis"]["hits"] == 3
-    assert phases["overlap_analysis"]["streamed"] == 1
-    assert sum(phase["misses"] for phase in phases.values()) == costs["misses"]
-    assert "overlap_analysis" in navigation_table(report)
+    by_phase = assert_object(costs["by_phase"])
+    overlap = assert_object(by_phase["overlap_analysis"])
+    assert set(by_phase) == {"overlap_analysis"}
+    for field in ("hits", "misses", "streamed", "miss_seconds"):
+        assert overlap[field] == costs[field]
     assert "Python parsing (included)" in navigation_table(report)
+    assert "overlap analysis" in navigation_table(report)
     warm_parsing = _costs(warm, "python_parsing")
     assert warm_parsing["by_phase"] == {}
-    assert not any(value for key, value in warm_parsing.items() if key != "by_phase")
+    assert not any(warm_parsing.values())
 
 
 def test_projection_uses_only_qualified_scopes_and_call_candidates(
@@ -182,6 +253,16 @@ def test_call_fact_measurements_are_local_to_the_accepted_profile(
             == warm["profile"]
             == cm.structure.navigation_profile(targets)
         )
+    parsing = _costs(report, "python_parsing")
+    phases = assert_object(parsing["by_phase"])
+    assert "target_measurement" in phases and "overlap_analysis" not in phases
+    for field in ("hits", "misses", "streamed"):
+        assert (
+            sum(
+                assert_integer(assert_object(phase)[field]) for phase in phases.values()
+            )
+            == parsing[field]
+        )
     costs = _costs(report, "python_call_facts")
     for field in ("requests", "builds", "candidate_visits"):
         value = costs[field]
@@ -195,3 +276,47 @@ def test_call_fact_measurements_are_local_to_the_accepted_profile(
     )
     assert not any(_costs(warm, "python_call_facts").values())
     assert "Python call facts (included)" in navigation_table(report)
+
+
+def test_call_input_snapshot_memo_survives_source_cache_clear_and_invalidates(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "caller.py", "def entry(): return 1\n")
+    inputs = _PythonCallInputs()
+    first = inputs.read(tmp_path, "caller.py")
+    syntax.clear_ast_cache()
+    # The stable-source cache is gone, but the operation-local memo still
+    # returns the same parsed snapshot after revalidating its syntax key.
+    assert inputs.read(tmp_path, "caller.py") is first
+    assert inputs.reusable
+    _write(tmp_path, "caller.py", "def entry(): return 42\n")
+    syntax.clear_ast_cache()
+    changed = inputs.read(tmp_path, "caller.py")
+    assert changed is not first
+    assert "42" in changed.source
+    assert not inputs.reusable
+
+
+def test_nested_parse_observers_keep_phase_costs_private() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs():
+        with syntax.observe_parse_phase("target_measurement"):
+            syntax.parse_python_ast(b"a = 1")
+        with syntax.observe_parse_costs():
+            assert syntax.parse_phase_costs() == {}
+            with syntax.observe_parse_phase("overlap_analysis"):
+                syntax.parse_python_ast(b"b = 2")
+        assert list(syntax.parse_phase_costs()) == ["target_measurement"]
+
+
+def test_replaced_caller_with_identical_bytes_keeps_current_identity(
+    tmp_path: Path,
+) -> None:
+    inputs = _PythonCallInputs()
+    for name in ("caller.py", "replacement.py"):
+        _write(tmp_path, name, "def entry(): return 1\n")
+    first = inputs.read(tmp_path, "caller.py")
+    path = tmp_path / "caller.py"
+    (tmp_path / "replacement.py").replace(path)
+    second = inputs.read(tmp_path, "caller.py")
+    assert second.identity != first.identity
+    assert second.identity == syntax.read_python_source(path, fresh=True).identity

@@ -46,6 +46,7 @@ def test_continuations_bind_skip_reasons_to_their_sample_positions(
             first = profile()
             page = overlap_evidence_page(first, "python_defaults")
             assert page.sample["files_skipped"] == (2 if both_skipped else 1)
+            assert page.sample["first_skipped_path"] is None
             assert page.negative_evidence_admissible is False
             assert "c.py" not in json.dumps(first) and "d.py" not in json.dumps(first)
             groups = assert_text(page.next_group_cursor)

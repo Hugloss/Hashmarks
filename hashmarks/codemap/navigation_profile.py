@@ -14,11 +14,12 @@ from hashmarks._version import __version__
 from hashmarks.operation_contract import operation_schema, require_operation_mode
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
-from hashmarks.python_ast_cache import python_parse_phase, python_syntax_key
+from hashmarks.python_ast_cache import observe_parse_phase, python_syntax_key
 
 from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
+from .python_interpreter_ceiling import python_interpreter_ceiling
 from .source_member_reuse import source_member_once
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
 MAX_NAVIGATION_TARGETS = 16
 _DEFAULT_LIMIT = 5
 _VERIFIER_PREVIEW = 3
+_UNRESOLVED_CANDIDATE_PREVIEW = 8
 _MAX_CACHED_TARGET_FILES = 64
 
 
@@ -62,6 +64,16 @@ class _Selection:
     prefix: str
     limit: int
 
+    def record(self, eligible: int, selected: int) -> dict[str, object]:
+        return {
+            "basis": "explicit" if self.targets else "longest-indexed-callables",
+            "path": None if self.targets else self.prefix or ".",
+            "limit": self.limit,
+            "eligible_count": eligible,
+            "selected_count": selected,
+            "omitted_count": eligible - selected,
+        }
+
     def choose(self, structure: RepositoryStructure) -> tuple[int, tuple[str, ...]]:
         if self.targets:
             return len(self.targets), self.targets
@@ -71,7 +83,7 @@ class _Selection:
         return eligible, tuple(f"{path}::{name}" for path, name in rows)
 
 
-def _selection(
+def navigation_selection(
     targets: Sequence[str] | None, path: str | None, limit: int | None
 ) -> _Selection:
     if targets is None:
@@ -85,6 +97,7 @@ def _selection(
         raise ValueError("explicit targets cannot be combined with path or limit")
     if (
         isinstance(targets, (str, bytes))
+        or not isinstance(targets, Sequence)
         or not 1 <= len(targets) <= MAX_NAVIGATION_TARGETS
     ):
         raise ValueError(f"provide 1 to {MAX_NAVIGATION_TARGETS} exact targets")
@@ -138,6 +151,12 @@ def _measure(
     )
     language, call_analysis = target_capability(structure, root["path"])
     start, end = root["lines"]
+    candidates = root["unresolved_caller_candidates"]
+    truncated_rows = sum(
+        cast("int", item["truncated"])
+        for item in unresolved
+        if item.get("reason") == "call-limit-reached"
+    )
     return (
         {
             "target": root["symbol_id"],
@@ -148,9 +167,8 @@ def _measure(
             "dimensions": dimensions,
             "coverage": {
                 "call_analysis": call_analysis,
-                "call_limit_reached": any(
-                    item.get("reason") == "call-limit-reached" for item in unresolved
-                ),
+                "call_limit_reached": truncated_rows > 0,
+                "call_limit_truncated_rows": truncated_rows,
                 "candidate_search_bounded": any(
                     cast("dict[str, object]", site["candidate_search"])["truncation"]
                     == "truncated"
@@ -164,8 +182,12 @@ def _measure(
                     if (reasons := root.get("caller_reference_incomplete_reasons"))
                     else {}
                 ),
-                "unresolved_caller_candidates": len(
-                    root["unresolved_caller_candidates"]
+                "unresolved_caller_candidates": len(candidates),
+                "unresolved_caller_candidate_sites": candidates[
+                    :_UNRESOLVED_CANDIDATE_PREVIEW
+                ],
+                "unresolved_caller_candidates_omitted": max(
+                    0, len(candidates) - _UNRESOLVED_CANDIDATE_PREVIEW
                 ),
             },
             "verification_paths": preview,
@@ -265,9 +287,9 @@ def _target_measurements(
     reuse = LocalityReadReuse(require_parsed_source=True)
     with (
         structure.reads.diagnostic_phase("navigation.target_measurement"),
-        python_parse_phase("target_measurement"),
         structure.store.reconciliation_snapshot(),
         structure.imports._observe_call_inputs() as inputs,
+        observe_parse_phase("target_measurement"),
     ):
         target_paths = [locality_target_parts(target)[0] for target in targets]
         structure.store.preload_reconciliation_rows(target_paths)
@@ -354,6 +376,9 @@ def _profile(
         coverage = navigation_coverage(
             structure, selection.prefix, selection.targets, selected_count=len(rows)
         )
+        ceiling = python_interpreter_ceiling(structure, selection.prefix, coverage)
+        if ceiling is not None:
+            coverage["python_interpreter_ceiling"] = ceiling
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
@@ -371,14 +396,7 @@ def _profile(
             "basis": "explicit-sync",
         },
         "coverage": coverage,
-        "selection": {
-            "basis": "explicit" if selection.targets else "longest-indexed-callables",
-            "path": None if selection.targets else selection.prefix or ".",
-            "limit": selection.limit,
-            "eligible_count": eligible,
-            "selected_count": len(rows),
-            "omitted_count": eligible - len(rows),
-        },
+        "selection": selection.record(eligible, len(rows)),
         "summary": summary,
         "targets": rows,
         "negative_evidence_admissible": False,
@@ -392,6 +410,7 @@ def _profile(
             selection.prefix,
             selection.targets,
             selection_limit=selection.limit,
+            admitted_files=cast("int", coverage["admitted_files"]),
             repository_identity="sha256:" + fingerprint,
             cursor=cursor,
             file_limit=file_limit,
@@ -439,7 +458,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     if overlap_preview is not None and not overlap:
         raise ValueError("overlap_preview requires overlap=True")
     preview = validate_overlap_preview(overlap_preview)
-    selection = _selection(targets, path, limit)
+    selection = navigation_selection(targets, path, limit)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")
