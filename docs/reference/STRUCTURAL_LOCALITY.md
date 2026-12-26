@@ -505,6 +505,24 @@ revision checks served from a retained row or requiring a lookup. Those
 lookups are already counted above. Every check still tests live repository
 admission and the applicable source, digest and parser conditions.
 
+`accepted_read.reconciliation` covers single-member checks across the
+accepted read, including export validation and other source checks. It
+excludes synchronization and the initial SQLite row lookup. The table
+displays milliseconds. These times overlap the enclosing navigation and
+export timers and cannot be added to them.
+
+| Field | What it measures |
+| --- | --- |
+| `checks` | Completed admission checks, including unavailable members |
+| `digests` | Completed digest lookups for admitted, indexable members |
+| `admission_seconds` | Policy, parent markers, symlink checks and leaf qualification |
+| `digest_seconds` | Live workspace resolution and member digest lookup, including any rehash |
+| `artifact_seconds` | Parser signature, artifact address and module name preparation |
+
+Each timer counts seconds for completed work in that step. A member can
+fail admission before the digest step. These counts do not measure unique
+paths or prove that any particular member is current.
+
 First-time target measurement shares compact index inputs within a
 read-only SQLite snapshot. It retains at most 1,024 matching rows across
 selected targets, visible bounded references and indirect imports. A

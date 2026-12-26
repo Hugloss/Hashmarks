@@ -8,6 +8,7 @@ import pytest
 from contract_assertions import assert_records
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap import repository_file_discovery as discovery
 
 
 def _write(path: Path, content: str) -> None:
@@ -24,10 +25,10 @@ def _dependency_path(root: Path) -> Path:
 def _simulate_historical_dependency_row(
     codemap: CodeMap, rel: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    original = codemap.files.is_admitted
-    monkeypatch.setattr(codemap.files, "is_admitted", lambda _rel: True)
-    assert codemap.source.outline(rel)["path"] == rel
-    monkeypatch.setattr(codemap.files, "is_admitted", original)
+    # Simulate the older pruning policy while still checking the real file.
+    with monkeypatch.context() as previous:
+        previous.setattr(discovery, "_PRUNE_DIRS", discovery._PRUNE_DIRS - {".venv"})
+        assert codemap.source.outline(rel)["path"] == rel
     codemap.store.set_meta(
         "analysis_scope_conformance_identity", "historical-pre-hm303"
     )
@@ -132,8 +133,6 @@ def test_context_policy_change_retires_historical_rows_on_reopen(
 def test_unrelated_partial_sync_retires_environment_rows_on_scope_upgrade(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hashmarks.codemap import repository_file_discovery as discovery
-
     root = tmp_path / "repo"
     state = tmp_path / "state"
     env = root / "tools"

@@ -313,6 +313,18 @@ def _target_work_rows(value: object) -> list[str]:
     ]
 
 
+def _reconciliation_rows(value: object) -> list[str]:
+    costs = cast("dict[str, float]", value)
+    if not costs or not costs["checks"]:
+        return []
+    return [
+        f"Member reconciliation (included)  {costs['checks']} checks  {costs['digests']} digests",
+        f"  Admission {costs['admission_seconds'] * 1000:.2f} ms  "
+        f"digest {costs['digest_seconds'] * 1000:.2f} ms  "
+        f"artifact {costs['artifact_seconds'] * 1000:.2f} ms",
+    ]
+
+
 def _python_cost_rows(read: dict[str, object]) -> list[str]:
     calls = cast("dict[str, float]", read.get("python_call_facts"))
     parsing = cast("dict[str, float]", read.get("python_parsing"))
@@ -414,6 +426,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Overlap {_reuse_label(read['overlap_reused'])}",
         *_phase_times(read["phase_seconds"]),
         *_target_work_rows(read.get("target_work")),
+        *_reconciliation_rows(read.get("reconciliation")),
         *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),
         f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "

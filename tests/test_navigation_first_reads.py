@@ -11,6 +11,7 @@ from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import store_queries
+from hashmarks.navigation_table import navigation_table
 
 
 def _read_counts(report: dict[str, object]) -> dict[str, object]:
@@ -45,6 +46,15 @@ def test_first_profile_batches_visible_callers_but_rechecks_each_use(
         )
         assert counts["store_singleton_file_batches"] == 2
         assert counts["store_reconciliation_reuse"] == checks.call_count > 32
+        read = assert_object(assert_object(report["diagnostics"])["accepted_read"])
+        work = assert_object(read["reconciliation"])
+        assert work["checks"] == work["digests"] == checks.call_count
+        duration = read["seconds"]
+        assert isinstance(duration, float)
+        for key in ("admission_seconds", "digest_seconds", "artifact_seconds"):
+            elapsed = work[key]
+            assert isinstance(elapsed, float) and 0 <= elapsed <= duration
+        assert f"{checks.call_count} checks" in navigation_table(report)
         profile = assert_object(report["profile"])
         (target,) = assert_records(profile["targets"])
         assert assert_object(target["dimensions"])["target_exact_caller_count"] == 32

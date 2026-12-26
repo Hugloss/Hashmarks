@@ -52,6 +52,14 @@ def canonical_host_path(value: str | Path) -> Path:
     raw = os.fspath(value)
     if "\x00" in raw:
         raise ValueError("host path contains NUL byte")
+    # A native absolute path needs no reconstruction or home expansion.
+    # Resolve it again even if its spelling was canonical on a previous read.
+    if (
+        not isinstance(value, str)
+        and type(value) is _NATIVE_PATH_TYPE
+        and value.is_absolute()
+    ):
+        return value.resolve(strict=False)
     return Path(raw).expanduser().resolve(strict=False)
 
 
