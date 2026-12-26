@@ -63,6 +63,38 @@ def test_unavailable_syntax_is_distinct_from_empty_denied_and_failed(
     )
 
 
+def test_coverage_counts_nested_checkouts_without_enumerating_them(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "src/ok.py", "def ok():\n    return 1\n")
+    _write(tmp_path, "vendor/sub/.git/HEAD", "ref: refs/heads/main\n")
+    _write(tmp_path, "vendor/sub/hidden.py", "def hidden():\n    return 2\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    assert coverage["nested_checkout_count"] == 1
+    assert coverage["nested_checkout_bound_hit"] is False
+    assert "hidden.py" not in json.dumps(coverage)
+    assert coverage["indexed_files"] == 1
+
+
+def test_coverage_reports_no_nested_checkouts_for_flat_tree(tmp_path: Path) -> None:
+    _write(tmp_path, "src/ok.py", "def ok():\n    return 1\n")
+    with _codemap(tmp_path) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    assert coverage["nested_checkout_count"] == 0
+
+
+def test_coverage_reports_native_syntax_provider_availability(tmp_path: Path) -> None:
+    _write(tmp_path, "ui/view.tsx", "export function View() { return <div/>; }")
+    with CodeMap(tmp_path, range_provider=TreeSitterRangeProvider(None)) as cm:
+        coverage = assert_object(cm.structure.navigation_profile()["coverage"])
+    provider = assert_object(coverage["native_syntax_provider"])
+    assert provider["name"] == "tree-sitter-ranges"
+    assert provider["available"] is False
+    # The unavailable provider explains the file-level exclusions.
+    assert coverage["excluded_files"] == {"native-syntax-unavailable": 1}
+
+
 def test_native_declarations_do_not_authorize_call_or_test_coverage(
     tmp_path: Path,
 ) -> None:
@@ -350,3 +382,77 @@ def test_interpreter_floor_requires_qualified_nearest_manifest(tmp_path: Path) -
             tmp_path, "pkg/pyproject.toml", '[project]\nrequires-python = ">=99,<3"\n'
         )
         assert "python_interpreter_ceiling" not in coverage()
+
+
+def test_checkout_counts_follow_discovery_and_stay_workspace_scoped(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "src/ok.py", "def ok(): pass\n")
+    _write(tmp_path, "included/.git", "gitdir: elsewhere\n")
+    _write(tmp_path, "included/inside/.git/HEAD", "")
+    _write(tmp_path, "env/pyvenv.cfg", "")
+    _write(tmp_path, "env/bin/inside/.git/HEAD", "")
+    _write(tmp_path, "ignored/.git/HEAD", "")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern="ignored/**"\nvisibility="deny"\n',
+    )
+    with _codemap(tmp_path) as cm:
+        assert (
+            assert_object(cm.index.preflight()["observation_coverage"])[
+                "nested_checkout_count"
+            ]
+            == 1
+        )
+        cm.index.sync()
+        assert (
+            "nested_checkout_count"
+            not in cm.index.sync(["src/ok.py"]).preflight["observation_coverage"]
+        )
+        assert (
+            assert_object(cm.structure.navigation_profile()["coverage"])[
+                "nested_checkout_count"
+            ]
+            == 1
+        )
+        for request in (
+            cm.structure.navigation_profile(path="src"),
+            cm.structure.navigation_profile(["src/ok.py::ok"]),
+        ):
+            assert "nested_checkout_count" not in assert_object(request["coverage"])
+        (tmp_path / "included/.git").unlink()
+        (tmp_path / "included/inside/.git/HEAD").unlink()
+        (tmp_path / "included/inside/.git").rmdir()
+        assert (
+            assert_object(cm.structure.navigation_profile()["coverage"])[
+                "nested_checkout_count"
+            ]
+            == 0
+        )
+
+
+def test_provider_detail_does_not_enter_navigation_evidence(tmp_path: Path) -> None:
+    _write(tmp_path, "src/ok.py", "def ok(): pass\n")
+    provider = TreeSitterRangeProvider(None, detail="UNPUBLISHED_DETAIL")
+    with CodeMap.ephemeral(tmp_path, range_provider=provider) as cm:
+        profile = cm.structure.navigation_profile()
+    assert "UNPUBLISHED_DETAIL" not in json.dumps(profile)
+
+
+def test_nested_checkout_count_bound_keeps_discovery_intact(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap import repository_file_discovery
+
+    monkeypatch.setattr(repository_file_discovery, "_MAX_NESTED_CHECKOUTS", 1)
+    _write(tmp_path, "one/.git/HEAD", "")
+    _write(tmp_path, "two/.git/HEAD", "")
+    _write(tmp_path, "visible.py", "def survivor(): pass\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile()
+    coverage = assert_object(profile["coverage"])
+    assert coverage["nested_checkout_count"] == 1
+    assert coverage["nested_checkout_bound_hit"] is True
+    assert coverage["indexed_files"] == 1
+    assert coverage["negative_evidence_admissible"] is False

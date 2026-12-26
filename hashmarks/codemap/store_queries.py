@@ -58,6 +58,13 @@ def configure_symbol_indexes(db: sqlite3.Connection) -> None:
             db.execute(definition)
 
 
+# Keep the coverage count and bounded overlap sample on the same admission
+# predicate. A Java type or SQL object can contribute a name without a callable.
+_NAVIGATION_DECLARATION = """EXISTS (
+    SELECT 1 FROM symbol s WHERE s.path=f.path
+    AND (s.kind IN ('function','method','class') OR (f.language IN ('java','sql') AND s.kind != 'binding')))"""
+
+
 def _navigation_file_scope(
     prefix: str, paths: Sequence[str] = ()
 ) -> tuple[str, dict[str, str]]:
@@ -1023,8 +1030,7 @@ class WorkspaceMapQueryMixin:
                 f"""SELECT f.language,COUNT(*) AS indexed_files,
                      SUM(f.parse_error IS NULL) AS files_without_parse_error,
                      SUM(CASE WHEN f.parse_error IS NULL AND f.language!='python'
-                              AND NOT EXISTS (SELECT 1 FROM symbol s WHERE s.path=f.path
-                                AND s.kind IN ('function','method','class'))
+                              AND NOT {_NAVIGATION_DECLARATION}
                               THEN 1 ELSE 0 END) AS no_declaration_files,
                      SUM(f.parse_error IS 'native-syntax-node-bound') AS node_bound_files,
                      SUM(f.parse_error IS 'native-syntax-parse-failed') AS syntax_failed_files,
@@ -1046,6 +1052,41 @@ class WorkspaceMapQueryMixin:
             ).fetchall()
         return [dict(row) for row in rows]
 
+    def python_occurrence_counts(
+        self, prefix: str, *, kind: str, value: str
+    ) -> tuple[int, int, int]:
+        """Count scoped Python members, parse errors and exact indexed matches."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        matches = {
+            "definition": "SELECT COUNT(*) FROM symbol s WHERE s.path=f.path AND s.name=:value",
+            "import": "SELECT COUNT(*) FROM edge e WHERE e.path=f.path AND e.kind='import' AND e.target=:value",
+        }[kind]
+        with self._lock:
+            row = self._db.execute(
+                f"""SELECT COUNT(*), SUM(f.parse_error IS NOT NULL),
+                       SUM(CASE WHEN f.parse_error IS NULL THEN ({matches}) ELSE 0 END)
+                    FROM ({scope}) f WHERE f.language='python'""",
+                {**params, "value": value},
+            ).fetchone()
+        return int(row[0]), int(row[1] or 0), int(row[2] or 0)
+
+    def python_test_candidates(self, prefix: str) -> list[str]:
+        """Unprojected source-visible Python paths for test role qualification."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        scope, params = _navigation_file_scope(prefix)
+        with self._lock:
+            rows = self._db.execute(
+                f"""SELECT path FROM ({scope}) f
+                    WHERE f.language='python' AND f.parse_error IS NULL
+                      AND (path GLOB 'test_*.py' OR path GLOB '*/test_*.py')
+                    ORDER BY path""",
+                params,
+            ).fetchall()
+        return [str(row[0]) for row in rows]
+
     def navigation_files(self, prefix: str, *, limit: int) -> list[str]:
         """Read a deterministic prefix of visible parsed files for overlap evidence."""
         if TYPE_CHECKING:
@@ -1055,9 +1096,7 @@ class WorkspaceMapQueryMixin:
             rows = self._db.execute(
                 f"""SELECT path FROM ({scope}) f
                    WHERE f.parse_error IS NULL
-                     AND (f.language='python' OR EXISTS (
-                       SELECT 1 FROM symbol s WHERE s.path=f.path
-                       AND s.kind IN ('function','method','class')))
+                     AND (f.language='python' OR {_NAVIGATION_DECLARATION})
                    ORDER BY path LIMIT :bound""",
                 {**params, "bound": limit},
             ).fetchall()

@@ -42,10 +42,24 @@ _PRUNE_DIRS = {
 
 _VENV_CONFIG = "pyvenv.cfg"
 _VENV_SCRIPT_DIRS = ("bin", "Scripts")
+_MAX_NESTED_CHECKOUTS = 4096
 
 # Directory metadata only nominates where to look for additions. It cannot
 # establish membership, byte freshness or the absence of an unseen file.
 DirectoryStamps = dict[str, list[int]]
+
+
+@dataclass(slots=True)
+class DiscoveryCounts:
+    """Aggregate only the visible boundaries encountered by a full discovery."""
+
+    nested: int = 0
+
+    def coverage(self) -> dict[str, object]:
+        return {
+            "nested_checkout_count": min(self.nested, _MAX_NESTED_CHECKOUTS),
+            "nested_checkout_bound_hit": self.nested > _MAX_NESTED_CHECKOUTS,
+        }
 
 
 def _directory_stamp(path: Path) -> list[int] | None:
@@ -114,8 +128,10 @@ def _marker_exists(path: str) -> bool:
 
 def _separate_tree(paths: _DirectoryPaths) -> bool:
     """Stop before entering a nested checkout or a Python environment."""
-    if _marker_exists(paths.checkout):
-        return True
+    return _marker_exists(paths.checkout) or _python_environment(paths)
+
+
+def _python_environment(paths: _DirectoryPaths) -> bool:
     if not _marker_exists(paths.environment):
         return False
     config = Path(paths.environment)
@@ -239,11 +255,14 @@ class RepositoryFiles:
         return bool(state and (clean == state or clean.startswith(state + "/")))
 
     @staticmethod
-    def discovery_coverage(admitted_count: int) -> dict[str, object]:
-        """Project known admission scope without enumerating excluded members."""
+    def discovery_coverage(
+        admitted_count: int, counts: DiscoveryCounts | None = None
+    ) -> dict[str, object]:
+        """Only full walks can report observed checkout boundaries."""
         return {
             "scope": "discovered-policy-admitted-indexable-members",
             "admitted_member_count": admitted_count,
+            **(counts.coverage() if counts is not None else {}),
             "known_pruned_directory_classes": sorted(_PRUNE_DIRS),
             "pruned_member_count": None,
             "unreadable_member_count": None,
@@ -342,12 +361,28 @@ class RepositoryFiles:
             return None
         return "" if value == "." else value
 
+    def _walkable_child(
+        self, child: Path, key: str, counts: DiscoveryCounts | None
+    ) -> bool:
+        if child.is_symlink():
+            return False
+        paths = _directory_paths(child)
+        if not _marker_exists(paths.checkout):
+            return not _python_environment(paths)
+        if counts is not None and all(
+            self.decide(path).evidence_visibility is EvidenceVisibility.SOURCE
+            for path in (key, key + "/.git")
+        ):
+            counts.nested += 1
+        return False
+
     def _prune_discovery_dirs(
         self,
         root_path: Path,
         prefix: str,
         dirs: list[str],
         directories: DirectoryStamps | None = None,
+        counts: DiscoveryCounts | None = None,
     ) -> None:
         kept: dict[str, Path] = {}
         for name in dirs:
@@ -359,7 +394,7 @@ class RepositoryFiles:
             # Use the actual directory spelling, even if the lookup key
             # normalized a literal backslash on a POSIX host.
             child = root_path / name
-            if not child.is_symlink() and not _separate_tree(_directory_paths(child)):
+            if self._walkable_child(child, key, counts):
                 kept[name] = child
         dirs[:] = sorted(kept)
         if directories is not None:
@@ -434,6 +469,7 @@ class RepositoryFiles:
         self,
         root: Path,
         directories: DirectoryStamps | None,
+        counts: DiscoveryCounts | None,
     ) -> Iterator[_AdmittedRepositoryFile]:
         if directories is not None:
             directories[""] = _directory_stamp(root) or []
@@ -448,7 +484,7 @@ class RepositoryFiles:
                 dirs.clear()
                 continue
             prefix = root_rel + "/" if root_rel else ""
-            self._prune_discovery_dirs(root_path, prefix, dirs, directories)
+            self._prune_discovery_dirs(root_path, prefix, dirs, directories, counts)
             if files:
                 yield from self._walked_files(root_rel, prefix, files)
 
@@ -457,13 +493,17 @@ class RepositoryFiles:
         prefix: str = "",
         *,
         directories: DirectoryStamps | None = None,
+        counts: DiscoveryCounts | None = None,
     ) -> Iterator[_AdmittedRepositoryFile]:
         yield from self._iter_files_for_key(
-            normalize_relative_path(prefix), directories
+            normalize_relative_path(prefix), directories, counts
         )
 
     def _iter_files_for_key(
-        self, key: str, directories: DirectoryStamps | None
+        self,
+        key: str,
+        directories: DirectoryStamps | None,
+        counts: DiscoveryCounts | None = None,
     ) -> Iterator[_AdmittedRepositoryFile]:
         root = self._spelled_path(key) if key else self._workspace
         if key and self._admitted_decision(key) is None:
@@ -476,7 +516,7 @@ class RepositoryFiles:
                 yield item
             return
         if root.is_dir():
-            yield from self._iter_admitted_directory_files(root, directories)
+            yield from self._iter_admitted_directory_files(root, directories, counts)
 
     def directory_stamps(self, raw: str | None) -> DirectoryStamps | None:
         """Treat obsolete or malformed hints as requiring canonical discovery."""
@@ -555,6 +595,21 @@ class RepositoryFiles:
         if item is None or item.visibility is EvidenceVisibility.DENY:
             return None
         return item
+
+    def visible_root_names(self) -> Iterator[str]:
+        """Yield direct source-visible file names without descending into subtrees."""
+        with os.scandir(self._workspace) as entries:
+            for entry in entries:
+                if not entry.is_file(
+                    follow_symlinks=False
+                ) or not is_canonical_member_path(entry.name):
+                    continue
+                member = self.visible_file(entry.name)
+                if (
+                    member is not None
+                    and member.visibility is EvidenceVisibility.SOURCE
+                ):
+                    yield member.rel
 
     def visible_manifests(
         self,

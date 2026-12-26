@@ -134,6 +134,27 @@ recognizes a directory containing a regular `pyvenv.cfg` and a `bin` or
 A configuration template on its own does not exclude its directory. This check
 applies below the selected workspace root, including explicit path lookups.
 
+Whole-workspace profiles and full index preflight report
+`nested_checkout_count` from the directory markers encountered during
+discovery. Only source-visible checkout boundaries count. Discovery prunes
+their contents and reports no checkout names. A true
+`nested_checkout_bound_hit` means the count was capped at 4,096. A zero
+describes the discovery pass alone. Scoped profiles and incremental
+preflight omit workspace counts.
+
+`native_syntax_provider` reports the built-in provider's name and
+availability. Custom providers have unknown availability here. The field
+excludes free-form provider details. A configured provider can still fail
+to parse an individual member.
+
+Java and SQL have advisory outlines. Java recognizes single-line type
+and method headers and imports. Where available, native Java declarations
+supply scoped ranges. SQL recognizes simple names in single-line
+`CREATE` headers for tables, indexes, views, functions, triggers, schemas
+and sequences. These declarations can contribute name matches to overlap.
+They do not establish query behavior, resolved imports or complete syntax
+coverage.
+
 Language capabilities describe the admitted index. Python calls and references
 are bounded static observations. JavaScript and TypeScript declarations and
 module imports do not establish call edges or exact test callers. A complete
@@ -687,7 +708,7 @@ The resolved bound appears in `bounds.overlap_file_limit` and the overlap
 observation's `bounds.files`, and participates in the measurement and cursor
 identities. This compares early and late files within the same admitted sample;
 fetching further group or site previews cannot recover files outside that sample.
-Non-Python files with indexed functions, methods or classes contribute names. Each group spans multiple files.
+Non-Python files with indexed functions, methods or classes contribute names. Java type declarations and SQL objects can also contribute names. Each group spans multiple files.
 The response reports the first and last paths sampled, skip reasons, body
 limits and the groups and sites within the requested preview. The table
 shows shared terms, setting keys and the number of sites omitted by each
@@ -786,6 +807,31 @@ has preview rows on a continuation. Other families retain their totals.
 `bounds.overlap_continuation` gives zero-based offsets. No cursor extends
 the file, byte or body bounds. An omitted cursor means only that this page
 has no further continuation of that kind.
+
+## Additional Python observations
+
+`CodeMap.structure.absence(prefix, kind="definition", value="run")` checks
+an exact indexed Python symbol name under a file or directory. Use
+`kind="import"` for an exact indexed import target. For example,
+`from pkg import item` contributes `pkg.item`. These queries describe
+source-visible Python records in one synchronized generation. They cannot
+establish runtime bindings or absence outside that index.
+
+- A positive count with `qualified=False` is a lower bound.
+- `present=False` requires a nonempty qualified scope. Failed parses,
+  skipped files, discovery warnings, stale observations or a custom
+  provider prevent a negative claim. An unqualified zero returns
+  `present=None` and `count=None`.
+- Check the returned scope, repository identity and freshness before
+  comparing results. Live filesystem freshness can remain unknown.
+
+`CodeMap.structure.noncode_verifiers("docs/guide.md")` nominates nearby
+Python test paths for a source-visible indexed text member outside scripts.
+It checks the containing directory and up to two parents, including
+their `tests/` subtrees. Candidates must be parsed, source-visible
+`test_*.py` members with a test role. Up to 32 rows are shown by distance
+then path. Each includes the number omitted. Proximity cannot establish
+impact, ownership, test sufficiency or absence of tests.
 
 ## What the packet owns
 

@@ -381,6 +381,9 @@ mcp = [
 syntax = [
     { name = "tree-sitter-language-pack" },
 ]
+yaml = [
+    { name = "pyyaml" },
+]
 
 [package.dev-dependencies]
 hooks = [
@@ -396,6 +399,7 @@ test = [
     { name = "mcp" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "pyyaml" },
     { name = "tree-sitter-language-pack" },
 ]
 typing = [
@@ -403,6 +407,7 @@ typing = [
     { name = "pyright" },
     { name = "pytest" },
     { name = "pytest-cov" },
+    { name = "pyyaml" },
     { name = "tree-sitter-language-pack" },
     { name = "ty" },
     { name = "watchdog" },
@@ -413,9 +418,10 @@ requires-dist = [
     { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.2.0" },
     { name = "node-semver", specifier = ">=0.9.1" },
     { name = "packaging", specifier = ">=26.3" },
+    { name = "pyyaml", marker = "extra == 'yaml'", specifier = ">=6.0" },
     { name = "tree-sitter-language-pack", marker = "extra == 'syntax'", specifier = ">=0.13,<1" },
 ]
-provides-extras = ["mcp", "syntax"]
+provides-extras = ["mcp", "yaml", "syntax"]
 
 [package.metadata.requires-dev]
 hooks = [{ name = "pre-commit" }]
@@ -425,6 +431,7 @@ test = [
     { name = "mcp", specifier = ">=2.2.0" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-cov", specifier = ">=7.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "tree-sitter-language-pack" },
 ]
 typing = [
@@ -432,6 +439,7 @@ typing = [
     { name = "pyright" },
     { name = "pytest", specifier = ">=8.4" },
     { name = "pytest-cov", specifier = ">=7.0" },
+    { name = "pyyaml", specifier = ">=6.0" },
     { name = "tree-sitter-language-pack" },
     { name = "ty" },
     { name = "watchdog" },

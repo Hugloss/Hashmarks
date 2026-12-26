@@ -105,7 +105,11 @@ def _native_range_packet() -> dict[str, object]:
                     "syntax_unavailable_files": 0,
                     "parse_error_files": 0,
                     "indexed_call_edges": 0,
-                    "declaration_basis": "path-only-with-optional-native-ranges",
+                    "declaration_basis": (
+                        "advisory-outline-with-optional-native-ranges"
+                        if language == "java"
+                        else "path-only-with-optional-native-ranges"
+                    ),
                     "builtin_call_extraction": "not-emitted",
                     "relationship_completeness": "not-established",
                 }
@@ -188,6 +192,10 @@ def test_syntax_smoke_runs_exact_executable_in_isolated_generic_workspace(
     assert isinstance(native_ranges, dict)
     assert native_ranges["grammars"] == ["csharp", "java"]
     assert native_ranges["syntax_qualified_files"] is None
+    assert native_ranges["declaration_basis"] == {
+        "java": "advisory-outline-with-optional-native-ranges",
+        "csharp": "path-only-with-optional-native-ranges",
+    }
 
 
 @pytest.mark.parametrize("missing", [0, 1])

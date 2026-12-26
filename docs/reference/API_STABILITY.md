@@ -22,6 +22,34 @@ API and `scripts.promotion_gate` command are removed without compatibility
 aliases. Ruff requirements/configuration belong to `pyproject.toml`; tool
 execution receipts, release decisions and certification remain external.
 
+`with CodeMap.ephemeral(workspace) as repository:` constructs the usual
+components with disposable state and artifact storage. Leaving the block
+closes those resources and removes the temporary directory.
+
+`hashmarks.tree_identity(path)` reports a file revision or directory snapshot
+via local `RepositoryIdentity`. It retains the observation's freshness,
+hashed membership counts, literal exclusions and separate physical counts.
+`byte_count` and `entry_count` describe materialization, which can include
+walk-ignored descendants. The root must be a regular file or directory.
+Symlink roots and exclusions on single files are rejected.
+
+`hashmarks.canonical_packet_bytes` and `hashmarks.canonical_packet_json`
+encode finite JSON values with string keys in compact, sorted form. Each
+packet owner retains its own identity and validation rules.
+`hashmarks.producer_identity_matches(expected)` compares a supplied identity
+with the loaded implementation. A missing expectation returns `None`.
+
+`hashmarks.codemap.observe_manifest_family(root)` examines direct,
+source-visible project files. It reports names for `uv.lock`,
+`requirements.in` and up to 256 `requirements*.txt` files, with
+`requirements_omitted` for the remainder. These filenames do not prove
+which tools a project uses. The observer reads up to 256 KiB from an
+admitted `pyproject.toml` and reports the source revision, a `[project]`
+table and selected `[tool.poetry]`, `[tool.pdm]` and `[tool.rye]` tables.
+When the project table cannot be qualified, `pep621_project` is `None`.
+This observation cannot establish repository-wide absence or readiness
+for a conversion.
+
 `CodeMap.files` is already a read-only `RepositoryFiles` reference. The component
 can be constructed without CodeMap or storage, canonicalizes its workspace and
 explicit policy path once, and retains lexical member/symlink admission rules.
@@ -62,7 +90,7 @@ owns qualified member/range reads and returns detached public outline symbols.
 Its instruction-scope primitive consumes explicit paths. Query-based instruction
 seed selection remains Context composition, above Source and retrieval.
 
-Indexed JavaScript/TypeScript/Go/Rust declaration and import positions use physical
+Indexed JavaScript, TypeScript, Go, Rust, Java and SQL declaration and import positions use physical
 LF source lines, matching canonical Source observations. Unicode separators
 inside source strings or comments do not shift those positions, including
 advisory outlines when native ranges are unavailable. Symbol body reads use the

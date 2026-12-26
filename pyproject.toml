@@ -59,6 +59,7 @@ classifiers = [
 
 [project.optional-dependencies]
 mcp = ["mcp>=2.2.0"]
+yaml = ["pyyaml>=6.0"]
 # The range adapter uses the qualified bundled-grammar Python binding.
 syntax = ["tree-sitter-language-pack>=0.13,<1"]
 
@@ -67,6 +68,7 @@ test = [
     "mcp>=2.2.0",
     "pytest>=8.4",
     "pytest-cov>=7.0",
+    "pyyaml>=6.0",
     "tree-sitter-language-pack",
 ]
 lint = ["ruff>=0.12.0"]
