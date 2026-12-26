@@ -1,7 +1,7 @@
 """Member-only publication cannot establish the repository's verification scope."""
 
 from pathlib import Path
-from unittest.mock import ANY, patch
+from unittest.mock import patch
 
 import pytest
 from contract_assertions import assert_object, assert_records
@@ -19,6 +19,14 @@ def _repo(root: Path) -> None:
     (root / "test_owner.py").write_text(
         "from owner import widget\ndef test_widget(): assert widget() == 42\n"
     )
+
+
+def _check_incremental_discovery(cm: CodeMap, root: Path) -> None:
+    """The full walk must leave a usable baseline for the next new member."""
+    assert cm.index.has_discovery_baseline()
+    (root / "added.py").write_text("def added(): pass\n")
+    cm.index.reconcile_new_files()
+    assert "added.py" in cm.store.paths()
 
 
 @pytest.mark.parametrize("reopen", [False, True])
@@ -53,7 +61,8 @@ def test_scoped_source_then_repository_query_finds_the_existing_verifier(
             )
             assert relevance["candidate_count"] == 1
             assert assert_object(relevance["selected"])["path"] == "test_owner.py"
-            discover.assert_called_once_with(directories=ANY)
+            _check_incremental_discovery(cm, root)
+            discover.assert_called_once()
     finally:
         surface.close()
 
@@ -85,7 +94,8 @@ def test_full_then_partial_sync_survives_reopen_but_clean_resets_discovery(
                 ]
                 == "selected"
             )
-            discover.assert_called_once_with(directories=ANY)
+            _check_incremental_discovery(cm, root)
+            discover.assert_called_once()
 
 
 def test_pinned_partial_scope_cannot_prove_absence_or_change_the_generation(
