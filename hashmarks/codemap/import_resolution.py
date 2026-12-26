@@ -296,6 +296,12 @@ class _PythonCallInputs:
             _evicted, snapshot = self.snapshots.popitem(last=False)
             self.snapshot_bytes -= snapshot.size_bytes
 
+    def take_snapshots(self) -> dict[str, PythonSourceSnapshot]:
+        """Move the bounded memo to the remaining consumers of this read."""
+        snapshots, self.snapshots = self.snapshots, OrderedDict()
+        self.snapshot_bytes = 0
+        return snapshots
+
     def read(self, workspace: Path, path: str) -> PythonAstSnapshot:
         # A previous parser hit cannot establish readability for this request.
         previous = self.keys.get(path)

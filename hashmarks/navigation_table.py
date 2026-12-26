@@ -329,7 +329,7 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
     if parsing and (parsing["hits"] or parsing["misses"]):
         rows.append(
             f"Python parsing (included)  {parsing['miss_seconds'] * 1000:.2f} ms on misses  "
-            f"{parsing['hits']} tree hits  {parsing['misses']} misses  {parsing['streamed']} streamed"
+            f"{parsing['hits']} tree hits ({parsing.get('snapshot_hits', 0)} from callers)  {parsing['misses']} misses  {parsing['streamed']} streamed"
         )
         by_phase = cast("dict[str, dict[str, float]] | None", parsing.get("by_phase"))
         if by_phase:
@@ -337,7 +337,7 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
                 rows.append(
                     f"  {_safe(name.replace('_', ' ')):<26} "
                     f"{phase['miss_seconds'] * 1000:10.2f} ms on misses  "
-                    f"{phase['hits']} tree hits  {phase['misses']} misses  "
+                    f"{phase['hits']} tree hits ({phase.get('snapshot_hits', 0)} from callers)  {phase['misses']} misses  "
                     f"{phase['streamed']} streamed"
                 )
     return rows

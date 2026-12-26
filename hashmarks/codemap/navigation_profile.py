@@ -37,6 +37,7 @@ from .structural_locality_model import (
 
 if TYPE_CHECKING:
     from .decision_session import ReadScope
+    from .import_resolution import _PythonCallInputs
     from .structural_locality import RepositoryStructure
 
 MAX_NAVIGATION_TARGETS = 16
@@ -266,16 +267,11 @@ def _validated_target_snapshot(
 
 def _target_measurements(
     structure: RepositoryStructure,
-    selection: _Selection,
     targets: tuple[str, ...],
-    eligible: int,
-    fingerprint: str,
-    parser_provenance: Mapping[str, str],
+    key: tuple[object, ...],
+    inputs: _PythonCallInputs,
 ) -> tuple[list[dict[str, object]], dict[str, object], dict[str, int]]:
     """Reuse only derived rows, never evidence authority or a final packet."""
-    key = _target_cache_key(
-        structure, selection, targets, eligible, fingerprint, parser_provenance
-    )
     cached = _validated_target_snapshot(structure, key)
     if cached is not None:
         return cached
@@ -284,13 +280,14 @@ def _target_measurements(
     rows: list[dict[str, object]] = []
     symbols: dict[str, LocalityNode] = {}
     paths: set[str] = set()
-    reuse = LocalityReadReuse(require_parsed_source=True)
     with (
         structure.reads.diagnostic_phase("navigation.target_measurement"),
         structure.store.reconciliation_snapshot(),
-        structure.imports._observe_call_inputs() as inputs,
         observe_parse_phase("target_measurement"),
     ):
+        reuse = LocalityReadReuse(
+            require_parsed_source=True, caller_sources=inputs.snapshots
+        )
         target_paths = [locality_target_parts(target)[0] for target in targets]
         structure.store.preload_reconciliation_rows(target_paths)
         structure.reads.file_rows(target_paths)
@@ -354,9 +351,14 @@ def _profile(
             "navigation profile requires a published repository fingerprint"
         )
     parser_provenance = locality_parser_provenance(structure.index.range_provider)
-    rows, summary, line_bounds = _target_measurements(
+    key = _target_cache_key(
         structure, selection, targets, eligible, fingerprint, parser_provenance
     )
+    with structure.imports._observe_call_inputs() as inputs:
+        rows, summary, line_bounds = _target_measurements(
+            structure, targets, key, inputs
+        )
+        caller_sources = inputs.take_snapshots() if file_limit is not None else {}
     bounds: dict[str, object] = {
         "max_depth": 1,
         "call_limit_per_symbol": DEFAULT_CALL_LIMIT,
@@ -409,18 +411,22 @@ def _profile(
     if file_limit is not None:
         from .navigation_overlap import navigation_overlap
 
-        packet["overlap"] = navigation_overlap(
-            structure,
-            selection.prefix,
-            selection.targets,
-            selection_limit=selection.limit,
-            admitted_files=cast("int", coverage["admitted_files"]),
-            repository_identity="sha256:" + fingerprint,
-            cursor=cursor,
-            file_limit=file_limit,
-            preview=overlap_preview,
-            indexed_line_bounds=line_bounds,
-        )
+        try:
+            packet["overlap"] = navigation_overlap(
+                structure,
+                selection.prefix,
+                selection.targets,
+                selection_limit=selection.limit,
+                admitted_files=cast("int", coverage["admitted_files"]),
+                repository_identity="sha256:" + fingerprint,
+                cursor=cursor,
+                file_limit=file_limit,
+                preview=overlap_preview,
+                indexed_line_bounds=line_bounds,
+                caller_sources=caller_sources,
+            )
+        finally:
+            caller_sources.clear()
     with structure.reads.diagnostic_phase("navigation.evidence_identity"):
         return {**packet, "evidence_identity": locality_identity(packet)}
 

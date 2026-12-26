@@ -160,12 +160,19 @@ def test_forwarding_facts_survive_tree_eviction_without_pinning_the_tree(
     (tmp_path / "other.py").write_text("def other(): return 2\n")
     parsed: dict[str, tuple[weakref.ReferenceType[ast.AST], ...]] = {}
 
-    def observe_parse(raw: bytes, *, filename: str) -> ast.Module:
+    def observe_parse(
+        raw: bytes,
+        *,
+        filename: str,
+        snapshot: python_ast_cache.PythonSourceSnapshot | None = None,
+    ) -> ast.Module:
         if filename == "other.py":
             gc.collect()
             assert all(node() is None for node in parsed["owner.py"])
         assert filename not in parsed
-        tree = python_ast_cache.parse_python_ast(raw, filename=filename)
+        tree = python_ast_cache.parse_python_ast(
+            raw, filename=filename, snapshot=snapshot
+        )
         parsed[filename] = tuple(weakref.ref(node) for node in (tree, *tree.body))
         return tree
 
@@ -197,8 +204,15 @@ def test_ambiguous_matching_definitions_withhold_forwarding(
 ) -> None:
     (tmp_path / "owner.py").write_text("def owner(): return helper()\n")
 
-    def ambiguous(raw: bytes, *, filename: str) -> ast.Module:
-        tree = python_ast_cache.parse_python_ast(raw, filename=filename)
+    def ambiguous(
+        raw: bytes,
+        *,
+        filename: str,
+        snapshot: python_ast_cache.PythonSourceSnapshot | None = None,
+    ) -> ast.Module:
+        tree = python_ast_cache.parse_python_ast(
+            raw, filename=filename, snapshot=snapshot
+        )
         return ast.Module(body=tree.body * 2, type_ignores=[])
 
     with _codemap(tmp_path) as cm:
