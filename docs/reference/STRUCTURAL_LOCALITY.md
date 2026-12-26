@@ -381,13 +381,18 @@ reader deliberately left out of the tree cache. It is included in
 another tree lookup. The counters exclude synchronization and do not
 establish source freshness. Both sections show zero work when unused.
 
-When a phase made a parse lookup, `python_parsing.by_phase` repeats the
-same four counters for `target_measurement` and `overlap_analysis`
-only. Phase subtotals merge into the total above, so the total can
-exceed their sum when other accepted-read work parses Python (for
-example coverage or selection). Caller analysis reads through an
-operation-local snapshot memo keyed by path and revalidated by
-file identity and `syntax_key` on every read. Memo hits bypass
+`python_parsing.by_phase` reports the same four counters for each stage
+that made a lookup. Each lookup counts once, in the innermost active
+stage (`target_measurement` or `overlap_analysis`). The `other` row
+covers all remaining lookups in the accepted read. The integer counts
+sum to the totals above. Miss time is summed in nanoseconds before
+conversion to seconds. With no lookups, `by_phase` is empty. The
+breakdown includes no paths or source identities. A streamed overlap
+miss can protect retained target syntax from eviction, so the count
+alone cannot establish redundant work.
+
+Caller analysis reuses snapshots by path within a single read. It checks
+file identity and `syntax_key` on every lookup. Memo hits bypass
 `parse_python_ast` and therefore appear in neither `hits` nor `misses`.
 The memo retains at most 512 snapshots and 8 MiB of source input within
 the enclosing read. It never establishes freshness.

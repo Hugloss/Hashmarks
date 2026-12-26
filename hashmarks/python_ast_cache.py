@@ -55,12 +55,11 @@ class PythonSourceEncodingError(SyntaxError):
 
 
 @dataclass(slots=True)
-class _ParseCosts:
+class _ParseCounters:
     hits: int = 0
     misses: int = 0
     streamed: int = 0
     elapsed_ns: int = 0
-    phases: dict[str, _ParseCosts] = field(default_factory=dict)
 
     def record(self) -> dict[str, int | float]:
         return {
@@ -70,11 +69,43 @@ class _ParseCosts:
             "miss_seconds": self.elapsed_ns / 1e9,
         }
 
-    def absorb(self, other: _ParseCosts) -> None:
-        self.hits += other.hits
-        self.misses += other.misses
-        self.streamed += other.streamed
-        self.elapsed_ns += other.elapsed_ns
+
+class _ParseCosts:
+    """One counter per fixed phase. Each lookup writes to exactly one counter."""
+
+    def __init__(self) -> None:
+        self.phases = {
+            name: _ParseCounters()
+            for name in ("target_measurement", "overlap_analysis", "other")
+        }
+        self.active = self.phases["other"]
+
+    @property
+    def hits(self) -> int:
+        return sum(phase.hits for phase in self.phases.values())
+
+    @property
+    def misses(self) -> int:
+        return sum(phase.misses for phase in self.phases.values())
+
+    @property
+    def streamed(self) -> int:
+        return sum(phase.streamed for phase in self.phases.values())
+
+    @property
+    def elapsed_ns(self) -> int:
+        return sum(phase.elapsed_ns for phase in self.phases.values())
+
+    def phase_records(self) -> dict[str, dict[str, int | float]]:
+        return {
+            name: phase.record()
+            for name, phase in self.phases.items()
+            if phase.hits or phase.misses
+        }
+
+    def record(self) -> dict[str, object]:
+        totals = _ParseCounters(self.hits, self.misses, self.streamed, self.elapsed_ns)
+        return {**totals.record(), "by_phase": self.phase_records()}
 
 
 @dataclass(slots=True)
@@ -130,31 +161,19 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
 
 
 @contextmanager
-def observe_parse_phase(phase: str) -> Iterator[_ParseCosts]:
-    """Record one phase's parse costs inside an enclosing diagnostics observer.
-
-    Without an enclosing observer this is a no-op, so production reads keep
-    the zero-cost ``costs is None`` path. With one, the phase counts are
-    merged into the enclosing total on exit and retained by that observer
-    under ``phase`` for the diagnostics owner to report.
-    """
+def observe_parse_phase(phase: str) -> Iterator[_ParseCounters]:
+    """Attribute lookups to the innermost phase of the current observer."""
     trees = _source_trees.get()
-    costs = _ParseCosts()
     if trees is None or not trees.active or trees.costs is None:
-        yield costs
+        yield _ParseCounters()
         return
-    previous = trees.costs
-    trees.costs = costs
+    costs = trees.costs
+    previous = costs.active
+    costs.active = costs.phases.get(phase, costs.phases["other"])
     try:
-        yield costs
+        yield costs.active
     finally:
-        trees.costs = previous
-        previous.absorb(costs)
-        stored = previous.phases.get(phase)
-        if stored is None:
-            previous.phases[phase] = costs
-        else:
-            stored.absorb(costs)
+        costs.active = previous
 
 
 def parse_phase_costs() -> dict[str, dict[str, int | float]]:
@@ -162,11 +181,7 @@ def parse_phase_costs() -> dict[str, dict[str, int | float]]:
     trees = _source_trees.get()
     if trees is None or trees.costs is None:
         return {}
-    return {
-        name: costs.record()
-        for name, costs in sorted(trees.costs.phases.items())
-        if costs.hits or costs.misses or costs.streamed
-    }
+    return trees.costs.phase_records()
 
 
 def python_ast_signature() -> str:
@@ -240,7 +255,9 @@ def parse_python_ast(
     key = (python_ast_signature(), text)
     trees = _source_trees.get()
     cached = trees.get(key) if trees is not None else None
-    costs = trees.costs if trees is not None else None
+    costs = (
+        trees.costs.active if trees is not None and trees.costs is not None else None
+    )
     if cached is not None:
         if costs is not None:
             costs.hits += 1
