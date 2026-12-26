@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation diagnostics now show Python parse misses by input size and distinguish first, repeated and unclassified inputs. Overlap can reuse caller syntax from another path after verifying the current bytes and grammar.
 - Navigation diagnostics now break down Python export source time into metadata checks, file reads, parsing and other work. Lookups reuse prepared absolute paths and grammar signature formatting while rechecking the file and runtime inputs.
 - Navigation reuses a member's policy decision during each freshness check and avoids repeated artifact-key encoding. Diagnostics separate admission, digest and artifact preparation time. Each visit still checks the filesystem and parser.
 - Caller analysis reuses complete Python export bindings from the same parsed module. Navigation diagnostics now count reused bindings and ordered walks and separate freshness, source and binding time.

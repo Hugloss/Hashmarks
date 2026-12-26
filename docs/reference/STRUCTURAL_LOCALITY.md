@@ -448,7 +448,7 @@ returned. A bound that prevents binding construction yields no projection.
 by `parse_python_ast` during the accepted read, including overlap work.
 `hits` counts matching trees. Its subset `snapshot_hits` counts lookups
 that missed the session tree cache and borrowed a completed caller parse
-for the same path, exact UTF-8 input and grammar. `misses` counts attempts
+for the exact UTF-8 input and grammar, even at another path. `misses` counts attempts
 to qualify and parse an uncached input, including failures. `miss_seconds` measures that
 work in seconds. `streamed` counts successful misses that the overlap
 reader deliberately left out of the tree cache. It is included in
@@ -465,6 +465,39 @@ conversion to seconds. With no lookups, `by_phase` is empty. The
 breakdown includes no paths or source identities. A streamed overlap
 miss can protect retained target syntax from eviction, so the count
 alone cannot establish redundant work.
+
+### Which parser inputs repeat?
+
+Inspect `diagnostics.accepted_read.python_parsing.inputs`. The table
+shows **All parse inputs** and **Export parse inputs**. JSON provides
+`total`, `exports` and `by_phase`. The export subset counts only misses
+while obtaining export source and syntax. It overlaps the phase totals.
+An empty object means no misses were observed in that scope.
+
+Each miss compares its grammar and SHA-256 of the unnormalized UTF-8
+input with earlier misses anywhere in this accepted read. Different
+paths can match. A BOM, different line endings or a changed grammar
+make distinct inputs. Hits do not count as earlier misses. The phase
+that incurs a repeat records it, even when the first miss occurred in
+another phase.
+
+| Field | Meaning |
+| --- | --- |
+| `misses`, `bytes`, `seconds` | Attempts, input bytes including repeats, and time qualifying and parsing them |
+| `max_bytes`, `failures` | Largest single input and failed attempts |
+| `first_misses` | First tracked occurrences within this read |
+| `repeated` | Misses, bytes and seconds for previously tracked inputs |
+| `unclassified` | Misses, bytes and seconds without a retained comparison key |
+| `by_size` | Misses, bytes and seconds by input size, omitting unused bands |
+
+Size bands are empty, 1–4,096, 4,097–16,384, 16,385–65,536 and over
+65,536 bytes. The tracker keeps at most 4,096 keys. Once full, known
+repeats remain recognizable. New keys and grammar labels over 512
+characters count as unclassified. First, repeated and unclassified
+counts sum to misses. Failed attempts also appear in those counts.
+Repeated misses can reflect eviction, deliberate streaming or repeated
+failures. They do not prove that reuse would have been safe. No text,
+paths or fingerprints appear in the report.
 
 Caller analysis reuses snapshots by path within a single read. It checks
 file identity and `syntax_key` on every lookup. Direct memo hits bypass

@@ -394,13 +394,29 @@ def _shapes(facts: _Observations) -> list[OverlapGroup]:
 
 
 def _sample_sources(
-    snapshots: dict[str, PythonSourceSnapshot] | None, rows: Mapping[str, object]
+    snapshots: dict[str, PythonSourceSnapshot] | None,
+    rows: Mapping[str, Mapping[str, object]],
+    hints: Mapping[str, str] | None,
 ) -> dict[str, PythonSourceSnapshot]:
-    """Discard out-of-sample callers before the one-pass overlap walk."""
+    """Route existing caller trees to matching sample paths without reading files."""
     if not snapshots:
         return {}
+    candidates = {
+        digest: snapshots[path]
+        for path, digest in (hints or {}).items()
+        if path in snapshots and digest
+    }
     for unused in snapshots.keys() - rows.keys():
         del snapshots[unused]
+    # At most one reference per sample path, no new snapshots or trees.
+    # A stale or colliding hint cannot bypass the exact-text and grammar
+    # check in parse_python_ast after this path's own live source read.
+    if candidates:
+        for path, row in rows.items():
+            if path not in snapshots and row["language"] == "python":
+                candidate = candidates.get(str(row.get("file_digest")))
+                if candidate is not None:
+                    snapshots[path] = candidate
     return snapshots
 
 
@@ -570,6 +586,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     preview: str | None = None,
     indexed_line_bounds: Mapping[str, int] | None = None,
     caller_sources: dict[str, PythonSourceSnapshot] | None = None,
+    digest_hints: Mapping[str, str] | None = None,
 ) -> dict[str, object]:
     """Compare the bounded directory sample or files containing explicit targets."""
     file_limit = validate_overlap_file_limit(file_limit)
@@ -656,7 +673,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         # One pass over distinct paths. Avoid displacing target trees with
         # single-use parses, but allow repeated content to share a new tree.
         facts = _Observations(
-            caller_sources=_sample_sources(caller_sources, rows),
+            caller_sources=_sample_sources(caller_sources, rows, digest_hints),
             python_digest_counts=Counter(
                 str(row.get("file_digest"))
                 for row in rows.values()
