@@ -198,3 +198,23 @@ def test_qualified_functions_keep_nested_handler_and_match_suites(
     first, second = functions["Worker.run.fallback"]
     assert isinstance(first, ast.FunctionDef)
     assert isinstance(second, ast.AsyncFunctionDef)
+
+
+def test_grammar_format_reuse_is_bound_to_runtime_inputs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    from hashmarks import python_ast_cache as syntax
+
+    runtime = SimpleNamespace(
+        implementation=SimpleNamespace(name="demo"), version_info=(3, 11, 0)
+    )
+    monkeypatch.setattr(syntax, "sys", runtime)
+    first = syntax.python_ast_signature()
+    assert first == "hashmarks.python-source.v3:demo:3.11.0"
+    assert syntax.python_ast_signature() is first
+    runtime.version_info = (3, 11, 1)
+    assert syntax.python_ast_signature() == "hashmarks.python-source.v3:demo:3.11.1"
+    runtime.implementation.name = "other"
+    assert syntax.python_ast_signature() == "hashmarks.python-source.v3:other:3.11.1"

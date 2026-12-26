@@ -13,7 +13,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 from weakref import WeakKeyDictionary
 
-from hashmarks.python_ast_cache import iter_python_child_nodes
+from hashmarks.python_ast_cache import PythonSourceCosts, iter_python_child_nodes
 
 from .model import symbol_occurrence_parts
 
@@ -92,8 +92,11 @@ class ExportCosts:
     source_ns: int = 0
     binding_ns: int = 0
 
-    def record(self) -> dict[str, int | float]:
+    source: PythonSourceCosts = field(default_factory=PythonSourceCosts)
+
+    def record(self) -> dict[str, object]:
         return {
+            "source_detail": self.source.record(self.source_ns),
             "requests": self.requests,
             "reuses": self.reuses,
             "walks": self.walks,

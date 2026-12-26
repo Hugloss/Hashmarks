@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Navigation diagnostics now break down Python export source time into metadata checks, file reads, parsing and other work. Lookups reuse prepared absolute paths and grammar signature formatting while rechecking the file and runtime inputs.
 - Navigation reuses a member's policy decision during each freshness check and avoids repeated artifact-key encoding. Diagnostics separate admission, digest and artifact preparation time. Each visit still checks the filesystem and parser.
 - Caller analysis reuses complete Python export bindings from the same parsed module. Navigation diagnostics now count reused bindings and ordered walks and separate freshness, source and binding time.
 - Python callers can query exact indexed symbol and import occurrences and inspect nearby tests for non-code files. Incomplete searches preserve uncertainty.

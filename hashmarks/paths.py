@@ -15,6 +15,19 @@ def native_file_path(value: str | Path) -> Path:
     return value
 
 
+def absolute_file_path(value: str | Path) -> tuple[str, Path]:
+    """Prepare a lexical absolute spelling and native path without resolving links."""
+    raw = os.fspath(value)
+    absolute = os.path.abspath(raw)
+    if (
+        not isinstance(value, str)
+        and type(value) is _NATIVE_PATH_TYPE
+        and raw == absolute
+    ):
+        return absolute, value
+    return absolute, Path(absolute)
+
+
 def _name_and_suffix(path: str) -> tuple[str, str]:
     member = PurePath(path)
     return member.name, member.suffix

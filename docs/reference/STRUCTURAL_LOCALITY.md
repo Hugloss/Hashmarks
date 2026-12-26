@@ -394,6 +394,40 @@ request. Package conflict checks remain in the enclosing export time.
 Parser time can overlap source time. None of these counts establishes
 whether a caller or export exists.
 
+To see where `source_seconds` went, run
+`hashmarks navigation-profile --path hashmarks --limit 16 --overlap --diagnostics --table`.
+The JSON equivalent is `accepted_read.python_exports.source_detail`.
+It covers only the source and syntax step of export observations in
+the accepted read. It is empty when that step did no work.
+
+| Field | What it measures |
+| --- | --- |
+| `metadata_checks`, `metadata_seconds` | File identity probes and their elapsed seconds, including failed probes and post-read checks |
+| `lookups`, `forced_lookups` | Source lookup attempts after a metadata probe, including retries, and the subset bypassing cached source |
+| `source_cache_hits` | Lookups answered without entering the file reader |
+| `read_attempts`, `read_seconds` | Attempts to read file bytes and their elapsed seconds, including failures |
+| `bytes_read`, `unstable_reads` | Raw bytes returned, including bytes discarded on a race, and reads whose before and after identities differed |
+| `path_reuses` | Source requests that reused an already absolute native path for metadata checks |
+| `grammar_checks`, `signature_builds` | Runtime grammar signature requests and formatting operations during this step |
+| `snapshot_reuses` | Lookups served by a revalidated caller snapshot |
+| `tree_hits`, `parse_misses` | Session tree hits and uncached parser attempts, including failed parses |
+| `parse_seconds`, `longest_parse_seconds` | Total time qualifying and parsing misses and the longest single miss, in seconds |
+| `failures` | Export source requests that could not supply a parsed snapshot |
+| `other_seconds` | Remaining source time, including path preparation, decoding, hashing and cache bookkeeping |
+
+The four intervals `metadata_seconds`, `read_seconds`, `parse_seconds`
+and `other_seconds` sum to `source_seconds` before rounding. The longest
+miss is included in parse time. A large single miss can dominate elapsed
+time, which includes interpreter pauses. The timer cannot identify the
+cause of a pause. The same parses also appear in `python_parsing`.
+
+Compare `read_attempts` with `lookups` to see how often a lookup needs
+bytes. Compare `parse_misses` with `snapshot_reuses` to see how often
+caller analysis needs new syntax. A file read can still reuse a caller
+snapshot after checking its identity and exact syntax key. The hit counts
+at different layers therefore overlap. The first lookup of a caller path
+still checks readability, even with a warm process cache.
+
 For repeated Python caller work, inspect `accepted_read.python_call_facts`.
 These costs are included in target measurement. They refer to source-local
 binding facts used to qualify calls, including callers that remain unresolved.
