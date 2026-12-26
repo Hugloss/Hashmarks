@@ -363,8 +363,12 @@ class RepositoryFiles:
         if decision is None:
             return None
         path = self._spelled_path(key)
+        if path.is_symlink() or not path.is_file():
+            return None
+        # is_file follows links. Confirm the leaf itself is still regular
+        # and within budget after that probe, even for an identical target.
         size = _regular_file_size(path)
-        if size is None or size > max_bytes or path.is_symlink() or not path.is_file():
+        if size is None or size > max_bytes:
             return None
         if self._policy is not policy:
             policy = self._policy

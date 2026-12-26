@@ -271,3 +271,36 @@ def test_policy_replacement_before_publication_aborts_member_write(
         assert not cm.store.symbol("replacement")
         with pytest.raises(FileNotFoundError):
             cm.source.outline(rel)
+
+
+def test_leaf_replaced_during_regular_file_probe_cannot_supply_a_digest(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "workspace"
+    root.mkdir()
+    member = root / "member.py"
+    member.write_text("def observed(): pass\n")
+    replacement = tmp_path / "replacement.py"
+    replacement.write_bytes(member.read_bytes())
+    original = Path.is_file
+
+    def replace_leaf(path: Path) -> bool:
+        if path == member and not member.is_symlink():
+            member.unlink()
+            try:
+                member.symlink_to(replacement)
+            except (OSError, NotImplementedError):
+                pytest.skip("symlinks unavailable")
+        return original(path)
+
+    with CodeMap.ephemeral(root) as cm:
+        cm.index.sync()
+        with (
+            patch.object(Path, "is_file", replace_leaf),
+            patch.object(cm.file_store, "digest", side_effect=AssertionError),
+        ):
+            assert cm.index.needs_reconcile(member.name)
+            assert member.is_symlink()
+            assert not cm.index.is_current(member.name)
+            cm.index.reconcile_path(member.name)
+        assert cm.store.file_row(member.name) is None
