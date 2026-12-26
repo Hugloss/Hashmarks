@@ -143,21 +143,32 @@ def _artifact_key_parts(
 
 
 def _artifact_key(file_digest: str, language: str, grammar: str, parser: str) -> str:
-    # Share only bounded parser metadata. The provider has already been
-    # sampled for this grammar, and the current digest is always JSON encoded.
     metadata = (language, grammar, parser, CODEMAP_SCHEMA)
-    parts = None
     if type(file_digest) is str and all(
         type(item) is str and len(item) <= 512 for item in metadata
     ):
-        parts = _artifact_key_parts(*metadata)
+        if len(file_digest) <= 128:
+            return _cached_artifact_key(file_digest, metadata, _ARTIFACT_KEY_DOMAIN)
+        return _encode_artifact_key(file_digest, metadata, _ARTIFACT_KEY_DOMAIN)
+    payload = _artifact_payload(file_digest, *metadata)
+    return hashlib.sha256(_ARTIFACT_KEY_DOMAIN + payload).hexdigest()
+
+
+def _encode_artifact_key(
+    file_digest: str, metadata: tuple[str, str, str, str], domain: bytes
+) -> str:
+    parts = _artifact_key_parts(*metadata)
     if parts is None:
         payload = _artifact_payload(file_digest, *metadata)
     else:
         before, after = parts
         payload = before + json.dumps(file_digest).encode("utf-8") + after
-    # Retire workspace rows with coerced, invalid or lost source coordinates.
-    return hashlib.sha256(_ARTIFACT_KEY_DOMAIN + payload).hexdigest()
+    return hashlib.sha256(domain + payload).hexdigest()
+
+
+# Only the pure encoding is shared. The live digest and provider signature
+# have already been sampled, and schema and domain are part of the key.
+_cached_artifact_key = lru_cache(maxsize=256)(_encode_artifact_key)
 
 
 def matches_artifact_key(binding: ArtifactBinding, key: str, *, path: str) -> bool:

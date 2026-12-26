@@ -304,7 +304,19 @@ presence. RepositoryIndex still decides whether the path needs reconciliation
 against live admission, metadata and parser inputs. Full rows used by
 navigation and overlap retain their normal DecisionScope lifetime.
 
-The same view can retain up to 512 exact visible-symbol searches, 8,192
+For one reconciliation visit, RepositoryFiles returns the checked regular
+file and its policy visibility together. A policy replacement during the
+live probes requires a new decision. Each visit repeats the parent, marker,
+leaf, workspace resolution and digest checks. No admission result carries
+over to another visit.
+
+The parser can retain up to 256 artifact addresses keyed by the exact
+digest, language, grammar, parser signature, schema and domain. Digest
+strings over 128 characters or metadata fields over 512 characters bypass
+that cache. Callers still sample the current digest and provider signature
+before looking up the address. Reusing the encoding cannot qualify a file.
+
+The SQLite view can retain up to 512 exact visible-symbol searches, 8,192
 candidate rows and 4 MiB of UTF-8 text across keys and rows. These limits
 are independent of decoded path groups. The key includes query spelling,
 path scope and requested limit. The store keeps the entire ordered probe,

@@ -347,6 +347,22 @@ class RepositoryFiles:
             return None
         return decision
 
+    def _regular_member(self, key: str) -> tuple[Path, EvidenceVisibility] | None:
+        """Qualify one normalized index member, keeping every live leaf probe."""
+        policy = self._policy
+        decision = self._admitted_decision(key, check_leaf=False)
+        if decision is None:
+            return None
+        path = self._spelled_path(key)
+        if _tree_exclusion(path) or path.is_symlink() or not path.is_file():
+            return None
+        # A policy refresh during the probes replaces the loaded policy.
+        if self._policy is not policy:
+            decision = self.decide(key)
+            if not decision.index:
+                return None
+        return path, decision.evidence_visibility
+
     def relative_path(self, path: Path) -> str | None:
         # Walked directories normally have exactly the workspace's component
         # spelling. Avoid building intermediate parents to find that prefix.

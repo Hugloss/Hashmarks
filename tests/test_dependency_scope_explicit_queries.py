@@ -5,6 +5,7 @@ import pytest
 from contract_assertions import assert_text
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap import repository_file_discovery as discovery
 
 
 def _write(path: Path, content: str) -> None:
@@ -109,14 +110,15 @@ def test_explicit_query_retires_historical_pruned_dependency_row(
     rel = dependency.relative_to(tmp_path).as_posix()
 
     with CodeMap(tmp_path, artifact_db=tmp_path / "artifacts.sqlite3") as codemap:
-        original = codemap.files.is_admitted
-        monkeypatch.setattr(codemap.files, "is_admitted", lambda _rel: True)
-        historical = codemap.source.outline(rel)
-        assert historical["path"] == rel
-        assert rel in codemap.store.paths()
-        generation_before = codemap.store.generation()
-
-        monkeypatch.setattr(codemap.files, "is_admitted", original)
+        # Simulate the older pruning policy while still checking the real file.
+        with monkeypatch.context() as previous:
+            previous.setattr(
+                discovery, "_PRUNE_DIRS", discovery._PRUNE_DIRS - {".venv"}
+            )
+            historical = codemap.source.outline(rel)
+            assert historical["path"] == rel
+            assert rel in codemap.store.paths()
+            generation_before = codemap.store.generation()
         with pytest.raises(FileNotFoundError, match="not indexed"):
             codemap.source.outline(rel)
         assert rel not in codemap.store.paths()

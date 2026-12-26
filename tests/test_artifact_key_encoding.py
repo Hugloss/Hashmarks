@@ -106,3 +106,34 @@ def test_oversized_metadata_bypasses_reuse() -> None:
         patch.object(providers, "_cached_versions", side_effect=AssertionError),
     ):
         assert provider.signature("python") is not None
+
+
+def test_repeated_digest_keeps_live_provider_and_bounded_encoding() -> None:
+    provider = TreeSitterRangeProvider()
+    cache = parsers._cached_artifact_key
+    cache.cache_clear()
+    try:
+        with patch.object(
+            provider, "signature", side_effect=["one", "one", "two"]
+        ) as sample:
+            keys = [
+                parsers.artifact_key_for(
+                    "digest", "typescript", range_provider=provider, path="owner.tsx"
+                )
+                for _ in range(3)
+            ]
+        assert sample.call_count == 3
+        assert keys[0] == keys[1] != keys[2]
+        assert cache.cache_info().hits == 1
+        assert keys[2] == _reference(
+            "digest", "typescript", "tsx", parsers.NODE_PARSER + "+two"
+        )
+        for n in range(300):
+            parsers._artifact_key(str(n), "python", "python", "parser")
+        assert cache.cache_info().currsize == 256
+        with patch.object(parsers, "_cached_artifact_key", side_effect=AssertionError):
+            for digest, parser in (("x" * 129, "p"), ("x", "p" * 513)):
+                args = (digest, "go", "go", parser)
+                assert parsers._artifact_key(*args) == _reference(*args)
+    finally:
+        cache.cache_clear()

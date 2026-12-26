@@ -26,6 +26,7 @@ from .parsers import (
     parser_configuration_identity,
 )
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
+from .reconciliation_costs import current_reconciliation_costs
 from .repository_file_discovery import (
     DirectoryStamps,
     DiscoveryCounts,
@@ -1349,10 +1350,10 @@ class RepositoryIndex(IndexWatchMixin):
         """Return whether durable file evidence still matches current workspace bytes."""
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.file_row(rel)
-        path = self.files._spelled_path(rel)
         try:
-            if row is None or self._path_unavailable(rel, path):
+            if row is None or (member := self.files._regular_member(rel)) is None:
                 return False
+            path, _ = member
             actual = self.file_store.digest(
                 path, workspace=self.workspace, relative_path=rel, force=True
             ).hash
@@ -1360,26 +1361,32 @@ class RepositoryIndex(IndexWatchMixin):
             return False
         return actual == str(row["file_digest"] or "")
 
-    def _path_unavailable(self, rel: str, path: Path) -> bool:
-        return (
-            not self.files.is_admitted(rel) or path.is_symlink() or not path.is_file()
-        )
-
     def needs_reconcile(self, relpath: str) -> bool:
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.reconciliation_row(rel)
-        path = self.files._spelled_path(rel)
-        if self._path_unavailable(rel, path):
+        costs = current_reconciliation_costs.get()
+        start = time.perf_counter_ns() if costs is not None else 0
+        member = self.files._regular_member(rel)
+        if costs is not None:
+            costs.checks += 1
+            costs.admission_ns += time.perf_counter_ns() - start
+        if member is None:
             return row is not None
+        path, visibility = member
         language = _language_for_path(path)
         if language is None:
             return False
-        decision = self.files.decide(rel)
+        start = time.perf_counter_ns() if costs is not None else 0
         digest = self.file_store.digest(
             path,
             workspace=self.workspace,
             relative_path=rel,
         )
+        if costs is not None:
+            costs.digests += 1
+            now = time.perf_counter_ns()
+            costs.digest_ns += now - start
+            start = now
         expected_artifact = artifact_key_for(
             digest.hash,
             language,
@@ -1387,6 +1394,8 @@ class RepositoryIndex(IndexWatchMixin):
             path=rel,
         )
         module_name = _module_name(rel, self._python_import_roots) or ""
+        if costs is not None:
+            costs.artifact_ns += time.perf_counter_ns() - start
         return not (
             row is not None
             and self._sync_file_reusable(
@@ -1394,7 +1403,7 @@ class RepositoryIndex(IndexWatchMixin):
                 row,
                 digest_hash=digest.hash,
                 expected_artifact=expected_artifact,
-                visibility=decision.evidence_visibility,
+                visibility=visibility,
                 module_name=module_name,
             )
         )
@@ -1445,13 +1454,13 @@ class RepositoryIndex(IndexWatchMixin):
     def _reconcile_member(self, rel: str) -> bool:
         if not self.needs_reconcile(rel):
             return False
-        path = self.files._spelled_path(rel)
-        if self._path_unavailable(rel, path):
+        member = self.files._regular_member(rel)
+        if member is None:
             return bool(self.store.delete_paths((rel,)))
+        path, visibility = member
         language = _language_for_path(path)
         if language is None:
             return False
-        decision = self.files.decide(rel)
         digest = self.file_store.digest(
             path, workspace=self.workspace, relative_path=rel
         )
@@ -1460,7 +1469,7 @@ class RepositoryIndex(IndexWatchMixin):
             rel,
             artifact,
             module_name=_module_name(rel, self._python_import_roots),
-            visibility=decision.evidence_visibility,
+            visibility=visibility,
             index_surface=self._index_surface_for_path(rel),
         )
         return True

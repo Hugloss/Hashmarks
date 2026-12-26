@@ -1950,6 +1950,27 @@ every enclosing stage. Hashmarks leaves interpreter collection policy
 unchanged. Use the complete request and ordered work counts when
 assessing these nested timings.
 
+## Export freshness after PR #638
+
+The wide 16-target production profile on frozen `d090152` made 4,024
+export observations on 198 paths. Both versions performed the same
+26,157 lstat and 24,412 stat probes in order during those observations,
+including workspace resolution. They produced identical ordered export
+results with 19 ambiguous outcomes. The full request retained all 4,677
+reconciliation checks and 1,862 visible-symbol requests.
+
+The updated observer evaluated policy 4,024 times instead of 8,048.
+It still checked the member digest and sampled the parser signature
+4,024 times. Replaying the same ordered export paths through
+`ensure_current` with preloaded index rows and an initially empty
+artifact-key cache required 198 encodings and 3,826 reuses.
+
+Across 20 alternating pairs on CPython 3.14.8, median elapsed time for
+that isolated freshness replay fell from 294.49 to 240.78 ms with
+19 faster pairs. Both sides checked live metadata 4,024 times per
+replay. This isolates repeated validation on an unchanged checkout.
+It excludes parsing, selection and other profile work.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

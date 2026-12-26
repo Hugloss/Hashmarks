@@ -124,3 +124,62 @@ def test_non_native_inputs_keep_host_spelling_and_native_io(tmp_path: Path) -> N
             assert store.digest_many(
                 [(value, path.name)], workspace=tmp_path, force=True
             ) == {path.name: expected}
+
+
+def test_reconciliation_rechecks_every_admission_and_digest(
+    tmp_path: Path,
+) -> None:
+    rel = "src/member.py"
+    path = tmp_path / rel
+    path.parent.mkdir()
+    path.write_text("value = 1\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.file_store
+        with (
+            cm.store.reconciliation_snapshot(),
+            patch.object(cm.files, "decide", wraps=cm.files.decide) as decide,
+            patch.object(store, "_metadata", wraps=store._metadata) as metadata,
+            patch.object(
+                Path, "is_symlink", autospec=True, side_effect=Path.is_symlink
+            ) as links,
+            patch.object(
+                Path, "is_file", autospec=True, side_effect=Path.is_file
+            ) as regular,
+        ):
+            for _ in range(3):
+                assert not cm.index.needs_reconcile("./src/member.py")
+            assert [call.args[0] for call in decide.call_args_list] == [rel] * 3
+            for probe in (links, regular, metadata):
+                assert [call.args[0] for call in probe.call_args_list].count(path) == 3
+            marker = path.parent / ".git"
+            marker.mkdir()
+            assert cm.index.needs_reconcile(rel)
+            assert metadata.call_count == 3
+            marker.rmdir()
+            assert not cm.index.needs_reconcile(rel)
+            assert metadata.call_count == 4
+
+
+@pytest.mark.parametrize("rule", ['visibility="outline"', "index=false"])
+def test_policy_replacement_during_leaf_probe_invalidates_admission(
+    tmp_path: Path,
+    rule: str,
+) -> None:
+    rel = "member.py"
+    path = tmp_path / rel
+    path.write_text("value = 1\n")
+    policy = tmp_path / ".hashmarks-context.toml"
+    original = Path.is_file
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+
+        def refresh(leaf: Path) -> bool:
+            if leaf == path:
+                policy.write_text(f'[[rule]]\npattern="{rel}"\n{rule}\n')
+                assert cm.files.refresh_policy()
+            return original(leaf)
+
+        with patch.object(Path, "is_file", refresh):
+            assert cm.index.needs_reconcile(rel)
+        assert cm.index.needs_reconcile(rel)
