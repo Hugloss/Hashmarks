@@ -427,21 +427,35 @@ def _unique_paths(paths: list[Path]) -> list[Path]:
     return result
 
 
+def _checkout_only_docs() -> set[Path]:
+    """Share the exact document exclusions with git archive, without requiring Git."""
+    attributes = ROOT / "docs" / ".gitattributes"
+    if not attributes.is_file():
+        # A previously exported source tree already omits these files.
+        return set()
+    return {
+        Path("docs") / line.removesuffix(" export-ignore")
+        for line in attributes.read_text(encoding="utf-8").splitlines()
+        if line.endswith(" export-ignore")
+    }
+
+
 def _sdist_members() -> list[Path]:
     """Return the intentional public source-distribution surface.
 
     The source archive includes the build backend, product, documentation,
-    examples and qualification guides. Raw receipts, replay scripts, tests
-    and benchmarks stay in the repository.
+    examples and public qualification guides. Checkout-only reports, raw
+    receipts, replay scripts, tests and benchmarks stay in the repository.
     """
     candidates = [relative for relative in _SDIST_FILES if (ROOT / relative).is_file()]
+    checkout_only = _checkout_only_docs()
     for rel in _SDIST_DIRECTORIES:
         source = ROOT / rel
         if not source.is_dir():
             continue
         for path in sorted(source.rglob("*")):
             relative = _admitted_sdist_path(path)
-            if relative is not None:
+            if relative is not None and relative not in checkout_only:
                 candidates.append(relative)
     candidates.extend(_license_file_paths(_project_metadata()))
     return _unique_paths(candidates)

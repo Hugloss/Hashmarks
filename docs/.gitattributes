@@ -1,0 +1,14 @@
+# Exact checkout-only paths shared by git archive and the source distribution.
+.gitattributes export-ignore
+README.md export-ignore
+qualification/CLASSIFICATION_METHOD_OBSERVATIONS_20261214.md export-ignore
+qualification/LEARNING_APP_NAVIGATION_RESWEEP.md export-ignore
+qualification/NAVIGATION_ARTIFACT_DECODE_REUSE_20261214.md export-ignore
+qualification/NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md export-ignore
+qualification/NAVIGATION_OVERLAP_SHARED_EVIDENCE_20261214.md export-ignore
+qualification/NAVIGATION_PROFILE_COVERAGE.md export-ignore
+qualification/NAVIGATION_PROFILE_CPU_ATTRIBUTION_20261214.md export-ignore
+qualification/NAVIGATION_PROFILE_E2E_BENCHMARK_20261214.md export-ignore
+qualification/NAVIGATION_PROFILE_RELATIONSHIP_FOLLOWUP.md export-ignore
+qualification/NAVIGATION_PROFILE_SELF_DOGFOOD_0_38_0.md export-ignore
+qualification/NAVIGATION_RESWEEP_INTEGRATION.md export-ignore
