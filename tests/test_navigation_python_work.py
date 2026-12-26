@@ -20,6 +20,7 @@ from hashmarks.codemap import (
 from hashmarks.codemap import python_call_bindings as calls
 from hashmarks.codemap.import_resolution import _PythonCallInputs
 from hashmarks.codemap.python_bindings import PythonBindings
+from hashmarks.codemap.repository_file_discovery import RepositoryFiles
 from hashmarks.navigation_table import navigation_table
 
 
@@ -290,15 +291,16 @@ def test_call_input_snapshot_memo_survives_source_cache_clear_and_invalidates(
 ) -> None:
     _write(tmp_path, "caller.py", "def entry(): return 1\n")
     inputs = _PythonCallInputs()
-    first = inputs.read(tmp_path, "caller.py")
+    files = RepositoryFiles(tmp_path)
+    first = inputs.read(files, "caller.py")
     syntax.clear_ast_cache()
     # The stable-source cache is gone, but the operation-local memo still
     # returns the same parsed snapshot after revalidating its syntax key.
-    assert inputs.read(tmp_path, "caller.py") is first
+    assert inputs.read(files, "caller.py") is first
     assert inputs.reusable
     _write(tmp_path, "caller.py", "def entry(): return 42\n")
     syntax.clear_ast_cache()
-    changed = inputs.read(tmp_path, "caller.py")
+    changed = inputs.read(files, "caller.py")
     assert changed is not first
     assert "42" in changed.source
     assert not inputs.reusable
@@ -319,12 +321,13 @@ def test_replaced_caller_with_identical_bytes_keeps_current_identity(
     tmp_path: Path,
 ) -> None:
     inputs = _PythonCallInputs()
+    files = RepositoryFiles(tmp_path)
     for name in ("caller.py", "replacement.py"):
         _write(tmp_path, name, "def entry(): return 1\n")
-    first = inputs.read(tmp_path, "caller.py")
+    first = inputs.read(files, "caller.py")
     path = tmp_path / "caller.py"
     (tmp_path / "replacement.py").replace(path)
-    second = inputs.read(tmp_path, "caller.py")
+    second = inputs.read(files, "caller.py")
     assert second.identity != first.identity
     assert second.identity == syntax.read_python_source(path, fresh=True).identity
 
@@ -365,9 +368,10 @@ def test_caller_handoff_moves_only_bounded_survivors(
     monkeypatch.setattr(import_resolution, "_MAX_CACHED_CALL_INPUTS", 3)
     monkeypatch.setattr(import_resolution, "_MAX_CALL_SNAPSHOT_BYTES", 4)
     inputs = _PythonCallInputs()
+    files = RepositoryFiles(tmp_path)
     for name, value in (("a.py", "a=1"), ("b.py", "b=2"), ("c.py", ""), ("d.py", "")):
         _write(tmp_path, name, value)
-        inputs.read(tmp_path, name)
+        inputs.read(files, name)
     assert inputs.snapshot_bytes == 3
     assert not inputs.reusable
     memo = inputs.snapshots

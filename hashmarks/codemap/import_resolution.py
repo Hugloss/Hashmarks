@@ -10,6 +10,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field
 from itertools import islice, pairwise
 from pathlib import Path, PurePosixPath
+from time import perf_counter_ns
 from typing import TYPE_CHECKING
 
 from hashmarks.paths import is_canonical_member_path
@@ -28,6 +29,7 @@ from .python_call_bindings import (
 from .python_exports import (
     AllExportStatus,
     PythonExportBinding,
+    current_export_costs,
     python_class_export_binding,
     python_export_bindings,
     python_import_alias_targets,
@@ -42,6 +44,7 @@ if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot, PythonSourceSnapshot
 
     from .python_binding_scope import SubmoduleImport
+    from .repository_file_discovery import RepositoryFiles
     from .repository_source import RepositorySource
 
 
@@ -302,14 +305,15 @@ class _PythonCallInputs:
         self.snapshot_bytes = 0
         return snapshots
 
-    def read(self, workspace: Path, path: str) -> PythonAstSnapshot:
+    def read(self, files: RepositoryFiles, path: str) -> PythonAstSnapshot:
         # A previous parser hit cannot establish readability for this request.
         previous = self.keys.get(path)
-        source = read_python_source(workspace / path, fresh=previous is None)
+        member = files._spelled_path(path)
+        source = read_python_source(member, fresh=previous is None)
         if previous is not None and source.syntax_key != previous:
             # The cached parse and the first stable read disagree.
             self.reusable = False
-            source = read_python_source(workspace / path, fresh=True)
+            source = read_python_source(member, fresh=True)
         if previous is not None:
             memoized = self.snapshots.get(path)
             if (
@@ -365,7 +369,7 @@ class RepositoryImports:
         if inputs is None or not inputs.active:
             return read_python_ast(self.workspace / path)
         try:
-            return inputs.read(self.workspace, path)
+            return inputs.read(self.files, path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             inputs.reusable = False
             raise
@@ -646,7 +650,7 @@ class RepositoryImports:
         if snapshot is None:
             return True
         exports = python_export_bindings(
-            os.path.abspath(os.fspath(self.workspace / owner)),
+            os.path.abspath(self.files._spelled_path(owner)),
             snapshot.identity,
             snapshot.tree,
         )
@@ -1013,17 +1017,31 @@ class RepositoryImports:
         """Project binding and declaration facts from one stable AST snapshot."""
         if not exported_name:
             return PythonExportBinding("unknown")
+        costs = current_export_costs()
+        started = perf_counter_ns() if costs is not None else 0
         self.source.ensure_current(facade_path)
+        if costs is not None:
+            checked = perf_counter_ns()
+            costs.freshness_ns += checked - started
+            started = checked
         try:
             snapshot = self._read_python_ast(facade_path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return PythonExportBinding("unknown")
+        finally:
+            if costs is not None:
+                loaded = perf_counter_ns()
+                costs.source_ns += loaded - started
+                started = loaded
         exports = python_export_bindings(
-            os.path.abspath(os.fspath(self.workspace / facade_path)),
+            os.path.abspath(self.files._spelled_path(facade_path)),
             snapshot.identity,
             snapshot.tree,
         )
-        observed = exports.binding(exported_name, before_line=before_line)
+        observed = exports.binding(exported_name, before_line=before_line, costs=costs)
+        if costs is not None:
+            costs.requests += 1
+            costs.binding_ns += perf_counter_ns() - started
         if facade_path.endswith("/__init__.py") and (
             observed.declaration is not None or observed.kind == "reexport"
         ):

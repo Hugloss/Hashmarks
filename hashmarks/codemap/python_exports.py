@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import ast
 from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
+from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import cached_property
@@ -75,12 +77,60 @@ class PythonExportBinding:
         ]
 
 
+# Retain a small working set even for modules with many authored names.
+_MAX_EXPORT_RESULTS = 64
+
+
+@dataclass(slots=True)
+class ExportCosts:
+    """Exclusive components of navigation export observations, without names."""
+
+    requests: int = 0
+    reuses: int = 0
+    walks: int = 0
+    freshness_ns: int = 0
+    source_ns: int = 0
+    binding_ns: int = 0
+
+    def record(self) -> dict[str, int | float]:
+        return {
+            "requests": self.requests,
+            "reuses": self.reuses,
+            "walks": self.walks,
+            "freshness_seconds": self.freshness_ns / 1e9,
+            "source_seconds": self.source_ns / 1e9,
+            "binding_seconds": self.binding_ns / 1e9,
+        }
+
+
+_export_costs: ContextVar[ExportCosts | None] = ContextVar(
+    "python_export_costs", default=None
+)
+
+
+def current_export_costs() -> ExportCosts | None:
+    return _export_costs.get()
+
+
+@contextmanager
+def observe_export_costs() -> Iterator[ExportCosts]:
+    costs = ExportCosts()
+    token = _export_costs.set(costs)
+    try:
+        yield costs
+    finally:
+        _export_costs.reset(token)
+
+
 @dataclass(frozen=True)
 class PythonExportBindings:
     """Read-only binding syntax within one already parsed file snapshot."""
 
     body: tuple[ast.stmt, ...]
     _class: ast.ClassDef | None = None
+    _resolved: dict[str, PythonExportBinding] = field(
+        default_factory=dict, init=False, repr=False, compare=False
+    )
     _classes: dict[ast.ClassDef, PythonExportBindings] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -148,15 +198,42 @@ class PythonExportBindings:
         return False
 
     def binding(
-        self, name: str, *, before_line: int | None = None
+        self,
+        name: str,
+        *,
+        before_line: int | None = None,
+        costs: ExportCosts | None = None,
     ) -> PythonExportBinding:
         # This owner describes import syntax. The call and binding observers
         # qualify actual member writes, including aliases and shadowing, against
         # the same snapshot. A same-spelled receiver alone proves no mutation.
         if name in self._globals:
             return PythonExportBinding("ambiguous")
-        statements = self.body if "*" in self._by_name else self._by_name.get(name, ())
-        return _export_binding(statements, name, self.writes, before_line=before_line)
+        if before_line is None and (cached := self._resolved.get(name)) is not None:
+            if costs is not None:
+                costs.reuses += 1
+            return cached
+        wildcard = "*" in self._by_name
+        statements = self.body if wildcard else self._by_name.get(name)
+        if not statements:
+            return PythonExportBinding("unknown")
+        if costs is not None:
+            costs.walks += 1
+        binding = _export_binding(
+            statements, name, self.writes, before_line=before_line
+        )
+        # Cache only complete module syntax. Package conflicts and caller
+        # qualification are always checked outside this index.
+        if (
+            self._class is None
+            and not wildcard
+            and before_line is None
+            and binding.kind != "unknown"
+        ):
+            with _export_lock:
+                if len(self._resolved) < _MAX_EXPORT_RESULTS:
+                    self._resolved[name] = binding
+        return binding
 
 
 # Do not extend a parsed module's lifetime with a second strong cache key.
@@ -265,7 +342,7 @@ def _binding_children(node: ast.AST) -> Iterator[ast.AST]:
         return iter((node.args,))
     if isinstance(node, ast.comprehension):
         return chain((node.iter,), node.ifs)
-    return ast.iter_child_nodes(node)
+    return iter_python_child_nodes(node)
 
 
 def _binding_nodes(node: ast.AST) -> Iterator[ast.AST]:
