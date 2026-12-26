@@ -19,6 +19,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from .paths import absolute_file_path
+from .python_parse_inputs import ParseInputs
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -113,6 +114,7 @@ current_source_costs: ContextVar[PythonSourceCosts | None] = ContextVar(
 
 @dataclass(slots=True)
 class _ParseCounters:
+    phase: str = "other"
     hits: int = 0
     snapshot_hits: int = 0
     misses: int = 0
@@ -134,10 +136,11 @@ class _ParseCosts:
 
     def __init__(self) -> None:
         self.phases = {
-            name: _ParseCounters()
+            name: _ParseCounters(phase=name)
             for name in ("target_measurement", "overlap_analysis", "other")
         }
         self.active = self.phases["other"]
+        self.inputs = ParseInputs()
 
     @property
     def hits(self) -> int:
@@ -174,7 +177,11 @@ class _ParseCosts:
             streamed=self.streamed,
             elapsed_ns=self.elapsed_ns,
         )
-        return {**totals.record(), "by_phase": self.phase_records()}
+        return {
+            **totals.record(),
+            "by_phase": self.phase_records(),
+            "inputs": self.inputs.record(),
+        }
 
 
 @dataclass(slots=True)
@@ -235,6 +242,7 @@ def observe_parse_costs() -> Iterator[_ParseCosts]:
         yield costs
     finally:
         trees.costs = previous
+        costs.inputs.clear_keys()
 
 
 @contextmanager
@@ -346,9 +354,8 @@ def parse_python_ast(
     key = (python_ast_signature(), text)
     trees = _source_trees.get()
     cached = trees.get(key, snapshot) if trees is not None else None
-    costs = (
-        trees.costs.active if trees is not None and trees.costs is not None else None
-    )
+    observer = trees.costs if trees is not None else None
+    costs = observer.active if observer is not None else None
     source_costs = current_source_costs.get()
     if cached is not None:
         if costs is not None:
@@ -356,7 +363,7 @@ def parse_python_ast(
         if source_costs is not None:
             source_costs.tree_hits += 1
         return cached
-    tree = _parse_uncached(text, source, filename, costs, source_costs)
+    tree = _parse_uncached(key, source, filename, observer, source_costs)
     if trees is not None and retain_on_miss:
         trees.retain(key, tree)
     elif costs is not None:
@@ -365,14 +372,16 @@ def parse_python_ast(
 
 
 def _parse_uncached(
-    text: str,
+    key: tuple[str, str],
     source: str | bytes,
     filename: str,
-    costs: _ParseCounters | None,
+    observer: _ParseCosts | None,
     source_costs: PythonSourceCosts | None,
 ) -> ast.Module:
     """Time qualification and parsing once, including failed attempts."""
-    timed = costs is not None or source_costs is not None
+    grammar, text = key
+    timed = observer is not None or source_costs is not None
+    failed = True
     started = perf_counter_ns() if timed else 0
     try:
         qualify_python_source_encoding(
@@ -380,13 +389,29 @@ def _parse_uncached(
         )
         if text.startswith("\ufeff"):
             raw = source if isinstance(source, bytes) else text.encode("utf-8")
-            return _bom_tree(raw, filename)
-        return ast.parse(text, filename=filename)
+            tree = _bom_tree(raw, filename)
+        else:
+            tree = ast.parse(text, filename=filename)
+        failed = False
+        return tree
     finally:
         elapsed = perf_counter_ns() - started if timed else 0
-        if costs is not None:
-            costs.misses += 1
-            costs.elapsed_ns += elapsed
+        if observer is not None:
+            observer.active.misses += 1
+            observer.active.elapsed_ns += elapsed
+            raw = (
+                source
+                if isinstance(source, bytes)
+                else str.encode(text, "utf-8", "surrogatepass")
+            )
+            observer.inputs.observe(
+                python_syntax_key(raw, grammar=grammar),
+                len(raw),
+                elapsed,
+                phase=observer.active.phase,
+                export=source_costs is not None,
+                failed=failed,
+            )
         if source_costs is not None:
             source_costs.parse_misses += 1
             source_costs.parse_ns += elapsed

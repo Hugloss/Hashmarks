@@ -1997,6 +1997,35 @@ median longest parse took 18.9 ms. Median total time for the diagnostic
 profile fell from 7.371 to 7.289 seconds with seven faster pairs.
 Median peak RSS was 268.16 vs 268.22 MiB.
 
+## Parse input sizes and repeats after PR #640
+
+The wide 16-target production profile on frozen `25f4cdf` showed that
+all 66 export misses were first occurrences in the accepted read. They
+covered 1,093,857 UTF-8 bytes. The largest input was 68,257 bytes.
+The following medians cover five runs with diagnostics on CPython 3.14.8.
+
+| Export input bytes | Misses | Total bytes | Median parse time |
+| --- | ---: | ---: | ---: |
+| Empty | 1 | 0 | <0.1 ms |
+| 1–4,096 | 7 | 16,789 | 3.0 ms |
+| 4,097–16,384 | 37 | 366,753 | 107.7 ms |
+| 16,385–65,536 | 20 | 642,058 | 136.0 ms |
+| Over 65,536 | 1 | 68,257 | 11.4 ms |
+
+Across all phases, 496 misses covered 495 distinct inputs. The sole
+repeat was empty source at a different path in overlap analysis.
+Sharing the already parsed caller tree removed that miss. All 495
+remaining inputs were classified as first occurrences. The 7,207,977
+input bytes, 69,713 filesystem probes, 4,679 revision checks and 19
+ambiguous export outcomes stayed the same. Avoiding one empty parse
+does not establish an end-to-end speedup.
+
+A separate synthetic comparison used 48 packages whose initializers
+had nonempty copies in the overlap sample. With the default tree cache,
+overlap misses fell from 33 to 1. The remaining repeat was a 61-byte
+target. The two profiles agreed after accounting for implementation
+identity, and store read counts matched.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

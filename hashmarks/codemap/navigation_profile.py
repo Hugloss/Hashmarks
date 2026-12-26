@@ -270,6 +270,7 @@ def _target_measurements(
     targets: tuple[str, ...],
     key: tuple[object, ...],
     inputs: _PythonCallInputs,
+    digest_hints: dict[str, str] | None,
 ) -> tuple[list[dict[str, object]], dict[str, object], dict[str, int]]:
     """Reuse only derived rows, never evidence authority or a final packet."""
     cached = _validated_target_snapshot(structure, key)
@@ -302,6 +303,8 @@ def _target_measurements(
             rows.append(row)
             symbols.update((node["symbol_id"], node) for node in nodes)
             paths.update(verifiers)
+        if digest_hints is not None and inputs.snapshots:
+            digest_hints.update(structure.store.retained_reconciliation_digests())
     summary: dict[str, object] = {
         "symbol_count": len(symbols),
         "file_count": len({node["path"] for node in symbols.values()}),
@@ -351,12 +354,16 @@ def _profile(
             "navigation profile requires a published repository fingerprint"
         )
     parser_provenance = locality_parser_provenance(structure.index.range_provider)
-    key = _target_cache_key(
-        structure, selection, targets, eligible, fingerprint, parser_provenance
-    )
+    digest_hints: dict[str, str] | None = {} if file_limit is not None else None
     with structure.imports._observe_call_inputs() as inputs:
         rows, summary, line_bounds = _target_measurements(
-            structure, targets, key, inputs
+            structure,
+            targets,
+            _target_cache_key(
+                structure, selection, targets, eligible, fingerprint, parser_provenance
+            ),
+            inputs,
+            digest_hints,
         )
         caller_sources = inputs.take_snapshots() if file_limit is not None else {}
     bounds: dict[str, object] = {
@@ -424,6 +431,7 @@ def _profile(
                 preview=overlap_preview,
                 indexed_line_bounds=line_bounds,
                 caller_sources=caller_sources,
+                digest_hints=digest_hints,
             )
         finally:
             caller_sources.clear()

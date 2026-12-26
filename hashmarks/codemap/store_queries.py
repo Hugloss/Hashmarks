@@ -199,6 +199,16 @@ class WorkspaceMapQueryMixin:
             if missing:
                 rows.update(self.file_reuse_rows(sorted(missing)[:remaining]))
 
+    def retained_reconciliation_digests(self) -> dict[str, str]:
+        """Copy only digest hints already present in the bounded read snapshot."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            inputs = self._reconciliation_inputs
+            if inputs is None:
+                return {}
+            return {path: row[0] for path, row in inputs.files.items()}
+
     def reconciliation_row(self, path: str) -> sqlite3.Row | FileReuseRow | None:
         """The caller must still check live admission, digest and parser identity."""
         if TYPE_CHECKING:
