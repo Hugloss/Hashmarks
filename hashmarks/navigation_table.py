@@ -317,6 +317,16 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
     calls = cast("dict[str, float]", read.get("python_call_facts"))
     parsing = cast("dict[str, float]", read.get("python_parsing"))
     rows = []
+    exports = cast("dict[str, float]", read.get("python_exports"))
+    if exports and (exports["requests"] or exports["freshness_seconds"]):
+        rows.extend(
+            [
+                f"Python exports (included)  {exports['requests']} binding requests  {exports['reuses']} reused  {exports['walks']} ordered walks",
+                f"  Freshness {exports['freshness_seconds'] * 1000:.2f} ms  "
+                f"source {exports['source_seconds'] * 1000:.2f} ms  "
+                f"binding {exports['binding_seconds'] * 1000:.2f} ms",
+            ]
+        )
     if calls and calls["requests"]:
         rows.extend(
             [

@@ -1922,6 +1922,34 @@ peak RSS moved from 228.83 to 228.85 MiB. The existing source-byte and
 entry limits stayed fixed. Warm repeats already reused both projections
 and took 162.11 vs 163.21 ms at the median over 64 pairs.
 
+## Python export observations after PR #636
+
+On frozen `7337f20`, the 16 production targets and wide overlap sample
+produced 4,034 export observations for 416 distinct combinations of
+path, name and line cutoff. Reusing the module's completed bindings
+served 3,136 requests. Another 583 names had no indexed statement in
+their wildcard-free scope. Ordered walks fell from 4,034 to 315.
+The ordered export results matched, including 15 ambiguous results.
+Both implementations made all 4,034 freshness and syntax checks, 219
+package conflict checks and 1,588 visible-symbol requests.
+
+Eight alternating pairs on CPython 3.14.8 used fresh processes and
+copies of the same populated index. Median target measurement fell
+from 3.862 to 3.731 seconds and improved in every pair. Median total
+time fell from 7.063 to 6.918 seconds with seven faster pairs. Median
+peak RSS was 229.84 vs 229.82 MiB. Across 64 warm pairs, median total
+time was 165.90 vs 165.66 ms.
+
+The inclusive call-resolution timer rose from 2.449 to 2.658 seconds
+and export observation from 0.984 to 1.219 seconds. The new export
+breakdown measured medians of 379 ms checking freshness, 686 ms
+obtaining source and syntax, and 87 ms looking up bindings. A separate
+trace observed a major Python garbage collection during parsing shift
+from reverse references into export observation. Its time counts in
+every enclosing stage. Hashmarks leaves interpreter collection policy
+unchanged. Use the complete request and ordered work counts when
+assessing these nested timings.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

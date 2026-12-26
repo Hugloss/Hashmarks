@@ -9,6 +9,7 @@ from hashmarks.python_ast_cache import observe_parse_costs
 
 from .python_binding_scope import observe_scope_costs
 from .python_call_bindings import observe_call_costs
+from .python_exports import observe_export_costs
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -76,6 +77,7 @@ def diagnosed_profile(
         with (
             observe_scope_costs() as costs,
             observe_call_costs() as calls,
+            observe_export_costs() as exports,
             observe_parse_costs() as parsing,
         ):
             profile = measure(scope)
@@ -88,6 +90,7 @@ def diagnosed_profile(
             {
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
+                "python_exports": exports.record(),
                 "python_parsing": parsing.record(),
             },
         )

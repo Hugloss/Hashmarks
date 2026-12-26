@@ -376,6 +376,24 @@ list reaches its limit. A missing stage did no recorded work. Reusing the
 measured targets gives an empty `target_work` object. No names, paths,
 source text or call arguments are included in these aggregates.
 
+Within `export_observation`, `accepted_read.python_exports` separates
+the cost of rechecking source from the cost of resolving names.
+
+| Field | What it measures during the accepted read |
+| --- | --- |
+| `requests` | Binding lookups after obtaining a readable Python snapshot |
+| `reuses` | Requests served by a complete binding for this module and name |
+| `walks` | Requests that evaluated statements in source order |
+| `freshness_seconds` | Seconds spent checking that the indexed member is current |
+| `source_seconds` | Seconds spent obtaining the parsed snapshot, including failed reads and parsing |
+| `binding_seconds` | Seconds spent getting the export index and looking up the binding |
+
+A name missing from a wildcard-free index requires neither reuse nor a
+walk. An unavailable source can contribute read time without a binding
+request. Package conflict checks remain in the enclosing export time.
+Parser time can overlap source time. None of these counts establishes
+whether a caller or export exists.
+
 For repeated Python caller work, inspect `accepted_read.python_call_facts`.
 These costs are included in target measurement. They refer to source-local
 binding facts used to qualify calls, including callers that remain unresolved.

@@ -104,3 +104,49 @@ def test_call_input_bound_only_disables_target_reuse(tmp_path: Path) -> None:
         with patch.object(import_resolution, "_MAX_CACHED_CALL_INPUTS", 0):
             assert cm.structure.navigation_profile([_OWNER]) == expected
             assert cm.structure._navigation_target_snapshot is None
+
+
+def test_export_reuse_still_checks_package_conflicts_and_readability(
+    tmp_path: Path,
+) -> None:
+    path = "pkg/__init__.py"
+    _write(tmp_path, path, "def publish(): pass\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        imports = cm.structure.imports
+        observe = imports._python_export_observation
+        with (
+            imports._observe_call_inputs(),
+            patch.object(
+                cm.source, "ensure_current", wraps=cm.source.ensure_current
+            ) as check,
+            patch.object(
+                imports, "_loads_package_member", side_effect=[False, True, False]
+            ) as conflicts,
+        ):
+            first = observe(path, "publish")
+            assert first.kind == "local"
+            assert observe(path, "publish").kind == "ambiguous"
+            with patch.object(imports, "_read_python_ast", side_effect=PermissionError):
+                assert observe(path, "publish").kind == "unknown"
+            assert observe(path, "publish") is first
+            assert conflicts.call_count == 3
+            assert check.call_count == 4
+
+
+def test_repeated_export_after_same_size_edit_observes_new_target(
+    tmp_path: Path,
+) -> None:
+    path = "facade.py"
+    _write(tmp_path, path, "from left import publish\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        imports = cm.structure.imports
+        with imports._observe_call_inputs() as inputs:
+            first = imports._python_export_observation(path, "publish")
+            assert first.targets == ("left.publish",)
+            assert imports._python_export_observation(path, "publish") is first
+            _write(tmp_path, path, "from west import publish\n")
+            changed = imports._python_export_observation(path, "publish")
+            assert changed.targets == ("west.publish",)
+            assert not inputs.reusable
