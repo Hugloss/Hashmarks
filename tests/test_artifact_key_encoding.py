@@ -52,6 +52,7 @@ def test_unique_digests_share_only_metadata_and_resample_provider() -> None:
             parsers, "_artifact_payload", wraps=parsers._artifact_payload
         ) as encode,
     ):
+        parsers._cached_artifact_key.cache_clear()
         parsers._artifact_key_parts.cache_clear()
         for i in range(128):
             digest = f"member-{i}"

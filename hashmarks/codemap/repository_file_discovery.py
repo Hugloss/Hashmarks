@@ -5,7 +5,7 @@ import os
 import stat
 from collections import deque
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path, PurePath
 from typing import TypeVar
@@ -200,6 +200,15 @@ class _AdmittedRepositoryFile:
     size: int
 
 
+@dataclass(frozen=True, slots=True)
+class _RegularMember:
+    """One reconciliation visit, bound to the policy that admitted it."""
+
+    path: Path
+    visibility: EvidenceVisibility
+    policy: ContextPolicy = field(repr=False)
+
+
 class RepositoryFiles:
     """Own repository admission, visible traversal and the loaded context policy.
 
@@ -347,21 +356,30 @@ class RepositoryFiles:
             return None
         return decision
 
-    def _regular_member(self, key: str) -> tuple[Path, EvidenceVisibility] | None:
-        """Qualify one normalized index member, keeping every live leaf probe."""
+    def _regular_member(self, key: str, *, max_bytes: int) -> _RegularMember | None:
+        """Recheck parents, regular-file size and visibility for one index visit."""
         policy = self._policy
         decision = self._admitted_decision(key, check_leaf=False)
         if decision is None:
             return None
         path = self._spelled_path(key)
-        if _tree_exclusion(path) or path.is_symlink() or not path.is_file():
+        size = _regular_file_size(path)
+        if size is None or size > max_bytes or path.is_symlink() or not path.is_file():
             return None
-        # A policy refresh during the probes replaces the loaded policy.
         if self._policy is not policy:
+            policy = self._policy
             decision = self.decide(key)
             if not decision.index:
                 return None
-        return path, decision.evidence_visibility
+        return _RegularMember(path, decision.evidence_visibility, policy)
+
+    def _policy_changed(self, member: _RegularMember) -> bool:
+        """A reloaded policy invalidates any in-flight use of the old decision."""
+        return member.policy is not self._policy
+
+    def _require_current_policy(self, member: _RegularMember) -> None:
+        if self._policy_changed(member):
+            raise RuntimeError("context policy changed during member reconciliation")
 
     def relative_path(self, path: Path) -> str | None:
         # Walked directories normally have exactly the workspace's component

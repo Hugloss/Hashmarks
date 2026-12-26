@@ -1351,36 +1351,37 @@ class RepositoryIndex(IndexWatchMixin):
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.file_row(rel)
         try:
-            if row is None or (member := self.files._regular_member(rel)) is None:
+            if row is None:
                 return False
-            path, _ = member
+            member = self.files._regular_member(rel, max_bytes=self.max_index_bytes)
+            if member is None or member.visibility.value != row["evidence_visibility"]:
+                return False
             actual = self.file_store.digest(
-                path, workspace=self.workspace, relative_path=rel, force=True
+                member.path, workspace=self.workspace, relative_path=rel, force=True
             ).hash
         except OSError:
             return False
-        return actual == str(row["file_digest"] or "")
+        return not self.files._policy_changed(member) and actual == row["file_digest"]
 
     def needs_reconcile(self, relpath: str) -> bool:
         rel = normalize_relative_path(relpath, allow_root=False)
         row = self.store.reconciliation_row(rel)
         costs = current_reconciliation_costs.get()
         start = time.perf_counter_ns() if costs is not None else 0
-        member = self.files._regular_member(rel)
+        member = self.files._regular_member(rel, max_bytes=self.max_index_bytes)
         if costs is not None:
             costs.checks += 1
             costs.admission_ns += time.perf_counter_ns() - start
         if member is None:
             return row is not None
-        path, visibility = member
-        language = _language_for_path(path)
+        language = _language_for_path(member.path)
+        if self.files._policy_changed(member):
+            return True
         if language is None:
             return False
         start = time.perf_counter_ns() if costs is not None else 0
         digest = self.file_store.digest(
-            path,
-            workspace=self.workspace,
-            relative_path=rel,
+            member.path, workspace=self.workspace, relative_path=rel
         )
         if costs is not None:
             costs.digests += 1
@@ -1403,15 +1404,16 @@ class RepositoryIndex(IndexWatchMixin):
                 row,
                 digest_hash=digest.hash,
                 expected_artifact=expected_artifact,
-                visibility=visibility,
+                visibility=member.visibility,
                 module_name=module_name,
             )
+            and not self.files._policy_changed(member)
         )
 
     def reconcile_path(
         self, relpath: str, *related: str, expected_generation: int | None = None
     ) -> int:
-        """Publish related member changes together without discovering subtrees."""
+        """Reconcile selected members unless the discovery scope itself changed."""
         members = tuple(
             dict.fromkeys(
                 normalize_relative_path(path, allow_root=False)
@@ -1422,8 +1424,10 @@ class RepositoryIndex(IndexWatchMixin):
             Path(rel).name == "pyproject.toml"
             or self.files.discovery_prefix(rel) != rel
             for rel in members
+        ) or self._persisted_analysis_scope_requires_full_discovery(
+            self._analysis_scope_conformance()
         ):
-            # Packaging and environment markers affect more than one row.
+            # Scope changes must publish the generation the next read will use.
             return self.sync(
                 members, expected_generation=expected_generation
             ).generation
@@ -1454,22 +1458,24 @@ class RepositoryIndex(IndexWatchMixin):
     def _reconcile_member(self, rel: str) -> bool:
         if not self.needs_reconcile(rel):
             return False
-        member = self.files._regular_member(rel)
+        member = self.files._regular_member(rel, max_bytes=self.max_index_bytes)
         if member is None:
             return bool(self.store.delete_paths((rel,)))
-        path, visibility = member
-        language = _language_for_path(path)
+        language = _language_for_path(member.path)
         if language is None:
             return False
+        self.files._require_current_policy(member)
         digest = self.file_store.digest(
-            path, workspace=self.workspace, relative_path=rel
+            member.path, workspace=self.workspace, relative_path=rel
         )
-        artifact, _ = self._parse_or_reuse(rel, path, language, digest.hash)
+        self.files._require_current_policy(member)
+        artifact, _ = self._parse_or_reuse(rel, member.path, language, digest.hash)
+        self.files._require_current_policy(member)
         self.store.set_file(
             rel,
             artifact,
             module_name=_module_name(rel, self._python_import_roots),
-            visibility=visibility,
+            visibility=member.visibility,
             index_surface=self._index_surface_for_path(rel),
         )
         return True

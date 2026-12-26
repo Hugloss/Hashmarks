@@ -183,3 +183,91 @@ def test_policy_replacement_during_leaf_probe_invalidates_admission(
         with patch.object(Path, "is_file", refresh):
             assert cm.index.needs_reconcile(rel)
         assert cm.index.needs_reconcile(rel)
+
+
+@pytest.mark.parametrize("stage", ["language", "digest", "artifact"])
+@pytest.mark.parametrize("rule", ['visibility="deny"', "index=false"])
+def test_refresh_during_reconciliation_cannot_return_old_outline(
+    tmp_path: Path, stage: str, rule: str
+) -> None:
+    from unittest.mock import DEFAULT
+
+    from hashmarks.codemap import indexing_lifecycle as index
+
+    rel = "member.py"
+    (tmp_path / rel).write_text("def observed(): pass\n")
+    policy = tmp_path / ".hashmarks-context.toml"
+    with CodeMap.ephemeral(tmp_path) as cm:
+        cm.index.sync()
+        owner, name = {
+            "language": (index, "_language_for_path"),
+            "digest": (cm.file_store, "digest"),
+            "artifact": (index, "artifact_key_for"),
+        }[stage]
+
+        def refresh_once(*args: object, **kwargs: object) -> object:
+            if not policy.exists():
+                policy.write_text(f'[[rule]]\npattern="{rel}"\n{rule}\n')
+                assert cm.files.refresh_policy()
+            return DEFAULT
+
+        with (
+            patch.object(
+                owner, name, wraps=getattr(owner, name), side_effect=refresh_once
+            ),
+            pytest.raises((PermissionError, FileNotFoundError)),
+        ):
+            cm.source.outline(rel)
+        assert policy.exists()
+
+
+def test_explicit_reconciliation_respects_discovery_size_bound(tmp_path: Path) -> None:
+    path = tmp_path / "module.py"
+    path.write_text("pass\n")
+    with CodeMap.ephemeral(tmp_path, max_index_bytes=16) as cm:
+        cm.index.sync()
+        path.write_text("def oversized(): pass\n")
+        with patch.object(cm.file_store, "digest", side_effect=AssertionError):
+            assert not cm.index.is_current(path.name)
+            assert cm.index.needs_reconcile(path.name)
+            with pytest.raises(FileNotFoundError):
+                cm.source.outline(path.name)
+        assert cm.store.file_row(path.name) is None
+        cm.index.sync()
+        with pytest.raises(FileNotFoundError):
+            cm.source.outline(path.name)
+
+
+def test_policy_replacement_before_publication_aborts_member_write(
+    tmp_path: Path,
+) -> None:
+    from unittest.mock import DEFAULT
+
+    rel = "member.py"
+    source = tmp_path / rel
+    source.write_text("def initial(): pass\n")
+    with CodeMap.ephemeral(tmp_path) as cm:
+        initial = cm.index.sync()
+        source.write_text("def replacement(): pass\n")
+
+        def deny(*args: object, **kwargs: object) -> object:
+            (tmp_path / ".hashmarks-context.toml").write_text(
+                '[[rule]]\npattern="member.py"\nindex=false\n'
+            )
+            assert cm.files.refresh_policy()
+            return DEFAULT
+
+        with (
+            patch.object(
+                cm.index,
+                "_parse_or_reuse",
+                wraps=cm.index._parse_or_reuse,
+                side_effect=deny,
+            ),
+            pytest.raises(RuntimeError, match="context policy changed"),
+        ):
+            cm.index.reconcile_path(rel)
+        assert cm.store.generation() == initial.generation
+        assert not cm.store.symbol("replacement")
+        with pytest.raises(FileNotFoundError):
+            cm.source.outline(rel)

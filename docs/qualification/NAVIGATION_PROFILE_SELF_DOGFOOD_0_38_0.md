@@ -1952,6 +1952,9 @@ assessing these nested timings.
 
 ## Export freshness after PR #638
 
+These measurements compare frozen `d090152` with the initial optimization
+before the subsequent policy-change and file-size checks.
+
 The wide 16-target production profile on frozen `d090152` made 4,024
 export observations on 198 paths. Both versions performed the same
 26,157 lstat and 24,412 stat probes in order during those observations,

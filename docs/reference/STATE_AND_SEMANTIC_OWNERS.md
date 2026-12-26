@@ -306,9 +306,12 @@ navigation and overlap retain their normal DecisionScope lifetime.
 
 For one reconciliation visit, RepositoryFiles returns the checked regular
 file and its policy visibility together. A policy replacement during the
-live probes requires a new decision. Each visit repeats the parent, marker,
-leaf, workspace resolution and digest checks. No admission result carries
-over to another visit.
+live probes requires a new decision. Before reusing a row or publishing
+a replacement, the index checks that the same policy still applies. A
+changed scope requires synchronization under the new policy. The index
+size limit also applies to direct member reconciliation. Each admitted
+visit repeats the parent, marker, leaf, workspace resolution and digest
+checks. No admission result carries over to another visit.
 
 The parser can retain up to 256 artifact addresses keyed by the exact
 digest, language, grammar, parser signature, schema and domain. Digest
