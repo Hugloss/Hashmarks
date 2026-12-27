@@ -16,7 +16,7 @@ from time import perf_counter_ns
 from types import MappingProxyType
 from typing import TypeVar, cast
 
-from hashmarks.python_ast_cache import PythonAstSnapshot
+from hashmarks.python_ast_cache import PythonAstSnapshot, note_python_tree_use
 
 from . import python_binding_scope
 from .model import symbol_occurrence_parts
@@ -370,6 +370,7 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     costs = _call_costs.get()
     if costs is not None:
         costs.builds += 1
+    note_python_tree_use(snapshot.tree, "call_bindings")
     try:
         bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
     except BindingObservationBound:

@@ -344,6 +344,36 @@ def _export_source_rows(value: object) -> list[str]:
     ]
 
 
+_PARSE_SIZE_BANDS = (
+    "empty",
+    "1_to_4096",
+    "4097_to_16384",
+    "16385_to_65536",
+    "over_65536",
+)
+
+
+def _export_tree_rows(value: object) -> list[str]:
+    use = cast("dict[str, object] | None", value)
+    if not use:
+        return []
+    rows = [
+        f"  Body analysis observed for {use['body_use']} of {use['tracked']} tracked export trees"
+        f"  {use['untracked']} untracked",
+        "  Input bytes          Bindings  Expr scope  Overlap  Re-exports  No body use seen  Untracked",
+    ]
+    sizes = cast("dict[str, dict[str, int]]", use["by_size"])
+    for band in _PARSE_SIZE_BANDS:
+        if band in sizes:
+            counts = sizes[band]
+            rows.append(
+                f"  {band.replace('_', ' '):<16} {counts['call_bindings']:>11} {counts['expression_scope']:>11}"
+                f" {counts['overlap']:>8} {counts['reexport_targets']:>11}"
+                f" {counts['no_body_use_observed']:>17} {counts['untracked']:>10}"
+            )
+    return rows
+
+
 def _parse_input_rows(value: object) -> list[str]:
     inputs = cast("dict[str, dict[str, object]]", value)
     if not inputs:
@@ -368,19 +398,14 @@ def _parse_input_rows(value: object) -> list[str]:
             ]
         )
         sizes = cast("dict[str, dict[str, float]]", summary["by_size"])
-        for band in (
-            "empty",
-            "1_to_4096",
-            "4097_to_16384",
-            "16385_to_65536",
-            "over_65536",
-        ):
+        for band in _PARSE_SIZE_BANDS:
             if band in sizes:
                 bucket = sizes[band]
                 rows.append(
                     f"  {band.replace('_', ' '):<16} {bucket['misses']:>5} misses  "
                     f"{bucket['bytes']:>9} bytes  {bucket['seconds'] * 1000:>9.2f} ms"
                 )
+        rows.extend(_export_tree_rows(summary.get("tree_use")))
     return rows
 
 

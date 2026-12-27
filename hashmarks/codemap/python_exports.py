@@ -13,7 +13,11 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 from weakref import WeakKeyDictionary
 
-from hashmarks.python_ast_cache import PythonSourceCosts, iter_python_child_nodes
+from hashmarks.python_ast_cache import (
+    PythonSourceCosts,
+    iter_python_child_nodes,
+    note_python_tree_use,
+)
 
 from .model import symbol_occurrence_parts
 
@@ -35,6 +39,7 @@ def static_string_names(value: ast.expr | None) -> list[str] | None:
 
 def python_reexport_targets(tree: ast.Module, exported_name: str) -> list[str]:
     """Return at most sixteen distinct top-level import targets in source order."""
+    note_python_tree_use(tree, "reexport_targets")
     targets: list[str] = []
     for node in tree.body:
         if not isinstance(node, ast.ImportFrom):
@@ -583,6 +588,7 @@ def python_expression_call_scope(
     The compact index identifies calls by line. An outer and a local use of
     the same receiver on that line cannot separately qualify either call.
     """
+    note_python_tree_use(snapshot.tree, "expression_scope")
     body = snapshot.tree.body
     if source:
         functions = python_source_functions(

@@ -19,7 +19,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 from .paths import absolute_file_path
-from .python_parse_inputs import ParseInputs
+from .python_parse_inputs import ParseInputs, TreeConsumer
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -228,6 +228,13 @@ _source_trees: ContextVar[_SourceTrees | None] = ContextVar(
 )
 
 
+def note_python_tree_use(tree: ast.Module, consumer: TreeConsumer) -> None:
+    """Count consumers of this exact tree only within its parse observer."""
+    trees = _source_trees.get()
+    if trees is not None and trees.active and trees.costs is not None:
+        trees.costs.inputs.note_use(tree, consumer)
+
+
 @contextmanager
 def observe_parse_costs() -> Iterator[_ParseCosts]:
     """Measure exact-source reuse within the active syntax session."""
@@ -381,7 +388,7 @@ def _parse_uncached(
     """Time qualification and parsing once, including failed attempts."""
     grammar, text = key
     timed = observer is not None or source_costs is not None
-    failed = True
+    tree = None
     started = perf_counter_ns() if timed else 0
     try:
         qualify_python_source_encoding(
@@ -392,7 +399,6 @@ def _parse_uncached(
             tree = _bom_tree(raw, filename)
         else:
             tree = ast.parse(text, filename=filename)
-        failed = False
         return tree
     finally:
         elapsed = perf_counter_ns() - started if timed else 0
@@ -410,7 +416,7 @@ def _parse_uncached(
                 elapsed,
                 phase=observer.active.phase,
                 export=source_costs is not None,
-                failed=failed,
+                tree=tree,
             )
         if source_costs is not None:
             source_costs.parse_misses += 1
@@ -921,6 +927,7 @@ __all__ = [
     "clear_ast_cache",
     "current_source_costs",
     "iter_python_statement_contexts",
+    "note_python_tree_use",
     "observe_parse_costs",
     "observe_parse_phase",
     "parse_phase_costs",
