@@ -360,6 +360,10 @@ def _assert_export_costs(report: dict[str, object], requests: int) -> None:
 def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
     tmp_path: Path,
 ) -> None:
+    from hashmarks.codemap import python_call_bindings as calls
+    from hashmarks.codemap import python_function_fallback
+    from hashmarks.python_ast_cache import clear_ast_cache
+
     _write(tmp_path, "service.py", "def produce(value): return value\n")
     prefix = "from service import produce\ndef run(items):\n"
     _write(
@@ -368,41 +372,20 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
         prefix + "    return produce([v for v in items]) if items else None\n",
     )
     targets = ["service.py::produce"]
+    with (
+        _codemap(tmp_path) as cm,
+        patch.object(python_function_fallback, "_MAX_ENTRIES", 0),
+    ):
+        cm.index.sync()
+        reference = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+    clear_ast_cache()
+    calls._call_facts.cache_clear()
     with _codemap(tmp_path) as cm:
         profile = cm.structure.navigation_profile
         first = profile(targets, result_mode="diagnostics")
         warm = profile(targets, result_mode="diagnostics")
-        assert first["profile"] == warm["profile"]
-        costs = assert_object(_read(first)["python_scopes"])
-        for name in (
-            "builds",
-            "scopes",
-            "nodes",
-            "reused_entries",
-            "rescanned_entries",
-            "handler_lookups",
-        ):
-            value = costs[name]
-            assert isinstance(value, int) and value > 0
-        # Every parent type in this fixture has a direct child layout.
-        assert costs["generic_walks"] == 0
-        assert "generic_walks_by_type" not in costs
-        assert costs["bounded"] == 0
-        writes = assert_object(_read(first)["python_binding_writes"])
-        assert writes["visitor"] == costs["reused_entries"]
-        assert writes["fallback"] == costs["rescanned_entries"]
-        assert writes["unclassified"] == 0
-        assert assert_object(_read(warm)["python_binding_writes"])["started"] == 0
-        assert "Binding entries" in navigation_table(first)
-        assert isinstance(costs["seconds"], float)
-        table = navigation_table(first)
-        assert "Python scopes (included)" in table
-        assert "handler lookups" in table and "generic child walks" in table
-        assert "Most frequent generic walks" not in table
-        assert all(
-            value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
-        )
-        assert "Python scopes (included)" not in navigation_table(warm)
+        assert reference["profile"] == first["profile"] == warm["profile"]
+        _check_function_fallback(reference, first, warm)
         _write(
             tmp_path,
             "caller.py",
@@ -418,6 +401,55 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
 
     assert callers(first) == 1
     assert callers(changed) == 0
+
+
+def _check_function_fallback(
+    reference: dict[str, object], first: dict[str, object], warm: dict[str, object]
+) -> None:
+    full, fast = _read(reference), _read(first)
+    assert full["store_reads"] == fast["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(full["reconciliation"])[field]
+            == assert_object(fast["reconciliation"])[field]
+        )
+    original = assert_object(full["python_scopes"])
+    assert original["rescanned_entries"] == 1 and original["function_reuses"] == 0
+    costs = assert_object(fast["python_scopes"])
+    assert original["nodes"] == costs["nodes"]
+    for name in (
+        "builds",
+        "scopes",
+        "nodes",
+        "reused_entries",
+        "function_reuses",
+        "handler_lookups",
+    ):
+        value = costs[name]
+        assert isinstance(value, int) and value > 0
+    # Every parent type in this fixture has a direct child layout.
+    assert costs["generic_walks"] == 0
+    assert "generic_walks_by_type" not in costs
+    assert costs["bounded"] == 0
+    writes = assert_object(_read(first)["python_binding_writes"])
+    assert writes["visitor"] == costs["reused_entries"]
+    assert writes["fallback"] == costs["rescanned_entries"] == 0
+    assert costs["function_reuses_by_type"] == {"Return": 1}
+    assert costs["function_empty_reuses"] == 1
+    assert writes["function_fallback_entries"] == 1
+    assert "1 reused from function checks" in navigation_table(first)
+    assert writes["unclassified"] == 0
+    assert assert_object(_read(warm)["python_binding_writes"])["started"] == 0
+    assert "Binding entries" in navigation_table(first)
+    assert isinstance(costs["seconds"], float)
+    table = navigation_table(first)
+    assert "Python scopes (included)" in table
+    assert "handler lookups" in table and "generic child walks" in table
+    assert "Most frequent generic walks" not in table
+    assert all(
+        value == 0 for value in assert_object(_read(warm)["python_scopes"]).values()
+    )
+    assert "Python scopes (included)" not in navigation_table(warm)
 
 
 def test_navigation_separates_sync_payload_reads_from_accepted_read(

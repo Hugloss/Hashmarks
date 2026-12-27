@@ -119,6 +119,8 @@ class WriteCosts:
                     "function",
                     "unclassified",
                     "repeated_writes",
+                    "function_fallback_entries",
+                    "function_fallback_overflow",
                     "function_early_exits",
                     "function_prefixes",
                     "function_prefix_hits",

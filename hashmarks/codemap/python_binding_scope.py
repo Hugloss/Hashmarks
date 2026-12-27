@@ -61,6 +61,10 @@ class _ScopeCosts:
     scopes: int = 0
     reused_entries: int = 0
     rescanned_entries: int = 0
+    function_reuses: int = 0
+    function_empty_reuses: int = 0
+    function_duplicate_writes: int = 0
+    function_reuses_by_type: dict[str, int] = field(default_factory=dict)
     export_reuses: int = 0
     export_reuses_by_type: dict[str, int] = field(default_factory=dict)
     handler_lookups: int = 0
@@ -71,6 +75,13 @@ class _ScopeCosts:
     def generic_walks(self) -> int:
         return sum(self.generic_walks_by_type.values())
 
+    def record_function_reuse(self, statement: ast.AST, names: tuple[str, ...]) -> None:
+        _count_node_type(self.function_reuses_by_type, statement)
+        if not names:
+            self.function_empty_reuses += 1
+        elif len(names) > 1:
+            self.function_duplicate_writes += len(names) - len(set(names))
+
     def record(self) -> dict[str, object]:
         record: dict[str, object] = {
             "builds": self.builds,
@@ -80,10 +91,17 @@ class _ScopeCosts:
             "reused_entries": self.reused_entries,
             "rescanned_entries": self.rescanned_entries,
             "export_reuses": self.export_reuses,
+            "function_reuses": self.function_reuses,
+            "function_empty_reuses": self.function_empty_reuses,
+            "function_duplicate_writes": self.function_duplicate_writes,
             "handler_lookups": self.handler_lookups,
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.function_reuses_by_type:
+            record["function_reuses_by_type"] = dict(
+                sorted(self.function_reuses_by_type.items())
+            )
         if self.export_reuses_by_type:
             record["export_reuses_by_type"] = dict(
                 sorted(self.export_reuses_by_type.items())
@@ -422,9 +440,9 @@ def _mutation_sites(
     )
 
 
-# A list is a completed visitor result. A set is an export result proved
-# to have at most one occurrence. None still requires a full lexical walk.
-_BodyEntry = tuple[ast.AST, list[str] | frozenset[str] | None]
+# Lists come from the visitor. Tuples preserve complete local write order
+# and duplicates. Export sets have at most one occurrence. None needs a walk.
+_BodyEntry = tuple[ast.AST, list[str] | tuple[str, ...] | frozenset[str] | None]
 
 
 def _reuse_module_fallbacks(
@@ -467,7 +485,7 @@ def _scope_bindings(
             if observed is not None
             else _binding_writes(statement, annotation_targets_bind=annotations)
         )
-        if costs is not None and type(observed) is not frozenset:
+        if costs is not None and (observed is None or type(observed) is list):
             names = costs.writes.entry(
                 scope.node,
                 statement,
@@ -590,10 +608,41 @@ class PythonScopes(ast.NodeVisitor):
                 costs.scopes += len(self.scopes)
                 costs.elapsed_ns += perf_counter_ns() - started
 
+    def _reuse_function_fallbacks(
+        self, tree: ast.Module, collector: BodyWrites
+    ) -> dict[PythonScope, int]:
+        reused: dict[PythonScope, int] = {}
+        source = collector.function_fallbacks(tree)
+        if source is None:
+            return reused
+        for owner, position, original, names in source.rows:
+            function = owner()
+            if (
+                function is None
+                or (scope := self.function_scopes.get(function)) is None
+            ):
+                continue
+            entries = self._entries[scope]
+            if position >= len(entries):
+                continue
+            statement, observed = entries[position]
+            if observed is not None or statement is not original():
+                continue
+            entries[position] = statement, names
+            reused[scope] = reused.get(scope, 0) + 1
+            if self._costs is not None:
+                self._costs.record_function_reuse(statement, names)
+        return reused
+
     def _bind_scopes(self, tree: ast.Module, collector: BodyWrites | None) -> None:
-        # Only after the complete node-budgeted traversal. The root alone
-        # matches both the global-write and annotation rules of module exports.
+        # Borrow only after the complete node-budgeted traversal. Module and
+        # function entries have different annotation and scope rules.
         costs = self._costs
+        functions = (
+            self._reuse_function_fallbacks(tree, collector)
+            if collector is not None
+            else {}
+        )
         for scope in self.scopes:
             entries = self._entries.pop(scope)
             borrowed = 0
@@ -604,7 +653,9 @@ class PythonScopes(ast.NodeVisitor):
                 rescanned = sum(names is None for _, names in entries)
                 costs.rescanned_entries += rescanned
                 costs.export_reuses += borrowed
-                costs.reused_entries += len(entries) - rescanned - borrowed
+                local = functions.get(scope, 0)
+                costs.function_reuses += local
+                costs.reused_entries += len(entries) - rescanned - borrowed - local
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:

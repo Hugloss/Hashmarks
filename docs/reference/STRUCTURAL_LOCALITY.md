@@ -597,6 +597,10 @@ build entirely. A zero count says nothing about repository contents.
 | `rescanned_entries` | Direct entries requiring the original lexical write walk |
 | `export_reuses` | Module statements whose fallback walk was supplied by a completed export index |
 | `export_reuses_by_type` | Those statements grouped by native AST type, omitted when none were reused |
+| `function_reuses` | Direct statements whose complete ordered writes came from an earlier function shadow check |
+| `function_reuses_by_type` | Those statements grouped by native AST type, omitted when none were reused |
+| `function_empty_reuses` | Reused function statements that finished without yielding a write |
+| `function_duplicate_writes` | Write occurrences beyond the first per name within each reused function statement |
 | `handler_lookups` | Visitor method selections by name, once per dispatched node type per build |
 | `generic_walks` | Parent nodes that required Python’s generic field walk |
 | `generic_walks_by_type` | Counts by native Python AST parent type, omitted when no generic walk ran |
@@ -640,9 +644,9 @@ caller observation. Class and function scopes retain their own rules.
 An export set loses order and duplicate writes. Before constructing that
 set, the exporter records whether the original walk yielded at most one
 write. An empty set or a singleton is reusable only with that proof. Two
-writes to the same name still require the ordered fallback. The three
-scope counts `reused_entries`, `export_reuses` and `rescanned_entries`
-are disjoint.
+writes to the same name still require the ordered fallback. The scope
+counts `reused_entries`, `export_reuses`, `function_reuses` and
+`rescanned_entries` are disjoint.
 
 Within `python_binding_writes`, `fallback_flags` counts statements tracked
 for this check, including ineligible statements. The observation allows
@@ -673,6 +677,24 @@ limits are independent of function summaries. A failed projection cannot
 publish a partial module. Missing, mismatched and over-budget summaries
 leave the original walk in place. The handoff keeps only weak references
 to syntax and snapshots and ends with the caller observation.
+
+When a function shadow check runs first, the scope builder can reuse
+a direct statement only after the local walk exhausts that statement.
+The handoff keeps every name in order, including duplicates. An empty
+sequence records a completed statement with no writes. An interrupted
+statement supplies no sequence, even if an earlier statement is complete.
+The scope visitor still visits every node and applies the full node limit
+before using these sequences. Parameters remain separate.
+
+In `python_binding_writes`, `function_fallback_entries` counts completed
+statement sequences retained during the observation. The subset used
+in place of a rescan appears in `python_scopes.function_reuses`.
+`function_fallback_overflow` counts probes that reached a retention limit.
+The handoff holds only the latest local probe input, with at most 256
+statements, 1,024 write occurrences and 32,768 characters of spelling.
+A different input replaces the handoff. Only weak references identify
+the live snapshot, export index, function and statement at its original
+position. An unavailable or mismatched entry uses the normal lexical walk.
 
 Function shadowing can reuse the complete set of names written by a
 function body. Both the visitor and its fallback must finish before the
