@@ -467,7 +467,7 @@ def _scope_bindings(
             if observed is not None
             else _binding_writes(statement, annotation_targets_bind=annotations)
         )
-        if costs is not None and not isinstance(observed, frozenset):
+        if costs is not None and type(observed) is not frozenset:
             names = costs.writes.entry(
                 scope.node,
                 statement,

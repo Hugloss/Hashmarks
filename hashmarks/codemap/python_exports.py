@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import cached_property
-from itertools import chain, islice
+from itertools import chain
 from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -400,9 +400,16 @@ class PythonExportBindings:
             return frozenset(names)
         # Exhaust zero/one-write inputs. With two or more writes the set
         # loses order or duplicates, so leave the lexical fallback intact.
-        prefix = tuple(islice(names, 2))
-        flags.append(len(prefix) < 2)
-        return frozenset(prefix if len(prefix) < 2 else chain(prefix, names))
+        first = next(names, None)
+        if first is None:
+            flags.append(1)
+            return frozenset()
+        second = next(names, None)
+        if second is None:
+            flags.append(1)
+            return frozenset((first,))
+        flags.append(0)
+        return frozenset(chain((first, second), names))
 
     def _module_writes(
         self, tree: ast.Module
