@@ -46,22 +46,35 @@ def _target_work(receipt: dict[str, object]) -> dict[str, dict[str, float | int]
 
 
 def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
+    # Keep the request timer distinct from the interval used for sync rates.
+    economics = publication.economics
     return {
+        **{
+            key: economics[key]
+            for key in (
+                "cache_state",
+                "phase_seconds",
+                "digest_batches",
+                "persisted_file_writes",
+                "files_per_second",
+                "source_bytes_per_second",
+                "source_bytes",
+                "workspace_map_bytes",
+                "workspace_map_to_source_ratio",
+                "lexical_occurrences",
+                "files",
+                "parse_errors",
+                "surfaces",
+                "persistence_batch_files",
+            )
+        },
+        "index_seconds": economics["seconds"],
         "seconds": seconds,
         "generation": publication.generation,
         "indexed": publication.indexed,
         "reused_artifacts": publication.reused_artifacts,
         "parsed_artifacts": publication.parsed_artifacts,
         "skipped": publication.skipped,
-        **{
-            key: publication.economics[key]
-            for key in (
-                "cache_state",
-                "phase_seconds",
-                "digest_batches",
-                "persisted_file_writes",
-            )
-        },
     }
 
 
@@ -138,6 +151,7 @@ def diagnosed_profile(
                 "seconds": cast("int", receipt["wall_time_ns"]) / 1e9,
                 "phase_seconds": phases,
                 "target_work": _target_work(receipt),
+                "reuse": receipt["reuse"],
                 "source_reads": source,
                 **component_costs,
                 "store_reads": receipt["store_reads"],

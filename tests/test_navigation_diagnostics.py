@@ -85,6 +85,33 @@ def test_diagnostics_follow_cold_and_warm_work_without_extra_observations(
         )
 
 
+def test_diagnostics_surface_reuse_and_sync_economics(tmp_path: Path) -> None:
+    """Private read-scope and sync measurements must bubble to public costs."""
+    _fixture(tmp_path)
+    with _codemap(tmp_path) as cm:
+        report = cm.structure.navigation_profile(
+            path="src", overlap=True, result_mode="diagnostics"
+        )
+        read = _read(report)
+        reuse = assert_object(read["reuse"])
+        assert assert_integer(reuse["symbols_miss"]) > 0
+        assert assert_integer(reuse["file_row_miss"]) > 0
+        sync = assert_object(assert_object(report["diagnostics"])["sync"])
+        assert {
+            "cache_state",
+            "phase_seconds",
+            "digest_batches",
+            "persisted_file_writes",
+            "files_per_second",
+            "source_bytes",
+            "workspace_map_bytes",
+            "lexical_occurrences",
+            "files",
+            "parse_errors",
+            "surfaces",
+        } <= sync.keys()
+
+
 def test_each_qualified_source_is_parsed_once_per_read_scope(
     tmp_path: Path,
 ) -> None:

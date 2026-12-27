@@ -26,6 +26,7 @@ from native_evidence_support import (
 
 from hashmarks.codemap import CodeMap
 from hashmarks.evidence_presentation import FORMATS
+from hashmarks.mcp_launch import mcp_server_args
 from scripts.agent_evaluation.agent_evidence_format_study import (
     audit_captures,
     emit_trials,
@@ -537,11 +538,8 @@ def test_native_hover_mcp_stdio_formats_save_delta_and_request_locality(
             command=sys.executable,
             args=[
                 "-m",
-                "hashmarks.mcp_server",
-                "--workspace",
-                str(root),
-                "--state-dir",
-                str(state),
+                "hashmarks.cli",
+                *mcp_server_args(root, state_dir=state),
             ],
         )
         async with stdio_client(parameters) as (read, write):
@@ -650,11 +648,8 @@ def test_native_mcp_stdio_lsp_and_dependency_comparison_keep_semantic_facts(
             command=sys.executable,
             args=[
                 "-m",
-                "hashmarks.mcp_server",
-                "--workspace",
-                str(root),
-                "--state-dir",
-                str(state),
+                "hashmarks.cli",
+                *mcp_server_args(root, state_dir=state),
             ],
         )
         async with stdio_client(parameters) as (read, write):
@@ -878,11 +873,8 @@ def test_real_mcp_literal_set_wire_preserves_counts_context_and_edits(
             command=sys.executable,
             args=[
                 "-m",
-                "hashmarks.mcp_server",
-                "--workspace",
-                str(root),
-                "--state-dir",
-                str(state),
+                "hashmarks.cli",
+                *mcp_server_args(root, state_dir=state),
             ],
             env={**os.environ, "PYTHONUTF8": "1"},
         )
@@ -1003,11 +995,8 @@ def test_real_mcp_unicode_delta_text_content_matches_frozen_format_trials(
             command=sys.executable,
             args=[
                 "-m",
-                "hashmarks.mcp_server",
-                "--workspace",
-                str(root),
-                "--state-dir",
-                str(state),
+                "hashmarks.cli",
+                *mcp_server_args(root, state_dir=state),
             ],
         )
         captures = []

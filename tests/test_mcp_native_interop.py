@@ -19,6 +19,7 @@ from hashmarks.mcp_contract import (
     contract_from_tool_models,
     tool_description,
 )
+from hashmarks.mcp_launch import mcp_server_args
 from hashmarks.mcp_sdk_server import close_sdk_server
 from hashmarks.operation_contract import (
     operation_default_mode,
@@ -307,11 +308,8 @@ def test_mcp_native_stdio_initialize_catalog_call_and_error(tmp_path: Path) -> N
             command=sys.executable,
             args=[
                 "-m",
-                "hashmarks.mcp_server",
-                "--workspace",
-                str(repo),
-                "--state-dir",
-                str(state),
+                "hashmarks.cli",
+                *mcp_server_args(repo, state_dir=state),
             ],
         )
         async with stdio_client(params) as (read, write):
@@ -575,3 +573,21 @@ def test_mcp_json_mirrors_preserve_the_validated_object_without_indentation(
         asyncio.run(exercise())
     finally:
         close_sdk_server(server)
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_cli_contract_reports_full_catalog_only(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from hashmarks.cli import main
+    from hashmarks.mcp_contract import current_contract_summary
+
+    repo = _repo(tmp_path)
+    state = tmp_path / "contract-state"
+    args = [*mcp_server_args(repo, state_dir=state), "--contract"]
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out) == current_contract_summary(
+        str(repo), state_dir=str(state)
+    )
+    with pytest.raises(SystemExit, match="cannot be filtered"):
+        main([*args, "--tool", MCP_TOOL_NAMES[0]])

@@ -6,7 +6,7 @@ import json
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from functools import cached_property
+from functools import cached_property, lru_cache
 
 from hashmarks import python_ast_cache
 
@@ -544,6 +544,13 @@ _MAX_RETAINED_SPELLING_LENGTH = 256
 
 
 def identifier_terms(value: str) -> tuple[str, ...]:
+    """Share only bounded, exact spellings across members."""
+    if len(value) > _MAX_RETAINED_SPELLING_LENGTH:
+        return _split_identifier(value)
+    return _cached_identifier_terms(value)
+
+
+def _split_identifier(value: str) -> tuple[str, ...]:
     """Stable lexical terms for source identifiers and task queries.
 
     Keep the full lowercase token while also exposing snake_case and CamelCase
@@ -567,11 +574,15 @@ def identifier_terms(value: str) -> tuple[str, ...]:
     return tuple(sorted(terms))
 
 
+_cached_identifier_terms = lru_cache(maxsize=16384)(_split_identifier)
+
+
 def lexical_records(source: str) -> tuple[LexicalRecord, ...]:
     # Case affects word boundaries. Reuse exact spellings for this member
     # only, and keep normalizing every token outside the retention limits.
     by_spelling: dict[str, tuple[str, ...]] = {}
     records: list[LexicalRecord] = []
+    append = records.append
     for line_no, line in enumerate(source.split("\n"), 1):
         # Deduplicate within one line. The index is for narrowing candidate
         # lines, not term frequency/scoring.
@@ -586,7 +597,8 @@ def lexical_records(source: str) -> tuple[LexicalRecord, ...]:
                 ):
                     by_spelling[token] = terms
             tokens.update(terms)
-        records.extend(LexicalRecord(token, line_no) for token in sorted(tokens))
+        for token in sorted(tokens):
+            append(LexicalRecord(token, line_no))
     return tuple(records)
 
 

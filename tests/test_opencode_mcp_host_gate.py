@@ -845,7 +845,7 @@ def test_host_gate_runs_both_protocol_phases_and_binds_receipt(
     )
     monkeypatch.setattr(
         host_gate,
-        "_installed_mcp_contract",
+        "installed_mcp_contract",
         lambda *_args, **_kwargs: {
             "schema": "hashmarks.mcp-contract.v1",
             "contract_identity": "sha256:" + "a" * 64,

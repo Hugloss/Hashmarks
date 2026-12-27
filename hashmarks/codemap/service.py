@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 import contextlib
 import json
 import os
@@ -1453,17 +1452,3 @@ class CodeMapServiceClient:
 
     def stop(self) -> None:
         self.request("stop")
-
-
-def main() -> None:
-    parser = argparse.ArgumentParser(
-        description="Serve one warm Hashmarks CodeMap to many local consumers"
-    )
-    parser.add_argument("--workspace", type=Path, default=Path.cwd())
-    parser.add_argument("--socket", type=Path)
-    args = parser.parse_args()
-    CodeMapService(args.workspace, socket_path=args.socket).serve_forever()
-
-
-if __name__ == "__main__":
-    main()

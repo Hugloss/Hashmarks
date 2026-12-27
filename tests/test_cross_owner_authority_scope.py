@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -36,15 +37,14 @@ def test_relocated_developer_shards_retain_qualification_owner(tmp_path: Path) -
     )
 
 
-def test_legacy_module_execution_still_runs_developer_selector(tmp_path: Path) -> None:
+def test_developer_script_emits_the_canonical_shard_plan(tmp_path: Path) -> None:
     tests = tmp_path / "tests"
     tests.mkdir()
     (tests / "test_demo.py").write_text("def test_demo(): pass\n", encoding="utf-8")
     completed = subprocess.run(
         [
             sys.executable,
-            "-m",
-            "hashmarks.test_shards",
+            str(Path(__file__).resolve().parents[1] / "scripts" / "test_shards.py"),
             "--root",
             str(tmp_path),
             "--shards",
@@ -56,7 +56,7 @@ def test_legacy_module_execution_still_runs_developer_selector(tmp_path: Path) -
         text=True,
     )
     assert completed.returncode == 0, completed.stderr
-    assert '"shard_count": 1' in completed.stdout
+    assert json.loads(completed.stdout) == developer_shards.plan(tmp_path, 1)
 
 
 def test_developer_identity_keeps_its_explicit_source_scope(tmp_path: Path) -> None:

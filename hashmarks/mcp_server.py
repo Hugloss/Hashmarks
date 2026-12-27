@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import argparse
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from ._version import __version__
@@ -9,7 +8,7 @@ from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.evidence_profiles import ProfileName
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
 from .codemap.repository_intelligence_query import QUERY_SURFACES, QuerySurface
-from .errors import OptionalFeatureError, UserFacingError
+from .errors import OptionalFeatureError
 from .evidence_presentation import (
     FORMATS,
     PresentationFormat,
@@ -31,7 +30,6 @@ from .mcp_contract import (
 )
 from .mcp_surface import HashmarksMcpSurface, McpSurfaceError
 from .operation_contract import operation_modes
-from .paths import canonical_host_path
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -801,46 +799,3 @@ def run_stdio(
         surface = getattr(server, "_hashmarks_surface", None)
         if surface is not None:
             surface.close()
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        prog="hashmarks mcp",
-        description="Serve one Hashmarks workspace over local MCP stdio",
-    )
-    parser.add_argument("--workspace", default=".")
-    parser.add_argument("--state-dir", default=None)
-    parser.add_argument(
-        "--tool",
-        action="append",
-        choices=MCP_TOOL_NAMES,
-        default=None,
-        help="repeat to expose only the selected canonical MCP tools",
-    )
-    parser.add_argument(
-        "--query-surface",
-        action="append",
-        choices=QUERY_SURFACES,
-        default=None,
-        help=(
-            "repeat to restrict repository_intelligence_query to selected "
-            "canonical query surfaces"
-        ),
-    )
-    args = parser.parse_args(argv)
-    workspace = canonical_host_path(args.workspace)
-    state_dir = None if args.state_dir is None else canonical_host_path(args.state_dir)
-    try:
-        run_stdio(
-            workspace,
-            state_dir=state_dir,
-            tool_names=args.tool,
-            query_surfaces=args.query_surface,
-        )
-    except (UserFacingError, McpSurfaceError) as exc:
-        raise SystemExit(str(exc)) from exc
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

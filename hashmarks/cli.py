@@ -343,6 +343,21 @@ def _doctor(args: argparse.Namespace) -> int:
 
 
 def _mcp(args: argparse.Namespace) -> int:
+    if args.contract:
+        from .mcp_contract import current_contract_summary
+
+        if args.tool or args.query_surface:
+            raise UserFacingError(
+                "--contract describes the full MCP catalog and cannot be filtered"
+            )
+        _print(
+            current_contract_summary(
+                str(args.workspace),
+                state_dir=str(args.state_dir) if args.state_dir is not None else None,
+            )
+        )
+        return 0
+
     from .mcp_server import run_stdio
 
     run_stdio(
@@ -539,6 +554,11 @@ def main(argv: list[str] | None = None) -> int:
     _add_common_arguments(mcp, inherited=True)
     from .mcp_contract import MCP_TOOL_NAMES
 
+    mcp.add_argument(
+        "--contract",
+        action="store_true",
+        help="print the full installed MCP contract summary as JSON and exit",
+    )
     mcp.add_argument(
         "--tool",
         action="append",
