@@ -83,7 +83,9 @@ class PythonExportBinding:
         ]
 
 
-# Retain a small working set even for modules with many authored names.
+# One budget per tree, shared by the module and all of its class scopes.
+# Keep the common unrestricted module lookup keyed directly by name.
+_ResultKey = str | tuple[ast.ClassDef | None, str, int | None]
 _MAX_EXPORT_RESULTS = 64
 
 
@@ -150,8 +152,8 @@ class PythonExportBindings:
     _module: ReferenceType[ast.Module] | None = field(
         default=None, repr=False, compare=False
     )
-    _resolved: dict[str, PythonExportBinding] = field(
-        default_factory=dict, init=False, repr=False, compare=False
+    _resolved: dict[_ResultKey, PythonExportBinding] = field(
+        default_factory=dict, kw_only=True, repr=False, compare=False
     )
     _classes: dict[ast.ClassDef, PythonExportBindings] = field(
         default_factory=dict, init=False, repr=False, compare=False
@@ -163,9 +165,11 @@ class PythonExportBindings:
     def _scope_node(self) -> ast.AST | None:
         return self._module() if self._module is not None else self._class
 
-    def _note_query(self, name: str, before_line: int | None) -> None:
+    def _note_query(
+        self, name: str, before_line: int | None, *, reused: bool = False
+    ) -> None:
         if (costs := current_export_costs()) is not None:
-            costs.writes.query(self._scope_node(), name, before_line)
+            costs.writes.query(self._scope_node(), name, before_line, reused=reused)
 
     def _statement_writes(self, statement: ast.stmt) -> frozenset[str]:
         globals_allowed = self._class is None
@@ -214,8 +218,25 @@ class PythonExportBindings:
         """Share only syntax of a class selected from this same tree."""
         with _export_lock:
             if node not in self._classes:
-                self._classes[node] = PythonExportBindings(tuple(node.body), node)
+                self._classes[node] = PythonExportBindings(
+                    tuple(node.body), node, _resolved=self._resolved
+                )
             return self._classes[node]
+
+    def receiver_candidates(self, node: ast.ClassDef, name: str) -> Sequence[ast.stmt]:
+        """Keep all same-name occurrences without forcing a cold index build."""
+        scope = self._classes.get(node)
+        index = (
+            scope._by_name if scope is not None and "_by_name" in vars(scope) else None
+        )
+        candidates: Sequence[ast.stmt] = node.body
+        if index is not None and "*" not in index:
+            candidates = index.get(name, ())
+        if (costs := current_export_costs()) is not None:
+            costs.writes.receiver(
+                len(node.body), len(candidates), indexed=candidates is not node.body
+            )
+        return candidates
 
     def function_body_binds(
         self, function: ast.FunctionDef | ast.AsyncFunctionDef, name: str
@@ -253,7 +274,13 @@ class PythonExportBindings:
         # the same snapshot. A same-spelled receiver alone proves no mutation.
         if name in self._globals:
             return PythonExportBinding("ambiguous")
-        if before_line is None and (cached := self._resolved.get(name)) is not None:
+        key: _ResultKey = (
+            name
+            if self._class is None and before_line is None
+            else (self._class, name, before_line)
+        )
+        if (cached := self._resolved.get(key)) is not None:
+            self._note_query(name, before_line, reused=True)
             if costs is not None:
                 costs.reuses += 1
             return cached
@@ -267,17 +294,12 @@ class PythonExportBindings:
         binding = _export_binding(
             statements, name, self.writes, before_line=before_line
         )
-        # Cache only complete module syntax. Package conflicts and caller
-        # qualification are always checked outside this index.
-        if (
-            self._class is None
-            and not wildcard
-            and before_line is None
-            and binding.kind != "unknown"
-        ):
+        # Retain the ordered syntax result, including ambiguity at this exact
+        # cutoff. Package conflicts and caller checks remain outside this index.
+        if not wildcard and binding.kind != "unknown":
             with _export_lock:
                 if len(self._resolved) < _MAX_EXPORT_RESULTS:
-                    self._resolved[name] = binding
+                    self._resolved[key] = binding
         return binding
 
 

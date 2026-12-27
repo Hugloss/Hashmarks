@@ -405,7 +405,7 @@ the cost of rechecking source from the cost of resolving names.
 | Field | What it measures during the accepted read |
 | --- | --- |
 | `requests` | Binding lookups after obtaining a readable Python snapshot |
-| `reuses` | Requests served by a complete binding for this module and name |
+| `reuses` | Requests served by a retained result for this module, name and exact line cutoff |
 | `walks` | Requests that evaluated statements in source order |
 | `freshness_seconds` | Seconds spent checking that the indexed member is current |
 | `source_seconds` | Seconds spent obtaining the parsed snapshot, including failed reads and parsing |
@@ -629,11 +629,32 @@ scope and entry objects, class-global rule and annotation rule.
 An empty walk contributes one entry and zero writes. A repeated visitor entry
 still needs its syntax visit.
 
-These lexical inputs precede any line cutoff. Separately, `ordered_queries`
-counts calls reaching ordered binding resolution across module and class
-lookups. `repeated_queries` requires the same live scope, name and line
-cutoff, including an omitted cutoff. The narrower `python_exports.walks`
-counts only requests instrumented by the import resolver.
+These lexical inputs precede any line cutoff. For ordered binding work,
+`ordered_queries` counts actual statement walks. Its subset
+`repeated_queries` counts walks repeated for the same live scope, name
+and exact line cutoff, including an omitted cutoff. `ordered_reuses` counts
+lookups served without walking statements. The `by_query` groups report
+`walks`, `repeated` and `reuses` separately for `module`, `class`,
+`module_before_line` and `class_before_line`, omitting unused groups.
+The narrower `python_exports.walks` counts only requests instrumented by
+the import resolver.
+
+A single export index retains at most 64 results across the module and
+its classes. Each class uses its exact syntax node. The same source name
+in a different class or at a different cutoff requires its own ordered
+resolution. A cutoff can preserve an ambiguous result with different
+targets from the full lookup. Wildcard scopes and unknown results bypass
+retention. Caller qualification, package conflicts and live source checks
+still apply on hits.
+
+`receiver_lookups` counts searches for the method containing a `self` or
+`cls` call through this index. `receiver_index_hits` counts searches that
+could use the existing wildcard-free name index. `receiver_statements`
+counts candidate statements inspected and `receiver_skipped` counts
+unrelated statements excluded before checking method occurrences.
+Their sum is the number of statements a full class scan would visit
+across those searches. Duplicate declarations still require exact
+occurrence and binding checks.
 
 The observer holds weak syntax references for at most 32,768 entry keys
 and 4,096 query keys. Missing scopes, additional distinct keys and query

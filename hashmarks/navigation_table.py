@@ -510,15 +510,31 @@ def _scope_cost_rows(value: object) -> list[str]:
 
 
 def _binding_write_rows(value: object) -> list[str]:
-    costs = cast("dict[str, int]", value)
-    if not costs or not (costs["started"] or costs["ordered_queries"]):
+    costs = cast("dict[str, object]", value)
+    if not costs or not (
+        costs["started"]
+        or costs["ordered_queries"]
+        or costs.get("ordered_reuses")
+        or costs.get("receiver_lookups")
+    ):
         return []
-    return [
+    rows = [
         f"Binding entries  {costs['started']} started  {costs['repeated_entries']} repeated  "
         f"{costs['repeated_writes']} repeated writes  {costs['unclassified']} unclassified",
         f"  Ordered queries  {costs['ordered_queries']} walked  "
         f"{costs['repeated_queries']} repeated  {costs['unclassified_queries']} unclassified",
     ]
+    groups = cast("dict[str, dict[str, int]]", costs.get("by_query", {}))
+    for name, row in sorted(groups.items()):
+        rows.append(
+            f"    {name.replace('_', ' ')}  {row['walks']} walked  {row['repeated']} repeated  {row['reuses']} reused"
+        )
+    if costs.get("receiver_lookups"):
+        rows.append(
+            f"  Receiver statements  {costs['receiver_statements']} visited  {costs['receiver_skipped']} skipped  "
+            f"{costs['receiver_index_hits']} indexed lookups of {costs['receiver_lookups']}"
+        )
+    return rows
 
 
 def _reuse_label(reused: object) -> str:

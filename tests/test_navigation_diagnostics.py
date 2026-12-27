@@ -441,3 +441,50 @@ def test_navigation_separates_sync_payload_reads_from_accepted_read(
             report
         )
         assert "Read artifacts (binding)" in navigation_table(report)
+
+
+def test_receiver_reuse_keeps_live_checks_and_navigation_evidence(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap import python_exports
+    from hashmarks.python_ast_cache import clear_ast_cache
+
+    _write(
+        tmp_path,
+        "service.py",
+        "class Worker:\n    flag = 1\n    def __init__(self): pass\n    def send(self): return 1\n    def run(self):\n        self.send()\n        return self.send()\n",
+    )
+    targets = ["service.py::Worker.run"]
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        clear_ast_cache()
+        report = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+        warm = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+        assert warm["profile"] == report["profile"]
+        assert "Ordered queries" not in navigation_table(warm)
+    clear_ast_cache()
+    with (
+        _codemap(tmp_path) as cm,
+        patch.object(python_exports, "_MAX_EXPORT_RESULTS", 0),
+    ):
+        full = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+    assert report["profile"] == full["profile"]
+    new, old = _read(report), _read(full)
+    assert new["store_reads"] == old["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(new["reconciliation"])[field]
+            == assert_object(old["reconciliation"])[field]
+        )
+    work = assert_object(new["python_binding_writes"])
+    assert work["repeated_queries"] == 0
+    assert assert_object(work["by_query"])["class"] == {
+        "walks": 3,
+        "repeated": 0,
+        "reuses": 3,
+    }
+    assert work["receiver_statements"] == 5 and work["receiver_skipped"] == 3
+    table = navigation_table(report)
+    assert "class  3 walked  0 repeated  3 reused" in table
+    assert "Receiver statements  5 visited  3 skipped" in table
+    assert "Worker" not in json.dumps(work)

@@ -346,8 +346,13 @@ def test_write_costs_distinguish_lexical_repeats_from_cutoff_queries() -> None:
     report = costs.writes.record()
     assert report["by_first_and_current"] == {"visitor_to_export": 3}
     assert report["repeated_writes"] == 4
-    assert report["ordered_queries"] == 5  # The last complete lookup hit the cache.
-    assert report["repeated_queries"] == 1
+    assert report["ordered_queries"] == 4
+    assert report["repeated_queries"] == 0
+    assert report["ordered_reuses"] == 2
+    assert report["by_query"] == {
+        "module": {"walks": 1, "repeated": 0, "reuses": 1},
+        "module_before_line": {"walks": 3, "repeated": 0, "reuses": 1},
+    }
     assert "public" not in repr(report)
 
 
@@ -378,6 +383,8 @@ def test_write_costs_bound_identity_tracking_and_release_keys(
 
     monkeypatch.setattr(python_write_costs, "_MAX_ENTRIES", 1)
     monkeypatch.setattr(python_write_costs, "_MAX_QUERIES", 1)
+    # Force all three walks so this still exercises the observer at capacity.
+    monkeypatch.setattr(python_exports, "_MAX_EXPORT_RESULTS", 0)
     tree = ast.parse("a = 1\nb = 2")
     exports = python_export_bindings("/repo/m.py", (1, 2, 3, 4, 5), tree)
     with python_exports.observe_export_costs() as costs:
@@ -387,3 +394,107 @@ def test_write_costs_bound_identity_tracking_and_release_keys(
     assert report["unclassified"] == report["unclassified_queries"] == 1
     assert report["repeated_queries"] == 1
     assert not costs.writes._queries and not costs.writes._entries
+
+
+def test_ordered_reuse_distinguishes_class_identity_and_exact_cutoff() -> None:
+    tree = ast.parse(
+        "from root import item\n"
+        "class Same:\n"
+        "    from one import item\n"
+        "    from two import item\n"
+        "class Same:\n"
+        "    item = None\n"
+        "    def item(self): pass\n"
+    )
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    first, second = tree.body[1:]
+    assert isinstance(first, ast.ClassDef) and isinstance(second, ast.ClassDef)
+    scopes = (exports, exports.class_scope(first), exports.class_scope(second))
+    for scope in scopes:
+        for line in (None, 3, 4, 7, 8):
+            assert scope.binding(
+                "item", before_line=line
+            ) == python_exports._export_binding(scope.body, "item", before_line=line)
+    with patch.object(python_exports, "_export_binding", side_effect=AssertionError):
+        assert exports.binding("item").targets == ("root.item",)
+        left, right = scopes[1:]
+        assert left.binding("item", before_line=3).targets == ("one.item",)
+        assert left.binding("item", before_line=4).targets == ("two.item",)
+        assert left.binding("item").targets == ("one.item", "two.item")
+        assert right.binding("item", before_line=7).kind == "ambiguous"
+        assert right.binding("item", before_line=8).declaration is second.body[-1]
+        assert right.binding("item").replaces_assignment
+
+
+def test_one_budget_for_module_classes_and_cutoffs(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(python_exports, "_MAX_EXPORT_RESULTS", 2)
+    tree = ast.parse("item=1\nclass C:\n    def item(self): pass\n")
+    cls = tree.body[1]
+    assert isinstance(cls, ast.ClassDef)
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    child = exports.class_scope(cls)
+    with python_exports.observe_export_costs() as costs:
+        for _ in range(2):
+            assert exports.binding("item").kind == "local"
+            assert child.binding("item", before_line=3).kind == "ambiguous"
+            assert child.binding("item").declaration is cls.body[0]
+    assert len(exports._resolved) == 2
+    assert costs.writes.record()["by_query"] == {
+        "module": {"walks": 1, "reuses": 1, "repeated": 0},
+        "class_before_line": {"walks": 1, "reuses": 1, "repeated": 0},
+        "class": {"walks": 2, "reuses": 0, "repeated": 1},
+    }
+
+
+def test_cached_cutoff_does_not_cross_snapshot_or_retain_unknowns() -> None:
+    origin = (1, 2, 3, 4, 5)
+    tree = ast.parse("from old import item")
+    first = python_export_bindings("/repo/a.py", origin, tree)
+    assert first.binding("item", before_line=2).targets == ("old.item",)
+    for path, identity in (("/repo/b.py", origin), ("/repo/b.py", (1, 2, 3, 4, 6))):
+        with python_exports.observe_export_costs() as costs:
+            current = python_export_bindings(path, identity, tree)
+            assert current.binding("item", before_line=2).targets == ("old.item",)
+        assert costs.writes.record()["ordered_reuses"] == 0
+    other = ast.parse("from new import item")
+    updated = python_export_bindings("/repo/a.py", origin, other)
+    assert updated.binding("item", before_line=2).targets == ("new.item",)
+    for source in ("from old import *", "unrelated = 1"):
+        unknown = python_export_bindings("/repo/a.py", origin, ast.parse(source))
+        for line in range(100):
+            unknown.binding("item", before_line=line)
+        assert not unknown._resolved
+
+
+def test_indexed_receiver_preserves_occurrences_and_shadowing() -> None:
+    from hashmarks.codemap.python_call_bindings import PythonMethodCall
+
+    tree = ast.parse(
+        "class Service:\n"
+        "    def run(self): pass\n"
+        "    marker = 1\n"
+        "    async def run(self): pass\n"
+        "    def stop(self): pass\n"
+        "    stop = None\n"
+    )
+    cls = tree.body[0]
+    assert isinstance(cls, ast.ClassDef)
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+
+    def receiver(source: str) -> ast.AST | None:
+        call = PythonMethodCall("self", "send", "Service", source)
+        return call.receiver_method(cls, exports=exports)
+
+    assert receiver("run") is None
+    assert not exports._classes
+    assert receiver("run@L4") is cls.body[2]
+    with python_exports.observe_export_costs() as costs:
+        assert receiver("run") is None
+        assert receiver("run@L2") is None
+        assert receiver("run@L4") is cls.body[2]
+        assert receiver("stop") is None
+    report = costs.writes.record()
+    assert report["receiver_index_hits"] == report["receiver_lookups"] == 4
+    assert report["receiver_statements"] == 8 and report["receiver_skipped"] == 12

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python navigation reuses ordered bindings within the same class or module and line cutoff. Diagnostics show how often each scope reuses results and how many statements receiver lookups skip.
+
 - Navigation diagnostics separate repeated Python lexical writes from ordered lookups with the same scope, name and line cutoff.
 
 - Navigation diagnostics show which Python trees parsed for exports also fed call bindings, expression scopes, overlap or re-export scans, including counts by input size.

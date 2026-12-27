@@ -621,9 +621,14 @@ class PythonMethodCall:
         self, class_node: ast.ClassDef, *, exports: PythonExportBindings | None = None
     ) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
         name, line = symbol_occurrence_parts(self.source_method)
+        candidates = (
+            class_node.body
+            if exports is None
+            else exports.receiver_candidates(class_node, name)
+        )
         methods = [
             node
-            for node in class_node.body
+            for node in candidates
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
             and node.name == name
             and (line is None or str(node.lineno) == line)

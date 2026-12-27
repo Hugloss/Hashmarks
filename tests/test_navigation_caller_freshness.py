@@ -139,8 +139,10 @@ def test_export_reuse_still_checks_package_conflicts_and_readability(
             assert check.call_count == 4
 
 
+@pytest.mark.parametrize("before_line", [None, 1, 2])
 def test_repeated_export_after_same_size_edit_observes_new_target(
     tmp_path: Path,
+    before_line: int | None,
 ) -> None:
     path = "facade.py"
     _write(tmp_path, path, "from left import publish\n")
@@ -148,11 +150,20 @@ def test_repeated_export_after_same_size_edit_observes_new_target(
         cm.index.sync()
         imports = cm.structure.imports
         with imports._observe_call_inputs() as inputs:
-            first = imports._python_export_observation(path, "publish")
+            first = imports._python_export_observation(
+                path, "publish", before_line=before_line
+            )
             assert first.targets == ("left.publish",)
-            assert imports._python_export_observation(path, "publish") is first
+            assert (
+                imports._python_export_observation(
+                    path, "publish", before_line=before_line
+                )
+                is first
+            )
             _write(tmp_path, path, "from west import publish\n")
-            changed = imports._python_export_observation(path, "publish")
+            changed = imports._python_export_observation(
+                path, "publish", before_line=before_line
+            )
             assert changed.targets == ("west.publish",)
             assert not inputs.reusable
 
