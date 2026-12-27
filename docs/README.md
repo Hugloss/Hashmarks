@@ -67,6 +67,9 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [Overlap preview costs](qualification/NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md)
 - [`qualification/NAVIGATION_OVERLAP_REUSE_ECONOMICS_20261214.md`](qualification/NAVIGATION_OVERLAP_REUSE_ECONOMICS_20261214.md) — revision-validated bounded overlap result reuse, saved group/digest work, unchanged source checks and negative controls.
 - [Sharing overlap evidence](qualification/NAVIGATION_OVERLAP_SHARED_EVIDENCE_20261214.md)
+- [Measuring navigation and indexing costs](qualification/OPTIMIZATION_PREP.md)
+- [Secondary index maintenance during bulk sync](qualification/INDEX_DEFER_DESIGN.md)
+- [Lexical insertion experiment](qualification/LEXICAL_DEFERRAL_EXPERIMENT.md)
 - [Paired navigation benchmark](qualification/NAVIGATION_PROFILE_E2E_BENCHMARK_20261214.md)
 - [Navigation CPU attribution](qualification/NAVIGATION_PROFILE_CPU_ATTRIBUTION_20261214.md)
 - [Decoded navigation artifacts](qualification/NAVIGATION_ARTIFACT_DECODE_REUSE_20261214.md)
