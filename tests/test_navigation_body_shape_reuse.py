@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import ast
+import marshal
 import sys
 from collections.abc import Iterator
-from copy import copy
+from copy import copy, deepcopy
+from dataclasses import replace
 from hashlib import sha256
 from itertools import islice
-from typing import TypeVar
+from typing import TypeVar, cast
 from unittest.mock import patch
 
 import pytest
@@ -35,7 +37,10 @@ class _GenericShape(shape._BodyShape):
 
 
 def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass control
-    node: ast.FunctionDef | ast.AsyncFunctionDef, *, max_nodes: int = 512
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+    *,
+    max_nodes: int = 512,
+    text_key: bool = False,
 ) -> shape.BodySyntaxObservation:
     """Reconstruct both modes from independent scans of the admitted nodes."""
     body = shape._body_without_docstring(node)
@@ -109,7 +114,11 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
             "observed",
             normalization=mode,
             exact=exact,
-            shape=shape._digest((mode, normalized)),
+            shape=sha256(
+                repr((mode, normalized)).encode("utf-8")
+                if text_key
+                else marshal.dumps((mode, cast(shape._ShapeValue, normalized)), 2)
+            ).digest(),
             identifiers=shape._digest(fields),
             literals=shape._digest(literals),
         )
@@ -330,3 +339,71 @@ def test_repeated_and_late_bindings_match_the_reference_at_every_limit() -> None
         assert shape.observe_python_body(node, max_nodes=bound) == _reference_observe(
             node, max_nodes=bound
         )
+
+
+def test_private_shape_partitions_agree_with_original_text_keys() -> None:
+    sources = [
+        "def f(x):\n    a = x + 1\n    return a\n",
+        "def g(α):\n    β = α + 42\n    return β\n",
+        "def f(x):\n    a = x + 1.0\n    return a\n",
+        "def f(x):\n    a = x + True\n    return a\n",
+        "def f(x):\n    a = x + 'λ'\n    return a\n",
+        "def f(x):\n    a = x + b'v'\n    return a\n",
+        "def f(x):\n    a = [i + 1 for i in x]\n    return a\n",
+        "def f(x):\n    a = [i + 2 for i in x]\n    return a\n",
+        "def f(x):\n    a = [j + 1 for j in x]\n    return a\n",
+        "def f(x):\n    a = café(x)\n    return café(a)\n",
+        "def f(x):\n    a = cafe(x)\n    return cafe(a)\n",
+    ]
+    text: dict[bytes, list[int]] = {}
+    binary: dict[bytes, list[int]] = {}
+    for i, source in enumerate(sources):
+        node = parse_python_ast(source).body[0]
+        assert isinstance(node, ast.FunctionDef)
+        old = _reference_observe(node, text_key=True)
+        actual = shape.observe_python_body(node)
+        assert old.shape is not None and actual.shape is not None
+        assert replace(actual, shape=old.shape) == old
+        text.setdefault(old.shape, []).append(i)
+        binary.setdefault(actual.shape, []).append(i)
+    assert (
+        list(binary.values())
+        == list(text.values())
+        == [[0, 1], [2], [3], [4], [5], [6, 7], [8], [9], [10]]
+    )
+
+
+def test_private_shape_is_independent_of_equal_string_sharing() -> None:
+    fn = parse_python_ast(
+        "def f(x):\n    value = café(x)\n    return café(value)\n"
+    ).body[0]
+    assert isinstance(fn, ast.FunctionDef)
+    fn = deepcopy(fn)
+    first, second = [
+        n for n in ast.walk(fn) if isinstance(n, ast.Name) and n.id == "café"
+    ]
+    second.id = first.id
+    shared = shape.observe_python_body(fn)
+    second.id = first.id.encode().decode()
+    assert second.id == first.id and second.id is not first.id
+    assert shared.shape is not None and shape.observe_python_body(fn) == shared
+
+
+@pytest.mark.parametrize("size", [512, 513])
+def test_shape_encoding_preserves_node_budget(size: int) -> None:
+    fn = parse_python_ast("def f(): pass").body[0]
+    assert isinstance(fn, ast.FunctionDef)
+    fn = deepcopy(fn)
+    args: list[ast.expr] = [ast.Constant(value=i) for i in range(size - 5)]
+    fn.body = [
+        ast.Return(
+            value=ast.Call(
+                func=ast.Name(id="f", ctx=ast.Load()), args=args, keywords=[]
+            )
+        )
+    ]
+    old = _reference_observe(fn, text_key=True)
+    actual = shape.observe_python_body(fn)
+    assert actual.node_count == size
+    assert (actual.shape is not None) == (old.shape is not None) == (size == 512)
+    assert replace(actual, shape=old.shape) == old

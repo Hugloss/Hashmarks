@@ -11,11 +11,14 @@ a normalized shape. Callers must keep fingerprints private.
 from __future__ import annotations
 
 import ast
+import marshal
 import sys
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass, field
 from hashlib import sha256
 from itertools import chain, islice
+from types import EllipsisType
+from typing import TypeAlias, cast
 
 from hashmarks.python_ast_cache import iter_python_child_nodes
 
@@ -44,6 +47,17 @@ _IDENTIFIER_FIELDS = {
     ast.ExceptHandler: "name",
 }
 _NORMALIZED_LITERAL_TYPES = (str, bytes, int, float, complex)
+# Native normalized syntax contains ordered tuples and built-in scalar fields.
+_ShapeValue: TypeAlias = (
+    tuple["_ShapeValue", ...]
+    | str
+    | bytes
+    | int
+    | float
+    | complex
+    | EllipsisType
+    | None
+)
 
 
 @dataclass(frozen=True)
@@ -263,7 +277,11 @@ def _shape_observation(
         "observed",
         normalization=normalization,
         exact=exact,
-        shape=_digest((normalization, shape)),
+        # Only the private grouping key uses binary input. Version 2 encodes
+        # repeated values by value, independent of object sharing in this tree.
+        shape=sha256(
+            marshal.dumps((normalization, cast(_ShapeValue, shape)), 2)
+        ).digest(),
         identifiers=_digest(facts.identifiers),
         literals=_digest(literals),
     )
