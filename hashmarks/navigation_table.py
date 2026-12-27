@@ -529,6 +529,16 @@ def _binding_write_rows(value: object) -> list[str]:
         rows.append(
             f"    {name.replace('_', ' ')}  {row['walks']} walked  {row['repeated']} repeated  {row['reuses']} reused"
         )
+    if (
+        costs.get("function_summaries")
+        or costs.get("function_summary_overflow")
+        or costs.get("function_early_exits")
+    ):
+        rows.append(
+            f"  Function writes  {costs['function_summaries']} summaries  "
+            f"{costs['function_summary_hits']} hits  {costs['function_summary_overflow']} over budget  "
+            f"{costs['function_early_exits']} early exits"
+        )
     if costs.get("receiver_lookups"):
         rows.append(
             f"  Receiver statements  {costs['receiver_statements']} visited  {costs['receiver_skipped']} skipped  "

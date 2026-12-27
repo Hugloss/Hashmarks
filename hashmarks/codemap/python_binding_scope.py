@@ -22,6 +22,7 @@ from weakref import ReferenceType, ref
 from hashmarks.python_ast_cache import known_python_children
 
 from .python_exports import (
+    BodyWrites,
     _binding_children,
     _binding_nodes,
     _binding_writes,
@@ -419,7 +420,11 @@ def _mutation_sites(
 _BodyEntry = tuple[ast.AST, list[str] | None]
 
 
-def _scope_bindings(scope: PythonScope, entries: list[_BodyEntry]) -> None:
+def _scope_bindings(
+    scope: PythonScope,
+    entries: list[_BodyEntry],
+    collector: BodyWrites | None = None,
+) -> None:
     writes: dict[str, list[ast.AST]] = defaultdict(list)
     candidates: dict[str, list[tuple[ast.AST, PythonBinding]]] = defaultdict(list)
     costs = current_export_costs()
@@ -442,25 +447,36 @@ def _scope_bindings(scope: PythonScope, entries: list[_BodyEntry]) -> None:
             writes[name].append(statement)
         for binding in _statement_candidates(statement, scope):
             candidates[binding.name].append((statement, binding))
+    # The complete direct body has been consumed, including fallback walks.
+    # Parameters alone must not count as assignments to self/cls.
+    if collector is not None:
+        collector.capture(scope.node, writes)
     for binding in _scope_parameters(scope):
         writes[binding.name].append(binding.node)
         candidates[binding.name].append((binding.node, binding))
     for name, sites in writes.items():
-        selected = candidates[name]
-        if len(sites) == 1 and len(selected) == 1:
-            scope.bindings[name] = selected[0][1]
-            continue
-        competing = len(sites) > 1
-        scope.bindings[name] = PythonBinding(
-            name,
-            selected[0][1].node if selected else scope.node,
-            scope,
-            "unknown",
-            reason="competing-bindings"
-            if competing
-            else "conditional-or-unsupported-binding",
-            writes=_mutation_sites(sites, selected) if competing else (),
-        )
+        scope.bindings[name] = _site_binding(scope, name, sites, candidates[name])
+
+
+def _site_binding(
+    scope: PythonScope,
+    name: str,
+    sites: list[ast.AST],
+    selected: list[tuple[ast.AST, PythonBinding]],
+) -> PythonBinding:
+    if len(sites) == 1 and len(selected) == 1:
+        return selected[0][1]
+    competing = len(sites) > 1
+    return PythonBinding(
+        name,
+        selected[0][1].node if selected else scope.node,
+        scope,
+        "unknown",
+        reason="competing-bindings"
+        if competing
+        else "conditional-or-unsupported-binding",
+        writes=_mutation_sites(sites, selected) if competing else (),
+    )
 
 
 def _immediate_names(node: ast.AST) -> Iterator[ast.Name]:
@@ -501,7 +517,9 @@ def _branch_dictionary_reads(statements: list[ast.stmt]) -> Iterator[ast.Name]:
 class PythonScopes(ast.NodeVisitor):
     """Index one syntax tree, preserving definition and body scope separately."""
 
-    def __init__(self, tree: ast.Module) -> None:
+    def __init__(
+        self, tree: ast.Module, *, collector: BodyWrites | None = None
+    ) -> None:
         self.root = PythonScope(tree, "module", None)
         self.current = self.root
         self.scopes = [self.root]
@@ -530,7 +548,7 @@ class PythonScopes(ast.NodeVisitor):
             self.visit(tree)
             for scope in self.scopes:
                 entries = self._entries.pop(scope)
-                _scope_bindings(scope, entries)
+                _scope_bindings(scope, entries, collector)
                 if costs is not None:
                     rescanned = sum(names is None for _, names in entries)
                     costs.rescanned_entries += rescanned

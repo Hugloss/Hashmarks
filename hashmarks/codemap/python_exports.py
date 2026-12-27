@@ -143,6 +143,107 @@ def observe_export_costs() -> Iterator[ExportCosts]:
         costs.writes.clear_keys()
 
 
+# Only complete function bodies from the current caller analysis participate.
+# Bound retained references and spelling volume independently of the AST budget.
+_MAX_SHARED_FUNCTIONS = 4096
+_MAX_SHARED_NAMES = 16384
+_MAX_SHARED_CHARACTERS = 128 * 1024
+_Function = ast.FunctionDef | ast.AsyncFunctionDef
+# Avoid a hash table for tiny bodies and linear membership for large ones.
+_BodyNames = tuple[str, ...] | frozenset[str]
+
+
+@dataclass(slots=True)
+class _FunctionWrites:
+    summaries: WeakKeyDictionary[
+        _Function, tuple[ReferenceType[PythonAstSnapshot], _BodyNames]
+    ] = field(default_factory=WeakKeyDictionary)
+    functions: int = 0
+    names: int = 0
+    characters: int = 0
+    active: bool = True
+
+    def admit(self, writes: Mapping[str, object]) -> bool:
+        if (
+            self.functions >= _MAX_SHARED_FUNCTIONS
+            or self.names + len(writes) > _MAX_SHARED_NAMES
+        ):
+            return False
+        characters = sum(map(len, writes))
+        if self.characters + characters > _MAX_SHARED_CHARACTERS:
+            return False
+        self.functions += 1
+        self.names += len(writes)
+        self.characters += characters
+        return True
+
+
+_shared_writes: ContextVar[_FunctionWrites | None] = ContextVar(
+    "python_function_writes", default=None
+)
+
+
+@contextmanager
+def share_function_writes() -> Iterator[None]:
+    """Borrow completed writes within this call-input observation only."""
+    shared = _FunctionWrites()
+    token = _shared_writes.set(shared)
+    try:
+        yield
+    finally:
+        shared.active = False
+        shared.summaries.clear()
+        _shared_writes.reset(token)
+
+
+@dataclass(slots=True)
+class BodyWrites:
+    """Stage complete body names until the bounded call projection succeeds."""
+
+    shared: _FunctionWrites
+    origin: ReferenceType[PythonAstSnapshot]
+    pending: dict[_Function, _BodyNames] = field(default_factory=dict)
+
+    @classmethod
+    def for_snapshot(cls, snapshot: PythonAstSnapshot) -> BodyWrites | None:
+        shared = _shared_writes.get()
+        if shared is None or not shared.active or snapshot.syntax_key is None:
+            return None
+        return cls(shared, ref(snapshot))
+
+    def capture(self, node: ast.AST, writes: Mapping[str, object]) -> None:
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            return
+        if self.shared.admit(writes):
+            self.pending[node] = (
+                tuple(writes) if len(writes) <= 8 else frozenset(writes)
+            )
+        elif (costs := current_export_costs()) is not None:
+            costs.writes.counts["function_summary_overflow"] += 1
+
+    def publish(self) -> None:
+        if self.shared.active:
+            for node, names in self.pending.items():
+                self.shared.summaries[node] = self.origin, names
+            if (costs := current_export_costs()) is not None:
+                costs.writes.counts["function_summaries"] += len(self.pending)
+        self.pending.clear()
+
+
+def _completed_writes(
+    snapshot: PythonAstSnapshot | None, function: _Function
+) -> _BodyNames | None:
+    shared = _shared_writes.get()
+    if snapshot is None or shared is None or not shared.active:
+        return None
+    summary = shared.summaries.get(function)
+    if summary is None or summary[0]() is not snapshot:
+        return None
+    if (costs := current_export_costs()) is not None:
+        costs.writes.counts["function_summary_hits"] += 1
+    return summary[1]
+
+
 @dataclass(frozen=True)
 class PythonExportBindings:
     """Read-only binding syntax within one already parsed file snapshot."""
@@ -239,7 +340,10 @@ class PythonExportBindings:
         return candidates
 
     def function_body_binds(
-        self, function: ast.FunctionDef | ast.AsyncFunctionDef, name: str
+        self,
+        function: _Function,
+        name: str,
+        snapshot: PythonAstSnapshot | None = None,
     ) -> bool:
         # Retain at most one complete set per queried declaration in this tree.
         # A first hit can still stop before an unrelated, deeply nested tail.
@@ -247,6 +351,8 @@ class PythonExportBindings:
             cached = self._function_writes.get(function)
         if cached is not None:
             return name in cached
+        if (completed := _completed_writes(snapshot, function)) is not None:
+            return name in completed
         writes: set[str] = set()
         for statement in function.body:
             names = _binding_writes(statement)
@@ -256,6 +362,8 @@ class PythonExportBindings:
                 )
             for bound in names:
                 if bound == name:
+                    if costs is not None:
+                        costs.writes.counts["function_early_exits"] += 1
                     return True
                 writes.add(bound)
         with _export_lock:
@@ -720,7 +828,7 @@ def python_function_scope_binds(
             exports = python_export_bindings(
                 absolute_path, snapshot.identity, snapshot.tree
             )
-        if exports.function_body_binds(function, name):
+        if exports.function_body_binds(function, name, snapshot=snapshot):
             return True
     return False
 
