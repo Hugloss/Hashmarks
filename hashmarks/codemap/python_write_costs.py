@@ -26,6 +26,13 @@ class WriteCosts:
     )
     counts: Counter[str] = field(default_factory=Counter)
     repeats: Counter[str] = field(default_factory=Counter)
+    by_query: dict[str, Counter[str]] = field(default_factory=dict)
+
+    def receiver(self, total: int, selected: int, *, indexed: bool) -> None:
+        self.counts["receiver_lookups"] += 1
+        self.counts["receiver_index_hits"] += indexed
+        self.counts["receiver_statements"] += selected
+        self.counts["receiver_skipped"] += total - selected
 
     def entry(
         self,
@@ -56,7 +63,25 @@ class WriteCosts:
         else:
             self.counts["unclassified"] += 1
 
-    def query(self, owner: ast.AST | None, name: str, before_line: int | None) -> None:
+    def query(
+        self,
+        owner: ast.AST | None,
+        name: str,
+        before_line: int | None,
+        *,
+        reused: bool = False,
+    ) -> None:
+        group = "class" if isinstance(owner, ast.ClassDef) else "module"
+        if before_line is not None:
+            group += "_before_line"
+        if group not in self.by_query:
+            self.by_query[group] = Counter(walks=0, repeated=0, reuses=0)
+        bucket = self.by_query[group]
+        if reused:
+            bucket["reuses"] += 1
+            self.counts["ordered_reuses"] += 1
+            return
+        bucket["walks"] += 1
         self.counts["ordered_queries"] += 1
         if owner is None or len(name) > 512:
             self.counts["unclassified_queries"] += 1
@@ -64,6 +89,7 @@ class WriteCosts:
         key = (ref(owner), name, before_line)
         if key in self._queries:
             self.counts["repeated_queries"] += 1
+            bucket["repeated"] += 1
         elif len(self._queries) < _MAX_QUERIES:
             self._queries.add(key)
         else:
@@ -85,10 +111,18 @@ class WriteCosts:
                     "function",
                     "unclassified",
                     "repeated_writes",
+                    "receiver_lookups",
+                    "receiver_index_hits",
+                    "receiver_statements",
+                    "receiver_skipped",
+                    "ordered_reuses",
                     "ordered_queries",
                     "repeated_queries",
                     "unclassified_queries",
                 )
+            },
+            "by_query": {
+                group: dict(bucket) for group, bucket in self.by_query.items()
             },
             "repeated_entries": sum(self.repeats.values()),
             "by_first_and_current": dict(sorted(self.repeats.items())),
