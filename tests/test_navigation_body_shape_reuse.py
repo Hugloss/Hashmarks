@@ -15,6 +15,7 @@ from unittest.mock import patch
 
 import pytest
 
+from hashmarks.codemap import navigation_body_dump as renderer
 from hashmarks.codemap import navigation_body_shape as shape
 from hashmarks.python_ast_cache import iter_python_child_nodes, parse_python_ast
 
@@ -169,10 +170,16 @@ def test_plain_literals_need_only_the_exact_body_dump() -> None:
     assert isinstance(node, ast.FunctionDef)
     expected = _reference_observe(node)
     assert expected.exact and expected.shape and expected.literals
-    with patch.object(ast, "dump", wraps=ast.dump) as dump:
+    with (
+        patch.object(shape, "try_body_dump", wraps=shape.try_body_dump) as render,
+        patch.object(ast, "dump", wraps=ast.dump) as dump,
+    ):
         assert shape.observe_python_body(node) == expected
-    dump.assert_called_once()
-    assert isinstance(dump.call_args.args[0], ast.Module)
+    render.assert_called_once()
+    assert isinstance(render.call_args.args[0], ast.Module)
+    assert [type(call.args[0]) for call in dump.call_args_list] == (
+        [] if renderer._ENABLED else [ast.Module]
+    )
 
 
 def test_tagged_and_nonstandard_constants_keep_native_serialization() -> None:
@@ -203,7 +210,7 @@ def test_unqualified_scalar_format_falls_back_to_native_dump(
     with patch.object(ast, "dump", wraps=ast.dump) as dump:
         assert shape.observe_python_body(node) == expected
     assert [type(call.args[0]) for call in dump.call_args_list] == [
-        ast.Module,
+        *([] if renderer._ENABLED else [ast.Module]),
         ast.Constant,
         ast.Constant,
     ]
@@ -407,3 +414,71 @@ def test_shape_encoding_preserves_node_budget(size: int) -> None:
     assert actual.node_count == size
     assert (actual.shape is not None) == (old.shape is not None) == (size == 512)
     assert replace(actual, shape=old.shape) == old
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "return",
+        "result = f()\nreturn obj.run(*args, **kw)",
+        "items = ([], {}, (), {**other})\nreturn items",
+        "a = None\nb = ...\nc = 1e999\nd = 1j\ne = u'á'\nf = b'\\xff'",
+        "def local(a, *, b):\n    return a, b",
+        "try:\n    obj.attr = x\nexcept Exception:\n    raise",
+    ],
+)
+def test_complete_native_body_text_is_exact(source: str) -> None:
+    block = parse_python_ast(source)
+    expected = ast.dump(block).encode()
+    rendered = shape.try_body_dump(block)
+    if renderer._ENABLED:
+        assert rendered is not None and rendered.encode() == expected
+    else:
+        assert rendered is None
+
+
+def test_required_none_and_deep_syntax_use_native_whole_block() -> None:
+    for source in (
+        "def f(x):\n    y = 1\n    match x:\n        case None: return y",
+        "def f(x):\n    y = x" + "()" * 80 + "\n    return y",
+    ):
+        node = parse_python_ast(source).body[0]
+        assert isinstance(node, ast.FunctionDef)
+        expected = _reference_observe(node)
+        with patch.object(ast, "dump", wraps=ast.dump) as dump:
+            assert shape.observe_python_body(node) == expected
+        dump.assert_called_once()
+        assert isinstance(dump.call_args.args[0], ast.Module)
+
+
+def test_uncertain_syntax_declines_the_entire_block() -> None:
+    class CustomName(ast.Name):
+        pass
+
+    original = ast.Name(id="x", ctx=ast.Load())
+    partial = copy(original)
+    delattr(partial, "id")
+    reordered = copy(original)
+    vars(reordered)["_fields"] = ("ctx", "id")
+    for item in (partial, reordered, CustomName(id="x", ctx=ast.Load())):
+        block = ast.Module(body=[ast.Pass(), ast.Expr(value=item)], type_ignores=[])
+        assert shape.try_body_dump(block) is None
+
+
+@pytest.mark.parametrize("size", [512, 513])
+def test_exact_rendering_stays_after_the_body_bound(size: int) -> None:
+    node = copy(parse_python_ast("def f(): pass").body[0])
+    assert isinstance(node, ast.FunctionDef)
+    args: list[ast.expr] = [ast.Constant(value=i) for i in range(size - 5)]
+    node.body = [
+        ast.Return(
+            value=ast.Call(
+                func=ast.Name(id="f", ctx=ast.Load()), args=args, keywords=[]
+            )
+        )
+    ]
+    expected = _reference_observe(node)
+    with patch.object(shape, "try_body_dump", wraps=shape.try_body_dump) as render:
+        result = shape.observe_python_body(node)
+    assert result == expected and result.node_count == size
+    assert render.call_count == int(size == 512)

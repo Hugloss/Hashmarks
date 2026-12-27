@@ -22,6 +22,7 @@ from typing import TypeAlias, cast
 
 from hashmarks.python_ast_cache import iter_python_child_nodes
 
+from .navigation_body_dump import try_body_dump
 from .structural_locality import _body_without_docstring
 
 _MAX_NODES = 512
@@ -317,7 +318,11 @@ def observe_python_body(
     if not body or (len(body) == 1 and facts.node_count < _MIN_SINGLE_STATEMENT_NODES):
         return BodySyntaxObservation("trivial", facts.node_count, "trivial")
     try:
-        exact = sha256(ast.dump(block).encode("utf-8")).digest()
+        rendered = try_body_dump(block)
+        if rendered is None:
+            rendered = ast.dump(block)
+        exact = sha256(rendered.encode("utf-8")).digest()
+        del rendered
     except (RecursionError, ValueError):
         # Deep trees and oversized decimal representations are bounded evidence,
         # not parser or source failure. Do not retain source-bearing exceptions.
