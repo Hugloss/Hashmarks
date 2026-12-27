@@ -260,17 +260,14 @@ class PythonExportBindings:
 
 # Do not extend a parsed module's lifetime with a second strong cache key.
 _ExportOrigin = tuple[str, tuple[int, int, int, int, int]]
-_export_indexes: WeakKeyDictionary[
-    ast.Module, tuple[_ExportOrigin, PythonExportBindings]
-] = WeakKeyDictionary()
+_ExportEntry = tuple[_ExportOrigin, PythonExportBindings]
+_export_indexes: WeakKeyDictionary[ast.Module, _ExportEntry] = WeakKeyDictionary()
 _export_lock = RLock()
 
 
-def _retained_bindings(
-    origin: _ExportOrigin, tree: ast.Module
-) -> PythonExportBindings | None:
-    cached = _export_indexes.get(tree)
-    return cached[1] if cached is not None and cached[0] == origin else None
+def _retained_entry(origin: _ExportOrigin, tree: ast.Module) -> _ExportEntry | None:
+    entry = _export_indexes.get(tree)
+    return entry if entry is not None and entry[0] == origin else None
 
 
 def python_may_reexport(
@@ -278,8 +275,8 @@ def python_may_reexport(
 ) -> bool:
     """Probe the exact origin without materializing a body for a bounded scan."""
     with _export_lock:
-        exports = _retained_bindings((absolute_path, snapshot.identity), snapshot.tree)
-    return exports is None or exports.may_reexport(name)
+        entry = _retained_entry((absolute_path, snapshot.identity), snapshot.tree)
+    return entry is None or entry[1].may_reexport(name)
 
 
 def python_export_bindings(
@@ -296,9 +293,9 @@ def python_export_bindings(
         return PythonExportBindings(tuple(tree.body))
     origin = absolute_path, source_identity
     with _export_lock:
-        cached = _retained_bindings(origin, tree)
+        cached = _retained_entry(origin, tree)
         if cached is not None:
-            return cached
+            return cached[1]
         bindings = PythonExportBindings(tuple(tree.body))
         _export_indexes[tree] = origin, bindings
     return bindings
