@@ -15,8 +15,10 @@ from .reconciliation_costs import observe_reconciliation_costs
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .decision_session import DecisionScope, ReadScope
+    from .artifact_decode_reuse import ArtifactReads
+    from .decision_session import ReadScope
     from .model import SyncResult
+    from .structural_locality import RepositoryStructure
 
 
 def _navigation_phases(receipt: dict[str, object]) -> dict[str, float]:
@@ -64,10 +66,11 @@ def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
 
 
 def diagnosed_profile(
-    reads: DecisionScope,
+    structure: RepositoryStructure,
     measure: Callable[[ReadScope], dict[str, object]],
     publication: SyncResult,
     sync_seconds: float,
+    sync_reads: ArtifactReads,
 ) -> dict[str, object]:
     """Pair only the accepted attempt's costs with the exact returned profile."""
 
@@ -76,6 +79,7 @@ def diagnosed_profile(
     ) -> tuple[dict[str, object], dict[str, object], dict[str, object]]:
         scope._source_member_reads.elapsed_ns = 0
         with (
+            structure.index.artifacts.observe_reads() as artifacts,
             observe_scope_costs() as costs,
             observe_call_costs() as calls,
             observe_export_costs() as exports,
@@ -90,6 +94,7 @@ def diagnosed_profile(
             profile,
             source,
             {
+                "artifact_reads": artifacts.record(),
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
                 "python_exports": exports.record(),
@@ -99,7 +104,8 @@ def diagnosed_profile(
             },
         )
 
-    profile, source, python_costs = reads.observe(
+    reads = structure.reads
+    profile, source, component_costs = reads.observe(
         attempt, diagnostics=True, expected_generation=publication.generation
     )
     validate_operation_response("navigation_profile", profile)
@@ -116,7 +122,10 @@ def diagnosed_profile(
             "authority": "runtime-diagnostics-only",
             "execution_effect": "none",
             "total_seconds": sync_seconds + read_seconds,
-            "sync": _index_costs(publication, sync_seconds),
+            "sync": {
+                **_index_costs(publication, sync_seconds),
+                "artifact_reads": sync_reads.record(),
+            },
             "observation": {
                 "seconds": read_seconds,
                 "attempts": observation["attempts"],
@@ -130,7 +139,7 @@ def diagnosed_profile(
                 "phase_seconds": phases,
                 "target_work": _target_work(receipt),
                 "source_reads": source,
-                **python_costs,
+                **component_costs,
                 "store_reads": receipt["store_reads"],
                 "targets_reused": "target_validation" in phases
                 and "target_measurement" not in phases,

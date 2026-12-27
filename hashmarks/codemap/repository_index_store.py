@@ -7,7 +7,7 @@ import sqlite3
 import subprocess
 import threading
 import time
-from contextlib import contextmanager
+from contextlib import AbstractContextManager, contextmanager
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 from hashmarks.paths import canonical_host_path
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
-from .artifact_decode_reuse import ParsedArtifactReadReuse
+from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
 from .derived import derive_file_nodes
 from .model import (
     ArtifactBinding,
@@ -327,16 +327,11 @@ class ArtifactStore:
         self, key: str, *, binding_only: bool
     ) -> ParsedArtifact | ArtifactBinding | None:
         with self._lock:
-            cached, token = self._decoded_reuse.get(
+            cached, token, row = self._decoded_reuse.lookup(
                 self._db, key, binding_only=binding_only
             )
-            if cached is not None:
-                return cached
-            row = self._db.execute(
-                "SELECT payload FROM artifact WHERE artifact_key=?", (key,)
-            ).fetchone()
         if row is None:
-            return None
+            return cached
         artifact = _decode_artifact(row[0], binding_only=binding_only)
         with self._lock:
             self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
@@ -369,6 +364,9 @@ class ArtifactStore:
     def count(self) -> int:
         with self._lock:
             return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
+
+    def observe_reads(self) -> AbstractContextManager[ArtifactReads]:
+        return self._decoded_reuse.observe_reads()
 
     def decoded_reuse_economics(self) -> dict[str, int]:
         """Count served hits, decode lookups and admissions since invalidation."""

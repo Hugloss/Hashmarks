@@ -281,10 +281,13 @@ def test_binding_checks_record_conversions_before_retaining_any_evidence(
                 "UPDATE artifact SET payload=? WHERE artifact_key=?",
                 (json.dumps(malformed), key),
             )
-        with pytest.raises(error) as compact:
-            store.binding(key)
-        with pytest.raises(error) as full:
-            store.get(key)
+        with store.observe_reads() as costs:
+            with pytest.raises(error) as compact:
+                store.binding(key)
+            with pytest.raises(error) as full:
+                store.get(key)
+        assert costs.binding.payload_rows == costs.full.payload_rows == 1
+        assert costs.binding.decodes == costs.full.decodes == 0
         assert compact.value.args == full.value.args
         assert store.decoded_reuse_economics()["entries"] == 0
     finally:
@@ -342,3 +345,80 @@ def test_binding_and_full_decoding_share_the_same_limits(
             assert economics["payload_chars"] == (charge if budget >= charge else 0)
         finally:
             store.close()
+
+
+@pytest.mark.parametrize("budget", [0, 64])
+def test_projection_reads_match_sql_and_lexical_construction(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: int
+) -> None:
+    from unittest.mock import patch
+
+    monkeypatch.setenv("HASHMARKS_DECODE_REUSE_PAYLOAD_MIB", str(budget))
+    store = ArtifactStore(tmp_path / "artifact.sqlite3")
+    frozen = _artifact()
+    key = frozen.artifact_key
+    queries: list[str] = []
+    try:
+        store.put(frozen)
+        store._db.set_trace_callback(queries.append)
+        with (
+            store.observe_reads() as observed,
+            patch.object(
+                repository_index_store, "LexicalRecord", wraps=LexicalRecord
+            ) as constructed,
+        ):
+            assert store.binding(key) == frozen.binding()
+            assert store.binding(key) == frozen.binding()
+            assert store.get(key) == frozen
+            assert store.get(key) == frozen
+            assert store.get("absent") is None
+        counts = store.decoded_reuse_economics()
+        binding, full = observed.binding, observed.full
+        retained = int(budget > 0)
+        assert binding.hits == full.hits == full.upgrades == retained
+        assert (
+            binding.decodes
+            == binding.payload_rows
+            == binding.payload_queries
+            == 2 - retained
+        )
+        assert binding.lexical_records == binding.upgrades == 0
+        assert full.decodes == full.payload_rows == 2 - retained
+        assert full.payload_queries == full.payload_rows + 1
+        assert constructed.call_count == full.lexical_records == full.decodes
+        assert counts["rejected"] == (0 if budget else 4)
+        assert counts["hits"] == full.hits + binding.hits
+        sql = sum(q.startswith("SELECT payload FROM artifact") for q in queries)
+        assert sql == counts["misses"] == full.payload_queries + binding.payload_queries
+        assert key not in repr(observed.record())
+    finally:
+        store.close()
+
+
+@pytest.mark.parametrize("external", [False, True])
+def test_read_totals_survive_cache_invalidation_without_crossing_stores(
+    tmp_path: Path, external: bool
+) -> None:
+    from contextlib import closing
+
+    frozen = _artifact()
+    key = frozen.artifact_key
+    with (
+        closing(ArtifactStore(tmp_path / "artifact.sqlite3")) as store,
+        closing(ArtifactStore(store.db_path)) as other,
+    ):
+        store.put(frozen)
+        with store.observe_reads() as costs:
+            assert store.binding(key) == frozen.binding()
+            assert store.decoded_reuse_economics()["misses"] == 1
+            assert other.get(key) == frozen
+            writer = other if external else store
+            writer.delete(key)
+            writer.put(replace(frozen, outline="changed"))
+            assert store.decoded_reuse_economics()["misses"] == 0
+            assert store.get(key) == replace(frozen, outline="changed")
+            assert store.decoded_reuse_economics()["misses"] == 1
+        assert costs.binding.payload_queries == costs.full.payload_queries == 1
+        assert costs.full.upgrades == 0
+        assert store.get(key) is not None
+        assert costs.full.hits == 0
