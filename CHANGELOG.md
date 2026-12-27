@@ -4,6 +4,8 @@
 
 - Navigation diagnostics show which Python trees parsed for exports also fed call bindings, expression scopes, overlap or re-export scans, including counts by input size.
 
+- Navigation diagnostics separate SQLite artifact queries, returned payloads, binding upgrades, full decodes and lexical record construction during sync and the accepted read.
+
 ## 0.39.1 — 2026-12-26
 
 - Published source packages use a reviewed documentation set. Navigation benchmarks now use a generic workspace scope by default.

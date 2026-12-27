@@ -344,6 +344,29 @@ JSON durations are elapsed seconds. The table shows milliseconds.
 | `observation` | Read time across all attempts, including reconciliation, with attempt and abandonment counts. |
 | `accepted_read` | Generation, elapsed time and costs of the final successful attempt. A source change can advance the generation after the initial sync. |
 
+`sync.artifact_reads` and `accepted_read.artifact_reads` separate the
+publication from the final read attempt. Each reports `binding` (identity
+validation) and `full` (complete artifact) requests to that CodeMap's
+artifact store. These are counts, independent of workspace file-row queries.
+
+| Field | Unit |
+| --- | --- |
+| `hits` | Lookups served from a retained projection without fetching a payload |
+| `payload_queries` | Completed SQLite payload SELECTs, including absent keys |
+| `payload_rows` | Payloads returned, including any subsequently rejected |
+| `upgrades` | Full queries that found only a cached binding, a subset of full payload queries |
+| `decodes` | Completed conversions, including results denied retention |
+| `lexical_records` | Lexical objects in completed full decodes, excluding parsing and cache hits |
+
+`ArtifactStore.observe_reads()` measures a synchronous operation on one
+store. Its counters span invalidations. In contrast,
+`decoded_reuse_economics()` resets on invalidation. Compare changes
+in hits and misses with hits and payload queries within each stable
+interval, excluding other callers and failed SQL. A missing row leads
+to no decode. Binding conversion validates lexical fields without
+constructing lexical records. A zero count says nothing about work in
+abandoned attempts or during intervening reconciliation.
+
 `accepted_read.phase_seconds` contains only the phases that ran. Target
 selection chooses exact or automatic targets. Target measurement builds
 the one-hop rows and verification evidence. Target validation rechecks

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from contextlib import nullcontext
 from copy import deepcopy
 from dataclasses import dataclass
 from heapq import nsmallest
@@ -495,12 +496,17 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
 
     # Every page has the same publication fence, including diagnostic requests.
     started = perf_counter() if diagnostics else 0.0
-    publication = structure.index.sync(include_base_snapshot=False)
-    if diagnostics:
+    with (
+        structure.index.artifacts.observe_reads()
+        if diagnostics
+        else nullcontext() as sync_reads
+    ):
+        publication = structure.index.sync(include_base_snapshot=False)
+    if sync_reads is not None:
         synced = perf_counter()
         from .navigation_diagnostics import diagnosed_profile
 
         return diagnosed_profile(
-            structure.reads, measure, publication, synced - started
+            structure, measure, publication, synced - started, sync_reads
         )
     return structure.reads.observe(measure, expected_generation=publication.generation)

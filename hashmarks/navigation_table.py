@@ -300,6 +300,19 @@ def _phase_times(phases: object) -> list[str]:
     ]
 
 
+def _artifact_rows(label: str, value: object) -> list[str]:
+    if not value:
+        return []
+    reads = cast("dict[str, dict[str, int]]", value)
+    return [
+        f"  {label} artifacts ({mode})  {costs['hits']} hits  "
+        f"{costs['payload_queries']} queries  {costs['payload_rows']} rows  "
+        f"{costs['upgrades']} upgrades  {costs['decodes']} decodes  "
+        f"{costs['lexical_records']} lexical records"
+        for mode, costs in reads.items()
+    ]
+
+
 def _target_work_rows(value: object) -> list[str]:
     work = cast("dict[str, dict[str, float]]", value)
     if not work:
@@ -504,6 +517,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Observation {observation['seconds'] * 1000:.2f}",
         f"Sync phases ({_safe(sync['cache_state'])} index)",
         *_phase_times(sync["phase_seconds"]),
+        *_artifact_rows("Sync", sync.get("artifact_reads")),
         f"Digest batches  {batches['attempted']} attempted  {batches['failed']} failed  "
         f"{batches['fallback_files']} fallback files",
         f"Read attempts {observation['attempts']}  "
@@ -511,6 +525,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         f"Accepted read  Targets {_reuse_label(read['targets_reused'])}  "
         f"Overlap {_reuse_label(read['overlap_reused'])}",
         *_phase_times(read["phase_seconds"]),
+        *_artifact_rows("Read", read.get("artifact_reads")),
         *_target_work_rows(read.get("target_work")),
         *_reconciliation_rows(read.get("reconciliation")),
         *_python_cost_rows(read),

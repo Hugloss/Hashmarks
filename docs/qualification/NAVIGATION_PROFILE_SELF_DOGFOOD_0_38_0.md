@@ -2026,6 +2026,51 @@ overlap misses fell from 33 to 1. The remaining repeat was a 61-byte
 target. The two profiles agreed after accounting for implementation
 identity, and store read counts matched.
 
+## Artifact reads during indexing and navigation
+
+For #646, a clean Hashmarks checkout at
+`250b7f34d8768f719403f712954f72ec6db34766` ran on CPython 3.14.8 with
+two CPUs, the default 64 MiB payload budget and separate empty state and
+artifact databases. For reproduction, use one CodeMap for all three steps.
+
+```python
+with cm.artifacts.observe_reads() as initial:
+    cm.index.sync()
+print(initial.record())
+for request in ("first", "warm"):
+    report = cm.structure.navigation_profile(
+        path="hashmarks",
+        limit=16,
+        overlap=True,
+        overlap_file_limit=1024,
+        overlap_preview="wide",
+        result_mode="diagnostics",
+    )
+    for phase in ("sync", "accepted_read"):
+        print(request, phase, report["diagnostics"][phase]["artifact_reads"])
+```
+
+| Operation | Payload queries | Payload rows | Full decodes | Lexical records |
+| --- | ---: | ---: | ---: | ---: |
+| Initial index publication | 1,703 | 70 | 70 | 3,122 |
+| First request, sync and read | 0 | 0 | 0 | 0 |
+| Warm replay, sync and read | 0 | 0 | 0 | 0 |
+
+All queries came from full lookups for index publication. There were
+1,633 absent keys followed by parses and writes. The other 70 lookups
+recovered stored payloads. There were no binding reads, upgrades, cache
+hits or admission rejections. An independent SQL trace and counts of
+decodes and lexical constructors agreed with the diagnostic totals.
+The hit and miss deltas matched the cache counters before each local
+write reset them. No key and projection repeated within a stable interval.
+
+The first request revalidated existing map rows with Git base accounting
+disabled. Those checks still computed artifact keys. Neither that request
+nor the replay fetched shared payloads. Both observed 293 files with the
+same public shape as the unmodified implementation. This sample supports
+no further decode reuse change. It does not cover changed files, a new
+workspace sharing populated artifacts, or a smaller retention budget.
+
 ## Export tree consumers after PR #642
 
 The earlier wide profile selected 16 production targets and allowed

@@ -160,6 +160,7 @@ def test_diagnostics_separate_abandoned_work_from_the_accepted_read(
             nonlocal changed
             if not changed:
                 changed = True
+                assert cm.artifacts.get("abandoned") is None
                 _write(tmp_path, path, "def replaced(): return 123\n")
             original(path)
 
@@ -176,6 +177,10 @@ def test_diagnostics_separate_abandoned_work_from_the_accepted_read(
     assert observation["abandoned_attempts"] == observation["reconciliations"] == 1
     read = _read(report)
     assert "target_validation" not in assert_object(read["phase_seconds"])
+    assert (
+        assert_object(assert_object(read["artifact_reads"])["full"])["payload_queries"]
+        == 0
+    )
     assert assert_object(assert_object(read["target_work"])["graph"])["calls"] == 1
     assert read["generation"] != assert_object(costs["sync"])["generation"]
 
@@ -407,3 +412,26 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
 
     assert callers(first) == 1
     assert callers(changed) == 0
+
+
+def test_navigation_separates_sync_payload_reads_from_accepted_read(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "one.py", "def measure(): return 42\n")
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        first = profile(result_mode="diagnostics")
+        warm = profile(result_mode="diagnostics")
+        assert first["profile"] == warm["profile"] == profile()
+    for report, queries in ((first, 1), (warm, 0)):
+        sync = assert_object(assert_object(report["diagnostics"])["sync"])
+        reads = assert_object(sync["artifact_reads"])
+        assert assert_object(reads["full"])["payload_queries"] == queries
+        assert assert_object(reads["full"])["payload_rows"] == 0
+        assert not any(assert_object(reads["binding"]).values())
+        for projection in assert_object(_read(report)["artifact_reads"]).values():
+            assert not any(assert_object(projection).values())
+        assert f"Sync artifacts (full)  0 hits  {queries} queries" in navigation_table(
+            report
+        )
+        assert "Read artifacts (binding)" in navigation_table(report)

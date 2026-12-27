@@ -12,7 +12,10 @@ from __future__ import annotations
 
 import os
 import sqlite3
-from dataclasses import dataclass, field
+from collections.abc import Generator
+from contextlib import contextmanager
+from contextvars import ContextVar
+from dataclasses import asdict, dataclass, field
 
 from .model import ArtifactBinding, ParsedArtifact
 
@@ -40,9 +43,36 @@ def configured_payload_budget_chars() -> int:
 
 
 @dataclass(slots=True)
+class _ProjectionReads:
+    hits: int = 0
+    payload_queries: int = 0
+    payload_rows: int = 0
+    upgrades: int = 0
+    decodes: int = 0
+    lexical_records: int = 0
+
+
+@dataclass(slots=True)
+class ArtifactReads:
+    """Fixed-size operation totals, independent of decoded-cache invalidation."""
+
+    binding: _ProjectionReads = field(default_factory=_ProjectionReads)
+    full: _ProjectionReads = field(default_factory=_ProjectionReads)
+
+    def record(self) -> dict[str, dict[str, int]]:
+        return {"binding": asdict(self.binding), "full": asdict(self.full)}
+
+
+@dataclass(slots=True)
 class ParsedArtifactReadReuse:
     """Per-owner decoded evidence with SQLite change detection and fixed bounds."""
 
+    _reads: ContextVar[ArtifactReads | None] = field(
+        default_factory=lambda: ContextVar("artifact_reads", default=None),
+        repr=False,
+        compare=False,
+        init=False,
+    )
     _max_payload_chars: int = field(default_factory=configured_payload_budget_chars)
     _token: tuple[int, int] | None = None
     _artifacts: dict[str, ParsedArtifact | ArtifactBinding] = field(
@@ -70,16 +100,45 @@ class ParsedArtifactReadReuse:
             self._token = token
         return token
 
-    def get(
+    @contextmanager
+    def observe_reads(self) -> Generator[ArtifactReads]:
+        costs = ArtifactReads()
+        token = self._reads.set(costs)
+        try:
+            yield costs
+        finally:
+            self._reads.reset(token)
+
+    def _costs(self, binding_only: bool) -> _ProjectionReads | None:
+        observation = self._reads.get()
+        if observation is None:
+            return None
+        return observation.binding if binding_only else observation.full
+
+    def lookup(
         self, db: sqlite3.Connection, key: str, *, binding_only: bool
-    ) -> tuple[ParsedArtifact | ArtifactBinding | None, tuple[int, int]]:
+    ) -> tuple[
+        ParsedArtifact | ArtifactBinding | None, tuple[int, int], sqlite3.Row | None
+    ]:
+        """Under the store lock, serve a hit or fetch the canonical payload."""
         token = self._observe(db)
         cached = self._artifacts.get(key)
-        if cached is None or (not binding_only and isinstance(cached, ArtifactBinding)):
-            self._misses += 1
-            return None, token
-        self._hits += 1
-        return cached, token
+        costs = self._costs(binding_only)
+        upgrade = not binding_only and isinstance(cached, ArtifactBinding)
+        if cached is not None and not upgrade:
+            self._hits += 1
+            if costs is not None:
+                costs.hits += 1
+            return cached, token, None
+        self._misses += 1
+        row = db.execute(
+            "SELECT payload FROM artifact WHERE artifact_key=?", (key,)
+        ).fetchone()
+        if costs is not None:
+            costs.payload_queries += 1
+            costs.payload_rows += int(row is not None)
+            costs.upgrades += int(upgrade)
+        return None, token, row
 
     def retain(
         self,
@@ -89,6 +148,11 @@ class ParsedArtifactReadReuse:
         artifact: ParsedArtifact | ArtifactBinding,
         payload_chars: int,
     ) -> None:
+        # Count completed decodes even when retention is subsequently rejected.
+        if (costs := self._costs(isinstance(artifact, ArtifactBinding))) is not None:
+            costs.decodes += 1
+            if isinstance(artifact, ParsedArtifact):
+                costs.lexical_records += len(artifact.lexical)
         # A corrupt row may claim an artifact key other than its SQLite key.
         # Canonical reads can expose that mismatch but cannot retain it under
         # a *different* lookup key and thereby bypass that key's SQLite row.
