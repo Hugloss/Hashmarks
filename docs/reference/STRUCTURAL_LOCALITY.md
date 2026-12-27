@@ -595,6 +595,8 @@ build entirely. A zero count says nothing about repository contents.
 | `scopes` | Module, function, class and comprehension scopes entered, including the module root |
 | `reused_entries` | Direct body statements or expressions whose complete write list came from the first visit |
 | `rescanned_entries` | Direct entries requiring the original lexical write walk |
+| `export_reuses` | Module statements whose fallback walk was supplied by a completed export index |
+| `export_reuses_by_type` | Those statements grouped by native AST type, omitted when none were reused |
 | `handler_lookups` | Visitor method selections by name, once per dispatched node type per build |
 | `generic_walks` | Parent nodes that required Python’s generic field walk |
 | `generic_walks_by_type` | Counts by native Python AST parent type, omitted when no generic walk ran |
@@ -628,6 +630,25 @@ scope and entry objects, class-global rule and annotation rule.
 `repeated_writes` counts names yielded on those repeats, including duplicates.
 An empty walk contributes one entry and zero writes. A repeated visitor entry
 still needs its syntax visit.
+
+When export resolution runs first, the scope visitor still traverses every
+node and charges the full node budget. Only a missing direct module write
+list can use the completed export index. Reuse requires the same live tree,
+source identity, export index, statement object and position within one
+caller observation. Class and function scopes retain their own rules.
+
+An export set loses order and duplicate writes. Before constructing that
+set, the exporter records whether the original walk yielded at most one
+write. An empty set or a singleton is reusable only with that proof. Two
+writes to the same name still require the ordered fallback. The three
+scope counts `reused_entries`, `export_reuses` and `rescanned_entries`
+are disjoint.
+
+Within `python_binding_writes`, `fallback_flags` counts statements tracked
+for this check, including ineligible statements. The observation allows
+4,096 flags, one byte each, with weak references to the tree and index.
+`fallback_flag_overflow` counts modules skipped because the whole sequence
+would not fit. The flags expire with the observation.
 
 When caller analysis visits a module before export resolution, it can
 supply the completed writes of each top-level statement. The export
