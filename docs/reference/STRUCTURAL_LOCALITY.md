@@ -691,13 +691,34 @@ Parameters are checked separately. An assignment to a parameter counts
 as a body write. The ordered binding analysis still sees every occurrence,
 including duplicate writes. Only the shadow check uses set membership.
 
-The caller observation budgets 4,096 function summaries, 16,384 distinct
-names summed across functions and 131,072 characters of spelling in total.
-Staging charges the budget, even if a later failure prevents publication.
-The observation holds weak references to functions and snapshots and
-discards the summaries on exit. When no summary is available the local
-walk can still stop on the first match. A partial walk never proves
-that another name is missing.
+When a local walk stops at a matching write, the observed names can
+answer later positive queries for this function. For an unseen name,
+the walk starts again at the interrupted statement, including any
+remaining targets of that same assignment. Only after reaching the end
+can the complete body index rule out a write. No iterator is retained.
+
+| Field | What it counts |
+| --- | --- |
+| `function_prefixes` | Prefixes retained on early exits, including replacements |
+| `function_prefix_hits` | Queries answered positively by a witnessed write |
+| `function_prefix_resumes` | Queries that restarted at the interrupted statement |
+| `function_prefix_entries` | Sum of completed prefix lengths consulted by hits and resumptions |
+| `function_prefix_resumed_entries` | Subset of those completed statements skipped when resuming |
+| `function_prefix_overflow` | Prefixes declined because a retention bound would be exceeded |
+
+Prefix lengths exclude the interrupted statement. A positive hit may
+refer to an earlier write, so the lengths alone do not measure savings.
+Check `by_first_and_current.function_to_function` for repeated walks.
+
+Prefixes require the same live snapshot, export index, function and
+ordered statement identities. The caller observation stores at most
+4,096 weak statement references, including interrupted statements.
+Prefixes and complete summaries share limits of 4,096 admissions,
+16,384 names counted once per admission and 131,072 characters of
+spelling. Replacements and staging count toward the limits. The
+observation holds weak references to syntax and snapshots and discards
+its records on exit. Without a reusable record the original early-exit
+walk applies.
 
 These lexical inputs precede any line cutoff. For ordered binding work,
 `ordered_queries` counts actual statement walks. Its subset

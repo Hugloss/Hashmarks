@@ -28,6 +28,14 @@ class WriteCosts:
     repeats: Counter[str] = field(default_factory=Counter)
     by_query: dict[str, Counter[str]] = field(default_factory=dict)
 
+    def prefix(self, completed: int, *, hit: bool) -> None:
+        self.counts["function_prefix_entries"] += completed
+        if hit:
+            self.counts["function_prefix_hits"] += 1
+        else:
+            self.counts["function_prefix_resumes"] += 1
+            self.counts["function_prefix_resumed_entries"] += completed
+
     def receiver(self, total: int, selected: int, *, indexed: bool) -> None:
         self.counts["receiver_lookups"] += 1
         self.counts["receiver_index_hits"] += indexed
@@ -112,6 +120,12 @@ class WriteCosts:
                     "unclassified",
                     "repeated_writes",
                     "function_early_exits",
+                    "function_prefixes",
+                    "function_prefix_hits",
+                    "function_prefix_resumes",
+                    "function_prefix_entries",
+                    "function_prefix_resumed_entries",
+                    "function_prefix_overflow",
                     "fallback_flags",
                     "fallback_flag_overflow",
                     "module_summary_entries",

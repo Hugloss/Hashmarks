@@ -518,6 +518,7 @@ def _binding_write_rows(value: object) -> list[str]:
         or costs.get("ordered_reuses")
         or costs.get("receiver_lookups")
         or costs.get("module_summary_hits")
+        or costs.get("function_prefix_hits")
     ):
         return []
     rows = [
@@ -554,6 +555,17 @@ def _binding_write_rows(value: object) -> list[str]:
             f"  Function writes  {costs['function_summaries']} summaries  "
             f"{costs['function_summary_hits']} hits  {costs['function_summary_overflow']} over budget  "
             f"{costs['function_early_exits']} early exits"
+        )
+    if (
+        costs.get("function_prefixes")
+        or costs.get("function_prefix_hits")
+        or costs.get("function_prefix_resumes")
+        or costs.get("function_prefix_overflow")
+    ):
+        rows.append(
+            f"  Function prefixes  {costs['function_prefixes']} retained  "
+            f"{costs['function_prefix_hits']} positive hits  {costs['function_prefix_resumes']} resumed  "
+            f"{costs['function_prefix_entries']} complete entries  {costs['function_prefix_overflow']} over budget"
         )
     if costs.get("receiver_lookups"):
         rows.append(
