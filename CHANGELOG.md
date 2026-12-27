@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python scope analysis reuses completed module export writes when their original order and multiplicity are known. Navigation diagnostics separate this reuse from visitor results and fallback rescans.
+
 - Python export lookups reuse completed module statement writes from caller analysis. Navigation diagnostics report how many statements were published and reused and how many modules exceeded the budget.
 
 - Python caller analysis reuses complete function body writes for shadowing checks on the same live snapshot. Navigation diagnostics report summaries, hits, budget limits and early exits.

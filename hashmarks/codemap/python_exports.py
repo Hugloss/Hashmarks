@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import cached_property
-from itertools import chain
+from itertools import chain, islice
 from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -145,6 +145,9 @@ def observe_export_costs() -> Iterator[ExportCosts]:
 
 # Only completed lexical writes from the current caller analysis participate.
 # Bound retained references and spelling volume independently of the AST budget.
+# One eligibility byte per module statement. Never infer multiplicity
+# from the export index's deduplicated write sets.
+_MAX_FALLBACK_FLAGS = 4096
 _MAX_MODULE_STATEMENTS = 2048
 _MAX_MODULE_WRITES = 4096
 _MAX_MODULE_CHARACTERS = 64 * 1024
@@ -166,6 +169,10 @@ class _SharedWrites:
     modules: WeakKeyDictionary[
         ast.Module, tuple[ReferenceType[PythonAstSnapshot], _ModuleWrites]
     ] = field(default_factory=WeakKeyDictionary)
+    fallback_flags: WeakKeyDictionary[
+        ast.Module, tuple[ReferenceType[PythonExportBindings], bytes]
+    ] = field(default_factory=WeakKeyDictionary)
+    flag_count: int = 0
     module_statements: int = 0
     module_writes: int = 0
     module_characters: int = 0
@@ -219,6 +226,7 @@ def share_binding_writes() -> Iterator[None]:
         shared.active = False
         shared.summaries.clear()
         shared.modules.clear()
+        shared.fallback_flags.clear()
         _shared_writes.reset(token)
 
 
@@ -257,6 +265,31 @@ class BodyWrites:
         if shared is None or not shared.active or snapshot.syntax_key is None:
             return None
         return cls(shared, ref(snapshot))
+
+    def module_fallbacks(
+        self, tree: ast.Module
+    ) -> tuple[PythonExportBindings, bytes] | None:
+        """Only borrow a completed module index for this stable call input."""
+        snapshot = self.origin()
+        if (
+            not self.shared.active
+            or self.shared is not _shared_writes.get()
+            or snapshot is None
+            or snapshot.tree is not tree
+        ):
+            return None
+        row = self.shared.fallback_flags.get(tree)
+        if row is None or (index := row[0]()) is None or "writes" not in vars(index):
+            return None
+        with _export_lock:
+            entry = _export_indexes.get(tree)
+            if (
+                entry is None
+                or entry[1] is not index
+                or entry[0][1] != snapshot.identity
+            ):
+                return None
+        return index, row[1]
 
     def _capture_module(
         self,
@@ -350,7 +383,9 @@ class PythonExportBindings:
         if (costs := current_export_costs()) is not None:
             costs.writes.query(self._scope_node(), name, before_line, reused=reused)
 
-    def _statement_writes(self, statement: ast.stmt) -> frozenset[str]:
+    def _statement_writes(
+        self, statement: ast.stmt, flags: bytearray | None = None
+    ) -> frozenset[str]:
         globals_allowed = self._class is None
         names = _binding_writes(
             statement,
@@ -361,7 +396,31 @@ class PythonExportBindings:
             names = costs.writes.entry(
                 self._scope_node(), statement, "export", (globals_allowed, False), names
             )
-        return frozenset(names)
+        if flags is None:
+            return frozenset(names)
+        # Exhaust zero/one-write inputs. With two or more writes the set
+        # loses order or duplicates, so leave the lexical fallback intact.
+        prefix = tuple(islice(names, 2))
+        flags.append(len(prefix) < 2)
+        return frozenset(prefix if len(prefix) < 2 else chain(prefix, names))
+
+    def _module_writes(
+        self, tree: ast.Module
+    ) -> Mapping[ast.stmt, frozenset[str]] | None:
+        shared = _shared_writes.get()
+        if shared is None or not shared.active or not self.body:
+            return None
+        if shared.flag_count + len(self.body) > _MAX_FALLBACK_FLAGS:
+            if (costs := current_export_costs()) is not None:
+                costs.writes.counts["fallback_flag_overflow"] += 1
+            return None
+        flags = bytearray()
+        rows = {stmt: self._statement_writes(stmt, flags) for stmt in self.body}
+        shared.flag_count += len(flags)
+        shared.fallback_flags[tree] = ref(self), bytes(flags)
+        if (costs := current_export_costs()) is not None:
+            costs.writes.counts["fallback_flags"] += len(flags)
+        return MappingProxyType(rows)
 
     @cached_property
     def writes(self) -> Mapping[ast.stmt, frozenset[str]]:
@@ -373,6 +432,8 @@ class PythonExportBindings:
             completed = _completed_module_writes(tree, self)
             if completed is not None:
                 return MappingProxyType(completed)
+            if (rows := self._module_writes(tree)) is not None:
+                return rows
         return MappingProxyType(
             {stmt: self._statement_writes(stmt) for stmt in self.body}
         )

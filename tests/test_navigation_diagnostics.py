@@ -518,6 +518,8 @@ def test_complete_function_writes_save_walks_without_changing_evidence(
 
     with patch.object(python_exports, "_MAX_SHARED_FUNCTIONS", 0):
         reference = profile()
+    with patch.object(python_exports, "_MAX_FALLBACK_FLAGS", 0):
+        rescanned = profile()
     report = profile()
     assert reference["profile"] == report["profile"]
     fast, full = _read(report), _read(reference)
@@ -538,7 +540,32 @@ def test_complete_function_writes_save_walks_without_changing_evidence(
     assert after["function"] == after["function_summary_overflow"] == 0
     assert "visitor_to_function" not in assert_object(after["by_first_and_current"])
     assert "Function writes  2 summaries  2 hits" in navigation_table(report)
+    _check_export_fallback(report, rescanned)
     assert "Runner" not in json.dumps(after)
+
+
+def _check_export_fallback(
+    report: dict[str, object], rescanned: dict[str, object]
+) -> None:
+    assert report["profile"] == rescanned["profile"]
+    fast, full = _read(report), _read(rescanned)
+    assert fast["store_reads"] == full["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(fast["reconciliation"])[field]
+            == assert_object(full["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (full, fast))
+    for field in ("nodes", "scopes", "reused_entries", "bounded"):
+        assert before[field] == after[field]
+    assert before["rescanned_entries"] == after["export_reuses"] == 1
+    assert before["export_reuses"] == after["rescanned_entries"] == 0
+    assert after["export_reuses_by_type"] == {"ClassDef": 1}
+    work = assert_object(fast["python_binding_writes"])
+    assert "export_to_fallback" not in assert_object(work["by_first_and_current"])
+    assert work["fallback_flags"] == 1 and work["fallback_flag_overflow"] == 0
+    assert "1 reused from exports" in navigation_table(report)
+    assert "Statements tracked 1" in navigation_table(report)
 
 
 def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> None:

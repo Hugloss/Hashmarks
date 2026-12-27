@@ -46,6 +46,13 @@ _FUNCTIONS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)
 _COMPREHENSIONS = (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
+def _count_node_type(counts: dict[str, int], node: ast.AST) -> None:
+    # Restrict labels to the native grammar. Never report custom class names.
+    kind = type(node)
+    name = kind.__name__ if getattr(ast, kind.__name__, None) is kind else "other"
+    counts[name] = counts.get(name, 0) + 1
+
+
 @dataclass(slots=True)
 class _ScopeCosts:
     builds: int = 0
@@ -54,6 +61,8 @@ class _ScopeCosts:
     scopes: int = 0
     reused_entries: int = 0
     rescanned_entries: int = 0
+    export_reuses: int = 0
+    export_reuses_by_type: dict[str, int] = field(default_factory=dict)
     handler_lookups: int = 0
     generic_walks_by_type: dict[str, int] = field(default_factory=dict)
     elapsed_ns: int = 0
@@ -61,13 +70,6 @@ class _ScopeCosts:
     @property
     def generic_walks(self) -> int:
         return sum(self.generic_walks_by_type.values())
-
-    def generic_walk(self, node: ast.AST) -> None:
-        # Restrict labels to the native grammar. Never report custom class names.
-        kind = type(node)
-        name = kind.__name__ if getattr(ast, kind.__name__, None) is kind else "other"
-        counts = self.generic_walks_by_type
-        counts[name] = counts.get(name, 0) + 1
 
     def record(self) -> dict[str, object]:
         record: dict[str, object] = {
@@ -77,10 +79,15 @@ class _ScopeCosts:
             "scopes": self.scopes,
             "reused_entries": self.reused_entries,
             "rescanned_entries": self.rescanned_entries,
+            "export_reuses": self.export_reuses,
             "handler_lookups": self.handler_lookups,
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.export_reuses_by_type:
+            record["export_reuses_by_type"] = dict(
+                sorted(self.export_reuses_by_type.items())
+            )
         if self.generic_walks_by_type:
             record["generic_walks_by_type"] = dict(
                 sorted(self.generic_walks_by_type.items())
@@ -415,9 +422,34 @@ def _mutation_sites(
     )
 
 
-# None requests the canonical walk for the entire entry. An empty list
-# means the completed visitor found no writes. Preserve repeated occurrences.
-_BodyEntry = tuple[ast.AST, list[str] | None]
+# A list is a completed visitor result. A set is an export result proved
+# to have at most one occurrence. None still requires a full lexical walk.
+_BodyEntry = tuple[ast.AST, list[str] | frozenset[str] | None]
+
+
+def _reuse_module_fallbacks(
+    tree: ast.Module,
+    entries: list[_BodyEntry],
+    collector: BodyWrites,
+    costs: _ScopeCosts | None,
+) -> int:
+    source = collector.module_fallbacks(tree)
+    if source is None:
+        return 0
+    index, flags = source
+    if len(index.body) != len(entries) or len(flags) != len(entries):
+        return 0
+    reused = 0
+    for i, (statement, observed) in enumerate(entries):
+        if observed is not None or not flags[i]:
+            continue
+        original = index.body[i]
+        if original is statement:
+            entries[i] = statement, index.writes[original]
+            reused += 1
+            if costs is not None:
+                _count_node_type(costs.export_reuses_by_type, statement)
+    return reused
 
 
 def _scope_bindings(
@@ -435,7 +467,7 @@ def _scope_bindings(
             if observed is not None
             else _binding_writes(statement, annotation_targets_bind=annotations)
         )
-        if costs is not None:
+        if costs is not None and not isinstance(observed, frozenset):
             names = costs.writes.entry(
                 scope.node,
                 statement,
@@ -546,13 +578,7 @@ class PythonScopes(ast.NodeVisitor):
         started = perf_counter_ns() if costs is not None else 0
         try:
             self.visit(tree)
-            for scope in self.scopes:
-                entries = self._entries.pop(scope)
-                _scope_bindings(scope, entries, collector)
-                if costs is not None:
-                    rescanned = sum(names is None for _, names in entries)
-                    costs.rescanned_entries += rescanned
-                    costs.reused_entries += len(entries) - rescanned
+            self._bind_scopes(tree, collector)
             self._qualify_scope_declarations()
             self._qualify_external_writes()
         finally:
@@ -563,6 +589,22 @@ class PythonScopes(ast.NodeVisitor):
                 costs.nodes += len(self.nodes)
                 costs.scopes += len(self.scopes)
                 costs.elapsed_ns += perf_counter_ns() - started
+
+    def _bind_scopes(self, tree: ast.Module, collector: BodyWrites | None) -> None:
+        # Only after the complete node-budgeted traversal. The root alone
+        # matches both the global-write and annotation rules of module exports.
+        costs = self._costs
+        for scope in self.scopes:
+            entries = self._entries.pop(scope)
+            borrowed = 0
+            if scope is self.root and collector is not None:
+                borrowed = _reuse_module_fallbacks(tree, entries, collector, costs)
+            _scope_bindings(scope, entries, collector)
+            if costs is not None:
+                rescanned = sum(names is None for _, names in entries)
+                costs.rescanned_entries += rescanned
+                costs.export_reuses += borrowed
+                costs.reused_entries += len(entries) - rescanned - borrowed
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -602,7 +644,7 @@ class PythonScopes(ast.NodeVisitor):
         children = known_python_children(node)
         if children is None:
             if self._costs is not None:
-                self._costs.generic_walk(node)
+                _count_node_type(self._costs.generic_walks_by_type, node)
             super().generic_visit(node)
             return
         for child in children:

@@ -112,6 +112,8 @@ class WriteCosts:
                     "unclassified",
                     "repeated_writes",
                     "function_early_exits",
+                    "fallback_flags",
+                    "fallback_flag_overflow",
                     "module_summary_entries",
                     "module_summary_hits",
                     "module_summary_overflow",

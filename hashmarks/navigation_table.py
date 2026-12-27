@@ -505,7 +505,8 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
         *_generic_walk_rows(costs.get("generic_walks_by_type")),
-        f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned",
+        f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned  "
+        f"{costs.get('export_reuses', 0)} reused from exports",
     ]
 
 
@@ -529,6 +530,11 @@ def _binding_write_rows(value: object) -> list[str]:
     for name, row in sorted(groups.items()):
         rows.append(
             f"    {name.replace('_', ' ')}  {row['walks']} walked  {row['repeated']} repeated  {row['reuses']} reused"
+        )
+    if costs.get("fallback_flags") or costs.get("fallback_flag_overflow"):
+        rows.append(
+            f"  Export fallback  Statements tracked {costs['fallback_flags']}  "
+            f"Modules over budget {costs['fallback_flag_overflow']}"
         )
     if (
         costs.get("module_summary_entries")
