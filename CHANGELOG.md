@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python function shadowing checks reuse previously witnessed writes and resume unseen names at the interrupted statement. Navigation diagnostics report positive hits, resumed searches and retention limits.
+
 - Python scope analysis reuses completed module export writes when their original order and multiplicity are known. Navigation diagnostics separate this reuse from visitor results and fallback rescans.
 
 - Python export lookups reuse completed module statement writes from caller analysis. Navigation diagnostics report how many statements were published and reused and how many modules exceeded the budget.

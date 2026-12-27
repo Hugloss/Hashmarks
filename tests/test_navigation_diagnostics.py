@@ -608,3 +608,55 @@ def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> 
     assert assert_integer(before["export"]) - assert_integer(after["export"]) == 3
     assert "Module writes  3 statements published  3 reused" in navigation_table(report)
     assert "service.py" not in json.dumps(after)
+
+
+def test_function_prefixes_save_repeated_entries_with_identical_evidence(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap import python_exports
+    from hashmarks.python_ast_cache import clear_ast_cache
+
+    _write(tmp_path, "service.py", "class Runner:\n    def perform(self): return 1\n")
+    _write(
+        tmp_path,
+        "user.py",
+        "def run(a, b):\n"
+        "    marker = 0\n"
+        "    left = a\n"
+        "    left.perform()\n"
+        "    left.perform()\n"
+        "    right = b\n"
+        "    right.perform()\n",
+    )
+
+    def profile() -> dict[str, object]:
+        clear_ast_cache()
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            return cm.structure.navigation_profile(
+                ["service.py::Runner.perform"], result_mode="diagnostics"
+            )
+
+    with patch.object(python_exports, "_MAX_PREFIX_STATEMENTS", 0):
+        reference = profile()
+    report = profile()
+    assert reference["profile"] == report["profile"]
+    fast, full = _read(report), _read(reference)
+    assert fast["store_reads"] == full["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(fast["reconciliation"])[field]
+            == assert_object(full["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_binding_writes"]) for r in (full, fast))
+    assert before["function_prefix_overflow"] == 3
+    assert assert_object(before["by_first_and_current"])["function_to_function"] == 2
+    assert "function_to_function" not in assert_object(after["by_first_and_current"])
+    assert after["function_prefix_hits"] == after["function_prefix_resumes"] == 1
+    assert (
+        after["function_prefix_entries"] == 2
+        and after["function_prefix_resumed_entries"] == 1
+    )
+    assert after["function_early_exits"] == 2
+    assert "Function prefixes" in navigation_table(report)
+    assert "perform" not in json.dumps(after)

@@ -1,13 +1,13 @@
 from __future__ import annotations
 
 import ast
-from collections.abc import Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import cached_property
-from itertools import chain
+from itertools import chain, islice
 from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -143,7 +143,7 @@ def observe_export_costs() -> Iterator[ExportCosts]:
         costs.writes.clear_keys()
 
 
-# Only completed lexical writes from the current caller analysis participate.
+# Share lexical work only within the current caller observation.
 # Bound retained references and spelling volume independently of the AST budget.
 # One eligibility byte per module statement. Never infer multiplicity
 # from the export index's deduplicated write sets.
@@ -153,6 +153,7 @@ _MAX_MODULE_WRITES = 4096
 _MAX_MODULE_CHARACTERS = 64 * 1024
 _ModuleWrites = tuple[tuple[ReferenceType[ast.stmt], tuple[str, ...]], ...]
 
+_MAX_PREFIX_STATEMENTS = 4096
 _MAX_SHARED_FUNCTIONS = 4096
 _MAX_SHARED_NAMES = 16384
 _MAX_SHARED_CHARACTERS = 128 * 1024
@@ -161,8 +162,27 @@ _Function = ast.FunctionDef | ast.AsyncFunctionDef
 _BodyNames = tuple[str, ...] | frozenset[str]
 
 
+@dataclass(frozen=True, slots=True)
+class _FunctionPrefix:
+    """Positive witnesses only. The last statement was interrupted."""
+
+    snapshot: ReferenceType[PythonAstSnapshot]
+    index: ReferenceType[PythonExportBindings]
+    function: ReferenceType[_Function]
+    statements: tuple[ReferenceType[ast.stmt], ...]
+    witnessed: frozenset[str]
+
+    @property
+    def resume_at(self) -> int:
+        return len(self.statements) - 1
+
+
 @dataclass(slots=True)
 class _SharedWrites:
+    # Adjacent probes can reuse the most recent early exit. A different
+    # function needs no lookup table or retained history.
+    prefix: _FunctionPrefix | None = None
+    prefix_statements: int = 0
     summaries: WeakKeyDictionary[
         _Function, tuple[ReferenceType[PythonAstSnapshot], _BodyNames]
     ] = field(default_factory=WeakKeyDictionary)
@@ -195,7 +215,7 @@ class _SharedWrites:
         self.module_characters += characters
         return True
 
-    def admit(self, writes: Mapping[str, object]) -> bool:
+    def admit(self, writes: Collection[str]) -> bool:
         if (
             self.functions >= _MAX_SHARED_FUNCTIONS
             or self.names + len(writes) > _MAX_SHARED_NAMES
@@ -217,13 +237,14 @@ _shared_writes: ContextVar[_SharedWrites | None] = ContextVar(
 
 @contextmanager
 def share_binding_writes() -> Iterator[None]:
-    """Borrow completed writes within this call-input observation only."""
+    """Borrow lexical writes within this call-input observation only."""
     shared = _SharedWrites()
     token = _shared_writes.set(shared)
     try:
         yield
     finally:
         shared.active = False
+        shared.prefix = None
         shared.summaries.clear()
         shared.modules.clear()
         shared.fallback_flags.clear()
@@ -353,6 +374,64 @@ def _completed_writes(
     if (costs := current_export_costs()) is not None:
         costs.writes.counts["function_summary_hits"] += 1
     return summary[1]
+
+
+def _prefix(
+    index: PythonExportBindings, snapshot: PythonAstSnapshot | None, function: _Function
+) -> _FunctionPrefix | None:
+    shared = _shared_writes.get()
+    if shared is None or not shared.active or snapshot is None:
+        return None
+    prior = shared.prefix
+    if (
+        prior is None
+        or prior.function() is not function
+        or prior.snapshot() is not snapshot
+        or prior.index() is not index
+    ):
+        return None
+    # Match the entire ordered prefix, including the statement to restart.
+    if len(function.body) < len(prior.statements) or any(
+        statement() is not function.body[i]
+        for i, statement in enumerate(prior.statements)
+    ):
+        return None
+    return prior
+
+
+def _remember_prefix(
+    index: PythonExportBindings,
+    snapshot: PythonAstSnapshot | None,
+    function: _Function,
+    position: int,
+    writes: set[str],
+) -> None:
+    shared = _shared_writes.get()
+    if (
+        shared is None
+        or not shared.active
+        or snapshot is None
+        or snapshot.syntax_key is None
+    ):
+        return
+    costs = current_export_costs()
+    size = position + 1
+    if shared.prefix_statements + size > _MAX_PREFIX_STATEMENTS or not shared.admit(
+        writes
+    ):
+        if costs is not None:
+            costs.writes.counts["function_prefix_overflow"] += 1
+        return
+    shared.prefix_statements += size
+    shared.prefix = _FunctionPrefix(
+        ref(snapshot),
+        ref(index),
+        ref(function),
+        tuple(map(ref, islice(function.body, size))),
+        frozenset(writes),
+    )
+    if costs is not None:
+        costs.writes.counts["function_prefixes"] += 1
 
 
 @dataclass(frozen=True)
@@ -505,19 +584,42 @@ class PythonExportBindings:
             return name in cached
         if (completed := _completed_writes(snapshot, function)) is not None:
             return name in completed
-        writes: set[str] = set()
-        for statement in function.body:
-            names = _binding_writes(statement)
+        prior = _prefix(self, snapshot, function)
+        if prior is not None:
+            hit = name in prior.witnessed
             if (costs := current_export_costs()) is not None:
+                costs.writes.prefix(prior.resume_at, hit=hit)
+            if hit:
+                return True
+        return self._walk_function(function, name, snapshot, prior)
+
+    def _walk_function(
+        self,
+        function: _Function,
+        name: str,
+        snapshot: PythonAstSnapshot | None,
+        prior: _FunctionPrefix | None,
+    ) -> bool:
+        # A miss in the prefix says nothing about the interrupted statement
+        # or the tail. Restart at that statement without retaining its iterator.
+        writes = set(prior.witnessed) if prior is not None else set()
+        start = prior.resume_at if prior is not None else 0
+        costs = current_export_costs()
+        for position in range(start, len(function.body)):
+            statement = function.body[position]
+            names = _binding_writes(statement)
+            if costs is not None:
                 names = costs.writes.entry(
                     function, statement, "function", (True, True), names
                 )
             for bound in names:
+                writes.add(bound)
                 if bound == name:
                     if costs is not None:
                         costs.writes.counts["function_early_exits"] += 1
+                    _remember_prefix(self, snapshot, function, position, writes)
                     return True
-                writes.add(bound)
+        # Only exhaustion can supply negative membership evidence.
         with _export_lock:
             self._function_writes[function] = frozenset(writes)
         return False
@@ -752,15 +854,16 @@ def _class_global_writes(node: ast.ClassDef) -> Iterator[str]:
 
 def _node_binding_writes(node: ast.AST) -> Iterator[str]:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        yield node.name
+        return iter((node.name,))
     if isinstance(node, (ast.Import, ast.ImportFrom)):
-        yield from (alias.asname or alias.name.split(".")[0] for alias in node.names)
+        return (alias.asname or alias.name.split(".")[0] for alias in node.names)
     if isinstance(
         node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping)
     ):
         bound_name = getattr(node, "name", getattr(node, "rest", None))
         if isinstance(bound_name, str):
-            yield bound_name
+            return iter((bound_name,))
+    return iter(())
 
 
 def _binding_writes(
@@ -785,11 +888,8 @@ def _binding_writes(
         # escape that namespace, including writes by immediately nested classes.
         yield from _class_global_writes(node)
     if isinstance(node, (ast.stmt, ast.ExceptHandler, ast.pattern)):
-        yield from (
-            name
-            for name in _node_binding_writes(node)
-            if names is None or name in names
-        )
+        direct = _node_binding_writes(node)
+        yield from direct if names is None else filter(names.__contains__, direct)
     for child in _binding_write_children(node, annotation_targets_bind):
         # Loads and literal leaves cannot bind a name. Avoid opening a
         # recursive generator for each one, without skipping expressions
