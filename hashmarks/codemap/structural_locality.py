@@ -527,7 +527,7 @@ class RepositoryStructure(ReadScopeOwner):
         receiver = bindings.method_receiver(source_node, call_target.method, line)
         if receiver != call_target.receiver:
             return (None, candidate_ids, True) if receiver is None else None
-        if exports.function_body_binds(source_node, call_target.receiver):
+        if exports.function_body_binds(source_node, call_target.receiver, snapshot):
             return None, candidate_ids, True
 
         owner, unresolved = self._python_method_owner(

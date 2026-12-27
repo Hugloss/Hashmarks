@@ -488,3 +488,54 @@ def test_receiver_reuse_keeps_live_checks_and_navigation_evidence(
     assert "class  3 walked  0 repeated  3 reused" in table
     assert "Receiver statements  5 visited  3 skipped" in table
     assert "Worker" not in json.dumps(work)
+
+
+def test_complete_function_writes_save_walks_without_changing_evidence(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap import python_call_bindings as calls
+    from hashmarks.codemap import python_exports
+    from hashmarks.python_ast_cache import clear_ast_cache
+
+    _write(
+        tmp_path,
+        "service.py",
+        "class Runner:\n"
+        "    def perform(self): return 1\n"
+        "    def run(self):\n"
+        "        token = self.perform()\n"
+        "        return self.perform() + token\n",
+    )
+
+    def profile() -> dict[str, object]:
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            clear_ast_cache()
+            calls._call_facts.cache_clear()
+            return cm.structure.navigation_profile(
+                ["service.py::Runner.run"], result_mode="diagnostics"
+            )
+
+    with patch.object(python_exports, "_MAX_SHARED_FUNCTIONS", 0):
+        reference = profile()
+    report = profile()
+    assert reference["profile"] == report["profile"]
+    fast, full = _read(report), _read(reference)
+    assert fast["store_reads"] == full["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(fast["reconciliation"])[field]
+            == assert_object(full["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_binding_writes"]) for r in (full, fast))
+    assert before["function_summary_overflow"] == 2
+    assert (
+        before["function"]
+        == assert_object(before["by_first_and_current"])["visitor_to_function"]
+        == 2
+    )
+    assert after["function_summaries"] == after["function_summary_hits"] == 2
+    assert after["function"] == after["function_summary_overflow"] == 0
+    assert "visitor_to_function" not in assert_object(after["by_first_and_current"])
+    assert "Function writes  2 summaries  2 hits" in navigation_table(report)
+    assert "Runner" not in json.dumps(after)

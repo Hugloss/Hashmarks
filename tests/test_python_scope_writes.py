@@ -74,7 +74,11 @@ def test_visitor_writes_match_complete_walk_in_each_scope(source: str) -> None:
     original = lexical._scope_bindings
     checked = 0
 
-    def compare(scope: lexical.PythonScope, entries: list[lexical._BodyEntry]) -> None:
+    def compare(
+        scope: lexical.PythonScope,
+        entries: list[lexical._BodyEntry],
+        collector: lexical.BodyWrites | None,
+    ) -> None:
         nonlocal checked
         assert [node for node, _ in entries] == lexical._scope_body(scope)
         for node, names in entries:
@@ -86,7 +90,7 @@ def test_visitor_writes_match_complete_walk_in_each_scope(source: str) -> None:
                     )
                 )
                 checked += 1
-        original(scope, entries)
+        original(scope, entries, collector)
 
     with (
         patch.object(lexical, "_scope_bindings", compare),

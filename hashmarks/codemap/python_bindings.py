@@ -20,7 +20,7 @@ from .python_binding_scope import (
     function_defaults,
     function_parameters,
 )
-from .python_exports import python_reference_line
+from .python_exports import BodyWrites, python_reference_line
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
     MAX_BINDING_DETAILS,
@@ -181,10 +181,12 @@ def _import_path(module: str, properties: tuple[str, ...]) -> tuple[str, ...]:
 
 
 class PythonBindings:
-    def __init__(self, tree: ast.Module, raw: bytes) -> None:
+    def __init__(
+        self, tree: ast.Module, raw: bytes, *, collector: BodyWrites | None = None
+    ) -> None:
         self.raw = raw
         self.lines = _line_offsets(raw)
-        self.syntax = PythonScopes(tree)
+        self.syntax = PythonScopes(tree, collector=collector)
         self.rows: list[dict[str, object]] = []
         self._parameter_calls: dict[ast.AST, list[tuple[ast.Call, _Value]]] = {}
         self._property_mutations: _ImportWrites = {}

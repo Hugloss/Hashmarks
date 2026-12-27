@@ -629,6 +629,31 @@ scope and entry objects, class-global rule and annotation rule.
 An empty walk contributes one entry and zero writes. A repeated visitor entry
 still needs its syntax visit.
 
+Function shadowing can reuse the complete set of names written by a
+function body. Both the visitor and its fallback must finish before the
+call projection can publish the summary. Only the exact live function node
+and snapshot can use it in the same caller observation. A detached call
+fact cannot supply a summary after eviction.
+
+| Field | What it counts |
+| --- | --- |
+| `function_summaries` | Complete function bodies published, including empty write sets |
+| `function_summary_hits` | Shadow checks answered by those summaries, including repeated lookups |
+| `function_summary_overflow` | Whole summaries declined because a retention bound would be exceeded |
+| `function_early_exits` | Local walks stopped by a matching write before exhausting its statement |
+
+Parameters are checked separately. An assignment to a parameter counts
+as a body write. The ordered binding analysis still sees every occurrence,
+including duplicate writes. Only the shadow check uses set membership.
+
+The caller observation budgets 4,096 function summaries, 16,384 distinct
+names summed across functions and 131,072 characters of spelling in total.
+Staging charges the budget, even if a later failure prevents publication.
+The observation holds weak references to functions and snapshots and
+discards the summaries on exit. When no summary is available the local
+walk can still stop on the first match. A partial walk never proves
+that another name is missing.
+
 These lexical inputs precede any line cutoff. For ordered binding work,
 `ordered_queries` counts actual statement walks. Its subset
 `repeated_queries` counts walks repeated for the same live scope, name

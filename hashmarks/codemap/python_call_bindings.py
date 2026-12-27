@@ -22,6 +22,7 @@ from . import python_binding_scope
 from .model import symbol_occurrence_parts
 from .python_bindings import PythonBindings
 from .python_exports import (
+    BodyWrites,
     PythonExportBinding,
     PythonExportBindings,
     python_class_member_binding,
@@ -371,8 +372,11 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
     if costs is not None:
         costs.builds += 1
     note_python_tree_use(snapshot.tree, "call_bindings")
+    collector = BodyWrites.for_snapshot(snapshot)
     try:
-        bindings = PythonBindings(snapshot.tree, snapshot.source.encode("utf-8"))
+        bindings = PythonBindings(
+            snapshot.tree, snapshot.source.encode("utf-8"), collector=collector
+        )
     except BindingObservationBound:
         return PythonLocalCallBindings(
             MappingProxyType({}),
@@ -391,6 +395,8 @@ def _observe_calls(snapshot: PythonAstSnapshot) -> PythonLocalCallBindings:
         )
     started = perf_counter_ns() if costs is not None else 0
     result = _project_calls(snapshot, bindings)
+    if collector is not None:
+        collector.publish()
     if costs is not None:
         costs.projection_ns += perf_counter_ns() - started
     return result
