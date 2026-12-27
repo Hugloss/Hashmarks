@@ -506,8 +506,26 @@ def _scope_cost_rows(value: object) -> list[str]:
         *dispatch,
         *_generic_walk_rows(costs.get("generic_walks_by_type")),
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned  "
-        f"{costs.get('export_reuses', 0)} reused from exports",
+        f"{costs.get('export_reuses', 0)} reused from exports  "
+        f"{costs.get('function_reuses', 0)} reused from function checks",
     ]
+
+
+def _fallback_rows(costs: dict[str, object]) -> list[str]:
+    rows: list[str] = []
+    if costs.get("function_fallback_entries") or costs.get(
+        "function_fallback_overflow"
+    ):
+        rows.append(
+            f"  Function fallback  Statements retained {costs['function_fallback_entries']}  "
+            f"Over budget {costs['function_fallback_overflow']}"
+        )
+    if costs.get("fallback_flags") or costs.get("fallback_flag_overflow"):
+        rows.append(
+            f"  Export fallback  Statements tracked {costs['fallback_flags']}  "
+            f"Modules over budget {costs['fallback_flag_overflow']}"
+        )
+    return rows
 
 
 def _binding_write_rows(value: object) -> list[str]:
@@ -532,11 +550,7 @@ def _binding_write_rows(value: object) -> list[str]:
         rows.append(
             f"    {name.replace('_', ' ')}  {row['walks']} walked  {row['repeated']} repeated  {row['reuses']} reused"
         )
-    if costs.get("fallback_flags") or costs.get("fallback_flag_overflow"):
-        rows.append(
-            f"  Export fallback  Statements tracked {costs['fallback_flags']}  "
-            f"Modules over budget {costs['fallback_flag_overflow']}"
-        )
+    rows.extend(_fallback_rows(costs))
     if (
         costs.get("module_summary_entries")
         or costs.get("module_summary_hits")

@@ -20,6 +20,7 @@ from hashmarks.python_ast_cache import (
 )
 
 from .model import symbol_occurrence_parts
+from .python_function_fallback import FunctionFallbacks
 from .python_write_costs import WriteCosts
 
 if TYPE_CHECKING:
@@ -183,6 +184,7 @@ class _SharedWrites:
     # function needs no lookup table or retained history.
     prefix: _FunctionPrefix | None = None
     prefix_statements: int = 0
+    function_rows: FunctionFallbacks | None = None
     summaries: WeakKeyDictionary[
         _Function, tuple[ReferenceType[PythonAstSnapshot], _BodyNames]
     ] = field(default_factory=WeakKeyDictionary)
@@ -245,6 +247,7 @@ def share_binding_writes() -> Iterator[None]:
     finally:
         shared.active = False
         shared.prefix = None
+        shared.function_rows = None
         shared.summaries.clear()
         shared.modules.clear()
         shared.fallback_flags.clear()
@@ -287,10 +290,8 @@ class BodyWrites:
             return None
         return cls(shared, ref(snapshot))
 
-    def module_fallbacks(
-        self, tree: ast.Module
-    ) -> tuple[PythonExportBindings, bytes] | None:
-        """Only borrow a completed module index for this stable call input."""
+    def _live_index(self, tree: ast.Module) -> PythonExportBindings | None:
+        """Borrow only from the export index of this active, stable input."""
         snapshot = self.origin()
         if (
             not self.shared.active
@@ -299,18 +300,28 @@ class BodyWrites:
             or snapshot.tree is not tree
         ):
             return None
+        with _export_lock:
+            entry = _export_indexes.get(tree)
+            return (
+                entry[1]
+                if entry is not None and entry[0][1] == snapshot.identity
+                else None
+            )
+
+    def function_fallbacks(self, tree: ast.Module) -> FunctionFallbacks | None:
+        rows = self.shared.function_rows
+        if rows is None or rows.snapshot() is not self.origin():
+            return None
+        index = self._live_index(tree)
+        return rows if index is not None and rows.index() is index else None
+
+    def module_fallbacks(
+        self, tree: ast.Module
+    ) -> tuple[PythonExportBindings, bytes] | None:
         row = self.shared.fallback_flags.get(tree)
         if row is None or (index := row[0]()) is None or "writes" not in vars(index):
             return None
-        with _export_lock:
-            entry = _export_indexes.get(tree)
-            if (
-                entry is None
-                or entry[1] is not index
-                or entry[0][1] != snapshot.identity
-            ):
-                return None
-        return index, row[1]
+        return (index, row[1]) if self._live_index(tree) is index else None
 
     def _capture_module(
         self,
@@ -593,6 +604,22 @@ class PythonExportBindings:
                 return True
         return self._walk_function(function, name, snapshot, prior)
 
+    def _fallback_rows(
+        self, snapshot: PythonAstSnapshot | None
+    ) -> FunctionFallbacks | None:
+        shared = _shared_writes.get()
+        if (
+            shared is None
+            or not shared.active
+            or snapshot is None
+            or snapshot.syntax_key is None
+        ):
+            return None
+        rows = shared.function_rows
+        if rows is None or rows.snapshot() is not snapshot or rows.index() is not self:
+            rows = shared.function_rows = FunctionFallbacks(ref(snapshot), ref(self))
+        return rows
+
     def _walk_function(
         self,
         function: _Function,
@@ -605,12 +632,20 @@ class PythonExportBindings:
         writes = set(prior.witnessed) if prior is not None else set()
         start = prior.resume_at if prior is not None else 0
         costs = current_export_costs()
+        rows = self._fallback_rows(snapshot)
         for position in range(start, len(function.body)):
             statement = function.body[position]
             names = _binding_writes(statement)
             if costs is not None:
                 names = costs.writes.entry(
                     function, statement, "function", (True, True), names
+                )
+            if rows is not None:
+                names = rows.observe(
+                    function,
+                    position,
+                    names,
+                    costs.writes if costs is not None else None,
                 )
             for bound in names:
                 writes.add(bound)
