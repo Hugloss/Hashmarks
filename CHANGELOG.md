@@ -5,6 +5,7 @@
 - Navigation diagnostics separate repeated Python lexical writes from ordered lookups with the same scope, name and line cutoff.
 
 - Navigation diagnostics show which Python trees parsed for exports also fed call bindings, expression scopes, overlap or re-export scans, including counts by input size.
+- Navigation skips redundant Python re-export scans and can avoid parsing a facade when overlap is off and its current, qualified source cannot spell the requested binding. Diagnostics count skipped and completed scans.
 
 - Navigation diagnostics separate SQLite artifact queries, returned payloads, binding upgrades, full decodes and lexical record construction during sync and the accepted read.
 

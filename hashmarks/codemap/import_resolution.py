@@ -11,7 +11,7 @@ from dataclasses import dataclass, field
 from itertools import islice, pairwise
 from pathlib import Path, PurePosixPath
 from time import perf_counter_ns
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, overload
 
 from hashmarks.paths import is_canonical_member_path
 from hashmarks.python_ast_cache import (
@@ -23,6 +23,7 @@ from hashmarks.python_ast_cache import (
 
 from .decision_session import diagnostic_stage
 from .go_module_declaration import declared_go_module
+from .parsers import artifact_key_for
 from .python_call_bindings import (
     python_import_member_changed,
     python_local_call_bindings,
@@ -35,6 +36,7 @@ from .python_exports import (
     python_export_bindings,
     python_import_alias_targets,
     python_import_target,
+    python_may_reexport,
     python_reexport_targets,
     static_all_exports,
 )
@@ -308,6 +310,9 @@ class _PythonCallInputs:
         return snapshots
 
     def read(self, files: RepositoryFiles, path: str) -> PythonAstSnapshot:
+        return self.source(files, path).parsed
+
+    def source(self, files: RepositoryFiles, path: str) -> PythonSourceSnapshot:
         # A previous parser hit cannot establish readability for this request.
         previous = self.keys.get(path)
         member = files._spelled_path(path)
@@ -324,10 +329,9 @@ class _PythonCallInputs:
                 and memoized.syntax_key == source.syntax_key
             ):
                 self.snapshots.move_to_end(path)
-                parsed = memoized.parsed
                 if (costs := current_source_costs.get()) is not None:
                     costs.snapshot_reuses += 1
-                return parsed
+                return memoized
         if previous is None:
             if len(self.keys) < _MAX_CACHED_CALL_INPUTS and is_canonical_member_path(
                 path
@@ -338,7 +342,7 @@ class _PythonCallInputs:
                 # Literal host spellings can still inform locality, but cannot
                 # be revalidated through a different repository lookup key.
                 self.reusable = False
-        return source.parsed
+        return source
 
 
 class RepositoryImports:
@@ -369,12 +373,35 @@ class RepositoryImports:
             inputs.snapshot_bytes = 0
             self._call_inputs.reset(token)
 
-    def _read_python_ast(self, path: str) -> PythonAstSnapshot:
+    @overload
+    def _read_python_ast(self, path: str) -> PythonAstSnapshot: ...
+
+    @overload
+    def _read_python_ast(
+        self, path: str, *, export_name: str
+    ) -> PythonAstSnapshot | None: ...
+
+    def _read_python_ast(
+        self, path: str, *, export_name: str | None = None
+    ) -> PythonAstSnapshot | None:
+        """Both export probes independently check the live source before filtering."""
         inputs = self._call_inputs.get()
         if inputs is None or not inputs.active:
             return read_python_ast(self.workspace / path)
         try:
-            return inputs.read(self.files, path)
+            if export_name is None:
+                return inputs.read(self.files, path)
+            source = inputs.source(self.files, path)
+            if not source.may_spell_binding(export_name):
+                artifact = self.store.retained_python_artifact(path)
+                if artifact is not None and artifact == artifact_key_for(
+                    source.file_digest,
+                    "python",
+                    path=path,
+                    range_provider=self.source.index.range_provider,
+                ):
+                    return None
+            return source.parsed
         except (OSError, UnicodeError, SyntaxError, ValueError):
             inputs.reusable = False
             raise
@@ -993,10 +1020,27 @@ class RepositoryImports:
         if not facade_path.endswith(".py") or not exported_name:
             return []
         try:
-            tree = self._read_python_ast(facade_path).tree
+            snapshot = self._read_python_ast(facade_path, export_name=exported_name)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return []
-        return python_reexport_targets(tree, exported_name)
+        costs = current_export_costs()
+        if snapshot is None:
+            if costs is not None:
+                costs.reexport_filters += 1
+            return []
+        # The second read can see different bytes. Consult only the index
+        # attached to this exact tree, path and stable snapshot identity.
+        if not python_may_reexport(
+            os.path.abspath(self.files._spelled_path(facade_path)),
+            snapshot,
+            exported_name,
+        ):
+            if costs is not None:
+                costs.reexport_index_filters += 1
+            return []
+        if costs is not None:
+            costs.reexport_scans += 1
+        return python_reexport_targets(snapshot.tree, exported_name)
 
     def _python_export_binding(
         self, facade_path: str, exported_name: str, *, before_line: int | None = None
@@ -1016,12 +1060,16 @@ class RepositoryImports:
         return observed.kind, list(observed.targets)
 
     def _export_snapshot(
-        self, path: str, costs: ExportCosts | None
+        self, path: str, name: str, costs: ExportCosts | None
     ) -> PythonAstSnapshot | None:
         """Attribute only the source lookup, excluding package and binding work."""
         token = current_source_costs.set(costs.source) if costs is not None else None
         try:
-            return self._read_python_ast(path)
+            snapshot = self._read_python_ast(path, export_name=name)
+            if snapshot is None and costs is not None:
+                costs.requests += 1
+                costs.source_filters += 1
+            return snapshot
         except (OSError, UnicodeError, SyntaxError, ValueError):
             if costs is not None:
                 costs.source.failures += 1
@@ -1044,7 +1092,7 @@ class RepositoryImports:
             checked = perf_counter_ns()
             costs.freshness_ns += checked - started
             started = checked
-        snapshot = self._export_snapshot(facade_path, costs)
+        snapshot = self._export_snapshot(facade_path, exported_name, costs)
         if costs is not None:
             loaded = perf_counter_ns()
             costs.source_ns += loaded - started

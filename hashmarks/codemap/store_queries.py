@@ -110,6 +110,7 @@ class _ReconciliationInputs:
     """Raw inputs for one read-only view, never binding or freshness decisions."""
 
     files: dict[str, FileReuseRow] = field(default_factory=dict)
+    parsed_python: set[str] | None = None
     probes: dict[_CandidateKey, list[dict]] = field(default_factory=dict)
     rows: int = 0
     text_bytes: int = 0
@@ -171,7 +172,7 @@ class WorkspaceMapQueryMixin:
     _reconciliation_inputs: _ReconciliationInputs | None = None
 
     @contextmanager
-    def reconciliation_snapshot(self) -> Iterator[None]:
+    def reconciliation_snapshot(self, *, track_python: bool = False) -> Iterator[None]:
         """Share bounded index inputs within one read-only SQLite view."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
@@ -179,7 +180,9 @@ class WorkspaceMapQueryMixin:
             if self._reconciliation_inputs is not None:
                 yield
                 return
-            self._reconciliation_inputs = _ReconciliationInputs()
+            self._reconciliation_inputs = _ReconciliationInputs(
+                parsed_python=set() if track_python else None
+            )
             try:
                 yield
             finally:
@@ -197,7 +200,27 @@ class WorkspaceMapQueryMixin:
             remaining = _MAX_RECONCILIATION_ROWS - len(rows)
             missing = set(islice(paths, _MAX_RECONCILIATION_ROWS)).difference(rows)
             if missing:
-                rows.update(self.file_reuse_rows(sorted(missing)[:remaining]))
+                assert inputs is not None
+                rows.update(
+                    self.file_reuse_rows(
+                        sorted(missing)[:remaining], parsed_python=inputs.parsed_python
+                    )
+                )
+
+    def retained_python_artifact(self, path: str) -> str | None:
+        """Only successful visible Python parses in this bounded read snapshot."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            inputs = self._reconciliation_inputs
+            if (
+                inputs is None
+                or inputs.parsed_python is None
+                or path not in inputs.parsed_python
+            ):
+                return None
+            row = inputs.files.get(path)
+            return row[1] if row is not None else None
 
     def retained_reconciliation_digests(self) -> dict[str, str]:
         """Copy only digest hints already present in the bounded read snapshot."""
@@ -224,7 +247,10 @@ class WorkspaceMapQueryMixin:
                 return self.file_row(path)
             # Indirect imports can introduce a path after preloading.
             # Retain only a positive projection in this same snapshot.
-            rows.update(self.file_reuse_rows((path,)))
+            assert inputs is not None
+            rows.update(
+                self.file_reuse_rows((path,), parsed_python=inputs.parsed_python)
+            )
             return rows.get(path)
 
     def _count_file_batch(self, name: str, size: int) -> None:
@@ -278,12 +304,21 @@ class WorkspaceMapQueryMixin:
             )
             return [str(row[0]) for row in rows]
 
-    def file_reuse_rows(self, paths: Iterable[str]) -> dict[str, FileReuseRow]:
+    def file_reuse_rows(
+        self, paths: Iterable[str], *, parsed_python: set[str] | None = None
+    ) -> dict[str, FileReuseRow]:
         """Load only warm-reuse authority fields in bounded SQLite batches."""
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
         unique = sorted({str(path) for path in paths if path})
         result: dict[str, FileReuseRow] = {}
+        # Only navigation without overlap needs the parse outcome. Keep the
+        # five reuse conditions and the normal warm sync projection intact.
+        parsed = (
+            ", f.language='python' AND f.parse_error IS NULL"
+            if parsed_python is not None
+            else ""
+        )
         with self._lock:
             for start in range(0, len(unique), 500):
                 chunk = unique[start : start + 500]
@@ -294,12 +329,18 @@ class WorkspaceMapQueryMixin:
                 cursor = self._db.execute(
                     f"""WITH wanted(path) AS (VALUES {values})
                     SELECT f.path,f.file_digest,f.artifact_key,f.evidence_visibility,f.module_name,
-                    EXISTS(SELECT 1 FROM derived_node d WHERE d.path=f.path)
+                    EXISTS(SELECT 1 FROM derived_node d WHERE d.path=f.path){parsed}
                     FROM wanted w CROSS JOIN file_map f ON f.path=w.path""",
                     chunk,
                 )
                 cursor.row_factory = None
-                for path, digest, artifact, visibility, module, derived in cursor:
+                for row in cursor:
+                    if parsed_python is not None:
+                        path, digest, artifact, visibility, module, derived, ok = row
+                        if ok and visibility == "source" and derived:
+                            parsed_python.add(path)
+                    else:
+                        path, digest, artifact, visibility, module, derived = row
                     result[str(path)] = (
                         str(digest),
                         str(artifact),

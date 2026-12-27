@@ -437,6 +437,18 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
             ]
         )
         rows.extend(_export_source_rows(exports.get("source_detail")))
+        if (
+            exports.get("source_filters")
+            or exports.get("reexport_index_filters")
+            or exports.get("reexport_scans")
+            or exports.get("reexport_filters")
+        ):
+            rows.append(
+                f"  Source filters  {exports['source_filters']} binding lookups skipped  "
+                f"{exports['reexport_filters']} re-export scans skipped  "
+                f"{exports['reexport_index_filters']} skipped by binding index  "
+                f"{exports['reexport_scans']} re-export scans performed"
+            )
     if calls and calls["requests"]:
         rows.extend(
             [

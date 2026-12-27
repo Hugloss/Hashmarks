@@ -18,6 +18,7 @@ from time import perf_counter_ns
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
+from .digest import FILE_DOMAIN, hash_bytes
 from .paths import absolute_file_path
 from .python_parse_inputs import ParseInputs, TreeConsumer
 
@@ -766,6 +767,26 @@ class PythonSourceSnapshot:
         """Check the captured grammar even when a fact hit skips parsing."""
         self._check_grammar()
         return self._syntax_key
+
+    @cached_property
+    def file_digest(self) -> str:
+        """Bind an indexed observation to these exact, unnormalized UTF-8 bytes."""
+        return hash_bytes(self._text.encode("utf-8"), domain=FILE_DOMAIN).hash
+
+    def may_spell_binding(self, name: str) -> bool:
+        """A conservative prefilter, never evidence of a binding or its absence."""
+        # Leave existing trees with the binding index. Never rescan their text.
+        if "parsed" in vars(self):
+            return True
+        self._check_grammar()
+        # Unicode normalization can introduce spellings missing from the text.
+        # Star imports can supply names without spelling them at all.
+        return (
+            not self._text.isascii()
+            or name in self._text
+            or "*" in self._text
+            or "\\" in self._text
+        )
 
     def _matching_tree(self, key: tuple[str, str]) -> ast.Module | None:
         """Borrow only a completed parse of the exact grammar and unnormalized text."""
