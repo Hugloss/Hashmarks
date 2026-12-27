@@ -484,6 +484,18 @@ def _scope_cost_rows(value: object) -> list[str]:
     ]
 
 
+def _binding_write_rows(value: object) -> list[str]:
+    costs = cast("dict[str, int]", value)
+    if not costs or not (costs["started"] or costs["ordered_queries"]):
+        return []
+    return [
+        f"Binding entries  {costs['started']} started  {costs['repeated_entries']} repeated  "
+        f"{costs['repeated_writes']} repeated writes  {costs['unclassified']} unclassified",
+        f"  Ordered queries  {costs['ordered_queries']} walked  "
+        f"{costs['repeated_queries']} repeated  {costs['unclassified_queries']} unclassified",
+    ]
+
+
 def _reuse_label(reused: object) -> str:
     if reused is None:
         return "off"
@@ -515,6 +527,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         *_reconciliation_rows(read.get("reconciliation")),
         *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),
+        *_binding_write_rows(read.get("python_binding_writes")),
         f"Source reads (included)  {source['seconds'] * 1000:.2f} ms  "
         f"{source['hits']} reuse hits  {source['misses']} misses",
         f"Retained source  {source['retained_members']} members  "

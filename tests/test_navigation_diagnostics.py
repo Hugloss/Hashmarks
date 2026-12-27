@@ -383,6 +383,12 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
         assert costs["generic_walks"] == 0
         assert "generic_walks_by_type" not in costs
         assert costs["bounded"] == 0
+        writes = assert_object(_read(first)["python_binding_writes"])
+        assert writes["visitor"] == costs["reused_entries"]
+        assert writes["fallback"] == costs["rescanned_entries"]
+        assert writes["unclassified"] == 0
+        assert assert_object(_read(warm)["python_binding_writes"])["started"] == 0
+        assert "Binding entries" in navigation_table(first)
         assert isinstance(costs["seconds"], float)
         table = navigation_table(first)
         assert "Python scopes (included)" in table

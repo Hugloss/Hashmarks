@@ -26,6 +26,7 @@ from .python_exports import (
     _binding_nodes,
     _binding_writes,
     _node_binding_writes,
+    current_export_costs,
 )
 from .source_binding_contract import (
     MAX_ALIAS_DEPTH,
@@ -421,14 +422,22 @@ _BodyEntry = tuple[ast.AST, list[str] | None]
 def _scope_bindings(scope: PythonScope, entries: list[_BodyEntry]) -> None:
     writes: dict[str, list[ast.AST]] = defaultdict(list)
     candidates: dict[str, list[tuple[ast.AST, PythonBinding]]] = defaultdict(list)
+    costs = current_export_costs()
+    annotations = scope.kind not in {"module", "class"}
     for statement, observed in entries:
         names = (
             observed
             if observed is not None
-            else _binding_writes(
-                statement, annotation_targets_bind=scope.kind not in {"module", "class"}
-            )
+            else _binding_writes(statement, annotation_targets_bind=annotations)
         )
+        if costs is not None:
+            names = costs.writes.entry(
+                scope.node,
+                statement,
+                "visitor" if observed is not None else "fallback",
+                (True, annotations),
+                names,
+            )
         for name in names:
             writes[name].append(statement)
         for binding in _statement_candidates(statement, scope):
