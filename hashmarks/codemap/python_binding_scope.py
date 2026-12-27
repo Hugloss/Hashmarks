@@ -450,7 +450,7 @@ def _scope_bindings(
     # The complete direct body has been consumed, including fallback walks.
     # Parameters alone must not count as assignments to self/cls.
     if collector is not None:
-        collector.capture(scope.node, writes)
+        collector.capture(scope.node, writes, entries)
     for binding in _scope_parameters(scope):
         writes[binding.name].append(binding.node)
         candidates[binding.name].append((binding.node, binding))

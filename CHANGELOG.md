@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python export lookups reuse completed module statement writes from caller analysis. Navigation diagnostics report how many statements were published and reused and how many modules exceeded the budget.
+
 - Python caller analysis reuses complete function body writes for shadowing checks on the same live snapshot. Navigation diagnostics report summaries, hits, budget limits and early exits.
 
 - Python navigation reuses ordered bindings within the same class or module and line cutoff. Diagnostics show how often each scope reuses results and how many statements receiver lookups skip.

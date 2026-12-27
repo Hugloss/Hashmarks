@@ -143,8 +143,13 @@ def observe_export_costs() -> Iterator[ExportCosts]:
         costs.writes.clear_keys()
 
 
-# Only complete function bodies from the current caller analysis participate.
+# Only completed lexical writes from the current caller analysis participate.
 # Bound retained references and spelling volume independently of the AST budget.
+_MAX_MODULE_STATEMENTS = 2048
+_MAX_MODULE_WRITES = 4096
+_MAX_MODULE_CHARACTERS = 64 * 1024
+_ModuleWrites = tuple[tuple[ReferenceType[ast.stmt], tuple[str, ...]], ...]
+
 _MAX_SHARED_FUNCTIONS = 4096
 _MAX_SHARED_NAMES = 16384
 _MAX_SHARED_CHARACTERS = 128 * 1024
@@ -154,14 +159,34 @@ _BodyNames = tuple[str, ...] | frozenset[str]
 
 
 @dataclass(slots=True)
-class _FunctionWrites:
+class _SharedWrites:
     summaries: WeakKeyDictionary[
         _Function, tuple[ReferenceType[PythonAstSnapshot], _BodyNames]
     ] = field(default_factory=WeakKeyDictionary)
+    modules: WeakKeyDictionary[
+        ast.Module, tuple[ReferenceType[PythonAstSnapshot], _ModuleWrites]
+    ] = field(default_factory=WeakKeyDictionary)
+    module_statements: int = 0
+    module_writes: int = 0
+    module_characters: int = 0
     functions: int = 0
     names: int = 0
     characters: int = 0
     active: bool = True
+
+    def admit_module(self, size: int, writes: Mapping[str, Sequence[ast.AST]]) -> bool:
+        if self.module_statements + size > _MAX_MODULE_STATEMENTS:
+            return False
+        count = sum(map(len, writes.values()))
+        if self.module_writes + count > _MAX_MODULE_WRITES:
+            return False
+        characters = sum(map(len, writes))
+        if self.module_characters + characters > _MAX_MODULE_CHARACTERS:
+            return False
+        self.module_statements += size
+        self.module_writes += count
+        self.module_characters += characters
+        return True
 
     def admit(self, writes: Mapping[str, object]) -> bool:
         if (
@@ -178,31 +203,53 @@ class _FunctionWrites:
         return True
 
 
-_shared_writes: ContextVar[_FunctionWrites | None] = ContextVar(
-    "python_function_writes", default=None
+_shared_writes: ContextVar[_SharedWrites | None] = ContextVar(
+    "python_binding_writes", default=None
 )
 
 
 @contextmanager
-def share_function_writes() -> Iterator[None]:
+def share_binding_writes() -> Iterator[None]:
     """Borrow completed writes within this call-input observation only."""
-    shared = _FunctionWrites()
+    shared = _SharedWrites()
     token = _shared_writes.set(shared)
     try:
         yield
     finally:
         shared.active = False
         shared.summaries.clear()
+        shared.modules.clear()
         _shared_writes.reset(token)
+
+
+def _module_rows(
+    body: Sequence[ast.stmt],
+    writes: Mapping[str, Sequence[ast.AST]],
+    entries: Sequence[tuple[ast.AST, object]],
+) -> _ModuleWrites:
+    # Validate direct entries before interpreting a missing write as empty.
+    # A fallback entry contributes its completed walk, never its visitor prefix.
+    if len(body) != len(entries):
+        return ()
+    by_statement: dict[ast.AST, list[str]] = {}
+    for stmt, (observed, _) in zip(body, entries, strict=True):
+        if stmt is not observed or stmt in by_statement:
+            return ()
+        by_statement[stmt] = []
+    for name, sites in writes.items():
+        for site in sites:
+            by_statement[site].append(name)
+    return tuple((ref(stmt), tuple(by_statement[stmt])) for stmt in body)
 
 
 @dataclass(slots=True)
 class BodyWrites:
     """Stage complete body names until the bounded call projection succeeds."""
 
-    shared: _FunctionWrites
+    shared: _SharedWrites
     origin: ReferenceType[PythonAstSnapshot]
     pending: dict[_Function, _BodyNames] = field(default_factory=dict)
+    module: _ModuleWrites = ()
 
     @classmethod
     def for_snapshot(cls, snapshot: PythonAstSnapshot) -> BodyWrites | None:
@@ -211,7 +258,34 @@ class BodyWrites:
             return None
         return cls(shared, ref(snapshot))
 
-    def capture(self, node: ast.AST, writes: Mapping[str, object]) -> None:
+    def _capture_module(
+        self,
+        node: ast.Module,
+        writes: Mapping[str, Sequence[ast.AST]],
+        entries: Sequence[tuple[ast.AST, object]],
+    ) -> None:
+        snapshot = self.origin()
+        if snapshot is None or snapshot.tree is not node or not node.body:
+            return
+        with _export_lock:
+            entry = _export_indexes.get(node)
+            if entry is not None and "writes" in vars(entry[1]):
+                return
+        if not self.shared.admit_module(len(node.body), writes):
+            if (costs := current_export_costs()) is not None:
+                costs.writes.counts["module_summary_overflow"] += 1
+            return
+        self.module = _module_rows(node.body, writes, entries)
+
+    def capture(
+        self,
+        node: ast.AST,
+        writes: Mapping[str, Sequence[ast.AST]],
+        entries: Sequence[tuple[ast.AST, object]],
+    ) -> None:
+        if isinstance(node, ast.Module):
+            self._capture_module(node, writes, entries)
+            return
         if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             return
         if self.shared.admit(writes):
@@ -225,9 +299,13 @@ class BodyWrites:
         if self.shared.active:
             for node, names in self.pending.items():
                 self.shared.summaries[node] = self.origin, names
+            if self.module and (snapshot := self.origin()) is not None:
+                self.shared.modules[snapshot.tree] = self.origin, self.module
             if (costs := current_export_costs()) is not None:
                 costs.writes.counts["function_summaries"] += len(self.pending)
+                costs.writes.counts["module_summary_entries"] += len(self.module)
         self.pending.clear()
+        self.module = ()
 
 
 def _completed_writes(
@@ -289,6 +367,12 @@ class PythonExportBindings:
     def writes(self) -> Mapping[ast.stmt, frozenset[str]]:
         # A local shadowing check can finish without inspecting unrelated
         # module statements. Build the module projection only on demand.
+        # Class scopes exclude class-global writes, unlike the scope visitor.
+        # Source-only observations have no stable module origin either.
+        if self._module is not None and (tree := self._module()) is not None:
+            completed = _completed_module_writes(tree, self)
+            if completed is not None:
+                return MappingProxyType(completed)
         return MappingProxyType(
             {stmt: self._statement_writes(stmt) for stmt in self.body}
         )
@@ -416,6 +500,32 @@ _ExportOrigin = tuple[str, tuple[int, int, int, int, int]]
 _ExportEntry = tuple[_ExportOrigin, PythonExportBindings]
 _export_indexes: WeakKeyDictionary[ast.Module, _ExportEntry] = WeakKeyDictionary()
 _export_lock = RLock()
+
+
+def _completed_module_writes(
+    tree: ast.Module, exports: PythonExportBindings
+) -> dict[ast.stmt, frozenset[str]] | None:
+    shared = _shared_writes.get()
+    if shared is None or not shared.active:
+        return None
+    summary = shared.modules.get(tree)
+    if summary is None or (snapshot := summary[0]()) is None:
+        return None
+    with _export_lock:
+        entry = _export_indexes.get(tree)
+        if entry is None or entry[1] is not exports or entry[0][1] != snapshot.identity:
+            return None
+    rows = summary[1]
+    if len(rows) != len(exports.body):
+        return None
+    result = {}
+    for statement, (original, names) in zip(exports.body, rows, strict=True):
+        if original() is not statement:
+            return None
+        result[statement] = frozenset(names)
+    if (costs := current_export_costs()) is not None:
+        costs.writes.counts["module_summary_hits"] += len(rows)
+    return result
 
 
 def _retained_entry(origin: _ExportOrigin, tree: ast.Module) -> _ExportEntry | None:
