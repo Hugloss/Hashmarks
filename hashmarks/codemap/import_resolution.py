@@ -38,7 +38,7 @@ from .python_exports import (
     python_import_target,
     python_may_reexport,
     python_reexport_targets,
-    share_function_writes,
+    share_binding_writes,
     static_all_exports,
 )
 
@@ -367,7 +367,7 @@ class RepositoryImports:
         inputs = _PythonCallInputs()
         token = self._call_inputs.set(inputs)
         try:
-            with share_function_writes():
+            with share_binding_writes():
                 yield inputs
         finally:
             inputs.active = False

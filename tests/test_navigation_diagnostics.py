@@ -539,3 +539,45 @@ def test_complete_function_writes_save_walks_without_changing_evidence(
     assert "visitor_to_function" not in assert_object(after["by_first_and_current"])
     assert "Function writes  2 summaries  2 hits" in navigation_table(report)
     assert "Runner" not in json.dumps(after)
+
+
+def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> None:
+    from hashmarks.codemap import python_call_bindings as calls
+    from hashmarks.codemap import python_exports
+    from hashmarks.python_ast_cache import clear_ast_cache
+
+    _write(
+        tmp_path,
+        "service.py",
+        "import impl\nflag: int\ndef run(): return impl.send(42)\n",
+    )
+    _write(tmp_path, "impl.py", "def send(x): return x\n")
+
+    def profile() -> dict[str, object]:
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            clear_ast_cache()
+            calls._call_facts.cache_clear()
+            return cm.structure.navigation_profile(
+                ["service.py::run"], result_mode="diagnostics"
+            )
+
+    with patch.object(python_exports, "_MAX_MODULE_STATEMENTS", 0):
+        reference = profile()
+    report = profile()
+    assert reference["profile"] == report["profile"]
+    fast, full = _read(report), _read(reference)
+    assert fast["store_reads"] == full["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(fast["reconciliation"])[field]
+            == assert_object(full["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_binding_writes"]) for r in (full, fast))
+    assert before["module_summary_overflow"] == 1
+    assert assert_object(before["by_first_and_current"])["visitor_to_export"] == 2
+    assert assert_object(before["by_first_and_current"])["fallback_to_export"] == 1
+    assert after["module_summary_entries"] == after["module_summary_hits"] == 3
+    assert assert_integer(before["export"]) - assert_integer(after["export"]) == 3
+    assert "Module writes  3 statements published  3 reused" in navigation_table(report)
+    assert "service.py" not in json.dumps(after)

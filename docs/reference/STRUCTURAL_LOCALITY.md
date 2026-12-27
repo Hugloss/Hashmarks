@@ -629,6 +629,30 @@ scope and entry objects, class-global rule and annotation rule.
 An empty walk contributes one entry and zero writes. A repeated visitor entry
 still needs its syntax visit.
 
+When caller analysis visits a module before export resolution, it can
+supply the completed writes of each top-level statement. The export
+index checks the live tree, source identity and statement sequence.
+It still resolves writes in source order with the requested line cutoff,
+including competing imports, conditional bindings and wildcard imports.
+
+Module annotations without values do not bind their targets. A nested
+class can write a module global. Class export lookups use different
+global-write rules and always build their own projection.
+
+| Field | What it counts |
+| --- | --- |
+| `module_summary_entries` | Direct module statements published after successful call projection, including empty write sets |
+| `module_summary_hits` | Statements used to build a module export index without a new lexical walk |
+| `module_summary_overflow` | Whole modules declined because a retention bound would be exceeded |
+
+Already populated indexes need no handoff. Each caller observation can
+stage up to 2,048 module statements, 4,096 write occurrences and 65,536
+characters of spelling counted once per distinct name per module. These
+limits are independent of function summaries. A failed projection cannot
+publish a partial module. Missing, mismatched and over-budget summaries
+leave the original walk in place. The handoff keeps only weak references
+to syntax and snapshots and ends with the caller observation.
+
 Function shadowing can reuse the complete set of names written by a
 function body. Both the visitor and its fallback must finish before the
 call projection can publish the summary. Only the exact live function node

@@ -516,6 +516,7 @@ def _binding_write_rows(value: object) -> list[str]:
         or costs["ordered_queries"]
         or costs.get("ordered_reuses")
         or costs.get("receiver_lookups")
+        or costs.get("module_summary_hits")
     ):
         return []
     rows = [
@@ -528,6 +529,15 @@ def _binding_write_rows(value: object) -> list[str]:
     for name, row in sorted(groups.items()):
         rows.append(
             f"    {name.replace('_', ' ')}  {row['walks']} walked  {row['repeated']} repeated  {row['reuses']} reused"
+        )
+    if (
+        costs.get("module_summary_entries")
+        or costs.get("module_summary_hits")
+        or costs.get("module_summary_overflow")
+    ):
+        rows.append(
+            f"  Module writes  {costs['module_summary_entries']} statements published  "
+            f"{costs['module_summary_hits']} reused  {costs['module_summary_overflow']} modules over budget"
         )
     if (
         costs.get("function_summaries")

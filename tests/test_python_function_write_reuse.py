@@ -73,7 +73,7 @@ def test_complete_body_writes_match_lexical_walk_without_parameters(
         "error",
         "last",
     }
-    with exports.share_function_writes(), exports.observe_export_costs() as costs:
+    with exports.share_binding_writes(), exports.observe_export_costs() as costs:
         calls._observe_calls(snapshot)
         with patch.object(exports, "_binding_writes", side_effect=AssertionError):
             for name in names | {
@@ -116,7 +116,7 @@ def test_over_budget_body_is_never_partially_retained(
     assert isinstance(first, ast.FunctionDef) and isinstance(second, ast.FunctionDef)
     index = _index(snapshot)
     monkeypatch.setattr(exports, bound, limit)
-    with exports.share_function_writes(), exports.observe_export_costs() as costs:
+    with exports.share_binding_writes(), exports.observe_export_costs() as costs:
         calls._observe_calls(snapshot)
         assert index.function_body_binds(first, "a", snapshot)
         assert index.function_body_binds(second, "b", snapshot)
@@ -141,7 +141,7 @@ def test_partial_hits_do_not_visit_the_tail_or_supply_a_complete_answer(
     function = snapshot.tree.body[0]
     assert isinstance(function, ast.FunctionDef)
     index = _index(snapshot)
-    with exports.share_function_writes(), exports.observe_export_costs() as costs:
+    with exports.share_binding_writes(), exports.observe_export_costs() as costs:
 
         def prefix() -> Iterator[str]:
             yield "a"
@@ -169,7 +169,7 @@ def test_failed_builds_and_unkeyed_inputs_cannot_publish(
     node = snapshot.tree.body[0]
     assert isinstance(node, ast.FunctionDef)
     index = _index(snapshot)
-    with exports.share_function_writes(), exports.observe_export_costs() as costs:
+    with exports.share_binding_writes(), exports.observe_export_costs() as costs:
         with monkeypatch.context() as cap:
             cap.setattr(lexical, "MAX_BINDING_NODES", 2)
             assert calls._observe_calls(snapshot).module_name_changed("anything")
@@ -195,12 +195,12 @@ def test_borrowing_requires_the_original_snapshot_and_live_observation(
     first, second = snapshot.tree.body
     assert isinstance(first, ast.FunctionDef) and isinstance(second, ast.FunctionDef)
     with exports.observe_export_costs() as costs:
-        with exports.share_function_writes():
+        with exports.share_binding_writes():
             calls._observe_calls(snapshot)
             assert not index.function_body_binds(first, "west", snapshot)
             assert index.function_body_binds(second, "west", snapshot)
             assert index.function_body_binds(first, "left", replace(snapshot))
-            with exports.share_function_writes():
+            with exports.share_binding_writes():
                 assert index.function_body_binds(first, "left", snapshot)
             context = copy_context()
             assert index.function_body_binds(first, "left", snapshot)
@@ -212,7 +212,7 @@ def test_borrowing_requires_the_original_snapshot_and_live_observation(
 def test_shared_writes_do_not_pin_evicted_syntax(tmp_path: Path) -> None:
     path = tmp_path / "fixture.py"
     path.write_text("def run(): temporary = 1\n")
-    with exports.share_function_writes():
+    with exports.share_binding_writes():
         snapshot = read_python_ast(path)
         calls._observe_calls(snapshot)
         refs = [
