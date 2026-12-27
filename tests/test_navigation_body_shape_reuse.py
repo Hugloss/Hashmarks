@@ -465,6 +465,59 @@ def test_uncertain_syntax_declines_the_entire_block() -> None:
         assert shape.try_body_dump(block) is None
 
 
+@pytest.mark.skipif(not renderer._ENABLED, reason="fast path needs CPython 3.14")
+def test_qualified_shape_walk_avoids_field_iterators(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    node = parse_python_ast(
+        "def f(items):\n"
+        "    total = obj.run(items, key=items[0]) + 1\n"
+        "    try:\n"
+        "        return str(total)\n"
+        "    except ValueError as error:\n"
+        "        return str(error)\n"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    assert shape.observe_python_body(node) == _reference_observe(node)
+    block = ast.Module(body=node.body, type_ignores=[])
+    facts = shape._bounded_body_facts(block, 512)
+    bindings = facts.bindings(tuple(shape._arguments(node)))
+    expected = _GenericShape(bindings).value(block)
+
+    def refuse(_node: ast.AST) -> Iterator[tuple[str, object]]:
+        raise AssertionError("qualified walk must not rediscover fields")
+
+    monkeypatch.setattr(ast, "iter_fields", refuse)
+    assert shape._BodyShape(bindings, qualified=True).value(block) == expected
+
+
+def test_shape_walk_falls_back_when_renderer_declines() -> None:
+    node = parse_python_ast(
+        "def f(items):\n    return obj.run(items, key=items[0]) + 1\n"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    expected = _reference_observe(node)
+    with patch.object(shape, "try_body_dump", return_value=None):
+        assert shape.observe_python_body(node) == expected
+
+
+def test_shape_walk_preserves_custom_node_layouts() -> None:
+    class CustomName(ast.Name):
+        pass
+
+    node = deepcopy(
+        parse_python_ast("def f():\n    value = x + 1\n    return value\n").body[0]
+    )
+    assert isinstance(node, ast.FunctionDef)
+    for item in ast.walk(node):
+        if isinstance(item, ast.Name) and item.id == "x":
+            item.__class__ = CustomName
+            break
+    else:  # pragma: no cover - fixture shape is fixed
+        raise AssertionError("fixture has no x")
+    assert shape.observe_python_body(node) == _reference_observe(node)
+
+
 @pytest.mark.parametrize("size", [512, 513])
 def test_exact_rendering_stays_after_the_body_bound(size: int) -> None:
     node = copy(parse_python_ast("def f(): pass").body[0])

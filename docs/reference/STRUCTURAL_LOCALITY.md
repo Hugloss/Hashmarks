@@ -344,6 +344,13 @@ JSON durations are elapsed seconds. The table shows milliseconds.
 | `observation` | Read time across all attempts, including reconciliation, with attempt and abandonment counts. |
 | `accepted_read` | Generation, elapsed time and costs of the final successful attempt. A source change can advance the generation after the initial sync. |
 
+`sync.seconds` covers the whole sync call. `sync.index_seconds` is the
+indexing interval used for files and source bytes per second. The sync
+record also reports source and workspace map sizes in bytes, their ratio,
+file and parse error counts, lexical occurrences and per-surface counts.
+`accepted_read.reuse` counts cache hits and misses within the successful
+read attempt, including file rows and symbols.
+
 `sync.artifact_reads` and `accepted_read.artifact_reads` separate the
 publication from the final read attempt. Each reports `binding` (identity
 validation) and `full` (complete artifact) requests to that CodeMap's

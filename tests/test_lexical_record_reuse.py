@@ -71,3 +71,17 @@ def test_excess_and_overlong_identifiers_remain_searchable(
     ]
     assert LexicalRecord(long.lower(), 2) in expected
     assert LexicalRecord("second", 2) in expected
+
+
+def test_shared_cache_skips_oversized_spellings() -> None:
+    cache = python_ast._cached_identifier_terms
+    long = "X" * (python_ast._MAX_RETAINED_SPELLING_LENGTH + 1)
+    before = cache.cache_info()
+    assert python_ast.identifier_terms(long) == (long.lower(),)
+    assert cache.cache_info() == before
+    python_ast.lexical_records("SharedSpelling")
+    hits = cache.cache_info().hits
+    assert LexicalRecord("spelling", 2) in python_ast.lexical_records(
+        "\nSharedSpelling"
+    )
+    assert cache.cache_info().hits == hits + 1

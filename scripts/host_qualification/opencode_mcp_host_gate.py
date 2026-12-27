@@ -42,7 +42,10 @@ if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
 from scripts.mcp_host_gate_common import (  # noqa: E402 - import follows standalone script path setup
+    HostGateEnvironmentBlocked,
+    HostGateError,
     basic_qualification_proof,
+    installed_mcp_contract,
 )
 
 logger = logging.getLogger(__name__)
@@ -54,14 +57,6 @@ SELECTION_RESPONSE_SCHEMAS = qualification_response_schemas(
 EXPECTED_HASHMARKS_TOOLS = set(SELECTION_RESPONSE_SCHEMAS)
 TASK = "change flare041 behavior and verify it"
 CHANGED_PATH = "src/feature.py"
-
-
-class HostGateError(RuntimeError):
-    pass
-
-
-class HostGateEnvironmentBlocked(HostGateError):
-    pass
 
 
 def _run(
@@ -1179,39 +1174,6 @@ def _selection_diagnostic(
     }
 
 
-def _installed_mcp_contract(
-    python: Path,
-    workspace: Path,
-    *,
-    expected_version: str,
-) -> dict[str, Any]:
-    output = _run(
-        [
-            str(python),
-            "-I",
-            "-m",
-            "hashmarks.mcp_contract",
-            "--workspace",
-            str(workspace),
-        ],
-        cwd=workspace,
-    ).stdout
-    try:
-        value = json.loads(output)
-    except json.JSONDecodeError as exc:
-        raise HostGateError(
-            f"installed Hashmarks MCP contract was not JSON: {output!r}"
-        ) from exc
-    if not isinstance(value, dict):
-        raise HostGateError("installed Hashmarks MCP contract is not an object")
-    if value.get("server_version") != expected_version:
-        raise HostGateError(
-            "installed Hashmarks package/MCP contract version differs: "
-            f"package={expected_version!r} mcp={value.get('server_version')!r}"
-        )
-    return value
-
-
 def _package_versions(python: Path) -> dict[str, str]:
     code = (
         "import importlib.metadata as m,json;"
@@ -1323,7 +1285,7 @@ def _build_host_runtime(
     repo.mkdir()
     _write_fixture(repo)
     versions = _package_versions(python)
-    mcp_contract = _installed_mcp_contract(
+    mcp_contract = installed_mcp_contract(
         python,
         repo,
         expected_version=versions["hashmarks"],

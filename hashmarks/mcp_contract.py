@@ -1,10 +1,8 @@
 from __future__ import annotations
 
-import argparse
 import asyncio
 import hashlib
 import json
-import sys
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
@@ -831,27 +829,3 @@ def current_contract_summary(
             state_dir=state_dir,
         )
     )
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(
-        description="Emit the canonical contract identity for one installed Hashmarks MCP server."
-    )
-    parser.add_argument("--workspace", default=".")
-    parser.add_argument("--state-dir", default=None)
-    args = parser.parse_args(argv)
-    sys.stdout.write(
-        json.dumps(
-            current_contract_summary(
-                args.workspace,
-                state_dir=args.state_dir,
-            ),
-            sort_keys=True,
-        )
-        + "\n"
-    )
-    return 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())

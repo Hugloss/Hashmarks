@@ -2,6 +2,12 @@
 
 Hashmarks exposes an optional **local, read-only stdio Model Context Protocol (MCP) server** for coding agents and developer tools, including Claude Code, Codex, OpenCode, and Pi through an MCP adapter. It gives MCP clients bounded codebase search, repository context, ownership and verification evidence, and change impact analysis from the same local repository-intelligence layer. MCP is only a transport adapter over existing Hashmarks repository intelligence; it does not add planning, editing, shell execution, git ownership, retries, model routing, or workflow orchestration.
 
+Use `hashmarks --workspace . mcp` to start the server. To print the full
+installed contract summary as JSON and exit, run
+`hashmarks --workspace . mcp --contract`. This diagnostic rejects
+`--tool` and `--query-surface` filters. Both commands use the same CLI.
+They replace direct execution of the server and contract modules.
+
 ## Install
 
 For end users on Linux x86_64 (including WSL2), install the self-contained CLI + MCP runtime:

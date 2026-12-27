@@ -99,6 +99,8 @@ class _BodyNodeFacts:
     unsupported_syntax: bool = False
 
     def observe(self, node: ast.AST) -> None:
+        if self._observe_exact(node):
+            return
         field_name = _IDENTIFIER_FIELDS.get(type(node))
         if field_name is not None:
             self.identifiers.append((type(node).__name__, getattr(node, field_name)))
@@ -111,6 +113,30 @@ class _BodyNodeFacts:
                 self.local_names[node.name] = None
         else:
             self.observe_literal_or_scope(node)
+
+    def _observe_exact(self, node: ast.AST) -> bool:
+        # Exact-type fast paths keep subclass and partial-node semantics in
+        # the generic dispatch in observe().
+        if type(node) is ast.Name:
+            self.identifiers.append(("Name", node.id))
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                self.local_names[node.id] = None
+            return True
+        if type(node) is ast.Constant:
+            self.literals.append(node)
+            return True
+        if type(node) is ast.Attribute:
+            self.identifiers.append(("Attribute", node.attr))
+            return True
+        if type(node) is ast.keyword:
+            self.identifiers.append(("keyword", node.arg))
+            return True
+        if type(node) is ast.ExceptHandler:
+            self.identifiers.append(("ExceptHandler", node.name))
+            if node.name is not None:
+                self.local_names[node.name] = None
+            return True
+        return False
 
     def observe_literal_or_scope(self, node: ast.AST) -> None:
         if isinstance(node, ast.Constant):
@@ -183,6 +209,10 @@ def _literal_dump(node: ast.Constant) -> str:
 @dataclass(frozen=True)
 class _BodyShape:
     bindings: dict[str, tuple[str, int]] | None
+    # True only when try_body_dump qualified this exact block: every node
+    # has its native field layout, exact scalar types and bounded depth.
+    # The walk may then skip re-verifying layouts the renderer proved.
+    qualified: bool = False
 
     def field(self, node: ast.AST, name: str, value: object) -> object:
         if self.bindings is not None and (
@@ -201,40 +231,83 @@ class _BodyShape:
 
     def value(self, value: object) -> object:
         if isinstance(value, ast.AST):
-            # Keep the generic ordered field representation. Only bypass the
-            # iterators for complete, known layouts of these frequent leaves.
             if not value._fields:
                 return type(value).__name__, ()
-            if (
-                type(value) is ast.Name
-                and value._fields == ("id", "ctx")
-                and hasattr(value, "id")
-                and hasattr(value, "ctx")
-            ):
-                return "Name", (
-                    ("id", self.field(value, "id", value.id)),
-                    ("ctx", self.value(value.ctx)),
-                )
-            if (
-                type(value) is ast.Constant
-                and value._fields == ("value", "kind")
-                and hasattr(value, "value")
-                and hasattr(value, "kind")
-            ):
-                return "Constant", (
-                    ("value", self.field(value, "value", value.value)),
-                    ("kind", self.value(value.kind)),
-                )
-            return (
-                type(value).__name__,
-                tuple(
-                    (name, self.field(value, name, child))
-                    for name, child in ast.iter_fields(value)
-                ),
-            )
+            if self.qualified:
+                return self.qualified_value(value)
+            return self.unqualified_value(value)
         if isinstance(value, list):
             return tuple(self.value(item) for item in value)
         return value
+
+    def unqualified_value(self, value: ast.AST) -> object:
+        # Keep the generic ordered field representation. Only bypass the
+        # iterators for complete, known layouts of these frequent leaves.
+        if (
+            type(value) is ast.Name
+            and value._fields == ("id", "ctx")
+            and hasattr(value, "id")
+            and hasattr(value, "ctx")
+        ):
+            return "Name", (
+                ("id", self.field(value, "id", value.id)),
+                ("ctx", self.value(value.ctx)),
+            )
+        if (
+            type(value) is ast.Constant
+            and value._fields == ("value", "kind")
+            and hasattr(value, "value")
+            and hasattr(value, "kind")
+        ):
+            return "Constant", (
+                ("value", self.field(value, "value", value.value)),
+                ("kind", self.value(value.kind)),
+            )
+        return (
+            type(value).__name__,
+            tuple(
+                (name, self.field(value, name, child))
+                for name, child in ast.iter_fields(value)
+            ),
+        )
+
+    def qualified_value(self, value: ast.AST) -> object:
+        # Layout, scalar types and depth were already proved for this block
+        # by try_body_dump. Handle frequent nodes directly and walk the
+        # remaining proven fields in order, preserving field() semantics.
+        if type(value) is ast.Name:
+            return "Name", (
+                ("id", self.field(value, "id", value.id)),
+                ("ctx", self.value(value.ctx)),
+            )
+        if type(value) is ast.Constant:
+            return "Constant", (
+                ("value", self.field(value, "value", value.value)),
+                ("kind", self.value(value.kind)),
+            )
+        if type(value) is ast.Attribute:
+            return "Attribute", (
+                ("value", self.value(value.value)),
+                ("attr", self.value(value.attr)),
+                ("ctx", self.value(value.ctx)),
+            )
+        if type(value) is ast.Call:
+            return "Call", (
+                ("func", self.value(value.func)),
+                ("args", self.value(value.args)),
+                ("keywords", self.value(value.keywords)),
+            )
+        # field() only special-cases Name.id, ExceptHandler.name and
+        # Constant.value; the first and last are handled above, so only
+        # exception bindings still need it here.
+        parts = []
+        for name in value._fields:
+            child = getattr(value, name)
+            if name == "name" and isinstance(value, ast.ExceptHandler):
+                parts.append((name, self.field(value, name, child)))
+            else:
+                parts.append((name, self.value(child)))
+        return type(value).__name__, tuple(parts)
 
 
 def _shape_observation(
@@ -243,6 +316,8 @@ def _shape_observation(
     facts: _BodyNodeFacts,
     exact: bytes,
     max_nodes: int,
+    *,
+    qualified: bool = False,
 ) -> BodySyntaxObservation:
     parameters = tuple(islice(_arguments(node), max_nodes + 1))
     if len(parameters) > max_nodes:
@@ -269,7 +344,8 @@ def _shape_observation(
     # correspondence, including outer iterables, shadowing and assignment
     # expressions. The AST's written scope structure remains significant.
     shape = _BodyShape(
-        None if facts.has_comprehension else facts.bindings(parameters)
+        None if facts.has_comprehension else facts.bindings(parameters),
+        qualified=qualified,
     ).value(block)
     literals = tuple(_literal_dump(item) for item in facts.literals)
     return BodySyntaxObservation(
@@ -319,6 +395,7 @@ def observe_python_body(
         return BodySyntaxObservation("trivial", facts.node_count, "trivial")
     try:
         rendered = try_body_dump(block)
+        qualified = rendered is not None
         if rendered is None:
             rendered = ast.dump(block)
         exact = sha256(rendered.encode("utf-8")).digest()
@@ -328,7 +405,9 @@ def observe_python_body(
         # not parser or source failure. Do not retain source-bearing exceptions.
         return BodySyntaxObservation("syntax-limit", facts.node_count, "syntax-limit")
     try:
-        return _shape_observation(node, block, facts, exact, max_nodes)
+        return _shape_observation(
+            node, block, facts, exact, max_nodes, qualified=qualified
+        )
     except (RecursionError, ValueError):
         # A shape-only bound cannot withdraw an already observed exact body.
         return BodySyntaxObservation(
