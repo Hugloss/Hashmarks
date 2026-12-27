@@ -710,9 +710,10 @@ Prefix lengths exclude the interrupted statement. A positive hit may
 refer to an earlier write, so the lengths alone do not measure savings.
 Check `by_first_and_current.function_to_function` for repeated walks.
 
-Prefixes require the same live snapshot, export index, function and
-ordered statement identities. The caller observation stores at most
-4,096 weak statement references, including interrupted statements.
+Each caller observation keeps only the most recent admitted prefix.
+Reuse requires the same live snapshot, export index, function and ordered
+statement identities. At most 4,096 weak statement references can be
+admitted during the observation, including interrupted statements.
 Prefixes and complete summaries share limits of 4,096 admissions,
 16,384 names counted once per admission and 131,072 characters of
 spelling. Replacements and staging count toward the limits. The

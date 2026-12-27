@@ -7,7 +7,7 @@ from contextvars import ContextVar
 from dataclasses import dataclass, field, replace
 from enum import Enum
 from functools import cached_property
-from itertools import chain
+from itertools import chain, islice
 from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
@@ -168,6 +168,7 @@ class _FunctionPrefix:
 
     snapshot: ReferenceType[PythonAstSnapshot]
     index: ReferenceType[PythonExportBindings]
+    function: ReferenceType[_Function]
     statements: tuple[ReferenceType[ast.stmt], ...]
     witnessed: frozenset[str]
 
@@ -178,9 +179,9 @@ class _FunctionPrefix:
 
 @dataclass(slots=True)
 class _SharedWrites:
-    prefixes: WeakKeyDictionary[_Function, _FunctionPrefix] = field(
-        default_factory=WeakKeyDictionary
-    )
+    # Adjacent probes can reuse the most recent early exit. A different
+    # function needs no lookup table or retained history.
+    prefix: _FunctionPrefix | None = None
     prefix_statements: int = 0
     summaries: WeakKeyDictionary[
         _Function, tuple[ReferenceType[PythonAstSnapshot], _BodyNames]
@@ -243,7 +244,7 @@ def share_binding_writes() -> Iterator[None]:
         yield
     finally:
         shared.active = False
-        shared.prefixes.clear()
+        shared.prefix = None
         shared.summaries.clear()
         shared.modules.clear()
         shared.fallback_flags.clear()
@@ -381,8 +382,13 @@ def _prefix(
     shared = _shared_writes.get()
     if shared is None or not shared.active or snapshot is None:
         return None
-    prior = shared.prefixes.get(function)
-    if prior is None or prior.snapshot() is not snapshot or prior.index() is not index:
+    prior = shared.prefix
+    if (
+        prior is None
+        or prior.function() is not function
+        or prior.snapshot() is not snapshot
+        or prior.index() is not index
+    ):
         return None
     # Match the entire ordered prefix, including the statement to restart.
     if len(function.body) < len(prior.statements) or any(
@@ -417,10 +423,11 @@ def _remember_prefix(
             costs.writes.counts["function_prefix_overflow"] += 1
         return
     shared.prefix_statements += size
-    shared.prefixes[function] = _FunctionPrefix(
+    shared.prefix = _FunctionPrefix(
         ref(snapshot),
         ref(index),
-        tuple(ref(function.body[i]) for i in range(size)),
+        ref(function),
+        tuple(map(ref, islice(function.body, size))),
         frozenset(writes),
     )
     if costs is not None:
@@ -847,15 +854,16 @@ def _class_global_writes(node: ast.ClassDef) -> Iterator[str]:
 
 def _node_binding_writes(node: ast.AST) -> Iterator[str]:
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-        yield node.name
+        return iter((node.name,))
     if isinstance(node, (ast.Import, ast.ImportFrom)):
-        yield from (alias.asname or alias.name.split(".")[0] for alias in node.names)
+        return (alias.asname or alias.name.split(".")[0] for alias in node.names)
     if isinstance(
         node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar, ast.MatchMapping)
     ):
         bound_name = getattr(node, "name", getattr(node, "rest", None))
         if isinstance(bound_name, str):
-            yield bound_name
+            return iter((bound_name,))
+    return iter(())
 
 
 def _binding_writes(
@@ -880,11 +888,8 @@ def _binding_writes(
         # escape that namespace, including writes by immediately nested classes.
         yield from _class_global_writes(node)
     if isinstance(node, (ast.stmt, ast.ExceptHandler, ast.pattern)):
-        yield from (
-            name
-            for name in _node_binding_writes(node)
-            if names is None or name in names
-        )
+        direct = _node_binding_writes(node)
+        yield from direct if names is None else filter(names.__contains__, direct)
     for child in _binding_write_children(node, annotation_targets_bind):
         # Loads and literal leaves cannot bind a name. Avoid opening a
         # recursive generator for each one, without skipping expressions

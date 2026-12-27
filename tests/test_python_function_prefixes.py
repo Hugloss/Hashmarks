@@ -192,3 +192,37 @@ def test_prefix_does_not_pin_a_snapshot_or_tree(tmp_path: Path) -> None:
         clear_ast_cache()
         gc.collect()
         assert all(handle() is None for handle in handles)
+
+
+def test_only_the_latest_early_exit_is_borrowed(tmp_path: Path) -> None:
+    path = tmp_path / "caller.py"
+    path.write_text("def one(): first = 1\ndef two(): second = 2\n")
+    snapshot = read_python_ast(path)
+    index = exports.python_export_bindings(str(path), snapshot.identity, snapshot.tree)
+    one, two = snapshot.tree.body
+    assert isinstance(one, ast.FunctionDef) and isinstance(two, ast.FunctionDef)
+    with exports.share_binding_writes(), exports.observe_export_costs() as costs:
+        assert index.function_body_binds(one, "first", snapshot)
+        assert index.function_body_binds(two, "second", snapshot)
+        assert index.function_body_binds(one, "first", snapshot)
+        assert index.function_body_binds(one, "first", snapshot)
+    counts = costs.writes.record()
+    assert counts["function_prefixes"] == counts["function_early_exits"] == 3
+    assert counts["function_prefix_hits"] == 1
+
+
+def test_import_aliases_stay_lazy_and_keep_duplicate_writes(tmp_path: Path) -> None:
+    path = tmp_path / "caller.py"
+    path.write_text(
+        "def run():\n    marker = 0\n    from pkg import a as x, b as y, c as x\n"
+    )
+    snapshot = read_python_ast(path)
+    fn = snapshot.tree.body[0]
+    assert isinstance(fn, ast.FunctionDef)
+    index = exports.python_export_bindings(str(path), snapshot.identity, snapshot.tree)
+    with exports.share_binding_writes():
+        assert index.function_body_binds(fn, "x", snapshot)
+        assert index.function_body_binds(fn, "y", snapshot)
+        assert not index.function_body_binds(fn, "absent", snapshot)
+    assert list(exports._binding_writes(fn.body[-1])) == ["x", "y", "x"]
+    assert list(exports._binding_writes(fn.body[-1], frozenset({"x"}))) == ["x", "x"]
