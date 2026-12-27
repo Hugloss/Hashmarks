@@ -2,7 +2,18 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Literal
+from weakref import WeakKeyDictionary
+
+if TYPE_CHECKING:
+    import ast
+
+TreeConsumer = Literal[
+    "call_bindings", "expression_scope", "overlap", "reexport_targets"
+]
+_BODY_CONSUMERS = frozenset({"call_bindings", "expression_scope", "overlap"})
 
 _MAX_INPUTS = 4096
 _SIZE_BANDS = (
@@ -43,7 +54,7 @@ class _Summary:
 
     def add(
         self, size: int, elapsed_ns: int, repeated: bool | None, failed: bool
-    ) -> None:
+    ) -> str:
         self.total.add(size, elapsed_ns)
         self.maximum = max(self.maximum, size)
         self.failures += failed
@@ -57,6 +68,7 @@ class _Summary:
         if band not in self.sizes:
             self.sizes[band] = _Volume()
         self.sizes[band].add(size, elapsed_ns)
+        return band
 
     def record(self) -> dict[str, object]:
         if not self.total.misses:
@@ -74,6 +86,30 @@ class _Summary:
         }
 
 
+@dataclass(slots=True)
+class _ExportTrees:
+    """Count each observed consumer at most once per successfully parsed tree."""
+
+    tracked: int = 0
+    untracked: int = 0
+    failures: int = 0
+    body_use: int = 0
+    consumers: Counter[TreeConsumer] = field(default_factory=Counter)
+
+    def record(self) -> dict[str, int]:
+        return {
+            "tracked": self.tracked,
+            "untracked": self.untracked,
+            "failures": self.failures,
+            "body_use": self.body_use,
+            "no_body_use_observed": self.tracked - self.body_use,
+            "call_bindings": self.consumers["call_bindings"],
+            "expression_scope": self.consumers["expression_scope"],
+            "overlap": self.consumers["overlap"],
+            "reexport_targets": self.consumers["reexport_targets"],
+        }
+
+
 class ParseInputs:
     """Classify misses across all phases. Fingerprints never supply syntax."""
 
@@ -82,6 +118,11 @@ class ParseInputs:
         self.aggregate = _Summary()
         self.exports = _Summary()
         self.phases: dict[str, _Summary] = {}
+        self._trees: WeakKeyDictionary[
+            ast.Module, tuple[_ExportTrees, set[TreeConsumer]]
+        ] = WeakKeyDictionary()
+        self._uses = _ExportTrees()
+        self._uses_by_size: dict[str, _ExportTrees] = {}
 
     def _repeat(self, key: tuple[str, bytes]) -> bool | None:
         if key in self._seen:
@@ -99,25 +140,64 @@ class ParseInputs:
         *,
         phase: str,
         export: bool,
-        failed: bool,
+        tree: ast.Module | None,
     ) -> None:
+        failed = tree is None
         repeated = self._repeat(key)
         if phase not in self.phases:
             self.phases[phase] = _Summary()
         self.aggregate.add(size, elapsed_ns, repeated, failed)
         self.phases[phase].add(size, elapsed_ns, repeated, failed)
         if export:
-            self.exports.add(size, elapsed_ns, repeated, failed)
+            band = self.exports.add(size, elapsed_ns, repeated, failed)
+            self._track_export(band, tree)
+
+    def _track_export(self, band: str, tree: ast.Module | None) -> None:
+        if band not in self._uses_by_size:
+            self._uses_by_size[band] = _ExportTrees()
+        bucket = self._uses_by_size[band]
+        if tree is None:
+            self._uses.failures += 1
+            bucket.failures += 1
+        elif self._uses.tracked >= _MAX_INPUTS:
+            self._uses.untracked += 1
+            bucket.untracked += 1
+        else:
+            self._trees[tree] = bucket, set()
+            self._uses.tracked += 1
+            bucket.tracked += 1
+
+    def note_use(self, tree: ast.Module, consumer: TreeConsumer) -> None:
+        entry = self._trees.get(tree)
+        if entry is None or consumer in entry[1]:
+            return
+        if consumer not in _BODY_CONSUMERS and consumer != "reexport_targets":
+            return
+        bucket, seen = entry
+        first_body = consumer in _BODY_CONSUMERS and _BODY_CONSUMERS.isdisjoint(seen)
+        seen.add(consumer)
+        for group in (self._uses, bucket):
+            group.consumers[consumer] += 1
+            group.body_use += first_body
 
     def clear_keys(self) -> None:
         self._seen.clear()
+        self._trees.clear()
 
     def record(self) -> dict[str, object]:
         if not self.phases:
             return {}
+        exports = self.exports.record()
+        if exports:
+            exports["tree_use"] = {
+                **self._uses.record(),
+                "by_size": {
+                    band: group.record() for band, group in self._uses_by_size.items()
+                },
+            }
         return {
             "total": self.aggregate.record(),
-            "exports": self.exports.record(),
+            "exports": exports,
             "by_phase": {
                 name: summary.record() for name, summary in self.phases.items()
             },

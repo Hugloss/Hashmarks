@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Navigation diagnostics show which Python trees parsed for exports also fed call bindings, expression scopes, overlap or re-export scans, including counts by input size.
+
 ## 0.39.1 — 2026-12-26
 
 - Published source packages use a reviewed documentation set. Navigation benchmarks now use a generic workspace scope by default.

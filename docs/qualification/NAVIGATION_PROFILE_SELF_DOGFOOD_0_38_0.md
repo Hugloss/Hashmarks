@@ -2026,6 +2026,31 @@ overlap misses fell from 33 to 1. The remaining repeat was a 61-byte
 target. The two profiles agreed after accounting for implementation
 identity, and store read counts matched.
 
+## Export tree consumers after PR #642
+
+The earlier wide profile selected 16 production targets and allowed
+1,024 overlap files. Replaying the PR #641 implementation on the archived
+PR #640 source reproduced the 66 export misses, including the 20 inputs
+of 16,385–65,536 bytes totaling 642,058 bytes. Tracking the actual module
+objects showed that all 20 subsequently fed body analysis.
+
+| Production profile | Export misses in band | Call binding builds | Expression scope | Overlap | Any body analysis |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Earlier replay | 20 | 19 | 19 | 11 | 20 |
+| Frozen `c3e2f4f`, wide overlap | 3 | 3 | 1 | 3 | 3 |
+| Frozen `c3e2f4f`, overlap off | 3 | 3 | 1 | 0 | 3 |
+
+The columns overlap. The later revision includes the change that limits
+caller searches to roots. Its 25 export misses totaled 313,185 bytes
+across all sizes. The three in this band totaled 94,992 bytes. Even
+without overlap, all three supplied call binding builds. A header-only
+export lookup would still leave those consumers needing the bodies.
+The comparison did not identify a safe full parse to remove in the band.
+
+With overlap off, two inputs in the 4,097–16,384 byte band supplied
+re-export scans but had no observed body consumer. Both supplied overlap
+analysis when enabled. No parsing shortcut was inferred from that gap.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

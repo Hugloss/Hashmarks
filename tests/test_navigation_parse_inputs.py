@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import ast
+import gc
 import json
+import weakref
 from pathlib import Path
 from unittest.mock import patch
 
@@ -12,7 +15,12 @@ from test_structural_locality import _codemap, _write
 
 from hashmarks import python_ast_cache as syntax
 from hashmarks import python_parse_inputs
-from hashmarks.codemap.navigation_overlap import _sample_sources
+from hashmarks.codemap.navigation_overlap import _Observations, _sample_sources
+from hashmarks.codemap.python_call_bindings import python_local_call_bindings
+from hashmarks.codemap.python_exports import (
+    python_expression_call_scope,
+    python_reexport_targets,
+)
 from hashmarks.navigation_table import navigation_table
 
 
@@ -155,6 +163,12 @@ def test_overlap_can_borrow_caller_syntax_from_outside_the_sample(
     ) == len(text.encode())
     assert new_total["first_misses"] == old_total["first_misses"]
     assert "Export parse inputs" in navigation_table(report)
+    assert "Body analysis observed" in navigation_table(report)
+    use = _tree_use(new)
+    assert (
+        assert_integer(use["overlap"]) == assert_integer(_tree_use(old)["overlap"]) + 1
+    )
+    assert use["untracked"] == 0
 
 
 def test_wrong_digest_hint_cannot_supply_a_different_program(tmp_path: Path) -> None:
@@ -201,3 +215,96 @@ def test_diagnostics_do_not_hash_hits_or_unobserved_parses() -> None:
         with syntax.observe_parse_costs() as costs:
             assert syntax.parse_python_ast("pass") is first
     assert costs.record()["inputs"] == {}
+
+
+def _tree_use(parsing: dict[str, object]) -> dict[str, object]:
+    inputs = assert_object(parsing["inputs"])
+    return assert_object(assert_object(inputs["exports"])["tree_use"])
+
+
+def _export_parse(text: str) -> ast.Module:
+    token = syntax.current_source_costs.set(syntax.PythonSourceCosts())
+    try:
+        return syntax.parse_python_ast(text, retain_on_miss=False)
+    finally:
+        syntax.current_source_costs.reset(token)
+
+
+def test_consumers_share_one_export_parse_across_phase_and_size_boundaries() -> None:
+    text = "def run(): return work()\n" + "#" * 16384
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        with syntax.observe_parse_phase("target_measurement"):
+            tree = _export_parse(text)
+            snapshot = syntax.PythonAstSnapshot(text, tree, (1, 2, len(text), 3, 4))
+            for _ in range(2):
+                python_local_call_bindings(snapshot)
+                assert (
+                    python_expression_call_scope(snapshot, "run", "work", 1) == "outer"
+                )
+            facade = _export_parse("from sample import work")
+            assert python_reexport_targets(facade, "work") == ["sample.work"]
+        with syntax.observe_parse_phase("overlap_analysis"):
+            for name in ("left.py", "right.py"):
+                _Observations().python(name, tree, {})
+    use = _tree_use(costs.record())
+    assert use["tracked"] == 2 and use["body_use"] == 1
+    assert use["no_body_use_observed"] == use["reexport_targets"] == 1
+    sizes = assert_object(use["by_size"])
+    large = assert_object(sizes["16385_to_65536"])
+    assert large["call_bindings"] == large["expression_scope"] == large["overlap"] == 1
+    assert large["body_use"] == 1 and large["no_body_use_observed"] == 0
+    assert assert_object(sizes["1_to_4096"])["body_use"] == 0
+    assert "sample" not in json.dumps(use)
+
+
+def test_export_use_tracks_exact_trees_without_extending_lifetime() -> None:
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        first = _export_parse("pass")
+        other = syntax.parse_python_ast("pass", retain_on_miss=False)
+        assert other is not first
+        syntax.note_python_tree_use(other, "overlap")
+        with syntax.observe_parse_costs():
+            syntax.note_python_tree_use(first, "overlap")
+        assert _tree_use(costs.record())["body_use"] == 0
+        syntax.note_python_tree_use(first, "call_bindings")
+        ref = weakref.ref(first)
+        del first
+        gc.collect()
+        assert ref() is None
+        assert _tree_use(costs.record())["call_bindings"] == 1
+    assert not costs.inputs._trees
+
+
+def test_export_use_separates_parse_failures_and_untracked_trees(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(python_parse_inputs, "_MAX_INPUTS", 1)
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        with pytest.raises(SyntaxError):
+            _export_parse("def (")
+        # Dropping the first tree must not reopen the tracking budget.
+        _export_parse("pass")
+        later = _export_parse("pass")
+        syntax.note_python_tree_use(later, "overlap")
+    use = _tree_use(costs.record())
+    assert use["failures"] == use["untracked"] == use["tracked"] == 1
+    assert use["body_use"] == use["overlap"] == 0
+    assert use["no_body_use_observed"] == 1
+    assert not costs.inputs._trees
+
+
+def test_detached_call_fact_hit_does_not_count_as_a_body_walk() -> None:
+    text = "def detached_consumer_fixture(): pass\n"
+    key = syntax.python_syntax_key(text.encode())
+    identity = (1, 2, len(text), 3, 4)
+    previous = syntax.PythonAstSnapshot(
+        text, syntax.parse_python_ast(text), identity, key
+    )
+    facts = python_local_call_bindings(previous)
+    with syntax.python_ast_session(), syntax.observe_parse_costs() as costs:
+        current = syntax.PythonAstSnapshot(text, _export_parse(text), identity, key)
+        assert current.tree is not previous.tree
+        assert python_local_call_bindings(current) is facts
+    use = _tree_use(costs.record())
+    assert use["no_body_use_observed"] == 1
+    assert use["call_bindings"] == use["body_use"] == 0

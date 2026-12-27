@@ -215,6 +215,13 @@ across phases. It discards its bounded comparison keys on exit, including
 exceptional exit. Neither those keys nor any diagnostic count can select
 a tree, qualify a member or alter evidence or cursor identity.
 
+The same observer tracks later use of up to 4,096 successfully parsed
+export trees through weak references. A consumer must see the actual
+module object to count. Reparsed identical text and detached call facts
+cannot transfer a use to another tree. Collected trees leave only
+aggregate counts. Eviction does not renew the tracking budget, and
+ending the observation clears the remaining weak references.
+
 The ownership guard in `tests/test_semantic_ownership_architecture.py` resolves
 absolute/relative imports and aliases, rejects consumer access to native parser
 construction, and exercises renamed bypass controls. Behavioral source and

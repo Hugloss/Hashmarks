@@ -499,6 +499,35 @@ Repeated misses can reflect eviction, deliberate streaming or repeated
 failures. They do not prove that reuse would have been safe. No text,
 paths or fingerprints appear in the report.
 
+### Which export parses also supplied body analysis?
+
+Inspect `diagnostics.accepted_read.python_parsing.inputs.exports.tree_use`
+or the **Export parse inputs** section of the diagnostics table. The
+counts cover parser misses while obtaining export syntax. Each successful
+parse is tracked by the exact tree object, even if a different path later
+borrows that tree. Repeated calls to one consumer count once per tree.
+`by_size` uses the same byte bands as the input measurements.
+
+| Field | What it counts |
+| --- | --- |
+| `tracked` | Successful export parses monitored for later use |
+| `untracked` | Successful parses beyond the 4,096-tree observation limit |
+| `failures` | Attempts that produced no tree |
+| `call_bindings` | Trees passed to build local call facts, excluding detached fact hits |
+| `expression_scope` | Trees inspected to qualify a call's expression scope |
+| `overlap` | Trees passed to overlap analysis for bodies, defaults and fields |
+| `reexport_targets` | Trees scanned for top-level import targets |
+| `body_use` | Tracked trees seen by at least one of the first three consumers |
+| `no_body_use_observed` | Tracked trees with no such observation in this read |
+
+The consumer counts overlap. A tree used by both bindings and overlap
+counts once in `body_use`. A re-export scan alone does not count as body
+analysis. These observations record entry into a consumer, even when a
+bound stops it early. They do not establish that every node was needed
+or that an unobserved use makes a parse safe to skip. The export lookup
+itself still needs qualified syntax to distinguish competing writes,
+declarations, aliases and wildcard imports.
+
 Caller analysis reuses snapshots by path within a single read. It checks
 file identity and `syntax_key` on every lookup. Direct memo hits bypass
 `parse_python_ast` and therefore appear in neither `hits` nor `misses`.

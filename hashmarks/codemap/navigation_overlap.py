@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import (
     iter_python_scoped_statements,
+    note_python_tree_use,
     observe_parse_phase,
     parse_python_ast,
 )
@@ -230,6 +231,7 @@ class _Observations:
         return targets
 
     def python(self, path: str, tree: ast.Module, targets: _BodyTargets) -> None:
+        note_python_tree_use(tree, "overlap")
         occurrences = _BodyOccurrences()
         bodies: list[tuple[ast.FunctionDef | ast.AsyncFunctionDef, str]] = []
         fields: dict[tuple[ast.Module | ast.ClassDef, str], list[ast.stmt]] = (
