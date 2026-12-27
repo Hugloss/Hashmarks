@@ -11,7 +11,7 @@ from itertools import chain
 from threading import RLock
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
-from weakref import WeakKeyDictionary
+from weakref import ReferenceType, WeakKeyDictionary, ref
 
 from hashmarks.python_ast_cache import (
     PythonSourceCosts,
@@ -20,6 +20,7 @@ from hashmarks.python_ast_cache import (
 )
 
 from .model import symbol_occurrence_parts
+from .python_write_costs import WriteCosts
 
 if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonAstSnapshot
@@ -97,6 +98,7 @@ class ExportCosts:
     source_ns: int = 0
     binding_ns: int = 0
 
+    writes: WriteCosts = field(default_factory=WriteCosts)
     source: PythonSourceCosts = field(default_factory=PythonSourceCosts)
 
     def record(self) -> dict[str, object]:
@@ -128,6 +130,7 @@ def observe_export_costs() -> Iterator[ExportCosts]:
         yield costs
     finally:
         _export_costs.reset(token)
+        costs.writes.clear_keys()
 
 
 @dataclass(frozen=True)
@@ -136,6 +139,9 @@ class PythonExportBindings:
 
     body: tuple[ast.stmt, ...]
     _class: ast.ClassDef | None = None
+    _module: ReferenceType[ast.Module] | None = field(
+        default=None, repr=False, compare=False
+    )
     _resolved: dict[str, PythonExportBinding] = field(
         default_factory=dict, init=False, repr=False, compare=False
     )
@@ -146,21 +152,32 @@ class PythonExportBindings:
         field(default_factory=dict, init=False, repr=False, compare=False)
     )
 
+    def _scope_node(self) -> ast.AST | None:
+        return self._module() if self._module is not None else self._class
+
+    def _note_query(self, name: str, before_line: int | None) -> None:
+        if (costs := current_export_costs()) is not None:
+            costs.writes.query(self._scope_node(), name, before_line)
+
+    def _statement_writes(self, statement: ast.stmt) -> frozenset[str]:
+        globals_allowed = self._class is None
+        names = _binding_writes(
+            statement,
+            include_class_globals=globals_allowed,
+            annotation_targets_bind=False,
+        )
+        if (costs := current_export_costs()) is not None:
+            names = costs.writes.entry(
+                self._scope_node(), statement, "export", (globals_allowed, False), names
+            )
+        return frozenset(names)
+
     @cached_property
     def writes(self) -> Mapping[ast.stmt, frozenset[str]]:
         # A local shadowing check can finish without inspecting unrelated
         # module statements. Build the module projection only on demand.
         return MappingProxyType(
-            {
-                statement: frozenset(
-                    _binding_writes(
-                        statement,
-                        include_class_globals=self._class is None,
-                        annotation_targets_bind=False,
-                    )
-                )
-                for statement in self.body
-            }
+            {stmt: self._statement_writes(stmt) for stmt in self.body}
         )
 
     @cached_property
@@ -197,7 +214,12 @@ class PythonExportBindings:
             return name in cached
         writes: set[str] = set()
         for statement in function.body:
-            for bound in _binding_writes(statement):
+            names = _binding_writes(statement)
+            if (costs := current_export_costs()) is not None:
+                names = costs.writes.entry(
+                    function, statement, "function", (True, True), names
+                )
+            for bound in names:
                 if bound == name:
                     return True
                 writes.add(bound)
@@ -227,6 +249,7 @@ class PythonExportBindings:
             return PythonExportBinding("unknown")
         if costs is not None:
             costs.walks += 1
+        self._note_query(name, before_line)
         binding = _export_binding(
             statements, name, self.writes, before_line=before_line
         )
@@ -269,7 +292,7 @@ def python_export_bindings(
         cached = _export_indexes.get(tree)
         if cached is not None and cached[0] == origin:
             return cached[1]
-        bindings = PythonExportBindings(tuple(tree.body))
+        bindings = PythonExportBindings(tuple(tree.body), _module=ref(tree))
         _export_indexes[tree] = origin, bindings
     return bindings
 

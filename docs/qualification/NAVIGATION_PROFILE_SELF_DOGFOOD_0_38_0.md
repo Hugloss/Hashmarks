@@ -2051,6 +2051,77 @@ With overlap off, two inputs in the 4,097–16,384 byte band supplied
 re-export scans but had no observed body consumer. Both supplied overlap
 analysis when enabled. No parsing shortcut was inferred from that gap.
 
+## Repeated lexical entries after PR #644
+
+For #645, the frozen public workspace was `250b7f34d8768f719403f712954f72ec6db34766`.
+Use CPython 3.14.8 on two CPUs. From the implementation checkout, run
+the following with `WORKSPACE` set to that clean checkout. This invokes
+the Python equivalent of `navigation-profile --diagnostics` twice on one
+CodeMap, keeping initial indexing separate from the first request.
+
+```python
+import os
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from hashmarks.codemap import CodeMap
+
+with TemporaryDirectory() as directory:
+    root = Path(directory)
+    with CodeMap(
+        Path(os.environ["WORKSPACE"]),
+        state_dir=root / "state",
+        artifact_db=root / "artifact.sqlite3",
+    ) as cm:
+        cm.index.sync()
+        for request in ("first", "warm"):
+            report = cm.structure.navigation_profile(
+                path="hashmarks",
+                limit=16,
+                overlap=True,
+                overlap_file_limit=1024,
+                overlap_preview="wide",
+                result_mode="diagnostics",
+            )
+            print(
+                request, report["diagnostics"]["accepted_read"]["python_binding_writes"]
+            )
+```
+
+The first request observed 293 files. It built 104 call projections for
+3,845 requests and recorded 435 parse misses. The scope visitor supplied
+17,440 direct entries and rescanned 1,734. Of 24,345 entry starts, 268
+local probes stopped early. No completed entry was unclassified.
+
+| First producer | Later producer | Repeated complete entries |
+| --- | --- | ---: |
+| Export or function | Visitor | 2,205 |
+| Visitor or fallback | Export | 530 |
+| Visitor or fallback | Function | 1,090 |
+| Export or function | Fallback | 151 |
+| Function | Function | 81 |
+
+An independent diagnostic replay compared the first and later ordered
+outputs for all 4,057 repeats against a full walk with the same flags.
+All matched. The 2,205 visitor entries still require syntax traversal.
+The other 1,852 were separate walks, including 554 empty results and
+seven entries with duplicate names. Together they yielded 1,638 writes.
+A caller trace separately counted 44,547 recursive generator calls.
+These are descendants, not additional entry lookups.
+
+Across module and class resolution, 124 of 371 ordered queries repeated
+the same scope, name and line cutoff. The import resolver alone recorded
+1,381 result reuses and 177 ordered walks in 2,062 requests. Neither
+measure counts repeated lexical work. The warm replay started no entries
+or ordered queries. The public shape matched the original implementation
+on both requests, including the independent checks.
+
+A future experiment could supply the 530 later export walks from immutable
+ordered writes already completed for the same scope, entry and binding
+rules. Keep the existing observation and syntax bounds, skip partial
+observations and preserve cutoff and ambiguity checks. This needs no extra
+walk to populate the summary. Whether retention pays for itself remains
+unmeasured. This investigation changes no reuse behavior.
+
 ## Reproduce the comparison
 
 Use the wheel with the syntax extra, outside the source tree. The run used

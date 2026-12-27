@@ -93,6 +93,7 @@ def diagnosed_profile(
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
                 "python_exports": exports.record(),
+                "python_binding_writes": exports.writes.record(),
                 "reconciliation": reconciliation.record(),
                 "python_parsing": parsing.record(),
             },

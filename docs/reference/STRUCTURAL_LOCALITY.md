@@ -567,6 +567,32 @@ Entry counts apply only after the syntax visit completes within the bound.
 They count whole entries, including ones with no writes. Comprehension
 iteration targets and function parameters are qualified separately.
 
+`accepted_read.python_binding_writes` compares direct lexical entries within
+the accepted attempt. `started` includes partial local lookups. The four
+completion counts are `visitor` (writes collected during the scope visit),
+`fallback` (full scope rescans), `export` (module or class index) and
+`function` (local shadow checks). Their sum excludes early stops. Recursion,
+leaf stores, parameter probes and cache hits contribute no extra entries.
+
+`repeated_entries` counts completions after the first for the same live
+scope and entry objects, class-global rule and annotation rule.
+`by_first_and_current` identifies the first and current producers.
+`repeated_writes` counts names yielded on those repeats, including duplicates.
+An empty walk contributes one entry and zero writes. A repeated visitor entry
+still needs its syntax visit.
+
+These lexical inputs precede any line cutoff. Separately, `ordered_queries`
+counts calls reaching ordered binding resolution across module and class
+lookups. `repeated_queries` requires the same live scope, name and line
+cutoff, including an omitted cutoff. The narrower `python_exports.walks`
+counts only requests instrumented by the import resolver.
+
+The observer holds weak syntax references for at most 32,768 entry keys
+and 4,096 query keys. Missing scopes, additional distinct keys and query
+names over 512 characters contribute to `unclassified` or
+`unclassified_queries`. Known keys remain comparable. Keys are discarded
+on exit. Only counts appear in the report. None can authorize reuse.
+
 If revalidation fails, both validation and fresh analysis can appear.
 `targets_reused` and `overlap_reused` describe the derived results actually
 used. `overlap_reused` is null when overlap was off. Reuse requires current

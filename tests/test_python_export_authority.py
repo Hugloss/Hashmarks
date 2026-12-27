@@ -323,3 +323,67 @@ def test_export_results_are_bounded_and_do_not_retain_wildcard_or_absent_queries
             wildcard.body, name
         )
     assert not competing._resolved
+
+
+def test_write_costs_distinguish_lexical_repeats_from_cutoff_queries() -> None:
+    from hashmarks.codemap.python_binding_scope import PythonScopes
+
+    source = "from left import public\nfrom right import public\nvalue = (value := 1)\n"
+    tree = ast.parse(source)
+    exports = python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), tree)
+    with python_exports.observe_export_costs() as costs:
+        syntax = PythonScopes(tree)
+        assert syntax.root.bindings["value"].reason == "competing-bindings"
+        for line in (1, 1, 3, None, None):
+            assert exports.binding(
+                "public", before_line=line
+            ) == python_exports._export_binding(tree.body, "public", before_line=line)
+        # The same bytes parsed into a different snapshot cannot be a repeat.
+        other = ast.parse(source)
+        python_export_bindings("/repo/mod.py", (1, 2, 3, 4, 5), other).binding(
+            "public", before_line=1
+        )
+    report = costs.writes.record()
+    assert report["by_first_and_current"] == {"visitor_to_export": 3}
+    assert report["repeated_writes"] == 4
+    assert report["ordered_queries"] == 5  # The last complete lookup hit the cache.
+    assert report["repeated_queries"] == 1
+    assert "public" not in repr(report)
+
+
+def test_partial_local_writes_and_class_global_rules_stay_separate() -> None:
+    from hashmarks.codemap.python_binding_scope import PythonScopes
+
+    tree = ast.parse("class C:\n    x = 1\ndef run():\n    a = (b := 1)\n")
+    cls, function = tree.body
+    assert isinstance(cls, ast.ClassDef) and isinstance(function, ast.FunctionDef)
+    exports = python_export_bindings("/repo/m.py", (1, 2, 3, 4, 5), tree)
+    with python_exports.observe_export_costs() as costs:
+        PythonScopes(tree)
+        assert exports.class_scope(cls).binding("x").kind == "local"
+        assert exports.function_body_binds(function, "a")
+        assert not costs.writes.repeats
+        assert not exports.function_body_binds(function, "missing")
+        assert exports.function_body_binds(function, "b")
+    report = costs.writes.record()
+    assert report["function"] == 1
+    assert report["by_first_and_current"] == {"visitor_to_function": 1}
+    assert report["repeated_writes"] == 2
+
+
+def test_write_costs_bound_identity_tracking_and_release_keys(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from hashmarks.codemap import python_write_costs
+
+    monkeypatch.setattr(python_write_costs, "_MAX_ENTRIES", 1)
+    monkeypatch.setattr(python_write_costs, "_MAX_QUERIES", 1)
+    tree = ast.parse("a = 1\nb = 2")
+    exports = python_export_bindings("/repo/m.py", (1, 2, 3, 4, 5), tree)
+    with python_exports.observe_export_costs() as costs:
+        for name in ("a", "b", "a"):
+            assert exports.binding(name, before_line=3).kind == "local"
+    report = costs.writes.record()
+    assert report["unclassified"] == report["unclassified_queries"] == 1
+    assert report["repeated_queries"] == 1
+    assert not costs.writes._queries and not costs.writes._entries
