@@ -499,6 +499,31 @@ Repeated misses can reflect eviction, deliberate streaming or repeated
 failures. They do not prove that reuse would have been safe. No text,
 paths or fingerprints appear in the report.
 
+### Did Hashmarks repeat a re-export scan?
+
+Use `diagnostics.accepted_read.python_exports` to count operations in the
+accepted read. These counters include repeated requests for the same name.
+They count work at the binding lookup and its later re-export probe separately.
+
+| Field | Operations counted |
+| --- | --- |
+| `source_filters` | Binding lookups that returned unknown without requesting a tree |
+| `reexport_filters` | Re-export probes that skipped scanning after checking the live source |
+| `reexport_index_filters` | Re-export probes that skipped scanning using an existing binding index for that exact tree |
+| `reexport_scans` | Top-level import scans performed, including repeat visits |
+
+Without overlap, a complete ASCII input with no wildcard, backslash or
+requested spelling can bypass parsing only when the current bytes and parser
+match a successful, source-visible Python artifact in the bounded reconciliation
+snapshot. Each probe still checks its own live source. Missing proof falls
+back to the parser. A filtered lookup leaves ownership unresolved.
+
+Overlap keeps the tree for body analysis. A complete binding index for the
+second read can rule out a redundant import scan when it contains neither the
+requested name nor a wildcard. An overlap use below counts a tree, not
+another parse. Check `python_parsing.inputs.total.repeated` for repeated
+parser inputs. Filter counts alone cannot measure parses saved.
+
 ### Which export parses also supplied body analysis?
 
 Inspect `diagnostics.accepted_read.python_parsing.inputs.exports.tree_use`

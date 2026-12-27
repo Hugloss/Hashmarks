@@ -283,7 +283,7 @@ def _target_measurements(
     paths: set[str] = set()
     with (
         structure.reads.diagnostic_phase("navigation.target_measurement"),
-        structure.store.reconciliation_snapshot(),
+        structure.store.reconciliation_snapshot(track_python=digest_hints is None),
         observe_parse_phase("target_measurement"),
     ):
         reuse = LocalityReadReuse(

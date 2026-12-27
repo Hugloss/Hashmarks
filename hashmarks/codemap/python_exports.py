@@ -93,6 +93,10 @@ class ExportCosts:
     requests: int = 0
     reuses: int = 0
     walks: int = 0
+    source_filters: int = 0
+    reexport_filters: int = 0
+    reexport_scans: int = 0
+    reexport_index_filters: int = 0
     freshness_ns: int = 0
     source_ns: int = 0
     binding_ns: int = 0
@@ -105,6 +109,10 @@ class ExportCosts:
             "requests": self.requests,
             "reuses": self.reuses,
             "walks": self.walks,
+            "source_filters": self.source_filters,
+            "reexport_filters": self.reexport_filters,
+            "reexport_scans": self.reexport_scans,
+            "reexport_index_filters": self.reexport_index_filters,
             "freshness_seconds": self.freshness_ns / 1e9,
             "source_seconds": self.source_ns / 1e9,
             "binding_seconds": self.binding_ns / 1e9,
@@ -172,6 +180,12 @@ class PythonExportBindings:
             for name in self.writes[statement]:
                 by_name.setdefault(name, []).append(statement)
         return by_name
+
+    def may_reexport(self, name: str) -> bool:
+        """Only an already built, complete index can rule out a second scan."""
+        if "_by_name" not in vars(self):
+            return True
+        return name in self._by_name or "*" in self._by_name
 
     @cached_property
     def _globals(self) -> frozenset[str]:
@@ -252,6 +266,22 @@ _export_indexes: WeakKeyDictionary[
 _export_lock = RLock()
 
 
+def _retained_bindings(
+    origin: _ExportOrigin, tree: ast.Module
+) -> PythonExportBindings | None:
+    cached = _export_indexes.get(tree)
+    return cached[1] if cached is not None and cached[0] == origin else None
+
+
+def python_may_reexport(
+    absolute_path: str, snapshot: PythonAstSnapshot, name: str
+) -> bool:
+    """Probe the exact origin without materializing a body for a bounded scan."""
+    with _export_lock:
+        exports = _retained_bindings((absolute_path, snapshot.identity), snapshot.tree)
+    return exports is None or exports.may_reexport(name)
+
+
 def python_export_bindings(
     absolute_path: str,
     source_identity: tuple[int, int, int, int, int],
@@ -266,9 +296,9 @@ def python_export_bindings(
         return PythonExportBindings(tuple(tree.body))
     origin = absolute_path, source_identity
     with _export_lock:
-        cached = _export_indexes.get(tree)
-        if cached is not None and cached[0] == origin:
-            return cached[1]
+        cached = _retained_bindings(origin, tree)
+        if cached is not None:
+            return cached
         bindings = PythonExportBindings(tuple(tree.body))
         _export_indexes[tree] = origin, bindings
     return bindings
