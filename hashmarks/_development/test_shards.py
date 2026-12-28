@@ -24,6 +24,11 @@ from hashmarks._command_output import log_command_output
 from hashmarks._version import __version__
 from hashmarks.digest import hash_file
 from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.qualification_handoff import (
+    MEMBERSHIP_SCHEMA,
+    _packet_identity,
+    node_membership_identity,
+)
 from hashmarks.validation_inputs import require_mapping_for_validation
 
 logger = logging.getLogger(__name__)
@@ -43,7 +48,6 @@ class TestSelectionValidation(TypedDict):
 SCHEMA = "hashmarks.test-shards.v3"
 ENVELOPE_SCHEMA = "hashmarks.repository-work-selection.v1"
 SELECTION_INPUT_SCHEMA = "hashmarks.test-shard-selection-input.v1"
-MEMBERSHIP_SCHEMA = "hashmarks.test-shard-membership.v1"
 SHARD_ALGORITHM = "hashmarks.pytest-test-node-shards.v5"
 
 _SHA256_IDENTITY = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -183,14 +187,6 @@ def release_correctness_nodeids(root: Path) -> tuple[str, ...]:
 
 def _canonical_bytes(value: Mapping[str, object]) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-
-def _packet_identity(domain: str, value: Mapping[str, object]) -> str:
-    digest = hashlib.sha256()
-    digest.update(domain.encode("utf-8"))
-    digest.update(b"\0")
-    digest.update(_canonical_bytes(value))
-    return "sha256:" + digest.hexdigest()
 
 
 def _implementation_identity() -> str:
@@ -524,26 +520,6 @@ def _field_set_issues(
     missing = [f"{path}.{key}" for key in sorted(expected - keys)]
     unexpected = [f"{path}.{key}" for key in sorted(keys - expected)]
     return missing, unexpected
-
-
-def node_membership_identity(nodeids: Sequence[str]) -> str:
-    """Return a grouping-independent identity for one exact test-node membership set."""
-    if isinstance(nodeids, (str, bytes)) or not nodeids:
-        raise ValueError("nodeids must be a nonempty sequence")
-    normalized: list[str] = []
-    seen: set[str] = set()
-    for nodeid in nodeids:
-        if not isinstance(nodeid, str) or not nodeid.strip():
-            raise ValueError("nodeids must be nonblank strings")
-        if nodeid in seen:
-            raise ValueError(f"nodeids contain duplicate member: {nodeid}")
-        seen.add(nodeid)
-        normalized.append(nodeid)
-    payload: dict[str, object] = {
-        "schema": MEMBERSHIP_SCHEMA,
-        "nodeids": sorted(normalized),
-    }
-    return _packet_identity(MEMBERSHIP_SCHEMA, payload)
 
 
 def selection_membership_identity(value: Mapping[str, object]) -> str:

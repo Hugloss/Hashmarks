@@ -9,15 +9,13 @@ from ._development.test_shards import (
     EXPENSIVE_BENCHMARK_NODEIDS,
     PROCESS_SENSITIVE_NODEIDS,
 )
+from .qualification_handoff import ALLOWED_KINDS
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 CLASSIFICATION_SCHEMA = "hashmarks.qualification-classification.v1"
 POLICY_SCHEMA = "hashmarks.qualification-classification-policy.v1"
-ALLOWED_KINDS = frozenset(
-    {"release-correctness", "process-sensitive", "empirical-benchmark"}
-)
 
 
 def _canonical_bytes(value: object) -> bytes:
