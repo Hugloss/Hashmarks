@@ -29,6 +29,7 @@ from hashmarks.operation_contract import (
 
 if TYPE_CHECKING:
     from pathlib import Path
+    from typing import TextIO
 
     from mcp import ClientSession
 
@@ -296,7 +297,9 @@ def test_mcp_navigation_profile_preserves_selection_and_native_response(
 
 
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
-def test_mcp_native_stdio_initialize_catalog_call_and_error(tmp_path: Path) -> None:
+def test_mcp_native_stdio_initialize_catalog_call_and_error(
+    tmp_path: Path, mcp_errlog: TextIO
+) -> None:
     from mcp import ClientSession, StdioServerParameters
     from mcp.client.stdio import stdio_client
 
@@ -312,7 +315,7 @@ def test_mcp_native_stdio_initialize_catalog_call_and_error(tmp_path: Path) -> N
                 *mcp_server_args(repo, state_dir=state),
             ],
         )
-        async with stdio_client(params) as (read, write):
+        async with stdio_client(params, errlog=mcp_errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 initialized = await session.initialize()
                 assert initialized.server_info.name == MCP_SERVER_NAME

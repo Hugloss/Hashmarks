@@ -33,6 +33,8 @@ from scripts.agent_evaluation.agent_evidence_format_study import (
 )
 
 if TYPE_CHECKING:
+    from typing import TextIO
+
     from mcp import ClientSession
     from mcp.types import Tool
 
@@ -523,7 +525,7 @@ def test_native_hover_cli_formats_and_saved_change_roundtrip(
 
 @pytest.mark.host_mcp_sdk
 def test_native_hover_mcp_stdio_formats_save_delta_and_request_locality(
-    tmp_path: Path, native_lsp_corpus: Path
+    tmp_path: Path, native_lsp_corpus: Path, mcp_errlog: TextIO
 ) -> None:
     pytest.importorskip("mcp")
     from mcp import ClientSession, StdioServerParameters
@@ -542,7 +544,7 @@ def test_native_hover_mcp_stdio_formats_save_delta_and_request_locality(
                 *mcp_server_args(root, state_dir=state),
             ],
         )
-        async with stdio_client(parameters) as (read, write):
+        async with stdio_client(parameters, errlog=mcp_errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 endpoints = []
@@ -620,7 +622,10 @@ def _copy_dependency_inputs(root: Path, source: Path) -> list[str]:
 
 @pytest.mark.host_mcp_sdk
 def test_native_mcp_stdio_lsp_and_dependency_comparison_keep_semantic_facts(
-    tmp_path: Path, native_lsp_corpus: Path, native_dependency_corpus: Path
+    tmp_path: Path,
+    native_lsp_corpus: Path,
+    native_dependency_corpus: Path,
+    mcp_errlog: TextIO,
 ) -> None:
     from native_evidence_support import lsp_capture
 
@@ -652,7 +657,7 @@ def test_native_mcp_stdio_lsp_and_dependency_comparison_keep_semantic_facts(
                 *mcp_server_args(root, state_dir=state),
             ],
         )
-        async with stdio_client(parameters) as (read, write):
+        async with stdio_client(parameters, errlog=mcp_errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 for format in FORMATS:
@@ -840,7 +845,7 @@ def _assert_literal_wire_packet(
 
 @pytest.mark.host_mcp_sdk
 def test_real_mcp_literal_set_wire_preserves_counts_context_and_edits(
-    tmp_path: Path,
+    tmp_path: Path, mcp_errlog: TextIO
 ) -> None:
     pytest.importorskip("mcp")
     from mcp import ClientSession, StdioServerParameters
@@ -878,7 +883,7 @@ def test_real_mcp_literal_set_wire_preserves_counts_context_and_edits(
             ],
             env={**os.environ, "PYTHONUTF8": "1"},
         )
-        async with stdio_client(parameters) as (read, write):
+        async with stdio_client(parameters, errlog=mcp_errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 tools = await session.list_tools()
@@ -950,7 +955,7 @@ def test_real_mcp_literal_set_wire_preserves_counts_context_and_edits(
 
 @pytest.mark.host_mcp_sdk
 def test_real_mcp_unicode_delta_text_content_matches_frozen_format_trials(
-    tmp_path: Path,
+    tmp_path: Path, mcp_errlog: TextIO
 ) -> None:
     pytest.importorskip("mcp")
     from mcp import ClientSession, StdioServerParameters
@@ -1000,7 +1005,7 @@ def test_real_mcp_unicode_delta_text_content_matches_frozen_format_trials(
             ],
         )
         captures = []
-        async with stdio_client(parameters) as (read, write):
+        async with stdio_client(parameters, errlog=mcp_errlog) as (read, write):
             async with ClientSession(read, write) as session:
                 await session.initialize()
                 for trial, format in zip(trials, FORMATS, strict=True):

@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TextIO
 
 # Research scripts are intentionally importable modules as well as CLI entrypoints.
 # Put the source checkout root on sys.path once for the test process so ordinary
@@ -12,6 +13,14 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 import pytest  # noqa: E402 - import follows standalone script path setup
+
+
+@pytest.fixture
+def mcp_errlog(tmp_path: Path) -> Iterator[TextIO]:
+    # The SDK's default can retain an earlier test's in-memory stderr.
+    # A child process needs a live descriptor for its entire session.
+    with (tmp_path / "mcp-stderr.log").open("w", encoding="utf-8") as stream:
+        yield stream
 
 
 @pytest.fixture
