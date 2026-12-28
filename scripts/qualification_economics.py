@@ -6,7 +6,9 @@ import logging
 from pathlib import Path
 
 from hashmarks._command_output import log_command_output
-from hashmarks.qualification_economics import qualification_classification_economics
+from hashmarks._development.qualification_economics import (
+    qualification_classification_economics,
+)
 
 logger = logging.getLogger(__name__)
 

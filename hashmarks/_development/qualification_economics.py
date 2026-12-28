@@ -4,9 +4,9 @@ from collections import Counter
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from .qualification_classification import classify_nodeids
-from .qualification_units import qualification_owner_plan
-from .test_shards import _nodeids
+from ..qualification_classification import classify_nodeids
+from ..qualification_units import qualification_owner_plan
+from ..test_shards import _nodeids
 
 if TYPE_CHECKING:
     from pathlib import Path

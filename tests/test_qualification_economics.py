@@ -2,8 +2,10 @@ from pathlib import Path
 
 from contract_assertions import assert_number
 
+from hashmarks._development.qualification_economics import (
+    qualification_classification_economics,
+)
 from hashmarks.qualification_classification import classify_nodeids
-from hashmarks.qualification_economics import qualification_classification_economics
 from hashmarks.test_shards import _nodeids
 
 
