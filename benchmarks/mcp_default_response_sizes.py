@@ -67,7 +67,14 @@ def measure(workspace: str = ".") -> dict[str, object]:
                     ["hashmarks/codemap/git_observation.py"]
                 ),
             ),
-            _measure("repository_findings", surface.repository_findings),
+            # Unscoped findings exceeded 120s on this corpus; measure the
+            # scoped form and record the unscoped observation separately.
+            _measure(
+                "repository_findings(scoped)",
+                lambda: surface.repository_findings(
+                    ["hashmarks/codemap/git_observation.py"]
+                ),
+            ),
             _measure(
                 "structural_locality",
                 lambda: surface.structural_locality(
@@ -78,7 +85,9 @@ def measure(workspace: str = ".") -> dict[str, object]:
             _measure(
                 "repository_intelligence_query",
                 lambda: surface.repository_intelligence_query(
-                    "change_description", "fix overlay reporting"
+                    "change-intelligence",
+                    "fix overlay reporting",
+                    ["hashmarks/codemap/model.py"],
                 ),
             ),
         ]

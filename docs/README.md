@@ -67,6 +67,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/INDEX_STORE_OWNER_DIAGNOSIS.md`](qualification/INDEX_STORE_OWNER_DIAGNOSIS.md) — where the pinned index-store owner answer loses its owner (#712).
 - [`qualification/RECEIPT_SCOPES.md`](qualification/RECEIPT_SCOPES.md) — which receipt scopes can support a current-evidence comparison (#714).
 - [`qualification/COLD_SYNC_COSTS.md`](qualification/COLD_SYNC_COSTS.md) — cold sync phase costs and parse-error cause classification (#697).
+- [`qualification/MCP_FIRST_RESPONSE_TARGETS.md`](qualification/MCP_FIRST_RESPONSE_TARGETS.md) — measured default MCP response sizes and first-response targets (#713).
 - [`qualification/OH_GOON_NAVIGATION_PROFILE.md`](qualification/OH_GOON_NAVIGATION_PROFILE.md) — v0.37.0 dogfood findings on pinned Oh-Goon source, capability controls, retained observations and review proposals.
 - [Method body observations](qualification/METHOD_BODY_OBSERVATIONS_20261214.md)
 - [Overlap preview costs](qualification/NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md)
