@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.cache_locations import default_base_snapshot
 from hashmarks.codemap.git_observation import (
     _parse_git_overlay_paths,
     git_base_identity,
@@ -14,7 +15,6 @@ from hashmarks.codemap.git_observation import (
 )
 from hashmarks.codemap.parsers import artifact_key_for
 from hashmarks.codemap.providers import TreeSitterRangeProvider
-from hashmarks.codemap.repository_index_store import default_base_snapshot
 
 if TYPE_CHECKING:
     from pathlib import Path

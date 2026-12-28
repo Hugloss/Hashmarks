@@ -8,13 +8,13 @@ from pathlib import Path
 import pytest
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.git_observation import git_common_dir
-from hashmarks.codemap.repository_index_store import (
+from hashmarks.codemap.cache_locations import (
     _shared_root,
     default_artifact_db,
     default_base_snapshot,
     repository_cache_key,
 )
+from hashmarks.codemap.git_observation import git_common_dir
 from hashmarks.paths import canonical_host_path
 
 pytestmark = pytest.mark.host_git
