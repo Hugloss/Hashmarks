@@ -1126,25 +1126,6 @@ KNOWN_CYCLE_INVENTORY = {
     ),
     frozenset(
         {
-            "hashmarks.codemap.lsp_hover_capture",
-            "hashmarks.codemap.semantic_relationship_model",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.lsp_hover_capture",
-                "hashmarks.codemap.semantic_relationship_model",
-                "validated_range",
-            ),
-            (
-                "hashmarks.codemap.semantic_relationship_model",
-                "hashmarks.codemap.lsp_hover_capture",
-                "validate_hover_observation",
-            ),
-        }
-    ),
-    frozenset(
-        {
             "hashmarks.codemap.make_shell_declarations",
             "hashmarks.codemap.make_shell_static_bindings",
         }
