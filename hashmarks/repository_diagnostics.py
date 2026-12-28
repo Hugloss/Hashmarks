@@ -317,22 +317,12 @@ def _canonical_paths(action: Mapping[str, object]) -> list[str]:
     ]
 
 
-def _packet_role_paths(packet: Mapping[str, object]) -> dict[str, str | None]:
+def _role_paths(source: Mapping[str, object]) -> dict[str, str | None]:
+    """Role paths for one packet/action shape; missing roles stay None."""
     return {
         role: (
             str(row.get("path"))
-            if isinstance(row := packet.get(role), Mapping) and row.get("path")
-            else None
-        )
-        for role in ("edit", "verify", "contract")
-    }
-
-
-def _action_role_paths(action: Mapping[str, object]) -> dict[str, str | None]:
-    return {
-        role: (
-            str(row.get("path"))
-            if isinstance(row := action.get(role), Mapping) and row.get("path")
+            if isinstance(row := source.get(role), Mapping) and row.get("path")
             else None
         )
         for role in ("edit", "verify", "contract")
@@ -346,8 +336,8 @@ def _related_query_semantics(
 ) -> tuple[dict[str, object], bool]:
     found_paths = [hit.path for hit in found]
     action_paths = _canonical_paths(action)
-    action_roles = _action_role_paths(action)
-    packet_roles = _packet_role_paths(packet)
+    action_roles = _role_paths(action)
+    packet_roles = _role_paths(packet)
     semantics = {
         "find_task": found_paths,
         "task_action_map": action_paths,

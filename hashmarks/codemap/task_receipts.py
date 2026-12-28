@@ -178,14 +178,6 @@ class TaskReceiptsMixin:
             ),
         }
 
-    def _task_decision_verification_plan(
-        self,
-        verify: Mapping[str, object] | None,
-    ) -> TaskVerificationPlan:
-        if TYPE_CHECKING:
-            self = cast("RepositoryTasks", self)
-        return self.verification._task_selection_plan(verify)
-
     @staticmethod
     def _downstream_verification_contract(
         selection_envelope: Mapping[str, object] | None,
