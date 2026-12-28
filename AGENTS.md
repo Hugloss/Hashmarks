@@ -20,6 +20,38 @@ A finding is not automatically a requirement. Real-world traces and benchmarks m
 
 Existing implementation surfaces are not automatic precedent. Prefer extending the existing identity/CodeMap/evidence/freshness/delta owners over creating parallel graphs, generations, caches, policy engines, or workflow state.
 
+## Start here
+
+For a question like "where should I look for a Git status problem?", do not
+guess a filename. Start from the owner guides:
+
+- [`docs/maintainers/CODEMAP.md`](docs/maintainers/CODEMAP.md) — where CodeMap
+  behavior is implemented and which direct test catches a reported problem.
+- [`docs/reference/STATE_AND_SEMANTIC_OWNERS.md`](docs/reference/STATE_AND_SEMANTIC_OWNERS.md)
+  — which component owns each repository fact, state family, and boundary.
+- [`docs/reference/ARCHITECTURE.md`](docs/reference/ARCHITECTURE.md) — system
+  layers and the authority model.
+- [`docs/reference/PRODUCT_BOUNDARY.md`](docs/reference/PRODUCT_BOUNDARY.md)
+  — what belongs in Hashmarks and what stays with agents/executors.
+- [`docs/maintainers/RESPONSIBILITY_REFACTORING.md`](docs/maintainers/RESPONSIBILITY_REFACTORING.md)
+  — when a structural change needs a measured reason before moving code.
+
+CLI ownership: `hashmarks/cli.py` is the process entry and global argument
+handling; `hashmarks/repository_cli.py` owns repository-intelligence commands;
+`hashmarks/codemap/` owns index and query behavior.
+
+When looking for code: a known path → read it directly; a known exact symbol
+with unknown path → `find`; an unknown owner → CLI `task-evidence` or MCP
+`task_evidence` (it resolves a unique owner when admissible and preserves
+ambiguity otherwise). The privacy rules below stay prominent: treat every
+commit pushed to a public repository as public.
+
+Developer workflow: `make init` to set up; structural changes need a measured
+reason tied to correctness, evidence economics, or contract clarity; validate
+with focused tests and bounded `make dev-check-batch DEV_BATCH=N` runs; run
+`make agent-finish` before handing work back and `make agent-preflight` when
+the lint environment is available.
+
 ## Protect private repositories when working in public
 
 **Treat every commit pushed to a public repository as public, including draft

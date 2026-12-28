@@ -130,12 +130,14 @@ it does not create another ownership registry.
 | Stable source/revision binding | `file_store.py::read_bytes_stable`, `indexing_lifecycle.py::RepositoryIndex._parse_or_reuse`, `repository_source.py::RepositorySource.member` | `test_file_store_metadata_portability.py`, `test_repository_evidence_bindings.py`, `test_codemap_publication_authority.py` |
 | Admission or policy changes | `repository_file_discovery.py::RepositoryFiles`, `indexing_lifecycle.py::RepositoryIndex` | `test_repository_files_component.py`, `test_repository_file_admission_convergence.py`, `test_context_policy.py` |
 | New parser or artifact mechanism | `parsers.py::parse_source`, `artifact_key_for`, `providers.py` | `test_codemap.py`, `test_python_call_definition_scope.py` |
-| Query/storage mechanism | `hashmarks/store/` (`_map_store.py`, `_queries.py`) via the `hashmarks.store` facade | `test_efficiency_architecture.py`, `test_codemap.py` |
+| Query/storage mechanism | `hashmarks/store/` (`_map_store.py`, `_queries.py`) via the `hashmarks.store` facade | `test_store_queries.py`, `test_codemap_publication_authority.py` |
+| Git status incomplete or unproven | `codemap/git_observation.py::git_overlay_paths`, `indexing_lifecycle.py::RepositoryIndex._sync_base_snapshot` | `test_codemap_worktree_overlay.py` |
+| Which worktrees share cache paths | `codemap/cache_locations.py::repository_cache_key` | `test_codemap_cache_key_freeze.py` |
 | Import/call identity | `import_resolution.py`, `structural_locality.py` | `test_structural_locality.py`, `test_structural_locality_import_call_scope.py` |
 | Better task localization | `task_retrieval.py`, `task_evidence_retrieval.py` | `test_task_evidence_declaration_context.py`, `test_task_evidence.py` |
 | Task-owner qualification | `ownership_candidate_resolution.py`, `task_action_projection.py`, `ownership_decision.py` | `test_task_action_map.py`, `test_decision_evidence_adversarial.py` |
 | Relevant tests | `evidence_verification.py::RepositoryVerification.for_owner` | `test_verification_reference_fallback.py`, `test_task_evidence_candidate_verification.py` |
-| Dependency/module/source consumers | `repository_dependencies.py::RepositoryDependencies.consumers`, `hashmarks/adapters/uv_dependency.py` | `test_python_distribution_consumers.py`, `test_python_distribution_native_workflow.py`, `test_uv_dependency_adapter.py` |
+| Dependency/module/source consumers | Public entry `repository_dependencies.py::RepositoryDependencies.consumers`; definition `dependency_consumers.py::DependencyConsumersMixin.consumers`; adapter `hashmarks/adapters/uv_dependency.py` | `test_python_distribution_consumers.py`, `test_python_distribution_native_workflow.py`, `test_uv_dependency_adapter.py` |
 | Initial response or formatting | `task_evidence_initial.py`, `evidence_presentation.py` | `test_task_evidence_initial.py`, `test_evidence_presentation_contract.py` |
 | Public operation / transport | `operation_contract.py`, `repository_cli.py`, `mcp_surface.py`, `codemap/service.py` | `test_operation_contract.py`, `test_codemap_service_client_protocol.py`, `test_native_evidence_transport.py` |
 
