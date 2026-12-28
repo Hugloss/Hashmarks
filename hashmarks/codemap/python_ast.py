@@ -8,12 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
-from hashmarks.python_ast_cache import (
-    UNQUALIFIED_SOURCE_ENCODING,
-    PythonSourceEncodingError,
-    parse_python_ast,
-    python_ast_signature,
-)
+import hashmarks.python_ast_cache as python_ast_cache
 from hashmarks.records import (
     CODEMAP_SCHEMA,
     EdgeRecord,
@@ -528,7 +523,7 @@ class _Collector(PythonReferenceVisitor):
 
 def python_parser_signature() -> str:
     """Bind structural artifacts to both projection and native Python grammar."""
-    return f"{PYTHON_PARSER}+{python_ast_signature()}"
+    return f"{PYTHON_PARSER}+{python_ast_cache.python_ast_signature()}"
 
 
 def artifact_key(file_digest: str) -> str:
@@ -618,7 +613,7 @@ def parse_python(source: str | bytes, *, file_digest: str) -> ParsedArtifact:
         else source
     )
     try:
-        tree = parse_python_ast(source)
+        tree = python_ast_cache.parse_python_ast(source)
     except (SyntaxError, ValueError) as exc:
         return ParsedArtifact(
             artifact_key=key,
@@ -629,8 +624,10 @@ def parse_python(source: str | bytes, *, file_digest: str) -> ParsedArtifact:
             outline="",
             lexical=lexical_records(text),
             parse_error=(
-                UNQUALIFIED_SOURCE_ENCODING
-                if isinstance(exc, (PythonSourceEncodingError, UnicodeError))
+                python_ast_cache.UNQUALIFIED_SOURCE_ENCODING
+                if isinstance(
+                    exc, (python_ast_cache.PythonSourceEncodingError, UnicodeError)
+                )
                 else f"{type(exc).__name__}: {exc}"
             ),
         )

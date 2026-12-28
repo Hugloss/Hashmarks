@@ -5,13 +5,9 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+import hashmarks.python_ast_cache as python_ast_cache
 from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_response, operation_schema
-from hashmarks.python_ast_cache import (
-    parse_python_ast,
-    python_ast_session,
-    python_ast_signature,
-)
 
 from .ecmascript_bindings import ecmascript_bindings
 from .ecmascript_syntax import EXPRESSION_PREVIEW_BYTES, SyntaxObservationBound
@@ -48,7 +44,7 @@ SOURCE_BINDINGS_SCHEMA = operation_schema("source_bindings")
 def _binding_parser(provider: SourceRangeProvider, path: str) -> dict[str, object]:
     language = SOURCE_LANGUAGES.get(Path(path).suffix.lower())
     if language == "python":
-        signature = python_ast_signature()
+        signature = python_ast_cache.python_ast_signature()
         return {
             "grammar": "python",
             "signature": signature,
@@ -68,7 +64,7 @@ def _binding_projection(
     provider: SourceRangeProvider, raw: bytes, grammar: str, limit: int
 ) -> tuple[list[dict[str, object]], int]:
     if grammar == "python":
-        return python_bindings(parse_python_ast(raw), raw, limit)
+        return python_bindings(python_ast_cache.parse_python_ast(raw), raw, limit)
     if not isinstance(provider, SourceSyntaxProvider):
         raise SourceSyntaxError("native-syntax-unavailable")
     tree = provider.syntax_tree(raw, grammar)
@@ -266,7 +262,7 @@ class SourceBindingsMixin:
         if type(max_bytes) is not int or not 1 <= max_bytes <= 8_388_608:
             raise ValueError("max_bytes must be between 1 and 8388608")
         with (
-            python_ast_session(),
+            python_ast_cache.python_ast_session(),
             syntax_session(self.index.range_provider),
         ):
             return self._bindings_observation(relpath, limit, max_bytes)
