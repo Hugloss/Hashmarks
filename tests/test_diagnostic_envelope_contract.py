@@ -9,8 +9,8 @@ import pytest
 from contract_assertions import assert_object
 
 from hashmarks import validate_repository_intelligence_evidence
+from hashmarks.codemap.diagnostic_endpoint import DIAGNOSTIC_ENDPOINT_MAX_BYTES
 from hashmarks.codemap.diagnostic_observation import (
-    DIAGNOSTIC_ENDPOINT_MAX_BYTES,
     diagnostic_observation_delta,
     external_diagnostic_observation,
 )

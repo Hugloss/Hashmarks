@@ -7,15 +7,15 @@ from collections.abc import Mapping
 from typing import Any
 
 from .codemap.decision_contract import DecisionPacketContract
-from .codemap.diagnostic_observation import (
-    validated_diagnostic_delta,
+from .codemap.diagnostic_endpoint import (
+    EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA,
+    normalize_source_revision_claims,
     validated_diagnostic_endpoint,
 )
+from .codemap.diagnostic_observation import validated_diagnostic_delta
 from .codemap.diagnostic_provenance import diagnostic_member_claims
 from .codemap.diagnostic_source_revision import (
     DIAGNOSTIC_SOURCE_REVISION_EVIDENCE_SCHEMA,
-    EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA,
-    normalize_source_revision_claims,
     validated_diagnostic_source_revision_evidence,
 )
 from .codemap.filesystem_lifecycle_contract import (

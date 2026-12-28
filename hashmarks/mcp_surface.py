@@ -9,7 +9,7 @@ from hashmarks.codemap.diagnostic_observation import diagnostic_observation_delt
 from . import repository_retry
 from .codemap import ChangeImpactOptions, CodeMap
 from .codemap.change_impact import CHANGE_IMPACT_DEFAULT_REQUEST
-from .codemap.diagnostic_observation import DIAGNOSTIC_ENDPOINT_MAX_BYTES
+from .codemap.diagnostic_endpoint import DIAGNOSTIC_ENDPOINT_MAX_BYTES
 from .codemap.evidence_correlation import (
     CORRELATION_PACKET_MAX_BYTES,
     CORRELATION_REQUEST_MAX_BYTES,
