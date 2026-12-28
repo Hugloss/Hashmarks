@@ -169,11 +169,12 @@ CodeMap.index.sync
        -> _discover / _discover_subtree
   -> _preflight_from_discovered
   -> _sync_begin_build
-  -> parse/reuse + hashmarks.store writes
+  -> parse/reuse and derive_file_nodes(path, artifact)
+  -> WorkspaceMapStore.set_file with that artifact and its nodes
   -> _sync_remove_stale_paths
-       -> hashmarks.store.paths_under()
+       -> WorkspaceMapStore.paths_under()
        -> indexed exact/descendant path query
-  -> derived graph/update bookkeeping
+  -> derived change counts
   -> complete build metadata
 ```
 

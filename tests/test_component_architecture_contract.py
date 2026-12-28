@@ -8,11 +8,12 @@ from __future__ import annotations
 
 import ast
 import importlib.util
+import os
 from pathlib import Path
 
 import pytest
 
-from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.python_ast_cache import parse_python_ast, read_python_ast
 
 ROOT = Path(__file__).resolve().parents[1]
 CODEMAP = ROOT / "hashmarks/codemap"
@@ -1353,32 +1354,78 @@ def _package_module_name(path: Path) -> str:
     return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
 
 
-def _runtime_import_nodes(tree: ast.Module) -> list[ast.Import | ast.ImportFrom]:
-    """Imports outside provably type-only `if TYPE_CHECKING:` bodies."""
-    found: list[ast.Import | ast.ImportFrom] = []
+def _type_guards(tree: ast.Module) -> dict[str, int]:
+    """Recognize unconditional typing imports, giving up on rebound names."""
+    bindings = {
+        guard: node.lineno for node in tree.body for guard in _typing_imports(node)
+    }
+    for node in ast.walk(tree):
+        name = _rebound_name(node)
+        if name:
+            bindings.pop(name, None)
+            bindings.pop(f"{name}.TYPE_CHECKING", None)
+    return bindings
 
-    def visit(node: ast.AST, in_type_checking: bool) -> None:
-        if (
-            isinstance(node, ast.If)
-            and isinstance(node.test, ast.Name)
-            and (node.test.id == "TYPE_CHECKING")
-        ):
-            for child in node.body:
-                visit(child, True)
-            for child in node.orelse:
-                visit(child, False)
-            return
-        if isinstance(node, (ast.Import, ast.ImportFrom)) and not in_type_checking:
+
+def _typing_imports(node: ast.stmt) -> list[str]:
+    if isinstance(node, ast.ImportFrom) and not node.level and node.module == "typing":
+        return [
+            alias.asname or alias.name
+            for alias in node.names
+            if alias.name == "TYPE_CHECKING"
+        ]
+    if isinstance(node, ast.Import):
+        return [
+            f"{alias.asname or alias.name}.TYPE_CHECKING"
+            for alias in node.names
+            if alias.name == "typing"
+        ]
+    return []
+
+
+def _rebound_name(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        return node.id
+    if isinstance(node, ast.arg):
+        return node.arg
+    if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+        return node.name
+    return None
+
+
+def _runtime_import_nodes(tree: ast.Module) -> list[ast.Import | ast.ImportFrom]:
+    """Skip only a known type-only arm, including inside nested guards."""
+    found: list[ast.Import | ast.ImportFrom] = []
+    guards = _type_guards(tree)
+
+    def visit(node: ast.AST) -> None:
+        if isinstance(node, ast.If):
+            test = node.test
+            negated = isinstance(test, ast.UnaryOp) and isinstance(test.op, ast.Not)
+            if isinstance(test, ast.UnaryOp) and negated:
+                test = test.operand
+            if (
+                isinstance(test, (ast.Name, ast.Attribute))
+                and guards.get(ast.unparse(test), node.lineno) < node.lineno
+            ):
+                for child in node.body if negated else node.orelse:
+                    visit(child)
+                return
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
             found.append(node)
         for child in ast.iter_child_nodes(node):
-            visit(child, in_type_checking)
+            visit(child)
 
-    visit(tree, False)
+    visit(tree)
     return found
 
 
 def _resolve_import(
-    node: ast.Import | ast.ImportFrom, package: str, modules: dict[str, ast.Module]
+    node: ast.Import | ast.ImportFrom,
+    package: str,
+    modules: dict[str, ast.Module],
+    *,
+    source: str,
 ) -> list[tuple[str, str]]:
     """Resolved internal (target, imported name) pairs for one import node."""
     targets: list[tuple[str, str]] = []
@@ -1395,10 +1442,11 @@ def _resolve_import(
         if node.level
         else node.module or ""
     )
-    if base in modules:
-        targets.extend((base, alias.name) for alias in node.names)
     for alias in node.names:
         target = f"{base}.{alias.name}" if base else alias.name
+        # "from . import child" in __init__ imports the child, not itself.
+        if base in modules and not (base == source == package and target in modules):
+            targets.append((base, alias.name))
         if target in modules:
             targets.append((target, alias.name))
     return targets
@@ -1414,7 +1462,9 @@ def _runtime_graph(
         # submodule resolves them against its containing package.
         package = name if _is_package_module(modules, name) else name.rpartition(".")[0]
         for node in _runtime_import_nodes(tree):
-            for target, imported in _resolve_import(node, package, modules):
+            for target, imported in _resolve_import(
+                node, package, modules, source=name
+            ):
                 edges[name].add(target)
                 names.setdefault((name, target), set()).add(imported)
     return edges, names
@@ -1502,24 +1552,62 @@ def _assert_cycle_inventory(
         ),
         key=repr,
     )
+    new_edges = {e for edges in actual.values() for e in edges} - {
+        e for edges in expected.values() for e in edges
+    }
+    locations = []
+    for name in sorted({edge[0] for edge in new_edges}):
+        package = name if _is_package_module(modules, name) else name.rpartition(".")[0]
+        for node in _runtime_import_nodes(modules[name]):
+            for target, imported in _resolve_import(
+                node, package, modules, source=name
+            ):
+                if (name, target, imported) in new_edges:
+                    locations.append(f"{name}:{node.lineno} -> {target} ({imported})")
     raise AssertionError(
         f"runtime import cycle inventory changed: new groups={added} "
-        f"stale groups={stale} changed groups={changed}"
+        f"stale groups={stale} changed groups={changed} new imports={locations}"
     )
+
+
+_REQUIRED_MODULES = {
+    "hashmarks",
+    "hashmarks.store",
+    "hashmarks.store._map_store",
+    "hashmarks.store._artifacts",
+    "hashmarks.store._queries",
+    "hashmarks.store._decode_reuse",
+    "hashmarks.records",
+    "hashmarks.codemap",
+    "hashmarks.codemap.git_observation",
+    "hashmarks.codemap.cache_locations",
+    "hashmarks.test_shards",
+    "hashmarks._development.test_shards",
+}
 
 
 def _real_package_modules() -> dict[str, ast.Module]:
     modules: dict[str, ast.Module] = {}
-    unparsed: list[str] = []
-    for path in sorted((ROOT / "hashmarks").rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        try:
-            modules[_package_module_name(path)] = read_python_ast(path).tree
-        except Exception as exc:  # Unparsed input is incomplete, never empty.
-            unparsed.append(f"{_package_module_name(path)}: {exc}")
-    if unparsed:
-        raise _IncompleteGraphError("unparsed package modules: " + "; ".join(unparsed))
+
+    def unreadable(error: OSError) -> None:
+        raise _IncompleteGraphError(f"unreadable package directory: {error}") from error
+
+    for directory, _, filenames in os.walk(ROOT / "hashmarks", onerror=unreadable):
+        for filename in sorted(filenames):
+            if not filename.endswith(".py"):
+                continue
+            path = Path(directory) / filename
+            name = _package_module_name(path)
+            if name in modules:
+                raise _IncompleteGraphError(f"duplicate package module: {name}")
+            try:
+                modules[name] = read_python_ast(path).tree
+            except (OSError, SyntaxError, UnicodeError) as exc:
+                raise _IncompleteGraphError(
+                    f"unparsed package module {name}: {exc}"
+                ) from exc
+    if missing := _REQUIRED_MODULES.difference(modules):
+        raise _IncompleteGraphError(f"missing package modules: {sorted(missing)}")
     return modules
 
 
@@ -1527,7 +1615,7 @@ def _modules_from_sources(sources: dict[str, str]) -> dict[str, ast.Module]:
     modules: dict[str, ast.Module] = {}
     for name, source in sources.items():
         try:
-            modules[name] = ast.parse(source)
+            modules[name] = parse_python_ast(source, filename=name)
         except SyntaxError as exc:
             raise _IncompleteGraphError(f"unparsed module {name}: {exc}") from exc
     return modules
@@ -1652,9 +1740,10 @@ def _import_violations(modules: dict[str, ast.Module]) -> list[str]:
     violations: list[str] = []
     for name, tree in modules.items():
         package = name if _is_package_module(modules, name) else name.rpartition(".")[0]
+        inside_store = name == "hashmarks.store" or name.startswith("hashmarks.store.")
         for kind, target, imported in _all_import_targets(tree, package):
             if (
-                not name.startswith("hashmarks.store")
+                not inside_store
                 and kind in {"import", "from-base"}
                 and (
                     target.startswith("hashmarks.store.")
@@ -1662,13 +1751,20 @@ def _import_violations(modules: dict[str, ast.Module]) -> list[str]:
                 )
             ):
                 violations.append(f"{name}: private store import {target}:{imported}")
-            if name.startswith("hashmarks.store") and (
-                target.startswith("hashmarks.codemap") or target == "subprocess"
+            if inside_store and (
+                (
+                    target == "hashmarks.codemap"
+                    or target.startswith("hashmarks.codemap.")
+                )
+                or target == "subprocess"
             ):
                 violations.append(f"{name}: storage imports {target}")
             if name == "hashmarks.records" and (
-                target.startswith("hashmarks.store")
-                or target.startswith("hashmarks.codemap")
+                (target == "hashmarks.store" or target.startswith("hashmarks.store."))
+                or (
+                    target == "hashmarks.codemap"
+                    or target.startswith("hashmarks.codemap.")
+                )
             ):
                 violations.append(f"hashmarks.records: imports {target}")
     return sorted(violations)
@@ -1681,6 +1777,14 @@ def test_storage_import_boundary_holds_for_the_real_package() -> None:
 @pytest.mark.parametrize(
     ("source", "expected"),
     [
+        (
+            "def local():\n    from ..store import _queries as queries",
+            "private store import hashmarks.store:_queries",
+        ),
+        (
+            "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    import hashmarks.store._artifacts as artifacts",
+            "private store import hashmarks.store._artifacts",
+        ),
         (
             "from hashmarks.store import _queries",
             "private store import hashmarks.store:_queries",
@@ -1708,6 +1812,8 @@ def test_outside_private_store_access_is_rejected(source: str, expected: str) ->
         "from hashmarks.codemap import CodeMap",
         "from hashmarks.codemap.git_observation import git_base_identity",
         "import subprocess",
+        "def local():\n    from .. import codemap as cm",
+        "from typing import TYPE_CHECKING\nif TYPE_CHECKING:\n    from subprocess import run as invoke",
     ],
 )
 def test_storage_cannot_import_codemap_git_or_subprocess(source: str) -> None:
@@ -1742,3 +1848,50 @@ def test_facade_and_internal_relative_imports_are_legal_controls() -> None:
         }
     )
     assert _import_violations(modules) == []
+
+
+def test_package_relative_child_is_not_a_self_loop() -> None:
+    modules = _modules_from_sources({"pkg": "from . import child", "pkg.child": ""})
+    assert _cycle_inventory(modules) == {}
+    assert _runtime_graph(modules)[0]["pkg"] == {"pkg.child"}
+
+
+@pytest.mark.parametrize(
+    "guard", ["from typing import TYPE_CHECKING as T", "import typing as t"]
+)
+def test_nested_type_only_else_does_not_restore_runtime_edges(guard: str) -> None:
+    name = "T" if guard.startswith("from") else "t.TYPE_CHECKING"
+    modules = _modules_from_sources(
+        {"pkg.a": f"{guard}\nif {name}:\n    if {name}: pass\n    else: import pkg.a\n"}
+    )
+    assert _cycle_inventory(modules) == {}
+
+
+def test_shadowed_guard_and_stale_exception_are_rejected() -> None:
+    modules = _modules_from_sources(
+        {
+            "pkg.a": "from typing import TYPE_CHECKING\nTYPE_CHECKING = True\nif TYPE_CHECKING: import pkg.a",
+        }
+    )
+    with pytest.raises(AssertionError, match=r"pkg\.a:3 -> pkg\.a"):
+        _assert_cycle_inventory(modules, {})
+    with pytest.raises(AssertionError, match="stale groups"):
+        _assert_cycle_inventory(
+            _modules_from_sources({"pkg.a": ""}), _cycle_inventory(modules)
+        )
+
+
+def test_store_prefix_does_not_grant_private_access() -> None:
+    modules = _modules_from_sources(
+        {"hashmarks.storefront": "from .store import _queries"}
+    )
+    assert _import_violations(modules)
+
+
+def test_missing_package_members_fail_closed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setitem(globals(), "ROOT", tmp_path)
+    (tmp_path / "hashmarks").mkdir()
+    with pytest.raises(_IncompleteGraphError, match="missing package modules"):
+        _real_package_modules()

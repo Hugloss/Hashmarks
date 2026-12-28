@@ -1,0 +1,95 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "store-ownership-v2",
+  "cases": {
+    "exact-method-paths-under": {
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "workspace-map-paths-under-fix": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "workspace-map-paths-under-optimize": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "workspace-map-paths-under-change": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "workspace-map-paths-under-investigate": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "workspace-map-paths-under-update": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "workspace-map-paths-under-path-qualified": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-fix": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-optimize": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-change": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-investigate": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-update": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "store-has-files-path-qualified": {
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.has_files",
+      "must_be_ambiguous": false
+    },
+    "hashmarks:paths-under": {
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "must_be_ambiguous": false,
+      "source_declaration_paths": [
+        "hashmarks/store/_map_store.py"
+      ],
+      "qualification_state": "qualification",
+      "label_basis": "WorkspaceMapStore.paths_under and its direct segment-boundary assertions",
+      "expected_verify_path": "tests/test_store_queries.py",
+      "source_symbol": "paths_under"
+    }
+  }
+}

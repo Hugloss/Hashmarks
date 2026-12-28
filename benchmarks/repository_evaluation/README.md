@@ -27,6 +27,15 @@ contains wording metamorphs, path-qualified tasks, and a deliberately ambiguous
 plain method name. Hard safety gates are `FALSE_SAFE_EDIT == 0` and
 `FALSE_UNIQUE == 0`.
 
+Use `manifests/store-ownership-v2.{cases,grader}.json` for the relocated
+store. It retains the 14 affected case IDs from `exact_identifier_ownership`,
+`second_pass_exact_symbol` and `heldout-v1/hashmarks`, including repeated
+wording. The two path-qualified prompts and the grader now point to
+`hashmarks/store/_map_store.py`. The held-out prefix case uses the direct
+segment-boundary test in `tests/test_store_queries.py`. Keep the original
+pairs with their original repository layout. Compare matched case IDs and
+report verifier changes separately from edit ownership.
+
 Performance manifests must stay smaller than correctness corpora and must be
 run with repeated samples plus a same-version noise control. Generated runs,
 profiles, receipts, SQLite state, and timing history stay outside Git.
