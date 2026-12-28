@@ -363,6 +363,7 @@ class TaskRelatedEvidence(TypedDict):
 class TaskFreshness(TypedDict):
     state: str
     reason: str | None
+    evidence_needed: NotRequired[str]
 
 
 class TaskEvidenceBase(TypedDict):

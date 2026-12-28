@@ -185,6 +185,18 @@ def test_task_evidence_v5_consumes_canonical_admitted_edit(
     assert packet["explicit_target"]["path"] == "src/owner.py"
 
 
+def test_task_evidence_v5_unknown_freshness_names_reason_and_evidence(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "a.py").write_text("def alpha():\n    return 1\n")
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        packet = codemap.tasks.evidence("fix alpha")
+    assert packet["freshness"]["state"] == "unknown"
+    assert packet["freshness"]["reason"] == "filesystem-continuity-unproven"
+    assert packet["freshness"]["evidence_needed"] == "continuity-observation"
+
+
 def test_task_evidence_v5_keeps_ambiguity_independent_from_freshness(
     tmp_path: Path,
 ) -> None:

@@ -745,17 +745,37 @@ class TaskEvidencePacketMixin(
                 # This is Hashmarks' domain-separated canonical file-content
                 # digest, not an ad-hoc mtime or raw filesystem revision.
                 result["revision"] = str(file_row["file_digest"])
-        # Routine proven/unknown packets stay compact. Detailed generation
-        # diagnostics are useful only when the packet is stale and needs a
-        # refresh before the external agent acts.
+        self._attach_freshness_diagnostics(
+            result,
+            freshness=freshness,
+            freshness_reason=freshness_reason,
+            generation=generation,
+            identity_generation=identity_generation,
+            selection_generation=selection_generation,
+        )
+        return result
+
+    @staticmethod
+    def _attach_freshness_diagnostics(
+        result: TaskProvenanceDraft,
+        *,
+        freshness: str,
+        freshness_reason: str | None,
+        generation: int,
+        identity_generation: int | None,
+        selection_generation: int,
+    ) -> None:
+        # Unknown freshness still needs its reason: a caller must be able
+        # to tell "continuity unproven" from proven currentness. Detailed
+        # generation diagnostics are useful only when the packet is stale.
+        if freshness != "current":
+            result["freshness_reason"] = freshness_reason or freshness
         if freshness == "stale":
-            result["freshness_reason"] = freshness_reason or "stale"
             result["generation"] = generation
             if identity_generation is not None:
                 result["identity_generation"] = identity_generation
             if generation != selection_generation:
                 result["selection_generation"] = selection_generation
-        return result
 
     def _bind_task_evidence_evidence_context(
         self,
@@ -981,10 +1001,15 @@ class TaskEvidencePacketMixin(
             receipt,
         )
         result["provenance"] = bound_provenance
-        result["freshness"] = {
-            "state": str(provenance.get("freshness") or "unknown"),
+        freshness_state = str(provenance.get("freshness") or "unknown")
+        freshness: dict[str, object] = {
+            "state": freshness_state,
             "reason": bound_provenance.get("freshness_reason"),
         }
+        if freshness_state == "unknown":
+            # Name the missing observation instead of leaving a bare unknown.
+            freshness["evidence_needed"] = "continuity-observation"
+        result["freshness"] = freshness
 
     def _task_evidence_discrimination_next_read(
         self,
