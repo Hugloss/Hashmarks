@@ -1149,32 +1149,6 @@ KNOWN_CYCLE_INVENTORY = {
         }
     ),
     frozenset(
-        {"hashmarks.evidence_context", "hashmarks.evidence_reacquisition_integrity"}
-    ): frozenset(
-        {
-            (
-                "hashmarks.evidence_context",
-                "hashmarks.evidence_reacquisition_integrity",
-                "descriptor_identity",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_dependencies",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_relationships",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_scopes",
-            ),
-        }
-    ),
-    frozenset(
         {
             "hashmarks.mcp_contract",
             "hashmarks.mcp_sdk_server",

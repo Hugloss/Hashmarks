@@ -13,6 +13,11 @@ import re
 from collections.abc import Mapping
 from typing import Any
 
+from .evidence_reacquisition_model import (
+    _reacquisition_dependencies,
+    _reacquisition_relationships,
+    _reacquisition_scopes,
+)
 from .freshness import FRESHNESS_STATES
 from .generation_domain import require_generation
 from .operation_contract import operation_schema
@@ -37,12 +42,6 @@ def descriptor_identity(value: Mapping[str, Any]) -> str:
 
 
 def _qualified_requery(value: object) -> None:
-    from .evidence_context import (
-        _reacquisition_dependencies,
-        _reacquisition_relationships,
-        _reacquisition_scopes,
-    )
-
     if not isinstance(value, Mapping) or set(value) != {
         "binding_id",
         "evidence",
