@@ -7,6 +7,7 @@ import pytest
 from contract_assertions import assert_object
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.index_watch import _IndexWatchSession
 
 
 def _write(root: Path, rel: str, text: str) -> None:
@@ -218,16 +219,16 @@ def test_explicit_test_edit_is_target_evidence_not_implementation_ownership(
 
 def test_freshness_state_does_not_upgrade_or_downgrade_owner_identity(
     tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _write(tmp_path, "src/owner.py", "def target_impl():\n    return 1\n")
 
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
-        generation = codemap.store.generation()
-        monkeypatch.setattr(
-            codemap.reads, "generation_status", lambda: (generation, 41, True)
-        )
+        watcher = _IndexWatchSession(codemap.index, None)
+        watcher.acquire()
+        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.tracker.mark_dirty(["src/owner.py"])
+        watcher.publish()
         packet = codemap.tasks.evidence("change target_impl")
 
     assert _owner_path(packet) == "src/owner.py"

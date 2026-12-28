@@ -49,6 +49,7 @@ if TYPE_CHECKING:
         TaskEvidenceDraft,
         TaskEvidencePacket,
         TaskEvidenceProvenance,
+        TaskFreshness,
         TaskProvenanceDraft,
         TaskRetrieval,
         TaskRetrievalBounds,
@@ -704,17 +705,23 @@ class TaskEvidencePacketMixin(
         selection_generation: int,
         stale: bool | None,
         verification_stale: bool,
-    ) -> tuple[str, str | None]:
+        gap: str | None,
+    ) -> TaskFreshness:
         if generation != selection_generation:
-            return "stale", "generation-changed-during-start"
+            return {"state": "stale", "reason": "generation-changed-during-start"}
         if verification_stale:
-            return "stale", "verification-changed-since-selection"
+            return {"state": "stale", "reason": "verification-changed-since-selection"}
         freshness = freshness_state(stale)
-        reason = {
-            "stale": "continuity-reported-change",
-            "unknown": "filesystem-continuity-unproven",
-        }.get(freshness)
-        return freshness, reason
+        if freshness == "unknown":
+            return {
+                "state": freshness,
+                "reason": gap or "filesystem-continuity-unproven",
+                "evidence_needed": "complete generation-bound identity or live watcher observation",
+            }
+        return {
+            "state": freshness,
+            "reason": "continuity-reported-change" if stale else None,
+        }
 
     def _task_evidence_provenance(
         self,
@@ -722,16 +729,19 @@ class TaskEvidencePacketMixin(
         *,
         selection_generation: int,
         verification_stale: bool = False,
-    ) -> TaskProvenanceDraft:
+    ) -> tuple[TaskProvenanceDraft, TaskFreshness]:
         """Return compact source-revision and freshness evidence for a start packet."""
         if TYPE_CHECKING:
             self = cast("RepositoryTasks", self)
         edit = action.get("edit")
         edit = edit if isinstance(edit, dict) else None
-        generation, identity_generation, stale = self.reads.generation_status()
-        freshness, freshness_reason = self._task_evidence_freshness(
-            generation, selection_generation, stale, verification_stale
+        generation, identity_generation, stale, gap = (
+            self.reads.generation_status_detail()
         )
+        status = self._task_evidence_freshness(
+            generation, selection_generation, stale, verification_stale, gap
+        )
+        freshness = status["state"]
 
         result: TaskProvenanceDraft = {
             "why": self._task_evidence_selection_reason(action, edit),
@@ -749,13 +759,13 @@ class TaskEvidencePacketMixin(
         # diagnostics are useful only when the packet is stale and needs a
         # refresh before the external agent acts.
         if freshness == "stale":
-            result["freshness_reason"] = freshness_reason or "stale"
+            result["freshness_reason"] = status["reason"] or "stale"
             result["generation"] = generation
             if identity_generation is not None:
                 result["identity_generation"] = identity_generation
             if generation != selection_generation:
                 result["selection_generation"] = selection_generation
-        return result
+        return result, status
 
     def _bind_task_evidence_evidence_context(
         self,
@@ -968,7 +978,7 @@ class TaskEvidencePacketMixin(
         verification_stale: bool = False,
     ) -> None:
         """Attach freshness independently from owner-resolution authority."""
-        provenance = self._task_evidence_provenance(
+        provenance, freshness = self._task_evidence_provenance(
             dict(action),
             selection_generation=selection_generation,
             verification_stale=verification_stale,
@@ -981,10 +991,7 @@ class TaskEvidencePacketMixin(
             receipt,
         )
         result["provenance"] = bound_provenance
-        result["freshness"] = {
-            "state": str(provenance.get("freshness") or "unknown"),
-            "reason": bound_provenance.get("freshness_reason"),
-        }
+        result["freshness"] = freshness
 
     def _task_evidence_discrimination_next_read(
         self,

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, NotRequired, TypedDict
+from pathlib import Path
+from typing import Any, Literal, NotRequired, TypedDict
 
 from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.records import CODEMAP_SCHEMA, EvidenceVisibility
@@ -95,11 +96,20 @@ class SyncResult:
     semantic_invalidation_shields: int = 0
     base_snapshot_reused: int = 0
     base_identity: str | None = None
-    overlay_paths: int = 0
+    # None means the overlay was not proven (failed observation or skipped);
+    # only a proven observation reports a count, including a proven zero.
+    overlay_paths: int | None = None
     warnings: tuple[str, ...] = ()
     preflight: dict[str, Any] = field(default_factory=dict)
     economics: dict[str, Any] = field(default_factory=dict)
     build_state: str = "COMPLETE"
+
+    @property
+    def overlay_observation(self) -> Literal["observed", "unknown", "skipped"]:
+        """Status is attempted only when the sync obtained a Git base."""
+        if self.overlay_paths is not None:
+            return "observed"
+        return "unknown" if self.base_identity is not None else "skipped"
 
     def as_dict(self) -> dict[str, Any]:
         return {
@@ -121,6 +131,7 @@ class SyncResult:
             "base_snapshot_reused": self.base_snapshot_reused,
             "base_identity": self.base_identity,
             "overlay_paths": self.overlay_paths,
+            "overlay_observation": self.overlay_observation,
             "warnings": list(self.warnings),
             "preflight": dict(self.preflight),
             "economics": dict(self.economics),
@@ -191,3 +202,59 @@ class ContextPack:
             "items": [item.as_dict() for item in self.items],
             "warnings": list(self.warnings),
         }
+
+
+@dataclass(frozen=True)
+class _DiscoveredFile:
+    rel: str
+    path: Path
+    language: str
+    visibility: EvidenceVisibility
+    size: int
+
+
+@dataclass
+class _SyncIndexState:
+    indexed: int = 0
+    reused: int = 0
+    parsed: int = 0
+    skipped: int = 0
+    parse_errors: int = 0
+    persisted_file_writes: int = 0
+    digest_batches: int = 0
+    failed_digest_batches: int = 0
+    digest_fallback_files: int = 0
+    digest_seconds: float = 0.0
+    reuse_row_seconds: float = 0.0
+    reconciliation_seconds: float = 0.0
+    derived_changed: int = 0
+    derived_preserved: int = 0
+    semantic_shields: int = 0
+    base_snapshot_reused: int = 0
+    changed: bool = False
+    present: set[str] = field(default_factory=set)
+
+
+@dataclass(frozen=True)
+class _SyncBaseSnapshot:
+    identity: str | None
+    overlay_paths: set[str] | None
+    payload: dict[str, object] | None
+
+    def matches(self, item: _DiscoveredFile, digest: str, artifact_key: str) -> bool:
+        """Git may nominate a path, but current bytes and parser identity qualify it."""
+        if (
+            self.payload is None
+            or self.overlay_paths is None
+            or item.rel in self.overlay_paths
+        ):
+            return False
+        entries = self.payload.get("files")
+        entry = entries.get(item.rel) if isinstance(entries, dict) else None
+        return (
+            isinstance(entry, dict)
+            and entry.get("file_digest") == digest
+            and entry.get("artifact_key") == artifact_key
+            and entry.get("language") == item.language
+            and entry.get("evidence_visibility") == item.visibility.value
+        )

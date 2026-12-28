@@ -142,9 +142,18 @@ def _grade_case(
     }
 
 
+def _validate_grader_inputs(
+    *, run: Mapping[str, object], grader: Mapping[str, object]
+) -> None:
+    for key in ("repository_identity", "cases_sha256"):
+        if key in grader and (not grader[key] or run.get(key) != grader[key]):
+            raise ValueError(f"grader requires a matching {key}")
+
+
 def grade_run(
     *, run: Mapping[str, object], grader: Mapping[str, object]
 ) -> dict[str, Any]:
+    _validate_grader_inputs(run=run, grader=grader)
     expected = grader.get("cases")
     if not isinstance(expected, Mapping):
         raise ValueError("repository evaluation grader cases must be an object")

@@ -510,6 +510,19 @@ def test_unknown_overlay_neither_reads_nor_replaces_clean_base_snapshot(
         assert snapshot.read_bytes() == clean
 
 
+def test_skipped_base_snapshot_reports_skipped_not_zero(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    with CodeMap(repo) as codemap:
+        result = codemap.index.sync(include_base_snapshot=False)
+    assert result.overlay_paths is None
+    assert result.overlay_observation == "skipped"
+    assert result.as_dict()["overlay_observation"] == "skipped"
+
+
 def test_unknown_overlay_write_does_not_mint_base_snapshot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -549,9 +562,70 @@ def test_truncated_status_sync_uses_current_bytes_without_base_snapshot(
     with CodeMap(repo) as codemap:
         result = codemap.index.sync()
         assert result.base_snapshot_reused == 0
+        assert result.overlay_paths is None
+        assert result.overlay_observation == "unknown"
+        assert result.as_dict()["overlay_paths"] is None
+        assert result.as_dict()["overlay_observation"] == "unknown"
         assert codemap.store.symbol("alpha") == []
         assert codemap.store.symbol("omega")
         assert snapshot.read_bytes() == clean
         snapshot.unlink()
         codemap.index.sync()
         assert not snapshot.exists()
+
+
+@pytest.mark.parametrize(
+    ("reply", "count", "state"),
+    [
+        (b"", 0, "observed"),
+        (b" M a.py\0", 1, "observed"),
+        (b"?? .hashmarks/local.json\0", 0, "observed"),
+        (b" M a.py", None, "unknown"),
+        (None, None, "unknown"),
+    ],
+)
+def test_overlay_reporting_agrees_across_sync_consumers(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    reply: bytes | None,
+    count: int | None,
+    state: str,
+) -> None:
+    import json
+
+    from hashmarks.cli import main
+    from hashmarks.codemap.service import PROTOCOL, CodeMapService
+
+    repo = _repo(tmp_path)
+    if count or state == "unknown":
+        (repo / "a.py").write_text("def revised(): return 3\n")
+    calls = 0
+
+    def status(args: list[str], **kwargs: object) -> object:
+        nonlocal calls
+        if "status" not in args:
+            return DEFAULT
+        calls += 1
+        return subprocess.CompletedProcess(
+            args, 128 if reply is None else 0, stdout=reply or b""
+        )
+
+    monkeypatch.setattr(
+        subprocess, "run", Mock(wraps=subprocess.run, side_effect=status)
+    )
+    with CodeMap.ephemeral(repo) as cm:
+        api = cm.index.sync()
+        assert calls == 1
+        if count or state == "unknown":
+            assert cm.store.symbol("revised")
+        service = CodeMapService(repo)
+        service._codemap = cm
+        wire = service.dispatch({"protocol": PROTOCOL, "op": "sync"})["result"]
+        assert calls == 2
+    assert main(["--workspace", str(repo), "map", "sync"]) == 0
+    cli = json.loads(capsys.readouterr().out)
+    assert calls == 3
+    for result in (api.as_dict(), wire, cli):
+        assert result["overlay_paths"] == count
+        assert result["overlay_observation"] == state

@@ -49,6 +49,25 @@ _PARSER_BY_LANGUAGE = {
 }
 
 
+def classify_parse_error(error: str) -> str:
+    """Expose a bounded category without disclosing source or exception text."""
+    if error.startswith(
+        ("SyntaxError:", "IndentationError:", "TabError:", "ValueError:")
+    ):
+        return "syntax"
+    if error.startswith(("UnicodeDecodeError:", "UnicodeError:")):
+        return "encoding"
+    return {
+        UNQUALIFIED_SOURCE_ENCODING: "encoding",
+        "invalid-utf8": "encoding",
+        "null-byte-text": "null-byte",
+        "native-syntax-unavailable": "provider-unavailable",
+        "native-syntax-provider-changed": "provider-changed",
+        "native-syntax-parse-failed": "native-parse-failed",
+        "native-syntax-node-bound": "node-bound",
+    }.get(error, "other")
+
+
 def parser_id(language: str) -> str:
     if language in ECMASCRIPT_GRAMMARS:
         return NODE_PARSER

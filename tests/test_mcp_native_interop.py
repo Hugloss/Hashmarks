@@ -594,3 +594,35 @@ def test_cli_contract_reports_full_catalog_only(
     )
     with pytest.raises(SystemExit, match="cannot be filtered"):
         main([*args, "--tool", MCP_TOOL_NAMES[0]])
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_response_measurement_observes_both_channels_at_registered_defaults(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from benchmarks.mcp_default_response_sizes import measure
+
+    repo = tmp_path / "checkout"
+    member = repo / "hashmarks/codemap/git_observation.py"
+    member.parent.mkdir(parents=True)
+    member.write_text(
+        "def git_base_identity(): return 'base'\n"
+        "def git_overlay_paths(): return {git_base_identity()}\n"
+    )
+    cache = tmp_path / "outside-cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    report = measure(str(repo))
+    rows = {r["tool"]: r for r in report["rows"]}
+    assert set(rows) == set(MCP_TOOL_NAMES)
+    assert all(r["status"] == "ok" for r in rows.values())
+    assert rows["task_evidence"]["schema"] == operation_schema(
+        "task_evidence", "initial"
+    )
+    for row in rows.values():
+        assert row["text_bytes"] > 0 and row["structured_bytes"] > 0
+        assert row["sdk_result_bytes"] > row["text_bytes"] + row["structured_bytes"]
+    assert report["host_tokens"] is None
+    assert not (repo / ".hashmarks").exists()
+    assert not (cache / "hashmarks").exists()

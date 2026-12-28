@@ -121,23 +121,50 @@ Canonical content identity is separate from CodeMap. CodeMap state is derived an
 
 ## Start with an owner and its direct tests
 
+Paths in the table are relative to `hashmarks/codemap/` unless prefixed with `hashmarks/`. Tests are relative to `tests/`.
+
 The normative [cross-owner contracts](../reference/STATE_AND_SEMANTIC_OWNERS.md#cross-owner-operations)
 define the boundaries. This table only helps locate implementation and tests;
 it does not create another ownership registry.
 
 | Requested change | Start with / operation | Direct test entry points |
 | --- | --- | --- |
-| Stable source/revision binding | `file_store.py::read_bytes_stable`, `indexing_lifecycle.py::RepositoryIndex._parse_or_reuse`, `repository_source.py::RepositorySource.member` | `test_file_store_metadata_portability.py`, `test_repository_evidence_bindings.py`, `test_codemap_publication_authority.py` |
+| Stable source/revision binding | `hashmarks/file_store.py::FileDigestStore.read_bytes_stable`, `indexing_lifecycle.py::RepositoryIndex._parse_or_reuse`, `repository_source.py::RepositorySource.member` | `test_file_store_metadata_portability.py`, `test_repository_evidence_bindings.py`, `test_codemap_publication_authority.py` |
 | Admission or policy changes | `repository_file_discovery.py::RepositoryFiles`, `indexing_lifecycle.py::RepositoryIndex` | `test_repository_files_component.py`, `test_repository_file_admission_convergence.py`, `test_context_policy.py` |
 | New parser or artifact mechanism | `parsers.py::parse_source`, `artifact_key_for`, `providers.py` | `test_codemap.py`, `test_python_call_definition_scope.py` |
-| Query/storage mechanism | `hashmarks/store/` (`_map_store.py`, `_queries.py`) via the `hashmarks.store` facade | `test_efficiency_architecture.py`, `test_codemap.py` |
+| Does a query for `src` include `src2`? | Public `hashmarks.store`, definition `hashmarks/store/_map_store.py` in `WorkspaceMapStore.paths_under` | [Exact and descendant ranges](../../tests/test_store_queries.py) |
+| What if a derived insert fails? | `indexing_lifecycle.py` derives rows. `WorkspaceMapStore.set_file` publishes them inside `publication_transaction` | [Failure during derived insert](../../tests/test_codemap_publication_authority.py) |
+| Is the Git status report incomplete? | [Git status reader](../../hashmarks/codemap/git_observation.py) and `RepositoryIndex._sync_base_snapshot` in [indexing](../../hashmarks/codemap/indexing_lifecycle.py). `SyncResult` in `model.py` reports the observation | [Clean, edited, failed, truncated and skipped status](../../tests/test_codemap_worktree_overlay.py) |
+| Which worktrees share cache paths? | [Cache locations](../../hashmarks/codemap/cache_locations.py) selects `default_artifact_db` and `default_base_snapshot`. Linked worktrees share the Git common directory. Unanchored folders use bound state | [Linked worktree reuse and ephemeral isolation](../../tests/test_codemap_cache_key_freeze.py) |
+| Navigation cost or an unexpected repeated read | `navigation_profile.py` and `navigation_diagnostics.py` | `test_navigation_diagnostics.py`, `test_navigation_artifact_decode_reuse.py` |
+| Unavailable syntax or partial coverage | `providers.py`, `parsers.py`, `source_ecmascript.py` | `test_ecmascript_index_ssot.py`, `test_parse_error_causes.py` |
+| Unknown task freshness | `decision_session.py`, `watch_continuity.py` and `evidence_packet.py` | `test_task_evidence_v5.py`, `test_codemap_watcher.py` |
 | Import/call identity | `import_resolution.py`, `structural_locality.py` | `test_structural_locality.py`, `test_structural_locality_import_call_scope.py` |
 | Better task localization | `task_retrieval.py`, `task_evidence_retrieval.py` | `test_task_evidence_declaration_context.py`, `test_task_evidence.py` |
-| Task-owner qualification | `ownership_candidate_resolution.py`, `task_action_projection.py`, `ownership_decision.py` | `test_task_action_map.py`, `test_decision_evidence_adversarial.py` |
+| Task-owner qualification | `ownership_candidate_resolution.py`, `task_action_projection.py`, `hashmarks/ownership_decision.py` | `test_task_action_map.py`, `test_decision_evidence_adversarial.py` |
 | Relevant tests | `evidence_verification.py::RepositoryVerification.for_owner` | `test_verification_reference_fallback.py`, `test_task_evidence_candidate_verification.py` |
-| Dependency/module/source consumers | `repository_dependencies.py::RepositoryDependencies.consumers`, `hashmarks/adapters/uv_dependency.py` | `test_python_distribution_consumers.py`, `test_python_distribution_native_workflow.py`, `test_uv_dependency_adapter.py` |
-| Initial response or formatting | `task_evidence_initial.py`, `evidence_presentation.py` | `test_task_evidence_initial.py`, `test_evidence_presentation_contract.py` |
-| Public operation / transport | `operation_contract.py`, `repository_cli.py`, `mcp_surface.py`, `codemap/service.py` | `test_operation_contract.py`, `test_codemap_service_client_protocol.py`, `test_native_evidence_transport.py` |
+| Dependency/module/source consumers | Public entry `repository_dependencies.py::RepositoryDependencies.consumers`; definition `dependency_consumers.py::DependencyConsumersMixin.consumers`; adapter `hashmarks/adapters/uv_dependency.py` | `test_python_distribution_consumers.py`, `test_python_distribution_native_workflow.py`, `test_uv_dependency_adapter.py` |
+| Initial response or formatting | `task_evidence_initial.py`, `hashmarks/evidence_presentation.py` | `test_task_evidence_initial.py`, `test_evidence_presentation_contract.py` |
+| Public operation / transport | `hashmarks/operation_contract.py`, `hashmarks/repository_cli.py`, `hashmarks/mcp_surface.py`, `service.py` | `test_operation_contract.py`, `test_codemap_service_client_protocol.py`, `test_native_evidence_transport.py` |
+
+### From a question to the visible answer
+
+For “where is the Git status reader?”, the CLI enters
+`hashmarks/repository_cli.py::_task_evidence_code`. MCP registers
+`task_evidence` in `hashmarks/mcp_server.py` and delegates through
+`hashmarks/mcp_surface.py::HashmarksMcpSurface.task_evidence`. Both reach
+`RepositoryTasks.evidence`. Follow `task_retrieval.py` for nomination and
+ranking, `ownership_candidate_resolution.py` and `hashmarks/ownership_decision.py`
+for qualification, then `evidence_packet.py` for packet assembly.
+`task_evidence_initial.py` selects and encodes a bounded projection. Decode it
+with `decode_initial_packet` to inspect omissions. In MCP,
+`_task_evidence_tool_result` selects what appears in text independently of
+`structuredContent`. Compare the [native transport tests](../../tests/test_mcp_native_interop.py)
+and [CLI and MCP ambiguity checks](../../tests/test_cli_mcp_description_parity.py).
+The [pinned example](../qualification/INDEX_STORE_OWNER_DIAGNOSIS.md) shows why the distinction matters.
+
+For index definitions use [the current store](../../hashmarks/store/_map_store.py).
+The [deferral spike](../qualification/INDEX_DEFER_DESIGN.md) describes a historical layout.
 
 All test filenames in this table are under `tests/`. Add a mechanism inside its
 existing owner; a new parser, query implementation, or wire format does not earn
@@ -192,7 +219,7 @@ Stale-prefix reconciliation crosses a responsibility boundary: `indexing_lifecyc
 ### `CodeMap.index.watch_forever()`
 
 ```text
-CodeMap.watch_forever
+CodeMap.index.watch_forever
   -> index_watch.py
        -> hashmarks.watcher.create_default_watcher()
        -> CodeMap.index.sync()

@@ -20,6 +20,24 @@ A finding is not automatically a requirement. Real-world traces and benchmarks m
 
 Existing implementation surfaces are not automatic precedent. Prefer extending the existing identity/CodeMap/evidence/freshness/delta owners over creating parallel graphs, generations, caches, policy engines, or workflow state.
 
+## Start here
+
+For a Git status problem, follow the [CodeMap owner and test table](docs/maintainers/CODEMAP.md#start-with-an-owner-and-its-direct-tests).
+The [state owners](docs/reference/STATE_AND_SEMANTIC_OWNERS.md) explain what a
+result can prove. Use the [architecture guide](docs/reference/ARCHITECTURE.md)
+for dependencies, the [product boundary](docs/reference/PRODUCT_BOUNDARY.md)
+for responsibility and the [refactoring policy](docs/maintainers/RESPONSIBILITY_REFACTORING.md)
+for the measurement required before a structural change.
+
+`hashmarks/cli.py` starts the process. `hashmarks/repository_cli.py` registers
+repository commands. `hashmarks/codemap/` implements indexing and queries.
+
+- Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.
+- For an unknown owner, try `hashmarks task-evidence "why is Git status missing?" --result-mode initial` or MCP `task_evidence` with that question.
+- Run `make init` for setup, check the affected behavior, and use bounded
+  `make dev-check-batch DEV_BATCH=N` runs. Finish with `make agent-finish`
+  and, when lint tooling is available, `make agent-preflight`.
+
 ## Protect private repositories when working in public
 
 **Treat every commit pushed to a public repository as public, including draft

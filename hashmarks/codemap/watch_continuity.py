@@ -195,15 +195,21 @@ class WatchContinuityRecord:
         return True
 
     def stale_for(self, generation: int) -> bool | None:
+        return self.continuity_for(generation)[0]
+
+    def continuity_for(self, generation: int) -> tuple[bool | None, str | None]:
+        """Qualify one lease observation without exposing owner or process details."""
         if not self.lease_live():
-            return None
+            return None, "watcher-lease-unproven" if self.active else "watcher-inactive"
         if self.observation.state is ObservationState.DIRTY:
-            return True
+            return True, None
         if self.observation.state is ObservationState.UNKNOWN:
-            return None
+            return None, "watcher-continuity-interrupted"
+        if not self.observation.has_complete_path_set:
+            return None, "watcher-observation-incomplete"
         if self.codemap_generation != generation:
-            return None
-        return False
+            return None, "watcher-generation-uncovered"
+        return False, None
 
     def status_projection(self) -> dict[str, object]:
         observation = self.observation

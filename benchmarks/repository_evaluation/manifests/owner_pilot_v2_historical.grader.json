@@ -1,0 +1,14 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "hashmarks-owner-pilot-v2-historical",
+  "repository_identity": "sha256:859767386578703d021f21b6694f1d90e621105563bddc4fdadcdb30c36f3760:1797",
+  "cases_sha256": "sha256:96cd4cab60da0de54a0e8a1eba669d733c6acf43f306c0696ecfef4ee8b9701a",
+  "cases": {
+    "owner-git-subprocess-index-store": {
+      "expected_edit_path": "hashmarks/codemap/repository_index_store.py",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    }
+  }
+}

@@ -491,6 +491,12 @@ def _packet_roles(row: dict[str, object], path: str) -> None:
         _nullable(explicit, key, str, f"{path}.explicit_target")
 
 
+def _task_freshness(row: dict[str, object], path: str) -> None:
+    freshness = _record(row.get("freshness"), f"{path}.freshness", TaskFreshness)
+    _fields(freshness, f"{path}.freshness", str, ("state",), ("evidence_needed",))
+    _nullable(freshness, "reason", str, f"{path}.freshness")
+
+
 def read_task_evidence(value: object) -> TaskEvidencePacket:
     """Read a complete current packet without deriving authority from its shape."""
     path = "task_evidence"
@@ -505,9 +511,7 @@ def read_task_evidence(value: object) -> TaskEvidencePacket:
     _retrieval(row.get("retrieval"), f"{path}.retrieval")
     _packet_roles(row, path)
     _provenance(row.get("provenance"), f"{path}.provenance")
-    freshness = _record(row.get("freshness"), f"{path}.freshness", TaskFreshness)
-    _field(freshness, "state", str, f"{path}.freshness")
-    _nullable(freshness, "reason", str, f"{path}.freshness")
+    _task_freshness(row, path)
     _packet_extensions(row, path)
     return cast("TaskEvidencePacket", row)
 
@@ -841,9 +845,7 @@ def read_initial_projection(value: object) -> InitialTaskEvidenceProjection:
     _ownership(row.get("ownership"), f"{path}.ownership", initial=True)
     _initial_verification(row.get("verification"), f"{path}.verification")
     _provenance(row.get("provenance"), f"{path}.provenance")
-    freshness = _record(row.get("freshness"), f"{path}.freshness", TaskFreshness)
-    _field(freshness, "state", str, f"{path}.freshness")
-    _nullable(freshness, "reason", str, f"{path}.freshness")
+    _task_freshness(row, path)
     _initial_projection_info(
         row.get("initial_projection"), f"{path}.initial_projection"
     )

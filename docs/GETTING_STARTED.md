@@ -199,6 +199,7 @@ make test-shard TEST_SHARD=0
 
 ## Next reading
 
+- [`AGENT_QUICK_START.md`](AGENT_QUICK_START.md) — owner discovery, callers, moves, change checks and cycle limits
 - [`reference/ARCHITECTURE.md`](reference/ARCHITECTURE.md) — system layers and authority model
 - [`maintainers/CODEMAP.md`](maintainers/CODEMAP.md) — where CodeMap behavior is implemented and how common requests flow through the code
 - [`reference/PRODUCT_BOUNDARY.md`](reference/PRODUCT_BOUNDARY.md) — what belongs in Hashmarks
