@@ -259,14 +259,14 @@ def test_partial_symbol_reuse_holds_one_committed_view_across_writer(
 def test_symbol_cache_limits_do_not_truncate_or_mix_complete_groups(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from hashmarks.codemap import store_queries
+    from hashmarks.store import _queries
 
     (tmp_path / "a.py").write_text("def first(): pass\n")
     (tmp_path / "b.py").write_text("def second(): pass\n")
     (tmp_path / "dense.py").write_text("def third(): pass\ndef fourth(): pass\n")
     (tmp_path / "large.py").write_text("def large(a='" + "界" * 300 + "'): pass\n")
-    monkeypatch.setattr(store_queries, "_MAX_SYMBOL_ROWS", 1)
-    monkeypatch.setattr(store_queries, "_MAX_SYMBOL_TEXT_BYTES", 512)
+    monkeypatch.setattr(_queries, "_MAX_SYMBOL_ROWS", 1)
+    monkeypatch.setattr(_queries, "_MAX_SYMBOL_TEXT_BYTES", 512)
     with CodeMap(tmp_path) as cm:
         cm.index.sync()
         store = cm.store

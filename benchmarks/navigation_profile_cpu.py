@@ -101,9 +101,7 @@ def _owner_bucket(module: str | None) -> str:
     """Group *exclusive* CPU by file ownership, not by call-stack phase."""
     if module is None:
         owner = "external_stdlib_or_native"
-    elif module.startswith("codemap/indexing_") or module == (
-        "codemap/repository_index_store.py"
-    ):
+    elif module.startswith("codemap/indexing_") or module.startswith("store/"):
         owner = "index_lifecycle_and_store"
     elif module in _SOURCE_MODULES:
         owner = "source_qualification"

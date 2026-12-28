@@ -9,9 +9,8 @@ from pathlib import Path
 
 import pytest
 
-from hashmarks.codemap import artifact_decode_reuse, repository_index_store
-from hashmarks.codemap.repository_index_store import ArtifactStore
 from hashmarks.records import EdgeRecord, LexicalRecord, ParsedArtifact, SymbolRecord
+from hashmarks.store import ArtifactStore, _artifacts, _decode_reuse
 
 
 def _artifact() -> ParsedArtifact:
@@ -113,7 +112,7 @@ def test_put_delete_clear_and_close_cannot_replay_old_decoding(tmp_path: Path) -
 def test_bounded_admission_falls_back_to_canonical_decode(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", 1)
+    monkeypatch.setattr(_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", 1)
     store = ArtifactStore(tmp_path / "artifact.sqlite3")
     try:
         frozen = _artifact()
@@ -226,8 +225,8 @@ def test_binding_projection_is_never_returned_as_a_full_artifact(
             pytest.fail("A binding read materialized a full artifact record")
 
         with monkeypatch.context() as bounded:
-            bounded.setattr(repository_index_store, "LexicalRecord", unexpected_record)
-            bounded.setattr(repository_index_store, "EdgeRecord", unexpected_record)
+            bounded.setattr(_artifacts, "LexicalRecord", unexpected_record)
+            bounded.setattr(_artifacts, "EdgeRecord", unexpected_record)
             assert store.binding(frozen.artifact_key) == frozen.binding()
         assert store.binding("other") is None
         assert (
@@ -322,12 +321,12 @@ def test_binding_projection_rechecks_sqlite_and_rejects_misbound_rows(
 def test_binding_and_full_decoding_share_the_same_limits(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_ARTIFACTS", 1)
+    monkeypatch.setattr(_decode_reuse, "_MAX_CACHED_ARTIFACTS", 1)
     frozen = _artifact()
     other = replace(frozen, artifact_key="sha256:second-candidate")
     charge = frozen.binding().payload_chars()
     for budget in (0, charge - 1, charge, charge * 2):
-        monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", budget)
+        monkeypatch.setattr(_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", budget)
         store = ArtifactStore(tmp_path / f"artifact-{budget}.sqlite3")
         try:
             store.put(frozen)
@@ -359,7 +358,7 @@ def test_projection_reads_match_sql_and_lexical_construction(
         with (
             store.observe_reads() as observed,
             patch.object(
-                repository_index_store, "LexicalRecord", wraps=LexicalRecord
+                _artifacts, "LexicalRecord", wraps=LexicalRecord
             ) as constructed,
         ):
             assert store.binding(key) == frozen.binding()

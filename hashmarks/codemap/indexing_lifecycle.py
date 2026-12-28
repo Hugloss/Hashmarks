@@ -15,6 +15,7 @@ from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
 from hashmarks.records import EvidenceVisibility, ParsedArtifact
+from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from . import repository_file_discovery
 from .cache_locations import default_base_snapshot
@@ -36,10 +37,6 @@ from .repository_file_discovery import (
     DiscoveryCounts,
     _AdmittedRepositoryFile,
 )
-from .repository_index_store import (
-    ArtifactStore,
-    WorkspaceMapStore,
-)
 from .source_languages import SOURCE_LANGUAGES
 from .watch_continuity import (
     WATCH_CONTINUITY_META,
@@ -50,11 +47,11 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
     from hashmarks.client import RepositoryObservation
+    from hashmarks.store import FileReuseRow
 
     from .providers import SourceRangeProvider
     from .repository_file_discovery import RepositoryFiles
     from .repository_observation import RepositoryObservationSource
-    from .store_queries import FileReuseRow
 
 _SOURCE_EXTENSIONS = SOURCE_LANGUAGES
 
@@ -902,7 +899,9 @@ class RepositoryIndex(IndexWatchMixin):
             state.skipped += 1
             return
         derived_update = self.store.set_file(
-            item.rel, artifact, nodes=derive_file_nodes(item.rel, artifact),
+            item.rel,
+            artifact,
+            nodes=derive_file_nodes(item.rel, artifact),
             module_name=module_name,
             visibility=item.visibility,
             index_surface=self._index_surface_for_path(item.rel),
@@ -1472,7 +1471,9 @@ class RepositoryIndex(IndexWatchMixin):
         artifact, _ = self._parse_or_reuse(rel, member.path, language, digest.hash)
         self.files._require_current_policy(member)
         self.store.set_file(
-            rel, artifact, nodes=derive_file_nodes(rel, artifact),
+            rel,
+            artifact,
+            nodes=derive_file_nodes(rel, artifact),
             module_name=_module_name(rel, self._python_import_roots),
             visibility=member.visibility,
             index_surface=self._index_surface_for_path(rel),

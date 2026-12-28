@@ -23,8 +23,8 @@ from hashmarks.codemap.find_engine import _FindEvidence
 from hashmarks.codemap.model import ContextDisclosure, ContextPack
 from hashmarks.codemap.parsers import parse_source
 from hashmarks.codemap.providers import ProviderStatus
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
 from hashmarks.records import EvidenceVisibility, ParsedArtifact
+from hashmarks.store import WorkspaceMapStore
 
 
 def _write_repo(root: Path) -> None:

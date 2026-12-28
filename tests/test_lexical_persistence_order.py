@@ -10,8 +10,8 @@ import pytest
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.derived import derive_file_nodes
 from hashmarks.codemap.parsers import parse_source
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
 from hashmarks.records import EvidenceVisibility, LexicalRecord
+from hashmarks.store import WorkspaceMapStore
 
 
 def test_only_the_sql_projection_groups_rows_by_token(tmp_path: Path) -> None:

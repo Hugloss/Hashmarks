@@ -21,12 +21,7 @@ from hashmarks.records import (
 )
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
-from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
-from .store_queries import (
-    WorkspaceMapQueryMixin,
-    _DecodedSymbols,
-    configure_symbol_indexes,
-)
+from ._queries import WorkspaceMapQueryMixin, _DecodedSymbols, configure_symbol_indexes
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
@@ -160,88 +155,6 @@ def _stored_columns(start: object, end: object) -> tuple[int | None, int | None]
     # The artifact retains the original values; NULL would grant whole-line
     # source authority. Source qualifies the remaining geometry against bytes.
     return -1, -1
-
-
-class ArtifactStore:
-    """Content-addressed parsed artifacts shared by worktrees of one repository."""
-
-    def __init__(self, db_path: Path) -> None:
-        # Validate cache configuration before creating a persistent SQLite file.
-        self._decoded_reuse = ParsedArtifactReadReuse()
-        self.db_path = canonical_host_path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(self.db_path, check_same_thread=False)
-        configure_sqlite_connection(self._db)
-        self._db.execute(
-            "CREATE TABLE IF NOT EXISTS artifact (artifact_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created REAL NOT NULL)"
-        )
-        self._db.commit()
-        self._lock = threading.RLock()
-
-    def close(self) -> None:
-        with self._lock:
-            self._decoded_reuse.clear()
-            self._db.close()
-
-    def get(self, key: str) -> ParsedArtifact | None:
-        artifact = self._lookup(key, binding_only=False)
-        assert not isinstance(artifact, ArtifactBinding)
-        return artifact
-
-    def binding(self, key: str) -> ArtifactBinding | None:
-        """Read identity fields without retaining a full decode for a map hit."""
-        value = self._lookup(key, binding_only=True)
-        return value.binding() if isinstance(value, ParsedArtifact) else value
-
-    def _lookup(
-        self, key: str, *, binding_only: bool
-    ) -> ParsedArtifact | ArtifactBinding | None:
-        with self._lock:
-            cached, token, row = self._decoded_reuse.lookup(
-                self._db, key, binding_only=binding_only
-            )
-        if row is None:
-            return cached
-        artifact = _decode_artifact(row[0], binding_only=binding_only)
-        with self._lock:
-            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
-        return artifact
-
-    def put(self, artifact: ParsedArtifact) -> None:
-        payload = json.dumps(artifact.as_dict(), separators=(",", ":"), sort_keys=True)
-        with self._lock:
-            self._db.execute(
-                "INSERT OR IGNORE INTO artifact (artifact_key,payload,created) VALUES (?,?,?)",
-                (artifact.artifact_key, payload, time.time()),
-            )
-            self._db.commit()
-            self._decoded_reuse.clear()
-
-    def delete(self, key: str) -> None:
-        with self._lock:
-            self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
-            self._db.commit()
-            self._decoded_reuse.clear()
-
-    def clear(self) -> int:
-        with self._lock:
-            count = int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
-            self._db.execute("DELETE FROM artifact")
-            self._db.commit()
-            self._decoded_reuse.clear()
-        return count
-
-    def count(self) -> int:
-        with self._lock:
-            return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
-
-    def observe_reads(self) -> AbstractContextManager[ArtifactReads]:
-        return self._decoded_reuse.observe_reads()
-
-    def decoded_reuse_economics(self) -> dict[str, int]:
-        """Count served hits, decode lookups and admissions since invalidation."""
-        with self._lock:
-            return self._decoded_reuse.economics(self._db)
 
 
 class WorkspaceMapStore(WorkspaceMapQueryMixin):

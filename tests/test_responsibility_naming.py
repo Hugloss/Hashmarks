@@ -3,7 +3,7 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
+from hashmarks.store import WorkspaceMapStore
 
 if TYPE_CHECKING:
     from pathlib import Path

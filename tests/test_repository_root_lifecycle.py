@@ -9,8 +9,8 @@ import pytest
 import hashmarks.codemap.engine as engine
 from hashmarks.codemap.context_cache import ContextCache
 from hashmarks.codemap.engine import CodeMap
-from hashmarks.codemap.repository_index_store import ArtifactStore, WorkspaceMapStore
 from hashmarks.file_store import FileDigestStore
+from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 _P = ParamSpec("_P")
 

@@ -7,8 +7,8 @@ from pathlib import Path
 import pytest
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
-from hashmarks.codemap.store_queries import _SYMBOL_LOWER, configure_symbol_indexes
+from hashmarks.store import WorkspaceMapStore, configure_symbol_indexes
+from hashmarks.store._queries import _SYMBOL_LOWER
 
 
 @pytest.mark.parametrize("limit", [1, 20])

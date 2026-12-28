@@ -13,6 +13,7 @@ from hashmarks.client import (
 )
 from hashmarks.file_store import FileDigestStore
 from hashmarks.paths import canonical_host_path
+from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from .cache_locations import default_artifact_db
 from .context_cache import ContextCache
@@ -39,10 +40,6 @@ from .repository_declarations import RepositoryDeclarations
 from .repository_dependencies import RepositoryDependencies
 from .repository_evidence_bindings import RepositoryBindings
 from .repository_file_discovery import RepositoryFiles
-from .repository_index_store import (
-    ArtifactStore,
-    WorkspaceMapStore,
-)
 from .repository_intelligence_query import RepositoryViews
 from .repository_observation import RepositoryObservationSource
 from .repository_source import RepositorySource

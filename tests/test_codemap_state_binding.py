@@ -6,10 +6,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.repository_index_store import (
-    WorkspaceMapStore,
-    WorkspaceStateMismatchError,
-)
+from hashmarks.store import WorkspaceMapStore, WorkspaceStateMismatchError
 
 if TYPE_CHECKING:
     from pathlib import Path

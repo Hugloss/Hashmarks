@@ -14,8 +14,9 @@ from hashmarks.paths import normalize_relative_path
 from .semantic_relationship_model import CANDIDATE_LIMIT, content_identity
 
 if TYPE_CHECKING:
+    from hashmarks.store import WorkspaceMapStore
+
     from .decision_session import DecisionScope
-    from .repository_index_store import WorkspaceMapStore
     from .repository_source import RepositorySource
 
 

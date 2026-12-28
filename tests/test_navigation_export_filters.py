@@ -9,10 +9,10 @@ import pytest
 from contract_assertions import assert_integer, assert_object
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap import store_queries
 from hashmarks.codemap.python_exports import PythonExportBindings, observe_export_costs
 from hashmarks.navigation_table import navigation_table
 from hashmarks.python_ast_cache import clear_ast_cache, python_ast_session
+from hashmarks.store import _queries
 
 _FACADE = "pkg/__init__.py"
 
@@ -141,7 +141,7 @@ def test_unqualified_artifact_cannot_filter_by_source(
         clear_ast_cache()
         imports = cm.structure.imports
         if reason == "budget":
-            monkeypatch.setattr(store_queries, "_MAX_RECONCILIATION_ROWS", 0)
+            monkeypatch.setattr(_queries, "_MAX_RECONCILIATION_ROWS", 0)
         with (
             cm.store.reconciliation_snapshot(track_python=reason != "no-opt-in"),
             imports._observe_call_inputs() as inputs,

@@ -257,12 +257,12 @@ def test_current_map_validates_base_without_repeated_payload_or_path_reads(
 ) -> None:
     from unittest.mock import patch
 
-    from hashmarks.codemap import artifact_decode_reuse
+    from hashmarks.store import _decode_reuse
 
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
     # Enough for both bindings. A map hit need not retain two full artifacts.
-    monkeypatch.setattr(artifact_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", 1024)
+    monkeypatch.setattr(_decode_reuse, "_MAX_CACHED_PAYLOAD_CHARS", 1024)
     repo = _repo(tmp_path)
     with CodeMap(repo) as cm:
         cold = cm.index.sync()

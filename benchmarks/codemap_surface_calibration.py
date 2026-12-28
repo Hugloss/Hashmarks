@@ -28,7 +28,7 @@ from hashmarks.codemap.engine import (
     CodeMap,
 )
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
-from hashmarks.codemap.store_queries import configure_symbol_indexes
+from hashmarks.store import configure_symbol_indexes
 
 logger = logging.getLogger(__name__)
 

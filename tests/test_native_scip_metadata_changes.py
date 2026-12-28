@@ -11,7 +11,7 @@ from typing import Any
 from native_evidence_support import import_native_scip, materialize_scip
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
+from hashmarks.store import WorkspaceMapStore
 
 
 def _reads(source: Path) -> list[dict[str, Any]]:
