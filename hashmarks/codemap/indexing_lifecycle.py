@@ -138,6 +138,21 @@ class _DiscoveredFile:
     size: int
 
 
+def classify_parse_error(error: str) -> str:
+    """Classify one parse-error string by cause; never implies coverage."""
+    if error == "native-syntax-provider-changed":
+        return "provider-changed"
+    if error.startswith("native-syntax-"):
+        return "provider-unavailable"
+    if error.startswith(("SyntaxError:", "ValueError:")):
+        return "syntax"
+    if error.startswith(("UnicodeDecodeError", "UnicodeError")) or (
+        error == "python-source-encoding-unqualified"
+    ):
+        return "encoding"
+    return "other"
+
+
 @dataclass
 class _SyncIndexState:
     indexed: int = 0
@@ -145,6 +160,7 @@ class _SyncIndexState:
     parsed: int = 0
     skipped: int = 0
     parse_errors: int = 0
+    parse_error_causes: dict[str, int] = field(default_factory=dict)
     persisted_file_writes: int = 0
     digest_batches: int = 0
     failed_digest_batches: int = 0
@@ -680,6 +696,7 @@ class RepositoryIndex(IndexWatchMixin):
             "lexical_occurrences": store_stats["lexical_occurrences"],
             "files": store_stats["files"],
             "parse_errors": store_stats["parse_errors"],
+            "parse_error_causes": dict(sorted(state.parse_error_causes.items())),
             "persistence_batch_files": 32,
             "persisted_file_writes": state.persisted_file_writes,
             "surfaces": {
@@ -835,7 +852,7 @@ class RepositoryIndex(IndexWatchMixin):
         derived_update: dict[str, tuple[str, ...]],
         *,
         was_reused: bool,
-        parse_error: bool,
+        parse_error: str | None,
     ) -> None:
         state.persisted_file_writes += 1
         state.derived_changed += len(derived_update["changed_kinds"])
@@ -844,7 +861,10 @@ class RepositoryIndex(IndexWatchMixin):
         state.indexed += 1
         state.reused += int(was_reused)
         state.parsed += int(not was_reused)
-        state.parse_errors += int(parse_error)
+        if parse_error is not None:
+            state.parse_errors += 1
+            cause = classify_parse_error(parse_error)
+            state.parse_error_causes[cause] = state.parse_error_causes.get(cause, 0) + 1
         state.changed = True
 
     def _sync_index_file(
@@ -920,7 +940,7 @@ class RepositoryIndex(IndexWatchMixin):
             state,
             derived_update,
             was_reused=was_reused,
-            parse_error=not from_base and artifact.parse_error is not None,
+            parse_error=None if from_base else artifact.parse_error,
         )
 
     def _sync_index_discovered(
