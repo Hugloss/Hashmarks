@@ -95,7 +95,10 @@ class SyncResult:
     semantic_invalidation_shields: int = 0
     base_snapshot_reused: int = 0
     base_identity: str | None = None
-    overlay_paths: int = 0
+    # None means the overlay was not proven (failed observation or skipped);
+    # only a proven observation reports a count, including a proven zero.
+    overlay_paths: int | None = None
+    overlay_observation: str = "skipped"
     warnings: tuple[str, ...] = ()
     preflight: dict[str, Any] = field(default_factory=dict)
     economics: dict[str, Any] = field(default_factory=dict)
@@ -121,6 +124,7 @@ class SyncResult:
             "base_snapshot_reused": self.base_snapshot_reused,
             "base_identity": self.base_identity,
             "overlay_paths": self.overlay_paths,
+            "overlay_observation": self.overlay_observation,
             "warnings": list(self.warnings),
             "preflight": dict(self.preflight),
             "economics": dict(self.economics),

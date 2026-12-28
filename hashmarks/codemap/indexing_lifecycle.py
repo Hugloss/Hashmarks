@@ -181,6 +181,9 @@ class _SyncBaseSnapshot:
     identity: str | None
     overlay_paths: set[str] | None
     payload: dict[str, object] | None
+    # "observed" (overlay_paths proven), "unknown" (Git failed to prove it),
+    # or "skipped" (no base observation was attempted for this sync).
+    overlay_observation: str = "skipped"
 
     def matches(self, item: _DiscoveredFile, digest: str, artifact_key: str) -> bool:
         """Git may nominate a path, but current bytes and parser identity qualify it."""
@@ -765,19 +768,20 @@ class RepositoryIndex(IndexWatchMixin):
             else None
         )
         if not (full and base_identity is not None and overlay_paths is not None):
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
+            observation = "unknown" if full and base_identity is not None else "skipped"
+            return _SyncBaseSnapshot(base_identity, overlay_paths, None, observation)
         snapshot_path = default_base_snapshot(self.workspace, base_identity)
         try:
             candidate = json.loads(snapshot_path.read_text(encoding="utf-8"))
         except (OSError, ValueError, json.JSONDecodeError):
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
+            return _SyncBaseSnapshot(base_identity, overlay_paths, None, "observed")
         if not isinstance(candidate, dict):
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
+            return _SyncBaseSnapshot(base_identity, overlay_paths, None, "observed")
         if candidate.get("schema") != "hashmarks.codemap-base-snapshot.v1":
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
+            return _SyncBaseSnapshot(base_identity, overlay_paths, None, "observed")
         if candidate.get("base_identity") != base_identity:
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
-        return _SyncBaseSnapshot(base_identity, overlay_paths, candidate)
+            return _SyncBaseSnapshot(base_identity, overlay_paths, None, "observed")
+        return _SyncBaseSnapshot(base_identity, overlay_paths, candidate, "observed")
 
     def _sync_file_digest(
         self,
@@ -1259,8 +1263,9 @@ class RepositoryIndex(IndexWatchMixin):
                 base_snapshot_reused=state.base_snapshot_reused,
                 base_identity=base.identity,
                 overlay_paths=(
-                    0 if base.overlay_paths is None else len(base.overlay_paths)
+                    None if base.overlay_paths is None else len(base.overlay_paths)
                 ),
+                overlay_observation=base.overlay_observation,
                 warnings=tuple(warnings),
                 preflight=preflight,
                 economics=economics,

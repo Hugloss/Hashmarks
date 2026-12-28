@@ -510,6 +510,19 @@ def test_unknown_overlay_neither_reads_nor_replaces_clean_base_snapshot(
         assert snapshot.read_bytes() == clean
 
 
+def test_skipped_base_snapshot_reports_skipped_not_zero(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    with CodeMap(repo) as codemap:
+        result = codemap.index.sync(include_base_snapshot=False)
+    assert result.overlay_paths is None
+    assert result.overlay_observation == "skipped"
+    assert result.as_dict()["overlay_observation"] == "skipped"
+
+
 def test_unknown_overlay_write_does_not_mint_base_snapshot(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -549,6 +562,10 @@ def test_truncated_status_sync_uses_current_bytes_without_base_snapshot(
     with CodeMap(repo) as codemap:
         result = codemap.index.sync()
         assert result.base_snapshot_reused == 0
+        assert result.overlay_paths is None
+        assert result.overlay_observation == "unknown"
+        assert result.as_dict()["overlay_paths"] is None
+        assert result.as_dict()["overlay_observation"] == "unknown"
         assert codemap.store.symbol("alpha") == []
         assert codemap.store.symbol("omega")
         assert snapshot.read_bytes() == clean
