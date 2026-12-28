@@ -4,6 +4,7 @@ import pytest
 from contract_assertions import assert_present
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.index_watch import _IndexWatchSession
 from hashmarks.codemap.task_evidence_types import (
     SourceReadPending,
     TaskEvidencePacket,
@@ -73,15 +74,15 @@ def test_task_evidence_exposes_compact_selection_source_revision_and_unknown_fre
 
 
 def test_task_evidence_maps_generation_bound_continuity_to_current(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     _repo(tmp_path)
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
-        generation = codemap.store.generation()
-        monkeypatch.setattr(
-            codemap.reads, "generation_status", lambda: (generation, 71, False)
-        )
+        watcher = _IndexWatchSession(codemap.index, None)
+        watcher.acquire()
+        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.publish()
         start = codemap.tasks.evidence(_task(), token_budget=512)
 
     provenance = start["provenance"]
@@ -92,15 +93,16 @@ def test_task_evidence_maps_generation_bound_continuity_to_current(
 
 
 def test_task_evidence_reports_stale_when_continuity_reports_change(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     _repo(tmp_path)
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
-        generation = codemap.store.generation()
-        monkeypatch.setattr(
-            codemap.reads, "generation_status", lambda: (generation, 72, True)
-        )
+        watcher = _IndexWatchSession(codemap.index, None)
+        watcher.acquire()
+        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.tracker.mark_dirty(["src/engine.py"])
+        watcher.publish()
         start = codemap.tasks.evidence(_task(), token_budget=512)
 
     assert _freshness(start)["state"] == "stale"
@@ -195,16 +197,16 @@ def test_task_evidence_context_identity_is_budget_independent_and_revision_bound
 
 
 def test_task_evidence_context_identity_changes_with_freshness_authority(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     _repo(tmp_path)
     with CodeMap(tmp_path) as codemap:
         codemap.index.sync()
         unknown = codemap.tasks.evidence(_task(), token_budget=32)
-        generation = codemap.store.generation()
-        monkeypatch.setattr(
-            codemap.reads, "generation_status", lambda: (generation, 91, False)
-        )
+        watcher = _IndexWatchSession(codemap.index, None)
+        watcher.acquire()
+        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.publish()
         current = codemap.tasks.evidence(_task(), token_budget=32)
     assert unknown["provenance"]["freshness"] == "unknown"
     assert current["provenance"]["freshness"] == "current"

@@ -782,3 +782,43 @@ def test_store_layout_pairs_change_only_qualified_prompts_and_relocated_labels(
             changed.append(key)
     assert len(changed) == 2
     assert all(key.endswith("-path-qualified") for key in changed)
+
+
+def test_pinned_owner_case_cannot_grade_a_different_checkout_or_prompt(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.test_shards import repository_content_identity
+    from scripts.repository_evaluation.common import canonical_sha256
+
+    repo = tmp_path / "checkout"
+    _write(repo, "src/live.py", "def active_target(): return 42\n")
+    cases = tmp_path / "cases.json"
+    _cases(cases)
+    manifest = json.loads(cases.read_text())
+    manifest["repository_identity"] = repository_content_identity(repo)
+    cases.write_text(json.dumps(manifest))
+    grader = _grader()
+    grader.update(
+        repository_identity=manifest["repository_identity"],
+        cases_sha256="sha256:" + canonical_sha256(manifest),
+    )
+    run = run_cases(
+        workspace=repo, cases_path=cases, receipts_dir=tmp_path / "receipts"
+    )
+    report = grade_run(run=run, grader=grader)
+    assert report["complete"]
+    manifest["cases"][0]["task"] = "locate another function"
+    cases.write_text(json.dumps(manifest))
+    altered = run_cases(
+        workspace=repo, cases_path=cases, receipts_dir=tmp_path / "changed-prompt"
+    )
+    with pytest.raises(ValueError, match="cases_sha256"):
+        grade_run(run=altered, grader=grader)
+    (repo / "src/live.py").rename(repo / "src/moved.py")
+    with pytest.raises(ValueError, match="observed repository"):
+        run_cases(workspace=repo, cases_path=cases, receipts_dir=tmp_path / "receipts")
+    with pytest.raises(ValueError, match="repository_identity"):
+        grade_run(
+            run=run,
+            grader={**grader, "repository_identity": repository_content_identity(repo)},
+        )

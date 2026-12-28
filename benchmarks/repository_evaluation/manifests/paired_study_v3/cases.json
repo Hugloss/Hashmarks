@@ -1,0 +1,110 @@
+[
+  {
+    "id": "h01",
+    "repository": "hashmarks",
+    "family": "find",
+    "prompt": "find git_base_identity. Where is the definition, rather than a use? Return only one JSON object. Use path (repository-relative file) and symbol (exact function name)."
+  },
+  {
+    "id": "h02",
+    "repository": "hashmarks",
+    "family": "owner",
+    "prompt": "move git subprocess calls out of the index store. Without making edits, identify its direct Git subprocess owners. Return only one JSON object. Use path (repository-relative file) and symbols (all matching function names in alphabetical order)."
+  },
+  {
+    "id": "h03",
+    "repository": "hashmarks",
+    "family": "callers",
+    "prompt": "A change to git_base_identity may invalidate more than base reuse. Which methods in production CodeMap call it? Return only one JSON object. Use callers, an alphabetically sorted list of path::qualified_name strings. Count direct calls only."
+  },
+  {
+    "id": "h04",
+    "repository": "hashmarks",
+    "family": "move",
+    "prompt": "When extracting git_overlay_paths, which private helper parses its stdout and which method outside the store calls the extracted function? Return only one JSON object. Use helper (bare name) and caller (Class.method)."
+  },
+  {
+    "id": "h05",
+    "repository": "hashmarks",
+    "family": "cycle",
+    "prompt": "A proposed change to the index store imports the lifecycle class. Trace the new two-module cycle through the status reader imported in the other direction. Return only one JSON object. Use outward and back for the imported names on the new edge and the reverse edge, and scope for the execution context of both (module, local, or type-only)."
+  },
+  {
+    "id": "h06",
+    "repository": "hashmarks",
+    "family": "change",
+    "prompt": "Inspect the timeout used for the Git status subprocess. After the supplied edit, compare it with your first read. Which function changed and what were the two values in seconds? Return only one JSON object. Use symbol (function name), before and after (literal values without code delimiters)."
+  },
+  {
+    "id": "h07",
+    "repository": "hashmarks",
+    "family": "ambiguous",
+    "prompt": "A report just says “sync failed”. Can the name sync alone select one method across the CodeMap lifecycle, service client and worktree overlay modules? Return only one JSON object. Use status (unique or ambiguous) and candidates (all matching Class.method names sorted alphabetically)."
+  },
+  {
+    "id": "h08",
+    "repository": "hashmarks",
+    "family": "dynamic",
+    "prompt": "In PythonScopes._resolve_handler the AST node class is unknown. Can the exact visitor callback be determined? Return only one JSON object. Use status (fixed or dynamic), selector (the controlling expression), and target (exact name or null when undetermined). Give the class-name expression used after the visit_ prefix as selector."
+  },
+  {
+    "id": "h09",
+    "repository": "hashmarks",
+    "family": "incomplete",
+    "prompt": "During a full base-aware sync Git resolved the tree, but status timed out. Can the displayed zero overlay count prove a clean checkout? Return only one JSON object. Use status (complete or incomplete), evidence (the missing observation), and proven (boolean). For evidence choose git-status or base-tree."
+  },
+  {
+    "id": "e01",
+    "repository": "evalshot",
+    "family": "find",
+    "prompt": "Locate the definition of is_complete_receipt used to verify persisted trials. Return only one JSON object. Use path (repository-relative file) and symbol (exact function name)."
+  },
+  {
+    "id": "e02",
+    "repository": "evalshot",
+    "family": "owner",
+    "prompt": "The evaluator sees conflicting structured and text task packets. Which function rejects the disagreement before trace attribution? Return only one JSON object. Use path (repository-relative file) and symbol (exact function name)."
+  },
+  {
+    "id": "e03",
+    "repository": "evalshot",
+    "family": "callers",
+    "prompt": "Which functions in the trace diagnostics module directly call decode_task_evidence on observed tool output? Return only one JSON object. Use callers, an alphabetically sorted list of path::qualified_name strings. Count direct calls only."
+  },
+  {
+    "id": "e04",
+    "repository": "evalshot",
+    "family": "move",
+    "prompt": "To extract compressed task-packet decoding, which function directly invokes _unpack and which helper subsequently expands the string table? Return only one JSON object. Use caller and helper (bare function names)."
+  },
+  {
+    "id": "e05",
+    "repository": "evalshot",
+    "family": "cycle",
+    "prompt": "An edit to harness identity now imports the receipt writer. Trace the new two-module cycle through the serializer imported in the other direction. Return only one JSON object. Use outward and back for the imported names on the new edge and the reverse edge, and scope for the execution context of both (module, local, or type-only)."
+  },
+  {
+    "id": "e06",
+    "repository": "evalshot",
+    "family": "change",
+    "prompt": "Inspect the key the receipt reader requires in the completion marker. After the supplied edit, identify which function changed and compare the required key with the first read. Return only one JSON object. Use symbol (function name), before and after (literal values without code delimiters)."
+  },
+  {
+    "id": "e07",
+    "repository": "evalshot",
+    "family": "ambiguous",
+    "prompt": "Can an error naming only grade uniquely identify an oracle method in benchmarks/adapters/oracles.py? Return only one JSON object. Use status (unique or ambiguous) and candidates (all matching Class.method names sorted alphabetically)."
+  },
+  {
+    "id": "e08",
+    "repository": "evalshot",
+    "family": "dynamic",
+    "prompt": "For a valid but unspecified Agent Economics subcommand, which module will the package entry point import? Return only one JSON object. Use status (fixed or dynamic), selector (the controlling expression), and target (exact name or null when undetermined). Use the attribute interpolated into the module string as selector."
+  },
+  {
+    "id": "e09",
+    "repository": "evalshot",
+    "family": "incomplete",
+    "prompt": "A trial has result.json and its correct result.sha256, but no other artifacts. Does the harness have proof that the receipt is complete? Return only one JSON object. Use status (complete or incomplete), evidence (the missing observation), and proven (boolean). Use the missing filename for evidence."
+  }
+]

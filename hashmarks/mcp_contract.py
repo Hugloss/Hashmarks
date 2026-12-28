@@ -12,6 +12,10 @@ from .evidence_presentation import (
     validate_presentation,
 )
 from .operation_contract import (
+    TASK_BUDGET_HELP,
+    TASK_LIMIT_HELP,
+    TASK_MODE_HELP,
+    TASK_ROLE_HELP,
     operation_contract_manifest,
     operation_default_mode,
     operation_modes,
@@ -46,7 +50,10 @@ MCP_SERVER_INSTRUCTIONS = (
     "what should be inspected next, or what tests are relevant when the exact "
     "implementation path is not already known, call task_evidence before exploratory "
     "grep, glob, or read. Its MCP default includes readable initial evidence in text "
-    "and the bounded lossless initial packet in structuredContent. view=first_look "
+    "and the bounded lossless initial packet in structuredContent. "
+    f"{TASK_MODE_HELP} Task inputs use token_budget for the {TASK_BUDGET_HELP}, "
+    f"per_role for the {TASK_ROLE_HELP} and limit for the {TASK_LIMIT_HELP}. "
+    "view=first_look "
     "shortens text to qualified locators. Use view=source with result_mode=default "
     "for admitted source and structural_locality view=calls for direct calls. Request "
     "result_mode=default only when the complete v5 packet is needed. task_evidence can "
@@ -224,7 +231,7 @@ MCP_TOOL_CONTRACTS = (
         "task_evidence",
         (
             "Use first when behavior is described but implementation path is unknown. "
-            "Find owning file/function, source/next-read, relevant tests and freshness. "
+            "Find owning file/function, source/next-read, relevant tests, freshness. "
             "Default initial. view=first_look. result_mode=default for full v5."
         ),
         "task_evidence",

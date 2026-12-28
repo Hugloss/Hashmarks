@@ -297,6 +297,65 @@ def test_mcp_navigation_profile_preserves_selection_and_native_response(
 
 
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_discovered_bounds_support_task_and_literal_reads(tmp_path: Path) -> None:
+    from mcp.server.mcpserver.exceptions import ToolError
+    from mcp.types import CallToolResult
+
+    from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+    from hashmarks.mcp_server import build_server
+
+    server = build_server(_repo(tmp_path), state_dir=tmp_path / "state")
+
+    async def exercise() -> None:
+        tools = {
+            t.name: assert_object(t.input_schema["properties"])
+            for t in await server.list_tools()
+        }
+        source = tools["source_observation"]
+        (radius,) = [
+            item
+            for item in assert_records(assert_object(source["context_lines"])["anyOf"])
+            if item.get("type") == "integer"
+        ]
+        request = {
+            "paths": ["src/feature.py"],
+            "result_mode": "literals",
+            "literal": ["flare041", "return"],
+            "limit": assert_object(source["limit"])["maximum"],
+            "context_lines": radius["maximum"],
+        }
+        result = await server.call_tool("source_observation", request)
+        assert isinstance(result, CallToolResult) and not result.is_error
+        packet = assert_object(result.structured_content)
+        assert packet["exact_match_count"] == 2
+        assert assert_object(packet["limits"])["context_lines"] == 1
+        task = tools["task_evidence"]
+        options = {
+            key: assert_object(task[key])["maximum"]
+            for key in ("limit", "per_role", "token_budget")
+        }
+        evidence = await server.call_tool(
+            "task_evidence", {"task": "Fix flare041", **options}
+        )
+        assert isinstance(evidence, CallToolResult) and not evidence.is_error
+        logical = decode_initial_packet(assert_object(evidence.structured_content))
+        assert logical["ownership"]["owner"]["path"] == "src/feature.py"
+        with pytest.raises(ToolError, match="invalid-request"):
+            await server.call_tool(
+                "task_evidence", {"task": "Fix flare041", "per_role": 10}
+            )
+        with pytest.raises(ToolError, match="invalid-request"):
+            await server.call_tool(
+                "source_observation", {**request, "context_lines": 4}
+            )
+
+    try:
+        asyncio.run(exercise())
+    finally:
+        close_sdk_server(server)
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
 def test_mcp_native_stdio_initialize_catalog_call_and_error(
     tmp_path: Path, mcp_errlog: TextIO
 ) -> None:
@@ -594,3 +653,35 @@ def test_cli_contract_reports_full_catalog_only(
     )
     with pytest.raises(SystemExit, match="cannot be filtered"):
         main([*args, "--tool", MCP_TOOL_NAMES[0]])
+
+
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason=_NATIVE_REASON)
+def test_response_measurement_observes_both_channels_at_registered_defaults(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from benchmarks.mcp_default_response_sizes import measure
+
+    repo = tmp_path / "checkout"
+    member = repo / "hashmarks/codemap/git_observation.py"
+    member.parent.mkdir(parents=True)
+    member.write_text(
+        "def git_base_identity(): return 'base'\n"
+        "def git_overlay_paths(): return {git_base_identity()}\n"
+    )
+    cache = tmp_path / "outside-cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    report = measure(str(repo))
+    rows = {r["tool"]: r for r in report["rows"]}
+    assert set(rows) == set(MCP_TOOL_NAMES)
+    assert all(r["status"] == "ok" for r in rows.values())
+    assert rows["task_evidence"]["schema"] == operation_schema(
+        "task_evidence", "initial"
+    )
+    for row in rows.values():
+        assert row["text_bytes"] > 0 and row["structured_bytes"] > 0
+        assert row["sdk_result_bytes"] > row["text_bytes"] + row["structured_bytes"]
+    assert report["host_tokens"] is None
+    assert not (repo / ".hashmarks").exists()
+    assert not (cache / "hashmarks").exists()

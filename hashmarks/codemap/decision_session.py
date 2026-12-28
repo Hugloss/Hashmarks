@@ -1102,30 +1102,53 @@ class DecisionScope:
         self._candidates_cache[key] = value
         return value
 
+    def _generation_status_detail(
+        self,
+        observation: RepositoryObservation | None,
+        watch_record: WatchContinuityRecord | None,
+    ) -> tuple[int, int | None, bool | None, str | None]:
+        generation = self._store.generation()
+        synced_raw = self._store.meta("identity_generation", "") or ""
+        synced = None if not synced_raw else int(synced_raw)
+        if observation is None:
+            observation = (
+                self._observation if self._depth > 0 else self._observations.observe()
+            )
+        if synced is not None and observation is not None:
+            if observation.generation != synced:
+                return generation, synced, True, None
+            if observation.has_complete_path_set:
+                return generation, synced, False, None
+        if watch_record is not None:
+            stale, gap = watch_record.continuity_for(generation)
+        else:
+            stale = None
+            gap = (
+                "identity-observation-incomplete"
+                if observation is not None and synced is not None
+                else "filesystem-continuity-unproven"
+            )
+        return generation, synced, stale, gap
+
     def generation_status_with_watch(
         self,
         observation: RepositoryObservation | None,
         watch_record: WatchContinuityRecord | None,
     ) -> tuple[int, int | None, bool | None]:
-        generation = self._store.generation()
-        synced_raw = self._store.meta("identity_generation", "") or ""
-        synced = None if not synced_raw else int(synced_raw)
-        if observation is None:
-            if self._depth > 0:
-                observation = self._observation
-            else:
-                observation = self._observations.observe()
-        if synced is not None and observation is not None:
-            return generation, synced, observation.generation != synced
-        stale = None if watch_record is None else watch_record.stale_for(generation)
-        return generation, synced, stale
+        return self._generation_status_detail(observation, watch_record)[:3]
+
+    def generation_status_detail(
+        self, observation: RepositoryObservation | None = None
+    ) -> tuple[int, int | None, bool | None, str | None]:
+        """Return the normal generation status and any gap from the same observation."""
+        return self._generation_status_detail(
+            observation, self._index.watch_continuity()
+        )
 
     def generation_status(
         self, observation: RepositoryObservation | None = None
     ) -> tuple[int, int | None, bool | None]:
-        return self.generation_status_with_watch(
-            observation, self._index.watch_continuity()
-        )
+        return self.generation_status_detail(observation)[:3]
 
     def freshness_fields(self) -> dict[str, object]:
         """Project existing CodeMap freshness authority into query responses."""

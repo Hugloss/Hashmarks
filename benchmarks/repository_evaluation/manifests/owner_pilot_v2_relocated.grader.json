@@ -1,0 +1,70 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "hashmarks-owner-pilot-v2-relocated",
+  "repository_identity": "sha256:08fb748ff61386b06bf622e21626cf746fe3251f52ed656d9af21d9a76e10a13:1831",
+  "cases_sha256": "sha256:91e38a8d581f7d268f173fe84f0d702eb81be55a08ef4deb66165526c03cd4b6",
+  "cases": {
+    "find-git-base-identity": {
+      "expected_edit_path": "hashmarks/codemap/git_observation.py",
+      "expected_edit_qualname": "git_base_identity",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "locality-git-overlay-paths": {
+      "checks": [
+        {
+          "id": "target-node-visible",
+          "pointer": "/nodes/*/qualname",
+          "predicate": "includes",
+          "value": "git_overlay_paths"
+        },
+        {
+          "id": "callee-node-visible",
+          "pointer": "/nodes/*/qualname",
+          "predicate": "includes",
+          "value": "_parse_git_overlay_paths"
+        },
+        {
+          "id": "owner-path-visible",
+          "pointer": "/nodes/*/path",
+          "predicate": "includes",
+          "value": "hashmarks/codemap/git_observation.py"
+        }
+      ]
+    },
+    "move-paths-under": {
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "changes-since-last-read": {
+      "checks": [
+        {
+          "id": "changed-path-visible",
+          "pointer": "/changed/*/path",
+          "predicate": "includes",
+          "value": "hashmarks/codemap/model.py"
+        }
+      ]
+    },
+    "ambiguous-sync": {
+      "expected_edit_path": "",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": true,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "incomplete-nonexistent-symbol": {
+      "expected_edit_path": "",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "owner-git-status-after-move": {
+      "expected_edit_path": "hashmarks/codemap/git_observation.py",
+      "expected_edit_qualname": "git_overlay_paths",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    }
+  }
+}

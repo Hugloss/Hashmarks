@@ -1291,6 +1291,15 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             "surfaces": surfaces,
         }
 
+    def parse_error_counts(self) -> dict[str, int]:
+        """Group persisted parser diagnostics within the caller's publication."""
+        with self._lock:
+            rows = self._db.execute(
+                "SELECT parse_error, COUNT(*) FROM file_map "
+                "WHERE parse_error IS NOT NULL GROUP BY parse_error"
+            )
+            return {str(error): int(count) for error, count in rows}
+
     def lexical_counts_by_path(self) -> dict[str, int]:
         """Return measured lexical occurrence counts keyed by indexed path."""
         with self._lock:

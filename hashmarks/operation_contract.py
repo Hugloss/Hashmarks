@@ -9,6 +9,22 @@ from typing import TypeVar, cast
 
 OPERATION_CONTRACT_SCHEMA = "hashmarks.operation-contract.v1"
 
+# The same selectors have different defaults on the two transports.
+TASK_MODE_HELP = (
+    "initial omits source bodies and bounds retrieval. "
+    "default returns the full v5 packet with bounded source."
+)
+TASK_BUDGET_HELP = (
+    "maximum estimated tokens of source evidence, excluding the rest of the response"
+)
+TASK_LIMIT_HELP = "maximum candidate rows returned. Omitted candidates may still exist"
+TASK_ROLE_HELP = "maximum candidates per evidence role (edit, verify, contract)"
+TASK_SHORTER_REQUEST = (
+    "For a smaller packet use CLI --result-mode initial or MCP result_mode=initial. "
+    "MCP view=first_look shortens text only. For detail request default again. "
+    "A new observation can differ."
+)
+
 
 @dataclass(frozen=True, slots=True)
 class OperationContract:

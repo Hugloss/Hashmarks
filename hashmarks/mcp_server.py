@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Any, Literal
 
 from ._version import __version__
@@ -28,7 +29,15 @@ from .mcp_contract import (
     _projection_selection,
     tool_contract,
 )
-from .mcp_surface import HashmarksMcpSurface, McpSurfaceError
+from .mcp_surface import (
+    MCP_MAX_CONTEXT_LINES,
+    MCP_MAX_LIMIT,
+    MCP_MAX_PER_ROLE,
+    MCP_MAX_SOURCE_BYTES,
+    MCP_MAX_TOKEN_BUDGET,
+    HashmarksMcpSurface,
+    McpSurfaceError,
+)
 from .operation_contract import operation_modes
 
 if TYPE_CHECKING:
@@ -38,6 +47,9 @@ if TYPE_CHECKING:
     from mcp.server import MCPServer
     from mcp.server.mcpserver.exceptions import ToolError
     from mcp.types import CallToolResult, ToolAnnotations
+    from pydantic import GetJsonSchemaHandler
+    from pydantic.json_schema import JsonSchemaValue
+    from pydantic_core import CoreSchema
 
 
 _INSTALL_HINT = (
@@ -104,7 +116,23 @@ class _StrictSdkBoolean:
         return core_schema.bool_schema(strict=True)
 
 
+@dataclass(frozen=True)
+class _SdkBounds:
+    """Expose the surface limits while preserving its typed invalid-request errors."""
+
+    maximum: int
+    minimum: int = 1
+
+    def __get_pydantic_json_schema__(
+        self, schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        return {**handler(schema), "minimum": self.minimum, "maximum": self.maximum}
+
+
 _SourceInteger = Annotated[int, _StrictSdkInteger]
+_ResultLimit = Annotated[int, _SdkBounds(MCP_MAX_LIMIT)]
+_TokenBudget = Annotated[int, _SdkBounds(MCP_MAX_TOKEN_BUDGET)]
+_ContextRadius = Annotated[_SourceInteger, _SdkBounds(MCP_MAX_CONTEXT_LINES, minimum=0)]
 
 
 def _sdk() -> tuple[type[MCPServer], type[ToolAnnotations], type[ToolError]]:
@@ -243,7 +271,7 @@ def _register_post_change_tool(
         task: str,
         changed_paths: list[str],
         previous_evidence: dict[str, Any],
-        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        token_budget: _TokenBudget = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
         presentation: _Presentation = "none",
         view: Literal["normal", "changes"] = "normal",
     ) -> CallToolResult:
@@ -390,12 +418,14 @@ def _register_agent_evidence_tools(
         paths: list[str],
         literal: str | list[str] | None = None,
         result_mode: _SourceObservationResultMode = source_contract.default_response_mode,
-        limit: _SourceInteger = 50,
-        context_lines: int | dict[str, object] = 0,
+        limit: Annotated[_SourceInteger, _SdkBounds(MCP_MAX_LIMIT)] = 50,
+        context_lines: _ContextRadius | dict[str, object] = 0,
         presentation: _Presentation = "none",
         *,
         byte_range: dict[str, object] | None = None,
-        max_bytes: _SourceInteger = 1_048_576,
+        max_bytes: Annotated[
+            _SourceInteger, _SdkBounds(MCP_MAX_SOURCE_BYTES)
+        ] = 1_048_576,
     ) -> CallToolResult:
         result = _call_surface(
             source_contract,
@@ -633,7 +663,7 @@ def build_server(
 
     def find(
         query: str,
-        limit: int = FIND_DEFAULT_OPTIONS.limit,
+        limit: _ResultLimit = FIND_DEFAULT_OPTIONS.limit,
         presentation: _Presentation = "none",
     ) -> CallToolResult:
         result = _call_surface(
@@ -653,9 +683,11 @@ def build_server(
     def task_evidence(  # noqa: PLR0913 - preserve explicit MCP inputs with disclosure mode
         task: str,
         *,
-        limit: int = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
-        per_role: int = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
-        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        limit: _ResultLimit = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        per_role: Annotated[
+            int, _SdkBounds(MCP_MAX_PER_ROLE)
+        ] = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        token_budget: _TokenBudget = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
         presentation: _Presentation = "none",
         supplied_observations: list[dict[str, Any]] | None = None,
         result_mode: _TaskEvidenceResultMode = task_evidence_contract.default_response_mode,

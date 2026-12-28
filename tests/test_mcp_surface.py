@@ -631,6 +631,36 @@ def test_mcp_surface_classifies_foreign_previous_correlation(
     assert failure.value.reason == "stale-or-foreign-evidence"
 
 
+def test_retained_baseline_resolves_within_session_only(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
+    try:
+        evidence = surface.task_evidence("change flare041 behavior", token_budget=256)
+        identity = evidence["evidence_packet_identity"]
+        delta = surface.post_change(
+            "change flare041 behavior",
+            ["src/feature.py"],
+            {"source_evidence_identity": identity},
+        )
+        assert delta["schema"].startswith("hashmarks.task-post-change-delta.v")
+    finally:
+        surface.close()
+
+    # A new server process has no retained baselines: the same reference
+    # is foreign, not a silent miss.
+    fresh = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
+    try:
+        with pytest.raises(McpSurfaceError) as failure:
+            fresh.post_change(
+                "change flare041 behavior",
+                ["src/feature.py"],
+                {"source_evidence_identity": identity},
+            )
+        assert failure.value.reason == "stale-or-foreign-evidence"
+    finally:
+        fresh.close()
+
+
 def test_mcp_surface_read_centralizes_gate_and_retry(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -754,6 +784,7 @@ def test_mcp_server_registers_exact_small_read_only_tool_catalog(
     server = build_server(_repo(tmp_path), state_dir=tmp_path / "state")
     try:
         names = [str(row["name"]) for row in registered]
+        assert isinstance(server.instructions, str)
         assert (
             server.description
             == (

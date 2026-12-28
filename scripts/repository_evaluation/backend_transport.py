@@ -245,8 +245,13 @@ async def _mcp_captures(
     )
     captures = []
     inputs = _mcp_inputs(case)
-    async with stdio_client(parameters) as (read, write):
-        async with ClientSession(read, write) as session:
+    # The SDK default can retain an in-memory stderr from import time.
+    # Keep a real descriptor alive until the child and its streams close.
+    with tempfile.TemporaryFile(mode="w", encoding="utf-8") as stderr:
+        async with (
+            stdio_client(parameters, errlog=stderr) as (read, write),
+            ClientSession(read, write) as session,
+        ):
             await session.initialize()
             for presentation in FORMATS:
                 reply = await session.call_tool(

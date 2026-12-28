@@ -6,7 +6,8 @@ import json
 import sqlite3
 import time
 from bisect import bisect_left
-from dataclasses import dataclass, field
+from collections import Counter
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
@@ -22,9 +23,15 @@ from .derived import derive_file_nodes
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
-from .model import SyncResult
+from .model import (
+    SyncResult,
+    _DiscoveredFile,
+    _SyncBaseSnapshot,
+    _SyncIndexState,
+)
 from .parsers import (
     artifact_key_for,
+    classify_parse_error,
     matches_artifact_key,
     parse_source,
     parser_configuration_identity,
@@ -129,37 +136,6 @@ def _module_name(relpath: str, source_roots: Sequence[str] = ()) -> str | None:
 
 
 @dataclass(frozen=True)
-class _DiscoveredFile:
-    rel: str
-    path: Path
-    language: str
-    visibility: EvidenceVisibility
-    size: int
-
-
-@dataclass
-class _SyncIndexState:
-    indexed: int = 0
-    reused: int = 0
-    parsed: int = 0
-    skipped: int = 0
-    parse_errors: int = 0
-    persisted_file_writes: int = 0
-    digest_batches: int = 0
-    failed_digest_batches: int = 0
-    digest_fallback_files: int = 0
-    digest_seconds: float = 0.0
-    reuse_row_seconds: float = 0.0
-    reconciliation_seconds: float = 0.0
-    derived_changed: int = 0
-    derived_preserved: int = 0
-    semantic_shields: int = 0
-    base_snapshot_reused: int = 0
-    changed: bool = False
-    present: set[str] = field(default_factory=set)
-
-
-@dataclass(frozen=True)
 class _SyncDiscovery:
     files: list[_DiscoveredFile]
     full: bool
@@ -173,31 +149,6 @@ class _PythonRootRefresh:
     previous_roots: tuple[str, ...]
     observation: PythonImportRoots | None
     removed: int = 0
-
-
-@dataclass(frozen=True)
-class _SyncBaseSnapshot:
-    identity: str | None
-    overlay_paths: set[str] | None
-    payload: dict[str, object] | None
-
-    def matches(self, item: _DiscoveredFile, digest: str, artifact_key: str) -> bool:
-        """Git may nominate a path, but current bytes and parser identity qualify it."""
-        if (
-            self.payload is None
-            or self.overlay_paths is None
-            or item.rel in self.overlay_paths
-        ):
-            return False
-        entries = self.payload.get("files")
-        entry = entries.get(item.rel) if isinstance(entries, dict) else None
-        return (
-            isinstance(entry, dict)
-            and entry.get("file_digest") == digest
-            and entry.get("artifact_key") == artifact_key
-            and entry.get("language") == item.language
-            and entry.get("evidence_visibility") == item.visibility.value
-        )
 
 
 @dataclass(frozen=True)
@@ -642,6 +593,11 @@ class RepositoryIndex(IndexWatchMixin):
     ) -> dict[str, object]:
         """Describe measured indexing economics without choosing execution policy."""
         store_stats = self.store.economics_counts_by_surface()
+        # The economics count covers the current map, including unchanged rows.
+        causes: Counter[str] = Counter()
+        if store_stats["parse_errors"]:
+            for error, count in self.store.parse_error_counts().items():
+                causes[classify_parse_error(error)] += count
         workspace_map_bytes = self._workspace_map_bytes()
         surface_economics = store_stats["surfaces"]
         return {
@@ -673,6 +629,7 @@ class RepositoryIndex(IndexWatchMixin):
             "lexical_occurrences": store_stats["lexical_occurrences"],
             "files": store_stats["files"],
             "parse_errors": store_stats["parse_errors"],
+            "parse_error_causes": dict(sorted(causes.items())),
             "persistence_batch_files": 32,
             "persisted_file_writes": state.persisted_file_writes,
             "surfaces": {
@@ -767,11 +724,11 @@ class RepositoryIndex(IndexWatchMixin):
             candidate = json.loads(snapshot_path.read_text(encoding="utf-8"))
         except (OSError, ValueError, json.JSONDecodeError):
             return _SyncBaseSnapshot(base_identity, overlay_paths, None)
-        if not isinstance(candidate, dict):
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
-        if candidate.get("schema") != "hashmarks.codemap-base-snapshot.v1":
-            return _SyncBaseSnapshot(base_identity, overlay_paths, None)
-        if candidate.get("base_identity") != base_identity:
+        if (
+            not isinstance(candidate, dict)
+            or candidate.get("schema") != "hashmarks.codemap-base-snapshot.v1"
+            or candidate.get("base_identity") != base_identity
+        ):
             return _SyncBaseSnapshot(base_identity, overlay_paths, None)
         return _SyncBaseSnapshot(base_identity, overlay_paths, candidate)
 
@@ -1255,7 +1212,7 @@ class RepositoryIndex(IndexWatchMixin):
                 base_snapshot_reused=state.base_snapshot_reused,
                 base_identity=base.identity,
                 overlay_paths=(
-                    0 if base.overlay_paths is None else len(base.overlay_paths)
+                    None if base.overlay_paths is None else len(base.overlay_paths)
                 ),
                 warnings=tuple(warnings),
                 preflight=preflight,

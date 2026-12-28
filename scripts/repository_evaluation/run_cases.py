@@ -82,6 +82,19 @@ def _case_result(codemap: CodeMap, case: Mapping[str, object]) -> dict[str, Any]
     }
 
 
+def _validate_pinned_checkout(
+    manifest: Mapping[str, object], workspace: Path, receipts_dir: Path
+) -> None:
+    if "repository_identity" not in manifest:
+        return
+    if receipts_dir.resolve().is_relative_to(workspace):
+        raise ValueError(
+            "keep pinned evaluation receipts outside the observed repository"
+        )
+    if manifest["repository_identity"] != repository_content_identity(workspace):
+        raise ValueError("case manifest does not match the observed repository")
+
+
 def run_cases(
     *,
     workspace: Path,
@@ -103,6 +116,7 @@ def run_cases(
     ]
 
     workspace = workspace.resolve()
+    _validate_pinned_checkout(cases_doc, workspace, receipts_dir)
     producer_identity = native_producer_implementation_identity()
     started = time.perf_counter_ns()
     rows: list[dict[str, object]] = []
@@ -117,6 +131,11 @@ def run_cases(
     ) as codemap:
         sync = codemap.index.sync()
         repository_identity = _repository_identity(codemap)
+        if (
+            cases_doc.get("repository_identity", repository_identity)
+            != repository_identity
+        ):
+            raise ValueError("pinned repository changed during indexing")
         protocol_identity = "sha256:" + canonical_sha256(
             {
                 "schema": CASES_SCHEMA,
@@ -158,6 +177,8 @@ def run_cases(
                     "result": result,
                 }
             )
+
+        _validate_pinned_checkout(cases_doc, workspace, receipts_dir)
 
     return {
         "schema": RUN_SCHEMA,

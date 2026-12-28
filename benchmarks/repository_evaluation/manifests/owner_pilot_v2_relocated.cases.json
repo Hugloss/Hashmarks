@@ -1,0 +1,62 @@
+{
+  "schema": "hashmarks.repository-evaluation-cases.v1",
+  "suite": "hashmarks-owner-pilot-v2-relocated",
+  "repository_identity": "sha256:08fb748ff61386b06bf622e21626cf746fe3251f52ed656d9af21d9a76e10a13:1831",
+  "cases": [
+    {
+      "id": "find-git-base-identity",
+      "operation": "task_action_map",
+      "task": "find git_base_identity",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "owner-git-status-after-move",
+      "operation": "task_action_map",
+      "task": "where does CodeMap obtain Git status for worktree overlays?",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "locality-git-overlay-paths",
+      "operation": "structural_locality",
+      "inputs": {
+        "target": "hashmarks/codemap/git_observation.py::git_overlay_paths",
+        "max_depth": 2,
+        "call_limit_per_symbol": 64,
+        "ref_limit_per_symbol": 256
+      }
+    },
+    {
+      "id": "move-paths-under",
+      "operation": "task_action_map",
+      "task": "optimize WorkspaceMapStore.paths_under",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "changes-since-last-read",
+      "operation": "change_impact",
+      "inputs": {
+        "task": "fix overlay reporting",
+        "changed_paths": [
+          "hashmarks/codemap/model.py"
+        ]
+      }
+    },
+    {
+      "id": "ambiguous-sync",
+      "operation": "task_action_map",
+      "task": "fix sync",
+      "limit": 20,
+      "per_role": 3
+    },
+    {
+      "id": "incomplete-nonexistent-symbol",
+      "operation": "task_action_map",
+      "task": "fix frobnicate_widget",
+      "limit": 20,
+      "per_role": 3
+    }
+  ]
+}

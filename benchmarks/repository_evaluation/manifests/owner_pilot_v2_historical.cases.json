@@ -1,0 +1,14 @@
+{
+  "schema": "hashmarks.repository-evaluation-cases.v1",
+  "suite": "hashmarks-owner-pilot-v2-historical",
+  "repository_identity": "sha256:859767386578703d021f21b6694f1d90e621105563bddc4fdadcdb30c36f3760:1797",
+  "cases": [
+    {
+      "id": "owner-git-subprocess-index-store",
+      "operation": "task_action_map",
+      "task": "move git subprocess calls out of the index store",
+      "limit": 20,
+      "per_role": 3
+    }
+  ]
+}

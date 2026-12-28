@@ -141,6 +141,12 @@ def test_index_preserves_original_bytes_and_rejects_partial_native_trees(
         packet = codemap.source.ecmascript("owner.ts")
         assert codemap.relationships.deps("owner.ts")["edges"] == []
     assert result.parse_errors == 1
+    cause = {
+        "invalid-utf8": "encoding",
+        "native-syntax-parse-failed": "native-parse-failed",
+        "null-byte-text": "null-byte",
+    }[reason]
+    assert result.economics["parse_error_causes"] == {cause: 1}
     assert outline["parse_error"] == packet["reason"] == reason
     assert outline["symbols"] == []
     assert packet["availability"] == "unavailable"

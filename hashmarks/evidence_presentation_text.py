@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from copy import deepcopy
 from typing import Any
 
-from hashmarks.operation_contract import operation_schema
+from hashmarks.operation_contract import TASK_SHORTER_REQUEST, operation_schema
 
 
 def encode_record(
@@ -306,6 +306,8 @@ def evidence_projection_text(result: Mapping[str, Any]) -> str:
     """Lead with semantic changes, then encode every selected record exactly."""
     groups = result["groups"]
     lines = _semantic_summary(result)
+    if result.get("source_schema") == operation_schema("task_evidence"):
+        lines.append(TASK_SHORTER_REQUEST)
     lines.append(
         "Metadata: "
         + _encode(

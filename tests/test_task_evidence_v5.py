@@ -185,6 +185,18 @@ def test_task_evidence_v5_consumes_canonical_admitted_edit(
     assert packet["explicit_target"]["path"] == "src/owner.py"
 
 
+def test_task_evidence_v5_unknown_freshness_names_reason_and_evidence(
+    tmp_path: Path,
+) -> None:
+    (tmp_path / "a.py").write_text("def alpha():\n    return 1\n")
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        packet = codemap.tasks.evidence("fix alpha")
+    assert packet["freshness"]["state"] == "unknown"
+    assert packet["freshness"]["reason"] == "filesystem-continuity-unproven"
+    assert packet["freshness"].get("evidence_needed")
+
+
 def test_task_evidence_v5_keeps_ambiguity_independent_from_freshness(
     tmp_path: Path,
 ) -> None:
@@ -952,3 +964,54 @@ def test_task_evidence_supplement_preserves_outline_visibility(
     ]
     assert supplements
     assert all(row.get("evidence_visibility") == "outline" for row in supplements)
+
+
+def test_task_freshness_uses_one_qualified_watcher_state(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from hashmarks.codemap.index_watch import _IndexWatchSession
+    from hashmarks.codemap.task_evidence_initial import (
+        decode_initial_packet,
+        initial_response,
+    )
+    from hashmarks.codemap.watch_continuity import WATCH_CONTINUITY_META
+
+    (tmp_path / "item.py").write_text("def total(): return 1\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        session = _IndexWatchSession(cm.index, None)
+        session.acquire()
+        assert session.tracker.mark_reconciled(expected_generation=0)
+        session.publish()
+        clean = cm.index.watch_continuity()
+        assert clean is not None
+        for record, reason in [
+            (clean, None),
+            (replace(clean, active=False), "watcher-inactive"),
+            (replace(clean, heartbeat_unix=0), "watcher-lease-unproven"),
+            (
+                replace(
+                    clean, observation=replace(clean.observation, paths_complete=False)
+                ),
+                "watcher-observation-incomplete",
+            ),
+            (
+                replace(clean, codemap_generation=clean.codemap_generation + 1),
+                "watcher-generation-uncovered",
+            ),
+        ]:
+            cm.store.set_meta(WATCH_CONTINUITY_META, record.to_json())
+            full = cm.tasks.evidence("fix total")
+            short = decode_initial_packet(initial_response(full))
+            assert full["freshness"] == short["freshness"]
+            assert full["freshness"]["state"] == (
+                "current" if reason is None else "unknown"
+            )
+            assert full["freshness"]["reason"] == reason
+            assert ("evidence_needed" in full["freshness"]) == bool(reason)
+        session.tracker.mark_unknown("test-private-transport-diagnostic")
+        session.publish()
+        interrupted = cm.tasks.evidence("fix total")
+        assert interrupted["freshness"]["reason"] == "watcher-continuity-interrupted"
+        assert "test-private-transport-diagnostic" not in json.dumps(interrupted)
+        session.release()

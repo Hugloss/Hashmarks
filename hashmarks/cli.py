@@ -532,13 +532,19 @@ def _add_common_arguments(
     parser: argparse.ArgumentParser, *, inherited: bool = False
 ) -> None:
     default = argparse.SUPPRESS if inherited else "."
-    parser.add_argument("--workspace", default=default)
+    parser.add_argument(
+        "--workspace",
+        default=default,
+        help="repository root (default current directory)",
+    )
     parser.add_argument(
         "--state-dir",
+        help="directory for state bound to this workspace (default .hashmarks)",
         default=argparse.SUPPRESS if inherited else None,
     )
     parser.add_argument(
         "--timeout",
+        help="daemon request timeout in seconds (default 30)",
         type=float,
         default=argparse.SUPPRESS if inherited else 30.0,
     )
@@ -553,7 +559,12 @@ def _add_daemon_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) ->
     daemon_sub = daemon.add_subparsers(dest="daemon_command", required=True)
     start = daemon_sub.add_parser("start")
     _add_common_arguments(start, inherited=True)
-    start.add_argument("--start-timeout", type=float, default=60.0)
+    start.add_argument(
+        "--start-timeout",
+        type=float,
+        default=60.0,
+        help="seconds to wait for daemon startup (default 60)",
+    )
     start.set_defaults(func=_daemon_start)
     serve = daemon_sub.add_parser("serve")
     _add_common_arguments(serve, inherited=True)
@@ -570,8 +581,17 @@ def _add_identity_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
     snapshot = sub.add_parser("snapshot")
     _add_common_arguments(snapshot, inherited=True)
     _add_mode_argument(snapshot)
-    snapshot.add_argument("--input", action="append", required=True)
-    snapshot.add_argument("--verify", action="store_true")
+    snapshot.add_argument(
+        "--input",
+        action="append",
+        required=True,
+        help="workspace input path or pattern, repeatable",
+    )
+    snapshot.add_argument(
+        "--verify",
+        action="store_true",
+        help="verify input content by reading the selected files",
+    )
     snapshot.set_defaults(func=_snapshot, automatic_update_check=True)
 
     _add_input_observation_cli(sub)
@@ -602,7 +622,11 @@ def _add_identity_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
         metavar="FILE",
         help="with --shared, retire only whole caches listed by exact key, one per line",
     )
-    prune.add_argument("--dry-run", action="store_true")
+    prune.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="preview eligible cache data without removing it",
+    )
     prune.add_argument(
         "--all-under",
         action="append",
@@ -655,11 +679,34 @@ def _add_input_observation_cli(
     )
     _add_common_arguments(observe, inherited=True)
     _add_mode_argument(observe)
-    observe.add_argument("--input", action="append", default=[])
-    observe.add_argument("--exclude", action="append", default=[])
-    observe.add_argument("--allow-unmatched", action="store_true")
-    observe.add_argument("--verify", action="store_true")
-    observe.add_argument("--max-members", type=int, default=DEFAULT_MAX_INPUT_MEMBERS)
+    observe.add_argument(
+        "--input",
+        action="append",
+        default=[],
+        help="workspace input path or pattern, repeatable",
+    )
+    observe.add_argument(
+        "--exclude",
+        action="append",
+        default=[],
+        help="exclude matching workspace members, repeatable",
+    )
+    observe.add_argument(
+        "--allow-unmatched",
+        action="store_true",
+        help="accept input patterns that match no members",
+    )
+    observe.add_argument(
+        "--verify",
+        action="store_true",
+        help="verify input content by reading the selected files",
+    )
+    observe.add_argument(
+        "--max-members",
+        type=int,
+        default=DEFAULT_MAX_INPUT_MEMBERS,
+        help="maximum selected files in the inventory",
+    )
     observe.set_defaults(func=_observe_inputs, automatic_update_check=True)
 
 
@@ -709,7 +756,11 @@ def main(argv: list[str] | None = None) -> int:
     install = sub.add_parser(
         "install", help="register the installed Hashmarks executable with agent hosts"
     )
-    install.add_argument("--opencode", action="store_true")
+    install.add_argument(
+        "--opencode",
+        action="store_true",
+        help="register this Hashmarks installation with OpenCode",
+    )
     install.set_defaults(func=_install, automatic_update_check=True)
     upgrade = sub.add_parser(
         "upgrade",

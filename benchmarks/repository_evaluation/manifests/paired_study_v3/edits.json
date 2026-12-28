@@ -1,0 +1,34 @@
+{
+  "h05": {
+    "path": "hashmarks/codemap/repository_index_store.py",
+    "phase": "before-read",
+    "old": "from hashmarks.paths import canonical_host_path",
+    "new": "from hashmarks.paths import canonical_host_path\nfrom .indexing_lifecycle import RepositoryIndex",
+    "before_sha256": "a2dadbdcc23451054e5f748d8ee6caee6f5112e62ce02569948e02c165bfcc82",
+    "after_sha256": "c3a171548482ad19f60038c71865d7c6aacea7de1f9b1ffa596bd04bff3b4d25"
+  },
+  "h06": {
+    "path": "hashmarks/codemap/repository_index_store.py",
+    "phase": "between-reads",
+    "old": "timeout=5,",
+    "new": "timeout=8,",
+    "before_sha256": "a2dadbdcc23451054e5f748d8ee6caee6f5112e62ce02569948e02c165bfcc82",
+    "after_sha256": "4bb043950b466f08943e059d1d71244bc8748c10c425f4897829a2aa3fa9148b"
+  },
+  "e05": {
+    "path": "benchmarks/harness/identity.py",
+    "phase": "before-read",
+    "old": "from typing import Any",
+    "new": "from typing import Any\nfrom .receipt import write_receipt",
+    "before_sha256": "cb023bf1a7a443163b013918403dfbc6a11f8a93a48f80263ceda29ac1e80221",
+    "after_sha256": "9f3cadb262b2eabed2949dc831b2e19b5859c3d5b9300df1d56fd11a3c555f7d"
+  },
+  "e06": {
+    "path": "benchmarks/harness/receipt.py",
+    "phase": "between-reads",
+    "old": "complete == {\"result_sha256\": actual}",
+    "new": "complete == {\"output_sha256\": actual}",
+    "before_sha256": "cc1b7bfd6d77301ee986fa8993f7183f20242b9db3bb8fb58a082f99c14e8a28",
+    "after_sha256": "85b143644c71f7f74a26d8526a82d9ce98b27098ff2dcbb49c986fe7e3014608"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "version": 3,
+  "corpora": {
+    "hashmarks": {
+      "url": "https://github.com/Hugloss/Hashmarks.git",
+      "commit": "993c2f6e407f65dd2567a1aa747f94938a8f2aaa",
+      "tree": "aacaaa488bef0d19b046bfa80a77f531df7f0b1c",
+      "instructions_sha256": "b72e7d131745b21a61415ce307a38ed90967c074325456cb195b96af089b4c53",
+      "content_identity": "sha256:859767386578703d021f21b6694f1d90e621105563bddc4fdadcdb30c36f3760:1797"
+    },
+    "evalshot": {
+      "url": "https://github.com/Hugloss/EvalShot.git",
+      "commit": "048b87f8f3f01dea2efde55bf00c6597fdca6e69",
+      "tree": "a1d2195b23861afcea082181b0c9744e1053fe20",
+      "instructions_sha256": "e3f9aa480ef6f76fb85ef3e91faa5c6a14e214edbcc678871c1f2c1f6f1f4975",
+      "content_identity": "sha256:d534f1bc5f3f4b4d0193f13f5c31cd577558397add22b2359d9cc76340c45741:1229"
+    }
+  },
+  "files": {
+    "cases.json": "01aed9712ee3e357524153e620bc01f88923c5e3d04fa61c523fb4596abcd06b",
+    "oracles.json": "530dc85ffbd83cabb78be8c738dbc818c0125805e46fe0c925d921474bd5c648",
+    "edits.json": "ba1b6ca3a697a3e2c2b7972dcb3ec8597930466d6dab8e45c29cb530d69271e5"
+  },
+  "holdout_sha256": "49046ef14d90c52b65b400d12c35c5fd1e89d0c5b118a753e0d86bd0872a5ce1",
+  "holdout_count": 2,
+  "implementation": {
+    "repo": "https://github.com/Hugloss/Hashmarks.git",
+    "commit": "d9d9cecf2f791faa03e27ad5a664d536b74164a9",
+    "tree": "a482da15c1d257f6cbc694c3f2f952b241b217c3",
+    "python": "3.14.8",
+    "sdk": "2.2.0",
+    "app": "0.39.1"
+  },
+  "mcp": {
+    "version": "0.39.1",
+    "catalog": "sha256:df822b3e6363cb76fa3d92797e67fdf24580dc1572c558980ea4096212616698",
+    "tools": 15,
+    "instructions_sha256": "af08f1acbba80245412ff28e5ff48a367b84bfb32bf7b7ec925e2f6baad54afe",
+    "capture_sha256": "c59f75f643052d5109821b039f6535ca66a60ef4fbf2168cdc5f01e1b2c33aa4"
+  }
+}
