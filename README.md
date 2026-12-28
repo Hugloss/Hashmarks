@@ -404,6 +404,29 @@ prove that a checkout has been deleted. Set
 `HASHMARKS_DISABLE_AUTO_PRUNE=1` to disable those checks. Explicit
 `prune` commands still work.
 
+#### Retire a known set of disposable caches
+
+For older test runs, use a private file containing one verified 24-character
+lowercase hexadecimal cache key per line. Obtain the keys from the specific
+run's artifact database directories. Cache addresses alone do not identify
+test fixtures. Never select keys just because their databases are small,
+empty or contain the same artifacts.
+
+```bash
+hashmarks prune --shared --keys-from retired-keys.txt --dry-run
+```
+
+The usual retention window applies. If you have independently verified
+that every listed workspace is disposable, add `--max-age-days 0` to the
+preview. Keep `--keys-from` in the command when removing `--dry-run`.
+Omitting the selection would apply that age to **all repositories**.
+
+The command validates the entire file first and ignores duplicate keys
+and already removed directories. It only retires whole caches. An active
+reader, a SQLite sidecar, recent activity inside the retention window or
+an unrecognized file leaves the selected cache intact and reports a skip.
+Other keys receive no maintenance from this command.
+
 ### Codebase search for coding agents
 
 Use task-oriented search when an agent needs to locate implementation before opening source files:

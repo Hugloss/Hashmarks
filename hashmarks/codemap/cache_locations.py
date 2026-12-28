@@ -324,10 +324,13 @@ def prune_shared_cache(
     max_age_days: float = DEFAULT_AGE_DAYS,
     now: datetime | None = None,
     dry_run: bool = False,
+    keys: Iterable[str] | None = None,
 ) -> SharedCachePruneReport:
-    """Prune owned Git snapshots and derived artifact rows in hashed key directories."""
+    """Prune shared data, or retire only whole caches in an explicit selection."""
     cutoff = cutoff_time(max_age_days, now)
     root = _shared_root()
+    if keys is not None:
+        return _prune_selected(root, keys, cutoff, dry_run=dry_run)
     if not real_directory(root):
         return SharedCachePruneReport(shared_root=root)
     # Only the explicit --shared command enumerates unrelated repositories.
@@ -335,6 +338,39 @@ def prune_shared_cache(
         return _prune_folders(
             root, (Path(e.path) for e in entries), cutoff, dry_run=dry_run, retire=True
         )
+
+
+def _prune_selected(
+    root: Path, keys: Iterable[str], cutoff: float, *, dry_run: bool
+) -> SharedCachePruneReport:
+    # Validate the entire selection before touching the first directory. An
+    # empty file must never turn a targeted cleanup into a global sweep.
+    selected = dict.fromkeys(keys)
+    if not selected or any(not re.fullmatch("[a-f0-9]{24}", k) for k in selected):
+        raise ValueError("expected one 24-character lowercase hex cache key per line")
+    totals = _PruneTotals()
+    if not os.path.lexists(root):
+        return totals.report(root)
+    if not real_directory(root):
+        raise ValueError("unsafe shared cache root")
+    for key in selected:
+        folder = root / key
+        try:
+            folder.lstat()
+        except FileNotFoundError:
+            continue
+        totals.scanned += 1
+        try:
+            if real_directory(folder) and _retire_idle(
+                folder, cutoff, totals, dry_run=dry_run
+            ):
+                continue
+        except (sqlite3.Error, ValueError, OSError):
+            pass
+        # A busy or changed selection must never fall back to deleting rows
+        # or snapshots from a retained cache, even with a zero-day cutoff.
+        totals.skipped.append(folder / _ARTIFACT_DB)
+    return totals.report(root)
 
 
 def _prune_retained(

@@ -295,3 +295,78 @@ def test_recently_closed_store_does_not_get_new_sidecars_or_an_activity_reset(
     before = _metadata(db.parent)
     assert prune_shared_cache().idle_keys == 0
     assert _metadata(db.parent) == before
+
+
+@pytest.mark.skipif(os.name != "posix", reason="requires directory locking")
+def test_explicit_keys_only_retire_selected_closed_stores(
+    workspace: Path, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    other = _empty_store(tmp_path / "unrelated")
+    stale = default_base_snapshot(tmp_path / "unrelated", "b" * 40)
+    stale.parent.mkdir()
+    stale.write_text("{}")
+    before = _metadata(other.parent)
+    (workspace / "tax.py").write_text("def tax(amount): return amount * 0.1\n")
+    with CodeMap(workspace) as cm:
+        cm.index.sync()
+        db = cm.artifacts.db_path
+        snapshot = default_base_snapshot(workspace, "c" * 40)
+        snapshot.parent.mkdir()
+        snapshot.write_text("{}")
+        keys = tmp_path / "retired.txt"
+        keys.write_text((db.parent.name + "\n") * 2)
+        args = ["prune", "--shared", "--keys-from", str(keys), "--max-age-days", "0"]
+        # A live store vetoes all changes including individual rows and snapshots.
+        assert main(args) == 1
+        busy = json.loads(capsys.readouterr().out)
+        assert busy["skipped_databases"] == [str(db)]
+        assert busy["artifact_rows"] == 0
+        assert snapshot.exists() and cm.artifacts.count() == 1
+        assert cm.source.symbol("tax")["matches"]
+    retained = _metadata(db.parent)
+    assert main(args[:-2]) == 1
+    assert json.loads(capsys.readouterr().out)["idle_keys"] == 0
+    assert main([*args, "--dry-run"]) == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert preview["keys_scanned"] == preview["idle_keys"] == 1
+    assert preview["artifact_rows"] == 1
+    assert _metadata(db.parent) == retained
+    assert main(args) == 0
+    actual = json.loads(capsys.readouterr().out)
+    assert actual["removable_disk_bytes"] == preview["removable_disk_bytes"]
+    assert not db.parent.exists()
+    assert main(args) == 0
+    assert json.loads(capsys.readouterr().out)["keys_scanned"] == 0
+    assert _metadata(other.parent) == before
+
+
+@pytest.mark.parametrize("bad", ["", "../outside", "f" * 23, "A" * 24, "/tmp", " "])
+def test_invalid_key_list_fails_before_any_prune(
+    workspace: Path, tmp_path: Path, bad: str
+) -> None:
+    db = _empty_store(workspace)
+    keys = tmp_path / "selection"
+    args = ["prune", "--keys-from", str(keys), "--max-age-days", "0"]
+    keys.write_text(db.parent.name + "\n" + bad + "\n" if bad else "")
+    with pytest.raises(SystemExit, match="requires --shared"):
+        main(args)
+    with pytest.raises(SystemExit, match="cache key"):
+        main([*args, "--shared"])
+    assert db.is_file()
+
+
+def test_explicit_selection_never_partially_prunes_unknown_or_linked_keys(
+    workspace: Path, tmp_path: Path
+) -> None:
+    db = _empty_store(workspace)
+    snapshot = default_base_snapshot(workspace, "a" * 40)
+    snapshot.parent.mkdir()
+    snapshot.write_text("{}")
+    (db.parent / "unrelated.txt").write_text("keep")
+    alias = db.parent.parent / ("e" * 24)
+    alias.symlink_to(db.parent, target_is_directory=True)
+    before = _metadata(db.parent)
+    report = prune_shared_cache(keys=[db.parent.name, alias.name], max_age_days=0)
+    assert len(report.skipped_databases) == 2
+    assert report.idle_keys == 0
+    assert before == _metadata(db.parent)
