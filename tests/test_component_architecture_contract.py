@@ -1612,3 +1612,133 @@ def test_new_internal_back_edge_and_self_loop_are_rejected() -> None:
 def test_broken_parse_is_incomplete_not_an_empty_graph() -> None:
     with pytest.raises(_IncompleteGraphError, match="unparsed module"):
         _modules_from_sources({"pkg.a": "def broken(:\n"})
+
+
+# --- Storage / records import boundary (test-only) -------------------------
+#
+# Outside production callers use the hashmarks.store facade only; storage
+# never imports CodeMap, Git observation or subprocess; records never imports
+# storage or CodeMap. Typing-only imports count: the boundary is about module
+# ownership, not runtime evaluation order.
+
+
+def _all_import_targets(tree: ast.Module, package: str) -> list[tuple[str, str, str]]:
+    """(kind, target, imported name) for every import, including TYPE_CHECKING."""
+    targets: list[tuple[str, str, str]] = []
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import):
+            targets.extend(("import", alias.name, alias.name) for alias in node.names)
+        elif isinstance(node, ast.ImportFrom):
+            base = (
+                importlib.util.resolve_name(
+                    "." * node.level + (node.module or ""), package
+                )
+                if node.level
+                else node.module or ""
+            )
+            for alias in node.names:
+                targets.append(("from-base", base, alias.name))
+                targets.append(
+                    (
+                        "from-submodule",
+                        f"{base}.{alias.name}" if base else alias.name,
+                        alias.name,
+                    )
+                )
+    return targets
+
+
+def _import_violations(modules: dict[str, ast.Module]) -> list[str]:
+    violations: list[str] = []
+    for name, tree in modules.items():
+        package = name if _is_package_module(modules, name) else name.rpartition(".")[0]
+        for kind, target, imported in _all_import_targets(tree, package):
+            if (
+                not name.startswith("hashmarks.store")
+                and kind in {"import", "from-base"}
+                and (
+                    target.startswith("hashmarks.store.")
+                    or (target == "hashmarks.store" and imported.startswith("_"))
+                )
+            ):
+                violations.append(f"{name}: private store import {target}:{imported}")
+            if name.startswith("hashmarks.store") and (
+                target.startswith("hashmarks.codemap") or target == "subprocess"
+            ):
+                violations.append(f"{name}: storage imports {target}")
+            if name == "hashmarks.records" and (
+                target.startswith("hashmarks.store")
+                or target.startswith("hashmarks.codemap")
+            ):
+                violations.append(f"hashmarks.records: imports {target}")
+    return sorted(violations)
+
+
+def test_storage_import_boundary_holds_for_the_real_package() -> None:
+    assert _import_violations(_real_package_modules()) == []
+
+
+@pytest.mark.parametrize(
+    ("source", "expected"),
+    [
+        (
+            "from hashmarks.store import _queries",
+            "private store import hashmarks.store:_queries",
+        ),
+        (
+            "from hashmarks.store._queries import WorkspaceMapQueryMixin",
+            "private store import hashmarks.store._queries",
+        ),
+        (
+            "import hashmarks.store._map_store",
+            "private store import hashmarks.store._map_store",
+        ),
+    ],
+)
+def test_outside_private_store_access_is_rejected(source: str, expected: str) -> None:
+    violations = _import_violations(
+        _modules_from_sources({"hashmarks.codemap.engine": source + "\n"})
+    )
+    assert any(expected in violation for violation in violations)
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from hashmarks.codemap import CodeMap",
+        "from hashmarks.codemap.git_observation import git_base_identity",
+        "import subprocess",
+    ],
+)
+def test_storage_cannot_import_codemap_git_or_subprocess(source: str) -> None:
+    violations = _import_violations(
+        _modules_from_sources({"hashmarks.store._map_store": source + "\n"})
+    )
+    assert violations
+
+
+def test_records_cannot_import_storage_or_codemap_even_for_typing() -> None:
+    modules = _modules_from_sources(
+        {
+            "hashmarks.records": (
+                "from typing import TYPE_CHECKING\n"
+                "if TYPE_CHECKING:\n    from hashmarks.codemap.model import SearchHit\n"
+            )
+        }
+    )
+    assert _import_violations(modules)
+    modules = _modules_from_sources(
+        {"hashmarks.records": "from hashmarks.store import WorkspaceMapStore\n"}
+    )
+    assert _import_violations(modules)
+
+
+def test_facade_and_internal_relative_imports_are_legal_controls() -> None:
+    modules = _modules_from_sources(
+        {
+            "hashmarks.codemap.engine": "from hashmarks.store import WorkspaceMapStore\n",
+            "hashmarks.store._map_store": "from ._queries import WorkspaceMapQueryMixin\n",
+            "hashmarks.records": "from dataclasses import dataclass\n",
+        }
+    )
+    assert _import_violations(modules) == []
