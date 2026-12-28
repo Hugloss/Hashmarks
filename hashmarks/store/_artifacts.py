@@ -151,25 +151,50 @@ def _require_stable_database(path: Path) -> None:
 class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
-    def __init__(self, db_path: Path) -> None:
+    def __init__(self, db_path: Path, *, defer_creation: bool = False) -> None:
         # Validate cache configuration before creating a persistent SQLite file.
         self._decoded_reuse = ParsedArtifactReadReuse()
         self.db_path = canonical_host_path(db_path)
+        self._lock = threading.RLock()
+        self._lifetime = ExitStack()
+        self._connection: sqlite3.Connection | None = None
+        self._closed = False
+        if not defer_creation or self.db_path.exists():
+            self._open()
+
+    def _open(self) -> sqlite3.Connection:
         with ExitStack() as lifetime:
             lifetime.enter_context(
                 cache_directory_lock(self.db_path.parent, exclusive=False, create=True)
             )
-            self._db = lifetime.enter_context(
+            if not safe_database(self.db_path):
+                raise ValueError("unsafe artifact store path")
+            db = lifetime.enter_context(
                 closing(sqlite3.connect(self.db_path, check_same_thread=False))
             )
-            configure_sqlite_connection(self._db)
-            self._db.execute("CREATE TABLE IF NOT EXISTS " + _ARTIFACT_TABLE)
-            self._db.commit()
+            configure_sqlite_connection(db)
+            db.execute("CREATE TABLE IF NOT EXISTS " + _ARTIFACT_TABLE)
+            db.commit()
             self._lifetime = lifetime.pop_all()
-        self._lock = threading.RLock()
+            self._connection = db
+            return db
+
+    @property
+    def _db(self) -> sqlite3.Connection:
+        """Only writes may materialize an absent store. Call under the store lock."""
+        if self._closed:
+            raise sqlite3.ProgrammingError("Cannot operate on a closed database.")
+        return self._connection or self._open()
+
+    def _missing(self) -> bool:
+        # A sibling worktree can publish its first artifact after we opened.
+        return (
+            self._connection is None and not self._closed and not self.db_path.exists()
+        )
 
     def close(self) -> None:
         with self._lock:
+            self._closed = True
             self._decoded_reuse.clear()
             self._lifetime.close()
 
@@ -187,6 +212,8 @@ class ArtifactStore:
         self, key: str, *, binding_only: bool
     ) -> ParsedArtifact | ArtifactBinding | None:
         with self._lock:
+            if self._missing():
+                return None
             cached, token, row = self._decoded_reuse.lookup(
                 self._db, key, binding_only=binding_only
             )
@@ -209,6 +236,8 @@ class ArtifactStore:
 
     def delete(self, key: str) -> None:
         with self._lock:
+            if self._missing():
+                return
             self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
             self._db.commit()
             self._decoded_reuse.clear()
@@ -260,6 +289,8 @@ class ArtifactStore:
 
     def clear(self) -> int:
         with self._lock:
+            if self._missing():
+                return 0
             count = int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
             self._db.execute("DELETE FROM artifact")
             self._db.commit()
@@ -268,6 +299,8 @@ class ArtifactStore:
 
     def count(self) -> int:
         with self._lock:
+            if self._missing():
+                return 0
             return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
 
     def observe_reads(self) -> AbstractContextManager[ArtifactReads]:
@@ -276,4 +309,4 @@ class ArtifactStore:
     def decoded_reuse_economics(self) -> dict[str, int]:
         """Count served hits, decode lookups and admissions since invalidation."""
         with self._lock:
-            return self._decoded_reuse.economics(self._db)
+            return self._decoded_reuse.economics(None if self._missing() else self._db)

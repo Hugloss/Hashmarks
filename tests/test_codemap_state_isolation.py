@@ -154,3 +154,67 @@ def test_interrupted_sync_rolls_back_candidate_generation(
         )
         assert reopened.search.find("run")[0].path == "src/app.py"
         assert assert_object(reopened.views.status()["build"])["complete"] is True
+
+
+@pytest.mark.parametrize("external_state", [False, True])
+def test_disposable_workspace_reuses_artifacts_without_leaving_shared_keys(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, external_state: bool
+) -> None:
+    from tempfile import TemporaryDirectory
+
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    for _ in range(3):
+        with TemporaryDirectory(dir=tmp_path) as directory:
+            workspace = Path(directory) / "project"
+            workspace.mkdir()
+            state = Path(directory) / "state" if external_state else None
+            (workspace / "price.py").write_text("def price(value): return value + 1\n")
+            with CodeMap(workspace, state_dir=state) as cm:
+                db = cm.artifacts.db_path
+                assert not db.exists()
+                assert cm.index.sync().parsed_artifacts == 1
+                assert db.is_file() and db.parent == cm.state_dir
+                cm.index.clean()
+            with CodeMap(workspace, state_dir=state) as cm:
+                assert cm.artifacts.count() == 1
+                assert cm.index.sync().reused_artifacts == 1
+                assert cm.source.symbol("price")["matches"]
+            assert (workspace / ".hashmarks").exists() is not external_state
+        assert not db.exists()
+        assert not cache.exists()
+
+
+def test_local_artifacts_expire_and_rebuild_in_bound_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import sqlite3
+    from contextlib import closing
+
+    monkeypatch.delenv("HASHMARKS_DISABLE_AUTO_PRUNE", raising=False)
+    (tmp_path / "cost.py").write_text("def total(): return 42\n")
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        db = cm.artifacts.db_path
+    with closing(sqlite3.connect(db)) as writer:
+        writer.execute("UPDATE artifact SET created=0")
+        writer.commit()
+    with CodeMap(tmp_path) as cm:
+        assert cm.artifacts.count() == 0
+        assert cm.source.symbol("total")["matches"]
+        cm.index.clean()
+        assert cm.index.sync().parsed_artifacts == 1
+        assert cm.artifacts.count() == 1
+        assert cm.source.symbol("total")["matches"]
+
+
+def test_local_artifact_store_rejects_link_to_existing_data(tmp_path: Path) -> None:
+    with CodeMap(tmp_path) as cm:
+        db = cm.artifacts.db_path
+    outside = tmp_path / "outside.sqlite3"
+    outside.write_bytes(b"keep")
+    db.symlink_to(outside)
+    with pytest.raises(ValueError, match="unsafe artifact store"):
+        CodeMap(tmp_path)
+    assert outside.read_bytes() == b"keep"

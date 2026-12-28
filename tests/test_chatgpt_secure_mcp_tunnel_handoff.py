@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import asyncio
 import importlib.util
+import os
+import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -10,6 +12,7 @@ from unittest import mock
 import pytest
 from contract_assertions import assert_object
 
+from hashmarks.codemap.cache_locations import default_base_snapshot
 from hashmarks.codemap.evidence_profiles import PROFILE_NAMES
 from hashmarks.codemap.repository_intelligence_query import QUERY_SURFACES
 from hashmarks.evidence_presentation import FORMATS
@@ -252,6 +255,7 @@ def test_handoff_rejects_unqualified_catalog(
 
 
 @pytest.mark.host_mcp_sdk
+@pytest.mark.host_git
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason="MCP extra is not installed")
 def test_native_handoff_observes_project_stdio_catalog(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
@@ -263,6 +267,7 @@ def test_native_handoff_observes_project_stdio_catalog(
 
     workspace = tmp_path / "repo"
     workspace.mkdir()
+    subprocess.run(["git", "init", "-q", str(workspace)], check=True)
     (workspace / "owner.py").write_text(
         "def owner() -> int:\n    return 1\n",
         encoding="utf-8",
@@ -273,8 +278,16 @@ def test_native_handoff_observes_project_stdio_catalog(
     monkeypatch.setenv("USERPROFILE", str(home))
     monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
     monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    monkeypatch.delenv("HASHMARKS_DISABLE_AUTO_PRUNE", raising=False)
+    # A catalog-only connection should maintain the selected Git cache
+    # without creating an artifact database in either profile.
+    stale = default_base_snapshot(workspace, "a" * 40)
+    stale.parent.mkdir(parents=True)
+    stale.write_text("{}")
+    os.utime(stale, (1, 1))
     observation = asyncio.run(_observe_mcp(executable, workspace, None))
-    assert list(cache.rglob("artifacts.sqlite3"))
+    assert not stale.exists()
+    assert not list(cache.rglob("artifacts.sqlite3"))
     assert not list(home.rglob("artifacts.sqlite3"))
     _validate_observation(observation)
 

@@ -208,7 +208,7 @@ def maintain_caches(
     """General scratch cleanup is limited to the reserved repository state root."""
     if os.environ.get("HASHMARKS_DISABLE_AUTO_PRUNE") == "1":
         return
-    from .codemap.cache_locations import maybe_prune_shared_cache
+    from .codemap.cache_locations import LOCAL_ARTIFACT_DB, maybe_prune_shared_cache
     from .codemap.context_cache import maybe_prune_context_cache
 
     report = maybe_prune_state_dir(state_dir)
@@ -216,7 +216,19 @@ def maintain_caches(
         logger.info("Pruned %d scratch bytes", report.reclaimed_bytes)
     if include_context:
         maybe_prune_context_cache(state_dir)
-    if artifact_db is not None:
+    if artifact_db is None:
+        return
+    if artifact_db == state_dir / LOCAL_ARTIFACT_DB:
+        from .store import ArtifactStore
+
+        if artifact_db.is_file():
+            automatic(
+                state_dir / ".artifact-prune-last-run",
+                lambda moment: ArtifactStore.prune_expired(
+                    artifact_db, cutoff_time(DEFAULT_AGE_DAYS, moment), dry_run=False
+                ),
+            )
+    else:
         shared = maybe_prune_shared_cache(artifact_db)
         if shared and shared.reclaimed_bytes:
             logger.info("Pruned %d shared cache bytes", shared.reclaimed_bytes)

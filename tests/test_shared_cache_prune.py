@@ -21,6 +21,7 @@ def _age(path: Path, days: float) -> None:
 def shared_root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     root = tmp_path / "shared"
     monkeypatch.setattr(cache_locations, "_shared_root", lambda: root)
+    monkeypatch.setattr(cache_locations, "git_common_dir", lambda repo: repo / ".git")
     return root
 
 
@@ -109,12 +110,13 @@ def test_prune_skips_busy_database_without_losing_rows(shared_root: Path) -> Non
     repo = shared_root.parent / "repo"
     repo.mkdir()
     (repo / "app.py").write_text("def calculate(): pass\n")
-    with CodeMap(repo) as cm, closing(sqlite3.connect(cm.artifacts.db_path)) as writer:
+    with CodeMap(repo) as cm:
         cm.index.sync()
-        writer.execute("BEGIN IMMEDIATE")
-        report = cache_locations.prune_shared_cache(max_age_days=0)
-        assert report.skipped_databases == (cm.artifacts.db_path,)
-        writer.rollback()
+        with closing(sqlite3.connect(cm.artifacts.db_path)) as writer:
+            writer.execute("BEGIN IMMEDIATE")
+            report = cache_locations.prune_shared_cache(max_age_days=0)
+            assert report.skipped_databases == (cm.artifacts.db_path,)
+            writer.rollback()
         assert cm.artifacts.count() == 1
 
 
@@ -148,7 +150,9 @@ def test_automatic_prune_expires_old_artifacts_and_rebuilds_after_reopen(
     with closing(sqlite3.connect(db)) as writer:
         writer.execute("UPDATE artifact SET created=?", (time.time() - 90 * 86400,))
         writer.commit()
-    _age(db.parent / ".prune-last-run", 30)
+    marker = db.parent / ".prune-last-run"
+    marker.touch()
+    _age(marker, 30)
     monkeypatch.setenv("HASHMARKS_DISABLE_AUTO_PRUNE", "1")
     with CodeMap(repo) as cm:
         assert cm.artifacts.count() == 1

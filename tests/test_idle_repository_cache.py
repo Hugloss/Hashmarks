@@ -14,7 +14,7 @@ from pathlib import Path
 import pytest
 
 from hashmarks.cli import main
-from hashmarks.codemap import CodeMap
+from hashmarks.codemap import CodeMap, cache_locations
 from hashmarks.codemap.cache_locations import (
     default_artifact_db,
     default_base_snapshot,
@@ -29,6 +29,8 @@ def workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
     monkeypatch.setenv("HASHMARKS_DISABLE_AUTO_PRUNE", "1")
+    # Exercise shared retirement even on hosts without Git.
+    monkeypatch.setattr(cache_locations, "git_common_dir", lambda root: root / ".git")
     repo = tmp_path / "project"
     repo.mkdir()
     return repo

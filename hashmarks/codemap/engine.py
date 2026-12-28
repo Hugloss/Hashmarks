@@ -63,6 +63,7 @@ class _CodeMapPaths:
     workspace: Path
     state_dir: Path
     artifact_db: Path
+    managed_artifacts: bool
     policy_path: Path | None
     internal_state_path: str | None
 
@@ -86,12 +87,12 @@ class _CodeMapPaths:
         except ValueError:
             internal = None
         artifacts = (
-            default_artifact_db(root)
+            default_artifact_db(root, state_dir=state)
             if artifact_db is None
             else canonical_host_path(artifact_db)
         )
         policy = None if policy_path is None else root / policy_path
-        return cls(root, state, artifacts, policy, internal)
+        return cls(root, state, artifacts, artifact_db is None, policy, internal)
 
 
 class CodeMap:
@@ -118,7 +119,7 @@ class CodeMap:
             # Only maintain the cache selected for this bound workspace.
             maintain_caches(
                 self.state_dir,
-                artifact_db=paths.artifact_db if artifact_db is None else None,
+                artifact_db=paths.artifact_db if paths.managed_artifacts else None,
                 include_context=False,
             )
             self._compose_components(range_provider, max_index_bytes)
@@ -141,7 +142,10 @@ class CodeMap:
         self._observation_source = RepositoryObservationSource(
             IdentityClient(self.workspace, state_dir=self.state_dir, timeout=0.1)
         )
-        self.artifacts = ArtifactStore(paths.artifact_db)
+        # An explicit database keeps its caller-requested open and validation.
+        self.artifacts = ArtifactStore(
+            paths.artifact_db, defer_creation=paths.managed_artifacts
+        )
         resources.callback(self.artifacts.close)
         self._files = RepositoryFiles(
             self.workspace,

@@ -386,8 +386,18 @@ up to three levels for distinct `.hashmarks` directories.
   to this number. `retained_payload_bytes` covers expired rows in stores
   that stay in place. SQLite may reuse those pages internally.
 
+Linked Git worktrees share a parsed artifact database under the Git
+common-directory key. When Git cannot identify that directory, artifacts
+stay in the bound CodeMap state directory, normally
+`.hashmarks/codemap-artifacts.sqlite3`. Removing a disposable workspace
+then removes its default cache too. Opening a new map for status alone
+creates no artifact database. For disposable Git checkouts, use
+`with CodeMap.ephemeral(workspace) as cm:` to keep parsed artifacts and
+Git base snapshots out of the shared cache.
+
 Opening CodeMap automatically checks only that repository’s caches at
-most once a day. Linked Git worktrees share a cache key. Use the explicit
+most once a day, including expiry of local parsed artifacts. Older
+workspace keys remain subject to the shared retention window. Use the explicit
 `--shared` command for abandoned checkouts. It inspects every repository
 key and may take several minutes. A key records cache activity but cannot
 prove that a checkout has been deleted. Set

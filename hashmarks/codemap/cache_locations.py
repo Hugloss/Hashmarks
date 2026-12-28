@@ -1,13 +1,13 @@
-"""Shared cache-location selection for CodeMap artifacts and base snapshots.
+"""Cache-location selection for CodeMap artifacts and base snapshots.
 
-Locations are derived from the Git common-directory anchor when Git can
-prove it, and from the workspace itself otherwise. Storage accepts the
-resolved locations and never re-derives them.
+Only a proven Git common directory gives worktrees a shared cache.
+Unanchored workspaces keep artifacts with their bound CodeMap state.
 """
 
 from __future__ import annotations
 
 import hashlib
+import json
 import os
 import re
 import sqlite3
@@ -26,7 +26,9 @@ from hashmarks.cache_retention import (
     cutoff_time,
     real_directory,
     remove_if_stale,
+    safe_database,
 )
+from hashmarks.client import default_state_dir
 from hashmarks.paths import canonical_host_path
 
 from .git_observation import git_common_dir
@@ -44,13 +46,27 @@ def _shared_root() -> Path:
     return canonical_host_path(Path.home() / ".cache") / "hashmarks" / "codemap"
 
 
-def repository_cache_key(workspace: Path) -> str:
-    anchor = git_common_dir(workspace) or workspace
+def _anchor_key(anchor: Path) -> str:
     return hashlib.sha256(os.fsencode(str(anchor))).hexdigest()[:24]
 
 
-def default_artifact_db(workspace: Path) -> Path:
-    return _shared_root() / repository_cache_key(workspace) / "artifacts.sqlite3"
+def repository_cache_key(workspace: Path) -> str:
+    """Keep the original address rule, including for legacy workspace keys."""
+    return _anchor_key(git_common_dir(workspace) or workspace)
+
+
+LOCAL_ARTIFACT_DB = "codemap-artifacts.sqlite3"
+
+
+def default_artifact_db(workspace: Path, *, state_dir: Path | None = None) -> Path:
+    common = git_common_dir(workspace)
+    if common is None:
+        db = (state_dir or default_state_dir(workspace)) / LOCAL_ARTIFACT_DB
+    else:
+        db = _shared_root() / _anchor_key(common) / _ARTIFACT_DB
+    if not safe_database(db):
+        raise ValueError("unsafe artifact store path")
+    return db
 
 
 def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
@@ -60,6 +76,15 @@ def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
         / "bases"
         / f"{base_identity}.json"
     )
+
+
+def write_base_snapshot(path: Path, payload: dict[str, object]) -> None:
+    data = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+    with cache_directory_lock(path.parent.parent, exclusive=False, create=True):
+        path.parent.mkdir(exist_ok=True)
+        temp = path.with_suffix(".json.tmp")
+        temp.write_text(data, encoding="utf-8")
+        os.replace(temp, path)
 
 
 @dataclass(frozen=True)
