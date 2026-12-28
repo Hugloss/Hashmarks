@@ -10,7 +10,7 @@ import json
 import re
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass, field
-from typing import Literal, NotRequired, TypedDict, cast
+from typing import Literal, TypedDict, cast
 
 from hashmarks.paths import normalize_relative_path
 
@@ -19,7 +19,6 @@ from .make_shell_words import (
     _MAKE_NAME,
     _MAKE_REFERENCE,
     _NAME,
-    _SHELL_REFERENCE,
     MAX_STATEMENT_WORDS,
     _active_fragments,
     _Fact,

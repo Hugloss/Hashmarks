@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import os
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -591,12 +592,24 @@ def _type_guards(tree: ast.Module) -> dict[str, int]:
     bindings = {
         guard: node.lineno for node in tree.body for guard in _typing_imports(node)
     }
+    if not bindings:
+        return {}
+    # Reimports, even function-local ones, invalidate a module-wide proof.
+    imports: Counter[str] = Counter()
     for node in ast.walk(tree):
+        if isinstance(node, ast.alias):
+            imports[node.asname or node.name.partition(".")[0]] += 1
         name = _rebound_name(node)
         if name:
             bindings.pop(name, None)
             bindings.pop(f"{name}.TYPE_CHECKING", None)
-    return bindings
+    if "*" in imports:
+        return {}
+    return {
+        guard: line
+        for guard, line in bindings.items()
+        if imports[guard.partition(".")[0]] == 1
+    }
 
 
 def _typing_imports(node: ast.stmt) -> list[str]:
@@ -620,6 +633,10 @@ def _rebound_name(node: ast.AST) -> str | None:
         return node.id
     if isinstance(node, ast.arg):
         return node.arg
+    if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        return ast.unparse(node)
+    if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+        return node.name
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         return node.name
     return None
@@ -1127,3 +1144,18 @@ def test_missing_package_members_fail_closed(
     (tmp_path / "hashmarks").mkdir()
     with pytest.raises(_IncompleteGraphError, match="missing package modules"):
         _real_package_modules()
+
+
+@pytest.mark.parametrize(
+    "bindings",
+    [
+        "from typing import TYPE_CHECKING as guard\nfrom flags import active as guard",
+        "import typing as t\nfrom flags import config as t",
+        "import typing as t\nt.TYPE_CHECKING = True",
+    ],
+)
+def test_rebound_typing_import_cannot_hide_a_runtime_cycle(bindings: str) -> None:
+    guard = "guard" if "as guard" in bindings else "t.TYPE_CHECKING"
+    modules = _modules_from_sources({"pkg.a": f"{bindings}\nif {guard}: import pkg.a"})
+    with pytest.raises(AssertionError, match="cycle inventory changed"):
+        _assert_cycle_inventory(modules, {})

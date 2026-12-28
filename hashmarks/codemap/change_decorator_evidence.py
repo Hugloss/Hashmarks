@@ -16,7 +16,7 @@ from hashmarks.python_ast_cache import parse_python_ast
 from hashmarks.records import qualified_symbol_span
 
 from .handler_input_syntax import handler_input_syntax
-from .repository_source import indexed_line_count
+from .source_coordinates import indexed_line_count
 from .static_python_interface_declarations import _handler_body_syntax
 
 MAX_DECORATOR_SOURCE_BYTES = 262_144

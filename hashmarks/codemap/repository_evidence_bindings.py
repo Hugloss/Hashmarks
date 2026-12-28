@@ -21,7 +21,7 @@ from .repository_observation import (
     packet_digest,
     repository_observer_packet,
 )
-from .repository_source import indexed_line_count, indexed_python_line_basis
+from .source_coordinates import indexed_line_count, indexed_python_line_basis
 
 if TYPE_CHECKING:
     from .decision_session import DecisionScope

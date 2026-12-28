@@ -38,8 +38,8 @@ _OUTCOMES = frozenset(
 )
 
 
-_FILE_REVISION = re.compile(r"[0-9a-f]{64}\Z")
-_MAX_MEMBERS = 32
+FILE_REVISION = re.compile(r"[0-9a-f]{64}\Z")
+MAX_REVISION_MEMBERS = 32
 
 EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA = "hashmarks.external-diagnostic-observation.v1"
 
@@ -63,7 +63,7 @@ def normalize_source_revision_claims(
     """Validate explicit producer claims without inventing missing revisions."""
     if claims is None:
         return None
-    if not isinstance(claims, Mapping) or len(claims) > _MAX_MEMBERS:
+    if not isinstance(claims, Mapping) or len(claims) > MAX_REVISION_MEMBERS:
         raise ValueError("source_revisions must be a mapping of at most 32 members")
     scope = _revision_scope(scope_paths)
     normalized: dict[str, str] = {}
@@ -75,7 +75,7 @@ def normalize_source_revision_claims(
             raise ValueError("source_revisions must be within declared scope_paths")
         if path in normalized:
             raise ValueError("source_revisions contain duplicate normalized paths")
-        if not isinstance(revision, str) or not _FILE_REVISION.fullmatch(revision):
+        if not isinstance(revision, str) or not FILE_REVISION.fullmatch(revision):
             raise ValueError("source_revisions values must be 64 lowercase hex digits")
         normalized[path] = revision
     return dict(sorted(normalized.items()))

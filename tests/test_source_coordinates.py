@@ -53,3 +53,48 @@ def test_malformed_positions_are_rejected(value: object) -> None:
 def test_malformed_or_reversed_ranges_are_rejected(value: object) -> None:
     with pytest.raises(ValueError, match="relationship range"):
         validated_range(value)
+
+
+@pytest.mark.parametrize(
+    ("raw", "parsed", "fallback"),
+    [
+        (b"", 0, 0),
+        (b"\r", 1, 1),
+        (b"\n", 1, 1),
+        (b"\r\n", 1, 1),
+        (b"one\rtwo\r", 2, 1),
+        (b"one\rtwo\nthree\r\n", 3, 2),
+        ("λ\r\n漢\rπ".encode(), 3, 2),
+    ],
+)
+def test_indexed_rows_retain_their_parser_line_basis(
+    raw: bytes, parsed: int, fallback: int
+) -> None:
+    from hashmarks.codemap.source_coordinates import (
+        indexed_line_count,
+        indexed_python_line_basis,
+    )
+
+    for error, expected in ((None, parsed), ("unparsed", fallback)):
+        basis = indexed_python_line_basis({"language": "python", "parse_error": error})
+        assert basis is not None
+        assert indexed_line_count(raw, line_basis=basis) == expected
+    assert indexed_python_line_basis(None) is None
+    assert indexed_python_line_basis({"language": "java"}) is None
+
+
+def test_binding_and_coordinate_reads_do_not_load_source_orchestration() -> None:
+    import subprocess
+    import sys
+
+    subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import sys; from hashmarks.codemap import repository_evidence_bindings as b, source_coordinates as c; "
+            "assert b.indexed_line_count is c.indexed_line_count; "
+            "assert b.indexed_python_line_basis is c.indexed_python_line_basis; "
+            "assert 'hashmarks.codemap.repository_source' not in sys.modules",
+        ],
+        check=True,
+    )

@@ -72,11 +72,11 @@ class LocalityVerification:
         ]
 
 
-def _symbol_id(row: Mapping[str, object]) -> str:
+def locality_symbol_id(row: Mapping[str, object]) -> str:
     return f"{row['path']}::{row['qualname']}"
 
 
-def _body_without_docstring(
+def body_without_docstring(
     node: ast.FunctionDef | ast.AsyncFunctionDef,
 ) -> list[ast.stmt]:
     start = 1 if ast.get_docstring(node, clean=False) is not None else 0

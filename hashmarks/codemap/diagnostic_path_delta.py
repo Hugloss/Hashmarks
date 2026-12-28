@@ -8,7 +8,6 @@ from copy import deepcopy
 from typing import Any
 
 from hashmarks.operation_contract import operation_schema
-from hashmarks.paths import normalize_relative_path
 
 from .diagnostic_path import canonical_optional_path
 from .diagnostic_provenance import _revision_scope, member_collection_states
