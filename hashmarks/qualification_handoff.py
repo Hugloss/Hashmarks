@@ -107,14 +107,6 @@ def _node_file(nodeid: str) -> str:
     return nodeid.split("::", 1)[0]
 
 
-def _packet_identity(domain: str, value: Mapping[str, object]) -> str:
-    digest = hashlib.sha256()
-    digest.update(domain.encode("utf-8"))
-    digest.update(b"\0")
-    digest.update(_canonical_bytes(value))
-    return "sha256:" + digest.hexdigest()
-
-
 def node_membership_identity(nodeids: Sequence[str]) -> str:
     """Return a grouping-independent identity for one exact test-node membership set."""
     if isinstance(nodeids, (str, bytes)) or not nodeids:
@@ -132,7 +124,7 @@ def node_membership_identity(nodeids: Sequence[str]) -> str:
         "schema": MEMBERSHIP_SCHEMA,
         "nodeids": sorted(normalized),
     }
-    return _packet_identity(MEMBERSHIP_SCHEMA, payload)
+    return _identity(MEMBERSHIP_SCHEMA, payload)
 
 
 def _forbidden_execution_fields(value: object) -> list[str]:
@@ -187,13 +179,13 @@ def _unit_header_reasons(
     if not isinstance(name, str) or not name.strip():
         reasons.append("invalid-qualification-unit-name")
     kind = unit.get("kind")
-    if kind not in ALLOWED_KINDS:
+    if not isinstance(kind, str) or kind not in ALLOWED_KINDS:
         reasons.append("invalid-qualification-unit-kind")
     preferred = unit.get("preferred_granularity")
-    if preferred not in {"file", "singleton"}:
+    if preferred not in ("file", "singleton"):
         reasons.append("invalid-qualification-unit-granularity")
     if (
-        kind in {"process-sensitive", "empirical-benchmark"}
+        kind in ("process-sensitive", "empirical-benchmark")
         and preferred != "singleton"
     ):
         reasons.append("qualification-unit-isolation-mismatch")
@@ -313,18 +305,14 @@ def _unit_reasons(
     return reasons
 
 
-def _handoff_shape_reasons(handoff: Mapping[str, object]) -> list[str]:
+def _handoff_shape_reasons(
+    handoff: Mapping[str, object], expected: str | None
+) -> list[str]:
     reasons: list[str] = []
     if handoff.get("schema") != HANDOFF_SCHEMA:
         reasons.append("unsupported-handoff-schema")
-    payload = {
-        key: value for key, value in handoff.items() if key != "handoff_identity"
-    }
-    try:
-        expected = _identity(HANDOFF_SCHEMA, payload)
-    except (TypeError, ValueError):
+    if expected is None:
         reasons.append("handoff-not-canonical-json")
-        expected = None
     if expected is None or handoff.get("handoff_identity") != expected:
         reasons.append("handoff-identity-mismatch")
     return reasons
@@ -449,7 +437,7 @@ def validate_native_qualification_handoff(
     expected = _handoff_identity(handoff)
     reasons = [
         *root_reasons,
-        *_handoff_shape_reasons(handoff),
+        *_handoff_shape_reasons(handoff, expected),
         *_handoff_provenance_reasons(handoff),
         *_handoff_authority_reasons(handoff),
         *_handoff_content_reasons(handoff),

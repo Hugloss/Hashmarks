@@ -15,7 +15,7 @@ import json
 import logging
 import os
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NotRequired, TypedDict
@@ -35,8 +35,10 @@ from hashmarks.digest import hash_file
 from hashmarks.python_ast_cache import read_python_ast
 from hashmarks.qualification_handoff import (
     MEMBERSHIP_SCHEMA,
-    _packet_identity,
     node_membership_identity,
+)
+from hashmarks.qualification_handoff import (
+    _identity as _packet_identity,
 )
 from hashmarks.validation_inputs import require_mapping_for_validation
 
@@ -118,12 +120,6 @@ _FORBIDDEN_EXECUTION_POLICY_KEYS = frozenset(
 )
 
 
-# Static selection evidence for tests that must never share a selected shard.
-#
-# This is deliberately NOT runtime timeout/retry policy. Hashmarks only says
-# these repository-owned nodes require singleton/process isolation. The
-# external execution layer still decides deadlines, retries, runtime
-# subdivision, scheduling, and resume behavior.
 @dataclass
 class _ValidationState:
     reasons: list[str] = field(default_factory=list)

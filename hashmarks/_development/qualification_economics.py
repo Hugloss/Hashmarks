@@ -4,9 +4,7 @@ from collections import Counter
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
-from ..qualification_classification import classify_nodeids
-from ..qualification_units import qualification_owner_plan
-from ..test_shards import _nodeids
+from ..qualification_units import _qualification_snapshot
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -36,12 +34,18 @@ def _classification_changes(
     )
 
 
-def _distribution(plan: Mapping[str, object]) -> tuple[dict[str, int], int]:
-    units = plan["units"]
-    assert isinstance(units, list)
+def _distribution(
+    units: tuple[dict[str, object], ...],
+) -> tuple[dict[str, int], int, list[str]]:
     granularities = Counter(str(unit["preferred_granularity"]) for unit in units)
-    singleton_units = sum(1 for unit in units if len(unit["nodeids"]) == 1)
-    return dict(sorted(granularities.items())), singleton_units
+    members: list[str] = []
+    singleton_units = 0
+    for unit in units:
+        nodeids = unit["nodeids"]
+        assert isinstance(nodeids, list)
+        members.extend(nodeids)
+        singleton_units += int(len(nodeids) == 1)
+    return dict(sorted(granularities.items())), singleton_units, members
 
 
 def qualification_classification_economics(
@@ -50,33 +54,31 @@ def qualification_classification_economics(
     previous_classification: Mapping[str, object] | None = None,
 ) -> dict[str, object]:
     """Report repository-intelligence classification economics without executing tests."""
-    root = root.resolve()
-    nodeids = tuple(nodeid for nodeid, _weight in _nodeids(root))
-    classification = classify_nodeids(root, nodeids)
+    classification, units = _qualification_snapshot(root)
     rows = classification["classifications"]
     assert isinstance(rows, list)
     counts = Counter(str(row["kind"]) for row in rows)
-    plan = qualification_owner_plan(root)
-    granularities, singleton_units = _distribution(plan)
+    granularities, singleton_units, members = _distribution(units)
     changed = _classification_changes(rows, previous_classification)
-    total = len(nodeids)
+    total = len(rows)
     correctness = counts["release-correctness"]
     return {
         "schema": ECONOMICS_SCHEMA,
-        "repository_identity": plan["repository_identity"],
+        "repository_identity": classification["repository_identity"],
         "classification_identity": classification["classification_identity"],
         "classification_policy_identity": classification["policy_identity"],
         "total_verification_membership": total,
         "release_correctness_members": correctness,
         "process_sensitive_members": counts["process-sensitive"],
         "empirical_benchmark_members": counts["empirical-benchmark"],
-        "owner_unit_count": plan["unit_count"],
+        "owner_unit_count": len(units),
         "singleton_unit_count": singleton_units,
         "preferred_granularity_distribution": granularities,
         "baseline_all_ordinary_correctness_members": total,
         "classified_ordinary_correctness_members": correctness,
         "ordinary_correctness_members_avoided": total - correctness,
-        "exact_total_membership_preserved": total == sum(counts.values()),
+        "exact_total_membership_preserved": sorted(members)
+        == sorted(row["nodeid"] for row in rows),
         "classification_changes": changed,
         "classification_change_count": len(changed),
         "classification_repository_identity": classification["repository_identity"],

@@ -285,12 +285,13 @@ def test_owner_plan_reuses_one_repository_classification_snapshot(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     import hashmarks._development.repository_content_identity as identity_module
+    import hashmarks._development.test_shards as selector
     import hashmarks.qualification_classification as classification_module
     import hashmarks.qualification_units as qualification_units_module
 
     nodeid_calls = 0
     identity_calls = 0
-    real_nodeids = qualification_units_module._nodeids
+    real_nodeids = selector._nodeids
     real_identity = identity_module.repository_content_identity
 
     def counted_nodeids(root: Path) -> list[tuple[str, int]]:
@@ -303,7 +304,7 @@ def test_owner_plan_reuses_one_repository_classification_snapshot(
         identity_calls += 1
         return real_identity(root, excluded_paths=excluded_paths)
 
-    monkeypatch.setattr(qualification_units_module, "_nodeids", counted_nodeids)
+    monkeypatch.setattr(selector, "_nodeids", counted_nodeids)
     monkeypatch.setattr(
         classification_module, "repository_content_identity", counted_identity
     )

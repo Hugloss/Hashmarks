@@ -237,6 +237,12 @@ def test_shared_policy_requires_full_suite(repository: tuple[Path, str]) -> None
         "hashmarks/codemap/engine.py",
         "scripts/ci_full_shards.py",
         "scripts/release_contract.py",
+        "hashmarks/qualification_handoff.py",
+        "hashmarks/_development/isolation_nodeids.py",
+        "hashmarks/_development/repository_content_identity.py",
+        "hashmarks/_development/qualification_economics.py",
+        "hashmarks/test_shards.py",
+        "scripts/qualification_economics.py",
         "scripts/host_qualification/mcp_gate.py",
     ],
 )

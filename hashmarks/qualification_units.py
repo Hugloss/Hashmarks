@@ -1,15 +1,13 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import re
 from collections import defaultdict
 from collections.abc import Mapping, Sequence
-from typing import TYPE_CHECKING, TypedDict
+from typing import TYPE_CHECKING
 
 from ._version import __version__
 from .producer_identity import native_producer_implementation_identity
-from .qualification_classification import classify_nodeids
 from .qualification_handoff import (
     HANDOFF_SCHEMA,
     UNIT_SCHEMA,
@@ -22,9 +20,10 @@ from .qualification_handoff import (
     _unit_reasons,
     _valid_sha256_identity,
     node_membership_identity,
-    validate_native_qualification_handoff,
 )
-from .test_shards import _nodeids
+from .qualification_handoff import (
+    validate_native_qualification_handoff as validate_native_qualification_handoff,
+)
 from .validation_inputs import require_mapping_for_validation
 
 if TYPE_CHECKING:
@@ -126,18 +125,27 @@ def _qualification_owner_units_from_classification(
     return tuple(sorted(units, key=lambda row: str(row["name"])))
 
 
-def qualification_owner_units(root: Path) -> tuple[dict[str, object], ...]:
+def _qualification_snapshot(
+    root: Path,
+) -> tuple[dict[str, object], tuple[dict[str, object], ...]]:
+    """Only construction and live rebinding need developer test discovery."""
+    from ._development.test_shards import _nodeids
+    from .qualification_classification import classify_nodeids
+
     root = root.resolve()
     all_nodes = tuple(nodeid for nodeid, _weight in _nodeids(root))
     classification = classify_nodeids(root, all_nodes)
-    return _qualification_owner_units_from_classification(all_nodes, classification)
+    return classification, _qualification_owner_units_from_classification(
+        all_nodes, classification
+    )
+
+
+def qualification_owner_units(root: Path) -> tuple[dict[str, object], ...]:
+    return _qualification_snapshot(root)[1]
 
 
 def qualification_owner_plan(root: Path) -> dict[str, object]:
-    root = root.resolve()
-    all_nodes = tuple(nodeid for nodeid, _weight in _nodeids(root))
-    classification = classify_nodeids(root, all_nodes)
-    units = _qualification_owner_units_from_classification(all_nodes, classification)
+    classification, units = _qualification_snapshot(root)
     nodeids: list[str] = []
     for unit in units:
         members = unit["nodeids"]
