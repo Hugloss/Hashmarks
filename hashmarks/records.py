@@ -7,6 +7,7 @@ never import CodeMap or storage modules.
 
 from __future__ import annotations
 
+from collections.abc import Iterator
 from dataclasses import dataclass, field
 from enum import Enum
 from typing import Any
@@ -173,6 +174,17 @@ class DerivedNode:
             "input_identities": list(self.input_identities),
             "producer": self.producer,
         }
+
+
+@dataclass(frozen=True, slots=True)
+class DerivedFileNodes:
+    """Keep the exact input with its projections until publication, never on disk."""
+
+    artifact: ParsedArtifact
+    values: tuple[DerivedNode, DerivedNode, DerivedNode, DerivedNode, DerivedNode]
+
+    def __iter__(self) -> Iterator[DerivedNode]:
+        return iter(self.values)
 
 
 @dataclass(frozen=True)

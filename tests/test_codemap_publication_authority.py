@@ -10,7 +10,7 @@ from contract_assertions import assert_object
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.indexing_lifecycle import _DiscoveredFile, _SyncIdentity
 from hashmarks.codemap.model import SyncResult
-from hashmarks.records import EvidenceVisibility, ParsedArtifact
+from hashmarks.records import DerivedFileNodes, EvidenceVisibility, ParsedArtifact
 
 
 def _write_repository(root: Path, *, symbol: str) -> Path:
@@ -286,6 +286,7 @@ class _LazyRefreshHarness:
             path: str,
             artifact: ParsedArtifact,
             *,
+            nodes: DerivedFileNodes,
             module_name: str | None,
             visibility: EvidenceVisibility,
             index_surface: str = "other",
@@ -293,6 +294,7 @@ class _LazyRefreshHarness:
             value = original_set_file(
                 path,
                 artifact,
+                nodes=nodes,
                 module_name=module_name,
                 visibility=visibility,
                 index_surface=index_surface,
@@ -352,3 +354,73 @@ def test_lazy_path_refresh_publishes_row_generation_and_fingerprint_atomically(
         harness.release.set()
         thread.join(timeout=1)
         harness.close()
+
+
+def test_store_rejects_nodes_for_a_different_member_or_artifact(tmp_path: Path) -> None:
+    from dataclasses import replace
+
+    from hashmarks.codemap.derived import derive_file_nodes
+    from hashmarks.codemap.parsers import parse_source
+
+    artifact = parse_source("def f(): pass", file_digest="test", language="python")
+    with CodeMap(tmp_path, artifact_db=tmp_path / "artifacts.db") as cm:
+        for nodes in (
+            derive_file_nodes("other.py", artifact),
+            derive_file_nodes("a.py", replace(artifact, outline="different")),
+        ):
+            with pytest.raises(ValueError, match="path and artifact"):
+                cm.store.set_file(
+                    "a.py",
+                    artifact,
+                    nodes=nodes,
+                    module_name="a",
+                    visibility=EvidenceVisibility.SOURCE,
+                )
+        assert not cm.store.paths()
+        assert cm.store.derived_nodes() == []
+
+
+@pytest.mark.parametrize("bulk", [False, True])
+def test_failure_during_derived_insert_preserves_published_generation(
+    tmp_path: Path, bulk: bool
+) -> None:
+    import sqlite3
+    from contextlib import nullcontext
+
+    from hashmarks.codemap.derived import derive_file_nodes
+    from hashmarks.codemap.parsers import parse_source
+
+    def snapshot(cm: CodeMap) -> tuple:
+        return cm.store.generation(), {
+            table: tuple(map(tuple, cm.store._db.execute(f"SELECT * FROM {table}")))
+            for table in ("file_map", "symbol", "edge", "lexical", "derived_node")
+        }
+
+    root = tmp_path / "repo"
+    _write_repository(root, symbol="before_owner")
+    db = tmp_path / "artifacts.db"
+    with CodeMap(root, artifact_db=db) as cm:
+        cm.index.sync()
+        before = snapshot(cm)
+        cm.store._db.execute(
+            """CREATE TEMP TRIGGER fail_nodes BEFORE INSERT ON derived_node
+               WHEN NEW.kind = 'lexical_surface'
+               BEGIN SELECT RAISE(ABORT, 'partial write'); END"""
+        )
+        artifact = parse_source(
+            "def changed(): return other()", file_digest="next", language="python"
+        )
+        path = "src/owner.py"
+        with pytest.raises(sqlite3.IntegrityError, match="partial write"):
+            with cm.store.bulk_file_writes() if bulk else nullcontext():
+                cm.store.set_file(
+                    path,
+                    artifact,
+                    nodes=derive_file_nodes(path, artifact),
+                    module_name="owner",
+                    visibility=EvidenceVisibility.SOURCE,
+                )
+        assert not cm.store._db.in_transaction
+        assert snapshot(cm) == before
+    with CodeMap(root, artifact_db=db) as reopened:
+        assert snapshot(reopened) == before

@@ -2102,17 +2102,19 @@ def test_bulk_file_writes_commit_completed_chunks_and_rollback_only_current_chun
 
     with pytest.raises(RuntimeError, match="stop-current-chunk"):
         with store.bulk_file_writes(batch_size=2):
+            alpha = artifact("alpha")
             store.set_file(
                 "a.py",
-                artifact("alpha"),
-                nodes=derive_file_nodes("a.py", artifact("alpha")),
+                alpha,
+                nodes=derive_file_nodes("a.py", alpha),
                 module_name="a",
                 visibility=EvidenceVisibility.SOURCE,
             )
+            beta = artifact("beta")
             store.set_file(
                 "b.py",
-                artifact("beta"),
-                nodes=derive_file_nodes("b.py", artifact("beta")),
+                beta,
+                nodes=derive_file_nodes("b.py", beta),
                 module_name="b",
                 visibility=EvidenceVisibility.SOURCE,
             )
@@ -2127,10 +2129,11 @@ def test_bulk_file_writes_commit_completed_chunks_and_rollback_only_current_chun
             finally:
                 observer.close()
 
+            gamma = artifact("gamma")
             store.set_file(
                 "c.py",
-                artifact("gamma"),
-                nodes=derive_file_nodes("c.py", artifact("gamma")),
+                gamma,
+                nodes=derive_file_nodes("c.py", gamma),
                 module_name="c",
                 visibility=EvidenceVisibility.SOURCE,
             )

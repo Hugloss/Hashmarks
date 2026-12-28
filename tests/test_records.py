@@ -25,6 +25,11 @@ from hashmarks.records import (
 )
 
 
+def _assert_frozen(record: object, field: str) -> None:
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        setattr(record, field, 11)
+
+
 def test_records_is_the_sole_defining_owner() -> None:
     for name in (
         "EvidenceVisibility",
@@ -41,7 +46,7 @@ def test_records_is_the_sole_defining_owner() -> None:
     ):
         assert getattr(records, name).__module__ == "hashmarks.records"
     assert FacadeVisibility is EvidenceVisibility
-    assert SearchHit.__dataclass_params__.frozen
+    _assert_frozen(SearchHit("a.py", 1.0, "symbol"), "score")
 
 
 def test_qualified_symbol_span_requires_ordered_native_lines() -> None:
@@ -71,8 +76,7 @@ def test_parsed_artifact_round_trip_preserves_schema_and_fields() -> None:
         2,
     ]
     assert artifact.binding() == ArtifactBinding("key", "digest", "python", "parser")
-    with pytest.raises(dataclasses.FrozenInstanceError):
-        artifact.full_tokens = 11  # type: ignore[misc]
+    _assert_frozen(artifact, "full_tokens")
 
 
 def test_derived_node_identity_and_producer_are_stable() -> None:
@@ -94,5 +98,4 @@ def test_graph_records_preserve_constructors_and_defaults() -> None:
     assert ProjectNode("p", "k", ".", "m", "prod").metadata == {}
     assert ProjectEdge("a", "b", "dep", "native", "prod").producer == "prod"
     assert NativeFileEdge("a", "b", "import", "native", "prod").specifier is None
-    with pytest.raises(dataclasses.FrozenInstanceError):
-        LexicalRecord("t", 1).line = 2  # type: ignore[misc]
+    _assert_frozen(LexicalRecord("t", 1), "line")

@@ -5,7 +5,7 @@ import sqlite3
 import threading
 import time
 from collections.abc import Generator, Iterable
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import AbstractContextManager
 from pathlib import Path
 from typing import cast
 
@@ -87,34 +87,6 @@ def _decode_artifact(
         lexical=tuple(lexical),
         parse_error=parse_error,
     )
-
-
-def _stored_span(start: object, end: object) -> tuple[int, int]:
-    """Prevent SQLite affinity from turning invalid producer values into spans.
-
-    The artifact retains the original coordinates. The workspace projection keeps
-    the symbol with an invalid span for its qualification owner. Both endpoints
-    use zero so range queries cannot treat a partially preserved span as a match.
-    """
-    span = qualified_symbol_span(start, end)
-    # sqlite3 binds INTEGER values as signed 64-bit numbers.
-    return span if span is not None and span[1] <= 2**63 - 1 else (0, 0)
-
-
-def _stored_columns(start: object, end: object) -> tuple[int | None, int | None]:
-    """Keep absent columns distinct from malformed producer byte coordinates."""
-    if start is None and end is None:
-        return None, None
-    if (
-        type(start) is int
-        and type(end) is int
-        and 0 <= start <= 2**63 - 1
-        and 0 <= end <= 2**63 - 1
-    ):
-        return start, end
-    # The artifact retains the original values; NULL would grant whole-line
-    # source authority. Source qualifies the remaining geometry against bytes.
-    return -1, -1
 
 
 class ArtifactStore:

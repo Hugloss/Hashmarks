@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+from random import Random
 from typing import TYPE_CHECKING
 
 import pytest
@@ -250,79 +252,21 @@ def test_derived_graph_revalidates_exact_path_after_unsignaled_rewrite(
 def _index_snapshot(codemap: CodeMap) -> dict:
     """Comparable semantic state, excluding timings and generation counters."""
     store = codemap.store
-    files: dict[str, tuple] = {}
-    symbols: dict[str, tuple] = {}
-    edges: dict[str, tuple] = {}
-    lexical: dict[str, tuple] = {}
-    derived: dict[str, tuple] = {}
-    for path in sorted(store.paths()):
-        row = dict(store.file_row(path))
-        files[path] = (
-            row["file_digest"],
-            row["artifact_key"],
-            row["language"],
-            row["module_name"],
-            row["evidence_visibility"],
-            row["outline"],
-            row["parse_error"],
-            row["index_surface"],
-            row["full_tokens"],
-            row["lexical_count"],
+    # Compare complete tables independently. Iterating only admitted paths
+    # would hide a stale lexical, relationship or derived row after deletion.
+    tables = {
+        "files": "file_map",
+        "symbols": "symbol",
+        "edges": "edge",
+        "lexical": "lexical",
+        "derived": "derived_node",
+    }
+    rows = {
+        key: tuple(
+            sorted(map(tuple, store._db.execute(f"SELECT * FROM {table}")), key=repr)
         )
-        symbols[path] = tuple(
-            sorted(
-                (
-                    s["name"],
-                    s["qualname"],
-                    s["kind"],
-                    s["signature"],
-                    s["start_line"],
-                    s["end_line"],
-                    s["signature_tokens"],
-                    s["body_tokens"],
-                    s["parent"],
-                    s["start_byte_column"],
-                    s["end_byte_column"],
-                )
-                for s in store.symbols_for_path(path)
-            )
-        )
-        # Sources may be None; repr keeps the order deterministic.
-        edges[path] = tuple(
-            sorted(
-                (
-                    (
-                        e["source"],
-                        e["kind"],
-                        e["target"],
-                        e["target_short"],
-                        e["line"],
-                        e["confidence"],
-                    )
-                    for e in store.edges_from(path)
-                ),
-                key=repr,
-            )
-        )
-        lexical[path] = tuple(
-            sorted(
-                tuple(row)
-                for row in store._db.execute(
-                    "SELECT token, line FROM lexical WHERE path=?", (path,)
-                ).fetchall()
-            )
-        )
-        derived[path] = tuple(
-            sorted(
-                (
-                    node["kind"],
-                    node["identity"],
-                    tuple(node["dependencies"]),
-                    tuple(node["input_identities"]),
-                )
-                for node in store.derived_nodes(path)
-            )
-        )
+        for key, table in tables.items()
+    }
     queries = {
         name: tuple(
             (row["path"], row["qualname"], row["start_line"], row["end_line"])
@@ -332,11 +276,7 @@ def _index_snapshot(codemap: CodeMap) -> dict:
     }
     return {
         "paths": sorted(store.paths()),
-        "files": files,
-        "symbols": symbols,
-        "edges": edges,
-        "lexical": lexical,
-        "derived": derived,
+        **rows,
         "queries": queries,
     }
 
@@ -381,9 +321,16 @@ def _exercise_incremental_sequence(codemap: CodeMap, ws: Path, tmp_path: Path) -
         )
 
     api_before: dict[str, dict] = {}
-    steps: list[tuple[str, object, object, object]] = [
+    steps: list[
+        tuple[
+            str,
+            Callable[[], object] | None,
+            list[str] | None,
+            Callable[[], bool] | None,
+        ]
+    ] = [
         ("initial", None, None, None),
-        ("repeated", None, None, None),
+        ("repeated", None, ["core.py", "api.py"], None),
         (
             "body-only",
             lambda: api.write_text(
@@ -468,12 +415,44 @@ def test_parity_comparison_detects_stale_row_or_coordinate(
     with CodeMap(ws) as codemap:
         codemap.index.sync()
         snapshot = _index_snapshot(codemap)
-    stale_coordinate = {**snapshot, "symbols": {"core.py": ()}}
-    with pytest.raises(AssertionError, match="stale-coordinate"):
-        _assert_index_parity(snapshot, stale_coordinate, step="stale-coordinate")
-    stale_path = {**snapshot, "paths": ["core.py", "ghost.py"]}
-    with pytest.raises(AssertionError, match="stale-path"):
-        _assert_index_parity(snapshot, stale_path, step="stale-path")
+        codemap.store._db.execute("UPDATE symbol SET start_line = 999")
+        with pytest.raises(AssertionError, match="stale-coordinate: symbols"):
+            _assert_index_parity(
+                _index_snapshot(codemap), snapshot, step="stale-coordinate"
+            )
+        codemap.store._db.rollback()
+        codemap.store._db.execute("INSERT INTO lexical VALUES ('ghost.py', 'ghost', 1)")
+        with pytest.raises(AssertionError, match="stale-path: lexical"):
+            _assert_index_parity(_index_snapshot(codemap), snapshot, step="stale-path")
+
+
+@pytest.mark.parametrize("seed", [31, 57])
+def test_seeded_member_changes_match_clean_rebuild(tmp_path: Path, seed: int) -> None:
+    rng = Random(seed)
+    ws = tmp_path / "repo"
+    ws.mkdir()
+    with CodeMap(
+        ws, state_dir=tmp_path / "state", artifact_db=tmp_path / "artifacts.db"
+    ) as cm:
+        cm.index.sync()
+        for i in range(12):
+            name = rng.choice(("value", "public", "extra"))
+            member = ws / f"{name}.py"
+            if member.exists() and rng.choice((True, False)):
+                member.unlink()
+            else:
+                target = rng.choice(("value", "public", "extra"))
+                member.write_text(
+                    "\n" * rng.randrange(3)
+                    + f"def {name}():\n    return {target}({i})\n"
+                )
+            cm.index.sync([member.name])
+            step = f"{seed}-{i}-{member.name}"
+            _assert_index_parity(
+                _index_snapshot(cm),
+                _clean_rebuild_snapshot(ws, tmp_path, step),
+                step=step,
+            )
 
 
 def test_derived_graph_obeys_live_context_policy_before_exposing_nodes(

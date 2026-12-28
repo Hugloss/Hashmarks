@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import hashlib
 import json
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from hashmarks.records import DerivedNode
+from hashmarks.records import DerivedFileNodes, DerivedNode
 
 if TYPE_CHECKING:
     from hashmarks.records import ParsedArtifact
@@ -19,7 +19,7 @@ def _identity(domain: str, value: object) -> str:
     )
 
 
-def derive_file_nodes(path: str, artifact: ParsedArtifact) -> tuple[DerivedNode, ...]:
+def derive_file_nodes(path: str, artifact: ParsedArtifact) -> DerivedFileNodes:
     """Derive stable semantic surfaces without changing retrieval behavior.
 
     A node identity represents the *derived value*, while input_identities record
@@ -89,4 +89,6 @@ def derive_file_nodes(path: str, artifact: ParsedArtifact) -> tuple[DerivedNode,
     lexical = DerivedNode(
         path, "lexical_surface", lexical_id, (content.node_id,), (content.identity,)
     )
-    return (content, symbols, relationships, outline, lexical)
+    return DerivedFileNodes(
+        artifact, (content, symbols, relationships, outline, lexical)
+    )

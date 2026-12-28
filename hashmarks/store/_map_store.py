@@ -3,20 +3,15 @@ from __future__ import annotations
 import json
 import sqlite3
 import threading
-import time
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import contextmanager
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 
 from hashmarks.paths import canonical_host_path
 from hashmarks.records import (
-    ArtifactBinding,
-    EdgeRecord,
     EvidenceVisibility,
-    LexicalRecord,
     ParsedArtifact,
-    SymbolRecord,
     qualified_symbol_span,
 )
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
@@ -26,7 +21,7 @@ from ._queries import WorkspaceMapQueryMixin, _DecodedSymbols, configure_symbol_
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
-    from hashmarks.records import DerivedNode, NativeFileEdge, ProjectEdge, ProjectNode
+    from hashmarks.records import DerivedFileNodes, ProjectEdge, ProjectNode
 
 
 class _NativeFileEdge(Protocol):
@@ -60,73 +55,6 @@ class RepositoryIndexEconomics(TypedDict):
 
 class WorkspaceStateMismatchError(ValueError):
     """Raised when durable CodeMap state belongs to a different workspace."""
-
-
-def _symbol_from(value: dict[str, object]) -> SymbolRecord:
-    lines = value.get("lines")
-    if not isinstance(lines, list) or len(lines) != 2:
-        lines = [0, 0]
-    # Cache transport preserves raw coordinates for their qualification owners.
-    return SymbolRecord(
-        name=str(value["name"]),
-        qualname=str(value["qualname"]),
-        kind=str(value["kind"]),
-        signature=str(value["signature"]),
-        start_line=cast("int", lines[0]),
-        end_line=cast("int", lines[1]),
-        signature_tokens=int(cast(int, value.get("signature_tokens", 0))),
-        body_tokens=int(cast(int, value.get("body_tokens", 0))),
-        parent=None if value.get("parent") is None else str(value["parent"]),
-        start_byte_column=cast("int | None", value.get("start_byte_column")),
-        end_byte_column=cast("int | None", value.get("end_byte_column")),
-    )
-
-
-def _decoded_edges(
-    rows: Iterable[dict[str, object]], *, binding_only: bool
-) -> Generator[EdgeRecord, None, None]:
-    for row in rows:
-        source = None if row.get("source") is None else str(row["source"])
-        kind, target = str(row["kind"]), str(row["target"])
-        line = None if row.get("line") is None else int(cast(int, row["line"]))
-        confidence = str(row.get("confidence", "static"))
-        if not binding_only:
-            yield EdgeRecord(source, kind, target, line, confidence)
-
-
-def _decode_artifact(
-    payload: str, *, binding_only: bool
-) -> ParsedArtifact | ArtifactBinding:
-    """Run every conversion even when only retaining identity fields."""
-    value = json.loads(payload)
-    key, digest = str(value["artifact_key"]), str(value["file_digest"])
-    language, parser = str(value["language"]), str(value["parser"])
-    full_tokens = int(value["full_tokens"])
-    outline = str(value.get("outline", ""))
-    symbols = tuple(_symbol_from(item) for item in value.get("symbols", []))
-    edges = tuple(_decoded_edges(value.get("edges", []), binding_only=binding_only))
-    lexical: list[LexicalRecord] = []
-    for item in value.get("lexical", []):
-        token, line = str(item["token"]), int(item["line"])
-        if not binding_only:
-            lexical.append(LexicalRecord(token, line))
-    parse_error = (
-        None if value.get("parse_error") is None else str(value["parse_error"])
-    )
-    if binding_only:
-        return ArtifactBinding(key, digest, language, parser)
-    return ParsedArtifact(
-        artifact_key=key,
-        file_digest=digest,
-        language=language,
-        parser=parser,
-        full_tokens=full_tokens,
-        outline=outline,
-        symbols=symbols,
-        edges=edges,
-        lexical=tuple(lexical),
-        parse_error=parse_error,
-    )
 
 
 def _stored_span(start: object, end: object) -> tuple[int, int]:
@@ -780,11 +708,13 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         path: str,
         artifact: ParsedArtifact,
         *,
-        nodes: tuple[DerivedNode, ...],
+        nodes: DerivedFileNodes,
         module_name: str | None,
         visibility: EvidenceVisibility,
         index_surface: str = "other",
     ) -> dict[str, tuple[str, ...]]:
+        if nodes.artifact is not artifact or any(node.path != path for node in nodes):
+            raise ValueError("derived nodes must match the published path and artifact")
         # The caller derives nodes once from the admitted artifact. The
         # previous-node comparison runs under the write lock/transaction so
         # the read, classification and publication cannot observe a torn
@@ -793,7 +723,7 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
             bulk_write = self._bulk_file_write_batch_size > 0
             owns_transaction = not self._db.in_transaction
             if owns_transaction:
-                self._db.execute("BEGIN")
+                self._db.execute("BEGIN IMMEDIATE")
             try:
                 old_nodes = {row["kind"]: row for row in self.derived_nodes(path)}
                 changed_kinds = tuple(

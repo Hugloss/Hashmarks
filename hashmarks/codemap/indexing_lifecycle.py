@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
-from hashmarks.records import EvidenceVisibility, ParsedArtifact
+from hashmarks.records import DERIVED_GRAPH_SCHEMA, EvidenceVisibility, ParsedArtifact
 from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from . import repository_file_discovery
@@ -1334,7 +1334,7 @@ class RepositoryIndex(IndexWatchMixin):
                 "CodeMap generation changed during derived graph observation"
             )
         return {
-            "schema": "hashmarks.codemap-derived-graph.v1",
+            "schema": DERIVED_GRAPH_SCHEMA,
             "generation": generation,
             "path": normalized,
             "nodes": nodes,
