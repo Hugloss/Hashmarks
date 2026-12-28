@@ -19,18 +19,11 @@ from .repository_domains import is_test_path
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+from .dotted_name import dotted_name as _call_name
+
 _DYNAMIC_SPEC = "spec_from_file_location"
 _DYNAMIC_MODULE = "module_from_spec"
 _DYNAMIC_EXEC = "exec_module"
-
-
-def _call_name(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        prefix = _call_name(node.value)
-        return f"{prefix}.{node.attr}" if prefix else node.attr
-    return None
 
 
 def _path_call_args(value: ast.Call) -> tuple[ast.AST, ...]:

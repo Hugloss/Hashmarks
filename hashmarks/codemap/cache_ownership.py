@@ -15,17 +15,10 @@ from hashmarks.python_ast_cache import parse_python_ast
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
+from .dotted_name import dotted_name as _call_name
+
 _CACHE_FACTORIES = {"lru_cache", "cache", "cached_property"}
 _CACHE_NAME_TOKENS = ("cache", "memo", "registry", "singleton", "pool")
-
-
-def _call_name(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        left = _call_name(node.value)
-        return f"{left}.{node.attr}" if left else node.attr
-    return None
 
 
 def _looks_cache_name(name: str) -> bool:

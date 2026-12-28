@@ -15,16 +15,9 @@ from hashmarks.python_ast_cache import parse_python_ast
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
+from .dotted_name import dotted_name as _dotted
+
 _INVALIDATION_METHODS = {"cache_clear", "clear", "invalidate", "invalidate_all"}
-
-
-def _dotted(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        left = _dotted(node.value)
-        return f"{left}.{node.attr}" if left else node.attr
-    return None
 
 
 def _resolve_relative_module(
