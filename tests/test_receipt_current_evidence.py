@@ -58,6 +58,69 @@ def test_retained_reference_reports_rewrite(tmp_path: Path) -> None:
         surface.close()
 
 
+def test_retained_reference_reports_delete_and_rename(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
+    try:
+        identity = _baseline(surface)
+        (repo / "owner.py").unlink()
+        (repo / "renamed.py").write_text(
+            "def owner():\n    return 1\n", encoding="utf-8"
+        )
+        delta = surface.post_change(
+            "change owner behavior",
+            ["owner.py", "renamed.py"],
+            {"source_evidence_identity": identity},
+        )
+        states = {row["path"]: row["state"] for row in delta["path_changes"]}
+        assert states.get("owner.py") in {"deleted", "removed", "changed"}
+        assert states.get("renamed.py") in {"added", "new", "changed"}
+    finally:
+        surface.close()
+
+
+def test_retained_reference_ignores_outside_scope_edits(tmp_path: Path) -> None:
+    repo = _repo(tmp_path)
+    surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
+    try:
+        identity = _baseline(surface)
+        (repo / "other.py").write_text(
+            "def other():\n    return 99\n", encoding="utf-8"
+        )
+        delta = surface.post_change(
+            "change owner behavior",
+            ["owner.py"],
+            {"source_evidence_identity": identity},
+        )
+        assert delta["scope"] == "changed-paths-only"
+        assert all(row["path"] == "owner.py" for row in delta["path_changes"])
+    finally:
+        surface.close()
+
+
+def test_retained_reference_evicted_after_four_newer_baselines(
+    tmp_path: Path,
+) -> None:
+    repo = _repo(tmp_path)
+    surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
+    try:
+        first = _baseline(surface)
+        for index in range(4):
+            evidence = surface.task_evidence(
+                f"change owner behavior variant {index}", token_budget=256
+            )
+            assert evidence["evidence_packet_identity"] != first
+        with pytest.raises(McpSurfaceError) as failure:
+            surface.post_change(
+                "change owner behavior",
+                ["owner.py"],
+                {"source_evidence_identity": first},
+            )
+        assert failure.value.reason == "stale-or-foreign-evidence"
+    finally:
+        surface.close()
+
+
 def test_retained_reference_rejects_unknown_identity(tmp_path: Path) -> None:
     repo = _repo(tmp_path)
     surface = HashmarksMcpSurface(str(repo), state_dir=str(tmp_path / "state"))
