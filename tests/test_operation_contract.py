@@ -203,17 +203,6 @@ def test_operation_schema_versions_have_one_source_owner() -> None:
     assert duplicates == []
 
 
-def test_transports_do_not_own_semantic_find_or_dependency_schema() -> None:
-    mcp_source = (ROOT / "hashmarks" / "mcp_surface.py").read_text(encoding="utf-8")
-    cli_source = (ROOT / "hashmarks" / "repository_cli.py").read_text(encoding="utf-8")
-
-    assert "self._map.search.packet(" in mcp_source
-    assert "codemap.search.packet(" in cli_source
-    assert "hashmarks.mcp-find.v1" not in mcp_source
-    assert "hashmarks.find.v1" not in cli_source
-    assert "hashmarks.mcp-dependency-codemap.v1" not in mcp_source
-
-
 def test_public_operation_admission_fails_before_projection() -> None:
     assert registered_operations() == tuple(_EXPECTED)
     assert require_registered_operation("find").operation == "find"

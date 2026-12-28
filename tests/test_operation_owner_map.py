@@ -35,7 +35,7 @@ _MODE_OWNERS = {
         "initial": "task_evidence_initial:initial_response",
     },
     "dependency_codemap": {
-        "observation": "dependency_resolution_evidence:observe",
+        "observation": "dependency_resolution_evidence:codemap",
         "explain": "dependency_resolution_derivation:explain",
         "compare": "dependency_resolution_delta:delta",
     },
@@ -69,7 +69,7 @@ _MODE_OWNERS = {
     },
     "navigation_profile": {
         "default": "navigation_profile:navigation_profile",
-        "diagnostics": "navigation_profile:navigation_profile",
+        "diagnostics": "navigation_diagnostics:diagnosed_profile",
     },
     "structural_locality_delta": {
         "default": "structural_locality_delta:structural_locality_delta",
