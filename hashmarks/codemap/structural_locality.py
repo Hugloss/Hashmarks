@@ -48,6 +48,8 @@ from .structural_locality_model import (
     LocalityNode,
     LocalityNodeFacts,
     LocalityVerification,
+    _body_without_docstring,
+    _symbol_id,
     locality_coordinate,
     locality_dimensions,
     locality_identity,
@@ -74,17 +76,6 @@ _LOCALITY_SYMBOL_CANDIDATE_LIMIT = 64
 class _NamedSymbolCandidateEvidence:
     rows: list[dict[str, object]]
     complete: bool
-
-
-def _symbol_id(row: Mapping[str, object]) -> str:
-    return f"{row['path']}::{row['qualname']}"
-
-
-def _body_without_docstring(
-    node: ast.FunctionDef | ast.AsyncFunctionDef,
-) -> list[ast.stmt]:
-    start = 1 if ast.get_docstring(node, clean=False) is not None else 0
-    return node.body[start:]
 
 
 def _is_call_value(node: ast.AST | None) -> bool:

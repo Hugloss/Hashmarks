@@ -33,8 +33,7 @@ from .python_ast import identifier_terms, module_binding_names
 from .python_binding_scope import function_defaults
 from .repository_source import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
-from .structural_locality import _symbol_id
-from .structural_locality_model import locality_target_parts
+from .structural_locality_model import _symbol_id, locality_target_parts
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence

@@ -1155,57 +1155,6 @@ KNOWN_CYCLE_INVENTORY = {
     ),
     frozenset(
         {
-            "hashmarks.codemap.navigation_body_shape",
-            "hashmarks.codemap.navigation_overlap",
-            "hashmarks.codemap.navigation_profile",
-            "hashmarks.codemap.structural_locality",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.navigation_body_shape",
-                "hashmarks.codemap.structural_locality",
-                "_body_without_docstring",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.navigation_body_shape",
-                "BodySyntaxObservation",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.navigation_body_shape",
-                "observe_python_body",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.structural_locality",
-                "_symbol_id",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "navigation_overlap",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "validate_overlap_file_limit",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "validate_overlap_preview",
-            ),
-            (
-                "hashmarks.codemap.structural_locality",
-                "hashmarks.codemap.navigation_profile",
-                "navigation_profile",
-            ),
-        }
-    ),
-    frozenset(
-        {
             "hashmarks.codemap.repository_intelligence_query",
             "hashmarks.evidence_presentation",
         }
