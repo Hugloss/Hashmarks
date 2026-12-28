@@ -195,9 +195,10 @@ class ParsedArtifactReadReuse:
         self._payload_chars += delta
         self._retained += 1
 
-    def economics(self, db: sqlite3.Connection) -> dict[str, int]:
+    def economics(self, db: sqlite3.Connection | None) -> dict[str, int]:
         """Return source-free cache occupancy and hit/miss accounting."""
-        self._observe(db)
+        if db is not None:
+            self._observe(db)
         return {
             "entries": len(self._artifacts),
             "payload_chars": self._payload_chars,

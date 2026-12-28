@@ -205,3 +205,41 @@ def test_caller_overrides_bypass_default_artifact_db(
     with CodeMap(repo, state_dir=tmp_path / "state", artifact_db=artifact_db) as cm:
         assert cm.artifacts.db_path == canonical_host_path(artifact_db)
         assert cm.artifacts.db_path != default_artifact_db(repo)
+
+
+def test_status_reader_sees_sibling_first_write_without_creating_a_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    repo = _repo(tmp_path)
+    sibling = tmp_path / "sibling"
+    _git(repo, "worktree", "add", "-q", "--detach", str(sibling), "HEAD")
+    with CodeMap(repo) as reader:
+        assert reader.index.status()["artifact_count"] == 0
+        assert reader.artifacts.decoded_reuse_economics()["entries"] == 0
+        assert not cache.exists()
+        with CodeMap(sibling) as writer:
+            assert writer.index.sync().parsed_artifacts == 1
+        assert reader.index.status()["artifact_count"] == 1
+        result = reader.index.sync()
+        assert result.reused_artifacts == result.base_snapshot_reused == 1
+        assert reader.source.symbol("alpha")["matches"]
+    assert len(list(cache.rglob("artifacts.sqlite3"))) == 1
+
+
+def test_ephemeral_clean_git_sync_leaves_no_shared_cache(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    repo = _repo(tmp_path)
+    with CodeMap.ephemeral(repo) as cm:
+        state = cm.state_dir
+        assert cm.index.sync().base_identity == _git(repo, "rev-parse", "HEAD^{tree}")
+        assert cm.source.symbol("alpha")["matches"]
+    assert not state.exists()
+    assert not cache.exists()
+    assert not (repo / ".hashmarks").exists()

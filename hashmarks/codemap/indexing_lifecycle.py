@@ -3,7 +3,6 @@ from __future__ import annotations
 import contextlib
 import hashlib
 import json
-import os
 import sqlite3
 import time
 from bisect import bisect_left
@@ -11,7 +10,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from hashmarks.cache_retention import cache_directory_lock
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
@@ -19,7 +17,7 @@ from hashmarks.records import DERIVED_GRAPH_SCHEMA, EvidenceVisibility, ParsedAr
 from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from . import repository_file_discovery
-from .cache_locations import default_base_snapshot
+from .cache_locations import default_base_snapshot, write_base_snapshot
 from .derived import derive_file_nodes
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
@@ -268,6 +266,8 @@ class RepositoryIndex(IndexWatchMixin):
         self.store = store
         self.file_store = file_store
         self.artifacts = artifacts
+        # A state-local store (including CodeMap.ephemeral) has a private lifetime.
+        self._share_bases = not artifacts.db_path.is_relative_to(self.state_dir)
         self.range_provider = range_provider
         self._observation_source = observation_source
         self._max_index_bytes = int(max_index_bytes)
@@ -616,25 +616,20 @@ class RepositoryIndex(IndexWatchMixin):
     ) -> None:
         """Persist reusable base evidence only for a complete clean-base sync."""
         if not (
-            full
+            self._share_bases
+            and full
             and base_identity is not None
             and overlay_paths == set()
             and skipped == 0
         ):
             return
         snapshot_path = default_base_snapshot(self.workspace, base_identity)
-        payload = {
+        payload: dict[str, object] = {
             "schema": "hashmarks.codemap-base-snapshot.v1",
             "base_identity": base_identity,
             "files": self.store.base_snapshot_files(),
         }
-        data = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
-        key_dir = snapshot_path.parent.parent
-        with cache_directory_lock(key_dir, exclusive=False, create=True):
-            snapshot_path.parent.mkdir(exist_ok=True)
-            temp = snapshot_path.with_suffix(".json.tmp")
-            temp.write_text(data, encoding="utf-8")
-            os.replace(temp, snapshot_path)
+        write_base_snapshot(snapshot_path, payload)
 
     def _sync_economics(
         self,
@@ -765,7 +760,7 @@ class RepositoryIndex(IndexWatchMixin):
             if full and base_identity is not None
             else None
         )
-        if not (full and base_identity is not None and overlay_paths is not None):
+        if not self._share_bases or base_identity is None or overlay_paths is None:
             return _SyncBaseSnapshot(base_identity, overlay_paths, None)
         snapshot_path = default_base_snapshot(self.workspace, base_identity)
         try:

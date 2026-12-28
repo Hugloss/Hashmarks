@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import sys
+import tempfile
 from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import TextIO
@@ -20,10 +21,14 @@ def isolated_repository_caches(
     tmp_path_factory: pytest.TempPathFactory,
 ) -> Iterator[None]:
     """Disposable test repositories must never accumulate in a developer's cache."""
-    cache = tmp_path_factory.mktemp("repository-caches")
-    with pytest.MonkeyPatch.context() as environment:
-        environment.setenv("XDG_CACHE_HOME", str(cache))
-        environment.setenv("LOCALAPPDATA", str(cache))
+    with (
+        tempfile.TemporaryDirectory(
+            dir=tmp_path_factory.getbasetemp(), prefix="repository-caches-"
+        ) as cache,
+        pytest.MonkeyPatch.context() as environment,
+    ):
+        environment.setenv("XDG_CACHE_HOME", cache)
+        environment.setenv("LOCALAPPDATA", cache)
         yield
 
 

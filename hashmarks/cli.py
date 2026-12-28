@@ -348,6 +348,8 @@ def _prune(args: argparse.Namespace) -> int:
     from .state_prune import prune_state_dir
 
     cutoff_time(args.max_age_days, None)
+    if args.keys_from is not None and not args.shared:
+        raise UserFacingError("--keys-from requires --shared")
     if args.shared:
         from .codemap.cache_locations import prune_shared_cache
 
@@ -356,7 +358,13 @@ def _prune(args: argparse.Namespace) -> int:
                 "--shared is separate from --state-dir and --all-under"
             )
         shared = prune_shared_cache(
-            max_age_days=args.max_age_days, dry_run=args.dry_run
+            max_age_days=args.max_age_days,
+            dry_run=args.dry_run,
+            keys=(
+                args.keys_from.read_text(encoding="ascii").splitlines()
+                if args.keys_from is not None
+                else None
+            ),
         )
         _print(
             {
@@ -587,6 +595,12 @@ def _add_identity_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
         "--shared",
         action="store_true",
         help="prune the shared snapshot and artifact cache across repositories",
+    )
+    prune.add_argument(
+        "--keys-from",
+        type=Path,
+        metavar="FILE",
+        help="with --shared, retire only whole caches listed by exact key, one per line",
     )
     prune.add_argument("--dry-run", action="store_true")
     prune.add_argument(
