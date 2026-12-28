@@ -10,6 +10,7 @@ from hashmarks.codemap import CodeMap
 from hashmarks.codemap.parsers import artifact_key_for
 from hashmarks.codemap.providers import TreeSitterRangeProvider
 from hashmarks.codemap.repository_index_store import (
+    _parse_git_overlay_paths,
     default_base_snapshot,
     git_base_identity,
     git_overlay_paths,
@@ -383,3 +384,153 @@ def test_navigation_sync_observes_workspace_without_git_snapshot_accounting(
         assert dirty.overlay_paths == 3
         assert dirty.base_snapshot_reused == 0
         assert cm.structure.navigation_profile(overlap=True) == changed
+
+
+@pytest.mark.parametrize(
+    ("output", "expected"),
+    [
+        (b"", set()),
+        (b" M a.py\0", {"a.py"}),
+        (b" M a.py\0?? new.py\0", {"a.py", "new.py"}),
+        (b" D a.py\0", {"a.py"}),
+        (b"R  renamed.py\0a.py\0", {"renamed.py", "a.py"}),
+        (b"C  copy.py\0orig.py\0", {"copy.py", "orig.py"}),
+        (" M café.py\0".encode(), {"café.py"}),
+    ],
+)
+def test_parse_git_overlay_paths_accepts_complete_records(
+    output: bytes, expected: set[str]
+) -> None:
+    assert _parse_git_overlay_paths(output) == expected
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        b" M a.py",  # final record without its NUL terminator
+        b" M a.py\0 M b.py",  # valid prefix, incomplete final record
+        b"R  renamed.py\0",  # rename destination with no origin
+        b"R  renamed.py",  # rename destination, unterminated
+        b"R  renamed.py\0\0",  # rename with an empty origin
+        b"C  copy.py\0\0",  # copy with an empty origin
+        b" M a.py\0\0 M b.py\0",  # empty record inside a nonempty stream
+        b"\0 M a.py\0",  # leading empty record
+        b"\0",  # lone terminator is an empty record, not empty output
+        b" M\0",  # record too short to carry a path
+    ],
+)
+def test_parse_git_overlay_paths_rejects_incomplete_records(output: bytes) -> None:
+    assert _parse_git_overlay_paths(output) is None
+
+
+def test_parse_git_overlay_paths_still_excludes_state_paths() -> None:
+    assert _parse_git_overlay_paths(
+        b"?? .hashmarks/state.json\0 M a.py\0", state_rel=".hashmarks"
+    ) == {"a.py"}
+
+
+def _stub_git_status(monkeypatch: pytest.MonkeyPatch, stdout: bytes) -> None:
+    real_run = subprocess.run
+
+    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        if isinstance(args, list) and "status" in args:
+            return subprocess.CompletedProcess(args, 0, stdout=stdout, stderr=b"")
+        return real_run(args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+
+
+def test_git_overlay_paths_returns_none_for_truncated_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repo(tmp_path)
+    _stub_git_status(monkeypatch, b" M a.py")
+    assert git_overlay_paths(repo) is None
+
+
+def test_git_overlay_paths_accepts_complete_status(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repo(tmp_path)
+    _stub_git_status(monkeypatch, b" M a.py\0?? new.py\0")
+    assert git_overlay_paths(repo) == {"a.py", "new.py"}
+
+
+def test_unknown_overlay_neither_reads_nor_replaces_clean_base_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap import indexing_lifecycle as lifecycle
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    base = git_base_identity(repo)
+    assert base is not None
+    snapshot = default_base_snapshot(repo, base)
+    with CodeMap(repo) as codemap:
+        codemap.index.sync()
+        assert snapshot.is_file()
+        clean = snapshot.read_bytes()
+        monkeypatch.setattr(lifecycle, "git_base_identity", lambda _ws: base)
+        monkeypatch.setattr(lifecycle, "git_overlay_paths", lambda *a, **k: None)
+        observed = codemap.index._sync_base_snapshot(full=True)
+        assert observed.overlay_paths is None
+        assert observed.payload is None
+        codemap.index._sync_write_base_snapshot(
+            full=True, base_identity=base, overlay_paths=None, skipped=0
+        )
+        assert snapshot.read_bytes() == clean
+
+
+def test_unknown_overlay_write_does_not_mint_base_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    base = git_base_identity(repo)
+    assert base is not None
+    snapshot = default_base_snapshot(repo, base)
+    assert not snapshot.exists()
+    with CodeMap(repo) as codemap:
+        codemap.index._sync_write_base_snapshot(
+            full=True, base_identity=base, overlay_paths=None, skipped=0
+        )
+    assert not snapshot.exists()
+
+
+def test_truncated_status_sync_uses_current_bytes_without_base_snapshot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    base = git_base_identity(repo)
+    assert base is not None
+    snapshot = default_base_snapshot(repo, base)
+    with CodeMap(repo) as codemap:
+        codemap.index.sync()
+        clean = snapshot.read_bytes()
+
+    (repo / "a.py").write_text("def omega():\n    return 1\n", encoding="utf-8")
+
+    real_run = subprocess.run
+
+    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
+        if isinstance(args, list) and "status" in args:
+            # Successful command, nonempty stream holding only an empty
+            # record: unknown overlay, never a proven-clean empty set.
+            return subprocess.CompletedProcess(args, 0, stdout=b"\0", stderr=b"")
+        if isinstance(args, list) and "rev-parse" in args and "HEAD^{tree}" in args:
+            return subprocess.CompletedProcess(
+                args, 0, stdout=(base + "\n").encode(), stderr=b""
+            )
+        return real_run(args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    with CodeMap(repo) as codemap:
+        result = codemap.index.sync()
+        assert result.base_snapshot_reused == 0
+        assert codemap.store.symbol("alpha") == []
+        assert codemap.store.symbol("omega")
+    assert snapshot.read_bytes() == clean

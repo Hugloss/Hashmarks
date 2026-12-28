@@ -137,33 +137,35 @@ def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
 def _parse_git_overlay_paths(
     output: bytes, *, state_rel: str | None = None
 ) -> set[str] | None:
-    out: set[str] = set()
-    records = output.split(b"\0")
+    if not output:
+        return set()
+    # Missing terminator means the final record is incomplete: unknown.
+    if not output.endswith(b"\0"):
+        return None
+    out, records = set(), output[:-1].split(b"\0")
     i = 0
     while i < len(records):
-        record = records[i]
-        i += 1
-        if not record:
-            continue
-        if len(record) < 4:
+        if (i := _add_git_overlay_record(records, i, out)) is None:
             return None
-        status = record[:2]
-        raw = record[3:]
-        # Rename/copy porcelain -z uses an additional NUL-delimited origin path.
-        if b"R" in status or b"C" in status:
-            if i >= len(records):
-                return None
-            origin = records[i]
-            i += 1
-            if origin:
-                out.add(os.fsdecode(origin).replace("\\", "/"))
-        out.add(os.fsdecode(raw).replace("\\", "/"))
     excluded = tuple(value for value in (".hashmarks", state_rel) if value)
     return {
         path
         for path in out
         if not any(path == root or path.startswith(root + "/") for root in excluded)
     }
+
+
+def _add_git_overlay_record(records: list[bytes], i: int, out: set[str]) -> int | None:
+    record, i = records[i], i + 1
+    if not record or len(record) < 4:
+        return None
+    if b"R" in record[:2] or b"C" in record[:2]:
+        if i >= len(records) or not records[i]:
+            return None
+        out.add(os.fsdecode(records[i]).replace("\\", "/"))
+        i += 1
+    out.add(os.fsdecode(record[3:]).replace("\\", "/"))
+    return i
 
 
 def git_overlay_paths(
