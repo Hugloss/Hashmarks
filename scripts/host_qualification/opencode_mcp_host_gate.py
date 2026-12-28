@@ -41,6 +41,7 @@ REPOSITORY_ROOT = Path(__file__).resolve().parents[2]
 if str(REPOSITORY_ROOT) not in sys.path:
     sys.path.insert(0, str(REPOSITORY_ROOT))
 
+from scripts.host_qualification.opencode_catalog import CatalogProbe  # noqa: E402
 from scripts.mcp_host_gate_common import (  # noqa: E402 - import follows standalone script path setup
     HostGateEnvironmentBlocked,
     HostGateError,
@@ -723,46 +724,24 @@ def _selection_result(
     }
 
 
-def _catalog_rows(requests: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    tools = next(
-        (
-            value["tools"]
-            for value in reversed(requests)
-            if isinstance(value.get("tools"), list)
-        ),
-        None,
-    )
-    if tools is None:
-        raise HostGateError("OpenCode did not send a model-facing tool catalog")
-    rows = []
-    for entry in tools:
-        if not isinstance(entry, dict):
-            continue
-        function = entry.get("function", entry)
-        if isinstance(function, dict):
-            rows.append(
-                {
-                    "name": function.get("name"),
-                    "description": function.get("description"),
-                    "parameters": function.get("parameters"),
-                }
-            )
-    return rows
-
-
 def _opencode_model_catalog(
     opencode: str, *, repo: Path, hashmarks: Path
 ) -> dict[str, Any]:
     # OpenCode's /experimental/tool endpoint lists built-ins but omits MCP tools.
     # Capture the actual outgoing model request using a local, non-reasoning endpoint.
-    requests: list[dict[str, Any]] = []
+    probe = CatalogProbe()
 
     class CaptureHandler(BaseHTTPRequestHandler):
         def do_POST(self) -> None:
             length = int(self.headers.get("content-length", "0"))
             body = json.loads(self.rfile.read(length))
-            if isinstance(body, dict):
-                requests.append(body)
+            response = probe.receive(body) if isinstance(body, dict) else None
+            if response is not None:
+                self.send_response(200)
+                self.send_header("Content-Type", "text/event-stream")
+                self.end_headers()
+                self.wfile.write(response)
+                return
             self.send_response(400)
             self.send_header("Content-Type", "application/json")
             self.end_headers()
@@ -825,22 +804,14 @@ def _opencode_model_catalog(
         server.shutdown()
         server.server_close()
         thread.join(timeout=5)
-    if not requests:
+    if not probe.complete:
         return {
             "status": "unavailable",
             "provider": "local-catalog-probe",
-            "reason": "host did not send a model request for the probe provider",
+            "reason": probe.error or "no complete host tool catalog received",
             "tools": [],
         }
-    try:
-        rows = _catalog_rows(requests)
-    except HostGateError:
-        return {
-            "status": "unavailable",
-            "provider": "local-catalog-probe",
-            "reason": "captured request carried no tool catalog",
-            "tools": [],
-        }
+    rows = probe.rows
     names = {row["name"] for row in rows}
     if not EXPECTED_HASHMARKS_TOOLS <= names:
         return {
@@ -852,7 +823,12 @@ def _opencode_model_catalog(
             ),
             "tools": rows,
         }
-    return {"status": "captured", "provider": "local-catalog-probe", "tools": rows}
+    return {
+        "status": "captured",
+        "provider": "local-catalog-probe",
+        "exposure": "code-mode-search" if probe.call_id else "direct",
+        "tools": rows,
+    }
 
 
 def _selection_error(events: list[dict[str, Any]]) -> tuple[str | None, str | None]:
@@ -1162,6 +1138,9 @@ def _selection_diagnostic(
         "manifest_sha256": _selection_manifest_identity(),
         "fixture_sha256": _selection_fixture_identity(),
         "runner_sha256": _sha256(Path(__file__)),
+        "catalog_probe_sha256": _sha256(
+            Path(__file__).with_name("opencode_catalog.py")
+        ),
         "hashmarks_executable": str(executable),
         "hashmarks_executable_sha256": _sha256(executable),
         "hashmarks_mcp_source": _installed_hashmarks_source(executable, project_root),
