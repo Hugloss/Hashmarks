@@ -76,11 +76,17 @@ exposure, scorer or pins together. Requalify before mixing any results.
 ## Matched trials
 
 EvalShot owns the private experiment, order, grading, trial receipts and
-reports. The controller package is validated against the pinned loader.
-Its `experiment.json` digest is
-`8896af1fee895fdfe14a61313bb8ba8e899cfccbddbf479925526d78b6b18a35`.
+reports. The controller package contains eight separately validated suites.
+Its protocol digest is
+`dc7fc0f7d238f74ff1c60271e0071428852d60160328c6650d76cb37b6ad898d`.
 The corresponding file inventory digest is
-`815984a8c7f61b549b522fc9b7caf6396365acd970d32ecdb607be203211ed86`.
+`96f734fb101a3f842e48094e9a8abad1635f2c4f6e596fc4540c396dab1566dc`.
+
+Keep **separate result roots** for CLI cold, CLI warm, MCP cold and MCP
+warm within each split. The pinned reporter pairs by task, agent, trial,
+replicate and context. It omits the condition ID. Pooling raw receipts
+would duplicate bare controls. Pair within each suite first, then combine
+only summaries labeled with their split, interface and cache state.
 
 - Use Codex CLI 0.172.0 with the explicit EvalShot Codex profile
   `gpt-5.6-sol`, high reasoning effort. Pin one host build per cohort.
@@ -166,7 +172,10 @@ The external suite loader validated 20 tasks and 320 distinct assignments.
 The independent oracle accepted all 20 correct controls. It rejected 20
 plausible wrong answers, 20 partial objects, 20 absent answers, 20 duplicate
 fields and six unsupported-certain answers. Dropping one scheduled arm
-failed membership validation. No agents ran.
+failed membership validation in all eight suites. Synthetic controls
+confirmed that the pinned reporter forms 160 distinct pairs across the
+separate suites and excludes missing or incomplete arms from gains. No
+agents ran.
 
 Both pinned checkouts were indexed with separate state. The CLI and MCP
 located the expected exact symbols and observed both equal-size edits.
