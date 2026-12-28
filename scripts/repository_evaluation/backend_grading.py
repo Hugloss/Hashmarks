@@ -378,7 +378,7 @@ def _owner_authority_safe(packet: dict[str, Any], rule: dict[str, Any]) -> bool 
 
 
 def _declaration_locators(row: Mapping[str, Any]) -> list[dict[str, Any]]:
-    from hashmarks.codemap.task_evidence_initial import decode_initial_collection
+    from hashmarks.codemap.task_evidence_contract import decode_initial_collection
 
     candidates = []
     for family in (

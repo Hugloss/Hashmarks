@@ -1178,25 +1178,6 @@ KNOWN_CYCLE_INVENTORY = {
         }
     ),
     frozenset(
-        {
-            "hashmarks.codemap.task_evidence_contract",
-            "hashmarks.codemap.task_evidence_initial",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.task_evidence_contract",
-                "hashmarks.codemap.task_evidence_initial",
-                "decode_initial_collection",
-            ),
-            (
-                "hashmarks.codemap.task_evidence_initial",
-                "hashmarks.codemap.task_evidence_contract",
-                "read_initial_projection",
-            ),
-        }
-    ),
-    frozenset(
         {"hashmarks.evidence_context", "hashmarks.evidence_reacquisition_integrity"}
     ): frozenset(
         {

@@ -7,11 +7,11 @@ from typing import TYPE_CHECKING
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.task_evidence_contract import read_initial_projection
-from hashmarks.codemap.task_evidence_initial import (
+from hashmarks.codemap.task_evidence_contract import (
     decode_initial_collection,
-    decode_initial_packet,
+    read_initial_projection,
 )
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 
 if TYPE_CHECKING:
     from pathlib import Path

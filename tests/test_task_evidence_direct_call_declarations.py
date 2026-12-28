@@ -51,7 +51,7 @@ def test_direct_source_call_keeps_exact_target_and_unknown_runtime_across_format
         context = _context(packet)
         declarations: object = context["declarations"]
         if "declarations_encoding" in context:
-            from hashmarks.codemap.task_evidence_initial import (
+            from hashmarks.codemap.task_evidence_contract import (
                 decode_initial_collection,
             )
 

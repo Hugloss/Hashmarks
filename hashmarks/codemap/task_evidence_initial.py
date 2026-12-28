@@ -412,34 +412,6 @@ def _encode_candidate_rows(relevance: dict[str, Any]) -> None:
     ]
 
 
-def decode_initial_collection(
-    rows: object, encoding: Mapping[str, object]
-) -> list[dict[str, object]]:
-    """Read the explicit lossless table contract without guessing missing fields."""
-    columns = encoding.get("columns")
-    kind = encoding.get("kind")
-    if (
-        kind not in {"columns-rows.v1", "columns-rows-with-extras.v1"}
-        or not isinstance(columns, list)
-        or not all(isinstance(column, str) for column in columns)
-        or len(set(columns)) != len(columns)
-        or not isinstance(rows, list)
-    ):
-        raise ValueError("invalid initial collection encoding")
-    decoded = []
-    extras = kind == "columns-rows-with-extras.v1"
-    for row in rows:
-        if not isinstance(row, list) or len(row) != len(columns) + int(extras):
-            raise ValueError("initial collection row differs from declared columns")
-        record = dict(zip(columns, row[: len(columns)], strict=True))
-        if extras:
-            if not isinstance(row[-1], dict) or set(row[-1]) & set(columns):
-                raise ValueError("initial collection extras overwrite declared fields")
-            record.update(row[-1])
-        decoded.append(record)
-    return decoded
-
-
 def _encode_class_declarations(rows: list[dict[str, Any]]) -> None:
     for row in rows:
         for family in (

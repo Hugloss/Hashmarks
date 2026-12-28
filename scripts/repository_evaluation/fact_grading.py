@@ -5,10 +5,8 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any, TypedDict
 
-from hashmarks.codemap.task_evidence_initial import (
-    decode_initial_collection,
-    decode_initial_packet,
-)
+from hashmarks.codemap.task_evidence_contract import decode_initial_collection
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 from hashmarks.operation_contract import operation_schema
 
 

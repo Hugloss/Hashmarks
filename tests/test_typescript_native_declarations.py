@@ -9,13 +9,11 @@ from hashmarks.codemap import CodeMap
 from hashmarks.codemap.parsers import parse_source
 from hashmarks.codemap.providers import TreeSitterRangeProvider
 from hashmarks.codemap.task_evidence_contract import (
+    decode_initial_collection,
     read_initial_projection,
     read_task_evidence,
 )
-from hashmarks.codemap.task_evidence_initial import (
-    decode_initial_collection,
-    decode_initial_packet,
-)
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 
 
 @pytest.fixture

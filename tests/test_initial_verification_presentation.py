@@ -10,8 +10,8 @@ from typing import Any, cast
 import pytest
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.task_evidence_contract import decode_initial_collection
 from hashmarks.codemap.task_evidence_initial import (
-    decode_initial_collection,
     decode_initial_packet,
     encode_initial_packet,
     initial_packet_identity,

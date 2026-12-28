@@ -14,9 +14,11 @@ import pytest
 from contract_assertions import assert_array, assert_object, assert_text
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.task_evidence_contract import read_initial_projection
-from hashmarks.codemap.task_evidence_initial import (
+from hashmarks.codemap.task_evidence_contract import (
     decode_initial_collection,
+    read_initial_projection,
+)
+from hashmarks.codemap.task_evidence_initial import (
     decode_initial_packet,
     encode_initial_packet,
     initial_packet_identity,

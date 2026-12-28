@@ -8,11 +8,11 @@ import pytest
 from contract_assertions import assert_array, assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.task_evidence_contract import read_initial_projection
-from hashmarks.codemap.task_evidence_initial import (
+from hashmarks.codemap.task_evidence_contract import (
     decode_initial_collection,
-    decode_initial_packet,
+    read_initial_projection,
 )
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 from hashmarks.digest import FILE_DOMAIN, hash_file
 
 if TYPE_CHECKING:

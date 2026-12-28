@@ -5,7 +5,7 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import Any
 
-from hashmarks.codemap.task_evidence_initial import decode_initial_collection
+from hashmarks.codemap.task_evidence_contract import decode_initial_collection
 from hashmarks.evidence_presentation_text import encode_record as _dump
 
 

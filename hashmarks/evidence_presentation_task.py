@@ -522,7 +522,7 @@ def project_initial_task(
     p: _Projection, packet: Mapping[str, object], ref: tuple[object, ...]
 ) -> None:
     """Expose initial locators with the producer's qualifications and omissions."""
-    from hashmarks.codemap.task_evidence_initial import decode_initial_collection
+    from hashmarks.codemap.task_evidence_contract import decode_initial_collection
 
     p.field(
         packet,
@@ -909,7 +909,7 @@ def _initial_verification_text(rows: list[dict[str, Any]]) -> list[str]:
 
 def initial_evidence_text(packet: Mapping[str, object]) -> str:
     """Describe admitted initial locators; their native qualifications still govern."""
-    from hashmarks.codemap.task_evidence_initial import decode_initial_collection
+    from hashmarks.codemap.task_evidence_contract import decode_initial_collection
     from hashmarks.evidence_declaration_text import declaration_scopes_text
     from hashmarks.evidence_presentation_text import initial_semantic_relationship_text
 

@@ -6,6 +6,7 @@ registry-owned; repository qualification remains producer-owned.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Protocol, cast
 
 from hashmarks.operation_contract import validate_operation_response
@@ -858,9 +859,35 @@ def _initial_explicit_target(value: object, path: str) -> None:
         _nullable(row, key, str, path)
 
 
-def _initial_verification(value: object, path: str) -> None:
-    from .task_evidence_initial import decode_initial_collection
+def decode_initial_collection(
+    rows: object, encoding: Mapping[str, object]
+) -> list[dict[str, object]]:
+    """Read the explicit lossless table contract without guessing missing fields."""
+    columns = encoding.get("columns")
+    kind = encoding.get("kind")
+    if (
+        kind not in {"columns-rows.v1", "columns-rows-with-extras.v1"}
+        or not isinstance(columns, list)
+        or not all(isinstance(column, str) for column in columns)
+        or len(set(columns)) != len(columns)
+        or not isinstance(rows, list)
+    ):
+        raise ValueError("invalid initial collection encoding")
+    decoded = []
+    extras = kind == "columns-rows-with-extras.v1"
+    for row in rows:
+        if not isinstance(row, list) or len(row) != len(columns) + int(extras):
+            raise ValueError("initial collection row differs from declared columns")
+        record = dict(zip(columns, row[: len(columns)], strict=True))
+        if extras:
+            if not isinstance(row[-1], dict) or set(row[-1]) & set(columns):
+                raise ValueError("initial collection extras overwrite declared fields")
+            record.update(row[-1])
+        decoded.append(record)
+    return decoded
 
+
+def _initial_verification(value: object, path: str) -> None:
     row = _record(value, path)
     _field(row, "authority", str, path)
     _nullable_locator(row, "selected", path)
