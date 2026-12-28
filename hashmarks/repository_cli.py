@@ -5,7 +5,7 @@ import json
 import logging
 import sys
 from pathlib import Path
-from typing import TYPE_CHECKING, TypedDict, TypeVar
+from typing import TYPE_CHECKING, TypedDict, TypeVar, cast
 
 from hashmarks._command_output import log_command_output
 
@@ -98,12 +98,16 @@ def _print_operation(
     presentation: str = "none",
     compact: bool = False,
 ) -> None:
-    native = validate_operation_response(operation, value, mode=mode)
+    # presentation_response owns the single native validation; it fails
+    # before any output, so `value` is a validated dict below.
+    output = presentation_response(
+        operation, value, format=presentation, result_mode=mode
+    )
     _print(
-        presentation_response(operation, native, format=presentation, result_mode=mode),
+        output,
         compact=compact or presentation in {"compact", "text"},
         printable_unicode=(operation == "context" and compact)
-        or _python_source_output(operation, native),
+        or _python_source_output(operation, cast("dict[str, object]", value)),
     )
 
 

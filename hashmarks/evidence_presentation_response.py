@@ -29,8 +29,8 @@ def presentation_response(
 ) -> dict[str, object]:
     """Keep the validated native response alongside an optional projection."""
     validate_presentation(format)
-    native = result if isinstance(result, dict) else dict(result)
-    result = validate_operation_response(operation, native, mode=result_mode)
+    # Single validation boundary: strict dict type and mode-specific schema.
+    result = validate_operation_response(operation, result, mode=result_mode)
     if format == "none":
         return result
     if operation == "repository_intelligence_query":
