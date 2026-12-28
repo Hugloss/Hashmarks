@@ -392,6 +392,26 @@ generation-drift rejection contracts. The owning regressions are
 `tests/test_codemap_status_snapshot.py`, `tests/test_repository_views_component.py`,
 and `tests/test_codemap_watcher.py`.
 
+## Large-owner classification (O5)
+
+Each of these files sits at the production size ceiling, which is a
+signal to classify, not a split requirement. Each owns exactly one
+component and its private helpers; adjacent concerns already live in
+separate owners. All five are **KEEP COHESIVE**: a split would scatter
+one invariant across modules without a proven boundary.
+
+| File | Decision | Evidence |
+| --- | --- | --- |
+| `evidence_verification.py` (1600 lines) | KEEP COHESIVE | One class, `RepositoryVerification`, composing already-separated verification mixins (plan, membership, ownership, explanation, file reads). 14 production importers, 14 test files. State: read-scope only; no durable state. |
+| `structural_locality.py` (1590) | KEEP COHESIVE | One class, `RepositoryStructure`. Packet values already live in `structural_locality_model.py`, measurement in `structural_locality_measurement.py`, delta comparison in `structural_locality_delta.py`. 13 production importers, 76 test files. |
+| `repository_source.py` (1599) | KEEP COHESIVE | One class, `RepositorySource` (member bytes, revisions, ranges, disclosure) composing `SourceEcmascriptMixin`/`SourceBindingsMixin`. No task, ownership or verification dependency. 20 production importers, 20 test files. |
+| `indexing_lifecycle.py` (1599) | KEEP COHESIVE | One class, `RepositoryIndex`: discovery, sync lifecycle, stale-row removal, atomic publication. Git observation, cache locations and storage already own their facts. 5 production importers, 38 test files. |
+| `python_bindings.py` (1598) | KEEP COHESIVE | One pure AST algorithm, `PythonBindings`, over admitted syntax. No durable state, no execution. 6 production importers, 8 test files. |
+
+Revisit only on a demonstrated owner boundary (a second responsibility
+with independent callers and state), not on size or lint debt alone.
+People-based routing (CODEOWNERS) waits for a second regular reviewer.
+
 ## State families are separate axes
 
 Similar-looking state words are not interchangeable. A consumer must know which axis a value belongs to. New public schemas must reuse the canonical state spelling for an existing axis rather than introduce a local synonym.
