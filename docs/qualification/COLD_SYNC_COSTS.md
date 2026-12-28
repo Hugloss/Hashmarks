@@ -46,6 +46,4 @@ on a partial sync and reused rows on a warm map.
 encoding errors, null bytes, unavailable or changed providers, native parse
 failure, traversal limits and other failures. A native parse failure does
 not by itself distinguish invalid input from a provider defect. Failed
-syntax cannot authorize negative structural evidence. See [warm and partial
-sync tests](../../tests/test_parse_error_causes.py) and [native syntax
-checks](../../tests/test_ecmascript_index_ssot.py).
+syntax cannot authorize negative structural evidence. See `tests/test_parse_error_causes.py` and `tests/test_ecmascript_index_ssot.py`.

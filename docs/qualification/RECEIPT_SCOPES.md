@@ -42,7 +42,7 @@ the warmed surface. This ordering is not a paired latency experiment.
 Every delta reported `freshness=unknown`. The new name falls outside the
 two original paths counted by the audit hook. Zero opens here cannot
 prove zero work. The exact changed-path result and the unobserved remainder
-must stay distinct. The controls in [the receipt tests](../../tests/test_receipt_current_evidence.py)
+must stay distinct. The controls in `tests/test_receipt_current_evidence.py`
 also exercise stale references, eviction and outside-scope edits.
 
 ## What remains open

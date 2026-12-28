@@ -11,8 +11,8 @@ Run `python -m benchmarks.mcp_default_response_sizes WORKSPACE` from the
 installed project with its MCP extra. The benchmark opens a fresh stdio
 session, checks the installed catalog, warms the index with repository
 context and calls each tool at its registered defaults. The request
-fixture uses the public Git observation path and symbol. The
-[transport regression](../../tests/test_mcp_native_interop.py) gives a
+fixture uses the public Git observation path and symbol. The repository test
+`tests/test_mcp_native_interop.py` gives a
 one-file synthetic example.
 
 The table reports median UTF-8 bytes over three independent sessions on
