@@ -898,6 +898,23 @@ def test_type_only_imports_do_not_form_a_cycle() -> None:
     assert _cycle_inventory(modules) == {}
 
 
+def test_reimporting_a_typing_alias_makes_a_dependency_executable() -> None:
+    type_guard = "from typing import TYPE_CHECKING as flag\n"
+    use = "if flag:\n    import pkg.b\n"
+    sources = {"pkg.a": type_guard + use, "pkg.b": "import pkg.a\n"}
+    _assert_cycle_inventory(_modules_from_sources(sources), {})
+
+    sources["pkg.a"] = type_guard + "from sys import version as flag\n" + use
+    modules = _modules_from_sources(sources)
+    assert _cycle_inventory(modules) == {
+        frozenset({"pkg.a", "pkg.b"}): frozenset(
+            {("pkg.a", "pkg.b", "pkg.b"), ("pkg.b", "pkg.a", "pkg.a")}
+        )
+    }
+    with pytest.raises(AssertionError, match="cycle inventory changed"):
+        _assert_cycle_inventory(modules, {})
+
+
 def test_type_guard_runtime_else_import_is_retained() -> None:
     modules = _modules_from_sources(
         {
