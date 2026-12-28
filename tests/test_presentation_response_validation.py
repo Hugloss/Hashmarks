@@ -75,6 +75,22 @@ def test_print_operation_delegates_validation_to_presentation_response(
         assert isinstance(envelope, dict) and envelope["result"] is packet
 
 
+def test_long_task_evidence_presentation_advertises_shorter_requests() -> None:
+    packet = {
+        "schema": operation_schema("task_evidence"),
+        "retrieval": {"results": []},
+        "ownership": {},
+        "verification": {},
+    }
+    response = presentation_response("task_evidence", packet, format="compact")
+    assert "initial" in str(response["shorter_request"])
+    assert "first_look" in str(response["shorter_request"])
+
+    assert "shorter_request" not in presentation_response(
+        "task_evidence", packet, format="none"
+    )
+
+
 def test_invalid_cli_results_never_reach_output(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

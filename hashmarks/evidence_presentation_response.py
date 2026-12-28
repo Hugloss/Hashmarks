@@ -44,7 +44,7 @@ def presentation_response(
         return repository_query_response(
             str(result["surface"]), producer, presentation=format
         )
-    return {
+    envelope: dict[str, object] = {
         "schema": operation_schema("evidence_presentation", "envelope"),
         "operation": operation,
         "result_mode": result_mode or operation_default_mode(operation),
@@ -53,3 +53,10 @@ def presentation_response(
         "authority": "descriptive-only",
         "execution_effect": "none",
     }
+    if operation == "task_evidence" and envelope["result_mode"] == "default":
+        # Long-form readers get the supported shorter requests, once.
+        envelope["shorter_request"] = (
+            "CLI: --result-mode initial; MCP: view=first_look; "
+            "or --presentation compact for shorter text."
+        )
+    return envelope
