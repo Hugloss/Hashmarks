@@ -14,12 +14,11 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .dotted_name import dotted_name
 from .repository_domains import is_test_path
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
-
-from .dotted_name import dotted_name as _call_name
 
 _DYNAMIC_SPEC = "spec_from_file_location"
 _DYNAMIC_MODULE = "module_from_spec"
@@ -27,7 +26,7 @@ _DYNAMIC_EXEC = "exec_module"
 
 
 def _path_call_args(value: ast.Call) -> tuple[ast.AST, ...]:
-    name = _call_name(value.func) or ""
+    name = dotted_name(value.func) or ""
     if name.endswith(("joinpath", "os.path.join")):
         return tuple(value.args)
     if name in {"str", "os.fspath"} and value.args:
@@ -290,7 +289,7 @@ class _DynamicLoaderVisitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def _resolved_call(self, node: ast.AST) -> str:
-        raw = _call_name(node) or ""
+        raw = dotted_name(node) or ""
         return self.call_aliases.get(raw, raw)
 
     @staticmethod
@@ -341,7 +340,7 @@ class _DynamicLoaderVisitor(ast.NodeVisitor):
     def _is_sys_modules_target(self, target: ast.AST) -> bool:
         if not isinstance(target, ast.Subscript):
             return False
-        name = _call_name(target.value) or ""
+        name = dotted_name(target.value) or ""
         return (
             name == "sys.modules"
             or name.endswith(".sys.modules")
@@ -349,7 +348,7 @@ class _DynamicLoaderVisitor(ast.NodeVisitor):
         )
 
     def _record_sys_modules_aliases(self, node: ast.Assign) -> None:
-        value_name = _call_name(node.value) or ""
+        value_name = dotted_name(node.value) or ""
         if value_name != "sys.modules" and value_name not in self.sys_modules_aliases:
             return
         self.sys_modules_aliases.update(

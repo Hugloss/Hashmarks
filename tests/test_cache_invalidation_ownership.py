@@ -179,3 +179,91 @@ def test_cache_invalidation_function_local_alias_to_import_remains_resolvable(
         codemap.index.sync()
         graph = codemap.ownership.cache_invalidation_graph(["consumer.py"])
     assert assert_records(graph["edges"])[0]["target"] == "cache:pkg/state.py:CACHE"
+
+
+@pytest.mark.parametrize(
+    "receiver", ["get_service().state", "services[0].state", "state_copy"]
+)
+def test_unqualified_receiver_cannot_supply_a_module_alias(
+    tmp_path: Path, receiver: str
+) -> None:
+    _package(tmp_path)
+    (tmp_path / "pkg" / "state.py").write_text("CACHE = {}\n")
+    (tmp_path / "consumer.py").write_text(
+        f"import pkg.state as state\n\ndef reset():\n    {receiver}.CACHE.clear()\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        graph = cm.ownership.cache_invalidation_graph(["consumer.py"])
+    assert assert_records(graph["edges"]) == []
+    assert "cache:pkg/state.py:CACHE" in assert_array(graph["unresolved_cache_owners"])
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "import pkg.state as state\nstate = make()\nstate.CACHE.clear()",
+        "import pkg.state as state\nstate: object = make()\nstate.CACHE.clear()",
+        "import pkg.state as active\npkg.state.CACHE.clear()",
+        "import pkg.state as state\nfrom other import state\nstate.CACHE.clear()",
+        "from pkg.state import CACHE\nimport other as CACHE\nCACHE.clear()",
+        "import pkg.state as state\ndef reset():\n    from other import state\n    state.CACHE.clear()",
+        "import pkg.state as state\nreset = lambda state: state.CACHE.clear()",
+        "class Reset:\n    import pkg.state as state\n    def run(self): state.CACHE.clear()",
+        "def first():\n    import pkg.state as state\ndef reset():\n    state.CACHE.clear()",
+        "def first():\n    from pkg.state import CACHE\ndef reset():\n    CACHE.clear()",
+    ],
+)
+def test_cache_invalidator_needs_a_live_import_in_its_own_scope(source: str) -> None:
+    from hashmarks.codemap.cache_invalidation import analyze_python_cache_invalidators
+
+    assert (
+        analyze_python_cache_invalidators(
+            path="consumer.py",
+            source=source,
+            current_module="consumer",
+            current_package=None,
+            cache_owners=[{"module": "pkg.state", "owner": "CACHE"}],
+        )
+        == ()
+    )
+
+
+def test_local_imports_do_not_overwrite_the_enclosing_cache_binding() -> None:
+    from hashmarks.codemap.cache_invalidation import analyze_python_cache_invalidators
+
+    rows = analyze_python_cache_invalidators(
+        path="consumer.py",
+        source="import pkg.state as state\ndef inner():\n    import pkg.alt as state\n    state.CACHE.clear()\nstate.CACHE.clear()",
+        current_module="consumer",
+        current_package=None,
+        cache_owners=[
+            {"module": module, "owner": "CACHE"} for module in ("pkg.state", "pkg.alt")
+        ],
+    )
+    assert [(r.invalidator, r.target_module) for r in rows] == [
+        ("inner", "pkg.alt"),
+        ("<module>", "pkg.state"),
+    ]
+
+
+def test_cache_alias_keeps_the_import_it_was_assigned(tmp_path: Path) -> None:
+    _package(tmp_path)
+    for module in ("state", "alt"):
+        (tmp_path / "pkg" / f"{module}.py").write_text("CACHE = {}\n")
+    (tmp_path / "consumer.py").write_text(
+        "import pkg.state as active\n"
+        "saved = active\n"
+        "import pkg.alt as active\n"
+        "def reset_old(): saved.CACHE.clear()\n"
+        "def reset_current(): active.CACHE.clear()\n"
+    )
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        graph = cm.ownership.cache_invalidation_graph(["consumer.py"])
+    assert {
+        edge["source"]: edge["target"] for edge in assert_records(graph["edges"])
+    } == {
+        "invalidator:consumer.py:reset_old": "cache:pkg/state.py:CACHE",
+        "invalidator:consumer.py:reset_current": "cache:pkg/alt.py:CACHE",
+    }

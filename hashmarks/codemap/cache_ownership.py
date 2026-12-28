@@ -12,10 +12,10 @@ from typing import TYPE_CHECKING
 
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .dotted_name import dotted_name
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
-
-from .dotted_name import dotted_name as _call_name
 
 _CACHE_FACTORIES = {"lru_cache", "cache", "cached_property"}
 _CACHE_NAME_TOKENS = ("cache", "memo", "registry", "singleton", "pool")
@@ -80,7 +80,7 @@ class _Visitor(ast.NodeVisitor):
     def _decorated(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         for dec in node.decorator_list:
             raw = dec.func if isinstance(dec, ast.Call) else dec
-            name = (_call_name(raw) or "").rsplit(".", 1)[-1]
+            name = (dotted_name(raw) or "").rsplit(".", 1)[-1]
             if name in _CACHE_FACTORIES:
                 self.owners.append(
                     CacheOwner(
@@ -143,7 +143,7 @@ class _Visitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
-        name = _call_name(node.func) or ""
+        name = dotted_name(node.func) or ""
         if name.endswith((".cache_clear", ".clear", ".invalidate", ".invalidate_all")):
             base = name.rsplit(".", 1)[0]
             self.invalidators.add(base.rsplit(".", 1)[-1])

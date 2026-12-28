@@ -14,5 +14,5 @@ def dotted_name(node: ast.AST) -> str | None:
         return node.id
     if isinstance(node, ast.Attribute):
         left = dotted_name(node.value)
-        return f"{left}.{node.attr}" if left else node.attr
+        return f"{left}.{node.attr}" if left else None
     return None
