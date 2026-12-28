@@ -17,8 +17,8 @@ from typing import Any
 from hashmarks.evidence_presentation import (
     evidence_projection_text,
     present_repository_evidence,
-    presentation_response,
 )
+from hashmarks.evidence_presentation_response import presentation_response
 from hashmarks.mcp_contract import mcp_projection_summary
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 

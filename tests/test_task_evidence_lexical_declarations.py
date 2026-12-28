@@ -8,7 +8,8 @@ from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.task_evidence_initial import decode_initial_packet
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 
 def _repository(root: Path) -> Path:

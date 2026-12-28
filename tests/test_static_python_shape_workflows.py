@@ -15,7 +15,8 @@ from hashmarks.codemap.repository_declaration_provider import (
 from hashmarks.codemap.static_python_interface_declarations import (
     StaticPythonInterfaceDeclarations,
 )
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 _API_SOURCE = (
     'raise RuntimeError("café source must not execute")\n'

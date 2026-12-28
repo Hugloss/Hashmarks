@@ -13,11 +13,9 @@ from contract_assertions import assert_object, assert_records
 from hashmarks import CodeMap, hash_file
 from hashmarks.adapters import uv_lock_dependency_observation
 from hashmarks.codemap.dependency_resolution_evidence import _identity
-from hashmarks.evidence_presentation import (
-    present_repository_evidence,
-    presentation_response,
-)
+from hashmarks.evidence_presentation import present_repository_evidence
 from hashmarks.evidence_presentation_conformance import validate_evidence_presentation
+from hashmarks.evidence_presentation_response import presentation_response
 from hashmarks.file_store import UnstableFileError
 
 _LOCK = b"""version = 1

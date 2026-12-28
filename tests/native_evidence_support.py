@@ -22,8 +22,9 @@ from hashmarks.adapters import (
     uv_lock_dependency_observation,
 )
 from hashmarks.digest import FILE_DOMAIN, hash_bytes
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
 from hashmarks.evidence_presentation_conformance import validate_evidence_presentation
+from hashmarks.evidence_presentation_response import presentation_response
 
 if TYPE_CHECKING:
     from hashmarks.codemap import CodeMap

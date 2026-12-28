@@ -14,7 +14,7 @@ from test_structural_locality import _write
 from hashmarks.cli import main
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.providers import TreeSitterRangeProvider
-from hashmarks.evidence_presentation import presentation_response
+from hashmarks.evidence_presentation_response import presentation_response
 from hashmarks.navigation_table import navigation_table
 
 

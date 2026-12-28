@@ -20,7 +20,8 @@ from .codemap.source_languages import SOURCE_LANGUAGES
 from .codemap.source_line_correspondence import validated_source_lines
 from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
-from .evidence_presentation import FORMATS, presentation_response
+from .evidence_presentation import FORMATS
+from .evidence_presentation_response import presentation_response
 from .operation_contract import operation_default_mode, validate_operation_response
 from .repository_retry import (
     is_transient_repository_race,

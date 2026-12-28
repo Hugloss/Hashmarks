@@ -12,7 +12,8 @@ import pytest
 
 from hashmarks.codemap import CodeMap
 from hashmarks.digest import FILE_DOMAIN, hash_file
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 
 def _context(packet: Mapping[str, object]) -> dict:

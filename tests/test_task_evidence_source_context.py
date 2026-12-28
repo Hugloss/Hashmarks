@@ -24,7 +24,8 @@ from hashmarks.codemap.task_evidence_initial import (
     initial_packet_identity,
 )
 from hashmarks.digest import FILE_DOMAIN, hash_file
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 TASK = "A cached stream adapter accepts unsupported settings. Inspect adapter.py."
 GUARD = "        if has_stream and use_cache:"

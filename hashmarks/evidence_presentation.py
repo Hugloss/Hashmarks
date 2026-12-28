@@ -1562,38 +1562,3 @@ def present_repository_evidence(
         else:
             result["text"] = evidence_projection_text(result)
     return result
-
-
-def presentation_response(
-    operation: str,
-    result: Mapping[str, object],
-    *,
-    format: str = "none",
-    result_mode: str | None = None,
-) -> dict[str, object]:
-    """Keep the validated native response alongside an optional projection."""
-    validate_presentation(format)
-    native = result if isinstance(result, dict) else dict(result)
-    result = validate_operation_response(operation, native, mode=result_mode)
-    if format == "none":
-        return result
-    if operation == "repository_intelligence_query":
-        from hashmarks.codemap.repository_intelligence_query import (
-            repository_query_response,
-        )
-
-        producer = result.get("result")
-        if not isinstance(producer, Mapping):
-            raise ValueError("malformed query producer result")
-        return repository_query_response(
-            str(result["surface"]), producer, presentation=format
-        )
-    return {
-        "schema": operation_schema("evidence_presentation", "envelope"),
-        "operation": operation,
-        "result_mode": result_mode or operation_default_mode(operation),
-        "result": result,
-        "presentation": present_repository_evidence(result, format=format),
-        "authority": "descriptive-only",
-        "execution_effect": "none",
-    }

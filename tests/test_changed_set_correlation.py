@@ -10,11 +10,9 @@ import pytest
 from contract_assertions import assert_array, assert_object, assert_records
 
 from hashmarks import CodeMap
-from hashmarks.evidence_presentation import (
-    present_repository_evidence,
-    presentation_response,
-)
+from hashmarks.evidence_presentation import present_repository_evidence
 from hashmarks.evidence_presentation_conformance import validate_evidence_presentation
+from hashmarks.evidence_presentation_response import presentation_response
 
 
 def _repository(root: Path) -> None:

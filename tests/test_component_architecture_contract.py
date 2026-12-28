@@ -1126,30 +1126,6 @@ KNOWN_CYCLE_INVENTORY = {
     ),
     frozenset(
         {
-            "hashmarks.codemap.repository_intelligence_query",
-            "hashmarks.evidence_presentation",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.repository_intelligence_query",
-                "hashmarks.evidence_presentation",
-                "present_repository_evidence",
-            ),
-            (
-                "hashmarks.codemap.repository_intelligence_query",
-                "hashmarks.evidence_presentation",
-                "validate_presentation",
-            ),
-            (
-                "hashmarks.evidence_presentation",
-                "hashmarks.codemap.repository_intelligence_query",
-                "repository_query_response",
-            ),
-        }
-    ),
-    frozenset(
-        {
             "hashmarks.mcp_contract",
             "hashmarks.mcp_sdk_server",
             "hashmarks.mcp_server",
