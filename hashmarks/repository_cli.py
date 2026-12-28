@@ -852,12 +852,35 @@ def _verification_membership_code(args: Namespace) -> int:
     return 0
 
 
+# Shared option meanings: one wording for each control across commands.
+_LIMIT_HELP = "maximum candidate rows returned (omitted candidates are not absence)"
+_PER_ROLE_HELP = (
+    "maximum rows per evidence role (edit, verify, contract); "
+    "omitted roles are not absence"
+)
+_BUDGET_HELP = "maximum estimated tokens of source evidence (estimate, not bytes)"
+_MAX_DEPTH_HELP = "maximum relationship hops to follow"
+_PRESENTATION_HELP = (
+    "human-readable projection alongside the canonical JSON result "
+    "(presentation changes readability only, never the evidence)"
+)
+_RESULT_MODE_TASK_HELP = (
+    "default: full packet with bounded source evidence; "
+    "initial: shorter lossless envelope without source bodies. "
+    "Saved post-change evidence requires a default packet."
+)
+_SUPPLIED_OBSERVATIONS_HELP = (
+    "JSON file of captured LSP observations used to qualify, never to "
+    "replace, repository evidence"
+)
+
+
 def _add_evidence_presentation_cli(parser: ArgumentParser) -> None:
     parser.add_argument(
         "--presentation",
         choices=FORMATS,
         default="none",
-        help="optional evidence projection alongside canonical JSON",
+        help=_PRESENTATION_HELP,
     )
 
 
@@ -875,16 +898,20 @@ def _add_source_observation_cli(
         "--result-mode",
         choices=("member", "range", "ecmascript", "bindings"),
         default="member",
+        help="member: whole file; range: byte range; ecmascript: syntax facts; "
+        "bindings: qualified source-local bindings",
     )
     source.add_argument(
         "--start-byte", type=int, help="zero-based inclusive byte start"
     )
     source.add_argument("--end-byte", type=int, help="zero-based exclusive byte end")
     source.add_argument(
-        "--max-bytes", type=int, help="maximum full source member bytes"
+        "--max-bytes", type=int, help="maximum full source member bytes (member mode)"
     )
     source.add_argument(
-        "--limit", type=int, help="maximum source syntax or binding facts"
+        "--limit",
+        type=int,
+        help="maximum source syntax or binding facts (omitted facts are not absence)",
     )
     source.add_argument(
         "--line", type=int, action="append", help="1-based source line; repeatable"
@@ -1081,10 +1108,16 @@ def _add_navigation_cli(
     outline.add_argument("path")
     outline.set_defaults(func=_outline, automatic_update_check=True)
 
-    find_code = sub.add_parser("find", help="search the maintained path/symbol index")
+    find_code = sub.add_parser(
+        "find",
+        help="search the maintained path/symbol index",
+        epilog="example:\n  hashmarks find git_base_identity",
+    )
     add_common_arguments(find_code, inherited=True)
     find_code.add_argument("query")
-    find_code.add_argument("--limit", type=int, default=FIND_DEFAULT_OPTIONS.limit)
+    find_code.add_argument(
+        "--limit", type=int, default=FIND_DEFAULT_OPTIONS.limit, help=_LIMIT_HELP
+    )
     find_code.set_defaults(func=_find_code, automatic_update_check=True)
 
     grep_code = sub.add_parser(
@@ -1092,7 +1125,7 @@ def _add_navigation_cli(
     )
     add_common_arguments(grep_code, inherited=True)
     grep_code.add_argument("query")
-    grep_code.add_argument("--limit", type=int, default=50)
+    grep_code.add_argument("--limit", type=int, default=50, help=_LIMIT_HELP)
     grep_code.add_argument(
         "--context", type=int, default=0, help="source context lines around each match"
     )
@@ -1107,8 +1140,8 @@ def _add_graph_cli(
     )
     add_common_arguments(structural_code, inherited=True)
     structural_code.add_argument("pattern")
-    structural_code.add_argument("--lang")
-    structural_code.add_argument("--limit", type=int, default=100)
+    structural_code.add_argument("--lang", help="language for the syntax pattern")
+    structural_code.add_argument("--limit", type=int, default=100, help=_LIMIT_HELP)
     structural_code.set_defaults(func=_structural_code, automatic_update_check=True)
 
     for name, help_text, handler in (
@@ -1126,7 +1159,7 @@ def _add_graph_cli(
     )
     add_common_arguments(source_code, inherited=True)
     source_code.add_argument("query", help="symbol name or path::qualname")
-    source_code.add_argument("--budget", type=int, default=4000)
+    source_code.add_argument("--budget", type=int, default=4000, help=_BUDGET_HELP)
     source_code.set_defaults(func=_source_code, automatic_update_check=True)
 
     affected_code = sub.add_parser(
@@ -1134,7 +1167,9 @@ def _add_graph_cli(
     )
     add_common_arguments(affected_code, inherited=True)
     affected_code.add_argument("query")
-    affected_code.add_argument("--max-depth", type=int, default=12)
+    affected_code.add_argument(
+        "--max-depth", type=int, default=12, help=_MAX_DEPTH_HELP
+    )
     affected_code.set_defaults(func=_affected_code, automatic_update_check=True)
 
     tests_code = sub.add_parser(
@@ -1142,7 +1177,7 @@ def _add_graph_cli(
     )
     add_common_arguments(tests_code, inherited=True)
     tests_code.add_argument("query")
-    tests_code.add_argument("--max-depth", type=int, default=12)
+    tests_code.add_argument("--max-depth", type=int, default=12, help=_MAX_DEPTH_HELP)
     tests_code.set_defaults(func=_tests_code, automatic_update_check=True)
 
     _add_structural_locality_cli(sub, add_common_arguments=add_common_arguments)
@@ -1219,19 +1254,29 @@ def _add_structural_locality_cli(
     locality = sub.add_parser(
         "structural-locality",
         help="project bounded structural locality facts for one exact path::qualname",
+        epilog=(
+            "examples (callers and move questions):\n"
+            "  hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths\n"
+            "  hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths --result-mode relationships"
+        ),
     )
     add_common_arguments(locality, inherited=True)
     _add_evidence_presentation_cli(locality)
     locality.add_argument("target", help="exact repository-relative path::qualname")
-    locality.add_argument("--max-depth", type=int, default=2)
-    locality.add_argument("--call-limit", type=int, default=64)
-    locality.add_argument("--ref-limit", type=int, default=256)
+    locality.add_argument("--max-depth", type=int, default=2, help=_MAX_DEPTH_HELP)
     locality.add_argument(
-        "--result-mode", choices=("default", "relationships"), default="default"
+        "--call-limit", type=int, default=64, help="maximum direct call facts"
     )
     locality.add_argument(
-        "--supplied-observations", help="JSON file containing captured LSP observations"
+        "--ref-limit", type=int, default=256, help="maximum direct reference facts"
     )
+    locality.add_argument(
+        "--result-mode",
+        choices=("default", "relationships"),
+        default="default",
+        help="default: locality with source evidence; relationships: facts only",
+    )
+    locality.add_argument("--supplied-observations", help=_SUPPLIED_OBSERVATIONS_HELP)
     locality.set_defaults(func=_structural_locality_code, automatic_update_check=True)
 
     locality_delta = sub.add_parser(
@@ -1262,11 +1307,13 @@ def _add_context_cli(
         "--budget",
         type=int,
         default=REPOSITORY_CONTEXT_DEFAULTS.token_budget,
+        help=_BUDGET_HELP,
     )
     context_code.add_argument(
         "--limit",
         type=int,
         default=REPOSITORY_CONTEXT_DEFAULTS.limit,
+        help=_LIMIT_HELP,
     )
     context_code.add_argument(
         "--level",
@@ -1288,27 +1335,42 @@ def _add_task_evidence_cli(
     task_evidence = sub.add_parser(
         "task-evidence",
         help="resolve one task into bounded edit/verify/source repository evidence",
+        epilog=(
+            "examples:\n"
+            "  hashmarks task-evidence 'fix the Git status failure in map sync'\n"
+            "  hashmarks task-evidence 'rename the index store' --result-mode initial\n"
+            "  hashmarks task-evidence 'add a cache entry' --presentation compact"
+        ),
     )
     add_common_arguments(task_evidence, inherited=True)
     _add_evidence_presentation_cli(task_evidence)
     task_evidence.add_argument("task")
     task_evidence.add_argument(
-        "--result-mode", choices=("default", "initial"), default="default"
+        "--result-mode",
+        choices=("default", "initial"),
+        default="default",
+        help=_RESULT_MODE_TASK_HELP,
     )
     task_evidence.add_argument(
-        "--supplied-observations", help="JSON file containing captured LSP observations"
+        "--supplied-observations", help=_SUPPLIED_OBSERVATIONS_HELP
     )
     task_evidence.add_argument(
         "--budget",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
-        help="maximum estimated tokens of source evidence",
+        help=_BUDGET_HELP,
     )
     task_evidence.add_argument(
-        "--limit", type=int, default=TASK_EVIDENCE_DEFAULT_OPTIONS.limit
+        "--limit",
+        type=int,
+        default=TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        help=_LIMIT_HELP,
     )
     task_evidence.add_argument(
-        "--per-role", type=int, default=TASK_EVIDENCE_DEFAULT_OPTIONS.per_role
+        "--per-role",
+        type=int,
+        default=TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        help=_PER_ROLE_HELP,
     )
     task_evidence.set_defaults(func=_task_evidence_code, automatic_update_check=True)
 
@@ -1319,12 +1381,16 @@ def _add_task_evidence_cli(
     add_common_arguments(verification_relevance, inherited=True)
     verification_relevance.add_argument("task")
     verification_relevance.add_argument(
-        "--limit", type=int, default=VERIFICATION_RELEVANCE_DEFAULTS.limit
+        "--limit",
+        type=int,
+        default=VERIFICATION_RELEVANCE_DEFAULTS.limit,
+        help=_LIMIT_HELP,
     )
     verification_relevance.add_argument(
         "--candidate-limit",
         type=int,
         default=VERIFICATION_RELEVANCE_DEFAULTS.candidate_limit,
+        help="maximum candidate surfaces ranked before the limit",
     )
     verification_relevance.set_defaults(
         func=_verification_relevance_code, automatic_update_check=True
@@ -1337,6 +1403,10 @@ def _add_change_cli(
     change_impact = sub.add_parser(
         "change-impact",
         help="expose bounded changed-code impact and verification relevance",
+        epilog=(
+            "example:\n"
+            "  hashmarks change-impact 'fix overlay reporting' --changed hashmarks/codemap/model.py"
+        ),
     )
     add_common_arguments(change_impact, inherited=True)
     _add_evidence_presentation_cli(change_impact)
@@ -1355,15 +1425,21 @@ def _add_change_cli(
     )
     defaults = CHANGE_IMPACT_DEFAULT_REQUEST
     options = defaults.options
-    change_impact.add_argument("--limit", type=int, default=defaults.limit)
-    change_impact.add_argument("--per-role", type=int, default=defaults.per_role)
+    change_impact.add_argument(
+        "--limit", type=int, default=defaults.limit, help=_LIMIT_HELP
+    )
+    change_impact.add_argument(
+        "--per-role", type=int, default=defaults.per_role, help=_PER_ROLE_HELP
+    )
     change_impact.add_argument(
         "--impact-limit",
         type=int,
         default=options.impact_limit_per_surface,
         help="maximum affected paths per surface",
     )
-    change_impact.add_argument("--max-depth", type=int, default=options.max_depth)
+    change_impact.add_argument(
+        "--max-depth", type=int, default=options.max_depth, help=_MAX_DEPTH_HELP
+    )
     change_impact.add_argument(
         "--project-impact-limit",
         type=int,
@@ -1393,22 +1469,26 @@ def _add_change_cli(
     post_change.add_argument(
         "--previous-evidence",
         required=True,
-        help="JSON file containing the exact prior task-evidence packet",
+        help="JSON file containing the exact prior task-evidence packet; "
+        "only a full default-mode packet is accepted",
     )
     post_change.add_argument(
         "--budget",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        help=_BUDGET_HELP,
     )
     post_change.add_argument(
         "--limit",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        help=_LIMIT_HELP,
     )
     post_change.add_argument(
         "--per-role",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        help=_PER_ROLE_HELP,
     )
     post_change.set_defaults(func=_post_change_code, automatic_update_check=True)
 
