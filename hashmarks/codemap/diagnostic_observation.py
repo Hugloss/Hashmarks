@@ -28,7 +28,8 @@ from .diagnostic_endpoint import (
     normalize_source_revision_claims,
     validated_diagnostic_endpoint,
 )
-from .diagnostic_path_delta import _canonical_path, diagnostic_path_deltas
+from .diagnostic_path import canonical_optional_path
+from .diagnostic_path_delta import diagnostic_path_deltas
 from .diagnostic_path_locality import (
     diagnostic_path_locality,
     normalize_reported_changed_paths,
@@ -215,23 +216,23 @@ def _diagnostic_claim_qualification(
         str(row["identity"])
         for row in added
         if same_context
-        and _member_claim_context(contexts, _canonical_path(row.get("path")))
-        and collections_before.get(_canonical_path(row.get("path")) or "")
+        and _member_claim_context(contexts, canonical_optional_path(row.get("path")))
+        and collections_before.get(canonical_optional_path(row.get("path")) or "")
         == "fresh-complete"
-        and collections_after.get(_canonical_path(row.get("path")) or "")
+        and collections_after.get(canonical_optional_path(row.get("path")) or "")
         in {"fresh-complete", "fresh-partial"}
-        and _canonical_path(row.get("path")) in before_paths & after_paths
+        and canonical_optional_path(row.get("path")) in before_paths & after_paths
     )
     qualified_removed = sorted(
         str(row["identity"])
         for row in removed
         if same_context
-        and _member_claim_context(contexts, _canonical_path(row.get("path")))
-        and collections_before.get(_canonical_path(row.get("path")) or "")
+        and _member_claim_context(contexts, canonical_optional_path(row.get("path")))
+        and collections_before.get(canonical_optional_path(row.get("path")) or "")
         in {"fresh-complete", "fresh-partial"}
-        and collections_after.get(_canonical_path(row.get("path")) or "")
+        and collections_after.get(canonical_optional_path(row.get("path")) or "")
         == "fresh-complete"
-        and _canonical_path(row.get("path")) in before_paths & after_paths
+        and canonical_optional_path(row.get("path")) in before_paths & after_paths
     )
     return {
         "schema": "hashmarks.diagnostic-delta-qualification.v1",
@@ -293,7 +294,7 @@ def diagnostic_observation_delta(  # noqa: PLR0913 - explicit optional endpoint 
     added = [deepcopy(new[identity]) for identity in sorted(new_ids - old_ids)]
     removed = [deepcopy(old[identity]) for identity in sorted(old_ids - new_ids)]
     added_in_changed_scope = [
-        row for row in added if _canonical_path(row.get("path")) in scope
+        row for row in added if canonical_optional_path(row.get("path")) in scope
     ]
     possible_relocations = _possible_diagnostic_relocations(
         before, after, removed, added

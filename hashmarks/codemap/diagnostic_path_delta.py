@@ -10,6 +10,7 @@ from typing import Any
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
+from .diagnostic_path import canonical_optional_path
 from .diagnostic_provenance import _revision_scope, member_collection_states
 from .evidence_correlation_replay import (
     CorrelationPacketValidation,
@@ -19,19 +20,10 @@ from .repository_evidence_binding_validation import validate_bindings_packet
 from .repository_observation import packet_digest
 
 
-def _canonical_path(value: object) -> str | None:
-    if not isinstance(value, str):
-        return None
-    try:
-        return normalize_relative_path(value, allow_root=False)
-    except ValueError:
-        return None
-
-
 def _path_index(rows: Mapping[str, Mapping[str, object]]) -> dict[str | None, set[str]]:
     result: dict[str | None, set[str]] = defaultdict(set)
     for identity, row in rows.items():
-        result[_canonical_path(row.get("path"))].add(identity)
+        result[canonical_optional_path(row.get("path"))].add(identity)
     return result
 
 
@@ -153,7 +145,7 @@ def _annotate_edge(
         raise ValueError("relationship_evidence contains malformed edges")
     if edge.get("confidence") == "static-name":
         return
-    source = _canonical_path(edge.get("path"))
+    source = canonical_optional_path(edge.get("path"))
     target_name = edge.get("target")
     resolved = targets.get(target_name) if isinstance(target_name, str) else None
     target = resolved["path"] if resolved else None
