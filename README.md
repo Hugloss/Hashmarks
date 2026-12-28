@@ -350,6 +350,50 @@ If you provide `--state-dir`, durable CodeMap state is bound to the canonical wo
 
 ## Common workflows
 
+### Reclaim space used by old caches
+
+Start with a preview. The first command checks this checkout. The second
+checks the shared cache for **all repositories** under the current cache root.
+
+```bash
+hashmarks --workspace . prune --dry-run
+hashmarks prune --shared --dry-run
+```
+
+Remove `--dry-run` to apply the selected cleanup. The default retention
+window is 14 days. Use `--max-age-days 30` to keep a month of data.
+For several checkouts, `hashmarks prune --all-under . --dry-run` searches
+up to three levels for distinct `.hashmarks` directories.
+
+- Local cleanup removes stale context payloads, temporary Vitest helpers
+  and old scratch runs in `scratch`, `backend-e2e`, `benchmarks`,
+  `repository-evaluation` and `metrics`. Keep any results you want to
+  archive outside those directories. A custom `--state-dir` outside
+  `.hashmarks` only gets context-cache cleanup.
+- Shared cleanup expires Git base snapshots by modification time and
+  parsed artifacts by creation time. The next sync can rebuild missing
+  data. Only explicit `prune --shared` can remove an entire inactive
+  cache directory, including its empty or fully expired artifact database.
+  The directory and all recognized contents must be old enough. A live
+  reader, SQLite sidecar, link, unknown entry or lack of directory locking
+  prevents whole-directory removal. Busy or unrecognized artifact stores
+  appear in `skipped_databases` and produce a nonzero exit status.
+- `reclaimed_bytes` counts file lengths and the observed reduction in
+  SQLite file sizes. A preview counts eligible files and reports expired
+  database payloads separately in `artifact_payload_bytes`. For shared
+  cleanup, use `removable_disk_bytes` for the allocated space in whole
+  files and directories selected for removal. Do not add payload bytes
+  to this number. `retained_payload_bytes` covers expired rows in stores
+  that stay in place. SQLite may reuse those pages internally.
+
+Opening CodeMap automatically checks only that repository’s caches at
+most once a day. Linked Git worktrees share a cache key. Use the explicit
+`--shared` command for abandoned checkouts. It inspects every repository
+key and may take several minutes. A key records cache activity but cannot
+prove that a checkout has been deleted. Set
+`HASHMARKS_DISABLE_AUTO_PRUNE=1` to disable those checks. Explicit
+`prune` commands still work.
+
 ### Codebase search for coding agents
 
 Use task-oriented search when an agent needs to locate implementation before opening source files:

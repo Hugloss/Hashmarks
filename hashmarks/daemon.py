@@ -426,12 +426,15 @@ class IdentityDaemon:
         # the observer is already live, closing the startup observation gap.
         watcher.start()
         self._watcher = watcher
+        from .state_prune import automatic_pruning
+
         try:
             server = _UnixServer(str(self.socket_path), _RequestHandler)
             server.identity_daemon = self
             self._server = server
             os.chmod(self.socket_path, 0o600)
-            server.serve_forever(poll_interval=0.1)
+            with automatic_pruning(self.state_dir):
+                server.serve_forever(poll_interval=0.1)
         finally:
             if self._server is not None:
                 self._server.server_close()

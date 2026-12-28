@@ -13,6 +13,7 @@ from hashmarks.client import (
 )
 from hashmarks.file_store import FileDigestStore
 from hashmarks.paths import canonical_host_path
+from hashmarks.state_prune import maintain_caches
 from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from .cache_locations import default_artifact_db
@@ -114,6 +115,12 @@ class CodeMap:
         paths = _CodeMapPaths.prepare(workspace, state_dir, artifact_db, policy_path)
         with ExitStack() as resources:
             self._open_resources(paths, resources)
+            # Only maintain the cache selected for this bound workspace.
+            maintain_caches(
+                self.state_dir,
+                artifact_db=paths.artifact_db if artifact_db is None else None,
+                include_context=False,
+            )
             self._compose_components(range_provider, max_index_bytes)
             self._resources = resources.pop_all()
 

@@ -1,15 +1,23 @@
 from __future__ import annotations
 
 import json
+import os
+import shutil
 import sqlite3
 import threading
 import time
 from collections.abc import Generator, Iterable
-from contextlib import AbstractContextManager
+from contextlib import AbstractContextManager, ExitStack, closing, suppress
 from pathlib import Path
 from typing import cast
 
-from hashmarks.paths import canonical_host_path
+from hashmarks.cache_retention import (
+    cache_directory_lock,
+    real_directory,
+    regular_file,
+    safe_database,
+)
+from hashmarks.paths import absolute_file_path, canonical_host_path
 from hashmarks.records import (
     ArtifactBinding,
     EdgeRecord,
@@ -17,7 +25,7 @@ from hashmarks.records import (
     ParsedArtifact,
     SymbolRecord,
 )
-from hashmarks.sqlite_boundary import configure_sqlite_connection
+from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
 from ._decode_reuse import ArtifactReads, ParsedArtifactReadReuse
 
@@ -89,6 +97,57 @@ def _decode_artifact(
     )
 
 
+def _store_bytes(path: Path) -> int:
+    return sum(
+        info.st_size
+        for suffix in ("", "-wal", "-shm")
+        if (info := regular_file(path.with_name(path.name + suffix))) is not None
+    )
+
+
+def _compact(db: sqlite3.Connection, path: Path) -> None:
+    # VACUUM needs space for a copy of the live rows and its journal.
+    # Released pages are reusable even if another writer prevents compaction.
+    free_pages = db.execute("PRAGMA freelist_count").fetchone()[0]
+    if not free_pages:
+        return
+    pages = db.execute("PRAGMA page_count").fetchone()[0]
+    size = db.execute("PRAGMA page_size").fetchone()[0]
+    if shutil.disk_usage(path.parent).free > 2 * (pages - free_pages) * size:
+        db.execute("VACUUM")
+        db.execute("PRAGMA wal_checkpoint(TRUNCATE)")
+
+
+_ARTIFACT_TABLE = "artifact (artifact_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created REAL NOT NULL)"
+
+
+def _expired_artifacts(db: sqlite3.Connection, cutoff: float) -> tuple[int, int, int]:
+    """Validate the owned schema before counting eligible and retained rows."""
+    schema = db.execute(
+        "SELECT type, name, sql FROM sqlite_schema ORDER BY type, name"
+    ).fetchall()
+    if schema != [
+        ("index", "sqlite_autoindex_artifact_1", None),
+        ("table", "artifact", "CREATE TABLE " + _ARTIFACT_TABLE),
+    ]:
+        raise ValueError("unrecognized artifact store")
+    count, size = db.execute(
+        "SELECT count(*), coalesce(sum(length(CAST(payload AS BLOB))), 0) FROM artifact WHERE created<=?",
+        (cutoff,),
+    ).fetchone()
+    total = db.execute("SELECT count(*) FROM artifact").fetchone()[0]
+    return int(count), int(size), int(total)
+
+
+def _require_stable_database(path: Path) -> None:
+    if not real_directory(path.parent) or not safe_database(path):
+        raise ValueError("unsafe artifact store path")
+    for suffix in ("-wal", "-journal"):
+        sidecar = regular_file(path.with_name(path.name + suffix))
+        if sidecar is not None and sidecar.st_size:
+            raise ValueError("artifact store has an outstanding journal")
+
+
 class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
@@ -96,19 +155,23 @@ class ArtifactStore:
         # Validate cache configuration before creating a persistent SQLite file.
         self._decoded_reuse = ParsedArtifactReadReuse()
         self.db_path = canonical_host_path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(self.db_path, check_same_thread=False)
-        configure_sqlite_connection(self._db)
-        self._db.execute(
-            "CREATE TABLE IF NOT EXISTS artifact (artifact_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created REAL NOT NULL)"
-        )
-        self._db.commit()
+        with ExitStack() as lifetime:
+            lifetime.enter_context(
+                cache_directory_lock(self.db_path.parent, exclusive=False, create=True)
+            )
+            self._db = lifetime.enter_context(
+                closing(sqlite3.connect(self.db_path, check_same_thread=False))
+            )
+            configure_sqlite_connection(self._db)
+            self._db.execute("CREATE TABLE IF NOT EXISTS " + _ARTIFACT_TABLE)
+            self._db.commit()
+            self._lifetime = lifetime.pop_all()
         self._lock = threading.RLock()
 
     def close(self) -> None:
         with self._lock:
             self._decoded_reuse.clear()
-            self._db.close()
+            self._lifetime.close()
 
     def get(self, key: str) -> ParsedArtifact | None:
         artifact = self._lookup(key, binding_only=False)
@@ -149,6 +212,51 @@ class ArtifactStore:
             self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
             self._db.commit()
             self._decoded_reuse.clear()
+
+    @staticmethod
+    def inspect_expiry(path: Path, cutoff: float) -> tuple[int, int, int]:
+        """Read a stable main file without creating SQLite sidecars or replaying WAL."""
+        _require_stable_database(path)
+        original = path.lstat()
+        uri = absolute_file_path(path)[1].as_uri() + "?mode=ro&immutable=1"
+        with closing(sqlite3.connect(uri, uri=True, timeout=0)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            db.execute("PRAGMA query_only=ON")
+            counts = _expired_artifacts(db, cutoff)
+        _require_stable_database(path)
+        current = path.lstat()
+        if (
+            not os.path.samestat(original, current)
+            or current.st_ctime_ns != original.st_ctime_ns
+        ):
+            raise ValueError("artifact store changed during preview")
+        return counts
+
+    @staticmethod
+    def prune_expired(
+        path: Path, cutoff: float, *, dry_run: bool
+    ) -> tuple[int, int, int]:
+        """Expire derived content by creation time, never unlinking a live store.
+
+        Return row count, payload bytes and observed file-size reduction.
+        Reuse on other connections observes commits via SQLite data_version.
+        """
+        if dry_run:
+            count, payload, _ = ArtifactStore.inspect_expiry(path, cutoff)
+            return count, payload, 0
+        if not real_directory(path.parent) or not safe_database(path):
+            raise ValueError("unsafe artifact store path")
+        before = _store_bytes(path)
+        uri = absolute_file_path(path)[1].as_uri() + "?mode=rw"
+        with closing(sqlite3.connect(uri, uri=True, timeout=0)) as db:
+            db.execute("PRAGMA trusted_schema=OFF")
+            with sqlite_transaction(db, begin="BEGIN IMMEDIATE"):
+                count, payload, _ = _expired_artifacts(db, cutoff)
+                if count:
+                    db.execute("DELETE FROM artifact WHERE created<=?", (cutoff,))
+            with suppress(sqlite3.OperationalError, OSError):
+                _compact(db, path)
+        return count, payload, max(0, before - _store_bytes(path))
 
     def clear(self) -> int:
         with self._lock:

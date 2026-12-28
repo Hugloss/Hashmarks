@@ -149,7 +149,16 @@ async def _observe_mcp(
         ) from exc
 
     command = list(installed_mcp_command(executable, workspace, state_dir=state_dir))
-    params = StdioServerParameters(command=command[0], args=command[1:])
+    # Preserve the selected cache boundary even when the SDK filters the
+    # parent environment. Do not copy credentials or unrelated variables.
+    cache_environment = {
+        key: os.environ[key]
+        for key in ("XDG_CACHE_HOME", "LOCALAPPDATA", "HASHMARKS_DISABLE_AUTO_PRUNE")
+        if key in os.environ
+    }
+    params = StdioServerParameters(
+        command=command[0], args=command[1:], env=cache_environment
+    )
     try:
         async with stdio_client(params) as (read, write):
             async with ClientSession(read, write) as session:

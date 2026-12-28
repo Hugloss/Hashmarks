@@ -15,8 +15,23 @@ if str(ROOT) not in sys.path:
 import pytest  # noqa: E402 - import follows standalone script path setup
 
 
+@pytest.fixture(scope="session", autouse=True)
+def isolated_repository_caches(
+    tmp_path_factory: pytest.TempPathFactory,
+) -> Iterator[None]:
+    """Disposable test repositories must never accumulate in a developer's cache."""
+    cache = tmp_path_factory.mktemp("repository-caches")
+    with pytest.MonkeyPatch.context() as environment:
+        environment.setenv("XDG_CACHE_HOME", str(cache))
+        environment.setenv("LOCALAPPDATA", str(cache))
+        yield
+
+
 @pytest.fixture
-def mcp_errlog(tmp_path: Path) -> Iterator[TextIO]:
+def mcp_errlog(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TextIO]:
+    # The SDK normally passes HOME to children but filters XDG_CACHE_HOME.
+    monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     # The SDK's default can retain an earlier test's in-memory stderr.
     # A child process needs a live descriptor for its entire session.
     with (tmp_path / "mcp-stderr.log").open("w", encoding="utf-8") as stream:
