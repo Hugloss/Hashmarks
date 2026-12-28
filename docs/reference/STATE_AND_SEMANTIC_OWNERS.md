@@ -69,6 +69,8 @@ introduce a dispatcher, interface registry or additional repository authority.
 | Responsibility | Existing operation / owner | Contract for consumers |
 | --- | --- | --- |
 | Stable bytes and content digest | `file_store.py::FileDigestStore.read_bytes_stable` | Returns bytes and their digest from one stable read, or fails with an unavailable/unstable read. It does not establish repository admission, index freshness, or publication. |
+| Supplied qualification handoff | `qualification_handoff.py::validate_native_qualification_handoff` | Checks the supplied structure and provenance without collecting tests. The public import through `qualification_units` uses that same function. |
+| Developer qualification economics | `_development/qualification_economics.py` | Uses the same single membership and classification snapshot as `qualification_units`. Ordinary observation loads no economics code. The optional qualification root selects the measurement explicitly. |
 | Qualification handoff repository binding | `qualification_units.py::validate_native_qualification_repository_binding` | Reuses the existing handoff validator and recomputes current native handoff identity/membership through the same owner. It validates repository evidence only; environment tool requirements/results, release authorization and certification have no owner in this primitive. |
 | Identity observation source | `repository_observation.py::RepositoryObservationSource.observe` | Reads one atomic observation through its narrow reader. Unavailable/incompatible transport returns unknown (`None`); the source does not cache observations or depend on CodeMap/indexing. Read scopes own reuse. |
 | Repository-file admission | `repository_file_discovery.py::RepositoryFiles.is_admitted`, `iter_files`, `visible_file`, `visible_manifests` | Independently constructed owner of admission/traversal and the loaded policy. `CodeMap.files` is a read-only component reference. Host/control roots are canonicalized once. Discovery and Source can share lexical parent and leaf paths, keyed by exact workspace and relative spelling. Each probe checks current admission and filesystem state. Member symlinks remain excluded. Parser support, readable bytes, and complete semantic coverage are separate questions. |
@@ -392,25 +394,81 @@ generation-drift rejection contracts. The owning regressions are
 `tests/test_codemap_status_snapshot.py`, `tests/test_repository_views_component.py`,
 and `tests/test_codemap_watcher.py`.
 
-## Large-owner classification (O5)
+## Runtime imports and shared rules
 
-Each of these files sits at the production size ceiling, which is a
-signal to classify, not a split requirement. Each owns exactly one
-component and its private helpers; adjacent concerns already live in
-separate owners. All five are **KEEP COHESIVE**: a split would scatter
-one invariant across modules without a proven boundary.
+The runtime inventory in `tests/test_component_architecture_contract.py`
+includes imports in functions and excludes proven typing-only branches. Run
+its cycle and storage checks together. A missing input, new cycle or obsolete
+exception fails the check. The table identifies the dependencies that once
+required exceptions. Import cycles established dependency direction. They did
+not by themselves establish a crash or a performance cost.
 
-| File | Decision | Evidence |
+| Group | Former dependency and consequence | Owner to use now |
 | --- | --- | --- |
-| `evidence_verification.py` (1600 lines) | KEEP COHESIVE | One class, `RepositoryVerification`, composing already-separated verification mixins (plan, membership, ownership, explanation, file reads). 14 production importers, 14 test files. State: read-scope only; no durable state. |
-| `structural_locality.py` (1590) | KEEP COHESIVE | One class, `RepositoryStructure`. Packet values already live in `structural_locality_model.py`, measurement in `structural_locality_measurement.py`, delta comparison in `structural_locality_delta.py`. 13 production importers, 76 test files. |
-| `repository_source.py` (1599) | KEEP COHESIVE | One class, `RepositorySource` (member bytes, revisions, ranges, disclosure) composing `SourceEcmascriptMixin`/`SourceBindingsMixin`. No task, ownership or verification dependency. 20 production importers, 20 test files. |
-| `indexing_lifecycle.py` (1599) | KEEP COHESIVE | One class, `RepositoryIndex`: discovery, sync lifecycle, stale-row removal, atomic publication. Git observation, cache locations and storage already own their facts. 5 production importers, 38 test files. |
-| `python_bindings.py` (1598) | KEEP COHESIVE | One pure AST algorithm, `PythonBindings`, over admitted syntax. No durable state, no execution. 6 production importers, 8 test files. |
+| C1 | Hover capture and the relationship model imported each other to check coordinates and hover context. | `source_coordinates` validates positions and ranges. Hover retains the checks on supplied hover packets. |
+| C2 | Source line correspondence reached diagnostic revisions, which reached diagnostic assembly and deltas. The binding reader also loaded Source to count lines. | `diagnostic_endpoint` validates the supplied endpoint and revision claims. `source_coordinates` counts universal Python newlines for parsed rows and physical LF lines for fallback rows. Binding, navigation and change evidence can read these rules without constructing Source. |
+| C3 | Locality requested a navigation profile. Overlap and body analysis imported locality to identify a symbol and strip a docstring. | `structural_locality_model` supplies both facts. The traversal stays in `RepositoryStructure`. |
+| C4 | Make and shell declarations needed static binding analysis, which imported word parsing from declarations. | Both consumers read `make_shell_words`. Neither evaluates commands. |
+| C5 | Reading column-encoded evidence required importing the initial packet builder, which used the reader. | `task_evidence_contract.decode_initial_collection` validates the table and preserves extra fields. The builder owns disclosure and compression. |
+| C6 | Descriptor integrity checks needed the context producer to interpret descriptor inputs. | Context and integrity read `evidence_reacquisition_model`. Equal descriptors cannot prove current freshness. |
+| C7 | The presenter imported the query producer to wrap query responses, while the producer needed formatting. | `evidence_presentation_response` composes validated native results and optional projections. Query envelopes retain their own producer checks. |
+| C8 | The MCP contract built the server that consumed its own declarations. | `mcp_launch.current_contract_summary` opens and closes the SDK server. `mcp_contract` owns the catalog and response checks. |
+| C9 | The developer selector called classification, which loaded the selector again for isolation lists and the selection fingerprint. | `_development/isolation_nodeids.py` and `_development/repository_content_identity.py` define the shared inputs. Both selector import paths resolve to the same module. |
 
-Revisit only on a demonstrated owner boundary (a second responsibility
-with independent callers and state), not on size or lint debt alone.
-People-based routing (CODEOWNERS) waits for a second regular reviewer.
+### Operation routes
+
+Use `operation_contract.registered_operations()` for the supported operations
+and `operation_modes()` for their schemas. The fixed-mode producer checks in
+`tests/test_operation_contract.py` and the mode-specific routes in
+`tests/test_operation_owner_map.py` identify the implementing functions.
+The latter checks the registered repository CLI handlers and MCP methods.
+Identity, daemon, installation and update commands remain in `hashmarks.cli`.
+
+- CLI `orient`, `map findings` and `map authority-ownership` select
+  `repository_context`, `repository_findings` and `repository_ownership`.
+  Map lifecycle and enrichment commands, `deps` and `refs` have their own
+  output contracts. They do not use the semantic operation printer.
+- CLI declaration selection exposes discovery. Its single-member Source
+  command exposes member, range, ECMAScript and binding modes. MCP additionally
+  exposes scoped occurrences and literal sets. MCP routes repository evidence
+  and endpoint comparisons to the underlying binding, verification,
+  diagnostic and relationship owners.
+- The task evidence MCP catalog selects the initial projection by default.
+  The library and CLI default to the full packet. The CLI presentation
+  boundary validates each native result once. Producer and receiver checks
+  still apply independently.
+- Library helpers for ownership relations, task briefs, action maps,
+  verification nomination, dependency projections and refresh are composed
+  by consumers. A registered schema alone does not publish an MCP tool or
+  CLI command.
+
+### Shared inputs and independent decisions
+
+| Review | Decision | Evidence boundary |
+| --- | --- | --- |
+| D1 | Retain separate call, scope and reconciliation cost observations. | Each context restores its own typed totals after nested or exceptional use. No source material enters the totals. |
+| D2 | Use `dotted_name` for name-rooted attribute spellings. | A call or subscript receiver has no qualified spelling. The import and cache analyzers must still prove the binding. |
+| D3 | Retain separate lifetimes. | RepositoryIdentity drops owned handles, map, watcher and engine in that order. CodeMap releases its resource stack. WorktreeOverlay closes its local map and borrows the base. |
+| D4 | Use `repository_diagnostics._role_paths` for action and packet projections. | Compare edit, verify and contract paths independently. Missing role paths remain unknown. |
+| D5 | Delegate verification planning to `RepositoryVerification._task_selection_plan`. | Both task projections use the same selected or unavailable evidence. A path grants no execution authority. |
+| D6 | Share `_ownership_analysis_inputs` for admission, refresh and row observation. | Import and concurrency findings retain independent analyzers and response schemas. |
+| D7 | Use `diagnostic_path.canonical_optional_path` for producer-supplied paths. | Invalid diagnostic locations stay unknown. Caller-reported edits are validated strictly by `normalize_reported_changed_paths`. |
+
+### Large-owner classification
+
+All five remain **KEEP COHESIVE**. The highest measured McCabe complexity
+in each file was 8. The importer counts below include direct absolute,
+relative, local and typing-only Python imports in the production package.
+The named tests exercise the owner directly. Revisit these decisions when
+a distinct invariant or lifetime needs a separate owner.
+
+| File and entry point | Callers and state | Direct test |
+| --- | --- | --- |
+| `evidence_verification.py` · `RepositoryVerification.for_owner` | 14 importing modules. Tasks and Dependencies use one verifier over admitted source, imports, correlation and the borrowed reference cache. | `test_repository_verification_component.py` |
+| `structural_locality.py` · `RepositoryStructure.locality` | 14 importing modules. Navigation and Ownership consume a bounded read. Packet data, call measurement and comparison have separate owners. | `test_repository_structure_component.py` |
+| `repository_source.py` · `RepositorySource.member` | 23 importing modules. Imports and native evidence rely on the same member revision and disclosure rules. Index owns the durable rows. | `test_repository_source_component.py` |
+| `indexing_lifecycle.py` · `RepositoryIndex.sync` | Five importing modules. Source and the decision scope use its published generation. Storage owns SQL, and separate owners supply Git observations and cache paths. | `test_repository_index_component.py` |
+| `python_bindings.py` · `python_bindings` | Six importing modules. Source and verification use the same admitted syntax. Symbolic writes and scope observations live only for that analysis. | `test_python_source_bindings.py` |
 
 ## State families are separate axes
 
@@ -418,7 +476,7 @@ Similar-looking state words are not interchangeable. A consumer must know which 
 
 | State family | Meaning | Canonical owner | Extension rule |
 | --- | --- | --- | --- |
-| Repository continuity | Whether the observer has a clean, dirty, or unknown repository observation | `hashmarks/observation.py::ObservationState` and `client.py::RepositoryObservation` | Reuse the atomic observation. Never reconstruct continuity from separate samples. A standalone CodeMap watcher must first acquire the persisted continuity authority with an atomic owner/fence claim; every later publication must match that fence, and a replacement owner advances it so stale writers cannot overwrite current continuity. |
+| Repository continuity | Whether the observer has a clean, dirty, or unknown repository observation | `hashmarks/observation.py::ObservationState` and `observation.py::RepositoryObservation` | Reuse the atomic observation. Never reconstruct continuity from separate samples. A standalone CodeMap watcher must first acquire the persisted continuity authority with an atomic owner/fence claim; every later publication must match that fence, and a replacement owner advances it so stale writers cannot overwrite current continuity. |
 | Repository / CodeMap generation | Which admitted derived repository state a projection is bound to | CodeMap store + `decision_session.py` | Reuse the existing generation. Do not create feature-local generations. Clearing a bound store atomically advances this same generation and preserves its counter, so rebuilding cannot resurrect an older cached/read-scope authority. Retained native/project enrichment that can affect a decision must publish its rows and freshness binding atomically under this same generation authority. Mutation-then-read operations must bind the entire post-mutation composition to the exact generation they published; generation drift before or during composition fails closed. A worktree overlay must capture the exact base generation and workspace fingerprint at overlay sync; fused reads fail if either base authority moves, and only an explicit overlay resync may adopt a new base. |
 | Repository identity | Content/repository identity independent of a consumer projection | canonical identity owners; existing packet repository binding projected by `DecisionScope.repository_identity()` | A projection may reference identity; it does not redefine it. Neutral `packet_digest`/`evidence_identity` functions in `repository_observation.py` preserve existing digest domains/encoding without owning domain semantics. |
 | Member revision | Content identity of one admitted indexed repository member | CodeMap file row / repository-intelligence snapshot path revision | Reuse the indexed revision semantics. A projection must distinguish missing, unindexed/unknown, denied/unsupported, and present members rather than treating them as one state. |

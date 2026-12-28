@@ -1,153 +1,208 @@
-"""One implementation owner per operation, cross-checked against live surfaces.
+"""Cross-check live transports against the existing fixed-mode producer tests.
 
-The maintained table below is the census: every registered operation maps to
-the module that produces it. Producer discovery uses the
-``@operation_response`` decorator; operations without one are produced by
-the named component handler. Multi-producer operations record every
-producer module so a new entry point requires a reviewed table change.
+Only multi-mode routes need additional locators. A schema alias such as
+the membership mode names the same implementation on both surfaces.
 """
 
 from __future__ import annotations
 
+import argparse
 import ast
+import inspect
 from pathlib import Path
 
+from test_operation_contract import (
+    _CLI_NON_SEMANTIC_CODEMAP_HANDLERS,
+    _FIXED_MODE_CORE_BOUNDARIES,
+)
+
 from hashmarks.mcp_contract import MCP_TOOL_CONTRACTS
-from hashmarks.operation_contract import registered_operations
+from hashmarks.mcp_surface import HashmarksMcpSurface
+from hashmarks.operation_contract import operation_modes, registered_operations
+from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.repository_cli import add_repository_cli
 
 ROOT = Path(__file__).resolve().parents[1]
 
-# operation -> producer module(s). Singletons are the one owner; tuples are
-# intentional, reviewed multi-entry operations.
-OPERATION_OWNERS: dict[str, str | tuple[str, ...]] = {
-    "evidence_presentation": "hashmarks.evidence_presentation_response",
-    "repository_context": "hashmarks.codemap.repository_context",
-    "find": "hashmarks.codemap.find_engine",
-    "task_evidence": "hashmarks.codemap.repository_tasks",
-    "change_impact": "hashmarks.codemap.repository_changes",
-    "correlate_evidence": "hashmarks.codemap.evidence_correlation",
-    "dependency_codemap": "hashmarks.codemap.repository_dependencies",
-    "dependency_consumers": "hashmarks.codemap.dependency_consumers",
-    "dependency_projection": "hashmarks.codemap.dependency_projection",
-    "dependency_verification": "hashmarks.codemap.dependency_verification",
-    "repository_declarations": "hashmarks.codemap.repository_declarations",
-    "post_change": "hashmarks.codemap.post_change",
-    "source_observation": "hashmarks.codemap.repository_source",
-    "repository_evidence": "hashmarks.codemap.repository_evidence_bindings",
-    "source_range_receipt": "hashmarks.codemap.repository_source",
-    "source_ecmascript": "hashmarks.codemap.source_ecmascript",
-    "source_bindings": "hashmarks.codemap.source_bindings",
-    "verification_membership": "hashmarks.codemap.verification_membership",
-    "verification_nomination": "hashmarks.codemap.verification_plan",
-    "changed_set_verification": "hashmarks.codemap.verification_changes",
-    "verification_nomination_binding": "hashmarks.codemap.verification_membership",
-    "evidence_comparison": "hashmarks.mcp_surface",
-    "projects": "hashmarks.codemap.evidence_graph",
-    "outline": "hashmarks.codemap.repository_source",
-    "grep": "hashmarks.codemap.repository_source",
-    "structural": "hashmarks.codemap.structural_locality",
-    "symbol": "hashmarks.codemap.repository_source",
-    "source": "hashmarks.codemap.repository_source",
-    "affected": "hashmarks.codemap.evidence_graph",
-    "tests": "hashmarks.codemap.evidence_graph",
-    "structural_locality": "hashmarks.codemap.structural_locality",
-    "navigation_profile": "hashmarks.codemap.navigation_profile",
-    "structural_locality_delta": "hashmarks.codemap.structural_locality_delta",
-    "context": "hashmarks.codemap.model",
-    "repository_findings": "hashmarks.codemap.ownership_analysis",
-    "import_ownership": "hashmarks.codemap.ownership_analysis",
-    "concurrency_risk": "hashmarks.codemap.ownership_analysis",
-    "verification_ownership": (
-        "hashmarks.codemap.task_verification",
-        "hashmarks.codemap.verification_ownership",
-    ),
-    "repository_ownership": "hashmarks.codemap.ownership_analysis",
-    "cache_ownership": "hashmarks.codemap.ownership_analysis",
-    "cache_invalidation_ownership": "hashmarks.codemap.ownership_analysis",
-    "task_action_map": "hashmarks.codemap.task_action_projection",
-    "verification_relevance": (
-        "hashmarks.codemap.evidence_verification",
-        "hashmarks.codemap.task_verification",
-    ),
-    "ownership_relation_graph": "hashmarks.codemap.ownership_graph",
-    "task_decision_packet": "hashmarks.codemap.evidence_decision_packet",
-    "task_decision_brief": "hashmarks.codemap.evidence_packet",
-    "task_action_brief": "hashmarks.codemap.evidence_packet",
-    "task_decision_brief_budget_sweep": "hashmarks.codemap.evidence_packet",
-    "repository_intelligence_query": "hashmarks.codemap.repository_intelligence_query",
-    "refresh_after_change_delta": "hashmarks.codemap.post_change",
-    "refresh_after_change_brief": "hashmarks.codemap.post_change",
-    "refresh_after_change": "hashmarks.codemap.post_change",
+# Names are relative to hashmarks.codemap unless fully qualified.
+_MODE_OWNERS = {
+    "evidence_presentation": {
+        "projection": "hashmarks.evidence_presentation:present_repository_evidence",
+        "envelope": "hashmarks.evidence_presentation_response:presentation_response",
+    },
+    "task_evidence": {
+        "default": "evidence_packet:evidence",
+        "initial": "task_evidence_initial:initial_response",
+    },
+    "dependency_codemap": {
+        "observation": "dependency_resolution_evidence:observe",
+        "explain": "dependency_resolution_derivation:explain",
+        "compare": "dependency_resolution_delta:delta",
+    },
+    "repository_declarations": {
+        "observation": "repository_declarations:observe",
+        "explain": "repository_declaration_derivation:explain",
+        "discovery": "repository_declaration_discovery:discover",
+    },
+    "source_observation": {
+        "member": "repository_source:observe",
+        "scope": "repository_source:scoped_occurrences",
+        "literals": "scoped_source_literals:scoped_literals",
+        "range": "repository_source:range_receipt",
+        "ecmascript": "source_ecmascript:ecmascript",
+        "bindings": "source_bindings:bindings",
+    },
+    "repository_evidence": {
+        "observation": "repository_evidence_bindings:observe",
+        "coverage": "repository_evidence_coverage:coverage",
+        "membership": "verification_membership:observe_membership",
+    },
+    "evidence_comparison": {
+        "structural": "structural_locality_delta:structural_locality_delta",
+        "bindings": "repository_evidence_binding_delta:delta",
+        "diagnostics": "diagnostic_observation:diagnostic_observation_delta",
+        "relationships": "semantic_relationship_delta:semantic_relationship_delta",
+    },
+    "structural_locality": {
+        "default": "structural_locality:locality",
+        "relationships": "semantic_relationship_observation:semantic_relationship_observation",
+    },
+    "navigation_profile": {
+        "default": "navigation_profile:navigation_profile",
+        "diagnostics": "navigation_profile:navigation_profile",
+    },
+    "structural_locality_delta": {
+        "default": "structural_locality_delta:structural_locality_delta",
+        "relationships": "semantic_relationship_delta:semantic_relationship_delta",
+    },
 }
 
 
-def _module_for(path: Path) -> str:
-    parts = list(path.relative_to(ROOT).with_suffix("").parts)
-    return ".".join(parts[:-1] if parts[-1] == "__init__" else parts)
+def _owner_routes() -> dict[str, dict[str, str]]:
+    routes = {
+        op: {"default": f"{path[:-3].replace('/', '.')}:{name}"}
+        for op, (path, name) in _FIXED_MODE_CORE_BOUNDARIES.items()
+    }
+    for op, modes in _MODE_OWNERS.items():
+        assert op not in routes
+        routes[op] = {
+            k: v if v.startswith("hashmarks.") else f"hashmarks.codemap.{v}"
+            for k, v in modes.items()
+        }
+    return routes
 
 
-def _producer_modules() -> dict[str, set[str]]:
+def test_owner_table_covers_every_registered_operation() -> None:
+    routes = _owner_routes()
+    assert set(routes) == set(registered_operations())
+    by_schema: dict[str, set[str]] = {}
+    for operation, modes in routes.items():
+        expected = operation_modes(operation)
+        assert modes.keys() == expected.keys()
+        for mode, locator in modes.items():
+            by_schema.setdefault(expected[mode], set()).add(locator)
+    assert all(len(owners) == 1 for owners in by_schema.values())
+
+
+def test_owner_modules_exist() -> None:
+    for modes in _owner_routes().values():
+        for locator in modes.values():
+            module, name = locator.split(":")
+            path = ROOT.joinpath(*module.split(".")).with_suffix(".py")
+            tree = read_python_ast(path).tree
+            assert any(
+                isinstance(node, ast.FunctionDef)
+                and node.name == name.rsplit(".", 1)[-1]
+                for node in ast.walk(tree)
+            ), locator
+
+
+def _decorated_producers() -> dict[str, set[str]]:
     producers: dict[str, set[str]] = {}
     for path in sorted((ROOT / "hashmarks").rglob("*.py")):
-        if "__pycache__" in path.parts:
-            continue
-        for node in ast.walk(ast.parse(path.read_text())):
+        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
+        for node in ast.walk(read_python_ast(path).tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
             for decorator in node.decorator_list:
                 if (
                     isinstance(decorator, ast.Call)
                     and getattr(decorator.func, "id", "") == "operation_response"
-                    and decorator.args
-                    and isinstance(decorator.args[0], ast.Constant)
                 ):
-                    producers.setdefault(decorator.args[0].value, set()).add(
-                        _module_for(path)
-                    )
+                    op = ast.literal_eval(decorator.args[0])
+                    assert isinstance(op, str)
+                    producers.setdefault(op, set()).add(module)
     return producers
 
 
-def _cli_operations() -> set[str]:
-    tree = ast.parse((ROOT / "hashmarks" / "repository_cli.py").read_text())
-    operations = set()
-    for node in ast.walk(tree):
-        if (
-            isinstance(node, ast.Call)
-            and getattr(node.func, "id", "") == "_print_operation"
-            and node.args
-            and isinstance(node.args[0], ast.Constant)
-        ):
-            operations.add(node.args[0].value)
-    return operations
-
-
-def test_owner_table_covers_every_registered_operation() -> None:
-    assert set(OPERATION_OWNERS) == set(registered_operations())
-
-
-def test_owner_modules_exist() -> None:
-    for owners in OPERATION_OWNERS.values():
-        for module in (owners,) if isinstance(owners, str) else owners:
-            parts = module.split(".")
-            path = ROOT.joinpath(*parts).with_suffix(".py")
-            assert path.is_file() or (ROOT.joinpath(*parts, "__init__.py")).is_file(), (
-                module
-            )
-
-
 def test_decorated_producers_match_the_owner_table() -> None:
-    producers = _producer_modules()
-    for operation, modules in producers.items():
-        assert operation in OPERATION_OWNERS, operation
-        expected = (
-            {OPERATION_OWNERS[operation]}
-            if isinstance(OPERATION_OWNERS[operation], str)
-            else set(OPERATION_OWNERS[operation])
-        )
-        assert modules == expected, (operation, modules, expected)
+    routes = _owner_routes()
+    # These four fixed-mode producers perform their own explicit validation.
+    direct = {"change_impact", "find", "repository_context", "correlate_evidence"}
+    expected = {
+        op: {routes[op]["default"].split(":")[0]}
+        for op in _FIXED_MODE_CORE_BOUNDARIES.keys() - direct
+    }
+    expected["structural_locality_delta"] = {
+        routes["structural_locality_delta"]["default"].split(":")[0]
+    }
+    for op in ("verification_ownership", "verification_relevance"):
+        expected[op].add("hashmarks.codemap.task_verification")
+    assert _decorated_producers() == expected
+
+
+def _cli_operations() -> dict[str, str]:
+    tree = read_python_ast(ROOT / "hashmarks/repository_cli.py").tree
+    return {
+        fn.name: ast.literal_eval(call.args[0])
+        for fn in tree.body
+        if isinstance(fn, ast.FunctionDef)
+        for call in ast.walk(fn)
+        if isinstance(call, ast.Call)
+        and isinstance(call.func, ast.Name)
+        and call.func.id in {"_print_operation", "validate_operation_response"}
+    }
+
+
+def _live_handlers() -> dict[str, str]:
+    parser = argparse.ArgumentParser()
+    commands = parser.add_subparsers()
+    add_repository_cli(commands, add_common_arguments=lambda *a, **kw: None)
+    handlers = {}
+    for name, command in commands.choices.items():
+        if name != "map":
+            handlers[name] = command.get_default("func").__name__
+            continue
+        for action in command._actions:
+            if isinstance(action, argparse._SubParsersAction):
+                for child, entry in action.choices.items():
+                    handlers[f"map {child}"] = entry.get_default("func").__name__
+    return handlers
 
 
 def test_cli_and_mcp_operations_are_registered() -> None:
-    registered = set(registered_operations())
-    assert _cli_operations() <= registered
-    assert {tool.operation for tool in MCP_TOOL_CONTRACTS} <= registered
+    routes = _owner_routes()
+    handlers, operations = _live_handlers(), _cli_operations()
+    assert (
+        set(handlers.values()) == operations.keys() | _CLI_NON_SEMANTIC_CODEMAP_HANDLERS
+    )
+    aliases = {
+        "orient": "repository_context",
+        "map authority-ownership": "repository_ownership",
+        "map findings": "repository_findings",
+    }
+    for command, handler in handlers.items():
+        if handler in operations:
+            expected = aliases.get(
+                command, command.removeprefix("map ").replace("-", "_")
+            )
+            assert operations[handler] == expected and expected in routes
+    for tool in MCP_TOOL_CONTRACTS:
+        assert tool.name == tool.operation
+        assert set(tool.response_modes) == routes[tool.operation].keys()
+        params = inspect.signature(getattr(HashmarksMcpSurface, tool.name)).parameters
+        if len(tool.response_modes) > 1:
+            # The MCP catalog explicitly selects initial for task evidence.
+            assert params["result_mode"].default == next(
+                iter(operation_modes(tool.operation))
+            )

@@ -6,7 +6,6 @@ re-observes the repository or decides freshness, absence, ownership or action.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from copy import deepcopy
 from typing import Any, Literal, TypedDict, Unpack, cast, get_args
@@ -37,9 +36,7 @@ from hashmarks.evidence_presentation_verification import (
     project_nomination,
 )
 from hashmarks.operation_contract import (
-    operation_default_mode,
     operation_schema,
-    validate_operation_response,
 )
 
 FAMILIES = (

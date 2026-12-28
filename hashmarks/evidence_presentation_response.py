@@ -22,7 +22,7 @@ from hashmarks.operation_contract import (
 
 def presentation_response(
     operation: str,
-    result: Mapping[str, object],
+    result: object,
     *,
     format: str = "none",
     result_mode: str | None = None,

@@ -23,7 +23,6 @@ from .operation_contract import (
 if TYPE_CHECKING:
     from collections.abc import Sequence
 
-    from .mcp_surface import HashmarksMcpSurface
 
 MCP_CONTRACT_SCHEMA = "hashmarks.mcp-contract.v1"
 MCP_PROJECTION_SCHEMA = "hashmarks.mcp-projection.v1"

@@ -620,6 +620,9 @@ def test_initial_tables_preserve_missing_extra_fields_and_reject_corruption() ->
             decode_initial_collection(invalid, encoding)
     with pytest.raises(ValueError, match="encoding"):
         decode_initial_collection(rows, {**encoding, "columns": ["path", "path"]})
+    for invalid_kind in ([], {}):
+        with pytest.raises(ValueError, match="encoding"):
+            decode_initial_collection(rows, {**encoding, "kind": invalid_kind})
 
 
 @pytest.fixture(scope="module")

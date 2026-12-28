@@ -866,7 +866,7 @@ def decode_initial_collection(
     columns = encoding.get("columns")
     kind = encoding.get("kind")
     if (
-        kind not in {"columns-rows.v1", "columns-rows-with-extras.v1"}
+        kind not in ("columns-rows.v1", "columns-rows-with-extras.v1")
         or not isinstance(columns, list)
         or not all(isinstance(column, str) for column in columns)
         or len(set(columns)) != len(columns)

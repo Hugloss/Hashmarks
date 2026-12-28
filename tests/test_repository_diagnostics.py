@@ -215,3 +215,19 @@ def test_find_task_prefix_is_stable_through_agent_surface(tmp_path: Path) -> Non
         twenty = [hit.path for hit in codemap.search.find_task(task, limit=20)]
     assert five == twenty[:5]
     assert ten == twenty[:10]
+
+
+def test_packet_and_action_paths_keep_missing_and_divergent_roles() -> None:
+    from hashmarks.repository_diagnostics import _related_query_semantics
+
+    action = {"edit": {"path": "a.py"}, "verify": {}, "contract": "bad"}
+    packet = {"edit": {"path": "a.py"}, "verify": {"path": "tests/test_a.py"}}
+    facts, equivalent = _related_query_semantics([], action, packet)
+    assert not equivalent
+    assert facts["action_roles"] == {"edit": "a.py", "verify": None, "contract": None}
+    assert facts["packet_roles"] == {
+        "edit": "a.py",
+        "verify": "tests/test_a.py",
+        "contract": None,
+    }
+    assert _related_query_semantics([], action, {"edit": {"path": "a.py"}})[1]
