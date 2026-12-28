@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.git_observation import git_common_dir
 from hashmarks.codemap.repository_index_store import (
     _shared_root,
     default_artifact_db,
@@ -161,6 +162,28 @@ def test_default_paths_assemble_shared_root_key_and_filenames(
     assert default_base_snapshot(repo, "deadbeef") == (
         root / repository_cache_key(repo) / "bases" / "deadbeef.json"
     )
+
+
+def test_git_common_dir_resolves_relative_and_absolute(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repo(tmp_path)
+    _stub_common_dir(monkeypatch, ".git\n")
+    assert git_common_dir(repo) == canonical_host_path(repo / ".git")
+    _stub_common_dir(monkeypatch, str(repo / ".git") + "\n")
+    assert git_common_dir(repo) == canonical_host_path(repo / ".git")
+
+
+def test_git_common_dir_unavailable_returns_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repo(tmp_path)
+
+    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+        raise OSError("git unavailable")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert git_common_dir(repo) is None
 
 
 def test_caller_overrides_bypass_default_artifact_db(

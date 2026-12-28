@@ -4,7 +4,6 @@ import hashlib
 import json
 import os
 import sqlite3
-import subprocess
 import threading
 import time
 from contextlib import AbstractContextManager, contextmanager
@@ -17,6 +16,7 @@ from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transa
 
 from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
 from .derived import derive_file_nodes
+from .git_observation import git_common_dir
 from .model import (
     ArtifactBinding,
     EdgeRecord,
@@ -85,44 +85,12 @@ def _shared_root() -> Path:
 
 
 def repository_cache_key(workspace: Path) -> str:
-    anchor = workspace
-    try:
-        completed = subprocess.run(
-            ["git", "-C", str(workspace), "rev-parse", "--git-common-dir"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-            timeout=2,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        completed = None
-    if completed is not None and completed.returncode == 0 and completed.stdout.strip():
-        value = Path(completed.stdout.strip())
-        if not value.is_absolute():
-            value = workspace / value
-        anchor = canonical_host_path(value)
+    anchor = git_common_dir(workspace) or workspace
     return hashlib.sha256(os.fsencode(str(anchor))).hexdigest()[:24]
 
 
 def default_artifact_db(workspace: Path) -> Path:
     return _shared_root() / repository_cache_key(workspace) / "artifacts.sqlite3"
-
-
-def git_base_identity(workspace: Path) -> str | None:
-    try:
-        completed = subprocess.run(
-            ["git", "-C", str(workspace), "rev-parse", "HEAD^{tree}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-            timeout=2,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    value = completed.stdout.strip() if completed.returncode == 0 else ""
-    return value or None
 
 
 def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
@@ -132,71 +100,6 @@ def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
         / "bases"
         / f"{base_identity}.json"
     )
-
-
-def _parse_git_overlay_paths(
-    output: bytes, *, state_rel: str | None = None
-) -> set[str] | None:
-    if not output:
-        return set()
-    # Missing terminator means the final record is incomplete: unknown.
-    if not output.endswith(b"\0"):
-        return None
-    out, records = set(), output[:-1].split(b"\0")
-    i = 0
-    while i < len(records):
-        if (i := _add_git_overlay_record(records, i, out)) is None:
-            return None
-    excluded = tuple(value for value in (".hashmarks", state_rel) if value)
-    return {
-        path
-        for path in out
-        if not any(path == root or path.startswith(root + "/") for root in excluded)
-    }
-
-
-def _add_git_overlay_record(records: list[bytes], i: int, out: set[str]) -> int | None:
-    record, i = records[i], i + 1
-    if not record or len(record) < 4:
-        return None
-    if b"R" in record[:2] or b"C" in record[:2]:
-        if i >= len(records) or not records[i]:
-            return None
-        out.add(os.fsdecode(records[i]).replace("\\", "/"))
-        i += 1
-    out.add(os.fsdecode(record[3:]).replace("\\", "/"))
-    return i
-
-
-def git_overlay_paths(
-    workspace: Path, *, state_rel: str | None = None
-) -> set[str] | None:
-    """Return paths that differ from HEAD, including staged/untracked/deleted paths.
-
-    None means Git could not prove the overlay, so callers must fall back to
-    ordinary filesystem hashing rather than trust a base snapshot.
-    """
-    try:
-        completed = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(workspace),
-                "status",
-                "--porcelain=v1",
-                "-z",
-                "--untracked-files=all",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            check=False,
-            timeout=5,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if completed.returncode != 0:
-        return None
-    return _parse_git_overlay_paths(completed.stdout, state_rel=state_rel)
 
 
 def _symbol_from(value: dict[str, object]) -> SymbolRecord:

@@ -13,8 +13,8 @@ from typing import TYPE_CHECKING, Concatenate, ParamSpec, Protocol, TypeVar
 
 from hashmarks.python_ast_cache import python_ast_session
 
+from .git_observation import git_base_identity
 from .providers import syntax_session
-from .repository_index_store import git_base_identity
 from .source_member_reuse import SourceMemberReadReuse
 from .store_queries import MAX_REFERENCE_QUERY_ROWS
 

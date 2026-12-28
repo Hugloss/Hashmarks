@@ -16,6 +16,7 @@ from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
 
 from . import repository_file_discovery
+from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
 from .model import EvidenceVisibility, ParsedArtifact, SyncResult
@@ -36,8 +37,6 @@ from .repository_index_store import (
     ArtifactStore,
     WorkspaceMapStore,
     default_base_snapshot,
-    git_base_identity,
-    git_overlay_paths,
 )
 from .source_languages import SOURCE_LANGUAGES
 from .watch_continuity import (
