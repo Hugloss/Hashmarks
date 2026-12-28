@@ -66,7 +66,10 @@ def test_parsed_artifact_round_trip_preserves_schema_and_fields() -> None:
     )
     payload = artifact.as_dict()
     assert payload["schema"] == CODEMAP_SCHEMA == "hashmarks.codemap.v1"
-    assert json.loads(json.dumps(payload, sort_keys=True))["symbols"][0]["lines"] == [1, 2]
+    assert json.loads(json.dumps(payload, sort_keys=True))["symbols"][0]["lines"] == [
+        1,
+        2,
+    ]
     assert artifact.binding() == ArtifactBinding("key", "digest", "python", "parser")
     with pytest.raises(dataclasses.FrozenInstanceError):
         artifact.full_tokens = 11  # type: ignore[misc]

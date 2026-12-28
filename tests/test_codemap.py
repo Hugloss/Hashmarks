@@ -18,6 +18,7 @@ from contract_assertions import (
 )
 
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.derived import derive_file_nodes
 from hashmarks.codemap.find_engine import _FindEvidence
 from hashmarks.codemap.model import ContextDisclosure, ContextPack
 from hashmarks.codemap.parsers import parse_source
@@ -2104,12 +2105,14 @@ def test_bulk_file_writes_commit_completed_chunks_and_rollback_only_current_chun
             store.set_file(
                 "a.py",
                 artifact("alpha"),
+                nodes=derive_file_nodes("a.py", artifact("alpha")),
                 module_name="a",
                 visibility=EvidenceVisibility.SOURCE,
             )
             store.set_file(
                 "b.py",
                 artifact("beta"),
+                nodes=derive_file_nodes("b.py", artifact("beta")),
                 module_name="b",
                 visibility=EvidenceVisibility.SOURCE,
             )
@@ -2127,6 +2130,7 @@ def test_bulk_file_writes_commit_completed_chunks_and_rollback_only_current_chun
             store.set_file(
                 "c.py",
                 artifact("gamma"),
+                nodes=derive_file_nodes("c.py", artifact("gamma")),
                 module_name="c",
                 visibility=EvidenceVisibility.SOURCE,
             )
@@ -2163,6 +2167,7 @@ def test_bulk_file_writes_commits_final_chunk_and_reports_durable_count(
             store.set_file(
                 "a.py",
                 artifact,
+                nodes=derive_file_nodes("a.py", artifact),
                 module_name="a",
                 visibility=EvidenceVisibility.SOURCE,
             )
@@ -2199,6 +2204,7 @@ def test_bulk_file_writes_releases_batch_state_after_commit_callback_failure(
                 store.set_file(
                     "a.py",
                     artifact,
+                    nodes=derive_file_nodes("a.py", artifact),
                     module_name="a",
                     visibility=EvidenceVisibility.SOURCE,
                 )

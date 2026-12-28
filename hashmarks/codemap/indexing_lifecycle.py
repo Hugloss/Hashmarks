@@ -18,6 +18,7 @@ from hashmarks.records import EvidenceVisibility, ParsedArtifact
 
 from . import repository_file_discovery
 from .cache_locations import default_base_snapshot
+from .derived import derive_file_nodes
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
@@ -901,8 +902,7 @@ class RepositoryIndex(IndexWatchMixin):
             state.skipped += 1
             return
         derived_update = self.store.set_file(
-            item.rel,
-            artifact,
+            item.rel, artifact, nodes=derive_file_nodes(item.rel, artifact),
             module_name=module_name,
             visibility=item.visibility,
             index_surface=self._index_surface_for_path(item.rel),
@@ -1472,8 +1472,7 @@ class RepositoryIndex(IndexWatchMixin):
         artifact, _ = self._parse_or_reuse(rel, member.path, language, digest.hash)
         self.files._require_current_policy(member)
         self.store.set_file(
-            rel,
-            artifact,
+            rel, artifact, nodes=derive_file_nodes(rel, artifact),
             module_name=_module_name(rel, self._python_import_roots),
             visibility=member.visibility,
             index_surface=self._index_surface_for_path(rel),

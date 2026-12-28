@@ -22,7 +22,6 @@ from hashmarks.records import (
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
 from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
-from .derived import derive_file_nodes
 from .store_queries import (
     WorkspaceMapQueryMixin,
     _DecodedSymbols,
@@ -32,7 +31,7 @@ from .store_queries import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
-    from hashmarks.records import NativeFileEdge, ProjectEdge, ProjectNode
+    from hashmarks.records import DerivedNode, NativeFileEdge, ProjectEdge, ProjectNode
 
 
 class _NativeFileEdge(Protocol):
@@ -868,35 +867,39 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         path: str,
         artifact: ParsedArtifact,
         *,
+        nodes: tuple[DerivedNode, ...],
         module_name: str | None,
         visibility: EvidenceVisibility,
         index_surface: str = "other",
     ) -> dict[str, tuple[str, ...]]:
-        new_nodes = derive_file_nodes(path, artifact)
-        old_nodes = {row["kind"]: row for row in self.derived_nodes(path)}
-        changed_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") != node.identity
-        )
-        preserved_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") == node.identity
-        )
-        shielded_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") == node.identity
-            and tuple(old_nodes[node.kind].get("input_identities", ()))
-            != node.input_identities
-        )
+        # The caller derives nodes once from the admitted artifact. The
+        # previous-node comparison runs under the write lock/transaction so
+        # the read, classification and publication cannot observe a torn
+        # intermediate generation.
         with self._lock:
             bulk_write = self._bulk_file_write_batch_size > 0
             owns_transaction = not self._db.in_transaction
             if owns_transaction:
                 self._db.execute("BEGIN")
             try:
+                old_nodes = {row["kind"]: row for row in self.derived_nodes(path)}
+                changed_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") != node.identity
+                )
+                preserved_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") == node.identity
+                )
+                shielded_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") == node.identity
+                    and tuple(old_nodes[node.kind].get("input_identities", ()))
+                    != node.input_identities
+                )
                 self._db.execute("DELETE FROM symbol WHERE path=?", (path,))
                 self._db.execute("DELETE FROM edge WHERE path=?", (path,))
                 self._db.execute("DELETE FROM lexical WHERE path=?", (path,))
@@ -964,7 +967,6 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                 self._db.executemany(
                     "INSERT INTO lexical(path,token,line) VALUES (?,?,?)", lexical
                 )
-                nodes = new_nodes
                 self._db.executemany(
                     "INSERT INTO derived_node(node_id,path,kind,identity,dependencies,input_identities,producer) VALUES (?,?,?,?,?,?,?)",
                     [
