@@ -6,6 +6,7 @@ import pytest
 
 from hashmarks.client import DaemonProtocolError, IdentityClient, RepositoryObservation
 from hashmarks.observation import ObservationState
+from hashmarks.observation import RepositoryObservation as ObservationValue
 from hashmarks.schema import DAEMON_PROTOCOL_VERSION, DAEMON_SEMANTICS
 
 if TYPE_CHECKING:
@@ -43,6 +44,7 @@ def test_repository_observation_returns_typed_atomic_snapshot(
 
     observed = client.repository_observation()
 
+    assert RepositoryObservation is ObservationValue
     assert isinstance(observed, RepositoryObservation)
     assert observed.state is ObservationState.DIRTY
     assert observed.generation == 7
@@ -115,3 +117,33 @@ def test_repository_observation_rejects_incoherent_payloads(
     )
     with pytest.raises(DaemonProtocolError):
         client.repository_observation()
+
+
+@pytest.mark.parametrize("field", ["dirty_paths", "generation"])
+@pytest.mark.parametrize("invalid", [True, -1, 1.5, "1"])
+def test_observation_rejects_lossy_numbers(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, field: str, invalid: object
+) -> None:
+    client = _client(tmp_path)
+    payload = {
+        "observation": "dirty",
+        "generation": 1,
+        "paths_complete": True,
+        "dirty_paths": 1,
+        "paths": ["a.py"],
+        field: invalid,
+    }
+    monkeypatch.setattr(client, "request", lambda op: payload)
+    with pytest.raises(DaemonProtocolError):
+        client.repository_observation()
+
+
+@pytest.mark.parametrize(
+    "paths", [(), ("a.py", "a.py"), ("a.py", "./a.py"), ("",), ("../escape.py",)]
+)
+def test_dirty_member_accounting_requires_nonempty_distinct_canonical_paths(
+    paths: tuple[str, ...],
+) -> None:
+    observed = ObservationValue(ObservationState.DIRTY, 2, paths, True, len(paths))
+    assert not observed.has_complete_path_set
+    assert not observed.can_incrementally_reconcile

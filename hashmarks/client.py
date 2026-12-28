@@ -4,11 +4,11 @@ import hashlib
 import json
 import os
 import socket
-from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .generation_domain import require_generation
 from .input_observation import DEFAULT_MAX_INPUT_MEMBERS
 from .input_observation_transport import (
     decode_input_observation,
@@ -273,8 +273,10 @@ class IdentityClient:
         response = self.request("observe")
         try:
             state = ObservationState(str(response["observation"]))
-            generation = int(response["generation"])
-            dirty_path_count = int(response["dirty_paths"])
+            generation = require_generation(
+                response["generation"], field="observation generation"
+            )
+            dirty_path_count = response["dirty_paths"]
             paths_complete = response["paths_complete"]
             raw_paths = response["paths"]
         except (KeyError, TypeError, ValueError) as exc:
@@ -305,6 +307,10 @@ class IdentityClient:
         paths_complete: object,
         raw_paths: object,
     ) -> tuple[str, ...]:
+        if type(dirty_path_count) is not int or dirty_path_count < 0:
+            raise DaemonProtocolError(
+                "repository observation dirty_paths must be a nonnegative integer"
+            )
         if not isinstance(paths_complete, bool):
             raise DaemonProtocolError(
                 "repository observation paths_complete must be boolean"
