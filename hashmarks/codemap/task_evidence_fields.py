@@ -8,7 +8,9 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
-from .model import EvidenceVisibility, symbol_occurrence_parts
+from hashmarks.records import EvidenceVisibility
+
+from .model import symbol_occurrence_parts
 from .query_primitives import _TASK_STOPWORDS, _WORD_RE, _query_terms
 from .repository_declaration_provider import RepositoryDeclarationProviderError
 from .static_python_backend_declarations import StaticPythonBackendDeclarations

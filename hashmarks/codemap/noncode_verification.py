@@ -7,8 +7,8 @@ from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 from hashmarks.paths import is_canonical_member_path
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility
 from .repository_domains import RepositoryDomain, classify_repository_path, is_test_path
 
 if TYPE_CHECKING:

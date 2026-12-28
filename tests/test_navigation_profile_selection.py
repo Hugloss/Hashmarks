@@ -7,8 +7,8 @@ import pytest
 from test_repository_index_component import index as index
 
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
-from hashmarks.codemap.model import EvidenceVisibility, ParsedArtifact, SymbolRecord
 from hashmarks.codemap.structural_locality_model import locality_target_parts
+from hashmarks.records import EvidenceVisibility, ParsedArtifact, SymbolRecord
 
 
 def test_navigation_targets_rank_visible_callables_before_limiting(

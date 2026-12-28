@@ -11,13 +11,13 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import (
+from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
+from hashmarks.records import (
     EdgeRecord,
     EvidenceVisibility,
     ParsedArtifact,
     SymbolRecord,
 )
-from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 
 if TYPE_CHECKING:
     from hashmarks.codemap.providers import SourceRangeProvider

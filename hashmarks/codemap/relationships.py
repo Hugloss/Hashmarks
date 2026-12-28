@@ -5,12 +5,13 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, TypedDict, cast
 
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
 from .change_relationship_projection import (
     ChangeRelationshipObservation,
     project_change_relationships,
 )
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .python_ast import identifier_terms
 from .query_primitives import _query_terms
 from .repository_domains import classify_repository_path

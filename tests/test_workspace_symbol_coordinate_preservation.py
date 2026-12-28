@@ -20,11 +20,11 @@ from hashmarks.codemap import (
     repository_index_store,
     structural_locality_measurement,
 )
-from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.codemap.repository_index_store import ArtifactStore
 from hashmarks.codemap.structural_locality_delta import structural_locality_delta
 from hashmarks.codemap.structural_locality_model import locality_identity
+from hashmarks.records import CODEMAP_SCHEMA, ParsedArtifact
 
 _SOURCE = (
     b"TIMEOUT = 1\n\n"

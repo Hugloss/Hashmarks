@@ -17,9 +17,9 @@ from contract_assertions import (
 from test_structural_locality import _codemap, _write
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.navigation_table import navigation_table
+from hashmarks.records import ParsedArtifact
 
 _BODY = "def run(value):\n    answer = value + 1\n    return answer\n"
 

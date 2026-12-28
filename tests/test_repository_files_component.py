@@ -8,8 +8,8 @@ from unittest.mock import patch
 import pytest
 
 from hashmarks.codemap import repository_file_discovery as discovery
-from hashmarks.codemap.model import EvidenceVisibility
 from hashmarks.codemap.repository_file_discovery import RepositoryFiles
+from hashmarks.records import EvidenceVisibility
 
 
 def test_files_component_import_does_not_load_the_facade() -> None:

@@ -9,15 +9,17 @@ from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
 from hashmarks import python_ast_cache
-
-from .model import (
+from hashmarks.records import (
     CODEMAP_SCHEMA,
-    PYTHON_PARSER,
-    PYTHON_SIGNATURE_PREVIEW_BYTES,
     EdgeRecord,
     LexicalRecord,
     ParsedArtifact,
     SymbolRecord,
+)
+
+from .model import (
+    PYTHON_PARSER,
+    PYTHON_SIGNATURE_PREVIEW_BYTES,
     allocate_symbol_occurrence,
 )
 from .python_binding_scope import (

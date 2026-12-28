@@ -18,8 +18,8 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.paths import normalize_relative_path
 from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility
 from .python_binding_scope import (
     PythonScopes,
     annotated_assignment_expressions,

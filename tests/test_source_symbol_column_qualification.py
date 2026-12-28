@@ -14,9 +14,9 @@ import pytest
 from contract_assertions import assert_records
 
 from hashmarks.codemap import CodeMap, parsers, repository_index_store
-from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.codemap.repository_index_store import ArtifactStore
+from hashmarks.records import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
 
 _SOURCE = b"value = 1; other = 2\n"
 _INVALID_COLUMNS = [

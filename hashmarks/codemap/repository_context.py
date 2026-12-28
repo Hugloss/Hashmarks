@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING, TypedDict
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
 from .context_defaults import REPOSITORY_CONTEXT_DEFAULTS
 from .decision_session import ReadScopeOwner, decision_scoped
@@ -14,7 +15,6 @@ from .model import (
     ContextDisclosure,
     ContextItem,
     ContextPack,
-    EvidenceVisibility,
     SearchHit,
 )
 from .providers import source_grammar

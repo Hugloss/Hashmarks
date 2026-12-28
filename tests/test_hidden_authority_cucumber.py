@@ -10,12 +10,12 @@ from hashmarks.codemap.project_graph import (
     NpmProjectGraphProvider,
     ProjectGraphEvidence,
     ProjectGraphProvider,
-    ProjectNode,
 )
 from hashmarks.codemap.repository_domains import (
     RepositoryDomain,
     classify_repository_path,
 )
+from hashmarks.records import ProjectNode
 
 
 def _write(root: Path, rel: str, content: str) -> None:

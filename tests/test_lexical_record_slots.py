@@ -7,7 +7,7 @@ from dataclasses import FrozenInstanceError, asdict, replace
 
 import pytest
 
-from hashmarks.codemap.model import LexicalRecord
+from hashmarks.records import LexicalRecord
 
 
 def test_lexical_record_slots_keep_frozen_public_value_contract() -> None:

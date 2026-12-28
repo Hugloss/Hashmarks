@@ -19,6 +19,7 @@ from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.paths import normalize_relative_path
 from hashmarks.python_ast_cache import qualify_python_source_encoding
+from hashmarks.records import EvidenceVisibility, qualified_symbol_span
 
 from .decision_session import (
     DecisionRefreshRequired,
@@ -26,7 +27,6 @@ from .decision_session import (
     ReadScopeOwner,
     decision_scoped,
 )
-from .model import EvidenceVisibility, qualified_symbol_span
 from .parsers import artifact_key_for
 from .providers import source_grammar
 from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol_bytes

@@ -9,7 +9,8 @@ from contract_assertions import assert_object
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.indexing_lifecycle import _DiscoveredFile, _SyncIdentity
-from hashmarks.codemap.model import EvidenceVisibility, ParsedArtifact, SyncResult
+from hashmarks.codemap.model import SyncResult
+from hashmarks.records import EvidenceVisibility, ParsedArtifact
 
 
 def _write_repository(root: Path, *, symbol: str) -> Path:

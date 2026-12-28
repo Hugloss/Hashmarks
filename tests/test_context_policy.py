@@ -2,8 +2,8 @@ from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
-from hashmarks.codemap.model import EvidenceVisibility
 from hashmarks.codemap.policy import ContextPolicy
+from hashmarks.records import EvidenceVisibility
 
 if TYPE_CHECKING:
     from pathlib import Path

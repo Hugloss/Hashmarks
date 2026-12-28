@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, TypeAlias, cast
 
 from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.python_ast_cache import read_python_ast, read_python_source
+from hashmarks.records import EvidenceVisibility
 
 from .decision_session import (
     DecisionRefreshRequired,
@@ -16,7 +17,6 @@ from .decision_session import (
     ReadScopeOwner,
     decision_scoped,
 )
-from .model import EvidenceVisibility
 from .python_call_bindings import python_direct_method
 from .query_primitives import _TASK_STOPWORDS, _query_terms
 from .repository_domains import RepositoryDomain, classify_repository_path

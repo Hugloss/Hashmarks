@@ -13,8 +13,8 @@ from test_typescript_syntax_ssot import compiler_workspace as compiler_workspace
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
-from hashmarks.codemap.model import EvidenceVisibility, ParsedArtifact
 from hashmarks.codemap.providers import TreeSitterRangeProvider
+from hashmarks.records import EvidenceVisibility, ParsedArtifact
 
 
 @pytest.fixture

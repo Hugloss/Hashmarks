@@ -7,9 +7,10 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
 from .decision_session import ReadScopeOwner
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .ownership_analysis import OwnershipAnalysisMixin
 from .ownership_candidates import OwnershipCandidatesMixin
 from .ownership_nomination import OwnershipNominationMixin

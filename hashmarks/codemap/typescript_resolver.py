@@ -9,18 +9,10 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from hashmarks.records import NativeFileEdge
+
 if TYPE_CHECKING:
     from pathlib import Path
-
-
-@dataclass(frozen=True)
-class NativeFileEdge:
-    source: str
-    target: str
-    kind: str
-    confidence: str
-    producer: str
-    specifier: str | None = None
 
 
 @dataclass(frozen=True)

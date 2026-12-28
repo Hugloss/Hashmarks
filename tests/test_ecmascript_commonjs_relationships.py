@@ -10,7 +10,6 @@ from test_structural_locality import _write
 
 from hashmarks.codemap import CodeMap, ecmascript_binding_scope
 from hashmarks.codemap.ecmascript_syntax import module_declarations
-from hashmarks.codemap.model import EdgeRecord
 from hashmarks.codemap.parsers import parse_source
 from hashmarks.codemap.providers import (
     StructuralNode,
@@ -18,6 +17,7 @@ from hashmarks.codemap.providers import (
     TreeSitterRangeProvider,
 )
 from hashmarks.codemap.source_binding_contract import BINDING_INTERPRETER_SIGNATURE
+from hashmarks.records import EdgeRecord
 
 
 @pytest.fixture

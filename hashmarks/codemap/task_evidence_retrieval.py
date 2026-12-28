@@ -7,7 +7,9 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, cast
 
-from .model import EvidenceVisibility, SearchHit
+from hashmarks.records import EvidenceVisibility
+
+from .model import SearchHit
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .task_retrieval import TaskRetrievalMixin
 

@@ -2,15 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
 
-if TYPE_CHECKING:
-    from .model import ParsedArtifact
+from hashmarks.records import DerivedNode
 
-DERIVED_GRAPH_SCHEMA = "hashmarks.codemap-derived-graph.v1"
-DERIVED_NODE_SCHEMA = "hashmarks.codemap-derived-node.v1"
-PRODUCER = "hashmarks.codemap-derived.v1"
+if TYPE_CHECKING:
+    from hashmarks.records import ParsedArtifact
 
 
 def _identity(domain: str, value: object) -> str:
@@ -20,32 +17,6 @@ def _identity(domain: str, value: object) -> str:
     return (
         "sha256:" + hashlib.sha256(domain.encode("utf-8") + b"\0" + payload).hexdigest()
     )
-
-
-@dataclass(frozen=True)
-class DerivedNode:
-    path: str
-    kind: str
-    identity: str
-    dependencies: tuple[str, ...]
-    input_identities: tuple[str, ...]
-    producer: str = PRODUCER
-
-    @property
-    def node_id(self) -> str:
-        return f"{self.path}::{self.kind}"
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema": DERIVED_NODE_SCHEMA,
-            "node_id": self.node_id,
-            "path": self.path,
-            "kind": self.kind,
-            "identity": self.identity,
-            "dependencies": list(self.dependencies),
-            "input_identities": list(self.input_identities),
-            "producer": self.producer,
-        }
 
 
 def derive_file_nodes(path: str, artifact: ParsedArtifact) -> tuple[DerivedNode, ...]:

@@ -10,13 +10,8 @@ from pathlib import Path
 import pytest
 
 from hashmarks.codemap import artifact_decode_reuse, repository_index_store
-from hashmarks.codemap.model import (
-    EdgeRecord,
-    LexicalRecord,
-    ParsedArtifact,
-    SymbolRecord,
-)
 from hashmarks.codemap.repository_index_store import ArtifactStore
+from hashmarks.records import EdgeRecord, LexicalRecord, ParsedArtifact, SymbolRecord
 
 
 def _artifact() -> ParsedArtifact:

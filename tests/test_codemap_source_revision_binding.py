@@ -12,10 +12,10 @@ import pytest
 from contract_assertions import assert_records, assert_text
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import CODEMAP_SCHEMA, EvidenceVisibility
 from hashmarks.codemap.parsers import parse_source, parser_signature
 from hashmarks.digest import FILE_DOMAIN, Digest, hash_bytes
 from hashmarks.file_store import UnstableFileError
+from hashmarks.records import CODEMAP_SCHEMA, EvidenceVisibility
 
 
 def _source(name: str, language: str) -> bytes:

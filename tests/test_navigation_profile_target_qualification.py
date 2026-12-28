@@ -10,8 +10,8 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
+from hashmarks.records import ParsedArtifact
 
 
 @dataclass(frozen=True)

@@ -3,7 +3,8 @@ from __future__ import annotations
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, cast
 
-from .model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
+
 from .repository_domains import RepositoryDomain
 from .task_action_types import (
     TaskObservation,

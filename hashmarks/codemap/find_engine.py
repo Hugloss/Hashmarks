@@ -6,9 +6,10 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_schema, validate_operation_response
+from hashmarks.records import EvidenceVisibility
 
 from .decision_session import search_scoped
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .query_primitives import _WORD_RE, _query_terms
 from .query_router import QueryRoute, route_query
 from .repository_domains import RepositoryDomain, classify_repository_path

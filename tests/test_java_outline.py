@@ -7,8 +7,8 @@ from pathlib import Path
 from contract_assertions import assert_array, assert_object
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap.model import ParsedArtifact
 from hashmarks.codemap.parsers import JAVA_PARSER, parse_source
+from hashmarks.records import ParsedArtifact
 
 _SOURCE = """package demo.app;
 

@@ -4,6 +4,8 @@ from importlib import import_module
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from hashmarks.records import EvidenceVisibility as EvidenceVisibility
+
     from .change_impact import ChangeImpactOptions as ChangeImpactOptions
     from .engine import CodeMap as CodeMap
     from .engine import observe_manifest_family as observe_manifest_family
@@ -17,7 +19,6 @@ if TYPE_CHECKING:
     from .make_shell_declarations import MakeShellDeclarations as MakeShellDeclarations
     from .model import ContextDisclosure as ContextDisclosure
     from .model import ContextPack as ContextPack
-    from .model import EvidenceVisibility as EvidenceVisibility
     from .model import SearchHit as SearchHit
     from .model import SyncResult as SyncResult
     from .npm_manifest_declarations import (
@@ -76,7 +77,7 @@ _EXPORTS: dict[str, str] = {
     "CodeMapService": "service",
     "CodeMapServiceClient": "service",
     "default_codemap_socket": "service",
-    "EvidenceVisibility": "model",
+    "EvidenceVisibility": "hashmarks.records",
     "ContextDisclosure": "model",
     "ContextPack": "model",
     "ContextPolicy": "policy",
@@ -129,6 +130,11 @@ def __getattr__(name: str) -> object:
     module = _EXPORTS.get(name)
     if module is None:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    value = getattr(import_module(f".{module}", __name__), name)
+    value = getattr(
+        import_module(
+            module if module.startswith("hashmarks.") else f".{module}", __name__
+        ),
+        name,
+    )
     globals()[name] = value
     return value

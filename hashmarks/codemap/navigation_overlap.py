@@ -17,12 +17,9 @@ from hashmarks.python_ast_cache import (
     observe_parse_phase,
     parse_python_ast,
 )
+from hashmarks.records import qualified_symbol_span
 
-from .model import (
-    allocate_symbol_occurrence,
-    qualified_symbol_span,
-    symbol_occurrence_parts,
-)
+from .model import allocate_symbol_occurrence, symbol_occurrence_parts
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
 from .navigation_overlap_projection import (
     OverlapCursor,

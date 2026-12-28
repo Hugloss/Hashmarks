@@ -19,15 +19,11 @@ from contract_assertions import (
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.find_engine import _FindEvidence
-from hashmarks.codemap.model import (
-    ContextDisclosure,
-    ContextPack,
-    EvidenceVisibility,
-    ParsedArtifact,
-)
+from hashmarks.codemap.model import ContextDisclosure, ContextPack
 from hashmarks.codemap.parsers import parse_source
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.codemap.repository_index_store import WorkspaceMapStore
+from hashmarks.records import EvidenceVisibility, ParsedArtifact
 
 
 def _write_repo(root: Path) -> None:

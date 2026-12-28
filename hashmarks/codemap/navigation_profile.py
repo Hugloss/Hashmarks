@@ -16,8 +16,8 @@ from hashmarks.operation_contract import operation_schema, require_operation_mod
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import observe_parse_phase, python_syntax_key
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility
 from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
 from .python_interpreter_ceiling import python_interpreter_ceiling

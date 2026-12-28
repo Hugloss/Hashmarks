@@ -549,7 +549,7 @@ def test_bad_coordinates_leave_task_owner_source_unavailable(tmp_path: Path) -> 
     from test_source_symbol_column_qualification import ColumnProvider
     from test_task_evidence import _semantic_repo, _task
 
-    from hashmarks.codemap.model import ParsedArtifact
+    from hashmarks.records import ParsedArtifact
 
     class BadColumns(ColumnProvider):
         def enrich(

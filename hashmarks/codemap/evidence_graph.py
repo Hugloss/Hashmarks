@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
 from .decision_session import ReadScopeOwner, decision_scoped
 from .import_resolution import (
@@ -13,7 +14,6 @@ from .import_resolution import (
     python_module_prefixes,
     unique_python_module_owner,
 )
-from .model import EvidenceVisibility
 from .providers import ECMASCRIPT_GRAMMARS, source_grammar
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure

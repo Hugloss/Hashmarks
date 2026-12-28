@@ -10,11 +10,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 
 from hashmarks.paths import canonical_host_path
-from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
-
-from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
-from .derived import derive_file_nodes
-from .model import (
+from hashmarks.records import (
     ArtifactBinding,
     EdgeRecord,
     EvidenceVisibility,
@@ -23,6 +19,10 @@ from .model import (
     SymbolRecord,
     qualified_symbol_span,
 )
+from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
+
+from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
+from .derived import derive_file_nodes
 from .store_queries import (
     WorkspaceMapQueryMixin,
     _DecodedSymbols,
@@ -32,8 +32,7 @@ from .store_queries import (
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
-    from .project_graph import ProjectEdge, ProjectNode
-    from .typescript_resolver import NativeFileEdge
+    from hashmarks.records import NativeFileEdge, ProjectEdge, ProjectNode
 
 
 class _NativeFileEdge(Protocol):

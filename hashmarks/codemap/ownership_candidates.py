@@ -12,8 +12,9 @@ from hashmarks.ownership_decision import (
     ownership_decision_trace,
     project_owner_candidate,
 )
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .ownership_candidate_evidence import OwnershipCandidateEvidenceMixin
 from .ownership_candidate_resolution import OwnershipCandidateResolutionMixin
 from .query_primitives import (

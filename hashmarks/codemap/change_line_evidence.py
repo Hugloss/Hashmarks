@@ -13,10 +13,10 @@ from typing import TYPE_CHECKING, Any, TypedDict
 
 from hashmarks.paths import normalize_relative_path
 from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.records import qualified_symbol_span
 
 from .change_decorator_evidence import observe_python_decorator_associations
 from .function_boundary_syntax import observe_function_boundaries
-from .model import qualified_symbol_span
 from .repository_evidence_bindings import python_symbol_lines
 from .repository_source import indexed_line_count, indexed_python_line_basis
 

@@ -17,7 +17,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import asdict, dataclass, field
 
-from .model import ArtifactBinding, ParsedArtifact
+from hashmarks.records import ArtifactBinding, ParsedArtifact
 
 _MAX_CACHED_ARTIFACTS = 2048
 _MAX_CACHED_PAYLOAD_CHARS = 64 * 1024 * 1024

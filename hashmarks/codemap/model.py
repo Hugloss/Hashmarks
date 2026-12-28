@@ -5,8 +5,8 @@ from enum import Enum
 from typing import Any, NotRequired, TypedDict
 
 from hashmarks.operation_contract import operation_response, operation_schema
+from hashmarks.records import EvidenceVisibility
 
-CODEMAP_SCHEMA = "hashmarks.codemap.v1"
 PYTHON_SIGNATURE_PREVIEW_BYTES = 512
 PYTHON_PARSER = "hashmarks.python-ast.v29"
 _OCCURRENCE_MARKER = "@L"
@@ -16,17 +16,6 @@ class SignatureDisclosure(TypedDict):
     signature: str | None
     signature_preview: NotRequired[str]
     signature_truncated: NotRequired[bool]
-
-
-def qualified_symbol_span(
-    start: object, end: object, *, line_count: int | None = None
-) -> tuple[int, int] | None:
-    """Require native, ordered line numbers. Unknown file length supplies no EOF proof."""
-    if type(start) is not int or type(end) is not int or not 1 <= start <= end:
-        return None
-    if line_count is not None and end > line_count:
-        return None
-    return start, end
 
 
 def symbol_occurrence_parts(key: str) -> tuple[str, str | None]:
@@ -48,12 +37,6 @@ def allocate_symbol_occurrence(used: set[str], qualname: str, start_line: int) -
     return candidate
 
 
-class EvidenceVisibility(str, Enum):
-    DENY = "deny"
-    OUTLINE = "outline"
-    SOURCE = "source"
-
-
 class ContextDisclosure(str, Enum):
     ORIENT = "orient"
     OUTLINE = "outline"
@@ -65,121 +48,6 @@ class ContextDisclosure(str, Enum):
         order = (self.ORIENT, self.OUTLINE, self.EVIDENCE, self.SOURCE)
         index = order.index(self)
         return None if index + 1 == len(order) else order[index + 1]
-
-
-@dataclass(frozen=True)
-class SymbolRecord:
-    name: str
-    qualname: str
-    kind: str
-    signature: str
-    start_line: int
-    end_line: int
-    signature_tokens: int
-    body_tokens: int
-    parent: str | None = None
-    start_byte_column: int | None = None
-    end_byte_column: int | None = None
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "name": self.name,
-            "qualname": self.qualname,
-            "kind": self.kind,
-            "signature": self.signature,
-            "lines": [self.start_line, self.end_line],
-            "signature_tokens": self.signature_tokens,
-            "body_tokens": self.body_tokens,
-            "parent": self.parent,
-            **(
-                {
-                    "start_byte_column": self.start_byte_column,
-                    "end_byte_column": self.end_byte_column,
-                }
-                if self.start_byte_column is not None
-                or self.end_byte_column is not None
-                else {}
-            ),
-        }
-
-
-@dataclass(frozen=True)
-class EdgeRecord:
-    source: str | None
-    kind: str
-    target: str
-    line: int | None = None
-    confidence: str = "static"
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "source": self.source,
-            "kind": self.kind,
-            "target": self.target,
-            "line": self.line,
-            "confidence": self.confidence,
-        }
-
-
-@dataclass(frozen=True, slots=True)
-class LexicalRecord:
-    token: str
-    line: int
-
-    def as_dict(self) -> dict[str, Any]:
-        return {"token": self.token, "line": self.line}
-
-
-@dataclass(frozen=True, slots=True)
-class ArtifactBinding:
-    """Identity fields from an existing decode, insufficient for publication."""
-
-    artifact_key: str
-    file_digest: str
-    language: str
-    parser: str
-
-    def payload_chars(self) -> int:
-        return (
-            len(self.artifact_key)
-            + len(self.file_digest)
-            + len(self.language)
-            + len(self.parser)
-        )
-
-
-@dataclass(frozen=True)
-class ParsedArtifact:
-    artifact_key: str
-    file_digest: str
-    language: str
-    parser: str
-    full_tokens: int
-    outline: str
-    symbols: tuple[SymbolRecord, ...] = ()
-    edges: tuple[EdgeRecord, ...] = ()
-    lexical: tuple[LexicalRecord, ...] = ()
-    parse_error: str | None = None
-
-    def binding(self) -> ArtifactBinding:
-        return ArtifactBinding(
-            self.artifact_key, self.file_digest, self.language, self.parser
-        )
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema": CODEMAP_SCHEMA,
-            "artifact_key": self.artifact_key,
-            "file_digest": self.file_digest,
-            "language": self.language,
-            "parser": self.parser,
-            "full_tokens": self.full_tokens,
-            "outline": self.outline,
-            "symbols": [value.as_dict() for value in self.symbols],
-            "edges": [value.as_dict() for value in self.edges],
-            "lexical": [value.as_dict() for value in self.lexical],
-            "parse_error": self.parse_error,
-        }
 
 
 @dataclass(frozen=True)

@@ -14,13 +14,14 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
+from hashmarks.records import EvidenceVisibility, ParsedArtifact
 
 from . import repository_file_discovery
 from .cache_locations import default_base_snapshot
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
-from .model import EvidenceVisibility, ParsedArtifact, SyncResult
+from .model import SyncResult
 from .parsers import (
     artifact_key_for,
     matches_artifact_key,

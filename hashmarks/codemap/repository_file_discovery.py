@@ -16,8 +16,8 @@ from hashmarks.paths import (
     member_lookup_path,
     normalize_relative_path,
 )
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility
 from .policy import ContextPolicy, PolicyDecision
 
 _PRUNE_DIRS = {

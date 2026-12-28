@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.operation_contract import validate_operation_response
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import qualified_symbol_span
 
 from .decision_session import ReadScopeOwner, decision_scoped
 from .evidence_correlation_delta import EvidenceCorrelationDeltaMixin
@@ -24,7 +25,6 @@ from .evidence_correlation_replay import (
     validate_correlation_packet,
     validate_previous_correlation_size,
 )
-from .model import qualified_symbol_span
 from .providers import source_grammar
 from .repository_evidence_binding_validation import python_symbol_line_interval
 from .repository_observation import packet_digest

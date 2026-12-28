@@ -8,15 +8,15 @@ from functools import lru_cache
 from typing import TYPE_CHECKING
 
 from hashmarks.python_ast_cache import UNQUALIFIED_SOURCE_ENCODING
-
-from .model import (
+from hashmarks.records import (
     CODEMAP_SCHEMA,
     ArtifactBinding,
     EdgeRecord,
     ParsedArtifact,
     SymbolRecord,
-    allocate_symbol_occurrence,
 )
+
+from .model import allocate_symbol_occurrence
 from .outline_text import outline_lines
 from .providers import ECMASCRIPT_GRAMMARS, source_grammar
 from .python_ast import (

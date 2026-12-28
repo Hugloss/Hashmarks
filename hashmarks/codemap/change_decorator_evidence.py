@@ -13,9 +13,9 @@ from collections.abc import Mapping
 from typing import Protocol
 
 from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.records import qualified_symbol_span
 
 from .handler_input_syntax import handler_input_syntax
-from .model import qualified_symbol_span
 from .repository_source import indexed_line_count
 from .static_python_interface_declarations import _handler_body_syntax
 

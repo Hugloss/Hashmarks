@@ -7,8 +7,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.operation_contract import operation_schema
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .query_primitives import _TASK_STOPWORDS, _identifier_shape, _task_words
 from .repository_domains import RepositoryDomain, classify_repository_path
 from .task_action_types import (

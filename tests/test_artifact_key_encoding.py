@@ -8,8 +8,8 @@ from unittest.mock import patch
 import pytest
 
 from hashmarks.codemap import parsers, providers
-from hashmarks.codemap.model import ArtifactBinding
 from hashmarks.codemap.providers import TreeSitterRangeProvider
+from hashmarks.records import ArtifactBinding
 
 
 def _reference(digest: str, language: str, grammar: str, parser: str) -> str:

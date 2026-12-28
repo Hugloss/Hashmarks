@@ -23,8 +23,8 @@ from hashmarks.codemap.structural_locality_model import (
 from hashmarks.observation import ObservationState
 
 if TYPE_CHECKING:
-    from hashmarks.codemap.model import ParsedArtifact
     from hashmarks.codemap.providers import SourceRangeProvider
+    from hashmarks.records import ParsedArtifact
 
 
 def _codemap(root: Path, provider: SourceRangeProvider | None = None) -> CodeMap:

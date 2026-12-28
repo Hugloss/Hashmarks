@@ -6,7 +6,7 @@ from unittest.mock import patch
 import pytest
 
 from hashmarks.codemap import python_ast
-from hashmarks.codemap.model import LexicalRecord
+from hashmarks.records import LexicalRecord
 
 
 def _per_occurrence(source: str) -> tuple[LexicalRecord, ...]:
