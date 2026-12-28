@@ -4,6 +4,7 @@ import argparse
 import json
 import logging
 import shutil
+import sqlite3
 import subprocess
 import sys
 import time
@@ -316,6 +317,93 @@ def _stats(args: argparse.Namespace) -> int:
     return 0
 
 
+def _prune_targets(args: argparse.Namespace) -> tuple[Path, ...]:
+    from .cache_retention import real_directory, regular_file
+    from .client import default_state_dir
+    from .state_prune import find_state_dirs
+
+    if args.all_under:
+        if args.state_dir is not None:
+            raise UserFacingError("--all-under cannot be combined with --state-dir")
+        roots = [Path(path).expanduser() for path in args.all_under]
+        for root in roots:
+            if not real_directory(root):
+                raise UserFacingError(f"not a directory: {root}")
+        return find_state_dirs(roots)
+    state = args.state_dir or default_state_dir(args.workspace)
+    if not real_directory(state):
+        raise UserFacingError(f"state directory is not a real directory: {state}")
+    if state == args.workspace or state in args.workspace.parents:
+        raise UserFacingError("refusing to prune a workspace or its parent")
+    if state.name != ".hashmarks" and not any(
+        regular_file(state / name)
+        for name in ("identity.sqlite3", "codemap.sqlite3", "context-cache.sqlite3")
+    ):
+        raise UserFacingError("no Hashmarks store in the supplied state directory")
+    return (state,)
+
+
+def _prune(args: argparse.Namespace) -> int:
+    from .cache_retention import cutoff_time
+    from .state_prune import prune_state_dir
+
+    cutoff_time(args.max_age_days, None)
+    if args.shared:
+        from .codemap.cache_locations import prune_shared_cache
+
+        if args.state_dir is not None or args.all_under:
+            raise UserFacingError(
+                "--shared is separate from --state-dir and --all-under"
+            )
+        shared = prune_shared_cache(
+            max_age_days=args.max_age_days, dry_run=args.dry_run
+        )
+        _print(
+            {
+                "shared_root": str(shared.shared_root),
+                "dry_run": args.dry_run,
+                "removed": [str(path) for path in shared.removed],
+                "keys_scanned": shared.keys_scanned,
+                "idle_keys": shared.idle_keys,
+                "empty_databases": shared.empty_databases,
+                "expired_databases": shared.expired_databases,
+                "database_disk_bytes": shared.database_disk_bytes,
+                "directory_disk_bytes": shared.directory_disk_bytes,
+                "snapshot_disk_bytes": shared.snapshot_disk_bytes,
+                "removable_disk_bytes": shared.removable_disk_bytes,
+                "retained_payload_bytes": shared.retained_payload_bytes,
+                "artifact_rows": shared.artifact_rows,
+                "artifact_payload_bytes": shared.artifact_payload_bytes,
+                "reclaimed_bytes": shared.reclaimed_bytes,
+                "skipped_databases": [str(path) for path in shared.skipped_databases],
+            }
+        )
+        return int(bool(shared.skipped_databases))
+    reports = []
+    total = 0
+    for state in _prune_targets(args):
+        report = prune_state_dir(
+            state, max_age_days=args.max_age_days, dry_run=args.dry_run
+        )
+        total += report.reclaimed_bytes
+        reports.append(
+            {
+                "state_dir": str(report.state_dir),
+                "removed": [str(path) for path in report.removed],
+                "reclaimed_bytes": report.reclaimed_bytes,
+                "context_blobs": report.context_blobs,
+                "context_bytes": report.context_bytes,
+            }
+        )
+    if args.all_under:
+        _print(
+            {"dry_run": args.dry_run, "state_dirs": reports, "reclaimed_bytes": total}
+        )
+    else:
+        _print({"dry_run": args.dry_run, **reports[0]})
+    return 0
+
+
 def _doctor(args: argparse.Namespace) -> int:
     from .identity import RepositoryIdentity
 
@@ -485,6 +573,31 @@ def _add_identity_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
     _add_mode_argument(stats)
     stats.set_defaults(func=_stats, automatic_update_check=True)
 
+    from .cache_retention import DEFAULT_AGE_DAYS
+
+    prune = sub.add_parser("prune", help="remove stale scratch and derived cache data")
+    _add_common_arguments(prune, inherited=True)
+    prune.add_argument(
+        "--max-age-days",
+        type=float,
+        default=DEFAULT_AGE_DAYS,
+        help="retention in days (default: %(default)s)",
+    )
+    prune.add_argument(
+        "--shared",
+        action="store_true",
+        help="prune the shared snapshot and artifact cache across repositories",
+    )
+    prune.add_argument("--dry-run", action="store_true")
+    prune.add_argument(
+        "--all-under",
+        action="append",
+        default=None,
+        metavar="DIR",
+        help="prune every .hashmarks state dir found below DIR (repeatable)",
+    )
+    prune.set_defaults(func=_prune, automatic_update_check=False)
+
     doctor = sub.add_parser("doctor")
     _add_common_arguments(doctor, inherited=True)
     _add_mode_argument(doctor)
@@ -601,13 +714,16 @@ def main(argv: list[str] | None = None) -> int:
             state = Path(args.state_dir)
             if not state.is_absolute():
                 state = args.workspace / state
-            args.state_dir = canonical_host_path(state)
+            args.state_dir = (
+                state if args.func is _prune else canonical_host_path(state)
+            )
         return int(args.func(args))
     except (
         UserFacingError,
         DaemonProtocolError,
         StateDirectoryError,
         ReleaseCheckError,
+        sqlite3.Error,
         StandaloneUpgradeError,
         ValueError,
         OSError,

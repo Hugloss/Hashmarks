@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import contextlib
 import os
+import re
 import shutil
 import tempfile
 from hashlib import sha256
@@ -33,7 +34,12 @@ class CAS:
         self.durable = durable
 
     def _path(self, digest: Digest) -> Path:
-        return self.root / digest.hash[:2] / digest.hash[2:]
+        if not re.fullmatch("[0-9a-f]{64}", digest.hash):
+            raise OSError("invalid CAS member digest")
+        path = self.root / digest.hash[:2] / digest.hash[2:]
+        if self.root.is_symlink() or path.parent.is_symlink() or path.is_symlink():
+            raise OSError("linked CAS member")
+        return path
 
     def has(self, digest: Digest) -> bool:
         path = self._path(digest)

@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
+from hashmarks.cache_retention import cache_directory_lock
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
@@ -622,18 +623,18 @@ class RepositoryIndex(IndexWatchMixin):
         ):
             return
         snapshot_path = default_base_snapshot(self.workspace, base_identity)
-        snapshot_path.parent.mkdir(parents=True, exist_ok=True)
         payload = {
             "schema": "hashmarks.codemap-base-snapshot.v1",
             "base_identity": base_identity,
             "files": self.store.base_snapshot_files(),
         }
-        temp = snapshot_path.with_suffix(snapshot_path.suffix + ".tmp")
-        temp.write_text(
-            json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n",
-            encoding="utf-8",
-        )
-        os.replace(temp, snapshot_path)
+        data = json.dumps(payload, sort_keys=True, separators=(",", ":")) + "\n"
+        key_dir = snapshot_path.parent.parent
+        with cache_directory_lock(key_dir, exclusive=False, create=True):
+            snapshot_path.parent.mkdir(exist_ok=True)
+            temp = snapshot_path.with_suffix(".json.tmp")
+            temp.write_text(data, encoding="utf-8")
+            os.replace(temp, snapshot_path)
 
     def _sync_economics(
         self,

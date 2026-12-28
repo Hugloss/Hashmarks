@@ -20,6 +20,7 @@ from hashmarks.operation_contract import (
     validate_operation_response,
 )
 from hashmarks.paths import canonical_host_path
+from hashmarks.state_prune import automatic_pruning
 
 from .change_impact import (
     CHANGE_IMPACT_DEFAULT_REQUEST,
@@ -960,7 +961,10 @@ class CodeMapService:
             try:
                 with contextlib.suppress(OSError):
                     os.chmod(self.socket_path, 0o600)
-                server.serve_forever(poll_interval=0.05)
+                with automatic_pruning(
+                    codemap.state_dir, artifact_db=codemap.artifacts.db_path
+                ):
+                    server.serve_forever(poll_interval=0.05)
             finally:
                 server.server_close()
                 self._server = None

@@ -253,7 +253,9 @@ def test_handoff_rejects_unqualified_catalog(
 
 @pytest.mark.host_mcp_sdk
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason="MCP extra is not installed")
-def test_native_handoff_observes_project_stdio_catalog(tmp_path: Path) -> None:
+def test_native_handoff_observes_project_stdio_catalog(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     suffix = ".exe" if sys.platform == "win32" else ""
     executable = Path(sys.executable).parent / f"hashmarks{suffix}"
     if not executable.is_file():
@@ -265,7 +267,15 @@ def test_native_handoff_observes_project_stdio_catalog(tmp_path: Path) -> None:
         "def owner() -> int:\n    return 1\n",
         encoding="utf-8",
     )
+    home, cache = tmp_path / "home", tmp_path / "cache"
+    home.mkdir()
+    monkeypatch.setenv("HOME", str(home))
+    monkeypatch.setenv("USERPROFILE", str(home))
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
     observation = asyncio.run(_observe_mcp(executable, workspace, None))
+    assert list(cache.rglob("artifacts.sqlite3"))
+    assert not list(home.rglob("artifacts.sqlite3"))
     _validate_observation(observation)
 
     assert observation["server"]["name"] == "Hashmarks"
