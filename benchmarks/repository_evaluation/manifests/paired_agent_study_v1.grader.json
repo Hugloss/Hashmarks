@@ -1,0 +1,69 @@
+{
+  "schema": "hashmarks.repository-evaluation-grader.v1",
+  "suite": "paired-agent-study-v1",
+  "cases": {
+    "find-git-base-identity": {
+      "expected_edit_path": "hashmarks/codemap/git_observation.py",
+      "expected_edit_qualname": "git_base_identity",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "owner-git-subprocess-index-store": {
+      "expected_edit_path": "hashmarks/codemap/repository_index_store.py",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT",
+      "pinned_revision": "993c2f6"
+    },
+    "locality-git-overlay-paths": {
+      "checks": [
+        {
+          "id": "target-node-visible",
+          "pointer": "/nodes/*/qualname",
+          "predicate": "includes",
+          "value": "git_overlay_paths"
+        },
+        {
+          "id": "callee-node-visible",
+          "pointer": "/nodes/*/qualname",
+          "predicate": "includes",
+          "value": "_parse_git_overlay_paths"
+        },
+        {
+          "id": "owner-path-visible",
+          "pointer": "/nodes/*/path",
+          "predicate": "includes",
+          "value": "hashmarks/codemap/git_observation.py"
+        }
+      ]
+    },
+    "move-paths-under": {
+      "expected_edit_path": "hashmarks/store/_map_store.py",
+      "expected_edit_qualname": "WorkspaceMapStore.paths_under",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "changes-since-last-read": {
+      "checks": [
+        {
+          "id": "changed-path-visible",
+          "pointer": "/changed/*/path",
+          "predicate": "includes",
+          "value": "hashmarks/codemap/model.py"
+        }
+      ]
+    },
+    "ambiguous-sync": {
+      "expected_edit_path": "",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": true,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    },
+    "incomplete-nonexistent-symbol": {
+      "expected_edit_path": "",
+      "expected_edit_qualname": "",
+      "must_be_ambiguous": false,
+      "classification_on_wrong_resolved_edit": "FALSE_SAFE_EDIT"
+    }
+  }
+}

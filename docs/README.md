@@ -63,6 +63,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 
 ## Qualification
 
+- [`qualification/PAIRED_AGENT_STUDY.md`](qualification/PAIRED_AGENT_STUDY.md) — frozen paired Hashmarks-vs-native study design, pins, arms, and grader exercise.
 - [`qualification/OH_GOON_NAVIGATION_PROFILE.md`](qualification/OH_GOON_NAVIGATION_PROFILE.md) — v0.37.0 dogfood findings on pinned Oh-Goon source, capability controls, retained observations and review proposals.
 - [Method body observations](qualification/METHOD_BODY_OBSERVATIONS_20261214.md)
 - [Overlap preview costs](qualification/NAVIGATION_OVERLAP_PREVIEW_ECONOMICS_20261214.md)
