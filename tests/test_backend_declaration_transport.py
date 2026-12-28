@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
-from contextlib import closing
+from contextlib import closing, redirect_stderr
+from functools import partial
+from io import StringIO
 from pathlib import Path
 from typing import Any, Never, cast
 
@@ -123,9 +125,19 @@ def test_cli_selected_declarations_keep_bindings_in_every_format(
 @pytest.mark.host_mcp_sdk
 def test_official_mcp_selected_declarations_keep_bindings_in_every_format(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    from mcp.client import stdio
+
     state, packet = _source(tmp_path)
-    _assert_captures(capture_mcp(tmp_path, state, _request()), packet, tmp_path)
+    # Model an SDK imported under output capture, regardless of test order.
+    captured = StringIO()
+    monkeypatch.setattr(
+        stdio, "stdio_client", partial(stdio.stdio_client, errlog=captured)
+    )
+    with redirect_stderr(captured):
+        rows = capture_mcp(tmp_path, state, _request())
+    _assert_captures(rows, packet, tmp_path)
 
 
 def _interface_source(tmp_path: Path) -> tuple[Path, dict[str, Any]]:
