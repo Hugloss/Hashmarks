@@ -38,6 +38,32 @@ class ChangeSnapshot:
     reason: str | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class RepositoryObservation:
+    """One request-barriered repository freshness observation.
+
+    The generation, state, bounded dirty-path set, and completeness flag are
+    one atomic client value. Consumers must not combine fields sampled by
+    separate daemon requests into one freshness decision.
+    """
+
+    state: ObservationState
+    generation: int
+    dirty_paths: tuple[str, ...]
+    paths_complete: bool
+    dirty_path_count: int
+    reason: str | None = None
+
+    @property
+    def can_incrementally_reconcile(self) -> bool:
+        return (
+            self.state is ObservationState.DIRTY
+            and self.paths_complete
+            and self.dirty_path_count == len(self.dirty_paths)
+            and self.dirty_path_count > 0
+        )
+
+
 class ChangeTracker:
     """Thread-safe watcher/change-journal state.
 

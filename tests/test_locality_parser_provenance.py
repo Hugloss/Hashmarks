@@ -11,7 +11,6 @@ import pytest
 from contract_assertions import assert_array, assert_object
 
 from hashmarks import python_ast_cache
-from hashmarks.client import RepositoryObservation
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 from hashmarks.codemap.structural_locality_delta import structural_locality_delta
@@ -20,7 +19,7 @@ from hashmarks.codemap.structural_locality_model import (
     locality_measurement_identity,
     locality_parser_provenance,
 )
-from hashmarks.observation import ObservationState
+from hashmarks.observation import ObservationState, RepositoryObservation
 
 if TYPE_CHECKING:
     from hashmarks.codemap.providers import SourceRangeProvider

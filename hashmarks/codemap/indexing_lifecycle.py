@@ -46,7 +46,7 @@ from .watch_continuity import (
 if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
-    from hashmarks.client import RepositoryObservation
+    from hashmarks.observation import RepositoryObservation
     from hashmarks.store import FileReuseRow
 
     from .providers import SourceRangeProvider

@@ -4,8 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
-from hashmarks.client import RepositoryObservation
-from hashmarks.observation import ObservationState
+from hashmarks.observation import ObservationState, RepositoryObservation
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
