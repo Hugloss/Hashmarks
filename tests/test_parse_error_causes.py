@@ -3,7 +3,7 @@ from __future__ import annotations
 from pathlib import Path
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.indexing_lifecycle import classify_parse_error
+from hashmarks.codemap.parsers import classify_parse_error
 
 
 def test_classify_parse_error_buckets() -> None:

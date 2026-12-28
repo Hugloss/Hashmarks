@@ -49,6 +49,21 @@ _PARSER_BY_LANGUAGE = {
 }
 
 
+def classify_parse_error(error: str) -> str:
+    """Classify one parse-error string by cause; never implies coverage."""
+    if error == "native-syntax-provider-changed":
+        return "provider-changed"
+    if error.startswith("native-syntax-"):
+        return "provider-unavailable"
+    if error.startswith(("SyntaxError:", "ValueError:")):
+        return "syntax"
+    if error.startswith(("UnicodeDecodeError", "UnicodeError")) or (
+        error == "python-source-encoding-unqualified"
+    ):
+        return "encoding"
+    return "other"
+
+
 def parser_id(language: str) -> str:
     if language in ECMASCRIPT_GRAMMARS:
         return NODE_PARSER
