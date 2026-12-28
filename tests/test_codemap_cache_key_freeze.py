@@ -21,7 +21,9 @@ pytestmark = pytest.mark.host_git
 
 def _expected_key(anchor: Path) -> str:
     """Independently recompute the frozen key rule from the anchor alone."""
-    return hashlib.sha256(os.fsencode(str(canonical_host_path(anchor)))).hexdigest()[:24]
+    return hashlib.sha256(os.fsencode(str(canonical_host_path(anchor)))).hexdigest()[
+        :24
+    ]
 
 
 def _git(repo: Path, *args: str) -> str:
@@ -121,7 +123,10 @@ def test_shared_root_uses_xdg_cache_home_on_posix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "xdg"))
-    assert _shared_root() == canonical_host_path(tmp_path / "xdg") / "hashmarks" / "codemap"
+    assert (
+        _shared_root()
+        == canonical_host_path(tmp_path / "xdg") / "hashmarks" / "codemap"
+    )
 
 
 def test_shared_root_defaults_under_home_cache_on_posix(
