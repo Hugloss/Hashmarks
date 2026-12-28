@@ -1,9 +1,9 @@
 # Paired repository study v3
 
 [Issue #709](https://github.com/Hugloss/Hashmarks/issues/709) freezes the
-questions and independent evaluation handoff. No model calls contributed
-to this qualification. [The baseline](https://github.com/Hugloss/Hashmarks/issues/691)
-must measure actual agent use before any claim about correctness or token cost.
+questions and independent evaluation handoff. Its qualification was model-free.
+The [live baseline checkpoint](#live-baseline-checkpoint) covers only the
+first two Hashmarks cases.
 
 ## Source and implementation pins
 
@@ -183,6 +183,94 @@ Full CLI and initial MCP task identities agreed within each checkout.
 Both open-ended owner probes were ambiguous. Import queries against the
 two edited copies recovered both edges of each intended cycle. These
 checks establish fixture usability, never correctness or cost gains for a model.
+
+## Live baseline checkpoint
+
+[Issue #691](https://github.com/Hugloss/Hashmarks/issues/691) is **incomplete**.
+At the requested pause, EvalShot had sealed 32 attempts in 16 complete pairs.
+Both arms answered correctly on all 16 attempts across the repeats of two
+Hashmarks cases. The assisted arm used 947,027 more tokens in total. Both
+repeats used fewer tokens with CLI cold on h02, where neither assisted
+attempt got a CLI result. These differences describe availability under this
+host and wrapper. They cannot establish a causal effect of using the tool.
+
+| Hashmarks case | Interface | State | Bare tokens | Assisted tokens | Difference 3101 | Difference 3102 | Bare / assisted calls | Bare / assisted seconds | Warm setup seconds |
+| --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| h01 exact search | CLI | cold | 79,244 | 204,672 | +40,132 | +85,296 | 2 / 6 | 14.9 / 56.6 | — |
+| h01 exact search | CLI | warm | 79,062 | 139,760 | +60,454 | +244 | 2 / 3 | 13.3 / 18.4 | 71.8 |
+| h01 exact search | MCP | cold | 79,202 | 215,982 | +69,338 | +67,442 | 2 / 2 | 13.0 / 96.7 | — |
+| h01 exact search | MCP | warm | 79,178 | 158,606 | +39,084 | +40,344 | 2 / 2 | 12.5 / 22.2 | 70.5 |
+| h02 owner | CLI | cold | 185,830 | 176,599 | −4,528 | −4,703 | 6 / 7 | 27.7 / 27.0 | — |
+| h02 owner | CLI | warm | 160,885 | 221,107 | +20,950 | +39,272 | 5 / 10 | 25.6 / 34.4 | 65.9 |
+| h02 owner | MCP | cold | 161,031 | 385,138 | +102,782 | +121,325 | 5 / 9 | 25.8 / 236.9 | — |
+| h02 owner | MCP | warm | 188,729 | 458,324 | +220,620 | +48,975 | 6 / 10 | 25.3 / 61.4 | 77.1 |
+
+Each row totals two pairs, one per order. Differences subtract bare from
+assisted. The bare arm used 1,009,433 input and 3,728 output tokens. The
+assisted arm used 1,953,434 input and 6,754 output tokens. Host thread totals
+span the prompt, available definitions, tool exchanges and follow-ups.
+Cached inputs (764,130 bare and 1,597,442 assisted) are already included.
+No estimated or separately added definition tokens enter these totals.
+Elapsed time includes host startup, tools and waits through final response.
+One h02 cold MCP attempt took 180.7 seconds without an MCP invocation.
+No attribution of that wait to indexing is supported. First use includes
+any cold sync. Time to a useful answer and isolated in-call sync time are
+unknown.
+
+- All 16 assisted sessions had the assigned tool available. Of eight CLI
+  sessions, one received successful responses, six made unsuccessful
+  attempts only and one used native tools alone. The read-only launcher
+  rejected six requests for `search` and one for `query` before CLI
+  execution. These are unsupported verbs. One agent opened help and used
+  `find`. The launcher returned its own rejection message, so CLI recovery
+  cannot be extrapolated to unrestricted shell use.
+- Seven of eight MCP sessions received a result and one skipped MCP.
+  Ten of thirteen calls succeeded. Three rejected calls exceeded the
+  surface bounds on per-role results, literal context or result count.
+  The pinned catalog omitted those numeric limits. The subsequent schema
+  repair is outside these measurements. Keep using the original pin and
+  catalog when continuing this baseline.
+- EvalShot verified the campaign and launch records in four separate roots.
+  Each root had eight verified attempts, four matched pairs and 64 missing
+  attempts. Replaying the strict oracle agreed with all 32 grades. There
+  were no observed invalid, contaminated, repeated-in-place or unpaired
+  attempts. Each arm has 16 correct out of 144 scheduled and 16 out of 16
+  gradeable. The uncertainty cases have no observations. No false-certainty
+  rate or claim of improved accuracy follows from this checkpoint.
+
+### Reproduction and continuation
+
+Use the pins, budgets, guidance, mutations and order above with the private
+EvalShot controller. The live adapter digest is
+`5920365013e7016d39bd4043b68fa45a3d0d948df652383e490aba299f6dce30`.
+The Codex app-server sessions reported the specified model and effort,
+checkout root and sole instruction source. The controller checked the source
+digest and exact connected catalog before submitting the prompt. Common
+tools were read-only file listing, bounded reads and ripgrep search.
+CLI added an argument-array tool restricted to read-only queries. MCP
+added the 15-tool stdio server. The host disabled shell access and
+unassigned servers, including checkout-provided MCP configuration.
+Fresh per-attempt state and a read-only checkout separated the observer
+from the controller. Warm assisted setup ran one map sync. Unscored host,
+tool and edit-barrier checks are excluded.
+
+The checkout directory `docs/qualification/evidence/paired-study-v3/` contains
+`trials.csv` (observed attempts) and `cases.csv` (all public cells). Slot
+numbers are zero-based. Tool counts include unsuccessful requests.
+`hm_attempts` counts optional-tool requests, including launcher rejections.
+`hm_ok` counts successful returns, including help. Neither proves reliance.
+Times use milliseconds. Byte fields count UTF-8 tool text or compact
+reserialization of observed structured content, separately. They do not
+measure source files, framing, unique model-visible bytes or attention.
+Exact model-side channel delivery is unknown. Blank values are unavailable
+or inapplicable. A zero numerator with no graded attempts gives no rate.
+
+Continue at slot 32, h03, after verifying the sealed prefix. The remaining
+128 baseline pairs cover 112 Hashmarks and 144 EvalShot attempts. Keep all
+16 held-out pairs sealed for [#701](https://github.com/Hugloss/Hashmarks/issues/701).
+All four baseline campaigns remain unqualified. Defer targets and demand
+decisions in [#720](https://github.com/Hugloss/Hashmarks/issues/720) until
+the remaining observations are available.
 
 ## Historical model-free pilot v2
 

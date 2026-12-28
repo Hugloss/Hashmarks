@@ -51,8 +51,11 @@ if TYPE_CHECKING:
 _MAX_QUERY_CHARS = 8_192
 _MAX_TASK_CHARS = 16_384
 _MAX_CHANGED_PATHS = 256
-_MAX_LIMIT = 50
-_MAX_TOKEN_BUDGET = 8_192
+MCP_MAX_LIMIT = 50
+MCP_MAX_PER_ROLE = 8
+MCP_MAX_CONTEXT_LINES = 1
+MCP_MAX_SOURCE_BYTES = 8_388_608
+MCP_MAX_TOKEN_BUDGET = 8_192
 _MAX_PREVIOUS_EVIDENCE_BYTES = 262_144
 _MAX_TASK_BASELINES = 4
 _MAX_DEPENDENCY_CODEMAP_BYTES = 1_048_576
@@ -136,7 +139,7 @@ def _bounded_int(value: object, *, name: str, minimum: int, maximum: int) -> int
 
 
 def _source_result_limit(limit: int, result_mode: str) -> int:
-    limit = _bounded_int(limit, name="limit", minimum=1, maximum=50)
+    limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
     if result_mode == "range" and limit != 50:
         raise McpSurfaceError("range mode requires the default limit of 50")
     return limit
@@ -157,7 +160,12 @@ def _source_context_request(
 ) -> tuple[int, list[int], int]:
     """Validate exact line-context selection before CodeMap sync or source reads."""
     if not isinstance(context_lines, dict):
-        radius = _bounded_int(context_lines, name="context_lines", minimum=0, maximum=1)
+        radius = _bounded_int(
+            context_lines,
+            name="context_lines",
+            minimum=0,
+            maximum=MCP_MAX_CONTEXT_LINES,
+        )
         if literal is None and radius:
             raise McpSurfaceError("context_lines requires a literal")
         return radius, [], 0
@@ -213,8 +221,12 @@ def _comparison_bounds(packet: PreviousTaskEvidence) -> tuple[int, int]:
             TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
         )
     return (
-        _bounded_int(bounds.get("limit"), name="limit", minimum=1, maximum=_MAX_LIMIT),
-        _bounded_int(bounds.get("per_role"), name="per_role", minimum=1, maximum=8),
+        _bounded_int(
+            bounds.get("limit"), name="limit", minimum=1, maximum=MCP_MAX_LIMIT
+        ),
+        _bounded_int(
+            bounds.get("per_role"), name="per_role", minimum=1, maximum=MCP_MAX_PER_ROLE
+        ),
     )
 
 
@@ -352,7 +364,7 @@ class HashmarksMcpSurface:
         limit: int = FIND_DEFAULT_OPTIONS.limit,
     ) -> dict[str, object]:
         query = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS)
-        limit = _bounded_int(limit, name="limit", minimum=1, maximum=_MAX_LIMIT)
+        limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
         return self._read(lambda: self._map.search.packet(query, limit=limit))
 
     @overload
@@ -406,10 +418,12 @@ class HashmarksMcpSurface:
         ):
             raise McpSurfaceError("unsupported task evidence result_mode")
         task = _bounded_text(task, name="task", maximum=_MAX_TASK_CHARS)
-        limit = _bounded_int(limit, name="limit", minimum=1, maximum=_MAX_LIMIT)
-        per_role = _bounded_int(per_role, name="per_role", minimum=1, maximum=8)
+        limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
+        per_role = _bounded_int(
+            per_role, name="per_role", minimum=1, maximum=MCP_MAX_PER_ROLE
+        )
         token_budget = _bounded_int(
-            token_budget, name="token_budget", minimum=1, maximum=_MAX_TOKEN_BUDGET
+            token_budget, name="token_budget", minimum=1, maximum=MCP_MAX_TOKEN_BUDGET
         )
 
         def observe() -> TaskEvidencePacket | InitialTaskEvidenceEnvelope:
@@ -807,7 +821,9 @@ class HashmarksMcpSurface:
     def _source_byte_request(
         result_mode: str, byte_range: dict[str, object] | None, max_bytes: int
     ) -> tuple[int, int] | None:
-        _bounded_int(max_bytes, name="max_bytes", minimum=1, maximum=8_388_608)
+        _bounded_int(
+            max_bytes, name="max_bytes", minimum=1, maximum=MCP_MAX_SOURCE_BYTES
+        )
         if result_mode != "range":
             if byte_range is not None:
                 raise McpSurfaceError("byte_range requires range mode")
@@ -1107,7 +1123,7 @@ class HashmarksMcpSurface:
         paths = _changed_paths(changed_paths)
         previous = _previous_evidence(previous_evidence)
         token_budget = _bounded_int(
-            token_budget, name="token_budget", minimum=1, maximum=_MAX_TOKEN_BUDGET
+            token_budget, name="token_budget", minimum=1, maximum=MCP_MAX_TOKEN_BUDGET
         )
 
         def project() -> tuple[TaskPostChangeDelta, str | None]:
