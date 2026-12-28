@@ -7,11 +7,10 @@ from pathlib import Path
 from .mcp_contract import (
     MCP_TOOL_NAMES,
     _projection_selection,
-    current_contract_summary,
     mcp_projection_summary,
     normalize_mcp_query_surfaces,
 )
-from .mcp_launch import mcp_server_args
+from .mcp_launch import current_contract_summary, mcp_server_args
 from .paths import canonical_host_path
 
 MCP_READINESS_SCHEMA = "hashmarks.mcp-readiness.v1"

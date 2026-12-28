@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 from dataclasses import dataclass
@@ -797,35 +796,3 @@ def contract_summary(manifest: dict[str, object]) -> dict[str, object]:
         "error_reasons": errors.get("reasons"),
         "error_recovery_authority": errors.get("recovery_authority"),
     }
-
-
-async def _current_contract_summary(
-    workspace: str,
-    *,
-    state_dir: str | None = None,
-) -> dict[str, object]:
-    from ._version import __version__
-    from .mcp_sdk_server import close_sdk_server
-    from .mcp_server import build_server
-
-    server = build_server(workspace, state_dir=state_dir)
-    try:
-        tools = await server.list_tools()
-        return contract_summary(contract_from_tool_models(__version__, tools))
-    finally:
-        close_sdk_server(server)
-
-
-def current_contract_summary(
-    workspace: str = ".",
-    *,
-    state_dir: str | None = None,
-) -> dict[str, object]:
-    """Return the current local MCP contract summary for diagnostics."""
-
-    return asyncio.run(
-        _current_contract_summary(
-            workspace,
-            state_dir=state_dir,
-        )
-    )

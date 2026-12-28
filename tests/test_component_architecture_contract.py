@@ -1124,60 +1124,6 @@ KNOWN_CYCLE_INVENTORY = {
             ),
         }
     ),
-    frozenset(
-        {
-            "hashmarks.mcp_contract",
-            "hashmarks.mcp_sdk_server",
-            "hashmarks.mcp_server",
-            "hashmarks.mcp_surface",
-        }
-    ): frozenset(
-        {
-            ("hashmarks.mcp_contract", "hashmarks.mcp_sdk_server", "close_sdk_server"),
-            ("hashmarks.mcp_contract", "hashmarks.mcp_server", "build_server"),
-            (
-                "hashmarks.mcp_sdk_server",
-                "hashmarks.mcp_surface",
-                "HashmarksMcpSurface",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_READ_ONLY_ANNOTATIONS",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_SERVER_DESCRIPTION",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_SERVER_INSTRUCTIONS",
-            ),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "MCP_SERVER_NAME"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "MCP_TOOL_NAMES"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "McpToolContract"),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "_projection_instructions",
-            ),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "_projection_selection"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "tool_contract"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_sdk_server", "McpServerBinding"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_sdk_server", "create_sdk_server"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_surface", "HashmarksMcpSurface"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_surface", "McpSurfaceError"),
-            ("hashmarks.mcp_surface", "hashmarks.mcp_contract", "MCP_ERROR_REASONS"),
-            (
-                "hashmarks.mcp_surface",
-                "hashmarks.mcp_contract",
-                "MCP_ERROR_RECOVERY_AUTHORITY",
-            ),
-            ("hashmarks.mcp_surface", "hashmarks.mcp_contract", "MCP_ERROR_SCHEMA"),
-        }
-    ),
 }
 
 
