@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, cast
 from .repository_declaration_contract import MAX_PACKET_BYTES, encoded_json_bytes
 
 if TYPE_CHECKING:
-    from .make_shell_declarations import _Fact
+    from .make_shell_words import _Fact
 
 MAX_BINDING_HOPS = 8
 MAX_INVOCATION_CANDIDATES = 64
@@ -37,7 +37,7 @@ class _Candidate:
 
 
 def _combine(candidates: Sequence[_Candidate]) -> _Candidate:
-    from .make_shell_declarations import MAX_STATEMENT_WORDS
+    from .make_shell_words import MAX_STATEMENT_WORDS
 
     if sum(len(row.words) for row in candidates) > MAX_STATEMENT_WORDS:
         raise ValueError("Make/shell source candidate exceeds word bound")
@@ -368,7 +368,7 @@ def _make_reference(
 def _fallback(
     reference: Mapping[str, object], context: _BindingContext, *, command_head: bool
 ) -> _Candidate | None:
-    from .make_shell_declarations import _word
+    from .make_shell_words import _word
 
     name, expression = reference.get("name"), reference.get("fallback_expression")
     if not isinstance(name, str) or not isinstance(expression, str):
@@ -538,7 +538,7 @@ def _evidence(facts: Sequence[_Fact]) -> list[dict[str, object]]:
 
 
 def _export_names(row: _Fact) -> list[str]:
-    from .make_shell_declarations import _NAME
+    from .make_shell_words import _NAME
 
     if (
         row.kind == "shell-variable-declaration"
@@ -568,7 +568,7 @@ def _authored_exports(
     *,
     invocation: _Fact | None = None,
 ) -> list[dict[str, object]]:
-    from .make_shell_declarations import MAX_STATEMENT_WORDS
+    from .make_shell_words import MAX_STATEMENT_WORDS
 
     boundary = invocation if invocation is not None else fact
     before = (boundary.line.start, boundary.line.offset)

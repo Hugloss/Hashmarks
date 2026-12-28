@@ -1126,35 +1126,6 @@ KNOWN_CYCLE_INVENTORY = {
     ),
     frozenset(
         {
-            "hashmarks.codemap.make_shell_declarations",
-            "hashmarks.codemap.make_shell_static_bindings",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.make_shell_declarations",
-                "hashmarks.codemap.make_shell_static_bindings",
-                "add_static_binding_observations",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "MAX_STATEMENT_WORDS",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "_NAME",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "_word",
-            ),
-        }
-    ),
-    frozenset(
-        {
             "hashmarks.codemap.repository_intelligence_query",
             "hashmarks.evidence_presentation",
         }

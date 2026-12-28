@@ -17,8 +17,8 @@ from hashmarks.codemap.make_shell_declarations import (
     MAX_MAKE_SHELL_BYTES,
     MAX_MAKE_SHELL_FACTS,
     MAX_STATEMENT_CHARS,
-    MAX_STATEMENT_WORDS,
 )
+from hashmarks.codemap.make_shell_words import MAX_STATEMENT_WORDS
 
 
 def _write(root: Path, path: str, source: str) -> None:
