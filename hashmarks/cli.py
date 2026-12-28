@@ -344,7 +344,7 @@ def _doctor(args: argparse.Namespace) -> int:
 
 def _mcp(args: argparse.Namespace) -> int:
     if args.contract:
-        from .mcp_contract import current_contract_summary
+        from .mcp_launch import current_contract_summary
 
         if args.tool or args.query_surface:
             raise UserFacingError(

@@ -11,8 +11,8 @@ from hashmarks.client import (
     DaemonCompatibilityError,
     DaemonProtocolError,
     DaemonUnavailableError,
-    RepositoryObservation,
 )
+from hashmarks.observation import RepositoryObservation
 
 
 class RepositoryObservationReader(Protocol):

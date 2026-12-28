@@ -14,17 +14,20 @@ import pytest
 from contract_assertions import assert_array, assert_object, assert_text
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.task_evidence_contract import read_initial_projection
-from hashmarks.codemap.task_evidence_initial import (
+from hashmarks.codemap.task_evidence_contract import (
     decode_initial_collection,
+    read_initial_projection,
+)
+from hashmarks.codemap.task_evidence_initial import (
     decode_initial_packet,
     encode_initial_packet,
     initial_packet_identity,
     initial_task_evidence,
 )
 from hashmarks.codemap.task_evidence_types import InitialTaskEvidenceEnvelope
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
 from hashmarks.evidence_presentation_conformance import validate_evidence_presentation
+from hashmarks.evidence_presentation_response import presentation_response
 from hashmarks.mcp_contract import tool_contract
 from hashmarks.mcp_surface import HashmarksMcpSurface, McpSurfaceError
 
@@ -617,6 +620,9 @@ def test_initial_tables_preserve_missing_extra_fields_and_reject_corruption() ->
             decode_initial_collection(invalid, encoding)
     with pytest.raises(ValueError, match="encoding"):
         decode_initial_collection(rows, {**encoding, "columns": ["path", "path"]})
+    for invalid_kind in ([], {}):
+        with pytest.raises(ValueError, match="encoding"):
+            decode_initial_collection(rows, {**encoding, "kind": invalid_kind})
 
 
 @pytest.fixture(scope="module")

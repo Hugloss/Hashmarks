@@ -48,11 +48,13 @@ from .structural_locality_model import (
     LocalityNode,
     LocalityNodeFacts,
     LocalityVerification,
+    body_without_docstring,
     locality_coordinate,
     locality_dimensions,
     locality_identity,
     locality_measurement_identity,
     locality_parser_provenance,
+    locality_symbol_id,
     locality_target_parts,
 )
 from .structural_search import AstGrepSearchProvider
@@ -76,17 +78,6 @@ class _NamedSymbolCandidateEvidence:
     complete: bool
 
 
-def _symbol_id(row: Mapping[str, object]) -> str:
-    return f"{row['path']}::{row['qualname']}"
-
-
-def _body_without_docstring(
-    node: ast.FunctionDef | ast.AsyncFunctionDef,
-) -> list[ast.stmt]:
-    start = 1 if ast.get_docstring(node, clean=False) is not None else 0
-    return node.body[start:]
-
-
 def _is_call_value(node: ast.AST | None) -> bool:
     return isinstance(node.value if isinstance(node, ast.Await) else node, ast.Call)
 
@@ -105,8 +96,8 @@ def _binding_result(
     direct_callable: bool = True,
 ) -> tuple[dict[str, object] | None, list[str], bool]:
     if len(rows) == 1 and direct_callable:
-        return rows[0], [_symbol_id(rows[0])], False
-    return None, sorted(_symbol_id(row) for row in rows or fallback), unresolved
+        return rows[0], [locality_symbol_id(rows[0])], False
+    return None, sorted(locality_symbol_id(row) for row in rows or fallback), unresolved
 
 
 class RepositoryStructure(ReadScopeOwner):
@@ -223,7 +214,7 @@ class RepositoryStructure(ReadScopeOwner):
         snapshot: PythonAstSnapshot,
     ) -> tuple[dict[str, object] | None, list[str], bool]:
         candidates = evidence.rows
-        candidate_ids = sorted(_symbol_id(row) for row in candidates)
+        candidate_ids = sorted(locality_symbol_id(row) for row in candidates)
         source_path = str(edge["path"])
         source_qualname = str(edge.get("source") or "")
         line = locality_coordinate(edge.get("line") or 0)
@@ -425,7 +416,7 @@ class RepositoryStructure(ReadScopeOwner):
             )
             ambiguous = ambiguous or base_ambiguous
             if owner is not None:
-                owners[_symbol_id(owner)] = owner
+                owners[locality_symbol_id(owner)] = owner
         # A caller may patch a class reached only through a later base header.
         if (
             ambiguous
@@ -522,7 +513,7 @@ class RepositoryStructure(ReadScopeOwner):
         )
         if source_node is None:
             return None
-        candidate_ids = sorted(_symbol_id(row) for row in candidates)
+        candidate_ids = sorted(locality_symbol_id(row) for row in candidates)
         bindings = python_local_call_bindings(snapshot)
         receiver = bindings.method_receiver(source_node, call_target.method, line)
         if receiver != call_target.receiver:
@@ -546,7 +537,7 @@ class RepositoryStructure(ReadScopeOwner):
             owner, unresolved = None, True
         if owner is None:
             return None, candidate_ids, unresolved
-        return owner, [_symbol_id(owner)], False
+        return owner, [locality_symbol_id(owner)], False
 
     def _python_qualified_call_binding(
         self,
@@ -598,7 +589,7 @@ class RepositoryStructure(ReadScopeOwner):
         candidates: list[dict[str, object]],
         snapshot: PythonAstSnapshot,
     ) -> tuple[dict[str, object] | None, list[str], bool, bool]:
-        candidate_ids = sorted(_symbol_id(row) for row in candidates)
+        candidate_ids = sorted(locality_symbol_id(row) for row in candidates)
         member = target.split(".", 1)[1]
         symbols, unresolved = self.imports._resolve_import_symbol_evidence(
             source_path, import_target, caller=snapshot, member=member
@@ -634,7 +625,7 @@ class RepositoryStructure(ReadScopeOwner):
         target: str,
         candidates: list[dict[str, object]],
     ) -> tuple[dict[str, object] | None, list[str], bool, bool]:
-        candidate_ids = sorted(_symbol_id(row) for row in candidates)
+        candidate_ids = sorted(locality_symbol_id(row) for row in candidates)
         root = target.split(".", 1)[0]
         if (
             not root.isidentifier()
@@ -718,7 +709,7 @@ class RepositoryStructure(ReadScopeOwner):
             search = LocalityCandidateSearch(truncated=not evidence.complete)
             return None, ids, unresolved or search.truncated, search
         # An unrelated class's same-named member cannot own a local receiver.
-        ids = sorted(_symbol_id(row) for row in evidence.rows)
+        ids = sorted(locality_symbol_id(row) for row in evidence.rows)
         dynamic = scope == "local" and target != short
         search = LocalityCandidateSearch(truncated=not evidence.complete)
         unresolved = search.truncated or (bool(ids) and not dynamic)
@@ -728,14 +719,14 @@ class RepositoryStructure(ReadScopeOwner):
     def _locality_callers(
         self, row: Mapping[str, object], *, ref_limit: int
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
-        target_id = _symbol_id(row)
+        target_id = locality_symbol_id(row)
         refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
         self.reads.file_rows(str(ref["path"]) for ref in refs)
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
         for ref in refs:
             resolved, candidates, uncertain, search = self._resolve_call_target(ref)
-            if resolved is None or _symbol_id(resolved) != target_id:
+            if resolved is None or locality_symbol_id(resolved) != target_id:
                 candidate_ids = list(candidates)
                 if not search.complete and target_id not in candidate_ids:
                     candidate_ids.append(target_id)
@@ -785,7 +776,7 @@ class RepositoryStructure(ReadScopeOwner):
             if key in facts:
                 facts[key] = None
                 continue
-            body = _body_without_docstring(node)
+            body = body_without_docstring(node)
             facts[key] = (
                 len(body) == 1
                 and isinstance(body[0], (ast.Return, ast.Expr))
@@ -845,7 +836,7 @@ class RepositoryStructure(ReadScopeOwner):
         if reasons:
             semantic["caller_reference_incomplete_reasons"] = reasons
         node: LocalityNode = {
-            "symbol_id": _symbol_id(row),
+            "symbol_id": locality_symbol_id(row),
             **semantic,
             "symbol_source_identity": locality_identity(source_semantic),
             "symbol_evidence_identity": locality_identity(semantic),
@@ -874,7 +865,7 @@ class RepositoryStructure(ReadScopeOwner):
         external_calls: list[dict[str, object]] = []
         while queue:
             row, depth = queue.pop(0)
-            symbol_id = _symbol_id(row)
+            symbol_id = locality_symbol_id(row)
             if symbol_id in nodes:
                 continue
             nodes[symbol_id] = self._locality_node(
@@ -1051,7 +1042,7 @@ class RepositoryStructure(ReadScopeOwner):
                 if str(row["name"]) == str(candidate["display_name"])
                 and locality_coordinate(row["start_line"]) == int(candidate["line"])
             ]
-            symbol_ids = sorted(_symbol_id(row) for row in symbols)
+            symbol_ids = sorted(locality_symbol_id(row) for row in symbols)
             mapped.update(symbol_ids)
             _relationships, revision = self._scip_relationship_payload(candidate)
             projected.append(
@@ -1412,7 +1403,9 @@ class RepositoryStructure(ReadScopeOwner):
             ref_limit_per_symbol=ref_limit_per_symbol,
         )
         target_node = next(
-            row for row in ordered_nodes if row["symbol_id"] == _symbol_id(target_row)
+            row
+            for row in ordered_nodes
+            if row["symbol_id"] == locality_symbol_id(target_row)
         )
         verification = self._locality_verification(target_node)
         verification_paths = verification.paths()
@@ -1450,7 +1443,7 @@ class RepositoryStructure(ReadScopeOwner):
                 configuration, parser_provenance
             ),
             "target": target,
-            "target_symbol_id": _symbol_id(target_row),
+            "target_symbol_id": locality_symbol_id(target_row),
             "freshness": {
                 **freshness_fields,
                 "state": freshness_state,
@@ -1584,7 +1577,9 @@ def _locality_edge_record(
         "line": edge.get("line"),
         "target_text": str(edge.get("target") or ""),
         "confidence": str(edge.get("confidence") or ""),
-        "resolved_symbol_id": None if resolved is None else _symbol_id(resolved),
+        "resolved_symbol_id": None
+        if resolved is None
+        else locality_symbol_id(resolved),
         "candidate_symbol_ids": candidates,
         "candidate_search": search.contract(),
     }

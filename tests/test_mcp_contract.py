@@ -561,3 +561,26 @@ def test_public_readme_lists_exact_canonical_mcp_tool_catalog() -> None:
     )[0]
     documented = re.findall(r"^\| `([a-z_]+)` \|", tool_section, re.MULTILINE)
     assert documented == list(MCP_TOOL_NAMES)
+
+
+@pytest.mark.parametrize("stage", ["listing", "summary"])
+def test_current_catalog_always_closes_server_on_failure(stage: str) -> None:
+    from unittest.mock import AsyncMock, Mock, patch
+
+    from hashmarks.mcp_launch import current_contract_summary
+
+    server = Mock()
+    server.list_tools = AsyncMock(return_value=[])
+    if stage == "listing":
+        server.list_tools.side_effect = ValueError(stage)
+    with (
+        patch("hashmarks.mcp_server.build_server", return_value=server),
+        patch("hashmarks.mcp_sdk_server.close_sdk_server") as close,
+        patch(
+            "hashmarks.mcp_launch.contract_from_tool_models",
+            side_effect=ValueError("summary"),
+        ),
+        pytest.raises(ValueError, match=stage),
+    ):
+        current_contract_summary()
+    close.assert_called_once_with(server)

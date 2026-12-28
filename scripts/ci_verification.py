@@ -75,6 +75,12 @@ BROAD_PATHS = frozenset(
         "hashmarks/verification_nomination_validation.py",
         "hashmarks/qualification_classification.py",
         "hashmarks/qualification_units.py",
+        "hashmarks/qualification_handoff.py",
+        "hashmarks/_development/isolation_nodeids.py",
+        "hashmarks/_development/repository_content_identity.py",
+        "hashmarks/_development/qualification_economics.py",
+        "hashmarks/test_shards.py",
+        "scripts/qualification_economics.py",
         "hashmarks/verification_selection.py",
         "hashmarks/_development/test_shards.py",
     }

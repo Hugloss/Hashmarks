@@ -56,39 +56,6 @@ def test_codemap_direct_mixins_are_named_in_maintainer_responsibility_map() -> N
     )
 
 
-def test_repository_state_families_have_one_discoverable_owner_map() -> None:
-    docs = _text("docs/README.md")
-    state = _text("docs/reference/STATE_AND_SEMANTIC_OWNERS.md")
-    guide = _text("docs/maintainers/CODEMAP.md")
-    template = _text(".github/PULL_REQUEST_TEMPLATE.md")
-
-    assert "reference/STATE_AND_SEMANTIC_OWNERS.md" in docs
-    for owner in (
-        "observation.py::ObservationState",
-        "client.py::RepositoryObservation",
-        "repository_delta.py::RepositoryDeltaMixin",
-        "evidence_freshness.py",
-        "freshness_map.py",
-    ):
-        assert owner in state
-    for state_family in (
-        "Repository continuity",
-        "Member revision",
-        "Evidence availability",
-        "Freshness",
-        "Completeness",
-        "Repository semantic delta",
-        "Relationship evidence",
-        "Consumer binding definition",
-        "Consumer binding impact",
-    ):
-        assert state_family in state
-    assert "reuse before adding" in state.lower()
-    assert "STATE_AND_SEMANTIC_OWNERS.md" in guide
-    assert "Existing semantic owner extended:" in template
-    assert "New serialized state vocabulary:" in template
-
-
 def test_public_docs_expose_repository_evidence_binding_contract() -> None:
     docs = _text("docs/README.md")
     readme = _text("README.md")

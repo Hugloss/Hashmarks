@@ -171,7 +171,7 @@ def test_initial_size_grades_complete_visible_bytes_at_the_user_approved_boundar
 ) -> None:
     from hashmarks.codemap import CodeMap
     from hashmarks.codemap.python_ast import estimate_tokens
-    from hashmarks.evidence_presentation import presentation_response
+    from hashmarks.evidence_presentation_response import presentation_response
     from scripts.repository_evaluation.backend_grading import validate_transport_capture
     from scripts.repository_evaluation.backend_workflows import _transport_grade
     from scripts.repository_evaluation.common import canonical_sha256

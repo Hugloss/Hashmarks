@@ -98,7 +98,7 @@ def _bundle_handoff_reasons(
 ) -> list[str]:
     if handoff is None:
         return []
-    from .qualification_units import validate_native_qualification_handoff
+    from .qualification_handoff import validate_native_qualification_handoff
 
     if not isinstance(handoff, Mapping):
         state = validate_native_qualification_handoff(handoff)

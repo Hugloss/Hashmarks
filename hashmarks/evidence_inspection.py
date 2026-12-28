@@ -8,15 +8,12 @@ from copy import deepcopy
 from typing import Any
 
 from .codemap.task_evidence_contract import (
+    decode_initial_collection,
     read_initial_projection,
     read_post_change_delta,
     read_task_evidence,
 )
-from .codemap.task_evidence_initial import (
-    decode_initial_collection,
-    decode_initial_packet,
-    initial_field_context,
-)
+from .codemap.task_evidence_initial import decode_initial_packet, initial_field_context
 from .codemap.verification_ownership import verification_qualification
 from .evidence_presentation_task import (
     _task_owner_display_qualified,

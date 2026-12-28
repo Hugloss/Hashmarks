@@ -19,7 +19,7 @@ from .providers import syntax_session
 from .source_member_reuse import SourceMemberReadReuse
 
 if TYPE_CHECKING:
-    from hashmarks.client import RepositoryObservation
+    from hashmarks.observation import RepositoryObservation
 
     from .indexing_lifecycle import RepositoryIndex
     from .watch_continuity import WatchContinuityRecord

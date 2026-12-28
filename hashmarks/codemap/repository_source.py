@@ -40,6 +40,7 @@ from .signature_preview import (
 )
 from .source_bindings import SourceBindingsMixin
 from .source_content import source_content_observation
+from .source_coordinates import indexed_line_count, indexed_python_line_basis
 from .source_ecmascript import SourceEcmascriptMixin
 from .source_line_correspondence import (
     source_line_anchors,
@@ -85,27 +86,6 @@ def _enclosing_symbol(
         r.symbol for r in containing if r.start == inner_start and r.end == inner_end
     }
     return next(iter(names)) if len(names) == 1 else None
-
-
-def indexed_python_line_basis(
-    row: Mapping[str, object] | None,
-) -> Literal["python-universal", "physical-lf"] | None:
-    """Return the coordinate convention of indexed Python symbol rows."""
-    if row is None or row.get("language") != "python":
-        return None
-    return "python-universal" if row["parse_error"] is None else "physical-lf"
-
-
-def indexed_line_count(
-    raw: bytes, *, line_basis: Literal["python-universal", "physical-lf"]
-) -> int:
-    """Count source lines in the indexed coordinates, excluding a final empty row."""
-    breaks = raw.count(b"\n")
-    endings = (b"\n",)
-    if line_basis == "python-universal":
-        breaks += raw.count(b"\r") - raw.count(b"\r\n")
-        endings = (b"\n", b"\r")
-    return breaks + int(bool(raw) and not raw.endswith(endings))
 
 
 def _indexed_source_byte_lines(

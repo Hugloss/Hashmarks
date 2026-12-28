@@ -6,7 +6,6 @@ from collections.abc import Mapping, Sequence
 from pathlib import Path
 
 from .product_acceptance import scale_class_contract
-from .qualification_economics import qualification_classification_economics
 from .repository_diagnostics import (
     RepositoryQueryDiagnostics,
     bounded_top_n_candidate_profile,
@@ -114,11 +113,17 @@ def residual_repository_economics_report(
         files=int(scan["files"]),
         source_bytes=int(scan["source_bytes"]),
     )
-    qualification = (
-        qualification_classification_economics(Path(qualification_root).resolve())
-        if qualification_root is not None
-        else None
-    )
+    qualification = None
+    if qualification_root is not None:
+        # Developer-only qualification economics stay out of ordinary
+        # observation unless a qualification root is explicitly supplied.
+        from ._development.qualification_economics import (
+            qualification_classification_economics,
+        )
+
+        qualification = qualification_classification_economics(
+            Path(qualification_root).resolve()
+        )
     impact = (
         changed_impact_economics_receipt(
             workspace_path, task=task, changed_paths=changed_paths

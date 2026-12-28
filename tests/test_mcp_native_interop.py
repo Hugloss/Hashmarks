@@ -583,7 +583,7 @@ def test_cli_contract_reports_full_catalog_only(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     from hashmarks.cli import main
-    from hashmarks.mcp_contract import current_contract_summary
+    from hashmarks.mcp_launch import current_contract_summary
 
     repo = _repo(tmp_path)
     state = tmp_path / "contract-state"

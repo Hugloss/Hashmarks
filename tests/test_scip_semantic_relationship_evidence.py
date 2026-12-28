@@ -10,10 +10,8 @@ from contract_assertions import assert_array, assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.structural_locality_delta import structural_locality_delta
-from hashmarks.evidence_presentation import (
-    present_repository_evidence,
-    presentation_response,
-)
+from hashmarks.evidence_presentation import present_repository_evidence
+from hashmarks.evidence_presentation_response import presentation_response
 
 _BASE = "scip-python python demo 0.1.0 `code`/Base#"
 _IMPL = "scip-python python demo 0.1.0 `code`/Impl#"

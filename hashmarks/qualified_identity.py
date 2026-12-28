@@ -5,8 +5,8 @@ import json
 from collections.abc import Mapping
 from typing import TYPE_CHECKING
 
+from ._development.repository_content_identity import repository_content_identity
 from .producer_identity import native_producer_implementation_identity
-from .test_shards import repository_content_identity
 
 if TYPE_CHECKING:
     from .codemap.import_resolution import RepositoryImports

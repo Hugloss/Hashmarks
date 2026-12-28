@@ -7,60 +7,24 @@ read the filesystem, create an index, or independently authenticate packets.
 
 from __future__ import annotations
 
-import hashlib
-import json
-import re
 from collections.abc import Mapping, Sequence
 from copy import deepcopy
 
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
+from .diagnostic_endpoint import (
+    EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA,
+    FILE_REVISION,
+    MAX_REVISION_MEMBERS,
+    normalize_source_revision_claims,
+    validated_diagnostic_endpoint,
+)
 from .diagnostic_provenance import _revision_scope, diagnostic_member_claims
 
-_FILE_REVISION = re.compile(r"[0-9a-f]{64}\Z")
-_MAX_MEMBERS = 32
-EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA = "hashmarks.external-diagnostic-observation.v1"
 DIAGNOSTIC_SOURCE_REVISION_EVIDENCE_SCHEMA = (
     "hashmarks.diagnostic-source-revision-evidence.v1"
 )
-
-
-def diagnostic_identity(row: Mapping[str, object]) -> str:
-    """Preserve the existing diagnostic fact identity, excluding provenance."""
-    facts = {
-        key: row.get(key)
-        for key in ("tool", "rule", "path", "symbol", "line", "column", "message")
-        if row.get(key) is not None
-    }
-    raw = json.dumps(
-        facts, sort_keys=True, separators=(",", ":"), ensure_ascii=False
-    ).encode("utf-8")
-    return "sha256:" + hashlib.sha256(raw).hexdigest()
-
-
-def normalize_source_revision_claims(
-    claims: object, scope_paths: object
-) -> dict[str, str] | None:
-    """Validate explicit producer claims without inventing missing revisions."""
-    if claims is None:
-        return None
-    if not isinstance(claims, Mapping) or len(claims) > _MAX_MEMBERS:
-        raise ValueError("source_revisions must be a mapping of at most 32 members")
-    scope = _revision_scope(scope_paths)
-    normalized: dict[str, str] = {}
-    for raw_path, revision in claims.items():
-        if not isinstance(raw_path, str):
-            raise ValueError("source_revisions paths must be strings")
-        path = normalize_relative_path(raw_path, allow_root=False)
-        if path not in scope:
-            raise ValueError("source_revisions must be within declared scope_paths")
-        if path in normalized:
-            raise ValueError("source_revisions contain duplicate normalized paths")
-        if not isinstance(revision, str) or not _FILE_REVISION.fullmatch(revision):
-            raise ValueError("source_revisions values must be 64 lowercase hex digits")
-        normalized[path] = revision
-    return dict(sorted(normalized.items()))
 
 
 def diagnostic_revision_delta(
@@ -109,7 +73,7 @@ def _source_member_qualified(
             source.get("availability") == "observed",
             source.get("completeness") == "complete",
             bool(source.get("observation_identity")),
-            bool(_FILE_REVISION.fullmatch(revision)),
+            bool(FILE_REVISION.fullmatch(revision)),
         )
     )
 
@@ -215,12 +179,8 @@ def diagnostic_source_revision_evidence(
     """
     if diagnostic.get("schema") != EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA:
         raise ValueError("unsupported diagnostic observation schema")
-    # Import at the call boundary: normalization depends on revision primitives,
-    # while this projection must reuse its canonical endpoint admission.
-    from .diagnostic_observation import validated_diagnostic_endpoint
-
     validated_diagnostic_endpoint(diagnostic)
-    if len(source_observations) > _MAX_MEMBERS:
+    if len(source_observations) > MAX_REVISION_MEMBERS:
         raise ValueError("source_observations exceeds 32 members")
     claims = diagnostic.get("source_revisions")
     if claims is None:
@@ -276,10 +236,10 @@ def _validate_compared_revision_row(row: Mapping[str, object], generation: int) 
     identity = row.get("source_observation_identity")
     source_generation = row.get("source_generation")
     required = (
-        isinstance(observed, str) and bool(_FILE_REVISION.fullmatch(observed)),
+        isinstance(observed, str) and bool(FILE_REVISION.fullmatch(observed)),
         isinstance(identity, str)
         and identity.startswith("sha256:")
-        and bool(_FILE_REVISION.fullmatch(identity[7:])),
+        and bool(FILE_REVISION.fullmatch(identity[7:])),
         type(source_generation) is int and source_generation >= 0,
         row.get("source_freshness") in ("current", "unknown"),
         row.get("generation_relation")
@@ -300,7 +260,7 @@ def _validate_revision_row(row: Mapping[str, object], generation: int) -> None:
         or normalize_relative_path(path, allow_root=False) != path
     ):
         raise ValueError("revision comparison paths must be canonical")
-    if not isinstance(claimed, str) or not _FILE_REVISION.fullmatch(claimed):
+    if not isinstance(claimed, str) or not FILE_REVISION.fullmatch(claimed):
         raise ValueError("invalid producer revision claim")
     if row.get("state") not in ("matching", "different", "unknown"):
         raise ValueError("invalid revision comparison state")
@@ -318,7 +278,7 @@ def _validated_revision_rows(
     rows: object, generation: int
 ) -> Sequence[Mapping[str, object]]:
     """Admit one bounded, unambiguous row per producer-claimed member."""
-    if not isinstance(rows, list) or len(rows) > _MAX_MEMBERS:
+    if not isinstance(rows, list) or len(rows) > MAX_REVISION_MEMBERS:
         raise ValueError("revision rows must be a list of at most 32 members")
     for row in rows:
         if not isinstance(row, Mapping):

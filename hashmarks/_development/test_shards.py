@@ -15,15 +15,31 @@ import json
 import logging
 import os
 import re
-from collections.abc import Mapping, Sequence
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import NotRequired, TypedDict
 
 from hashmarks._command_output import log_command_output
+from hashmarks._development.isolation_nodeids import (
+    EXPENSIVE_BENCHMARK_NODEIDS,
+    ISOLATED_NODEIDS,
+    PROCESS_SENSITIVE_NODEIDS,
+)
+from hashmarks._development.repository_content_identity import (
+    developer_selection_source_identity,
+    repository_content_identity,
+)
 from hashmarks._version import __version__
 from hashmarks.digest import hash_file
 from hashmarks.python_ast_cache import read_python_ast
+from hashmarks.qualification_handoff import (
+    MEMBERSHIP_SCHEMA,
+    node_membership_identity,
+)
+from hashmarks.qualification_handoff import (
+    _identity as _packet_identity,
+)
 from hashmarks.validation_inputs import require_mapping_for_validation
 
 logger = logging.getLogger(__name__)
@@ -43,7 +59,6 @@ class TestSelectionValidation(TypedDict):
 SCHEMA = "hashmarks.test-shards.v3"
 ENVELOPE_SCHEMA = "hashmarks.repository-work-selection.v1"
 SELECTION_INPUT_SCHEMA = "hashmarks.test-shard-selection-input.v1"
-MEMBERSHIP_SCHEMA = "hashmarks.test-shard-membership.v1"
 SHARD_ALGORITHM = "hashmarks.pytest-test-node-shards.v5"
 
 _SHA256_IDENTITY = re.compile(r"^sha256:[0-9a-f]{64}$")
@@ -104,34 +119,6 @@ _FORBIDDEN_EXECUTION_POLICY_KEYS = frozenset(
     }
 )
 
-# Static selection evidence for tests that must never share a selected shard.
-#
-# This is deliberately NOT runtime timeout/retry policy. Hashmarks only says
-# these repository-owned nodes require singleton/process isolation. The
-# external execution layer still decides deadlines, retries, runtime
-# subdivision, scheduling, and resume behavior.
-PROCESS_SENSITIVE_NODEIDS = (
-    "tests/test_codemap_watcher.py::test_codemap_watcher_keeps_map_hot_without_identity_daemon",
-    "tests/test_filesystem_lifecycle_native.py::test_native_child_replacement_is_separate_from_source_evidence",
-)
-
-# These are benchmark/measurement assertions, not release-correctness owners.
-# Keep them statically identifiable so bounded promotion can separate correctness
-# from intentionally expensive empirical measurements without changing runtime
-# timeout/retry policy.
-EXPENSIVE_BENCHMARK_NODEIDS = (
-    "tests/test_agent_metrics_suite.py::test_blind_worker_ab_is_reproducible_and_scores_both_workers",
-    "tests/test_agent_metrics_suite.py::test_worker_behavior_ab_is_answer_blind_and_reproducible",
-    "tests/test_agent_metrics_suite.py::test_worker_inspection_ab_recovers_ambiguity_without_hidden_answers",
-    "tests/test_agent_metrics_suite.py::test_worker_multistep_ab_improves_edit_safety_and_preserves_verification",
-    "tests/test_agent_metrics_suite.py::test_worker_failed_verification_ab_recovers_without_hidden_answers",
-    "tests/test_agent_metrics_suite.py::test_selective_scout_targets_only_observed_ambiguity",
-)
-
-ISOLATED_NODEIDS = tuple(
-    dict.fromkeys((*PROCESS_SENSITIVE_NODEIDS, *EXPENSIVE_BENCHMARK_NODEIDS))
-)
-
 
 @dataclass
 class _ValidationState:
@@ -183,14 +170,6 @@ def release_correctness_nodeids(root: Path) -> tuple[str, ...]:
 
 def _canonical_bytes(value: Mapping[str, object]) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
-
-def _packet_identity(domain: str, value: Mapping[str, object]) -> str:
-    digest = hashlib.sha256()
-    digest.update(domain.encode("utf-8"))
-    digest.update(b"\0")
-    digest.update(_canonical_bytes(value))
-    return "sha256:" + digest.hexdigest()
 
 
 def _implementation_identity() -> str:
@@ -273,88 +252,6 @@ def selection_input_identity(root: Path) -> str:
         "tests": tests,
     }
     return _packet_identity(SELECTION_INPUT_SCHEMA, payload)
-
-
-_REPOSITORY_IDENTITY_EXCLUDED_DIRS = frozenset(
-    {
-        ".git",
-        ".venv",
-        ".hashmarks",
-        ".pytest_cache",
-        "__pycache__",
-    }
-)
-_REPOSITORY_IDENTITY_EXCLUDED_SUFFIXES = frozenset({".pyc", ".pyo"})
-
-
-def _is_excluded_identity_path(path: Path, excluded_roots: tuple[Path, ...]) -> bool:
-    for excluded in excluded_roots:
-        if path == excluded or excluded in path.parents:
-            return True
-    return False
-
-
-def _repository_identity_files(
-    root: Path,
-    *,
-    excluded_paths: tuple[Path, ...] = (),
-) -> tuple[Path, ...]:
-    root = root.resolve()
-    excluded_roots = tuple(path.resolve() for path in excluded_paths)
-    files: list[Path] = []
-    # Prune runtime trees before traversal. Filtering after root.rglob() still walks
-    # every .venv/.hashmarks/cache entry, which makes source identity pathologically
-    # slow on WSL/Windows mounts even though those bytes can never own the identity.
-    for current, dirnames, filenames in os.walk(root, topdown=True, followlinks=False):
-        directory = Path(current)
-        dirnames[:] = sorted(
-            name
-            for name in dirnames
-            if name not in _REPOSITORY_IDENTITY_EXCLUDED_DIRS
-            and not (directory / name / ".git").exists()
-            and not _is_excluded_identity_path(directory / name, excluded_roots)
-        )
-        for name in sorted(filenames):
-            if name == ".git":
-                continue
-            path = directory / name
-            if path.suffix in _REPOSITORY_IDENTITY_EXCLUDED_SUFFIXES:
-                continue
-            if _is_excluded_identity_path(path, excluded_roots):
-                continue
-            if path.is_file():
-                files.append(path)
-    return tuple(sorted(files, key=lambda path: path.relative_to(root).as_posix()))
-
-
-def repository_content_identity(
-    root: Path,
-    *,
-    excluded_paths: tuple[Path, ...] = (),
-) -> str:
-    """Hash *developer test-selection* source scope, not native repository identity.
-
-    This legacy v2 fingerprint intentionally uses the developer shard selector's
-    source universe and exclusions. Its digest is not interchangeable with the
-    native RepositoryIdentity observation or a caller's source policy.
-    """
-    root = root.resolve()
-    digest = hashlib.sha256()
-    digest.update(b"hashmarks.repository-content.v2\0")
-    files = _repository_identity_files(root, excluded_paths=excluded_paths)
-    for path in files:
-        rel = path.relative_to(root).as_posix().encode("utf-8")
-        data = path.read_bytes()
-        digest.update(len(rel).to_bytes(4, "big"))
-        digest.update(rel)
-        digest.update(len(data).to_bytes(8, "big"))
-        digest.update(data)
-    return f"sha256:{digest.hexdigest()}:{len(files)}"
-
-
-# Explicit semantic name for the existing v2 development selection contract.
-# Alias only: never create a second digest algorithm or silently change v2 bytes.
-developer_selection_source_identity = repository_content_identity
 
 
 def _validate_shard_count(shard_count: int, node_count: int) -> None:
@@ -524,26 +421,6 @@ def _field_set_issues(
     missing = [f"{path}.{key}" for key in sorted(expected - keys)]
     unexpected = [f"{path}.{key}" for key in sorted(keys - expected)]
     return missing, unexpected
-
-
-def node_membership_identity(nodeids: Sequence[str]) -> str:
-    """Return a grouping-independent identity for one exact test-node membership set."""
-    if isinstance(nodeids, (str, bytes)) or not nodeids:
-        raise ValueError("nodeids must be a nonempty sequence")
-    normalized: list[str] = []
-    seen: set[str] = set()
-    for nodeid in nodeids:
-        if not isinstance(nodeid, str) or not nodeid.strip():
-            raise ValueError("nodeids must be nonblank strings")
-        if nodeid in seen:
-            raise ValueError(f"nodeids contain duplicate member: {nodeid}")
-        seen.add(nodeid)
-        normalized.append(nodeid)
-    payload: dict[str, object] = {
-        "schema": MEMBERSHIP_SCHEMA,
-        "nodeids": sorted(normalized),
-    }
-    return _packet_identity(MEMBERSHIP_SCHEMA, payload)
 
 
 def selection_membership_identity(value: Mapping[str, object]) -> str:

@@ -12,6 +12,8 @@ from typing import cast
 
 from hashmarks.paths import normalize_relative_path
 
+from .diagnostic_path import canonical_optional_path
+
 DIAGNOSTIC_PATH_LOCALITY_SCHEMA = "hashmarks.diagnostic-path-locality.v1"
 _MAX_REPORTED_CHANGED_PATHS = 256
 
@@ -31,15 +33,6 @@ def normalize_reported_changed_paths(changed_paths: object) -> list[str]:
     return sorted(paths)
 
 
-def _diagnostic_path(path: object) -> str | None:
-    if not isinstance(path, str):
-        return None
-    try:
-        return normalize_relative_path(path, allow_root=False)
-    except ValueError:
-        return None
-
-
 def _locality_rows(
     *,
     change_kind: str,
@@ -50,7 +43,7 @@ def _locality_rows(
     result: list[dict[str, object]] = []
     for diagnostic in diagnostics:
         identity = str(diagnostic["identity"])
-        path = _diagnostic_path(diagnostic.get("path"))
+        path = canonical_optional_path(diagnostic.get("path"))
         if not changed or path is None:
             locality = "unknown"
         elif path in changed:

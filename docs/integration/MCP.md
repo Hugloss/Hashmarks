@@ -864,8 +864,12 @@ python scripts/host_qualification/opencode_mcp_host_gate.py --selection-diagnost
 The receipt binds the prompts, language-specific fixtures, runner, executable,
 installed MCP source and catalog with SHA-256. The runner checks the project
 command and rejects active MCP servers in the control configuration.
-`--catalog-only` uses a local model endpoint. A host that does not route
-the probe reports `CATALOG_UNAVAILABLE`. Normal trials can still run.
+`--catalog-only` uses a local endpoint. It reads direct tool definitions or
+asks Code Mode to search the host catalog for Hashmarks. The latter requires
+a complete tool reply tied to the probe request and records the discovered
+paths and signatures. A missing or partial reply reports
+`CATALOG_UNAVAILABLE`. Discovery alone gives no invocation evidence.
+Normal trials can still run.
 
 The summary counts validated native Hashmarks tool events. For Code Mode
 `execute` events it separately records direct `tools.hashmarks.*` call sites

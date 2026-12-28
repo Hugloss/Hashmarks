@@ -37,6 +37,20 @@ class _GenericShape(shape._BodyShape):
         return value
 
 
+def _body_without_docstring(
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> list[ast.stmt]:
+    """Independent docstring-exclusion control for the reference observer."""
+    if (
+        node.body
+        and isinstance(node.body[0], ast.Expr)
+        and isinstance(node.body[0].value, ast.Constant)
+        and isinstance(node.body[0].value.value, str)
+    ):
+        return node.body[1:]
+    return node.body
+
+
 def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass control
     node: ast.FunctionDef | ast.AsyncFunctionDef,
     *,
@@ -44,7 +58,7 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
     text_key: bool = False,
 ) -> shape.BodySyntaxObservation:
     """Reconstruct both modes from independent scans of the admitted nodes."""
-    body = shape._body_without_docstring(node)
+    body = _body_without_docstring(node)
     block = ast.Module(body=body, type_ignores=[])
     nodes = tuple(islice(ast.walk(block), max_nodes + 1))
     if len(nodes) > max_nodes:

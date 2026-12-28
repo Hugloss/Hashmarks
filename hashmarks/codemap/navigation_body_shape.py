@@ -23,7 +23,7 @@ from typing import TypeAlias, cast
 from hashmarks.python_ast_cache import iter_python_child_nodes
 
 from .navigation_body_dump import try_body_dump
-from .structural_locality import _body_without_docstring
+from .structural_locality_model import body_without_docstring
 
 _MAX_NODES = 512
 _MIN_SINGLE_STATEMENT_NODES = 12
@@ -386,7 +386,7 @@ def observe_python_body(
     # Even removing one docstring leaves the enclosing module to count.
     if len(node.body) > max_nodes:
         return BodySyntaxObservation("node-limit", max_nodes + 1, "node-limit")
-    body = _body_without_docstring(node)
+    body = body_without_docstring(node)
     block = ast.Module(body=body, type_ignores=[])
     facts = _bounded_body_facts(block, max_nodes)
     if facts.node_count > max_nodes:

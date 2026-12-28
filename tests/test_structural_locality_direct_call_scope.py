@@ -6,7 +6,8 @@ import pytest
 from contract_assertions import assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 
 def test_callable_kinds_and_bare_target_follow_their_lexical_scope(

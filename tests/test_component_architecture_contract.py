@@ -9,6 +9,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import os
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -578,775 +579,7 @@ class _IncompleteGraphError(ValueError):
     """Raised when a module cannot be parsed, so no empty graph is claimed."""
 
 
-KNOWN_CYCLE_INVENTORY = {
-    frozenset(
-        {
-            "hashmarks",
-            "hashmarks.codemap.decision_session",
-            "hashmarks.codemap.diagnostic_observation",
-            "hashmarks.codemap.diagnostic_path_delta",
-            "hashmarks.codemap.diagnostic_source_revision",
-            "hashmarks.codemap.evidence_correlation_model",
-            "hashmarks.codemap.evidence_correlation_replay",
-            "hashmarks.codemap.parsers",
-            "hashmarks.codemap.providers",
-            "hashmarks.codemap.python_ast",
-            "hashmarks.codemap.query_primitives",
-            "hashmarks.codemap.repository_evidence_binding_delta",
-            "hashmarks.codemap.repository_evidence_binding_validation",
-            "hashmarks.codemap.repository_evidence_bindings",
-            "hashmarks.codemap.repository_evidence_coverage",
-            "hashmarks.codemap.repository_source",
-            "hashmarks.codemap.signature_preview",
-            "hashmarks.codemap.source_bindings",
-            "hashmarks.codemap.source_ecmascript",
-            "hashmarks.codemap.source_line_correspondence",
-            "hashmarks.consumer_conformance",
-            "hashmarks.repository_intelligence_validation",
-            "hashmarks.verification_collection_observation",
-        }
-    ): frozenset(
-        {
-            ("hashmarks", "hashmarks.consumer_conformance", "NativeVerificationMember"),
-            (
-                "hashmarks",
-                "hashmarks.consumer_conformance",
-                "NativeVerificationSelectionProjection",
-            ),
-            (
-                "hashmarks",
-                "hashmarks.consumer_conformance",
-                "validate_native_consumer_bundle",
-            ),
-            (
-                "hashmarks",
-                "hashmarks.repository_intelligence_validation",
-                "validate_repository_intelligence_evidence",
-            ),
-            (
-                "hashmarks.codemap.decision_session",
-                "hashmarks.codemap.providers",
-                "syntax_session",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_path_delta",
-                "_canonical_path",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_path_delta",
-                "diagnostic_path_deltas",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "diagnostic_identity",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "diagnostic_revision_delta",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "normalize_source_revision_claims",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_observation",
-                "hashmarks.codemap.source_line_correspondence",
-                "diagnostic_line_correspondence",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_path_delta",
-                "hashmarks.codemap.evidence_correlation_replay",
-                "CorrelationPacketValidation",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_path_delta",
-                "hashmarks.codemap.evidence_correlation_replay",
-                "validate_previous_correlation_size",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_path_delta",
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "validate_bindings_packet",
-            ),
-            (
-                "hashmarks.codemap.diagnostic_source_revision",
-                "hashmarks.codemap.diagnostic_observation",
-                "validated_diagnostic_endpoint",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_model",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_replay",
-                "hashmarks.codemap.evidence_correlation_model",
-                "CorrelationValues",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_replay",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_replay",
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "python_symbol_line_interval",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_replay",
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "validate_bindings_packet",
-            ),
-            (
-                "hashmarks.codemap.evidence_correlation_replay",
-                "hashmarks.codemap.repository_evidence_bindings",
-                "RepositoryBindings",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.providers",
-                "ECMASCRIPT_GRAMMARS",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.python_ast",
-                "PYTHON_PARSER",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.python_ast",
-                "estimate_tokens",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.python_ast",
-                "lexical_records",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.python_ast",
-                "parse_python",
-            ),
-            (
-                "hashmarks.codemap.parsers",
-                "hashmarks.codemap.python_ast",
-                "python_parser_signature",
-            ),
-            (
-                "hashmarks.codemap.providers",
-                "hashmarks.codemap.python_ast",
-                "estimate_tokens",
-            ),
-            ("hashmarks.codemap.python_ast", "hashmarks", "python_ast_cache"),
-            (
-                "hashmarks.codemap.query_primitives",
-                "hashmarks.codemap.python_ast",
-                "identifier_terms",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_binding_delta",
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "validate_bindings_packet",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.decision_session",
-                "ReadScopeOwner",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.decision_session",
-                "decision_scoped",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.repository_evidence_binding_delta",
-                "RepositoryEvidenceBindingDeltaMixin",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.repository_evidence_coverage",
-                "RepositoryEvidenceCoverageMixin",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.repository_source",
-                "indexed_line_count",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_bindings",
-                "hashmarks.codemap.repository_source",
-                "indexed_python_line_basis",
-            ),
-            (
-                "hashmarks.codemap.repository_evidence_coverage",
-                "hashmarks.codemap.repository_evidence_binding_validation",
-                "validate_bindings_packet",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.decision_session",
-                "DecisionRefreshRequired",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.decision_session",
-                "DecisionScope",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.decision_session",
-                "ReadScopeOwner",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.decision_session",
-                "decision_scoped",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.parsers",
-                "artifact_key_for",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.python_ast",
-                "estimate_tokens",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.python_ast",
-                "python_source_byte_lines",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.python_ast",
-                "python_symbol_bytes",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.query_primitives",
-                "_WORD_RE",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.signature_preview",
-                "outline_disclosure",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.signature_preview",
-                "share_source_signature_budget",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.signature_preview",
-                "signature_disclosure",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.source_bindings",
-                "SourceBindingsMixin",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.source_ecmascript",
-                "SourceEcmascriptMixin",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.source_line_correspondence",
-                "source_line_anchors",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.source_line_correspondence",
-                "source_shape",
-            ),
-            (
-                "hashmarks.codemap.repository_source",
-                "hashmarks.codemap.source_line_correspondence",
-                "validated_source_lines",
-            ),
-            (
-                "hashmarks.codemap.signature_preview",
-                "hashmarks.codemap.python_ast",
-                "estimate_tokens",
-            ),
-            ("hashmarks.codemap.source_bindings", "hashmarks", "python_ast_cache"),
-            (
-                "hashmarks.codemap.source_bindings",
-                "hashmarks.codemap.providers",
-                "SourceSyntaxError",
-            ),
-            (
-                "hashmarks.codemap.source_bindings",
-                "hashmarks.codemap.providers",
-                "SourceSyntaxProvider",
-            ),
-            (
-                "hashmarks.codemap.source_bindings",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.source_bindings",
-                "hashmarks.codemap.providers",
-                "syntax_session",
-            ),
-            (
-                "hashmarks.codemap.source_ecmascript",
-                "hashmarks.codemap.providers",
-                "SourceSyntaxError",
-            ),
-            (
-                "hashmarks.codemap.source_ecmascript",
-                "hashmarks.codemap.providers",
-                "SourceSyntaxProvider",
-            ),
-            (
-                "hashmarks.codemap.source_ecmascript",
-                "hashmarks.codemap.providers",
-                "source_grammar",
-            ),
-            (
-                "hashmarks.codemap.source_ecmascript",
-                "hashmarks.codemap.providers",
-                "syntax_session",
-            ),
-            (
-                "hashmarks.codemap.source_line_correspondence",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "diagnostic_revision_claim_reason",
-            ),
-            (
-                "hashmarks.consumer_conformance",
-                "hashmarks.verification_collection_observation",
-                "validate_membership_observation",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_observation",
-                "validated_diagnostic_delta",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_observation",
-                "validated_diagnostic_endpoint",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "DIAGNOSTIC_SOURCE_REVISION_EVIDENCE_SCHEMA",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "EXTERNAL_DIAGNOSTIC_OBSERVATION_SCHEMA",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "normalize_source_revision_claims",
-            ),
-            (
-                "hashmarks.repository_intelligence_validation",
-                "hashmarks.codemap.diagnostic_source_revision",
-                "validated_diagnostic_source_revision_evidence",
-            ),
-            (
-                "hashmarks.verification_collection_observation",
-                "hashmarks.codemap.evidence_correlation_replay",
-                "validate_correlation_packet",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks._development.test_shards",
-            "hashmarks.qualification_classification",
-            "hashmarks.test_shards",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks._development.test_shards",
-                "hashmarks.qualification_classification",
-                "classification_map",
-            ),
-            (
-                "hashmarks.qualification_classification",
-                "hashmarks._development.test_shards",
-                "EXPENSIVE_BENCHMARK_NODEIDS",
-            ),
-            (
-                "hashmarks.qualification_classification",
-                "hashmarks._development.test_shards",
-                "PROCESS_SENSITIVE_NODEIDS",
-            ),
-            (
-                "hashmarks.qualification_classification",
-                "hashmarks.test_shards",
-                "repository_content_identity",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "ENVELOPE_SCHEMA",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "EXECUTION_LAYER_AUTHORITIES",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "HASHMARKS_AUTHORITIES",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "ISOLATED_NODEIDS",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "MEMBERSHIP_SCHEMA",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "PROCESS_SENSITIVE_NODEIDS",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "SCHEMA"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "SELECTION_INPUT_SCHEMA",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "SHARD_ALGORITHM",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "__all__"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "_balanced_shard_buckets",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "_nodeids"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "_packet_identity",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "developer_selection_source_identity",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "main"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "node_membership_identity",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "os"),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "plan"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "release_correctness_nodeids",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "repository_content_identity",
-            ),
-            ("hashmarks.test_shards", "hashmarks._development.test_shards", "select"),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "selection_input_identity",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "selection_membership_identity",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "validate_test_shard_plan",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "validate_work_selection_envelope",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "validate_work_selection_repository_binding",
-            ),
-            (
-                "hashmarks.test_shards",
-                "hashmarks._development.test_shards",
-                "work_selection_envelope",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.codemap.lsp_hover_capture",
-            "hashmarks.codemap.semantic_relationship_model",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.lsp_hover_capture",
-                "hashmarks.codemap.semantic_relationship_model",
-                "validated_range",
-            ),
-            (
-                "hashmarks.codemap.semantic_relationship_model",
-                "hashmarks.codemap.lsp_hover_capture",
-                "validate_hover_observation",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.codemap.make_shell_declarations",
-            "hashmarks.codemap.make_shell_static_bindings",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.make_shell_declarations",
-                "hashmarks.codemap.make_shell_static_bindings",
-                "add_static_binding_observations",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "MAX_STATEMENT_WORDS",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "_NAME",
-            ),
-            (
-                "hashmarks.codemap.make_shell_static_bindings",
-                "hashmarks.codemap.make_shell_declarations",
-                "_word",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.codemap.navigation_body_shape",
-            "hashmarks.codemap.navigation_overlap",
-            "hashmarks.codemap.navigation_profile",
-            "hashmarks.codemap.structural_locality",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.navigation_body_shape",
-                "hashmarks.codemap.structural_locality",
-                "_body_without_docstring",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.navigation_body_shape",
-                "BodySyntaxObservation",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.navigation_body_shape",
-                "observe_python_body",
-            ),
-            (
-                "hashmarks.codemap.navigation_overlap",
-                "hashmarks.codemap.structural_locality",
-                "_symbol_id",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "navigation_overlap",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "validate_overlap_file_limit",
-            ),
-            (
-                "hashmarks.codemap.navigation_profile",
-                "hashmarks.codemap.navigation_overlap",
-                "validate_overlap_preview",
-            ),
-            (
-                "hashmarks.codemap.structural_locality",
-                "hashmarks.codemap.navigation_profile",
-                "navigation_profile",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.codemap.repository_intelligence_query",
-            "hashmarks.evidence_presentation",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.repository_intelligence_query",
-                "hashmarks.evidence_presentation",
-                "present_repository_evidence",
-            ),
-            (
-                "hashmarks.codemap.repository_intelligence_query",
-                "hashmarks.evidence_presentation",
-                "validate_presentation",
-            ),
-            (
-                "hashmarks.evidence_presentation",
-                "hashmarks.codemap.repository_intelligence_query",
-                "repository_query_response",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.codemap.task_evidence_contract",
-            "hashmarks.codemap.task_evidence_initial",
-        }
-    ): frozenset(
-        {
-            (
-                "hashmarks.codemap.task_evidence_contract",
-                "hashmarks.codemap.task_evidence_initial",
-                "decode_initial_collection",
-            ),
-            (
-                "hashmarks.codemap.task_evidence_initial",
-                "hashmarks.codemap.task_evidence_contract",
-                "read_initial_projection",
-            ),
-        }
-    ),
-    frozenset(
-        {"hashmarks.evidence_context", "hashmarks.evidence_reacquisition_integrity"}
-    ): frozenset(
-        {
-            (
-                "hashmarks.evidence_context",
-                "hashmarks.evidence_reacquisition_integrity",
-                "descriptor_identity",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_dependencies",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_relationships",
-            ),
-            (
-                "hashmarks.evidence_reacquisition_integrity",
-                "hashmarks.evidence_context",
-                "_reacquisition_scopes",
-            ),
-        }
-    ),
-    frozenset(
-        {
-            "hashmarks.mcp_contract",
-            "hashmarks.mcp_sdk_server",
-            "hashmarks.mcp_server",
-            "hashmarks.mcp_surface",
-        }
-    ): frozenset(
-        {
-            ("hashmarks.mcp_contract", "hashmarks.mcp_sdk_server", "close_sdk_server"),
-            ("hashmarks.mcp_contract", "hashmarks.mcp_server", "build_server"),
-            (
-                "hashmarks.mcp_sdk_server",
-                "hashmarks.mcp_surface",
-                "HashmarksMcpSurface",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_READ_ONLY_ANNOTATIONS",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_SERVER_DESCRIPTION",
-            ),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "MCP_SERVER_INSTRUCTIONS",
-            ),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "MCP_SERVER_NAME"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "MCP_TOOL_NAMES"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "McpToolContract"),
-            (
-                "hashmarks.mcp_server",
-                "hashmarks.mcp_contract",
-                "_projection_instructions",
-            ),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "_projection_selection"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_contract", "tool_contract"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_sdk_server", "McpServerBinding"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_sdk_server", "create_sdk_server"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_surface", "HashmarksMcpSurface"),
-            ("hashmarks.mcp_server", "hashmarks.mcp_surface", "McpSurfaceError"),
-            ("hashmarks.mcp_surface", "hashmarks.mcp_contract", "MCP_ERROR_REASONS"),
-            (
-                "hashmarks.mcp_surface",
-                "hashmarks.mcp_contract",
-                "MCP_ERROR_RECOVERY_AUTHORITY",
-            ),
-            ("hashmarks.mcp_surface", "hashmarks.mcp_contract", "MCP_ERROR_SCHEMA"),
-        }
-    ),
-}
+KNOWN_CYCLE_INVENTORY = {}
 
 
 def _package_module_name(path: Path) -> str:
@@ -1359,12 +592,24 @@ def _type_guards(tree: ast.Module) -> dict[str, int]:
     bindings = {
         guard: node.lineno for node in tree.body for guard in _typing_imports(node)
     }
+    if not bindings:
+        return {}
+    # Reimports, even function-local ones, invalidate a module-wide proof.
+    imports: Counter[str] = Counter()
     for node in ast.walk(tree):
+        if isinstance(node, ast.alias):
+            imports[node.asname or node.name.partition(".")[0]] += 1
         name = _rebound_name(node)
         if name:
             bindings.pop(name, None)
             bindings.pop(f"{name}.TYPE_CHECKING", None)
-    return bindings
+    if "*" in imports:
+        return {}
+    return {
+        guard: line
+        for guard, line in bindings.items()
+        if imports[guard.partition(".")[0]] == 1
+    }
 
 
 def _typing_imports(node: ast.stmt) -> list[str]:
@@ -1388,6 +633,10 @@ def _rebound_name(node: ast.AST) -> str | None:
         return node.id
     if isinstance(node, ast.arg):
         return node.arg
+    if isinstance(node, ast.Attribute) and isinstance(node.ctx, (ast.Store, ast.Del)):
+        return ast.unparse(node)
+    if isinstance(node, (ast.ExceptHandler, ast.MatchAs, ast.MatchStar)):
+        return node.name
     if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
         return node.name
     return None
@@ -1649,6 +898,23 @@ def test_type_only_imports_do_not_form_a_cycle() -> None:
     assert _cycle_inventory(modules) == {}
 
 
+def test_reimporting_a_typing_alias_makes_a_dependency_executable() -> None:
+    type_guard = "from typing import TYPE_CHECKING as flag\n"
+    use = "if flag:\n    import pkg.b\n"
+    sources = {"pkg.a": type_guard + use, "pkg.b": "import pkg.a\n"}
+    _assert_cycle_inventory(_modules_from_sources(sources), {})
+
+    sources["pkg.a"] = type_guard + "from sys import version as flag\n" + use
+    modules = _modules_from_sources(sources)
+    assert _cycle_inventory(modules) == {
+        frozenset({"pkg.a", "pkg.b"}): frozenset(
+            {("pkg.a", "pkg.b", "pkg.b"), ("pkg.b", "pkg.a", "pkg.a")}
+        )
+    }
+    with pytest.raises(AssertionError, match="cycle inventory changed"):
+        _assert_cycle_inventory(modules, {})
+
+
 def test_type_guard_runtime_else_import_is_retained() -> None:
     modules = _modules_from_sources(
         {
@@ -1895,3 +1161,18 @@ def test_missing_package_members_fail_closed(
     (tmp_path / "hashmarks").mkdir()
     with pytest.raises(_IncompleteGraphError, match="missing package modules"):
         _real_package_modules()
+
+
+@pytest.mark.parametrize(
+    "bindings",
+    [
+        "from typing import TYPE_CHECKING as guard\nfrom flags import active as guard",
+        "import typing as t\nfrom flags import config as t",
+        "import typing as t\nt.TYPE_CHECKING = True",
+    ],
+)
+def test_rebound_typing_import_cannot_hide_a_runtime_cycle(bindings: str) -> None:
+    guard = "guard" if "as guard" in bindings else "t.TYPE_CHECKING"
+    modules = _modules_from_sources({"pkg.a": f"{bindings}\nif {guard}: import pkg.a"})
+    with pytest.raises(AssertionError, match="cycle inventory changed"):
+        _assert_cycle_inventory(modules, {})

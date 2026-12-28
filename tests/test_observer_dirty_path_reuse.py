@@ -3,8 +3,9 @@ from __future__ import annotations
 from typing import TYPE_CHECKING
 
 import pytest
+from contract_assertions import assert_records
 
-from hashmarks.client import RepositoryObservation
+from hashmarks.client import IdentityClient, RepositoryObservation
 from hashmarks.codemap.engine import CodeMap
 from hashmarks.daemon import IdentityDaemon
 from hashmarks.observation import ObservationState
@@ -130,6 +131,40 @@ def test_map_ready_falls_back_to_full_sync_without_authoritative_change_set(
         assert calls == [None]
     finally:
         codemap.close()
+
+
+def test_duplicate_dirty_paths_cannot_hide_a_renamed_symbol(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    workspace = tmp_path / "repo"
+    workspace.mkdir()
+    reported = workspace / "a.py"
+    omitted = workspace / "b.py"
+    reported.write_text("a = 1\n")
+    omitted.write_text("def before(): pass\n")
+    observation = _observation(state=ObservationState.CLEAN, generation=1, paths=())
+    monkeypatch.setattr(
+        IdentityClient, "repository_observation", lambda self: observation
+    )
+
+    with CodeMap(workspace, state_dir=tmp_path / "state") as codemap:
+        codemap.index.sync()
+        assert (
+            assert_records(codemap.source.symbol("before")["matches"])[0]["path"]
+            == "b.py"
+        )
+
+        reported.write_text("a = 2\n")
+        omitted.write_text("def after(): pass\n")
+        # Two changes were counted, but the same member was reported twice.
+        observation = _observation(paths=("a.py", "a.py"))
+
+        assert (
+            assert_records(codemap.source.symbol("after")["matches"])[0]["path"]
+            == "b.py"
+        )
+        with pytest.raises(KeyError):
+            codemap.source.symbol("before")
 
 
 def test_map_ready_clean_matching_generation_does_not_sync(

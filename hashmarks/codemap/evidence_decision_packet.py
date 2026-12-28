@@ -293,7 +293,7 @@ class DecisionPacketMixin(ReadScopeOwner):
         work_context = self.context.work(action, token_budget=token_budget)
         timing.record("work_context")
         timing.begin_phase()
-        verification = self._task_decision_verification_plan(verify)
+        verification = self._task_action_verification_plan(verify)
         timing.record("verification_plan")
         timing.begin_phase()
         identity, verification_membership, selection_envelope, _decision_generation = (

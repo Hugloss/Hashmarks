@@ -5,7 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from hashmarks import python_ast_cache
+import hashmarks.python_ast_cache as python_ast_cache
 from hashmarks.freshness import freshness_state
 from hashmarks.operation_contract import operation_response, operation_schema
 

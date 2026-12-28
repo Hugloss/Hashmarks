@@ -4,17 +4,17 @@ import hashlib
 import json
 import os
 import socket
-from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
+from .generation_domain import require_generation
 from .input_observation import DEFAULT_MAX_INPUT_MEMBERS
 from .input_observation_transport import (
     decode_input_observation,
     encode_input_observation_request,
 )
-from .observation import ObservationState
+from .observation import ObservationState, RepositoryObservation
 from .paths import canonical_host_path
 from .schema import (
     DAEMON_CAPABILITIES,
@@ -34,32 +34,6 @@ if TYPE_CHECKING:
 
 _PROTOCOL_VERSION = DAEMON_PROTOCOL_VERSION
 _MAX_RESPONSE = DAEMON_MAX_RESPONSE_BYTES
-
-
-@dataclass(frozen=True, slots=True)
-class RepositoryObservation:
-    """One request-barriered repository freshness observation.
-
-    The generation, state, bounded dirty-path set, and completeness flag are
-    one atomic client value. Consumers must not combine fields sampled by
-    separate daemon requests into one freshness decision.
-    """
-
-    state: ObservationState
-    generation: int
-    dirty_paths: tuple[str, ...]
-    paths_complete: bool
-    dirty_path_count: int
-    reason: str | None = None
-
-    @property
-    def can_incrementally_reconcile(self) -> bool:
-        return (
-            self.state is ObservationState.DIRTY
-            and self.paths_complete
-            and self.dirty_path_count == len(self.dirty_paths)
-            and self.dirty_path_count > 0
-        )
 
 
 class RepositoryIdentityMode(str, Enum):
@@ -299,8 +273,10 @@ class IdentityClient:
         response = self.request("observe")
         try:
             state = ObservationState(str(response["observation"]))
-            generation = int(response["generation"])
-            dirty_path_count = int(response["dirty_paths"])
+            generation = require_generation(
+                response["generation"], field="observation generation"
+            )
+            dirty_path_count = response["dirty_paths"]
             paths_complete = response["paths_complete"]
             raw_paths = response["paths"]
         except (KeyError, TypeError, ValueError) as exc:
@@ -331,6 +307,10 @@ class IdentityClient:
         paths_complete: object,
         raw_paths: object,
     ) -> tuple[str, ...]:
+        if type(dirty_path_count) is not int or dirty_path_count < 0:
+            raise DaemonProtocolError(
+                "repository observation dirty_paths must be a nonnegative integer"
+            )
         if not isinstance(paths_complete, bool):
             raise DaemonProtocolError(
                 "repository observation paths_complete must be boolean"

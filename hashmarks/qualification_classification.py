@@ -5,19 +5,18 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING
 
-from ._development.test_shards import (
+from ._development.isolation_nodeids import (
     EXPENSIVE_BENCHMARK_NODEIDS,
     PROCESS_SENSITIVE_NODEIDS,
 )
+from ._development.repository_content_identity import repository_content_identity
+from .qualification_handoff import ALLOWED_KINDS
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 CLASSIFICATION_SCHEMA = "hashmarks.qualification-classification.v1"
 POLICY_SCHEMA = "hashmarks.qualification-classification-policy.v1"
-ALLOWED_KINDS = frozenset(
-    {"release-correctness", "process-sensitive", "empirical-benchmark"}
-)
 
 
 def _canonical_bytes(value: object) -> bytes:
@@ -94,8 +93,6 @@ def _path_rule_for_node(
 
 
 def classify_nodeids(root: Path, nodeids: Sequence[str]) -> dict[str, object]:
-    from .test_shards import repository_content_identity
-
     root = root.resolve()
     policy = load_classification_policy(root)
     node_overrides = policy["node_overrides"]

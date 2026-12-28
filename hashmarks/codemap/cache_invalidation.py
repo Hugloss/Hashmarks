@@ -7,24 +7,18 @@ executes invalidators, clears cache state, or grants runtime mutation authority.
 from __future__ import annotations
 
 import ast
+from collections import ChainMap
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .dotted_name import dotted_name
+
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
 
 _INVALIDATION_METHODS = {"cache_clear", "clear", "invalidate", "invalidate_all"}
-
-
-def _dotted(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        left = _dotted(node.value)
-        return f"{left}.{node.attr}" if left else node.attr
-    return None
 
 
 def _resolve_relative_module(
@@ -71,6 +65,12 @@ class CacheInvalidator:
         }
 
 
+_Target = tuple[str, str, str]
+# A name has one visible binding. A module import maps the explicitly
+# imported suffixes of its local name to their full module names.
+_Binding = _Target | dict[str, str] | None
+
+
 class _Visitor(ast.NodeVisitor):
     def __init__(
         self,
@@ -84,10 +84,8 @@ class _Visitor(ast.NodeVisitor):
         self.current_module = current_module
         self.current_package = current_package
         self.owner_keys = owner_keys
-        self.symbol_imports: dict[str, tuple[str, str]] = {}
-        self.module_imports: dict[str, str] = {}
-        self.scope_aliases: list[dict[str, str]] = [{}]
-        self.scope_shadowed: list[set[str]] = [set()]
+        self.bindings: ChainMap[str, _Binding] = ChainMap()
+        self.enclosing = self.bindings
         self.stack: list[str] = []
         self.findings: list[CacheInvalidator] = []
 
@@ -99,37 +97,61 @@ class _Visitor(ast.NodeVisitor):
         module = _resolve_relative_module(
             self.current_package, node.module, int(node.level or 0)
         )
-        if module:
-            for alias in node.names:
-                if alias.name == "*":
-                    continue
-                local = alias.asname or alias.name
-                self.symbol_imports[local] = (module, alias.name)
-        self.generic_visit(node)
+        for alias in node.names:
+            if alias.name == "*":
+                continue
+            self.bindings[alias.asname or alias.name] = (
+                (module, alias.name, "qualified-symbol-import")
+                if module and (module, alias.name) in self.owner_keys
+                else None
+            )
 
     def visit_Import(self, node: ast.Import) -> None:
         for alias in node.names:
             if alias.asname:
-                self.module_imports[alias.asname] = alias.name
-            else:
-                # `import pkg.state` binds `pkg`, but the fully qualified source
-                # spelling remains valid as a static target prefix.
-                self.module_imports[alias.name] = alias.name
+                self.bindings[alias.asname] = {"": alias.name}
+                continue
+            root, _, suffix = alias.name.partition(".")
+            previous = self.bindings.get(root)
+            # Bare imports of siblings bind the same package root.
+            modules = dict(previous) if isinstance(previous, dict) else {}
+            if modules.get("", root) != root:
+                modules.clear()
+            modules[suffix] = alias.name
+            self.bindings[root] = modules
+
+    def _local_target(self, name: str) -> _Target | None:
+        if self.current_module and (self.current_module, name) in self.owner_keys:
+            return self.current_module, name, "local-owner"
+        return None
+
+    def _record_assignment(self, target: ast.expr, value: ast.expr) -> None:
+        if not isinstance(target, ast.Name):
+            return
+        if isinstance(value, ast.Name):
+            # Capture the binding at assignment, before either name can change.
+            self.bindings[target.id] = self.bindings.get(
+                value.id, self._local_target(value.id)
+            )
+        else:
+            self.bindings[target.id] = (
+                None if self.stack else self._local_target(target.id)
+            )
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         self.generic_visit(node)
+        if node.value is not None:
+            self._record_assignment(node.target, node.value)
 
     def visit_Assign(self, node: ast.Assign) -> None:
-        for target in node.targets:
-            if isinstance(target, ast.Name):
-                if isinstance(node.value, ast.Name):
-                    self.scope_aliases[-1][target.id] = node.value.id
-                    self.scope_shadowed[-1].discard(target.id)
-                else:
-                    self.scope_aliases[-1].pop(target.id, None)
-                    self.scope_shadowed[-1].add(target.id)
         self.generic_visit(node)
+        for target in node.targets:
+            self._record_assignment(target, node.value)
 
     @staticmethod
-    def _argument_names(node: ast.FunctionDef | ast.AsyncFunctionDef) -> set[str]:
+    def _argument_names(
+        node: ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda,
+    ) -> set[str]:
         args = node.args
         values = [*args.posonlyargs, *args.args, *args.kwonlyargs]
         names = {arg.arg for arg in values}
@@ -139,87 +161,46 @@ class _Visitor(ast.NodeVisitor):
             names.add(args.kwarg.arg)
         return names
 
-    def _visit_callable(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
-        self.stack.append(node.name)
-        self.scope_aliases.append({})
-        self.scope_shadowed.append(self._argument_names(node))
+    def _visit_scope(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef | ast.Lambda
+    ) -> None:
+        if not isinstance(node, ast.Lambda):
+            self.bindings[node.name] = (
+                None if self.stack else self._local_target(node.name)
+            )
+            self.stack.append(node.name)
+        previous, enclosing = self.bindings, self.enclosing
+        self.bindings = enclosing.new_child()
+        # A class namespace does not enclose methods defined in it.
+        if not isinstance(node, ast.ClassDef):
+            self.enclosing = self.bindings
+            for name in self._argument_names(node):
+                self.bindings[name] = None
         self.generic_visit(node)
-        self.scope_shadowed.pop()
-        self.scope_aliases.pop()
-        self.stack.pop()
+        self.bindings, self.enclosing = previous, enclosing
+        if not isinstance(node, ast.Lambda):
+            self.stack.pop()
 
-    def visit_FunctionDef(self, node: ast.FunctionDef) -> None:
-        self._visit_callable(node)
+    visit_FunctionDef = _visit_scope
+    visit_AsyncFunctionDef = _visit_scope
+    visit_ClassDef = _visit_scope
+    visit_Lambda = _visit_scope
 
-    def visit_AsyncFunctionDef(self, node: ast.AsyncFunctionDef) -> None:
-        self._visit_callable(node)
-
-    def visit_ClassDef(self, node: ast.ClassDef) -> None:
-        self.stack.append(node.name)
-        self.scope_aliases.append({})
-        self.scope_shadowed.append(set())
-        self.generic_visit(node)
-        self.scope_shadowed.pop()
-        self.scope_aliases.pop()
-        self.stack.pop()
-
-    def _resolve_name_alias(self, name: str) -> str | None:
-        seen: set[str] = set()
-        current = name
-        # Inner local scopes can shadow module names. Module-scope assignments
-        # define repository names, so they do not by themselves suppress a
-        # proven current-module cache owner.
-        for aliases, shadowed in list(
-            zip(self.scope_aliases, self.scope_shadowed, strict=False)
-        )[:0:-1]:
-            while current in aliases and current not in seen:
-                seen.add(current)
-                current = aliases[current]
-            if current in shadowed:
-                return None
-        module_aliases = self.scope_aliases[0]
-        while current in module_aliases and current not in seen:
-            seen.add(current)
-            current = module_aliases[current]
-        return current
-
-    def _resolve_root_alias(self, name: str) -> str | None:
-        return self._resolve_name_alias(name)
-
-    def _name_target(self, node: ast.Name) -> tuple[str, str, str] | None:
-        name = self._resolve_name_alias(node.id)
-        if name is None:
+    def _target(self, node: ast.AST) -> _Target | None:
+        dotted = dotted_name(node)
+        if not dotted:
             return None
-        imported = self.symbol_imports.get(name)
-        if imported and imported in self.owner_keys:
-            return imported[0], imported[1], "qualified-symbol-import"
-        if self.current_module and (self.current_module, name) in self.owner_keys:
-            return self.current_module, name, "local-owner"
-        return None
-
-    def _qualified_target(self, node: ast.AST) -> tuple[str, str, str] | None:
-        dotted = _dotted(node)
-        if not dotted or "." not in dotted:
+        root, _, rest = dotted.partition(".")
+        binding = self.bindings.get(root, self._local_target(root))
+        if not rest:
+            return binding if isinstance(binding, tuple) else None
+        if not isinstance(binding, dict):
             return None
-        parts = dotted.split(".")
-        resolved_root = self._resolve_root_alias(parts[0])
-        if resolved_root is None:
-            return None
-        parts[0] = resolved_root
-        prefix, owner = ".".join(parts).rsplit(".", 1)
-        module = self.module_imports.get(
-            prefix, prefix if prefix in self.module_imports.values() else None
-        )
+        suffix, _, owner = rest.rpartition(".")
+        module = binding.get(suffix)
         if module and (module, owner) in self.owner_keys:
             return module, owner, "qualified-module-import"
         return None
-
-    def _target(self, node: ast.AST) -> tuple[str, str, str] | None:
-        return (
-            self._name_target(node)
-            if isinstance(node, ast.Name)
-            else self._qualified_target(node)
-        )
 
     def visit_Call(self, node: ast.Call) -> None:
         if (

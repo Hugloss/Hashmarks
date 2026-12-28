@@ -6,8 +6,11 @@ import time
 from dataclasses import dataclass
 from typing import TypeGuard
 
-from hashmarks.client import RepositoryObservation
-from hashmarks.observation import ChangeSnapshot, ObservationState
+from hashmarks.observation import (
+    ChangeSnapshot,
+    ObservationState,
+    RepositoryObservation,
+)
 
 WATCH_CONTINUITY_META = "watcher.observation"
 WATCH_CONTINUITY_SCHEMA = "hashmarks.codemap-watch-observation.v2"

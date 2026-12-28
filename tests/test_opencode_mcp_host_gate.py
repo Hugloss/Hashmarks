@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 from contract_assertions import assert_object, assert_records
 
+from scripts.host_qualification.opencode_catalog import CatalogProbe
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "host_qualification" / "opencode_mcp_host_gate.py"
 SPEC = importlib.util.spec_from_file_location("opencode_mcp_host_gate", SCRIPT)
@@ -562,29 +564,68 @@ def test_selection_trial_keeps_provider_error_unmeasured(
 
 
 def test_catalog_rows_selects_actual_tool_bearing_model_request() -> None:
-    rows = host_gate._catalog_rows(
-        [
-            {"messages": []},
-            {
-                "tools": [
-                    {
-                        "function": {
-                            "name": "hashmarks_task_evidence",
-                            "description": "task",
-                            "parameters": {"required": ["task"]},
-                        }
-                    }
-                ]
-            },
-        ]
+    probe = CatalogProbe()
+    probe.receive({"messages": []})
+    function = {
+        "name": "hashmarks_task_evidence",
+        "description": "task",
+        "parameters": {"required": ["task"]},
+    }
+    assert probe.receive({"tools": [{"function": function}]}) is None
+    assert probe.complete and probe.rows == [function]
+
+
+def _search_request() -> tuple[CatalogProbe, str]:
+    probe = CatalogProbe()
+    stream = probe.receive(
+        {"stream": True, "tools": [{"function": {"name": "execute"}}]}
     )
-    assert rows == [
+    assert stream is not None
+    first = json.loads(stream.splitlines()[0].removeprefix(b"data: "))
+    call = first["choices"][0]["delta"]["tool_calls"][0]
+    assert call["function"]["name"] == "execute"
+    assert "search(" in json.loads(call["function"]["arguments"])["code"]
+    return probe, call["id"]
+
+
+def test_catalog_records_the_discovered_signature_only_after_a_matching_reply() -> None:
+    probe, request = _search_request()
+    tool = {
+        "path": "tools.hashmarks.find",
+        "description": "Locate a symbol",
+        "signature": "tools.hashmarks.find({query: string}): Promise<{}>",
+    }
+    content = json.dumps({"items": [tool], "remaining": 0, "next": None})
+    probe.receive(
         {
-            "name": "hashmarks_task_evidence",
-            "description": "task",
-            "parameters": {"required": ["task"]},
+            "messages": [
+                {"role": "assistant", "tool_call_id": request, "content": content},
+                {"role": "tool", "tool_call_id": "unrelated", "content": content},
+            ]
         }
-    ]
+    )
+    assert not probe.complete and not probe.rows
+    probe.receive(
+        {"messages": [{"role": "tool", "tool_call_id": request, "content": content}]}
+    )
+    assert probe.complete
+    assert probe.rows == [{"name": "hashmarks_find", **tool}]
+
+
+@pytest.mark.parametrize(
+    "output",
+    [
+        "tool search failed",
+        '{"items":[],"remaining":1,"next":{"offset":10}}',
+        '{"items":[{"path":"tools.hashmarks.find","signature":"other()","description":"wrong"}],"remaining":0,"next":null}',
+    ],
+)
+def test_failed_or_partial_discovery_cannot_prove_a_catalog(output: str) -> None:
+    probe, request = _search_request()
+    probe.receive(
+        {"messages": [{"role": "tool", "tool_call_id": request, "content": output}]}
+    )
+    assert probe.error and not probe.complete and not probe.rows
 
 
 def test_main_resolves_repository_root_for_diagnostic(

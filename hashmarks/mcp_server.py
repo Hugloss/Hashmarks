@@ -13,9 +13,9 @@ from .evidence_presentation import (
     FORMATS,
     PresentationFormat,
     present_repository_evidence,
-    presentation_response,
     validate_presentation,
 )
+from .evidence_presentation_response import presentation_response
 from .evidence_presentation_text import encode_record
 from .mcp_contract import (
     MCP_READ_ONLY_ANNOTATIONS,

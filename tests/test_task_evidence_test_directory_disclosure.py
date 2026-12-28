@@ -6,10 +6,8 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.task_evidence_initial import (
-    decode_initial_collection,
-    decode_initial_packet,
-)
+from hashmarks.codemap.task_evidence_contract import decode_initial_collection
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 
 
 def _identity(value: object) -> tuple[object, ...] | None:

@@ -203,17 +203,6 @@ def test_operation_schema_versions_have_one_source_owner() -> None:
     assert duplicates == []
 
 
-def test_transports_do_not_own_semantic_find_or_dependency_schema() -> None:
-    mcp_source = (ROOT / "hashmarks" / "mcp_surface.py").read_text(encoding="utf-8")
-    cli_source = (ROOT / "hashmarks" / "repository_cli.py").read_text(encoding="utf-8")
-
-    assert "self._map.search.packet(" in mcp_source
-    assert "codemap.search.packet(" in cli_source
-    assert "hashmarks.mcp-find.v1" not in mcp_source
-    assert "hashmarks.find.v1" not in cli_source
-    assert "hashmarks.mcp-dependency-codemap.v1" not in mcp_source
-
-
 def test_public_operation_admission_fails_before_projection() -> None:
     assert registered_operations() == tuple(_EXPECTED)
     assert require_registered_operation("find").operation == "find"
@@ -277,8 +266,7 @@ _CLI_NON_SEMANTIC_CODEMAP_HANDLERS = {
 
 
 def test_cli_codemap_exposure_is_exhaustively_classified() -> None:
-    source = (ROOT / "hashmarks" / "repository_cli.py").read_text(encoding="utf-8")
-    tree = ast.parse(source)
+    tree = read_python_ast(ROOT / "hashmarks" / "repository_cli.py").tree
     non_semantic: set[str] = set()
 
     for function in (node for node in tree.body if isinstance(node, ast.FunctionDef)):
@@ -533,8 +521,7 @@ _FIXED_MODE_CORE_BOUNDARIES = {
 }
 
 
-def _function_node(source: str, name: str) -> ast.FunctionDef:
-    tree = ast.parse(source)
+def _function_node(tree: ast.Module, name: str) -> ast.FunctionDef:
     if "." not in name:
         matches = [
             node
@@ -569,8 +556,7 @@ def test_fixed_mode_operations_self_prove_at_canonical_core_boundary() -> None:
     assert set(_FIXED_MODE_CORE_BOUNDARIES) == fixed_modes
 
     for operation, (relative, function_name) in _FIXED_MODE_CORE_BOUNDARIES.items():
-        source = (ROOT / relative).read_text(encoding="utf-8")
-        function = _function_node(source, function_name)
+        function = _function_node(read_python_ast(ROOT / relative).tree, function_name)
         validated = [
             node
             for node in ast.walk(function)

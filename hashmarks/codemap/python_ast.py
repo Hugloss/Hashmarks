@@ -8,7 +8,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property, lru_cache
 
-from hashmarks import python_ast_cache
+import hashmarks.python_ast_cache as python_ast_cache
 from hashmarks.records import (
     CODEMAP_SCHEMA,
     EdgeRecord,

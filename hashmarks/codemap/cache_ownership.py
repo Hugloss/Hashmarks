@@ -12,20 +12,13 @@ from typing import TYPE_CHECKING
 
 from hashmarks.python_ast_cache import parse_python_ast
 
+from .dotted_name import dotted_name
+
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 _CACHE_FACTORIES = {"lru_cache", "cache", "cached_property"}
 _CACHE_NAME_TOKENS = ("cache", "memo", "registry", "singleton", "pool")
-
-
-def _call_name(node: ast.AST) -> str | None:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        left = _call_name(node.value)
-        return f"{left}.{node.attr}" if left else node.attr
-    return None
 
 
 def _looks_cache_name(name: str) -> bool:
@@ -87,7 +80,7 @@ class _Visitor(ast.NodeVisitor):
     def _decorated(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         for dec in node.decorator_list:
             raw = dec.func if isinstance(dec, ast.Call) else dec
-            name = (_call_name(raw) or "").rsplit(".", 1)[-1]
+            name = (dotted_name(raw) or "").rsplit(".", 1)[-1]
             if name in _CACHE_FACTORIES:
                 self.owners.append(
                     CacheOwner(
@@ -150,7 +143,7 @@ class _Visitor(ast.NodeVisitor):
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
-        name = _call_name(node.func) or ""
+        name = dotted_name(node.func) or ""
         if name.endswith((".cache_clear", ".clear", ".invalidate", ".invalidate_all")):
             base = name.rsplit(".", 1)[0]
             self.invalidators.add(base.rsplit(".", 1)[-1])

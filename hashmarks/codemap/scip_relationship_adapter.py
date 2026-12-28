@@ -6,8 +6,8 @@ import json
 from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, cast
 
+from .diagnostic_endpoint import normalize_source_revision_claims
 from .diagnostic_provenance import COLLECTION_STATES, diagnostic_member_claims
-from .diagnostic_source_revision import normalize_source_revision_claims
 from .semantic_relationship_model import (
     CLAIM_LIMIT,
     ProducerRelationshipObservation,

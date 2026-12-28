@@ -9,7 +9,8 @@ from contract_assertions import assert_array, assert_object, assert_records
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.task_evidence_initial import decode_initial_packet
 from hashmarks.digest import FILE_DOMAIN, hash_file
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 _TASK = "A reserved attribute causes a warning."
 
@@ -51,7 +52,7 @@ def test_direct_source_call_keeps_exact_target_and_unknown_runtime_across_format
         context = _context(packet)
         declarations: object = context["declarations"]
         if "declarations_encoding" in context:
-            from hashmarks.codemap.task_evidence_initial import (
+            from hashmarks.codemap.task_evidence_contract import (
                 decode_initial_collection,
             )
 

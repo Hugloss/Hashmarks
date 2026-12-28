@@ -4,8 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
-from hashmarks.client import RepositoryObservation
-from hashmarks.observation import ObservationState
+from hashmarks.observation import RepositoryObservation
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import normalize_relative_path
 
@@ -281,11 +280,7 @@ class RepositoryEvidenceCoverageMixin:
                 raise ValueError(
                     "changed_paths must match repository_observation.dirty_paths"
                 )
-            complete = bool(
-                repository_observation.paths_complete
-                and repository_observation.dirty_path_count == len(observed)
-                and repository_observation.state is not ObservationState.UNKNOWN
-            )
+            complete = repository_observation.has_complete_path_set
             if (
                 change_set_complete is not None
                 and bool(change_set_complete) != complete

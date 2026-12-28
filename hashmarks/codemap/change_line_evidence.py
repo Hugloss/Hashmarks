@@ -18,7 +18,7 @@ from hashmarks.records import qualified_symbol_span
 from .change_decorator_evidence import observe_python_decorator_associations
 from .function_boundary_syntax import observe_function_boundaries
 from .repository_evidence_bindings import python_symbol_lines
-from .repository_source import indexed_line_count, indexed_python_line_basis
+from .source_coordinates import indexed_line_count, indexed_python_line_basis
 
 if TYPE_CHECKING:
     from .repository_source import RepositorySource

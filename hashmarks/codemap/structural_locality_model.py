@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import ast
 import hashlib
 import json
 from collections.abc import Callable, Iterable, Mapping, Sequence
@@ -69,6 +70,17 @@ class LocalityVerification:
             + (["exact-caller"] if path in self.callers else [])
             for path in paths
         ]
+
+
+def locality_symbol_id(row: Mapping[str, object]) -> str:
+    return f"{row['path']}::{row['qualname']}"
+
+
+def body_without_docstring(
+    node: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> list[ast.stmt]:
+    start = 1 if ast.get_docstring(node, clean=False) is not None else 0
+    return node.body[start:]
 
 
 def locality_coordinate(value: object) -> int:

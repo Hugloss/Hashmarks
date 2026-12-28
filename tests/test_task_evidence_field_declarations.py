@@ -26,7 +26,8 @@ from hashmarks.codemap.task_evidence_initial import (
 )
 from hashmarks.digest import FILE_DOMAIN, hash_file
 from hashmarks.evidence_inspection import task_first_look
-from hashmarks.evidence_presentation import FORMATS, presentation_response
+from hashmarks.evidence_presentation import FORMATS
+from hashmarks.evidence_presentation_response import presentation_response
 
 TASK = "Default provider configuration in settings.py constructs a separate provider."
 
