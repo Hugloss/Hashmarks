@@ -5,6 +5,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 ## Getting started
 
 - [`GETTING_STARTED.md`](GETTING_STARTED.md) — install, CodeMap workflow, CLI, Python API, cache/state basics.
+- [`AGENT_QUICK_START.md`](AGENT_QUICK_START.md) — owner discovery, callers, moves, and change checks in five commands.
 
 ## Reference
 
