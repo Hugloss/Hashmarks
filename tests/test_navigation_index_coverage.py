@@ -11,13 +11,14 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import (
+from hashmarks.codemap.derived import derive_file_nodes
+from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
+from hashmarks.records import (
     EdgeRecord,
     EvidenceVisibility,
     ParsedArtifact,
     SymbolRecord,
 )
-from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 
 if TYPE_CHECKING:
     from hashmarks.codemap.providers import SourceRangeProvider
@@ -398,11 +399,16 @@ def test_coverage_counts_remain_independent_across_reopen_and_replacement(
     with _codemap(tmp_path) as cm:
         store = cm.store
         store.set_file(
-            path, populated, module_name=None, visibility=EvidenceVisibility.SOURCE
+            path,
+            populated,
+            nodes=derive_file_nodes(path, populated),
+            module_name=None,
+            visibility=EvidenceVisibility.SOURCE,
         )
         store.set_file(
             "src/empty.ts",
             empty,
+            nodes=derive_file_nodes("src/empty.ts", empty),
             module_name=None,
             visibility=EvidenceVisibility.SOURCE,
         )
@@ -427,7 +433,11 @@ def test_coverage_counts_remain_independent_across_reopen_and_replacement(
         assert store.generation() == generation
         assert store.navigation_scope_counts("src") == [before]
         store.set_file(
-            path, empty, module_name=None, visibility=EvidenceVisibility.SOURCE
+            path,
+            empty,
+            nodes=derive_file_nodes(path, empty),
+            module_name=None,
+            visibility=EvidenceVisibility.SOURCE,
         )
         (after,) = store.navigation_scope_counts("src")
         assert after["no_declaration_files"] == 2
@@ -453,7 +463,11 @@ def test_coverage_work_skips_other_edge_kinds_in_the_same_file(tmp_path: Path) -
 
         def measure(member: ParsedArtifact) -> int:
             store.set_file(
-                path, member, module_name=None, visibility=EvidenceVisibility.SOURCE
+                path,
+                member,
+                nodes=derive_file_nodes(path, member),
+                module_name=None,
+                visibility=EvidenceVisibility.SOURCE,
             )
             ticks = 0
 

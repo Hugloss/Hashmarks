@@ -14,17 +14,12 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_object, assert_records
 
-from hashmarks.codemap import (
-    CodeMap,
-    parsers,
-    repository_index_store,
-    structural_locality_measurement,
-)
-from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact
+from hashmarks.codemap import CodeMap, parsers, structural_locality_measurement
 from hashmarks.codemap.providers import ProviderStatus
-from hashmarks.codemap.repository_index_store import ArtifactStore
 from hashmarks.codemap.structural_locality_delta import structural_locality_delta
 from hashmarks.codemap.structural_locality_model import locality_identity
+from hashmarks.records import CODEMAP_SCHEMA, ParsedArtifact
+from hashmarks.store import ArtifactStore, _artifacts, _map_store
 
 _SOURCE = (
     b"TIMEOUT = 1\n\n"
@@ -226,9 +221,7 @@ def test_upgrade_replaces_previously_coerced_workspace_and_artifact_projections(
     )
     with (
         patch.object(parsers, "_artifact_key", _previous_artifact_key),
-        patch.object(
-            repository_index_store, "_stored_span", lambda start, end: (start, end)
-        ),
+        patch.object(_map_store, "_stored_span", lambda start, end: (start, end)),
         _codemap(tmp_path, span) as previous,
     ):
         previous.index.sync()
@@ -317,9 +310,7 @@ def test_upgrade_retires_partial_integer_ranges_from_v4(tmp_path: Path) -> None:
         patch.object(
             parsers, "_artifact_key", partial(_previous_artifact_key, version=4)
         ),
-        patch.object(
-            repository_index_store, "_stored_span", lambda start, end: (start, end)
-        ),
+        patch.object(_map_store, "_stored_span", lambda start, end: (start, end)),
         _codemap(tmp_path, span) as previous,
     ):
         previous.index.sync()
@@ -361,6 +352,6 @@ def test_missing_or_malformed_artifact_range_cannot_supply_a_location(
         del symbol["lines"]
     else:
         symbol["lines"] = lines
-    decoded = repository_index_store._symbol_from(symbol)
+    decoded = _artifacts._symbol_from(symbol)
     assert decoded.name == symbol["name"]
     assert (decoded.start_line, decoded.end_line) == (0, 0)

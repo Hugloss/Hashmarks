@@ -15,8 +15,7 @@ from urllib.parse import unquote, urlparse
 
 from hashmarks.paths import canonical_host_path, normalize_relative_path
 from hashmarks.python_ast_cache import read_python_ast
-
-from .typescript_resolver import NativeFileEdge
+from hashmarks.records import NativeFileEdge
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable

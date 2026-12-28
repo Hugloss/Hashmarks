@@ -15,7 +15,8 @@ from .reconciliation_costs import observe_reconciliation_costs
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from .artifact_decode_reuse import ArtifactReads
+    from hashmarks.store import ArtifactReads
+
     from .decision_session import ReadScope
     from .model import SyncResult
     from .structural_locality import RepositoryStructure

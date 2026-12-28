@@ -8,7 +8,7 @@ import pytest
 from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap import store_queries
+from hashmarks.store import _queries
 
 
 def _reads(report: dict[str, object]) -> dict[str, object]:
@@ -41,7 +41,7 @@ def test_same_search_keeps_caller_specific_imports(
     rows = assert_records(assert_object(report["profile"])["targets"])
     assert {assert_object(row["dimensions"])["context_lines"] for row in rows} == {5, 6}
 
-    monkeypatch.setattr(store_queries, "_MAX_CANDIDATE_SEARCHES", 0)
+    monkeypatch.setattr(_queries, "_MAX_CANDIDATE_SEARCHES", 0)
     with _codemap(tmp_path) as cm:
         uncached = cm.structure.navigation_profile(targets, result_mode="diagnostics")
     assert uncached["profile"] == report["profile"]
@@ -115,7 +115,7 @@ def test_exact_probes_are_independent_and_discarded_on_error(tmp_path: Path) -> 
 def test_empty_probe_budget_and_new_declaration(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(store_queries, "_MAX_CANDIDATE_SEARCHES", 1)
+    monkeypatch.setattr(_queries, "_MAX_CANDIDATE_SEARCHES", 1)
     _write(tmp_path, "a.py", "def helper(): pass\n")
     with _codemap(tmp_path) as cm:
         cm.index.sync()
@@ -136,7 +136,7 @@ def test_empty_probe_budget_and_new_declaration(
 def test_probe_budget_never_shortens_results(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: str
 ) -> None:
-    monkeypatch.setattr(store_queries, budget, 1)
+    monkeypatch.setattr(_queries, budget, 1)
     _write(tmp_path, "a.py", "def f(): pass\ndef f(): pass\n")
     with _codemap(tmp_path) as cm:
         cm.index.sync()

@@ -743,3 +743,42 @@ def test_paired_profile_interleaves_semantics_and_fails_closed_on_noise(
     assert row["paired_mad_pct"] > 10.0
     assert row["admitted"] is False
     assert row["admission_reason"] == "UNSTABLE_NOISE"
+
+
+def test_store_layout_pairs_change_only_qualified_prompts_and_relocated_labels(
+    tmp_path: Path,
+) -> None:
+    from scripts.repository_evaluation.store_ownership import materialize
+
+    materialize(tmp_path)
+
+    def read(version: int, role: str) -> dict:
+        path = tmp_path / f"store-ownership-v{version}.{role}.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    old = read(1, "cases")
+    new = read(2, "cases")
+    assert old["suite"] != new["suite"]
+    before, after = read(1, "grader"), read(2, "grader")
+    assert old["suite"] == before["suite"]
+    assert new["suite"] == after["suite"]
+    assert (
+        before["cases"].keys()
+        == after["cases"].keys()
+        == {c["id"] for c in new["cases"]}
+    )
+    assert len(new["cases"]) == 14
+    changed = []
+    for left, right in zip(old["cases"], new["cases"], strict=True):
+        assert "expected_edit_path" not in right
+        assert {**left, "task": right["task"]} == right
+        key = right["id"]
+        previous = before["cases"][key]["expected_edit_path"]
+        current = after["cases"][key]["expected_edit_path"]
+        assert previous != current
+        assert (Path(__file__).resolve().parents[1] / current).is_file()
+        assert left["task"].replace(previous, current) == right["task"]
+        if left["task"] != right["task"]:
+            changed.append(key)
+    assert len(changed) == 2
+    assert all(key.endswith("-path-qualified") for key in changed)

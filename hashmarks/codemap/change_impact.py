@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
 from .change_line_evidence import (
     normalize_changed_line_spans,
@@ -14,7 +15,6 @@ from .change_line_evidence import (
 )
 from .change_relationship_projection import change_impact_roles
 from .decision_session import ReadScope, ReadScopeOwner, diagnostic_producer
-from .model import EvidenceVisibility
 from .project_impact_codec import compact_project_impact
 
 if TYPE_CHECKING:

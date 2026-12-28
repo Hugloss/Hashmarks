@@ -14,11 +14,16 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
+from hashmarks.records import DERIVED_GRAPH_SCHEMA, EvidenceVisibility, ParsedArtifact
+from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from . import repository_file_discovery
+from .cache_locations import default_base_snapshot
+from .derived import derive_file_nodes
+from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin
-from .model import EvidenceVisibility, ParsedArtifact, SyncResult
+from .model import SyncResult
 from .parsers import (
     artifact_key_for,
     matches_artifact_key,
@@ -32,13 +37,6 @@ from .repository_file_discovery import (
     DiscoveryCounts,
     _AdmittedRepositoryFile,
 )
-from .repository_index_store import (
-    ArtifactStore,
-    WorkspaceMapStore,
-    default_base_snapshot,
-    git_base_identity,
-    git_overlay_paths,
-)
 from .source_languages import SOURCE_LANGUAGES
 from .watch_continuity import (
     WATCH_CONTINUITY_META,
@@ -49,11 +47,11 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Sequence
 
     from hashmarks.client import RepositoryObservation
+    from hashmarks.store import FileReuseRow
 
     from .providers import SourceRangeProvider
     from .repository_file_discovery import RepositoryFiles
     from .repository_observation import RepositoryObservationSource
-    from .store_queries import FileReuseRow
 
 _SOURCE_EXTENSIONS = SOURCE_LANGUAGES
 
@@ -903,6 +901,7 @@ class RepositoryIndex(IndexWatchMixin):
         derived_update = self.store.set_file(
             item.rel,
             artifact,
+            nodes=derive_file_nodes(item.rel, artifact),
             module_name=module_name,
             visibility=item.visibility,
             index_surface=self._index_surface_for_path(item.rel),
@@ -1335,7 +1334,7 @@ class RepositoryIndex(IndexWatchMixin):
                 "CodeMap generation changed during derived graph observation"
             )
         return {
-            "schema": "hashmarks.codemap-derived-graph.v1",
+            "schema": DERIVED_GRAPH_SCHEMA,
             "generation": generation,
             "path": normalized,
             "nodes": nodes,
@@ -1474,6 +1473,7 @@ class RepositoryIndex(IndexWatchMixin):
         self.store.set_file(
             rel,
             artifact,
+            nodes=derive_file_nodes(rel, artifact),
             module_name=_module_name(rel, self._python_import_roots),
             visibility=member.visibility,
             index_surface=self._index_surface_for_path(rel),

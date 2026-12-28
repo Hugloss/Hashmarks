@@ -2,15 +2,12 @@ from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
+
+from hashmarks.records import DerivedFileNodes, DerivedNode
 
 if TYPE_CHECKING:
-    from .model import ParsedArtifact
-
-DERIVED_GRAPH_SCHEMA = "hashmarks.codemap-derived-graph.v1"
-DERIVED_NODE_SCHEMA = "hashmarks.codemap-derived-node.v1"
-PRODUCER = "hashmarks.codemap-derived.v1"
+    from hashmarks.records import ParsedArtifact
 
 
 def _identity(domain: str, value: object) -> str:
@@ -22,33 +19,7 @@ def _identity(domain: str, value: object) -> str:
     )
 
 
-@dataclass(frozen=True)
-class DerivedNode:
-    path: str
-    kind: str
-    identity: str
-    dependencies: tuple[str, ...]
-    input_identities: tuple[str, ...]
-    producer: str = PRODUCER
-
-    @property
-    def node_id(self) -> str:
-        return f"{self.path}::{self.kind}"
-
-    def as_dict(self) -> dict[str, Any]:
-        return {
-            "schema": DERIVED_NODE_SCHEMA,
-            "node_id": self.node_id,
-            "path": self.path,
-            "kind": self.kind,
-            "identity": self.identity,
-            "dependencies": list(self.dependencies),
-            "input_identities": list(self.input_identities),
-            "producer": self.producer,
-        }
-
-
-def derive_file_nodes(path: str, artifact: ParsedArtifact) -> tuple[DerivedNode, ...]:
+def derive_file_nodes(path: str, artifact: ParsedArtifact) -> DerivedFileNodes:
     """Derive stable semantic surfaces without changing retrieval behavior.
 
     A node identity represents the *derived value*, while input_identities record
@@ -118,4 +89,6 @@ def derive_file_nodes(path: str, artifact: ParsedArtifact) -> tuple[DerivedNode,
     lexical = DerivedNode(
         path, "lexical_surface", lexical_id, (content.node_id,), (content.identity,)
     )
-    return (content, symbols, relationships, outline, lexical)
+    return DerivedFileNodes(
+        artifact, (content, symbols, relationships, outline, lexical)
+    )

@@ -9,9 +9,9 @@ import pytest
 from contract_assertions import assert_number, assert_object, assert_records
 
 from hashmarks import CodeMap
-from hashmarks.codemap.model import ParsedArtifact
 from hashmarks.codemap.providers import ProviderStatus
 from hashmarks.navigation_table import navigation_table
+from hashmarks.records import ParsedArtifact
 
 _SOURCE = (
     "TIMEOUT = 1\n\n"

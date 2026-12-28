@@ -25,7 +25,8 @@ from .scip_relationship_adapter import scip_import_provenance
 from .typescript_resolver import TypeScriptResolution, TypeScriptResolverProvider
 
 if TYPE_CHECKING:
-    from .project_graph import ProjectEdge, ProjectNode
+    from hashmarks.records import ProjectEdge, ProjectNode
+
     from .repository_source import RepositorySource
 
 

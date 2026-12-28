@@ -1,0 +1,171 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import time
+from collections.abc import Generator, Iterable
+from contextlib import AbstractContextManager
+from pathlib import Path
+from typing import cast
+
+from hashmarks.paths import canonical_host_path
+from hashmarks.records import (
+    ArtifactBinding,
+    EdgeRecord,
+    LexicalRecord,
+    ParsedArtifact,
+    SymbolRecord,
+)
+from hashmarks.sqlite_boundary import configure_sqlite_connection
+
+from ._decode_reuse import ArtifactReads, ParsedArtifactReadReuse
+
+
+def _symbol_from(value: dict[str, object]) -> SymbolRecord:
+    lines = value.get("lines")
+    if not isinstance(lines, list) or len(lines) != 2:
+        lines = [0, 0]
+    # Cache transport preserves raw coordinates for their qualification owners.
+    return SymbolRecord(
+        name=str(value["name"]),
+        qualname=str(value["qualname"]),
+        kind=str(value["kind"]),
+        signature=str(value["signature"]),
+        start_line=cast("int", lines[0]),
+        end_line=cast("int", lines[1]),
+        signature_tokens=int(cast(int, value.get("signature_tokens", 0))),
+        body_tokens=int(cast(int, value.get("body_tokens", 0))),
+        parent=None if value.get("parent") is None else str(value["parent"]),
+        start_byte_column=cast("int | None", value.get("start_byte_column")),
+        end_byte_column=cast("int | None", value.get("end_byte_column")),
+    )
+
+
+def _decoded_edges(
+    rows: Iterable[dict[str, object]], *, binding_only: bool
+) -> Generator[EdgeRecord, None, None]:
+    for row in rows:
+        source = None if row.get("source") is None else str(row["source"])
+        kind, target = str(row["kind"]), str(row["target"])
+        line = None if row.get("line") is None else int(cast(int, row["line"]))
+        confidence = str(row.get("confidence", "static"))
+        if not binding_only:
+            yield EdgeRecord(source, kind, target, line, confidence)
+
+
+def _decode_artifact(
+    payload: str, *, binding_only: bool
+) -> ParsedArtifact | ArtifactBinding:
+    """Run every conversion even when only retaining identity fields."""
+    value = json.loads(payload)
+    key, digest = str(value["artifact_key"]), str(value["file_digest"])
+    language, parser = str(value["language"]), str(value["parser"])
+    full_tokens = int(value["full_tokens"])
+    outline = str(value.get("outline", ""))
+    symbols = tuple(_symbol_from(item) for item in value.get("symbols", []))
+    edges = tuple(_decoded_edges(value.get("edges", []), binding_only=binding_only))
+    lexical: list[LexicalRecord] = []
+    for item in value.get("lexical", []):
+        token, line = str(item["token"]), int(item["line"])
+        if not binding_only:
+            lexical.append(LexicalRecord(token, line))
+    parse_error = (
+        None if value.get("parse_error") is None else str(value["parse_error"])
+    )
+    if binding_only:
+        return ArtifactBinding(key, digest, language, parser)
+    return ParsedArtifact(
+        artifact_key=key,
+        file_digest=digest,
+        language=language,
+        parser=parser,
+        full_tokens=full_tokens,
+        outline=outline,
+        symbols=symbols,
+        edges=edges,
+        lexical=tuple(lexical),
+        parse_error=parse_error,
+    )
+
+
+class ArtifactStore:
+    """Content-addressed parsed artifacts shared by worktrees of one repository."""
+
+    def __init__(self, db_path: Path) -> None:
+        # Validate cache configuration before creating a persistent SQLite file.
+        self._decoded_reuse = ParsedArtifactReadReuse()
+        self.db_path = canonical_host_path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self._db = sqlite3.connect(self.db_path, check_same_thread=False)
+        configure_sqlite_connection(self._db)
+        self._db.execute(
+            "CREATE TABLE IF NOT EXISTS artifact (artifact_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created REAL NOT NULL)"
+        )
+        self._db.commit()
+        self._lock = threading.RLock()
+
+    def close(self) -> None:
+        with self._lock:
+            self._decoded_reuse.clear()
+            self._db.close()
+
+    def get(self, key: str) -> ParsedArtifact | None:
+        artifact = self._lookup(key, binding_only=False)
+        assert not isinstance(artifact, ArtifactBinding)
+        return artifact
+
+    def binding(self, key: str) -> ArtifactBinding | None:
+        """Read identity fields without retaining a full decode for a map hit."""
+        value = self._lookup(key, binding_only=True)
+        return value.binding() if isinstance(value, ParsedArtifact) else value
+
+    def _lookup(
+        self, key: str, *, binding_only: bool
+    ) -> ParsedArtifact | ArtifactBinding | None:
+        with self._lock:
+            cached, token, row = self._decoded_reuse.lookup(
+                self._db, key, binding_only=binding_only
+            )
+        if row is None:
+            return cached
+        artifact = _decode_artifact(row[0], binding_only=binding_only)
+        with self._lock:
+            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
+        return artifact
+
+    def put(self, artifact: ParsedArtifact) -> None:
+        payload = json.dumps(artifact.as_dict(), separators=(",", ":"), sort_keys=True)
+        with self._lock:
+            self._db.execute(
+                "INSERT OR IGNORE INTO artifact (artifact_key,payload,created) VALUES (?,?,?)",
+                (artifact.artifact_key, payload, time.time()),
+            )
+            self._db.commit()
+            self._decoded_reuse.clear()
+
+    def delete(self, key: str) -> None:
+        with self._lock:
+            self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
+            self._db.commit()
+            self._decoded_reuse.clear()
+
+    def clear(self) -> int:
+        with self._lock:
+            count = int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
+            self._db.execute("DELETE FROM artifact")
+            self._db.commit()
+            self._decoded_reuse.clear()
+        return count
+
+    def count(self) -> int:
+        with self._lock:
+            return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
+
+    def observe_reads(self) -> AbstractContextManager[ArtifactReads]:
+        return self._decoded_reuse.observe_reads()
+
+    def decoded_reuse_economics(self) -> dict[str, int]:
+        """Count served hits, decode lookups and admissions since invalidation."""
+        with self._lock:
+            return self._decoded_reuse.economics(self._db)

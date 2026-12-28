@@ -8,8 +8,10 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple, cast
 
+from hashmarks.records import EvidenceVisibility
+
 from .decision_session import ReadScopeOwner, search_scoped
-from .model import EvidenceVisibility, SearchHit
+from .model import SearchHit
 from .query_primitives import (
     _TASK_EVIDENCE_FAMILIES,
     _TASK_GOVERNANCE_CUES,

@@ -12,10 +12,11 @@ import pytest
 from contract_assertions import assert_records, assert_text
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import CODEMAP_SCHEMA, EvidenceVisibility
+from hashmarks.codemap.derived import derive_file_nodes
 from hashmarks.codemap.parsers import parse_source, parser_signature
 from hashmarks.digest import FILE_DOMAIN, Digest, hash_bytes
 from hashmarks.file_store import UnstableFileError
+from hashmarks.records import CODEMAP_SCHEMA, EvidenceVisibility
 
 
 def _source(name: str, language: str) -> bytes:
@@ -192,6 +193,7 @@ def test_legacy_misbound_artifact_is_not_reused_after_reopen(tmp_path: Path) -> 
         seed.store.set_file(
             "owner.py",
             poisoned,
+            nodes=derive_file_nodes("owner.py", poisoned),
             module_name="owner",
             visibility=EvidenceVisibility.SOURCE,
             index_surface="source",

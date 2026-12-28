@@ -10,10 +10,11 @@ from importlib import metadata
 from typing import TYPE_CHECKING, Literal, Protocol, cast, runtime_checkable
 
 from hashmarks.paths import member_name_and_suffix
+from hashmarks.records import EdgeRecord, ParsedArtifact, SymbolRecord
 
 from .ecmascript_bindings import ecmascript_module_calls
 from .ecmascript_syntax import SyntaxObservationBound, module_declarations
-from .model import EdgeRecord, ParsedArtifact, SymbolRecord, allocate_symbol_occurrence
+from .model import allocate_symbol_occurrence
 from .python_ast import estimate_tokens
 from .source_binding_contract import (
     BINDING_INTERPRETER_SIGNATURE,

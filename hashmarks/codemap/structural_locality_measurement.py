@@ -7,8 +7,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.records import EvidenceVisibility, qualified_symbol_span
 
-from .model import EvidenceVisibility, qualified_symbol_span
 from .repository_source import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
 

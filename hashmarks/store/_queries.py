@@ -14,7 +14,7 @@ if TYPE_CHECKING:
     import sqlite3
     from collections.abc import Iterable, Iterator, Sequence
 
-    from .repository_index_store import WorkspaceMapStore
+    from ._map_store import WorkspaceMapStore
 
 
 # Bounded semantic readers retain at most 1,024 references and request one

@@ -4,7 +4,7 @@ from pathlib import Path
 import pytest
 
 from hashmarks import CodeMap
-from hashmarks.codemap.model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
 
 
 @pytest.mark.parametrize("explicit", [False, True])

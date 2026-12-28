@@ -8,8 +8,8 @@ from unittest.mock import patch
 import pytest
 
 from hashmarks.codemap import repository_file_discovery as discovery
-from hashmarks.codemap.model import EvidenceVisibility
 from hashmarks.codemap.repository_file_discovery import RepositoryFiles
+from hashmarks.records import EvidenceVisibility
 
 
 def test_files_component_import_does_not_load_the_facade() -> None:
@@ -17,7 +17,7 @@ def test_files_component_import_does_not_load_the_facade() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; from hashmarks.codemap.repository_file_discovery import RepositoryFiles; assert 'hashmarks.codemap.engine' not in sys.modules; assert 'hashmarks.codemap.repository_index_store' not in sys.modules",
+            "import sys; from hashmarks.codemap.repository_file_discovery import RepositoryFiles; assert 'hashmarks.codemap.engine' not in sys.modules; assert 'hashmarks.store._map_store' not in sys.modules",
         ],
         cwd=Path(__file__).resolve().parents[1],
         capture_output=True,

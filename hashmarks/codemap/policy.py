@@ -7,7 +7,7 @@ import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
-from .model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
 
 _SECRET_PATTERNS = (
     ".env",

@@ -9,10 +9,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 from hashmarks.client import IdentityClient
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
 from hashmarks.daemon import IdentityDaemon
 from hashmarks.inputs import InputManifest
 from hashmarks.snapshot import Snapshot
+from hashmarks.store import WorkspaceMapStore
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -218,7 +218,7 @@ def test_registered_manifest_can_be_dropped_while_snapshot_uses_immutable_handle
 def test_workspace_generation_bump_is_atomic_across_store_instances(
     tmp_path: Path,
 ) -> None:
-    from hashmarks.codemap.repository_index_store import WorkspaceMapStore
+    from hashmarks.store import WorkspaceMapStore
 
     db = tmp_path / "codemap.sqlite3"
     stores = [WorkspaceMapStore(db) for _ in range(4)]

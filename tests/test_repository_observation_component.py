@@ -80,7 +80,7 @@ def test_source_import_does_not_load_derived_index_or_facade() -> None:
         [
             sys.executable,
             "-c",
-            "import sys; from hashmarks.codemap.repository_observation import RepositoryObservationSource; assert 'hashmarks.codemap.engine' not in sys.modules; assert 'hashmarks.codemap.repository_index_store' not in sys.modules",
+            "import sys; from hashmarks.codemap.repository_observation import RepositoryObservationSource; assert 'hashmarks.codemap.engine' not in sys.modules; assert 'hashmarks.store._map_store' not in sys.modules",
         ],
         cwd=Path(__file__).resolve().parents[1],
         capture_output=True,

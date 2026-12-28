@@ -14,6 +14,7 @@ from hashmarks.operation_contract import (
     require_operation_mode,
     validate_operation_response,
 )
+from hashmarks.records import EvidenceVisibility
 
 from .configuration_evidence import ConfigurationEvidenceMixin
 from .decision_session import ReadScopeOwner, decision_scoped, reconcile_decision
@@ -21,7 +22,6 @@ from .evidence_decision_packet import (
     TASK_DECISION_DEFAULT_OPTIONS,
     DecisionPacketMixin,
 )
-from .model import EvidenceVisibility
 from .python_ast import estimate_tokens
 from .repository_observation import packet_digest
 from .repository_source import SourceRangeError, SourceSymbolNotFound

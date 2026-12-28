@@ -9,9 +9,9 @@ import pytest
 
 from hashmarks.codemap import CodeMap
 from hashmarks.codemap.derived import derive_file_nodes
-from hashmarks.codemap.model import EvidenceVisibility, LexicalRecord
 from hashmarks.codemap.parsers import parse_source
-from hashmarks.codemap.repository_index_store import WorkspaceMapStore
+from hashmarks.records import EvidenceVisibility, LexicalRecord
+from hashmarks.store import WorkspaceMapStore
 
 
 def test_only_the_sql_projection_groups_rows_by_token(tmp_path: Path) -> None:
@@ -33,7 +33,11 @@ def test_only_the_sql_projection_groups_rows_by_token(tmp_path: Path) -> None:
             """
         )
         store.set_file(
-            path, artifact, module_name="source", visibility=EvidenceVisibility.SOURCE
+            path,
+            artifact,
+            nodes=derive_file_nodes(path, artifact),
+            module_name="source",
+            visibility=EvidenceVisibility.SOURCE,
         )
         rows = store._db.execute("SELECT token,line FROM inserted ORDER BY rowid")
         assert [tuple(row) for row in rows] == [("alpha", 1), ("zeta", 4), ("zeta", 2)]
@@ -50,6 +54,7 @@ def test_only_the_sql_projection_groups_rows_by_token(tmp_path: Path) -> None:
             store.set_file(
                 path,
                 duplicate,
+                nodes=derive_file_nodes(path, duplicate),
                 module_name="source",
                 visibility=EvidenceVisibility.SOURCE,
             )

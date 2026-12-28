@@ -13,14 +13,14 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_object, assert_records
 
-from hashmarks.codemap import CodeMap, parsers, repository_index_store
-from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
+from hashmarks.codemap import CodeMap, parsers
 from hashmarks.codemap.providers import (
     ProviderStatus,
     SourceRangeProvider,
     TreeSitterRangeProvider,
 )
-from hashmarks.codemap.repository_index_store import ArtifactStore
+from hashmarks.records import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
+from hashmarks.store import ArtifactStore, _artifacts
 
 _SOURCE = (
     b"TIMEOUT = 1\n\n"
@@ -172,7 +172,7 @@ def test_upgrade_rebuilds_previously_coerced_workspace_coordinates(
 ) -> None:
     _write_pair(tmp_path)
     provider = SpanProvider()
-    decode = repository_index_store._symbol_from
+    decode = _artifacts._symbol_from
 
     def legacy_decode(value: dict[str, object]) -> SymbolRecord:
         lines = cast("list[int | float]", value["lines"])
@@ -180,7 +180,7 @@ def test_upgrade_rebuilds_previously_coerced_workspace_coordinates(
 
     with (
         patch.object(parsers, "_artifact_key", _legacy_artifact_key),
-        patch.object(repository_index_store, "_symbol_from", legacy_decode),
+        patch.object(_artifacts, "_symbol_from", legacy_decode),
         _codemap(tmp_path, provider) as previous,
     ):
         previous.index.sync()

@@ -4,8 +4,8 @@ import re
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.paths import normalize_relative_path
+from hashmarks.records import EvidenceVisibility
 
-from .model import EvidenceVisibility
 from .query_primitives import _TASK_STOPWORDS, _query_terms, _task_identifiers
 from .repository_domains import RepositoryDomain
 from .task_action_types import (

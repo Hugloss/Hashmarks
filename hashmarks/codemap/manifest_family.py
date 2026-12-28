@@ -6,7 +6,8 @@ import tomllib
 from heapq import nsmallest
 from typing import TYPE_CHECKING
 
-from .model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
+
 from .python_uv_manifest_declarations import MAX_MANIFEST_BYTES
 
 if TYPE_CHECKING:

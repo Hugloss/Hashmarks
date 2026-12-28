@@ -4,7 +4,7 @@ import pytest
 from contract_assertions import assert_object
 
 from hashmarks.codemap import CodeMap
-from hashmarks.codemap.model import ParsedArtifact
+from hashmarks.records import ParsedArtifact
 
 
 def _write_partial_fixture(root: Path) -> None:

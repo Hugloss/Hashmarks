@@ -10,8 +10,8 @@ import pytest
 from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
-from hashmarks.codemap import store_queries
 from hashmarks.navigation_table import navigation_table
+from hashmarks.store import _queries
 
 
 def _read_counts(report: dict[str, object]) -> dict[str, object]:
@@ -79,7 +79,7 @@ def test_overlap_loads_only_the_bounded_sample(tmp_path: Path) -> None:
 def test_reconciliation_budget_falls_back_without_truncating_members(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(store_queries, "_MAX_RECONCILIATION_ROWS", 2)
+    monkeypatch.setattr(_queries, "_MAX_RECONCILIATION_ROWS", 2)
     paths = ["a.py", "b.py", "c.py"]
     for path in paths:
         _write(tmp_path, path, "VALUE = 1\n")

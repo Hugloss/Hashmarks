@@ -19,7 +19,7 @@ Do not infer ownership from import order or file size. Use the responsibility ma
 repository bytes / metadata
         │
         ▼
-indexing_lifecycle.py ──► repository_index_store.py
+indexing_lifecycle.py ──► hashmarks/store (_map_store / _queries)
         │                       │
         │                       ├─ files / symbols / refs / edges
         │                       └─ derived, rebuildable CodeMap state
@@ -42,7 +42,7 @@ Canonical content identity is separate from CodeMap. CodeMap state is derived an
 ### Construction and scoped state
 
 - `engine.py` — constructs resources and named components and closes owned resources. It inherits no domain implementation. Domain owners retain cache meaning and invalidation.
-- `repository_index_store.py` — persistent derived CodeMap storage and bulk query primitives.
+- `hashmarks/store/` — persistent derived CodeMap storage and bulk query primitives, reached only through the `hashmarks.store` facade (`_map_store`, `_queries`, `_artifacts`, `_decode_reuse`). `codemap/git_observation.py` owns read-only Git facts; `codemap/cache_locations.py` owns shared cache-location selection; `hashmarks/records.py` owns the exchanged persistence records.
 - `decision_session.py` — read-only generation-bound primitive reuse and the immutable read-scope value. `repository_changes.py` owns exact snapshot and impact reuse; Tasks and Search own their distinct reuse state.
 
 ### Indexing and repository ingestion
@@ -130,7 +130,7 @@ it does not create another ownership registry.
 | Stable source/revision binding | `file_store.py::read_bytes_stable`, `indexing_lifecycle.py::RepositoryIndex._parse_or_reuse`, `repository_source.py::RepositorySource.member` | `test_file_store_metadata_portability.py`, `test_repository_evidence_bindings.py`, `test_codemap_publication_authority.py` |
 | Admission or policy changes | `repository_file_discovery.py::RepositoryFiles`, `indexing_lifecycle.py::RepositoryIndex` | `test_repository_files_component.py`, `test_repository_file_admission_convergence.py`, `test_context_policy.py` |
 | New parser or artifact mechanism | `parsers.py::parse_source`, `artifact_key_for`, `providers.py` | `test_codemap.py`, `test_python_call_definition_scope.py` |
-| Query/storage mechanism | `repository_index_store.py`, `store_queries.py` | `test_efficiency_architecture.py`, `test_codemap.py` |
+| Query/storage mechanism | `hashmarks/store/` (`_map_store.py`, `_queries.py`) via the `hashmarks.store` facade | `test_efficiency_architecture.py`, `test_codemap.py` |
 | Import/call identity | `import_resolution.py`, `structural_locality.py` | `test_structural_locality.py`, `test_structural_locality_import_call_scope.py` |
 | Better task localization | `task_retrieval.py`, `task_evidence_retrieval.py` | `test_task_evidence_declaration_context.py`, `test_task_evidence.py` |
 | Task-owner qualification | `ownership_candidate_resolution.py`, `task_action_projection.py`, `ownership_decision.py` | `test_task_action_map.py`, `test_decision_evidence_adversarial.py` |
@@ -169,11 +169,12 @@ CodeMap.index.sync
        -> _discover / _discover_subtree
   -> _preflight_from_discovered
   -> _sync_begin_build
-  -> parse/reuse + repository_index_store writes
+  -> parse/reuse and derive_file_nodes(path, artifact)
+  -> WorkspaceMapStore.set_file with that artifact and its nodes
   -> _sync_remove_stale_paths
-       -> repository_index_store.paths_under()
+       -> WorkspaceMapStore.paths_under()
        -> indexed exact/descendant path query
-  -> derived graph/update bookkeeping
+  -> derived change counts
   -> complete build metadata
 ```
 
@@ -185,7 +186,7 @@ For incremental sync, distinguish three sets:
 
 Do not optimize one of those by silently changing the semantic meaning of another.
 
-Stale-prefix reconciliation crosses a responsibility boundary: `indexing_lifecycle.py` owns *when* stale paths must be reconciled, while `repository_index_store.py` owns *how* persisted exact/descendant paths are queried. When profiling path-batch slowdowns, follow that handoff instead of assuming the lifecycle caller owns the query shape. Descendant lookup must remain segment-safe: `src` may include `src/a.py`, but must never capture lexical neighbors such as `src0` or `src2`.
+Stale-prefix reconciliation crosses a responsibility boundary: `indexing_lifecycle.py` owns *when* stale paths must be reconciled, while `hashmarks/store/_map_store.py` owns *how* persisted exact/descendant paths are queried. When profiling path-batch slowdowns, follow that handoff instead of assuming the lifecycle caller owns the query shape. Descendant lookup must remain segment-safe: `src` may include `src/a.py`, but must never capture lexical neighbors such as `src0` or `src2`.
 
 
 ### `CodeMap.index.watch_forever()`

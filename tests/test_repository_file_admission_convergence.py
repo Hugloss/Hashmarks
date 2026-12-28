@@ -7,12 +7,8 @@ from pathlib import Path
 from contract_assertions import assert_array, assert_records, assert_text
 
 from hashmarks import CodeMap
-from hashmarks.codemap.project_graph import (
-    ProjectEdge,
-    ProjectGraphEvidence,
-    ProjectGraphProvider,
-    ProjectNode,
-)
+from hashmarks.codemap.project_graph import ProjectGraphEvidence, ProjectGraphProvider
+from hashmarks.records import ProjectEdge, ProjectNode
 
 
 class _NativeProjectProvider(ProjectGraphProvider):

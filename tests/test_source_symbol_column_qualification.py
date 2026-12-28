@@ -13,10 +13,10 @@ from unittest.mock import patch
 import pytest
 from contract_assertions import assert_records
 
-from hashmarks.codemap import CodeMap, parsers, repository_index_store
-from hashmarks.codemap.model import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
+from hashmarks.codemap import CodeMap, parsers
 from hashmarks.codemap.providers import ProviderStatus
-from hashmarks.codemap.repository_index_store import ArtifactStore
+from hashmarks.records import CODEMAP_SCHEMA, ParsedArtifact, SymbolRecord
+from hashmarks.store import ArtifactStore, _map_store
 
 _SOURCE = b"value = 1; other = 2\n"
 _INVALID_COLUMNS = [
@@ -230,9 +230,7 @@ def test_upgrade_retires_coerced_and_lost_optional_columns(
     with (
         patch.object(parsers, "_artifact_key", _previous_artifact_key),
         patch.object(SymbolRecord, "as_dict", legacy_columns),
-        patch.object(
-            repository_index_store, "_stored_columns", lambda start, end: (start, end)
-        ),
+        patch.object(_map_store, "_stored_columns", lambda start, end: (start, end)),
         _codemap(tmp_path, provider) as previous,
     ):
         previous.index.sync()
@@ -366,7 +364,7 @@ def test_artifact_upgrade_invalidates_cached_source_even_with_the_same_provider(
         # The v5 scope used the unprefixed digest of grammar signatures.
         patch.object(parsers, "_ARTIFACT_KEY_DOMAIN", b""),
         patch.object(parsers, "_artifact_key", _previous_artifact_key),
-        patch.object(repository_index_store, "_stored_columns", lambda a, b: (a, b)),
+        patch.object(_map_store, "_stored_columns", lambda a, b: (a, b)),
         _codemap(tmp_path, provider) as previous,
     ):
         monkeypatch.setattr(previous._observation_source, "observe", observe)

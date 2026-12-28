@@ -15,9 +15,9 @@ from hashmarks.codemap import navigation_overlap
 from hashmarks.codemap.providers import ProviderStatus, TreeSitterRangeProvider
 
 if TYPE_CHECKING:
-    from hashmarks.codemap.model import ParsedArtifact
     from hashmarks.codemap.providers import SourceRangeProvider
     from hashmarks.codemap.structural_locality import RepositoryStructure
+    from hashmarks.records import ParsedArtifact
 
 
 class _RecoveringProvider:

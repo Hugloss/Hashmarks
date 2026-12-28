@@ -13,9 +13,9 @@ from hashmarks.client import DaemonUnavailableError, RepositoryObservation
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
 from hashmarks.codemap.providers import TreeSitterRangeProvider
 from hashmarks.codemap.repository_file_discovery import RepositoryFiles
-from hashmarks.codemap.repository_index_store import ArtifactStore, WorkspaceMapStore
 from hashmarks.codemap.repository_observation import RepositoryObservationSource
 from hashmarks.file_store import FileDigestStore
+from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 
 class _UnavailableReader:

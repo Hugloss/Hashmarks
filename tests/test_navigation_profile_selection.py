@@ -6,9 +6,10 @@ from dataclasses import replace
 import pytest
 from test_repository_index_component import index as index
 
+from hashmarks.codemap.derived import derive_file_nodes
 from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
-from hashmarks.codemap.model import EvidenceVisibility, ParsedArtifact, SymbolRecord
 from hashmarks.codemap.structural_locality_model import locality_target_parts
+from hashmarks.records import EvidenceVisibility, ParsedArtifact, SymbolRecord
 
 
 def test_navigation_targets_rank_visible_callables_before_limiting(
@@ -160,7 +161,11 @@ def test_navigation_targets_reject_unaddressable_or_unparsed_spans(
         ("partial.js", replace(artifact, parse_error="incomplete")),
     ):
         index.store.set_file(
-            path, member, module_name=None, visibility=EvidenceVisibility.SOURCE
+            path,
+            member,
+            nodes=derive_file_nodes(path, member),
+            module_name=None,
+            visibility=EvidenceVisibility.SOURCE,
         )
 
     assert index.store.navigation_targets("", limit=2) == (
@@ -188,13 +193,18 @@ def test_automatic_selection_excludes_paths_and_names_changed_by_strip(
         ),
     )
     index.store.set_file(
-        "some file.js", artifact, module_name=None, visibility=EvidenceVisibility.SOURCE
+        "some file.js",
+        artifact,
+        nodes=derive_file_nodes("some file.js", artifact),
+        module_name=None,
+        visibility=EvidenceVisibility.SOURCE,
     )
     longer = replace(artifact, symbols=(replace(artifact.symbols[0], end_line=20),))
     for space in spaces:
         index.store.set_file(
             f"{space}some file.js",
             longer,
+            nodes=derive_file_nodes(f"{space}some file.js", longer),
             module_name=None,
             visibility=EvidenceVisibility.SOURCE,
         )

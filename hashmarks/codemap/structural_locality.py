@@ -14,10 +14,10 @@ from hashmarks.operation_contract import (
 )
 from hashmarks.paths import normalize_relative_path
 from hashmarks.producer_identity import native_producer_implementation_identity
+from hashmarks.records import EvidenceVisibility
 
 from .absence import absence_query
 from .decision_session import ReadScopeOwner, decision_scoped, diagnostic_stage
-from .model import EvidenceVisibility
 from .noncode_verification import nominate_noncode_verifiers
 from .ownership.filesystem_lifecycle import locality_lifecycle
 from .python_call_bindings import (

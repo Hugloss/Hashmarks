@@ -9,7 +9,8 @@ from itertools import zip_longest
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 
-from .model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
+
 from .task_evidence_contract import read_task_candidate
 
 if TYPE_CHECKING:

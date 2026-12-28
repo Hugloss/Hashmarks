@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Callable
+from random import Random
 from typing import TYPE_CHECKING
 
 import pytest
@@ -245,6 +247,212 @@ def test_derived_graph_revalidates_exact_path_after_unsignaled_rewrite(
         }
     assert before["content"]["identity"] != after["content"]["identity"]
     assert before["symbol_surface"]["identity"] != after["symbol_surface"]["identity"]
+
+
+def _index_snapshot(codemap: CodeMap) -> dict:
+    """Comparable semantic state, excluding timings and generation counters."""
+    store = codemap.store
+    # Compare complete tables independently. Iterating only admitted paths
+    # would hide a stale lexical, relationship or derived row after deletion.
+    tables = {
+        "files": "file_map",
+        "symbols": "symbol",
+        "edges": "edge",
+        "lexical": "lexical",
+        "derived": "derived_node",
+    }
+    rows = {
+        key: tuple(
+            sorted(map(tuple, store._db.execute(f"SELECT * FROM {table}")), key=repr)
+        )
+        for key, table in tables.items()
+    }
+    queries = {
+        name: tuple(
+            (row["path"], row["qualname"], row["start_line"], row["end_line"])
+            for row in store.symbol(name)
+        )
+        for name in ("value", "public", "extra")
+    }
+    return {
+        "paths": sorted(store.paths()),
+        **rows,
+        "queries": queries,
+    }
+
+
+def _assert_index_parity(actual: dict, expected: dict, *, step: str) -> None:
+    for key in ("paths", "files", "symbols", "edges", "lexical", "derived", "queries"):
+        if actual[key] != expected[key]:
+            raise AssertionError(f"incremental/clean divergence at {step}: {key}")
+
+
+def _clean_rebuild_snapshot(ws: Path, tmp_path: Path, step: str) -> dict:
+    with CodeMap(
+        ws,
+        state_dir=tmp_path / f"clean-{step}-state",
+        artifact_db=tmp_path / f"clean-{step}-artifacts.sqlite3",
+    ) as codemap:
+        codemap.index.sync()
+        return _index_snapshot(codemap)
+
+
+def _exercise_incremental_sequence(codemap: CodeMap, ws: Path, tmp_path: Path) -> None:
+    core, api, extra = ws / "core.py", ws / "api.py", ws / "extra.py"
+
+    def check(step: str) -> None:
+        _assert_index_parity(
+            _index_snapshot(codemap),
+            _clean_rebuild_snapshot(ws, tmp_path, step),
+            step=step,
+        )
+
+    def derived(path: str) -> dict[str, dict]:
+        return {node["kind"]: node for node in codemap.store.derived_nodes(path)}
+
+    # Same signature, new content: content identity moves, symbol surface
+    # identity must survive the body-only edit.
+    def body_only_ok() -> bool:
+        after = derived("api.py")
+        return (
+            after["content"]["identity"] != api_before["content"]["identity"]
+            and after["symbol_surface"]["identity"]
+            == api_before["symbol_surface"]["identity"]
+        )
+
+    api_before: dict[str, dict] = {}
+    steps: list[
+        tuple[
+            str,
+            Callable[[], object] | None,
+            list[str] | None,
+            Callable[[], bool] | None,
+        ]
+    ] = [
+        ("initial", None, None, None),
+        ("repeated", None, ["core.py", "api.py"], None),
+        (
+            "body-only",
+            lambda: api.write_text(
+                "from core import value\n\n\ndef public():\n    result = value()\n    return result\n"
+            ),
+            ["api.py"],
+            body_only_ok,
+        ),
+        (
+            "line-shift",
+            lambda: core.write_text("# header\ndef value():\n    return 1\n"),
+            ["core.py"],
+            lambda: codemap.store.symbols_for_path("core.py")[0]["start_line"] == 2,
+        ),
+        (
+            "signature",
+            lambda: core.write_text(
+                "# header\ndef value(x: int) -> int:\n    return x\n"
+            ),
+            ["core.py"],
+            None,
+        ),
+        (
+            "create",
+            lambda: extra.write_text(
+                "from core import value\n\n\ndef extra():\n    return value(2)\n"
+            ),
+            ["extra.py"],
+            None,
+        ),
+        (
+            "delete",
+            lambda: extra.unlink(),
+            ["extra.py"],
+            lambda: (
+                "extra.py" not in codemap.store.paths()
+                and codemap.store.symbol("extra") == []
+            ),
+        ),
+        (
+            "recreate",
+            lambda: extra.write_text("def extra():\n    return 42\n"),
+            ["extra.py"],
+            None,
+        ),
+        ("final-full", None, None, None),
+    ]
+    for name, mutate, sync_arg, verify in steps:
+        if name == "body-only":
+            api_before = {
+                node["kind"]: node for node in codemap.store.derived_nodes("api.py")
+            }
+        if mutate is not None:
+            mutate()
+        codemap.index.sync(sync_arg)
+        check(name)
+        if verify is not None:
+            assert verify()
+
+
+def test_incremental_sync_matches_clean_rebuild_after_generated_edits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    ws = tmp_path / "repo"
+    ws.mkdir()
+    (ws / "core.py").write_text("def value():\n    return 1\n")
+    (ws / "api.py").write_text(
+        "from core import value\n\n\ndef public():\n    return value()\n"
+    )
+    with CodeMap(ws) as codemap:
+        _exercise_incremental_sequence(codemap, ws, tmp_path)
+
+
+def test_parity_comparison_detects_stale_row_or_coordinate(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    ws = tmp_path / "repo"
+    ws.mkdir()
+    (ws / "core.py").write_text("def value():\n    return 1\n")
+    with CodeMap(ws) as codemap:
+        codemap.index.sync()
+        snapshot = _index_snapshot(codemap)
+        codemap.store._db.execute("UPDATE symbol SET start_line = 999")
+        with pytest.raises(AssertionError, match="stale-coordinate: symbols"):
+            _assert_index_parity(
+                _index_snapshot(codemap), snapshot, step="stale-coordinate"
+            )
+        codemap.store._db.rollback()
+        codemap.store._db.execute("INSERT INTO lexical VALUES ('ghost.py', 'ghost', 1)")
+        with pytest.raises(AssertionError, match="stale-path: lexical"):
+            _assert_index_parity(_index_snapshot(codemap), snapshot, step="stale-path")
+
+
+@pytest.mark.parametrize("seed", [31, 57])
+def test_seeded_member_changes_match_clean_rebuild(tmp_path: Path, seed: int) -> None:
+    rng = Random(seed)
+    ws = tmp_path / "repo"
+    ws.mkdir()
+    with CodeMap(
+        ws, state_dir=tmp_path / "state", artifact_db=tmp_path / "artifacts.db"
+    ) as cm:
+        cm.index.sync()
+        for i in range(12):
+            name = rng.choice(("value", "public", "extra"))
+            member = ws / f"{name}.py"
+            if member.exists() and rng.choice((True, False)):
+                member.unlink()
+            else:
+                target = rng.choice(("value", "public", "extra"))
+                member.write_text(
+                    "\n" * rng.randrange(3)
+                    + f"def {name}():\n    return {target}({i})\n"
+                )
+            cm.index.sync([member.name])
+            step = f"{seed}-{i}-{member.name}"
+            _assert_index_parity(
+                _index_snapshot(cm),
+                _clean_rebuild_snapshot(ws, tmp_path, step),
+                step=step,
+            )
 
 
 def test_derived_graph_obeys_live_context_policy_before_exposing_nodes(

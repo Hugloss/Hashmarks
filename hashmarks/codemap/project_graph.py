@@ -7,7 +7,7 @@ import subprocess
 import tomllib
 from collections import Counter
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -15,28 +15,10 @@ from hashmarks.native_gradle import collect_gradle_projects
 from hashmarks.native_maven import collect_maven_modules
 from hashmarks.native_nx import collect_nx_graph, find_nx
 from hashmarks.native_pants import collect_pants_targets
+from hashmarks.records import ProjectEdge, ProjectNode
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
-
-
-@dataclass(frozen=True)
-class ProjectNode:
-    project_id: str
-    kind: str
-    root: str
-    manifest: str
-    producer: str
-    metadata: dict[str, Any] = field(default_factory=dict)
-
-
-@dataclass(frozen=True)
-class ProjectEdge:
-    source: str
-    target: str
-    kind: str
-    confidence: str
-    producer: str
 
 
 @dataclass(frozen=True)

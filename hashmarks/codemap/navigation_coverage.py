@@ -5,7 +5,8 @@ from __future__ import annotations
 from collections import Counter
 from typing import TYPE_CHECKING, cast
 
-from .model import EvidenceVisibility
+from hashmarks.records import EvidenceVisibility
+
 from .parsers import (
     GO_PARSER,
     JAVA_PARSER,

@@ -4,10 +4,10 @@ from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, cast
 
 from hashmarks.freshness import freshness_state
+from hashmarks.records import EvidenceVisibility
 
 from .change_impact import ChangeImpactOptions
 from .decision_session import ReadScopeOwner, diagnostic_producer
-from .model import EvidenceVisibility
 from .repository_observation import packet_digest
 
 if TYPE_CHECKING:

@@ -1,42 +1,27 @@
 from __future__ import annotations
 
-import hashlib
 import json
-import os
 import sqlite3
-import subprocess
 import threading
-import time
-from contextlib import AbstractContextManager, contextmanager
+from contextlib import contextmanager
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
 
 from hashmarks.paths import canonical_host_path
-from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
-
-from .artifact_decode_reuse import ArtifactReads, ParsedArtifactReadReuse
-from .derived import derive_file_nodes
-from .model import (
-    ArtifactBinding,
-    EdgeRecord,
+from hashmarks.records import (
     EvidenceVisibility,
-    LexicalRecord,
     ParsedArtifact,
-    SymbolRecord,
     qualified_symbol_span,
 )
-from .store_queries import (
-    WorkspaceMapQueryMixin,
-    _DecodedSymbols,
-    configure_symbol_indexes,
-)
+from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
+
+from ._queries import WorkspaceMapQueryMixin, _DecodedSymbols, configure_symbol_indexes
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
-    from .project_graph import ProjectEdge, ProjectNode
-    from .typescript_resolver import NativeFileEdge
+    from hashmarks.records import DerivedFileNodes, ProjectEdge, ProjectNode
 
 
 class _NativeFileEdge(Protocol):
@@ -72,198 +57,6 @@ class WorkspaceStateMismatchError(ValueError):
     """Raised when durable CodeMap state belongs to a different workspace."""
 
 
-def _shared_root() -> Path:
-    if os.name == "posix":
-        base = os.environ.get("XDG_CACHE_HOME")
-        if base:
-            return canonical_host_path(base) / "hashmarks" / "codemap"
-        return canonical_host_path(Path.home() / ".cache" / "hashmarks" / "codemap")
-    local = os.environ.get("LOCALAPPDATA")
-    if local:
-        return canonical_host_path(local) / "Hashmarks" / "codemap"
-    return canonical_host_path(Path.home() / ".cache" / "hashmarks" / "codemap")
-
-
-def repository_cache_key(workspace: Path) -> str:
-    anchor = workspace
-    try:
-        completed = subprocess.run(
-            ["git", "-C", str(workspace), "rev-parse", "--git-common-dir"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-            timeout=2,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        completed = None
-    if completed is not None and completed.returncode == 0 and completed.stdout.strip():
-        value = Path(completed.stdout.strip())
-        if not value.is_absolute():
-            value = workspace / value
-        anchor = canonical_host_path(value)
-    return hashlib.sha256(os.fsencode(str(anchor))).hexdigest()[:24]
-
-
-def default_artifact_db(workspace: Path) -> Path:
-    return _shared_root() / repository_cache_key(workspace) / "artifacts.sqlite3"
-
-
-def git_base_identity(workspace: Path) -> str | None:
-    try:
-        completed = subprocess.run(
-            ["git", "-C", str(workspace), "rev-parse", "HEAD^{tree}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            text=True,
-            check=False,
-            timeout=2,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    value = completed.stdout.strip() if completed.returncode == 0 else ""
-    return value or None
-
-
-def default_base_snapshot(workspace: Path, base_identity: str) -> Path:
-    return (
-        _shared_root()
-        / repository_cache_key(workspace)
-        / "bases"
-        / f"{base_identity}.json"
-    )
-
-
-def _parse_git_overlay_paths(
-    output: bytes, *, state_rel: str | None = None
-) -> set[str] | None:
-    out: set[str] = set()
-    records = output.split(b"\0")
-    i = 0
-    while i < len(records):
-        record = records[i]
-        i += 1
-        if not record:
-            continue
-        if len(record) < 4:
-            return None
-        status = record[:2]
-        raw = record[3:]
-        # Rename/copy porcelain -z uses an additional NUL-delimited origin path.
-        if b"R" in status or b"C" in status:
-            if i >= len(records):
-                return None
-            origin = records[i]
-            i += 1
-            if origin:
-                out.add(os.fsdecode(origin).replace("\\", "/"))
-        out.add(os.fsdecode(raw).replace("\\", "/"))
-    excluded = tuple(value for value in (".hashmarks", state_rel) if value)
-    return {
-        path
-        for path in out
-        if not any(path == root or path.startswith(root + "/") for root in excluded)
-    }
-
-
-def git_overlay_paths(
-    workspace: Path, *, state_rel: str | None = None
-) -> set[str] | None:
-    """Return paths that differ from HEAD, including staged/untracked/deleted paths.
-
-    None means Git could not prove the overlay, so callers must fall back to
-    ordinary filesystem hashing rather than trust a base snapshot.
-    """
-    try:
-        completed = subprocess.run(
-            [
-                "git",
-                "-C",
-                str(workspace),
-                "status",
-                "--porcelain=v1",
-                "-z",
-                "--untracked-files=all",
-            ],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.DEVNULL,
-            check=False,
-            timeout=5,
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    if completed.returncode != 0:
-        return None
-    return _parse_git_overlay_paths(completed.stdout, state_rel=state_rel)
-
-
-def _symbol_from(value: dict[str, object]) -> SymbolRecord:
-    lines = value.get("lines")
-    if not isinstance(lines, list) or len(lines) != 2:
-        lines = [0, 0]
-    # Cache transport preserves raw coordinates for their qualification owners.
-    return SymbolRecord(
-        name=str(value["name"]),
-        qualname=str(value["qualname"]),
-        kind=str(value["kind"]),
-        signature=str(value["signature"]),
-        start_line=cast("int", lines[0]),
-        end_line=cast("int", lines[1]),
-        signature_tokens=int(cast(int, value.get("signature_tokens", 0))),
-        body_tokens=int(cast(int, value.get("body_tokens", 0))),
-        parent=None if value.get("parent") is None else str(value["parent"]),
-        start_byte_column=cast("int | None", value.get("start_byte_column")),
-        end_byte_column=cast("int | None", value.get("end_byte_column")),
-    )
-
-
-def _decoded_edges(
-    rows: Iterable[dict[str, object]], *, binding_only: bool
-) -> Generator[EdgeRecord, None, None]:
-    for row in rows:
-        source = None if row.get("source") is None else str(row["source"])
-        kind, target = str(row["kind"]), str(row["target"])
-        line = None if row.get("line") is None else int(cast(int, row["line"]))
-        confidence = str(row.get("confidence", "static"))
-        if not binding_only:
-            yield EdgeRecord(source, kind, target, line, confidence)
-
-
-def _decode_artifact(
-    payload: str, *, binding_only: bool
-) -> ParsedArtifact | ArtifactBinding:
-    """Run every conversion even when only retaining identity fields."""
-    value = json.loads(payload)
-    key, digest = str(value["artifact_key"]), str(value["file_digest"])
-    language, parser = str(value["language"]), str(value["parser"])
-    full_tokens = int(value["full_tokens"])
-    outline = str(value.get("outline", ""))
-    symbols = tuple(_symbol_from(item) for item in value.get("symbols", []))
-    edges = tuple(_decoded_edges(value.get("edges", []), binding_only=binding_only))
-    lexical: list[LexicalRecord] = []
-    for item in value.get("lexical", []):
-        token, line = str(item["token"]), int(item["line"])
-        if not binding_only:
-            lexical.append(LexicalRecord(token, line))
-    parse_error = (
-        None if value.get("parse_error") is None else str(value["parse_error"])
-    )
-    if binding_only:
-        return ArtifactBinding(key, digest, language, parser)
-    return ParsedArtifact(
-        artifact_key=key,
-        file_digest=digest,
-        language=language,
-        parser=parser,
-        full_tokens=full_tokens,
-        outline=outline,
-        symbols=symbols,
-        edges=edges,
-        lexical=tuple(lexical),
-        parse_error=parse_error,
-    )
-
-
 def _stored_span(start: object, end: object) -> tuple[int, int]:
     """Prevent SQLite affinity from turning invalid producer values into spans.
 
@@ -290,88 +83,6 @@ def _stored_columns(start: object, end: object) -> tuple[int | None, int | None]
     # The artifact retains the original values; NULL would grant whole-line
     # source authority. Source qualifies the remaining geometry against bytes.
     return -1, -1
-
-
-class ArtifactStore:
-    """Content-addressed parsed artifacts shared by worktrees of one repository."""
-
-    def __init__(self, db_path: Path) -> None:
-        # Validate cache configuration before creating a persistent SQLite file.
-        self._decoded_reuse = ParsedArtifactReadReuse()
-        self.db_path = canonical_host_path(db_path)
-        self.db_path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(self.db_path, check_same_thread=False)
-        configure_sqlite_connection(self._db)
-        self._db.execute(
-            "CREATE TABLE IF NOT EXISTS artifact (artifact_key TEXT PRIMARY KEY, payload TEXT NOT NULL, created REAL NOT NULL)"
-        )
-        self._db.commit()
-        self._lock = threading.RLock()
-
-    def close(self) -> None:
-        with self._lock:
-            self._decoded_reuse.clear()
-            self._db.close()
-
-    def get(self, key: str) -> ParsedArtifact | None:
-        artifact = self._lookup(key, binding_only=False)
-        assert not isinstance(artifact, ArtifactBinding)
-        return artifact
-
-    def binding(self, key: str) -> ArtifactBinding | None:
-        """Read identity fields without retaining a full decode for a map hit."""
-        value = self._lookup(key, binding_only=True)
-        return value.binding() if isinstance(value, ParsedArtifact) else value
-
-    def _lookup(
-        self, key: str, *, binding_only: bool
-    ) -> ParsedArtifact | ArtifactBinding | None:
-        with self._lock:
-            cached, token, row = self._decoded_reuse.lookup(
-                self._db, key, binding_only=binding_only
-            )
-        if row is None:
-            return cached
-        artifact = _decode_artifact(row[0], binding_only=binding_only)
-        with self._lock:
-            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
-        return artifact
-
-    def put(self, artifact: ParsedArtifact) -> None:
-        payload = json.dumps(artifact.as_dict(), separators=(",", ":"), sort_keys=True)
-        with self._lock:
-            self._db.execute(
-                "INSERT OR IGNORE INTO artifact (artifact_key,payload,created) VALUES (?,?,?)",
-                (artifact.artifact_key, payload, time.time()),
-            )
-            self._db.commit()
-            self._decoded_reuse.clear()
-
-    def delete(self, key: str) -> None:
-        with self._lock:
-            self._db.execute("DELETE FROM artifact WHERE artifact_key=?", (key,))
-            self._db.commit()
-            self._decoded_reuse.clear()
-
-    def clear(self) -> int:
-        with self._lock:
-            count = int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
-            self._db.execute("DELETE FROM artifact")
-            self._db.commit()
-            self._decoded_reuse.clear()
-        return count
-
-    def count(self) -> int:
-        with self._lock:
-            return int(self._db.execute("SELECT COUNT(*) FROM artifact").fetchone()[0])
-
-    def observe_reads(self) -> AbstractContextManager[ArtifactReads]:
-        return self._decoded_reuse.observe_reads()
-
-    def decoded_reuse_economics(self) -> dict[str, int]:
-        """Count served hits, decode lookups and admissions since invalidation."""
-        with self._lock:
-            return self._decoded_reuse.economics(self._db)
 
 
 class WorkspaceMapStore(WorkspaceMapQueryMixin):
@@ -997,35 +708,41 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         path: str,
         artifact: ParsedArtifact,
         *,
+        nodes: DerivedFileNodes,
         module_name: str | None,
         visibility: EvidenceVisibility,
         index_surface: str = "other",
     ) -> dict[str, tuple[str, ...]]:
-        new_nodes = derive_file_nodes(path, artifact)
-        old_nodes = {row["kind"]: row for row in self.derived_nodes(path)}
-        changed_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") != node.identity
-        )
-        preserved_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") == node.identity
-        )
-        shielded_kinds = tuple(
-            node.kind
-            for node in new_nodes
-            if old_nodes.get(node.kind, {}).get("identity") == node.identity
-            and tuple(old_nodes[node.kind].get("input_identities", ()))
-            != node.input_identities
-        )
+        if nodes.artifact is not artifact or any(node.path != path for node in nodes):
+            raise ValueError("derived nodes must match the published path and artifact")
+        # The caller derives nodes once from the admitted artifact. The
+        # previous-node comparison runs under the write lock/transaction so
+        # the read, classification and publication cannot observe a torn
+        # intermediate generation.
         with self._lock:
             bulk_write = self._bulk_file_write_batch_size > 0
             owns_transaction = not self._db.in_transaction
             if owns_transaction:
-                self._db.execute("BEGIN")
+                self._db.execute("BEGIN IMMEDIATE")
             try:
+                old_nodes = {row["kind"]: row for row in self.derived_nodes(path)}
+                changed_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") != node.identity
+                )
+                preserved_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") == node.identity
+                )
+                shielded_kinds = tuple(
+                    node.kind
+                    for node in nodes
+                    if old_nodes.get(node.kind, {}).get("identity") == node.identity
+                    and tuple(old_nodes[node.kind].get("input_identities", ()))
+                    != node.input_identities
+                )
                 self._db.execute("DELETE FROM symbol WHERE path=?", (path,))
                 self._db.execute("DELETE FROM edge WHERE path=?", (path,))
                 self._db.execute("DELETE FROM lexical WHERE path=?", (path,))
@@ -1093,7 +810,6 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                 self._db.executemany(
                     "INSERT INTO lexical(path,token,line) VALUES (?,?,?)", lexical
                 )
-                nodes = new_nodes
                 self._db.executemany(
                     "INSERT INTO derived_node(node_id,path,kind,identity,dependencies,input_identities,producer) VALUES (?,?,?,?,?,?,?)",
                     [

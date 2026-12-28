@@ -11,8 +11,9 @@ from typing import TYPE_CHECKING, NotRequired
 from hashmarks import python_ast_cache
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
+from hashmarks.records import qualified_symbol_span
 
-from .model import SignatureDisclosure, qualified_symbol_span
+from .model import SignatureDisclosure
 from .parsers import parser_configuration_identity
 
 if TYPE_CHECKING:
