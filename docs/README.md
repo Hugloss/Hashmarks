@@ -63,7 +63,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 
 ## Qualification
 
-- [`qualification/PAIRED_AGENT_STUDY.md`](qualification/PAIRED_AGENT_STUDY.md) — paired study design, versioned pilot inputs and remaining controls.
+- [`qualification/PAIRED_AGENT_STUDY.md`](qualification/PAIRED_AGENT_STUDY.md) — frozen two-repository study, independent controls and the earlier model-free pilot.
 - [`qualification/INDEX_STORE_OWNER_DIAGNOSIS.md`](qualification/INDEX_STORE_OWNER_DIAGNOSIS.md) — where the pinned index-store owner answer loses its owner (#712).
 - [`qualification/RECEIPT_SCOPES.md`](qualification/RECEIPT_SCOPES.md) — which receipt scopes can support a current-evidence comparison (#714).
 - [`qualification/COLD_SYNC_COSTS.md`](qualification/COLD_SYNC_COSTS.md) — cold sync phase costs and parse-error cause classification (#697).

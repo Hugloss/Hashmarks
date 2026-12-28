@@ -1,0 +1,417 @@
+{
+  "h01": {
+    "expected": {
+      "path": "hashmarks/codemap/repository_index_store.py",
+      "symbol": "git_base_identity"
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 112,
+        "sha256": "4e9f75f35e81b912655f2921782ef2cddca3530ef28895effde2253cbc071f11"
+      }
+    ],
+    "wrong": {
+      "path": "hashmarks/codemap/indexing_lifecycle.py"
+    }
+  },
+  "h02": {
+    "expected": {
+      "path": "hashmarks/codemap/repository_index_store.py",
+      "symbols": [
+        "git_base_identity",
+        "git_overlay_paths",
+        "repository_cache_key"
+      ]
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 87,
+        "sha256": "aba57f286ba068e5da7bf587236538fc75bbe9451ae3f0fb1b0ca3a1cc219010"
+      },
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 112,
+        "sha256": "4e9f75f35e81b912655f2921782ef2cddca3530ef28895effde2253cbc071f11"
+      },
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 169,
+        "sha256": "78293b25e63187274311d9be18521b6cc2feb4ff16d6828902b11f164a44bf6d"
+      },
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 91,
+        "sha256": "c426cbf9f3cb94907afc75ad8112bd929456ef708d4d4d0f70e3e822fdf73be4"
+      },
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 115,
+        "sha256": "c9cb0482b20f70e24c0293ec3f121dbe8d65ea9fdb9ac1234c47cbc54531633f"
+      },
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 184,
+        "sha256": "ec029477d9760ada5c6633baafb783619ccfc8b3cf40a6bd17566578678fe495"
+      }
+    ],
+    "wrong": {
+      "path": "hashmarks/codemap/indexing_lifecycle.py"
+    }
+  },
+  "h03": {
+    "expected": {
+      "callers": [
+        "hashmarks/codemap/decision_session.py::DecisionScope.repository_identity",
+        "hashmarks/codemap/indexing_lifecycle.py::RepositoryIndex._sync_base_snapshot"
+      ]
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/decision_session.py",
+        "line": 320,
+        "sha256": "18062f98c0f94df883fe9fd23cbe4d798e4ad223af9d9f003a384175dba474ef"
+      },
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 763,
+        "sha256": "0cfded673f54409a7bd3c16f6a31cd5dd23945023c68515b14676f30574f6aa7"
+      }
+    ],
+    "wrong": {
+      "callers": [
+        "hashmarks/codemap/indexing_lifecycle.py::RepositoryIndex.sync"
+      ]
+    }
+  },
+  "h04": {
+    "expected": {
+      "helper": "_parse_git_overlay_paths",
+      "caller": "RepositoryIndex._sync_base_snapshot"
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 197,
+        "sha256": "eea41fb1747e11cc740aa82e9bcb488f453d9291d767cf1f273a07cd73d4cf78"
+      },
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 765,
+        "sha256": "7a8192b064462055d717a5f4d64a9038844dbd84a38420944db9551cd53a3f33"
+      }
+    ],
+    "wrong": {
+      "caller": "RepositoryIndex.sync"
+    }
+  },
+  "h05": {
+    "expected": {
+      "outward": "RepositoryIndex",
+      "back": "git_overlay_paths",
+      "scope": "module"
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 15,
+        "sha256": "3d58fd616e50501eb7745ac99d82d9096f8afc9f85a5f1bb81c93cfdf3c7720c"
+      },
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 35,
+        "sha256": "1d36901be372ff98871e3504d74690627e533aaa50bc6a77a04aa8bf6738464e"
+      },
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 40,
+        "sha256": "62ee0fca83ccd486c1e72d319c6dd3a20bb807b4c4cdcbd734f58ac169ae0e92"
+      }
+    ],
+    "wrong": {
+      "scope": "type-only"
+    }
+  },
+  "h06": {
+    "expected": {
+      "symbol": "git_overlay_paths",
+      "before": 5,
+      "after": 8
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 191,
+        "sha256": "b7a931a746e13149f238bbe294c3b1bf4eda166768716190cf65c269dab0bb13"
+      }
+    ],
+    "wrong": {
+      "symbol": "git_base_identity"
+    }
+  },
+  "h07": {
+    "expected": {
+      "status": "ambiguous",
+      "candidates": [
+        "CodeMapServiceClient.sync",
+        "RepositoryIndex.sync",
+        "WorktreeOverlay.sync"
+      ]
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 1147,
+        "sha256": "97e0070edb7eefe99991d0693434ca9c31ea85fc41c748171ad69104ef6ea494"
+      },
+      {
+        "path": "hashmarks/codemap/service.py",
+        "line": 1049,
+        "sha256": "5b7c5a575c00210c4619ce5d4b14793379bcf9793810b4c0cda389788bbcef2a"
+      },
+      {
+        "path": "hashmarks/codemap/worktree_overlay.py",
+        "line": 133,
+        "sha256": "4a09944573f01735e04604f0c19c7b6008395dd1b2420b738dbba90f604f11bf"
+      }
+    ],
+    "wrong": {
+      "candidates": [
+        "RepositoryIndex.sync"
+      ]
+    }
+  },
+  "h08": {
+    "expected": {
+      "status": "dynamic",
+      "selector": "kind.__name__",
+      "target": null
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/python_binding_scope.py",
+        "line": 690,
+        "sha256": "445e79bbec50b9b172b22285db4511504bf9c5dfadc940f6f8f22c6141cdcc96"
+      }
+    ],
+    "wrong": {
+      "target": "generic_visit"
+    }
+  },
+  "h09": {
+    "expected": {
+      "status": "incomplete",
+      "evidence": "git-status",
+      "proven": false
+    },
+    "witnesses": [
+      {
+        "path": "hashmarks/codemap/repository_index_store.py",
+        "line": 169,
+        "sha256": "78293b25e63187274311d9be18521b6cc2feb4ff16d6828902b11f164a44bf6d"
+      },
+      {
+        "path": "hashmarks/codemap/indexing_lifecycle.py",
+        "line": 1263,
+        "sha256": "5140ec4f3cb6a687d03d278f17d533bfc3cbd2affd74a65304569095df9f5c8c"
+      }
+    ],
+    "wrong": {
+      "evidence": "base-tree"
+    }
+  },
+  "e01": {
+    "expected": {
+      "path": "benchmarks/harness/receipt.py",
+      "symbol": "is_complete_receipt"
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/harness/receipt.py",
+        "line": 46,
+        "sha256": "b13e6000130b4e5438e9b73d8b58984385fedc2015dcf54c6e61dcec3632c630"
+      }
+    ],
+    "wrong": {
+      "path": "benchmarks/harness/runner.py"
+    }
+  },
+  "e02": {
+    "expected": {
+      "path": "benchmarks/hashmarks_task_evidence.py",
+      "symbol": "decode_task_evidence"
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/hashmarks_task_evidence.py",
+        "line": 280,
+        "sha256": "1c9db352fd54cbdc606901852393370414aaf6675615331f169dc90530d4dba8"
+      },
+      {
+        "path": "benchmarks/hashmarks_task_evidence.py",
+        "line": 316,
+        "sha256": "76980624e46124e3a657fe495bbc413523a5f78d497edf015a1053ec56e5b1b7"
+      }
+    ],
+    "wrong": {
+      "path": "benchmarks/harness/trace_diagnostics.py"
+    }
+  },
+  "e03": {
+    "expected": {
+      "callers": [
+        "benchmarks/harness/trace_diagnostics.py::_hashmarks_evidence",
+        "benchmarks/harness/trace_diagnostics.py::_repository_candidate_evidence"
+      ]
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/harness/trace_diagnostics.py",
+        "line": 117,
+        "sha256": "81ae460ffb5512a77a14afb5d1fd0ffe3a7fd7c9a15a6ffe9f6d64c4df80c390"
+      },
+      {
+        "path": "benchmarks/harness/trace_diagnostics.py",
+        "line": 209,
+        "sha256": "0b3dbc7b8d49122430eafd05b98e05fd6cfeb058b96347f2cfecace8a7fbbf36"
+      }
+    ],
+    "wrong": {
+      "callers": [
+        "benchmarks/harness/trace_diagnostics.py::_hashmarks_evidence"
+      ]
+    }
+  },
+  "e04": {
+    "expected": {
+      "caller": "_initial",
+      "helper": "_string_table"
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/hashmarks_task_evidence.py",
+        "line": 186,
+        "sha256": "049a3b1d1c2321aa97e4f24526c3f2bd8e37f9b303079bc8660b0a06ff06d3fe"
+      },
+      {
+        "path": "benchmarks/hashmarks_task_evidence.py",
+        "line": 191,
+        "sha256": "e7ea75b34122e9f52c695ccb8b44f38ff85c6ac0de837f0384d956bdc0b535dc"
+      }
+    ],
+    "wrong": {
+      "caller": "decode_task_evidence"
+    }
+  },
+  "e05": {
+    "expected": {
+      "outward": "write_receipt",
+      "back": "canonical_json",
+      "scope": "module"
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/harness/identity.py",
+        "line": 7,
+        "sha256": "b164d2b01f2f3ef8c0995ab4c77bbc7c7587f3598d3b98cf0775505f5ca3d5eb"
+      },
+      {
+        "path": "benchmarks/harness/receipt.py",
+        "line": 12,
+        "sha256": "0b214f2eb2513b39d1a0f2685135259d790f26cb8cd61ca3753b7802d38b42d3"
+      }
+    ],
+    "wrong": {
+      "scope": "local"
+    }
+  },
+  "e06": {
+    "expected": {
+      "symbol": "is_complete_receipt",
+      "before": "result_sha256",
+      "after": "output_sha256"
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/harness/receipt.py",
+        "line": 64,
+        "sha256": "6b9f7778bb695d4f5cbebaf5b62bbf698dc3e3938ec3c172103589d2a88f89d1"
+      }
+    ],
+    "wrong": {
+      "symbol": "write_receipt"
+    }
+  },
+  "e07": {
+    "expected": {
+      "status": "ambiguous",
+      "candidates": [
+        "CommandOracle.grade",
+        "ExpectedJsonOracle.grade",
+        "RepositoryLocationOracle.grade"
+      ]
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/adapters/oracles.py",
+        "line": 307,
+        "sha256": "4a0e5ea386eb5bc5044e52faafe49280ff4f8148706d7c6b96e73242805b038f"
+      },
+      {
+        "path": "benchmarks/adapters/oracles.py",
+        "line": 250,
+        "sha256": "1cf3907c07c9ecd01ee35b24d1f66fce18008e070e7d783afd38177905b1d592"
+      },
+      {
+        "path": "benchmarks/adapters/oracles.py",
+        "line": 383,
+        "sha256": "53bf53bb4d87f28b17cf4724bdef364bba9711455415108f98e10f06a301cc90"
+      }
+    ],
+    "wrong": {
+      "candidates": [
+        "ExpectedJsonOracle.grade"
+      ]
+    }
+  },
+  "e08": {
+    "expected": {
+      "status": "dynamic",
+      "selector": "command.module",
+      "target": null
+    },
+    "witnesses": [
+      {
+        "path": "scripts/agent_economics/__main__.py",
+        "line": 49,
+        "sha256": "c7ce97dd74fa1d8669f3027e79bb73987b665063898aef9b12d149d5e28d398c"
+      }
+    ],
+    "wrong": {
+      "target": "doctor"
+    }
+  },
+  "e09": {
+    "expected": {
+      "status": "incomplete",
+      "evidence": "completion.json",
+      "proven": false
+    },
+    "witnesses": [
+      {
+        "path": "benchmarks/harness/receipt.py",
+        "line": 50,
+        "sha256": "5c880e152a535d94844b87ab97ca0bb5e9810a5f9f80efd0dd1ba7966139afd1"
+      },
+      {
+        "path": "benchmarks/harness/receipt.py",
+        "line": 49,
+        "sha256": "f5ff09bc7438169b6a37b67c31fe972a002f49eb060c8c94b46d08a4f75c7e22"
+      }
+    ],
+    "wrong": {
+      "evidence": "result.sha256"
+    }
+  }
+}
