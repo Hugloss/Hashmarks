@@ -3,6 +3,7 @@ from __future__ import annotations
 import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
+from unittest.mock import DEFAULT, Mock
 
 import pytest
 
@@ -391,6 +392,8 @@ def test_navigation_sync_observes_workspace_without_git_snapshot_accounting(
     [
         (b"", set()),
         (b" M a.py\0", {"a.py"}),
+        (b"MM a.py\0UU conflict.py\0 A new.py\0", {"a.py", "conflict.py", "new.py"}),
+        (b" T  name with spaces.py\0", {" name with spaces.py"}),
         (b" M a.py\0?? new.py\0", {"a.py", "new.py"}),
         (b" D a.py\0", {"a.py"}),
         (b"R  renamed.py\0a.py\0", {"renamed.py", "a.py"}),
@@ -407,6 +410,11 @@ def test_parse_git_overlay_paths_accepts_complete_records(
 @pytest.mark.parametrize(
     "output",
     [
+        b"XY .hashmarks/state\0",
+        b" M:.hashmarks/state\0",
+        b" M a.py\0   b.py\0",
+        b"?? new.py\0?M file.py\0",
+        b"C  copy.py\0",
         b" M a.py",  # final record without its NUL terminator
         b" M a.py\0 M b.py",  # valid prefix, incomplete final record
         b"R  renamed.py\0",  # rename destination with no origin
@@ -430,14 +438,34 @@ def test_parse_git_overlay_paths_still_excludes_state_paths() -> None:
 
 
 def _stub_git_status(monkeypatch: pytest.MonkeyPatch, stdout: bytes) -> None:
-    real_run = subprocess.run
-
-    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        if isinstance(args, list) and "status" in args:
+    def intercept(args: list[str], **kwargs: object) -> object:
+        if "status" in args:
+            assert args[3:] == [
+                "status",
+                "--porcelain=v1",
+                "-z",
+                "--untracked-files=all",
+            ]
+            assert kwargs["timeout"] == 5
             return subprocess.CompletedProcess(args, 0, stdout=stdout, stderr=b"")
-        return real_run(args, **kwargs)  # type: ignore[arg-type]
+        return DEFAULT
 
-    monkeypatch.setattr(subprocess, "run", fake_run)
+    monkeypatch.setattr(
+        subprocess, "run", Mock(wraps=subprocess.run, side_effect=intercept)
+    )
+
+
+def test_git_probes_time_out_as_unknown(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def timeout(args: list[str], **kwargs: object) -> None:
+        seconds = 5 if "status" in args else 2
+        assert kwargs["timeout"] == seconds
+        raise subprocess.TimeoutExpired(args, seconds)
+
+    monkeypatch.setattr(subprocess, "run", timeout)
+    assert git_base_identity(tmp_path) is None
+    assert git_overlay_paths(tmp_path) is None
 
 
 def test_git_overlay_paths_returns_none_for_truncated_status(
@@ -499,8 +527,9 @@ def test_unknown_overlay_write_does_not_mint_base_snapshot(
     assert not snapshot.exists()
 
 
+@pytest.mark.parametrize("output", [b" M a.py", b"\0", b"XY .hashmarks/state\0"])
 def test_truncated_status_sync_uses_current_bytes_without_base_snapshot(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, output: bytes
 ) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
@@ -514,23 +543,15 @@ def test_truncated_status_sync_uses_current_bytes_without_base_snapshot(
 
     (repo / "a.py").write_text("def omega():\n    return 1\n", encoding="utf-8")
 
-    real_run = subprocess.run
-
-    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[bytes]:
-        if isinstance(args, list) and "status" in args:
-            # Successful command, nonempty stream holding only an empty
-            # record: unknown overlay, never a proven-clean empty set.
-            return subprocess.CompletedProcess(args, 0, stdout=b"\0", stderr=b"")
-        if isinstance(args, list) and "rev-parse" in args and "HEAD^{tree}" in args:
-            return subprocess.CompletedProcess(
-                args, 0, stdout=(base + "\n").encode(), stderr=b""
-            )
-        return real_run(args, **kwargs)  # type: ignore[arg-type]
-
-    monkeypatch.setattr(subprocess, "run", fake_run)
+    _stub_git_status(monkeypatch, output)
+    assert git_base_identity(repo) == base
+    assert git_overlay_paths(repo) is None
     with CodeMap(repo) as codemap:
         result = codemap.index.sync()
         assert result.base_snapshot_reused == 0
         assert codemap.store.symbol("alpha") == []
         assert codemap.store.symbol("omega")
-    assert snapshot.read_bytes() == clean
+        assert snapshot.read_bytes() == clean
+        snapshot.unlink()
+        codemap.index.sync()
+        assert not snapshot.exists()

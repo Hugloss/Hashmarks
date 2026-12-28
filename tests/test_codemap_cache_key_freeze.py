@@ -87,7 +87,7 @@ def test_non_git_directory_keys_on_workspace_itself(tmp_path: Path) -> None:
 
 
 def _stub_common_dir(monkeypatch: pytest.MonkeyPatch, stdout: str) -> None:
-    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+    def fake_run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         return subprocess.CompletedProcess(args, 0, stdout=stdout, stderr="")
 
     monkeypatch.setattr(subprocess, "run", fake_run)
@@ -103,13 +103,16 @@ def test_relative_and_absolute_common_dirs_agree(
     assert repository_cache_key(repo) == relative == _expected_key(repo / ".git")
 
 
-@pytest.mark.parametrize("mode", ["missing", "failed", "empty"])
+@pytest.mark.parametrize("mode", ["missing", "failed", "empty", "timeout"])
 def test_unavailable_common_dir_falls_back_to_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
     repo = _repo(tmp_path)
 
-    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+    def fake_run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
+        if mode == "timeout":
+            assert kwargs["timeout"] == 2
+            raise subprocess.TimeoutExpired(args, 2)
         if mode == "missing":
             raise OSError("git unavailable")
         if mode == "failed":
@@ -120,6 +123,7 @@ def test_unavailable_common_dir_falls_back_to_workspace(
     assert repository_cache_key(repo) == _expected_key(repo)
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX cache root")
 def test_shared_root_uses_xdg_cache_home_on_posix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -130,6 +134,7 @@ def test_shared_root_uses_xdg_cache_home_on_posix(
     )
 
 
+@pytest.mark.skipif(os.name != "posix", reason="POSIX cache root")
 def test_shared_root_defaults_under_home_cache_on_posix(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -155,7 +160,12 @@ def test_default_paths_assemble_shared_root_key_and_filenames(
 ) -> None:
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
     repo = _repo(tmp_path)
-    root = canonical_host_path(tmp_path / "cache") / "hashmarks" / "codemap"
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    root = (
+        canonical_host_path(tmp_path / "cache")
+        / ("hashmarks" if os.name == "posix" else "Hashmarks")
+        / "codemap"
+    )
     assert default_artifact_db(repo) == (
         root / repository_cache_key(repo) / "artifacts.sqlite3"
     )
@@ -179,7 +189,7 @@ def test_git_common_dir_unavailable_returns_none(
 ) -> None:
     repo = _repo(tmp_path)
 
-    def fake_run(args: object, **kwargs: object) -> subprocess.CompletedProcess[str]:
+    def fake_run(args: list[str], **kwargs: object) -> subprocess.CompletedProcess[str]:
         raise OSError("git unavailable")
 
     monkeypatch.setattr(subprocess, "run", fake_run)

@@ -13,6 +13,29 @@ from pathlib import Path
 
 from hashmarks.paths import canonical_host_path
 
+# Porcelain v1 uses two status columns, a space, then a nonempty path.
+# Check the prefix before excluding state paths. Otherwise a malformed
+# record can disappear during filtering and look like a clean checkout.
+_STATUS_CODES = {
+    b"??",
+    b"!!",
+    b"D ",
+    b"DD",
+    b"AU",
+    b"UD",
+    b"UA",
+    b"DU",
+    b"AA",
+    b"UU",
+    b" A",
+    b" M",
+    b" T",
+    b" D",
+    b" R",
+    b" C",
+    *(bytes((x, y)) for x in b"MTARC" for y in b" MTDRC"),
+}
+
 
 def git_common_dir(workspace: Path) -> Path | None:
     """Canonical common directory shared by worktrees, or None if unproven."""
@@ -25,11 +48,14 @@ def git_common_dir(workspace: Path) -> Path | None:
             check=False,
             timeout=2,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
         return None
     if completed.returncode != 0 or not completed.stdout.strip():
         return None
-    value = Path(completed.stdout.strip())
+    directory = completed.stdout.removesuffix("\n")
+    if "\0" in directory or "\n" in directory:
+        return None
+    value = Path(directory)
     if not value.is_absolute():
         value = workspace / value
     return canonical_host_path(value)
@@ -45,9 +71,11 @@ def git_base_identity(workspace: Path) -> str | None:
             check=False,
             timeout=2,
         )
-    except (OSError, subprocess.TimeoutExpired):
+    except (OSError, subprocess.TimeoutExpired, UnicodeDecodeError):
         return None
     value = completed.stdout.strip() if completed.returncode == 0 else ""
+    if any(c in value for c in "/\\\0\n\r"):
+        return None
     return value or None
 
 
@@ -74,7 +102,7 @@ def _parse_git_overlay_paths(
 
 def _add_git_overlay_record(records: list[bytes], i: int, out: set[str]) -> int | None:
     record, i = records[i], i + 1
-    if not record or len(record) < 4:
+    if len(record) < 4 or record[2:3] != b" " or record[:2] not in _STATUS_CODES:
         return None
     if b"R" in record[:2] or b"C" in record[:2]:
         if i >= len(records) or not records[i]:
@@ -104,6 +132,7 @@ def git_overlay_paths(
                 "-z",
                 "--untracked-files=all",
             ],
+            env={**os.environ, "GIT_OPTIONAL_LOCKS": "0"},
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
             check=False,
