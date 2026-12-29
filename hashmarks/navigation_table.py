@@ -388,17 +388,36 @@ def _export_tree_rows(value: object) -> list[str]:
     return rows
 
 
-def _parse_origin_rows(parsing: Mapping[str, object]) -> list[str]:
-    inputs = cast("dict[str,object]", parsing.get("inputs") or {})
-    groups = cast("dict[str,dict[str,float]]", inputs.get("by_origin") or {})
+def _volume_rows(title: str, value: object) -> list[str]:
+    groups = cast("dict[str,dict[str,float]]", value or {})
     rows: list[str] = []
     if groups:
-        rows.append("  Parse misses by request")
+        rows.append(f"  {title}")
         for name in sorted(groups, key=lambda k: (-groups[k]["misses"], k)):
             row = groups[name]
             rows.append(
                 f"    {_safe(name.replace('_', ' ')):<22} {row['misses']:>4} misses  {row['bytes']:>9} bytes  {row['seconds'] * 1000:>9.2f} ms"
             )
+    return rows
+
+
+def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
+    rows = _volume_rows(
+        "Full call-resolution misses by receiver", inputs.get("by_receiver")
+    )
+    proofs = inputs.get("function_proofs")
+    if proofs:
+        rows.append(
+            "  Local receiver proofs from function syntax  "
+            + _frequent_counts(proofs, 2)
+        )
+    return rows
+
+
+def _parse_origin_rows(parsing: Mapping[str, object]) -> list[str]:
+    inputs = cast("dict[str,object]", parsing.get("inputs") or {})
+    rows = _volume_rows("Parse misses by request", inputs.get("by_origin"))
+    rows.extend(_receiver_rows(inputs))
     if parsing.get("computed_receiver_proofs"):
         rows.append(
             f"  Computed receivers  Indexed scope checks  {parsing['computed_receiver_proofs']}"

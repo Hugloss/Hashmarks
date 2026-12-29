@@ -11,7 +11,25 @@ if TYPE_CHECKING:
     import ast
 
 ParseOrigin = Literal[
-    "reverse_alias", "forwarding", "computed_receiver", "call_resolution"
+    "reverse_alias",
+    "forwarding",
+    "computed_receiver",
+    "call_resolution",
+    "receiver_function",
+]
+
+ReceiverKind = Literal[
+    "parameter",
+    "local_binding",
+    "self",
+    "cls",
+    "imported_module",
+    "imported_member",
+    "bare",
+    "expression_local",
+    "ambiguous",
+    "module_binding",
+    "unresolved",
 ]
 
 TreeConsumer = Literal[
@@ -122,6 +140,9 @@ class ParseInputs:
         self.origin: ParseOrigin | None = None
         self.origins: dict[str, _Volume] = {}
         self.computed_receiver_proofs = 0
+        self.receiver: tuple[int, int] | None = None
+        self.receivers: dict[str, _Volume] = {}
+        self.function_proofs: Counter[str] = Counter()
         self.aggregate = _Summary()
         self.exports = _Summary()
         self.phases: dict[str, _Summary] = {}
@@ -130,6 +151,14 @@ class ParseInputs:
         ] = WeakKeyDictionary()
         self._uses = _ExportTrees()
         self._uses_by_size: dict[str, _ExportTrees] = {}
+
+    def classify(self, kind: ReceiverKind) -> None:
+        if self.receiver is None:
+            return
+        if kind not in self.receivers:
+            self.receivers[kind] = _Volume()
+        self.receivers[kind].add(*self.receiver)
+        self.receiver = None
 
     def _repeat(self, key: tuple[str, bytes]) -> bool | None:
         if key in self._seen:
@@ -154,6 +183,9 @@ class ParseInputs:
             if export
             else self.origin or ("overlap" if phase == "overlap_analysis" else "other")
         )
+        if origin == "call_resolution":
+            self.classify("unresolved")
+            self.receiver = size, elapsed_ns
         if origin not in self.origins:
             self.origins[origin] = _Volume()
         self.origins[origin].add(size, elapsed_ns)
@@ -202,6 +234,7 @@ class ParseInputs:
     def record(self) -> dict[str, object]:
         if not self.phases:
             return {}
+        self.classify("unresolved")
         exports = self.exports.record()
         if exports:
             exports["tree_use"] = {
@@ -212,6 +245,8 @@ class ParseInputs:
             }
         return {
             "total": self.aggregate.record(),
+            "by_receiver": {k: v.record() for k, v in sorted(self.receivers.items())},
+            "function_proofs": dict(sorted(self.function_proofs.items())),
             "by_origin": {
                 name: row.record() for name, row in sorted(self.origins.items())
             },

@@ -508,6 +508,7 @@ The table converts seconds to milliseconds.
 | Request | Work that requested the syntax |
 | --- | --- |
 | `call_resolution` | Locating the scope of a named call or receiver |
+| `receiver_function` | Parsing a complete indexed function to check a local receiver |
 | `computed_receiver` | Checking a computed receiver such as `factory().save()` |
 | `reverse_alias` | Inspecting imports to find possible callers |
 | `export` | Obtaining export syntax |
@@ -523,6 +524,31 @@ A bounded lookup of at most two rows detects competing declarations.
 Missing proof, occurrence suffixes and changed inputs keep the AST path.
 The same input can need syntax later, so this counter does not measure
 the net reduction in misses. Wide overlap still parses its own inputs.
+
+### What caused named-call misses?
+
+`python_parsing.inputs.by_receiver` partitions the whole-file
+`call_resolution` misses by count, input bytes and parser seconds. Labels
+describe the first call that needed syntax. They include `bare`, `self`,
+`cls`, `expression_local`, `parameter`, `local_binding` (a function write),
+`imported_module`, `imported_member`, `module_binding`, `ambiguous` and
+`unresolved`. They reveal no receiver spelling and do not identify a callee.
+
+For a single reference from a path in the bounded caller search, a live
+source matching a successful indexed parse can supply a smaller input.
+A lookup limited to two rows must identify one top-level function. The
+function must end within 16,384 lines of the start of a member of at most
+1 MiB. Its input is capped at 16 KiB and half the member size. Only a
+positive parameter or write with unambiguous expression scope and no
+direct import can establish shadowing. A second live check must agree.
+Otherwise the ordinary resolver handles the call, including competing
+declarations, mixed scopes on one line and changed inputs.
+
+`inputs.function_proofs` counts accepted checks by binding kind. The
+`receiver_function` origin counts parser misses including unsuccessful
+probes. Add its bytes and misses to `call_resolution` when comparing named
+call work. Both are already included in parser totals. A later request
+may still need the whole file.
 
 ### Which parser inputs repeat?
 

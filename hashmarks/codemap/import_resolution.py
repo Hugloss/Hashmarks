@@ -17,6 +17,7 @@ from hashmarks.paths import is_canonical_member_path
 from hashmarks.python_ast_cache import (
     current_source_costs,
     note_computed_receiver_proof,
+    note_receiver,
     observe_parse_origin,
     parse_python_ast,
     read_python_ast,
@@ -45,6 +46,7 @@ from .python_exports import (
     share_binding_writes,
     static_all_exports,
 )
+from .python_receiver import local_receiver, note_scope
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -436,34 +438,63 @@ class RepositoryImports:
             and rows[0]["kind"] in {"function", "method"}
         )
 
+    def _call_syntax(
+        self,
+        inputs: _PythonCallInputs,
+        path: str,
+        owner: str,
+        target: str,
+        line: int,
+        single: bool,
+    ) -> tuple[PythonAstSnapshot | None, str]:
+        source = inputs.source(self.files, path)
+        computed = target.startswith("<expression>.")
+        if "parsed" in vars(source):
+            return source.parsed, ""
+        if computed and self._computed_scope_proven(path, source, owner):
+            note_computed_receiver_proof()
+            return None, "outer"
+        if single and not computed and inputs.snapshots.get(path) is source:
+            kind = local_receiver(self, path, source, owner, target, line)
+            # Qualified resolution rereads the source before deciding the
+            # root binding. Preserve that live check even on a local proof.
+            if (
+                kind
+                and inputs.source(self.files, path) is source
+                and self.files.decide(path).evidence_visibility.value == "source"
+            ):
+                note_receiver(kind, function=True)
+                return None, "local"
+        with observe_parse_origin(
+            "computed_receiver" if computed else "call_resolution"
+        ):
+            return source.parsed, ""
+
     def _python_call_scope(
-        self, path: str, owner: str, target: str, line: int
+        self, path: str, owner: str, target: str, line: int, *, single: bool = False
     ) -> tuple[PythonAstSnapshot | None, str]:
         """Keep the live read even when the indexed callable suffices."""
+        note_receiver("unresolved")  # Close any prior, unclassified request.
         inputs = self._call_inputs.get()
-        computed = target.startswith("<expression>.")
         try:
             if inputs is not None and inputs.active:
-                source = inputs.source(self.files, path)
-                if "parsed" in vars(source):
-                    snapshot = source.parsed
-                elif computed and self._computed_scope_proven(path, source, owner):
-                    note_computed_receiver_proof()
-                    return None, "outer"
-                else:
-                    with observe_parse_origin(
-                        "computed_receiver" if computed else "call_resolution"
-                    ):
-                        snapshot = source.parsed
+                snapshot, scope = self._call_syntax(
+                    inputs, path, owner, target, line, single
+                )
+                if snapshot is None:
+                    return None, scope
             else:
                 snapshot = self._read_python_ast(path)
         except (OSError, SyntaxError, UnicodeError, ValueError):
             if inputs is not None and inputs.active:
                 inputs.reusable = False
+            note_receiver("unresolved")
             return None, "uncertain"
-        return snapshot, python_expression_call_scope(
+        scope = python_expression_call_scope(
             snapshot, owner, target.split(".", 1)[0], line
         )
+        note_scope(target, scope)
+        return snapshot, scope
 
     """Own repository import/re-export identity resolution for CodeMap evidence."""
 
