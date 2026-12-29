@@ -23,18 +23,29 @@ from hashmarks.python_ast_cache import iter_python_child_nodes, parse_python_ast
 class _GenericShape(shape._BodyShape):
     """Reference the original field walk even for common names and literals."""
 
+    positional = renderer._ENABLED
+
     def value(self, value: object) -> object:
         if isinstance(value, ast.AST):
-            return (
-                type(value).__name__,
-                tuple(
-                    (name, self.field(value, name, child))
-                    for name, child in ast.iter_fields(value)
-                ),
+            kind = type(value).__name__
+            pairs = tuple(
+                (name, self.field(value, name, child))
+                for name, child in ast.iter_fields(value)
             )
+            if not self.positional:
+                return kind, pairs
+            native = getattr(ast, kind, None)
+            if native is not None and tuple(k for k, _ in pairs) == native._fields:
+                return (kind, *(v for _, v in pairs))
+            return False, kind, pairs
         if isinstance(value, list):
-            return tuple(self.value(item) for item in value)
+            items = tuple(self.value(item) for item in value)
+            return (None, *items) if self.positional else items
         return value
+
+
+class _NamedShape(_GenericShape):
+    positional = False
 
 
 def _body_without_docstring(
@@ -114,7 +125,8 @@ def _reference_observe(  # noqa: C901, PLR0911, PLR0912 - independent multi-pass
             if literal_only
             else "identifier-and-literal-normalized"
         )
-        normalized = _GenericShape(None if literal_only else bindings).value(block)
+        walker = _NamedShape if text_key else _GenericShape
+        normalized = walker(None if literal_only else bindings).value(block)
         literals = tuple(
             ast.dump(item) for item in nodes if isinstance(item, ast.Constant)
         )
@@ -635,3 +647,29 @@ def test_combined_walk_discards_partial_output_before_fallback() -> None:
         observed = shape.observe_python_body(node)
     assert observed.exact == expected.exact and observed.exact is not None
     assert observed.shape is None and observed.shape_state == "syntax-limit"
+
+
+@pytest.mark.skipif(not renderer._ENABLED, reason="positional shape needs CPython 3.14")
+def test_flat_shapes_keep_domains_and_uncertain_fields_distinct() -> None:
+    walker = shape._BodyShape({})
+    assert walker.value(ast.Load()) == ("Load",)
+    assert walker.value(["Load"]) != walker.value(ast.Load())
+    assert walker.value(["free-name", "x"]) != walker.field(
+        ast.Name(id="x", ctx=ast.Load()), "id", "x"
+    )
+    assert renderer.fallback_shape("Name", (("id", "x"),)) != renderer.fallback_shape(
+        "Name", (("ctx", "x"),)
+    )
+    assert renderer.fallback_shape("free-name", ()) != ("free-name", ())
+
+
+@pytest.mark.parametrize(
+    "expr", ["a.x(**kw)", "f()", "[x for x in a]", "None", "{**a}"]
+)
+def test_flat_and_forced_generic_keys_agree(expr: str) -> None:
+    node = parse_python_ast(f"def f(a, kw):\n    x = {expr}\n    return x").body[0]
+    assert isinstance(node, ast.FunctionDef)
+    observed = shape.observe_python_body(node)
+    assert observed.shape is not None
+    with patch.object(shape, "try_body_dump", return_value=None):
+        assert shape.observe_python_body(node) == observed

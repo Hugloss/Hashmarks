@@ -24,6 +24,21 @@ _LAYOUTS = MappingProxyType[type[ast.AST], tuple[str, ...]](
         and tuple(getattr(cls, "_field_types", ())) == cls._fields
     }
 )
+# The original grouping identity used the kind spelling and ordered fields.
+# Match that same identity even when a whole block takes the native fallback.
+_FIELDS_BY_KIND = {cls.__name__: fields for cls, fields in _LAYOUTS.items()}
+
+
+def fallback_shape(kind: str, fields: tuple[tuple[str, object], ...]) -> object:
+    if not _ENABLED:
+        return kind, fields
+    if tuple(name for name, _ in fields) == _FIELDS_BY_KIND.get(kind):
+        return (kind, *(value for _, value in fields))
+    # Keep names on unknown layouts. Native kinds and normalization tags
+    # start with strings, sequences start with None.
+    return False, kind, fields
+
+
 _SCALARS = (str, bytes, int, float, complex, bool, type(None), type(Ellipsis))
 _MAX_DEPTH = 48
 
@@ -46,7 +61,7 @@ def _sequence(items: Sequence[object], depth: int, field: _Field) -> _Rendered:
     if type(items) is not list:
         raise _UseNative
     texts = []
-    values = []
+    values: list[object] = [None]
     for item in items:
         text, value = _render(item, depth, field)
         texts.append(text)
@@ -58,9 +73,11 @@ def _call(node: ast.Call, depth: int, field: _Field) -> _Rendered:
     func, callee = _render(node.func, depth, field)
     if type(node.args) is not list or type(node.keywords) is not list:
         raise _UseNative
-    args, positional = _sequence(node.args, depth, field) if node.args else ("", ())
+    args, positional = (
+        _sequence(node.args, depth, field) if node.args else ("", (None,))
+    )
     kwargs, named = (
-        _sequence(node.keywords, depth, field) if node.keywords else ("", ())
+        _sequence(node.keywords, depth, field) if node.keywords else ("", (None,))
     )
     if args:
         args = ", args=" + args
@@ -68,24 +85,26 @@ def _call(node: ast.Call, depth: int, field: _Field) -> _Rendered:
         kwargs = ", keywords=" + kwargs
     return f"Call(func={func}{args}{kwargs})", (
         "Call",
-        (("func", callee), ("args", positional), ("keywords", named)),
+        callee,
+        positional,
+        named,
     )
 
 
 def _fields(node: ast.AST, depth: int, field: _Field) -> _Rendered:
     parts: list[str] = []
-    values: list[tuple[str, object]] = []
+    values: list[object] = []
     for name in node._fields:
         child = getattr(node, name)
         if child is None:
             if getattr(type(node), name, _UseNative) is not None:
                 raise _UseNative
             # The dump omits optional fields. The ordered shape retains them.
-            values.append((name, field(node, name, child)))
+            values.append(field(node, name, child))
             continue
         if type(child) is list:
             if not child:
-                values.append((name, ()))
+                values.append((None,))
                 continue
             text, value = _sequence(child, depth, field)
         else:
@@ -93,9 +112,9 @@ def _fields(node: ast.AST, depth: int, field: _Field) -> _Rendered:
             if not isinstance(child, ast.AST):
                 value = field(node, name, child)
         parts.append(name + "=" + text)
-        values.append((name, value))
+        values.append(value)
     kind = type(node).__name__
-    return kind + "(" + ", ".join(parts) + ")", (kind, tuple(values))
+    return kind + "(" + ", ".join(parts) + ")", (kind, *values)
 
 
 def _scalar(value: object) -> _Rendered:
@@ -114,10 +133,8 @@ def _render(node: object, depth: int, field: _Field) -> _Rendered:
     if type(node) is ast.Name and type(node.id) is str:
         return f"Name(id={node.id!r}, ctx={_context(node.ctx)})", (
             "Name",
-            (
-                ("id", field(node, "id", node.id)),
-                ("ctx", (type(node.ctx).__name__, ())),
-            ),
+            field(node, "id", node.id),
+            (type(node.ctx).__name__,),
         )
     if (
         type(node) is ast.Constant
@@ -126,7 +143,8 @@ def _render(node: object, depth: int, field: _Field) -> _Rendered:
     ):
         return f"Constant(value={node.value!r})", (
             "Constant",
-            (("value", field(node, "value", node.value)), ("kind", None)),
+            field(node, "value", node.value),
+            None,
         )
     if type(node) is ast.Attribute and type(node.attr) is str:
         text, receiver = _render(node.value, depth + 1, field)
@@ -134,11 +152,9 @@ def _render(node: object, depth: int, field: _Field) -> _Rendered:
             f"Attribute(value={text}, attr={node.attr!r}, ctx={_context(node.ctx)})",
             (
                 "Attribute",
-                (
-                    ("value", receiver),
-                    ("attr", node.attr),
-                    ("ctx", (type(node.ctx).__name__, ())),
-                ),
+                receiver,
+                node.attr,
+                (type(node.ctx).__name__,),
             ),
         )
     if type(node) is ast.Call:
