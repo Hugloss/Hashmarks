@@ -37,11 +37,13 @@ def test_reasons_count_first_trigger_per_entry_and_keep_nested_scopes_separate()
     assert "secret" not in json.dumps(report)
     rows = assert_object(report["rescans_by_reason"])
     expected = {
-        "annotation_only": ("AnnAssign", "class", 0),
         "class_globals": ("ClassDef", "module", 1),
         "comprehension": ("If", "function", 3),
         "pattern_match": ("Match", "function", 2),
     }
+    annotation = assert_object(assert_object(report["annotation_only"])["class"])
+    assert annotation["visits"] == annotation["visitor_empty"] == 1
+    assert annotation["rescans_by_reason"] == {}
     handlers = assert_object(report["exception_handlers"])
     assert handlers["visits"] == handlers["named"] == 2
     assert handlers["visitor_entries"] == handlers["visitor_writes"] == 1

@@ -65,9 +65,11 @@ def test_exports_supply_only_missing_direct_module_entries(tmp_path: Path) -> No
     assert costs.export_reuses_by_type == {
         "ClassDef": 2,
         "FunctionDef": 1,
-        "AnnAssign": 1,
     }
-    assert costs.export_reuses == 4 and costs.rescanned_entries == 3
+    assert costs.export_reuses == 3 and costs.rescanned_entries == 2
+    assert costs.annotation_only["module"].supplied_entries == 1
+    assert costs.annotation_only["class"].visitor_empty == 1
+    assert costs.annotation_only["function"].visitor_writes == 1
     for new, old in zip(actual.scopes, expected.scopes, strict=True):
         assert [(k, b.node, b.kind, b.reason) for k, b in new.bindings.items()] == [
             (k, b.node, b.kind, b.reason) for k, b in old.bindings.items()

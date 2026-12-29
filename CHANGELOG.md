@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python scope construction avoids a second walk for annotations without values while preserving expression writes and function-local bindings. Navigation diagnostics show annotation-only work by scope.
+
 - Python scope construction collects exception aliases during the original syntax visit. Navigation diagnostics separate handler clauses from the enclosing entries that supplied their writes or needed another walk.
 
 - Navigation diagnostics now explain Python lexical rescans by reason, elapsed time, scope and statement type. Scope construction avoids rescanning enclosing statements when comprehension writes are fully accounted for.
