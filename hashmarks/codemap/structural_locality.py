@@ -32,7 +32,6 @@ from .python_exports import (
     PythonExportBinding,
     python_class_node,
     python_export_bindings,
-    python_expression_call_scope,
     python_function_scope_binds,
 )
 from .repository_domains import is_test_path
@@ -672,18 +671,11 @@ class RepositoryStructure(ReadScopeOwner):
         )
         source_qualname = str(edge.get("source") or "")
         source_row = self.reads.file_row(source_path)
-        snapshot = (
-            self._python_snapshot(source_path)
-            if source_row and source_row["language"] == "python"
-            else None
-        )
         line = locality_coordinate(edge.get("line") or 0)
-        scope = (
-            python_expression_call_scope(
-                snapshot, source_qualname, target.split(".", 1)[0], line
-            )
-            if snapshot is not None
-            else "uncertain"
+        snapshot, scope = (
+            self.imports._python_call_scope(source_path, source_qualname, target, line)
+            if source_row and source_row["language"] == "python"
+            else (None, "uncertain")
         )
         if scope == "outer" and target != short:
             resolved, ids, unresolved, receiver_qualified = (

@@ -10,6 +10,10 @@ from weakref import WeakKeyDictionary
 if TYPE_CHECKING:
     import ast
 
+ParseOrigin = Literal[
+    "reverse_alias", "forwarding", "computed_receiver", "call_resolution"
+]
+
 TreeConsumer = Literal[
     "call_bindings", "expression_scope", "overlap", "reexport_targets"
 ]
@@ -115,6 +119,9 @@ class ParseInputs:
 
     def __init__(self) -> None:
         self._seen: set[tuple[str, bytes]] = set()
+        self.origin: ParseOrigin | None = None
+        self.origins: dict[str, _Volume] = {}
+        self.computed_receiver_proofs = 0
         self.aggregate = _Summary()
         self.exports = _Summary()
         self.phases: dict[str, _Summary] = {}
@@ -142,6 +149,14 @@ class ParseInputs:
         export: bool,
         tree: ast.Module | None,
     ) -> None:
+        origin = (
+            "export"
+            if export
+            else self.origin or ("overlap" if phase == "overlap_analysis" else "other")
+        )
+        if origin not in self.origins:
+            self.origins[origin] = _Volume()
+        self.origins[origin].add(size, elapsed_ns)
         failed = tree is None
         repeated = self._repeat(key)
         if phase not in self.phases:
@@ -197,6 +212,9 @@ class ParseInputs:
             }
         return {
             "total": self.aggregate.record(),
+            "by_origin": {
+                name: row.record() for name, row in sorted(self.origins.items())
+            },
             "exports": exports,
             "by_phase": {
                 name: summary.record() for name, summary in self.phases.items()
