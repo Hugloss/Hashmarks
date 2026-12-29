@@ -605,6 +605,7 @@ build entirely. A zero count says nothing about repository contents.
 | `rescan_seconds` | Elapsed time consuming those write streams, included in scope construction |
 | `rescans_by_reason` | Completed fallback walks grouped by their first trigger, omitted when none completed |
 | `comprehension_resumes` | Comprehension expressions after which the visitor resumed collecting enclosing writes in a completed scope build |
+| `annotation_only` | Annotations without values and their enclosing entries, grouped by scope kind and omitted when none completed |
 | `exception_handlers` | Handler clauses and their direct entries, omitted when no handler entry completed |
 | `visitor_from_export` | Direct module entries whose visitor write collection was supplied by exports |
 | `visitor_from_function` | Direct function entries whose visitor write collection was supplied by completed local probes |
@@ -660,7 +661,7 @@ alone cannot establish that a repository binding is absent.
 | Reason | First trigger in visitor order |
 | --- | --- |
 | `comprehension` | The visitor cannot safely resume the enclosing list of writes after a comprehension |
-| `annotation_only` | A module or class annotation has no assigned value |
+| `annotation_only` | An unexpected module or class annotation layout or target requires the full walk |
 | `class_globals` | A class body could publish global writes |
 | `exception_handler` | A handler has an unexpected AST field layout |
 | `pattern_match` | Pattern captures require the ordered lexical walk |
@@ -671,6 +672,23 @@ supplies writes without a rescan. Each entry counts once, so removing one
 trigger can reveal a later trigger in the same statement. The reason counts
 sum to `rescanned_entries`. Labels use fixed categories and native AST
 types, with custom types grouped as `other`.
+
+The **Annotation only** rows separate module, class and function scopes.
+In `python_scopes.annotation_only`, each scope kind has its own counters.
+`visits` counts annotations without a value and `named` counts those with a
+direct name target, including parenthesized names. The visitor still
+charges the target and its context to the node limit. At module and class
+scope it suppresses only that target's name write. A function-local name
+still binds. Attribute bases, subscript expressions and annotations retain
+their lexical effects. These are static observations and do not establish
+runtime annotation evaluation.
+
+`visitor_entries`, `visitor_writes`, `visitor_empty`, `supplied_entries`
+and `rescans_by_reason` follow the same direct-entry rules as exception
+handlers below. For instance, an `If` containing two annotations and an
+assignment contributes two visits and one entry. Its write count includes
+the assignment. A single entry can appear in both diagnostic groups, so
+use `rescanned_entries` for the overall total.
 
 The **Exception handlers** section separates handler clauses from enclosing
 entries. Two handlers in a `Try` inside one `For` can contribute two visits

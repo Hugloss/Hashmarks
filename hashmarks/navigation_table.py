@@ -508,13 +508,13 @@ def _frequent_counts(value: object, limit: int) -> str:
     return ", ".join(f"{_safe(k)} {counts[k]}" for k in top)
 
 
-def _exception_rows(value: object) -> list[str]:
+def _entry_rows(label: str, value: object) -> list[str]:
     if not value:
         return []
     counts = cast("dict[str,object]", value)
     reasons = cast("dict[str,int]", counts["rescans_by_reason"])
     rows = [
-        f"  Exception handlers  {counts['visits']} visited  {counts['named']} named",
+        f"  {label}  {counts['visits']} visited  {counts['named']} named",
         f"    Entries  {counts['visitor_entries']} collected during visit  "
         f"{counts['supplied_entries']} supplied  {sum(reasons.values())} rescanned",
     ]
@@ -525,6 +525,17 @@ def _exception_rows(value: object) -> list[str]:
     if reasons:
         rows.append(f"    Rescan reasons  {_frequent_counts(reasons, 6)}")
     return rows
+
+
+def _annotation_rows(value: object) -> list[str]:
+    if not value:
+        return []
+    groups = cast("dict[str,object]", value)
+    return [
+        row
+        for kind in sorted(groups)
+        for row in _entry_rows(f"Annotation only ({_safe(kind)})", groups[kind])
+    ]
 
 
 def _rescan_rows(costs: dict[str, object]) -> list[str]:
@@ -570,7 +581,8 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
         *_visitor_write_rows(costs),
-        *_exception_rows(costs.get("exception_handlers")),
+        *_entry_rows("Exception handlers", costs.get("exception_handlers")),
+        *_annotation_rows(costs.get("annotation_only")),
         *_rescan_rows(costs),
         *_generic_walk_rows(costs.get("generic_walks_by_type")),
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned  "

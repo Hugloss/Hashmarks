@@ -632,7 +632,7 @@ def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> 
     _write(
         tmp_path,
         "service.py",
-        "import impl\nflag: int\ndef run(): return impl.send(42)\n",
+        "import impl\nflag: int\nclass Config: pass\ndef run(): return impl.send(42)\n",
     )
     _write(tmp_path, "impl.py", "def send(x): return x\n")
 
@@ -658,11 +658,15 @@ def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> 
         )
     before, after = (assert_object(r["python_binding_writes"]) for r in (full, fast))
     assert before["module_summary_overflow"] == 1
-    assert assert_object(before["by_first_and_current"])["visitor_to_export"] == 2
+    assert assert_object(before["by_first_and_current"])["visitor_to_export"] == 3
     assert assert_object(before["by_first_and_current"])["fallback_to_export"] == 1
-    assert after["module_summary_entries"] == after["module_summary_hits"] == 3
-    assert assert_integer(before["export"]) - assert_integer(after["export"]) == 3
-    assert "Module writes  3 statements published  3 reused" in navigation_table(report)
+    assert after["module_summary_entries"] == after["module_summary_hits"] == 4
+    assert assert_integer(before["export"]) - assert_integer(after["export"]) == 4
+    assert "Module writes  4 statements published  4 reused" in navigation_table(report)
+    scopes = assert_object(fast["python_scopes"])
+    module = assert_object(assert_object(scopes["annotation_only"])["module"])
+    assert module["visits"] == module["named"] == module["visitor_empty"] == 1
+    assert "Annotation only (module)  1 visited  1 named" in navigation_table(report)
     assert "service.py" not in json.dumps(after)
 
 
@@ -899,3 +903,49 @@ def test_handler_alias_shadows_import_after_edit(tmp_path: Path) -> None:
         assert _read(changed)["targets_reused"] is False
         assert changed["profile"] == profile(targets)
         assert callers(changed) == 0
+
+
+def test_annotation_rescan_diagnostics_preserve_navigation_and_freshness(
+    tmp_path: Path,
+) -> None:
+    import ast
+
+    from hashmarks.codemap import python_binding_scope as lexical
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    prefix = "from service import produce\nclass Record:\n    hidden_field: int\ndef run(value):\n"
+    _write(tmp_path, "caller.py", prefix + "    return produce(value)\n")
+    original = lexical.PythonScopes._visit_annotation_target
+
+    def require_walk(visitor: lexical.PythonScopes, node: ast.AnnAssign) -> None:
+        if visitor.current.kind in {"module", "class"}:
+            visitor._require_walk(lexical._Missing.ANNOTATION)
+        original(visitor, node)
+
+    with patch.object(lexical.PythonScopes, "_visit_annotation_target", require_walk):
+        reference = _produce_profile(tmp_path)
+    report = _produce_profile(tmp_path)
+    assert reference["profile"] == report["profile"]
+    left, right = _read(reference), _read(report)
+    assert left["store_reads"] == right["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(left["reconciliation"])[field]
+            == assert_object(right["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (left, right))
+    for field in ("nodes", "scopes", "bounded", "handler_lookups"):
+        assert before[field] == after[field]
+    assert (
+        assert_integer(before["rescanned_entries"])
+        == assert_integer(after["rescanned_entries"]) + 1
+    )
+    row = assert_object(assert_object(after["annotation_only"])["class"])
+    assert row["visitor_empty"] == row["visitor_entries"] == 1
+    assert row["visitor_writes"] == 0 and row["rescans_by_reason"] == {}
+    assert (
+        assert_object(left["python_binding_writes"])["by_query"]
+        == assert_object(right["python_binding_writes"])["by_query"]
+    )
+    assert "Annotation only (class)  1 visited  1 named" in navigation_table(report)
+    assert "hidden_field" not in json.dumps(report["diagnostics"])

@@ -147,6 +147,6 @@ def test_node_limit_before_handler_completion_leaves_no_writes_or_diagnostic_sit
         ):
             partial.__init__(tree)
         assert partial.nodes == full.nodes[:bound]
-        assert not partial.root.bindings and not partial._handler_sites
+        assert not partial.root.bindings and not partial._entry_sites
         assert costs.reused_entries == costs.rescanned_entries == 0
         assert "exception_handlers" not in costs.record()

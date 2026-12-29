@@ -102,8 +102,16 @@ class _RescanCosts:
 
 
 @dataclass(slots=True)
-class _ExceptionCosts:
-    """Count handlers separately from the direct entries that own them."""
+class _EntrySites:
+    """Occurrences grouped by direct entry position during a single scope visit."""
+
+    handlers: dict[int, tuple[int, int]] = field(default_factory=dict)
+    annotations: dict[int, tuple[int, int]] = field(default_factory=dict)
+
+
+@dataclass(slots=True)
+class _EntryCosts:
+    """Count syntax occurrences separately from the entries that own them."""
 
     visits: int = 0
     named: int = 0
@@ -150,7 +158,8 @@ class _ScopeCosts:
     reused_entries: int = 0
     rescans: dict[str, _RescanCosts] = field(default_factory=dict)
     comprehension_resumes: int = 0
-    exception_handlers: _ExceptionCosts = field(default_factory=_ExceptionCosts)
+    exception_handlers: _EntryCosts = field(default_factory=_EntryCosts)
+    annotation_only: dict[str, _EntryCosts] = field(default_factory=dict)
     visitor_from_export: int = 0
     visitor_from_function: int = 0
     visitor_writes_saved: int = 0
@@ -195,7 +204,15 @@ class _ScopeCosts:
         if len(names) > 1:
             self.visitor_duplicate_writes += len(names) - len(set(names))
 
-    def record_entries(self, entries: list[_BodyEntry]) -> None:
+    def record_entries(
+        self, entries: list[_BodyEntry], kind: str, sites: _EntrySites | None
+    ) -> None:
+        if sites is not None:
+            self.exception_handlers.record_entries(entries, sites.handlers)
+            if sites.annotations:
+                if kind not in self.annotation_only:
+                    self.annotation_only[kind] = _EntryCosts()
+                self.annotation_only[kind].record_entries(entries, sites.annotations)
         for _, observed in entries:
             if type(observed) is list:
                 self.reused_entries += 1
@@ -236,6 +253,10 @@ class _ScopeCosts:
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.annotation_only:
+            record["annotation_only"] = {
+                kind: row.record() for kind, row in sorted(self.annotation_only.items())
+            }
         if self.exception_handlers.visits:
             record["exception_handlers"] = self.exception_handlers.record()
         if self.rescanned_entries:
@@ -791,7 +812,9 @@ class PythonScopes(ast.NodeVisitor):
         costs = self._costs = _scope_costs.get()
         started = perf_counter_ns() if costs is not None else 0
         if costs is not None:
-            self._handler_sites: dict[PythonScope, dict[int, tuple[int, int]]] = {}
+            self._entry_sites: defaultdict[PythonScope, _EntrySites] = defaultdict(
+                _EntrySites
+            )
         self._sources = (
             _visitor_sources(tree, collector) if collector is not None else {}
         )
@@ -807,7 +830,7 @@ class PythonScopes(ast.NodeVisitor):
             self._handlers.clear()
             self._costs = None
             if costs is not None:
-                self._handler_sites.clear()
+                self._entry_sites.clear()
                 costs.record_build(len(self.nodes), len(self.scopes), started)
 
     def _reuse_function_fallbacks(
@@ -847,9 +870,9 @@ class PythonScopes(ast.NodeVisitor):
             entries = self._entries.pop(scope)
             _scope_bindings(scope, entries, collector)
             if self._costs is not None:
-                self._costs.record_entries(entries)
-                if sites := self._handler_sites.get(scope):
-                    self._costs.exception_handlers.record_entries(entries, sites)
+                self._costs.record_entries(
+                    entries, scope.kind, self._entry_sites.get(scope)
+                )
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -931,6 +954,12 @@ class PythonScopes(ast.NodeVisitor):
         ):
             self._current_writes = reason
 
+    def _note_site(self, sites: dict[int, tuple[int, int]], *, named: bool) -> None:
+        # A compound entry may contain several occurrences in the same scope.
+        position = len(self._entries[self.current])
+        visits, names = sites.get(position, (0, 0))
+        sites[position] = (visits + 1, names + named)
+
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         # The lexical walk emits the alias before the exception type and
         # body. Keep it on the enclosing entry like any conditional write.
@@ -939,13 +968,9 @@ class PythonScopes(ast.NodeVisitor):
         elif isinstance(self._current_writes, list):
             self._current_writes.extend(_node_binding_writes(node))
         if self._costs is not None:
-            # Several handlers can belong to one try or larger compound entry.
-            sites = self._handler_sites.setdefault(self.current, {})
-            position = len(self._entries[self.current])
-            visits, named = sites.get(position, (0, 0))
-            sites[position] = (
-                visits + 1,
-                named + isinstance(getattr(node, "name", None), str),
+            self._note_site(
+                self._entry_sites[self.current].handlers,
+                named=isinstance(getattr(node, "name", None), str),
             )
         self.generic_visit(node)
 
@@ -996,14 +1021,41 @@ class PythonScopes(ast.NodeVisitor):
             self._note_alias(target, node.value)
         self.generic_visit(node)
 
+    def _visit_annotation_target(self, node: ast.AnnAssign) -> None:
+        target = node.target
+        self.annotation_only_targets.add(target)
+        if self._costs is not None:
+            self._note_site(
+                self._entry_sites[self.current].annotations,
+                named=isinstance(target, ast.Name),
+            )
+        if self.current.kind in {"module", "class"}:
+            if node._fields != ast.AnnAssign._fields or type(target) not in (
+                ast.Name,
+                ast.Attribute,
+                ast.Subscript,
+            ):
+                self._require_walk(_Missing.ANNOTATION)
+            elif isinstance(target, ast.Name):
+                # Match _binding_write_children: omit this one store only.
+                # Visit the name and its context for ownership and node limits.
+                outer = self._current_writes
+                self._current_writes = _Missing.ANNOTATION
+                try:
+                    self.visit(target)
+                finally:
+                    self._current_writes = outer
+                return
+        # Function targets bind locally. Attribute bases and subscript
+        # expressions can themselves contain writes in any scope.
+        self.visit(target)
+
     def visit_AnnAssign(self, node: ast.AnnAssign) -> None:
         if node.value is None:
-            self.annotation_only_targets.add(node.target)
-            if self.current.kind in {"module", "class"}:
-                self._require_walk(_Missing.ANNOTATION)
+            self._visit_annotation_target(node)
         else:
             self._note_alias(node.target, node.value)
-        self.visit(node.target)
+            self.visit(node.target)
         self._visit_type(node.annotation)
         if node.value is not None:
             self.visit(node.value)
