@@ -19,6 +19,7 @@ def test_reasons_count_first_trigger_per_entry_and_keep_nested_scopes_separate()
 ):
     tree = parse_python_ast(
         "class PrivateName:\n"
+        "    global reserved\n"
         "    secret: T\n"
         "def f(xs):\n"
         "    if xs:\n"

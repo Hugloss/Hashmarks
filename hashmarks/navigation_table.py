@@ -513,8 +513,16 @@ def _entry_rows(label: str, value: object) -> list[str]:
         return []
     counts = cast("dict[str,object]", value)
     reasons = cast("dict[str,int]", counts["rescans_by_reason"])
+    if "with_declarations" in counts:
+        detail = (
+            f"{counts['with_declarations']} with declarations  "
+            f"{counts['with_nested_declarations']} with nested declarations  "
+            f"{counts['with_global_writes']} with writes  {counts['global_bindings']} global bindings"
+        )
+    else:
+        detail = f"{counts['named']} named"
     rows = [
-        f"  {label}  {counts['visits']} visited  {counts['named']} named",
+        f"  {label}  {counts['visits']} visited  {detail}",
         f"    Entries  {counts['visitor_entries']} collected during visit  "
         f"{counts['supplied_entries']} supplied  {sum(reasons.values())} rescanned",
     ]
@@ -581,6 +589,7 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
         *_visitor_write_rows(costs),
+        *_entry_rows("Class globals", costs.get("class_globals")),
         *_entry_rows("Exception handlers", costs.get("exception_handlers")),
         *_annotation_rows(costs.get("annotation_only")),
         *_rescan_rows(costs),
