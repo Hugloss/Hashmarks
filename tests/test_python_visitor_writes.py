@@ -140,6 +140,7 @@ def test_revalidate_both_sources_after_visiting(tmp_path: Path) -> None:
         actual = ReplaceIndex(s.tree, collector=exports.BodyWrites.for_snapshot(s))
     _check_scopes(actual, full)
     assert costs.visitor_invalidated == costs.rescanned_entries == 4
+    assert costs.rescans["invalidated"].by_scope == {"module": 2, "function": 2}
     assert costs.visitor_from_function == costs.visitor_from_export == 0
 
 

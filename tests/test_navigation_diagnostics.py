@@ -396,15 +396,12 @@ def test_scope_work_is_request_local_and_does_not_authorize_an_old_binding(
     _write(
         tmp_path,
         "caller.py",
-        prefix + "    return produce([v for v in items]) if items else None\n",
+        prefix
+        + "    return produce([(seen := v) for v in items]) if items else None\n",
     )
     targets = ["service.py::produce"]
-    with (
-        _codemap(tmp_path) as cm,
-        patch.object(python_function_fallback, "_MAX_ENTRIES", 0),
-    ):
-        cm.index.sync()
-        reference = cm.structure.navigation_profile(targets, result_mode="diagnostics")
+    with patch.object(python_function_fallback, "_MAX_ENTRIES", 0):
+        reference = _produce_profile(tmp_path)
     clear_ast_cache()
     calls._call_facts.cache_clear()
     with _codemap(tmp_path) as cm:
@@ -462,7 +459,7 @@ def _check_function_fallback(
     assert writes["visitor"] == costs["reused_entries"]
     assert writes["fallback"] == costs["rescanned_entries"] == 0
     assert costs["function_reuses_by_type"] == {"Return": 1}
-    assert costs["function_empty_reuses"] == 1
+    assert costs["function_empty_reuses"] == 0
     assert writes["function_fallback_entries"] == 1
     assert "1 reused from function checks" in navigation_table(first)
     assert writes["unclassified"] == 0
@@ -721,10 +718,21 @@ def test_function_prefixes_save_repeated_entries_with_identical_evidence(
     assert "perform" not in json.dumps(after)
 
 
-def test_visitor_reuse_preserves_navigation_and_freshness(tmp_path: Path) -> None:
-    from hashmarks.codemap import python_binding_scope as lexical
+def _produce_profile(tmp_path: Path) -> dict[str, object]:
     from hashmarks.codemap import python_call_bindings as calls
     from hashmarks.python_ast_cache import clear_ast_cache
+
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        clear_ast_cache()
+        calls._call_facts.cache_clear()
+        return cm.structure.navigation_profile(
+            ["service.py::produce"], result_mode="diagnostics"
+        )
+
+
+def test_visitor_reuse_preserves_navigation_and_freshness(tmp_path: Path) -> None:
+    from hashmarks.codemap import python_binding_scope as lexical
 
     _write(tmp_path, "service.py", "def produce(value): return value\n")
     _write(
@@ -736,18 +744,9 @@ def test_visitor_reuse_preserves_navigation_and_freshness(tmp_path: Path) -> Non
         "    return produce(local)\n",
     )
 
-    def profile() -> dict[str, object]:
-        with _codemap(tmp_path) as cm:
-            cm.index.sync()
-            clear_ast_cache()
-            calls._call_facts.cache_clear()
-            return cm.structure.navigation_profile(
-                ["service.py::produce"], result_mode="diagnostics"
-            )
-
     with patch.object(lexical, "_visitor_sources", return_value={}):
-        control = profile()
-    report = profile()
+        control = _produce_profile(tmp_path)
+    report = _produce_profile(tmp_path)
     assert control["profile"] == report["profile"]
     full, fast = _read(control), _read(report)
     assert full["store_reads"] == fast["store_reads"]
@@ -774,3 +773,50 @@ def test_visitor_reuse_preserves_navigation_and_freshness(tmp_path: Path) -> Non
         in navigation_table(report)
     )
     assert "Ordered exports  1 retained" in navigation_table(report)
+
+
+def test_rescan_breakdown_and_comprehension_resume_preserve_profile(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap import python_binding_scope as lexical
+    from hashmarks.codemap import python_function_fallback as fallback
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    _write(
+        tmp_path,
+        "caller.py",
+        "from service import produce\n"
+        "def run(items):\n"
+        "    local = [x for x in items if x]\n"
+        "    return produce([(seen := v) for v in local])\n",
+    )
+
+    with patch.object(fallback, "_MAX_ENTRIES", 0):
+        with patch.object(lexical, "_comprehension_can_resume", return_value=False):
+            control = _produce_profile(tmp_path)
+        report = _produce_profile(tmp_path)
+    assert control["profile"] == report["profile"]
+    full, fast = _read(control), _read(report)
+    assert full["store_reads"] == fast["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(full["reconciliation"])[field]
+            == assert_object(fast["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (full, fast))
+    for field in ("nodes", "scopes", "handler_lookups", "bounded"):
+        assert before[field] == after[field]
+    assert before["rescanned_entries"] == 2
+    assert after["rescanned_entries"] == after["comprehension_resumes"] == 1
+    row = assert_object(assert_object(after["rescans_by_reason"])["comprehension"])
+    assert row["by_entry_type"] == {"Return": 1}
+    assert row["by_scope"] == {"function": 1}
+    assert row["entries"] == row["writes"] == 1 and row["empty"] == 0
+    assert row["seconds"] == after["rescan_seconds"]
+    left, right = (assert_object(r["python_binding_writes"]) for r in (full, fast))
+    assert left["by_query"] == right["by_query"]
+    assert right["fallback"] == after["rescanned_entries"]
+    table = navigation_table(report)
+    assert "Lexical rescans" in table and "Top entries  Return 1" in table
+    assert "Scopes  function 1" in table and "comprehension" in table
+    assert "seen" not in json.dumps(after)

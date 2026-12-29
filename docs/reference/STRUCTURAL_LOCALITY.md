@@ -601,7 +601,10 @@ build entirely. A zero count says nothing about repository contents.
 | `nodes` | Syntax visits charged to that limit, including leaves and expression contexts |
 | `scopes` | Module, function, class and comprehension scopes entered, including the module root |
 | `reused_entries` | Direct body statements or expressions whose complete write list came from the first visit |
-| `rescanned_entries` | Direct entries requiring the original lexical write walk |
+| `rescanned_entries` | Direct entries whose fallback lexical write walk completed |
+| `rescan_seconds` | Elapsed time consuming those write streams, included in scope construction |
+| `rescans_by_reason` | Completed fallback walks grouped by their first trigger, omitted when none completed |
+| `comprehension_resumes` | Comprehension expressions after which the visitor resumed collecting enclosing writes in a completed scope build |
 | `visitor_from_export` | Direct module entries whose visitor write collection was supplied by exports |
 | `visitor_from_function` | Direct function entries whose visitor write collection was supplied by completed local probes |
 | `visitor_ordered_exports` | Subset of visitor export hits requiring multiple ordered writes |
@@ -634,6 +637,47 @@ up to five, ordered by count and then by name for ties.
 Entry counts apply only after the syntax visit completes within the bound.
 They count whole entries, including ones with no writes. Comprehension
 iteration targets and function parameters are qualified separately.
+
+#### Investigate lexical rescans
+
+Run `hashmarks navigation-profile --path hashmarks --limit 16 --diagnostics --table`
+on this repository. The **Lexical rescans** section shows how often each
+fallback ran and how much time it took. Read the trigger and the direct
+entry type together. A comprehension inside a conditional can cause the
+entire `If` entry to be walked again.
+
+Omit `--table` to see every breakdown under
+`diagnostics.accepted_read.python_scopes.rescans_by_reason`.
+Each group reports `entries`, `writes` (including duplicates), `empty`
+(completed walks with no writes), `seconds`, `by_scope` and `by_entry_type`.
+Both breakdowns count entries. The table shows milliseconds, all scope
+kinds and the three most frequent entry types per reason. It orders reasons
+by entry count and breaks ties by name. Timing includes delivery of names
+to the binder and overlaps the existing scope time. A zero-write walk
+alone cannot establish that a repository binding is absent.
+
+| Reason | First trigger in visitor order |
+| --- | --- |
+| `comprehension` | The visitor cannot safely resume the enclosing list of writes after a comprehension |
+| `annotation_only` | A module or class annotation has no assigned value |
+| `class_globals` | A class body could publish global writes |
+| `exception_handler` | An exception handler can bind a name outside ordinary stores |
+| `pattern_match` | Pattern captures require the ordered lexical walk |
+| `invalidated` | A deferred visitor entry lost its source before binding |
+
+Only completed rescans contribute. A valid export or function handoff
+supplies writes without a rescan. Each entry counts once, so removing one
+trigger can reveal a later trigger in the same statement. The reason counts
+sum to `rescanned_entries`. Labels use fixed categories and native AST
+types, with custom types grouped as `other`.
+
+The first iterable of a comprehension is visited in its enclosing scope.
+Iteration targets stay local. The visitor can resume the enclosing list
+when every remaining iterable, filter and result expression supplied a
+complete empty write list in the expected layout. Assignment expressions
+and incomplete lists retain the ordered walk. A single statement may
+contain several comprehensions or require a later fallback, so the number
+of resumptions counts expressions and can differ from the change in rescans.
 
 `accepted_read.python_binding_writes` compares direct lexical entries within
 the accepted attempt. `started` includes partial local lookups. The four

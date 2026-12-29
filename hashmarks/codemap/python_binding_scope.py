@@ -14,6 +14,7 @@ from collections.abc import Callable, Iterable, Iterator
 from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
+from enum import Enum
 from itertools import chain
 from time import perf_counter_ns
 from typing import TYPE_CHECKING
@@ -53,6 +54,53 @@ def _count_node_type(counts: dict[str, int], node: ast.AST) -> None:
     counts[name] = counts.get(name, 0) + 1
 
 
+class _Missing(Enum):
+    """Why a direct entry has no complete visitor write list."""
+
+    DEFERRED = "invalidated"
+    ANNOTATION = "annotation_only"
+    CLASS = "class_globals"
+    COMPREHENSION = "comprehension"
+    EXCEPTION = "exception_handler"
+    MATCH = "pattern_match"
+
+
+@dataclass(slots=True)
+class _RescanCosts:
+    entries: int = 0
+    empty: int = 0
+    writes: int = 0
+    elapsed_ns: int = 0
+    by_entry_type: dict[str, int] = field(default_factory=dict)
+    by_scope: dict[str, int] = field(default_factory=dict)
+
+    def measure(
+        self, statement: ast.AST, scope: str, names: Iterator[str]
+    ) -> Iterator[str]:
+        # Include consumption of the lazy write stream. Never drain it early.
+        started = perf_counter_ns()
+        writes = 0
+        for name in names:
+            writes += 1
+            yield name
+        self.elapsed_ns += perf_counter_ns() - started
+        self.entries += 1
+        self.empty += writes == 0
+        self.writes += writes
+        _count_node_type(self.by_entry_type, statement)
+        self.by_scope[scope] = self.by_scope.get(scope, 0) + 1
+
+    def record(self) -> dict[str, object]:
+        return {
+            "entries": self.entries,
+            "empty": self.empty,
+            "writes": self.writes,
+            "seconds": self.elapsed_ns / 1e9,
+            "by_entry_type": dict(sorted(self.by_entry_type.items())),
+            "by_scope": dict(sorted(self.by_scope.items())),
+        }
+
+
 @dataclass(slots=True)
 class _ScopeCosts:
     builds: int = 0
@@ -60,7 +108,8 @@ class _ScopeCosts:
     nodes: int = 0
     scopes: int = 0
     reused_entries: int = 0
-    rescanned_entries: int = 0
+    rescans: dict[str, _RescanCosts] = field(default_factory=dict)
+    comprehension_resumes: int = 0
     visitor_from_export: int = 0
     visitor_from_function: int = 0
     visitor_writes_saved: int = 0
@@ -77,6 +126,10 @@ class _ScopeCosts:
     handler_lookups: int = 0
     generic_walks_by_type: dict[str, int] = field(default_factory=dict)
     elapsed_ns: int = 0
+
+    @property
+    def rescanned_entries(self) -> int:
+        return sum(row.entries for row in self.rescans.values())
 
     @property
     def generic_walks(self) -> int:
@@ -99,9 +152,8 @@ class _ScopeCosts:
         for _, observed in entries:
             if type(observed) is list:
                 self.reused_entries += 1
-            elif observed is None or observed is _DEFERRED:
-                self.rescanned_entries += 1
-                self.visitor_invalidated += observed is _DEFERRED
+            elif observed is _Missing.DEFERRED:
+                self.visitor_invalidated += 1
 
     def record_function_reuse(self, statement: ast.AST, names: tuple[str, ...]) -> None:
         self.function_reuses += 1
@@ -119,6 +171,9 @@ class _ScopeCosts:
             "scopes": self.scopes,
             "reused_entries": self.reused_entries,
             "rescanned_entries": self.rescanned_entries,
+            "rescan_seconds": sum(row.elapsed_ns for row in self.rescans.values())
+            / 1e9,
+            "comprehension_resumes": self.comprehension_resumes,
             "export_reuses": self.export_reuses,
             "visitor_from_export": self.visitor_from_export,
             "visitor_from_function": self.visitor_from_function,
@@ -134,6 +189,12 @@ class _ScopeCosts:
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.rescanned_entries:
+            record["rescans_by_reason"] = {
+                name: row.record()
+                for name, row in sorted(self.rescans.items())
+                if row.entries
+            }
         if self.function_reuses_by_type:
             record["function_reuses_by_type"] = dict(
                 sorted(self.function_reuses_by_type.items())
@@ -476,16 +537,7 @@ def _mutation_sites(
     )
 
 
-class _Deferred:
-    """Visit normally, but require a validated source or a lexical walk at bind time."""
-
-    __slots__ = ()
-
-
-_DEFERRED = _Deferred()
-_BodyEntry = tuple[
-    ast.AST, list[str] | tuple[str, ...] | frozenset[str] | _Deferred | None
-]
+_BodyEntry = tuple[ast.AST, list[str] | tuple[str, ...] | frozenset[str] | _Missing]
 
 
 def _visitor_sources(
@@ -520,16 +572,29 @@ def _reuse_module_fallbacks(
         original = index.body[i]
         if original is not statement or not (flags[i] or i in ordered):
             continue
-        if observed is _DEFERRED:
+        if observed is _Missing.DEFERRED:
             names = index.writes[original] if flags[i] else ordered[i]
             entries[i] = statement, names
             if costs is not None:
                 costs.record_visitor_reuse(names, module=True)
-        elif observed is None and flags[i]:
+        elif isinstance(observed, _Missing) and flags[i]:
             entries[i] = statement, index.writes[original]
             if costs is not None:
                 costs.export_reuses += 1
                 _count_node_type(costs.export_reuses_by_type, statement)
+
+
+def _rescan_writes(
+    statement: ast.AST, scope: str, reason: _Missing, annotations: bool
+) -> Iterator[str]:
+    names = _binding_writes(statement, annotation_targets_bind=annotations)
+    costs = _scope_costs.get()
+    if costs is None:
+        return names
+    row = costs.rescans.get(reason.value)
+    if row is None:
+        row = costs.rescans[reason.value] = _RescanCosts()
+    return row.measure(statement, scope, names)
 
 
 def _scope_bindings(
@@ -544,8 +609,8 @@ def _scope_bindings(
     for statement, observed in entries:
         # A deferred entry without a live source must take the full walk.
         names = (
-            _binding_writes(statement, annotation_targets_bind=annotations)
-            if observed is None or isinstance(observed, _Deferred)
+            _rescan_writes(statement, scope.kind, observed, annotations)
+            if isinstance(observed, _Missing)
             else observed
         )
         if costs is not None and type(observed) not in (tuple, frozenset):
@@ -627,6 +692,24 @@ def _branch_dictionary_reads(statements: list[ast.stmt]) -> Iterator[ast.Name]:
             local.add(target.id)
 
 
+def _comprehension_can_resume(
+    node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp,
+    entries: list[_BodyEntry],
+) -> bool:
+    # _scope_body groups later iterables, filters and results differently
+    # from the lexical walk. Complete, empty streams are order independent.
+    fields = (
+        ("key", "value", "generators")
+        if isinstance(node, ast.DictComp)
+        else ("elt", "generators")
+    )
+    return (
+        node._fields == fields
+        and bool(entries)
+        and all(type(names) is list and not names for _, names in entries)
+    )
+
+
 class PythonScopes(ast.NodeVisitor):
     """Index one syntax tree, preserving definition and body scope separately."""
 
@@ -652,7 +735,8 @@ class PythonScopes(ast.NodeVisitor):
         self._argument_call: tuple[ast.Call, ast.AST] | None = None
         self._in_type = False
         self._entries: dict[PythonScope, list[_BodyEntry]] = {}
-        self._current_writes: list[str] | _Deferred | None = None
+        self._current_writes: list[str] | _Missing = _Missing.DEFERRED
+        self._resumes = 0
         # Bound methods belong to this visitor only. Drop them on every exit.
         self._handlers: dict[type[ast.AST], Callable[[ast.AST], None]] = {}
         costs = self._costs = _scope_costs.get()
@@ -663,6 +747,8 @@ class PythonScopes(ast.NodeVisitor):
         try:
             self.visit(tree)
             self._bind_scopes(tree, collector)
+            if costs is not None:
+                costs.comprehension_resumes += self._resumes
             self._qualify_scope_declarations()
             self._qualify_external_writes()
         finally:
@@ -692,13 +778,11 @@ class PythonScopes(ast.NodeVisitor):
             if position >= len(entries):
                 continue
             statement, observed = entries[position]
-            if statement is not original() or not (
-                observed is _DEFERRED or observed is None
-            ):
+            if statement is not original() or not isinstance(observed, _Missing):
                 continue
             entries[position] = statement, names
             if self._costs is not None:
-                if observed is _DEFERRED:
+                if observed is _Missing.DEFERRED:
                     self._costs.record_visitor_reuse(names, module=False)
                 else:
                     self._costs.record_function_reuse(statement, names)
@@ -769,7 +853,9 @@ class PythonScopes(ast.NodeVisitor):
         sources = self._sources.get(self.current.node)
         for statement in _scope_body(self.current):
             self._current_writes = (
-                _DEFERRED if sources and sources.get(len(entries)) is statement else []
+                _Missing.DEFERRED
+                if sources and sources.get(len(entries)) is statement
+                else []
             )
             self.visit(statement)
             entries.append((statement, self._current_writes))
@@ -787,13 +873,20 @@ class PythonScopes(ast.NodeVisitor):
             self._current_writes.extend(_binding_writes(node))
         self.visit(node.ctx)
 
+    def _require_walk(self, reason: _Missing) -> None:
+        # Attribute each direct entry to the first cause in visitor order.
+        if self._current_writes is _Missing.DEFERRED or isinstance(
+            self._current_writes, list
+        ):
+            self._current_writes = reason
+
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
         # Exception and pattern captures can bind without a Name store.
-        self._current_writes = None
+        self._require_walk(_Missing.EXCEPTION)
         self.generic_visit(node)
 
     def visit_Match(self, node: ast.Match) -> None:
-        self._current_writes = None
+        self._require_walk(_Missing.MATCH)
         self.generic_visit(node)
 
     def visit_Call(self, node: ast.Call) -> None:
@@ -843,7 +936,7 @@ class PythonScopes(ast.NodeVisitor):
         if node.value is None:
             self.annotation_only_targets.add(node.target)
             if self.current.kind in {"module", "class"}:
-                self._current_writes = None
+                self._require_walk(_Missing.ANNOTATION)
         else:
             self._note_alias(node.target, node.value)
         self.visit(node.target)
@@ -883,7 +976,7 @@ class PythonScopes(ast.NodeVisitor):
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
         # Immediate class bodies can publish globals through nested classes.
-        self._current_writes = None
+        self._require_walk(_Missing.CLASS)
         for child in _binding_children(node):
             self.visit(child)
         before = self._enter(node, "class", node.name)
@@ -893,14 +986,21 @@ class PythonScopes(ast.NodeVisitor):
     def _comprehension(
         self, node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
     ) -> None:
-        # Evaluation order differs from the lexical write walk. Walrus
-        # expressions can also bind outside the comprehension.
-        self._current_writes = None
+        # The first iterable belongs to the enclosing scope. Never collect
+        # generator targets into its write list, even for destructuring.
         self.visit(node.generators[0].iter)
+        outer = self._current_writes
+        self._require_walk(_Missing.COMPREHENSION)
         before = self._enter(node, "comprehension", None)
         for generator in node.generators:
             self.visit(generator.target)
         self._visit_body()
+        # A walrus or an incomplete nested entry keeps the original walk.
+        if isinstance(outer, list) and _comprehension_can_resume(
+            node, self._entries[self.current]
+        ):
+            self._current_writes = outer
+            self._resumes += 1
         self.current = before
 
     def visit_ListComp(self, node: ast.ListComp) -> None:

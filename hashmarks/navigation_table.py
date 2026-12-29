@@ -502,6 +502,37 @@ def _visitor_write_rows(costs: dict[str, object]) -> list[str]:
     ]
 
 
+def _frequent_counts(value: object, limit: int) -> str:
+    counts = cast("dict[str,int]", value)
+    top = sorted(counts, key=lambda k: (-counts[k], k))[:limit]
+    return ", ".join(f"{_safe(k)} {counts[k]}" for k in top)
+
+
+def _rescan_rows(costs: dict[str, object]) -> list[str]:
+    rows = []
+    if costs.get("comprehension_resumes"):
+        rows.append(
+            f"  Comprehensions  {costs['comprehension_resumes']} resumed enclosing write collection"
+        )
+    reasons = cast("dict[str,dict[str,object]]", costs.get("rescans_by_reason"))
+    if not reasons:
+        return rows
+    total = cast(float, costs["rescan_seconds"])
+    rows.append(
+        f"  Lexical rescans  {costs['rescanned_entries']} entries  {total * 1000:.3f} ms (included)"
+    )
+    for name in sorted(reasons, key=lambda k: (-cast(int, reasons[k]["entries"]), k)):
+        row = reasons[name]
+        seconds = cast(float, row["seconds"])
+        rows.append(
+            f"    {_safe(name.replace('_', ' ')):<20} {row['entries']:>5} entries  {seconds * 1000:>8.3f} ms  {row['writes']} writes  {row['empty']} empty"
+        )
+        rows.append(
+            f"      Scopes  {_frequent_counts(row['by_scope'], 4)}    Top entries  {_frequent_counts(row['by_entry_type'], 3)}"
+        )
+    return rows
+
+
 def _scope_cost_rows(value: object) -> list[str]:
     costs = cast("dict[str, object]", value)
     if not costs or not costs["builds"]:
@@ -520,6 +551,7 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
         *_visitor_write_rows(costs),
+        *_rescan_rows(costs),
         *_generic_walk_rows(costs.get("generic_walks_by_type")),
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned  "
         f"{costs.get('export_reuses', 0)} reused from exports  "
