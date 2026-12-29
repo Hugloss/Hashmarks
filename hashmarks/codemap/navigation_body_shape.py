@@ -230,83 +230,94 @@ class _BodyShape:
         return self.value(value)
 
     def value(self, value: object) -> object:
+        if self.qualified:
+            return self.qualified_value(value)
+        # Keep the fallback traversal in this frame. A helper per AST node
+        # consumes more stack and changes which bodies reach syntax-limit.
         if isinstance(value, ast.AST):
             if not value._fields:
                 return type(value).__name__, ()
-            if self.qualified:
-                return self.qualified_value(value)
-            return self.unqualified_value(value)
-        if isinstance(value, list):
-            return tuple(self.value(item) for item in value)
-        return value
-
-    def unqualified_value(self, value: ast.AST) -> object:
-        # Keep the generic ordered field representation. Only bypass the
-        # iterators for complete, known layouts of these frequent leaves.
-        if (
-            type(value) is ast.Name
-            and value._fields == ("id", "ctx")
-            and hasattr(value, "id")
-            and hasattr(value, "ctx")
-        ):
-            return "Name", (
-                ("id", self.field(value, "id", value.id)),
-                ("ctx", self.value(value.ctx)),
-            )
-        if (
-            type(value) is ast.Constant
-            and value._fields == ("value", "kind")
-            and hasattr(value, "value")
-            and hasattr(value, "kind")
-        ):
-            return "Constant", (
-                ("value", self.field(value, "value", value.value)),
-                ("kind", self.value(value.kind)),
+            if (
+                type(value) is ast.Name
+                and value._fields == ("id", "ctx")
+                and hasattr(value, "id")
+                and hasattr(value, "ctx")
+            ):
+                return "Name", (
+                    ("id", self.field(value, "id", value.id)),
+                    ("ctx", self.value(value.ctx)),
+                )
+            if (
+                type(value) is ast.Constant
+                and value._fields == ("value", "kind")
+                and hasattr(value, "value")
+                and hasattr(value, "kind")
+            ):
+                return "Constant", (
+                    ("value", self.field(value, "value", value.value)),
+                    ("kind", self.value(value.kind)),
+                )
+            return (
+                type(value).__name__,
+                tuple(
+                    (name, self.field(value, name, child))
+                    for name, child in ast.iter_fields(value)
+                ),
             )
         return (
-            type(value).__name__,
-            tuple(
-                (name, self.field(value, name, child))
-                for name, child in ast.iter_fields(value)
-            ),
+            tuple(self.value(item) for item in value)
+            if isinstance(value, list)
+            else value
         )
 
-    def qualified_value(self, value: ast.AST) -> object:
+    def qualified_value(self, value: object) -> object:
         # Layout, scalar types and depth were already proved for this block
         # by try_body_dump. Handle frequent nodes directly and walk the
         # remaining proven fields in order, preserving field() semantics.
-        if type(value) is ast.Name:
-            return "Name", (
+        if not isinstance(value, ast.AST):
+            return (
+                tuple(map(self.qualified_value, value))
+                if isinstance(value, list)
+                else value
+            )
+        parts: tuple[tuple[str, object], ...]
+        if not value._fields:
+            parts = ()
+        elif type(value) is ast.Name:
+            parts = (
                 ("id", self.field(value, "id", value.id)),
-                ("ctx", self.value(value.ctx)),
+                ("ctx", self.qualified_value(value.ctx)),
             )
-        if type(value) is ast.Constant:
-            return "Constant", (
+        elif type(value) is ast.Constant:
+            parts = (
                 ("value", self.field(value, "value", value.value)),
-                ("kind", self.value(value.kind)),
+                ("kind", self.qualified_value(value.kind)),
             )
-        if type(value) is ast.Attribute:
-            return "Attribute", (
-                ("value", self.value(value.value)),
-                ("attr", self.value(value.attr)),
-                ("ctx", self.value(value.ctx)),
+        elif type(value) is ast.Attribute:
+            parts = (
+                ("value", self.qualified_value(value.value)),
+                ("attr", self.qualified_value(value.attr)),
+                ("ctx", self.qualified_value(value.ctx)),
             )
-        if type(value) is ast.Call:
-            return "Call", (
-                ("func", self.value(value.func)),
-                ("args", self.value(value.args)),
-                ("keywords", self.value(value.keywords)),
+        elif type(value) is ast.Call:
+            parts = (
+                ("func", self.qualified_value(value.func)),
+                ("args", tuple(map(self.qualified_value, value.args))),
+                ("keywords", tuple(map(self.qualified_value, value.keywords))),
             )
-        # field() only special-cases Name.id, ExceptHandler.name and
-        # Constant.value; the first and last are handled above, so only
-        # exception bindings still need it here.
+        else:
+            return self._qualified_fields(value)
+        return type(value).__name__, parts
+
+    def _qualified_fields(self, value: ast.AST) -> object:
+        # Only exception names still need binding normalization here.
         parts = []
         for name in value._fields:
             child = getattr(value, name)
             if name == "name" and isinstance(value, ast.ExceptHandler):
                 parts.append((name, self.field(value, name, child)))
             else:
-                parts.append((name, self.value(child)))
+                parts.append((name, self.qualified_value(child)))
         return type(value).__name__, tuple(parts)
 
 
