@@ -719,3 +719,58 @@ def test_function_prefixes_save_repeated_entries_with_identical_evidence(
     assert after["function_early_exits"] == 2
     assert "Function prefixes" in navigation_table(report)
     assert "perform" not in json.dumps(after)
+
+
+def test_visitor_reuse_preserves_navigation_and_freshness(tmp_path: Path) -> None:
+    from hashmarks.codemap import python_binding_scope as lexical
+    from hashmarks.codemap import python_call_bindings as calls
+    from hashmarks.python_ast_cache import clear_ast_cache
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    _write(
+        tmp_path,
+        "caller.py",
+        "from service import produce, produce as alias\n"
+        "def run(items):\n"
+        "    local = (local := items)\n"
+        "    return produce(local)\n",
+    )
+
+    def profile() -> dict[str, object]:
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            clear_ast_cache()
+            calls._call_facts.cache_clear()
+            return cm.structure.navigation_profile(
+                ["service.py::produce"], result_mode="diagnostics"
+            )
+
+    with patch.object(lexical, "_visitor_sources", return_value={}):
+        control = profile()
+    report = profile()
+    assert control["profile"] == report["profile"]
+    full, fast = _read(control), _read(report)
+    assert full["store_reads"] == fast["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(full["reconciliation"])[field]
+            == assert_object(fast["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (full, fast))
+    for field in ("nodes", "scopes", "handler_lookups", "bounded", "rescanned_entries"):
+        assert before[field] == after[field]
+    assert after["visitor_from_function"] == 2
+    assert after["visitor_from_export"] == 3
+    assert after["visitor_duplicate_writes"] == 1
+    assert after["visitor_ordered_exports"] == 1
+    assert after["visitor_empty_reuses"] == 1
+    assert after["visitor_invalidated"] == 0
+    left, right = (assert_object(r["python_binding_writes"]) for r in (full, fast))
+    assert left["repeated_entries"] == 5 and right["repeated_entries"] == 0
+    assert left["repeated_writes"] == after["visitor_writes_saved"] == 6
+    assert left["by_query"] == right["by_query"]
+    assert (
+        "Visitor write reuse  3 from exports  2 from function checks"
+        in navigation_table(report)
+    )
+    assert "Ordered exports  1 retained" in navigation_table(report)
