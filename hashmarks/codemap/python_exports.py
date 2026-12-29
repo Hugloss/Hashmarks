@@ -17,6 +17,7 @@ from hashmarks.python_ast_cache import (
     PythonSourceCosts,
     iter_python_child_nodes,
     note_python_tree_use,
+    note_receiver,
 )
 
 from .model import symbol_occurrence_parts
@@ -1105,6 +1106,12 @@ def python_expression_call_scope(
         if len(functions) != 1:
             return "uncertain"
         body = functions[0].body
+    return python_body_call_scope(body, name, line)
+
+
+def python_body_call_scope(
+    body: list[ast.stmt], name: str, line: int
+) -> _ExpressionCallScope:
     scopes: set[_ExpressionCallScope] = {
         scope
         for statement in body
@@ -1151,6 +1158,7 @@ def python_function_scope_binds(
             return True
         function = functions[0]
         if _arguments_bind(function.args, name):
+            note_receiver("parameter")
             return True
         if exports is None:
             exports = python_export_bindings(

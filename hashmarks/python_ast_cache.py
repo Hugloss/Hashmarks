@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING, Any, get_args
 
 from .digest import FILE_DOMAIN, hash_bytes
 from .paths import absolute_file_path
-from .python_parse_inputs import ParseInputs, ParseOrigin, TreeConsumer
+from .python_parse_inputs import ParseInputs, ParseOrigin, ReceiverKind, TreeConsumer
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -231,6 +231,7 @@ _source_trees: ContextVar[_SourceTrees | None] = ContextVar(
 
 
 _PARSE_ORIGINS = get_args(ParseOrigin)
+_RECEIVER_KINDS = get_args(ReceiverKind)
 
 
 @contextmanager
@@ -247,6 +248,19 @@ def observe_parse_origin(origin: ParseOrigin) -> Iterator[None]:
         yield
     finally:
         inputs.origin = previous
+
+
+def note_receiver(kind: ReceiverKind, *, function: bool = False) -> None:
+    """Attribute a pending named miss once, or count a verified shortcut."""
+    trees = _source_trees.get()
+    if trees is not None and trees.active and trees.costs is not None:
+        inputs = trees.costs.inputs
+        if kind not in _RECEIVER_KINDS:
+            return
+        if function:
+            inputs.function_proofs[kind] += 1
+        else:
+            inputs.classify(kind)
 
 
 def note_computed_receiver_proof() -> None:
@@ -799,6 +813,25 @@ class PythonSourceSnapshot:
         """Bind an indexed observation to these exact, unnormalized UTF-8 bytes."""
         return hash_bytes(self._text.encode("utf-8"), domain=FILE_DOMAIN).hash
 
+    def function_source(self, start: int, end: int) -> str | None:
+        """Slice indexed lines from this snapshot using universal newlines."""
+        self._check_grammar()
+        trees = _source_trees.get()
+        if trees is not None and (self._syntax_key[0], self._text) in trees.entries:
+            return None
+        if not 1 <= start <= end <= 16384 or self.size_bytes > 1024 * 1024:
+            return None
+        text = self._text.replace("\r\n", "\n").replace("\r", "\n")
+        lines = text.split("\n", end)
+        if end > len(lines):
+            return None
+        part = "\n".join(lines[start - 1 : end])
+        if len(part) > 16384 or len(part.encode("utf-8")) > min(
+            16384, self.size_bytes // 2
+        ):
+            return None
+        return part
+
     def may_spell_binding(self, name: str) -> bool:
         """A conservative prefilter, never evidence of a binding or its absence."""
         # Leave existing trees with the binding index. Never rescan their text.
@@ -975,6 +1008,7 @@ __all__ = [
     "current_source_costs",
     "iter_python_statement_contexts",
     "note_computed_receiver_proof",
+    "note_receiver",
     "note_python_tree_use",
     "observe_parse_origin",
     "observe_parse_costs",

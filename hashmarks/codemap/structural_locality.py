@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import ast
 import json
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
@@ -34,6 +35,7 @@ from .python_exports import (
     python_export_bindings,
     python_function_scope_binds,
 )
+from .python_receiver import note_module_receiver
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
 from .structural_locality_measurement import LocalityReadReuse
@@ -197,7 +199,9 @@ class RepositoryStructure(ReadScopeOwner):
             snapshot, source, name, absolute_path=str(self.workspace / path)
         ):
             if self.files.decide(path).evidence_visibility is EvidenceVisibility.SOURCE:
-                return python_function_import(snapshot, source, name, line)
+                binding = python_function_import(snapshot, source, name, line)
+                note_module_receiver(binding.kind, local=True)
+                return binding
             return PythonExportBinding("unknown")
         if python_local_call_bindings(snapshot).module_name_changed(name):
             return PythonExportBinding("ambiguous")
@@ -636,6 +640,7 @@ class RepositoryStructure(ReadScopeOwner):
             source_path, source_qualname, root, line, snapshot
         )
         kind, targets = observed.kind, observed.targets
+        note_module_receiver(kind)
         if kind == "module":
             witnesses = {(source_path, root)}
             symbols, unresolved = self.imports._python_module_call_evidence(
@@ -658,7 +663,9 @@ class RepositoryStructure(ReadScopeOwner):
         return None, candidate_ids, kind in {"local", "ambiguous", "star"}, True
 
     @diagnostic_stage("target.call_resolution")
-    def _resolve_call_target(self, edge: Mapping[str, object]) -> LocalityCallTarget:
+    def _resolve_call_target(
+        self, edge: Mapping[str, object], *, single: bool = False
+    ) -> LocalityCallTarget:
         target = str(edge.get("target") or "").strip()
         short = target.rsplit(".", 1)[-1]
         if not short:
@@ -673,7 +680,9 @@ class RepositoryStructure(ReadScopeOwner):
         source_row = self.reads.file_row(source_path)
         line = locality_coordinate(edge.get("line") or 0)
         snapshot, scope = (
-            self.imports._python_call_scope(source_path, source_qualname, target, line)
+            self.imports._python_call_scope(
+                source_path, source_qualname, target, line, single=single
+            )
             if source_row and source_row["language"] == "python"
             else (None, "uncertain")
         )
@@ -713,11 +722,14 @@ class RepositoryStructure(ReadScopeOwner):
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = locality_symbol_id(row)
         refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
-        self.reads.file_rows(str(ref["path"]) for ref in refs)
+        paths = Counter(str(ref["path"]) for ref in refs)
+        self.reads.file_rows(paths)
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
         for ref in refs:
-            resolved, candidates, uncertain, search = self._resolve_call_target(ref)
+            resolved, candidates, uncertain, search = self._resolve_call_target(
+                ref, single=paths[str(ref["path"])] == 1
+            )
             if resolved is None or locality_symbol_id(resolved) != target_id:
                 candidate_ids = list(candidates)
                 if not search.complete and target_id not in candidate_ids:
