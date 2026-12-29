@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python scope construction collects exception aliases during the original syntax visit. Navigation diagnostics separate handler clauses from the enclosing entries that supplied their writes or needed another walk.
+
 - Navigation diagnostics now explain Python lexical rescans by reason, elapsed time, scope and statement type. Scope construction avoids rescanning enclosing statements when comprehension writes are fully accounted for.
 
 - Python scope visits reuse completed export and function writes while preserving traversal and ownership. Navigation diagnostics report skipped write collection, retained order and invalidated inputs.

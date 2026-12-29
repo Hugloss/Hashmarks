@@ -820,3 +820,82 @@ def test_rescan_breakdown_and_comprehension_resume_preserve_profile(
     assert "Lexical rescans" in table and "Top entries  Return 1" in table
     assert "Scopes  function 1" in table and "comprehension" in table
     assert "seen" not in json.dumps(after)
+
+
+def test_exception_diagnostics_preserve_evidence_and_query_bounds(
+    tmp_path: Path,
+) -> None:
+    from hashmarks.codemap import python_function_fallback as fallback
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    _write(
+        tmp_path,
+        "caller.py",
+        "from service import produce\n"
+        "def run(value):\n"
+        "    try: return produce(value)\n"
+        "    except LookupError as hidden_error: return hidden_error\n"
+        "    except TypeError: return None\n",
+    )
+    with patch.object(fallback, "_MAX_ENTRIES", 0):
+        collected = _produce_profile(tmp_path)
+    supplied = _produce_profile(tmp_path)
+    assert collected["profile"] == supplied["profile"]
+    left, right = _read(collected), _read(supplied)
+    assert left["store_reads"] == right["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(left["reconciliation"])[field]
+            == assert_object(right["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (left, right))
+    for field in ("nodes", "scopes", "bounded", "handler_lookups"):
+        assert before[field] == after[field]
+    a, b = (assert_object(r["exception_handlers"]) for r in (before, after))
+    assert a["visits"] == b["visits"] == 2
+    assert a["named"] == b["named"] == 1
+    assert a["visitor_entries"] == a["visitor_writes"] == b["supplied_entries"] == 1
+    assert b["visitor_entries"] == a["supplied_entries"] == 0
+    assert a["rescans_by_reason"] == b["rescans_by_reason"] == {}
+    assert (
+        assert_object(left["python_binding_writes"])["by_query"]
+        == assert_object(right["python_binding_writes"])["by_query"]
+    )
+    assert "Exception handlers  2 visited  1 named" in navigation_table(collected)
+    assert "1 collected during visit  0 supplied  0 rescanned" in navigation_table(
+        collected
+    )
+    assert "0 collected during visit  1 supplied  0 rescanned" in navigation_table(
+        supplied
+    )
+    assert "hidden_error" not in json.dumps(collected["diagnostics"])
+
+
+def test_handler_alias_shadows_import_after_edit(tmp_path: Path) -> None:
+    from hashmarks.codemap import python_function_fallback as fallback
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    prefix = (
+        "from service import produce\ndef run(value):\n    try: return produce(value)\n"
+    )
+
+    def callers(report: dict[str, object]) -> object:
+        (row,) = assert_records(assert_object(report["profile"])["targets"])
+        return assert_object(row["dimensions"])["target_exact_caller_count"]
+
+    with _codemap(tmp_path) as cm, patch.object(fallback, "_MAX_ENTRIES", 0):
+        profile = cm.structure.navigation_profile
+        targets = ["service.py::produce"]
+        _write(
+            tmp_path, "caller.py", prefix + "    except ValueError as exc: return exc\n"
+        )
+        assert callers(profile(targets, result_mode="diagnostics")) == 1
+        _write(
+            tmp_path,
+            "caller.py",
+            prefix + "    except ValueError as produce: return produce\n",
+        )
+        changed = profile(targets, result_mode="diagnostics")
+        assert _read(changed)["targets_reused"] is False
+        assert changed["profile"] == profile(targets)
+        assert callers(changed) == 0
