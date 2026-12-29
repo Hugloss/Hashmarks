@@ -82,7 +82,7 @@ def test_visitor_writes_match_complete_walk_in_each_scope(source: str) -> None:
         nonlocal checked
         assert [node for node, _ in entries] == lexical._scope_body(scope)
         for node, names in entries:
-            if names is not None:
+            if not isinstance(names, lexical._Missing):
                 assert names == list(
                     _binding_writes(
                         node,

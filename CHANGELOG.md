@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation diagnostics now explain Python lexical rescans by reason, elapsed time, scope and statement type. Scope construction avoids rescanning enclosing statements when comprehension writes are fully accounted for.
+
 - Python scope visits reuse completed export and function writes while preserving traversal and ownership. Navigation diagnostics report skipped write collection, retained order and invalidated inputs.
 
 - Python scope construction reuses completed statement writes from earlier function shadow checks. Navigation diagnostics separate these hits from lexical rescans.

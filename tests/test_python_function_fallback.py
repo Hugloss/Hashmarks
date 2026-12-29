@@ -87,7 +87,7 @@ def test_only_completed_statements_before_an_early_exit_can_be_reused(
         "def run(xs):\n"
         "    before = [x for x in xs]\n"
         "    first = [(second := x) for x in xs]\n"
-        "    after = [x for x in xs]\n"
+        "    after = [(tail := x) for x in xs]\n"
     )
     s = read_python_ast(path)
     fn = s.tree.body[0]
@@ -113,6 +113,7 @@ def test_only_completed_statements_before_an_early_exit_can_be_reused(
         "first",
         "second",
         "after",
+        "tail",
     }
     assert costs.function_reuses == 1 and costs.rescanned_entries == 2
     assert observation.writes.record()["function_fallback_entries"] == 1
@@ -168,7 +169,7 @@ def test_budget_overflow_rewalks_the_whole_unretained_statement(
 
 def test_function_rows_require_current_input_and_live_caller(tmp_path: Path) -> None:
     path = tmp_path / "caller.py"
-    source = "def run(xs):\n    left = [x for x in xs]\n"
+    source = "def run(xs):\n    left = [(left := x) for x in xs]\n"
     path.write_text(source)
     s = read_python_ast(path)
     fn = s.tree.body[0]
@@ -218,7 +219,7 @@ def test_node_limit_precedes_handoff_and_rows_do_not_retain_syntax(
 def test_replaced_index_and_moved_statements_require_new_walks(tmp_path: Path) -> None:
     path = tmp_path / "caller.py"
     path.write_text(
-        "def run(xs):\n    left = [x for x in xs]\n    right = [x for x in xs]\n"
+        "def run(xs):\n    left = [(left := x) for x in xs]\n    right = [(right := x) for x in xs]\n"
     )
     s = read_python_ast(path)
     fn = s.tree.body[0]
