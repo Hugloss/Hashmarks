@@ -20,6 +20,7 @@ from hashmarks.python_ast_cache import (
 )
 
 from .model import symbol_occurrence_parts
+from .python_export_order import ExportOrder
 from .python_function_fallback import FunctionFallbacks
 from .python_write_costs import WriteCosts
 
@@ -191,8 +192,10 @@ class _SharedWrites:
     modules: WeakKeyDictionary[
         ast.Module, tuple[ReferenceType[PythonAstSnapshot], _ModuleWrites]
     ] = field(default_factory=WeakKeyDictionary)
+    order: ExportOrder = field(default_factory=ExportOrder)
     fallback_flags: WeakKeyDictionary[
-        ast.Module, tuple[ReferenceType[PythonExportBindings], bytes]
+        ast.Module,
+        tuple[ReferenceType[PythonExportBindings], bytes, dict[int, tuple[str, ...]]],
     ] = field(default_factory=WeakKeyDictionary)
     flag_count: int = 0
     module_statements: int = 0
@@ -317,11 +320,13 @@ class BodyWrites:
 
     def module_fallbacks(
         self, tree: ast.Module
-    ) -> tuple[PythonExportBindings, bytes] | None:
+    ) -> tuple[PythonExportBindings, bytes, dict[int, tuple[str, ...]]] | None:
         row = self.shared.fallback_flags.get(tree)
         if row is None or (index := row[0]()) is None or "writes" not in vars(index):
             return None
-        return (index, row[1]) if self._live_index(tree) is index else None
+        if len(tree.body) != len(index.body) or len(index.body) != len(row[1]):
+            return None
+        return (index, row[1], row[2]) if self._live_index(tree) is index else None
 
     def _capture_module(
         self,
@@ -474,7 +479,10 @@ class PythonExportBindings:
             costs.writes.query(self._scope_node(), name, before_line, reused=reused)
 
     def _statement_writes(
-        self, statement: ast.stmt, flags: bytearray | None = None
+        self,
+        statement: ast.stmt,
+        capture: tuple[bytearray, ExportOrder, dict[int, tuple[str, ...]]]
+        | None = None,
     ) -> frozenset[str]:
         globals_allowed = self._class is None
         names = _binding_writes(
@@ -486,10 +494,10 @@ class PythonExportBindings:
             names = costs.writes.entry(
                 self._scope_node(), statement, "export", (globals_allowed, False), names
             )
-        if flags is None:
+        if capture is None:
             return frozenset(names)
-        # Exhaust zero/one-write inputs. With two or more writes the set
-        # loses order or duplicates, so leave the lexical fallback intact.
+        flags, order, ordered = capture
+        # With at most one occurrence, the existing set is lossless.
         first = next(names, None)
         if first is None:
             flags.append(1)
@@ -499,7 +507,12 @@ class PythonExportBindings:
             flags.append(1)
             return frozenset((first,))
         flags.append(0)
-        return frozenset(chain((first, second), names))
+        return order.collect(
+            chain((first, second), names),
+            len(flags) - 1,
+            ordered,
+            costs.writes if costs is not None else None,
+        )
 
     def _module_writes(
         self, tree: ast.Module
@@ -512,9 +525,11 @@ class PythonExportBindings:
                 costs.writes.counts["fallback_flag_overflow"] += 1
             return None
         flags = bytearray()
-        rows = {stmt: self._statement_writes(stmt, flags) for stmt in self.body}
+        ordered: dict[int, tuple[str, ...]] = {}
+        capture = flags, shared.order, ordered
+        rows = {stmt: self._statement_writes(stmt, capture) for stmt in self.body}
         shared.flag_count += len(flags)
-        shared.fallback_flags[tree] = ref(self), bytes(flags)
+        shared.fallback_flags[tree] = ref(self), bytes(flags), ordered
         if (costs := current_export_costs()) is not None:
             costs.writes.counts["fallback_flags"] += len(flags)
         return MappingProxyType(rows)

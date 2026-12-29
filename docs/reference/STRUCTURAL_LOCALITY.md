@@ -602,9 +602,16 @@ build entirely. A zero count says nothing about repository contents.
 | `scopes` | Module, function, class and comprehension scopes entered, including the module root |
 | `reused_entries` | Direct body statements or expressions whose complete write list came from the first visit |
 | `rescanned_entries` | Direct entries requiring the original lexical write walk |
+| `visitor_from_export` | Direct module entries whose visitor write collection was supplied by exports |
+| `visitor_from_function` | Direct function entries whose visitor write collection was supplied by completed local probes |
+| `visitor_ordered_exports` | Subset of visitor export hits requiring multiple ordered writes |
+| `visitor_writes_saved` | Name occurrences supplied across both visitor hit counts, including duplicates |
+| `visitor_duplicate_writes` | Occurrences beyond the first per name within each reused visitor entry |
+| `visitor_empty_reuses` | Reused visitor entries that completed without writing a name |
+| `visitor_invalidated` | Deferred visitor entries that required a full lexical walk after losing their source, included in `rescanned_entries` |
 | `export_reuses` | Module statements whose fallback walk was supplied by a completed export index |
 | `export_reuses_by_type` | Those statements grouped by native AST type, omitted when none were reused |
-| `function_reuses` | Direct statements whose complete ordered writes came from an earlier function shadow check |
+| `function_reuses` | Function statements whose fallback walk was supplied by an earlier function shadow check |
 | `function_reuses_by_type` | Those statements grouped by native AST type, omitted when none were reused |
 | `function_empty_reuses` | Reused function statements that finished without yielding a write |
 | `function_duplicate_writes` | Write occurrences beyond the first per name within each reused function statement |
@@ -642,18 +649,28 @@ scope and entry objects, class-global rule and annotation rule.
 An empty walk contributes one entry and zero writes. A repeated visitor entry
 still needs its syntax visit.
 
-When export resolution runs first, the scope visitor still traverses every
-node and charges the full node budget. Only a missing direct module write
-list can use the completed export index. Reuse requires the same live tree,
-source identity, export index, statement object and position within one
-caller observation. Class and function scopes retain their own rules.
+When a completed export or function probe runs first, the visitor can defer
+collecting the same names. It still visits every node, records ownership,
+qualifies imports and annotations, and charges the full node budget. Only
+after successful traversal does the binder recheck the active observation,
+tree, source identity, live index, scope, statement and position. A missing
+source triggers the full lexical walk. Class bodies and nested scopes keep
+their own rules. A partial probe cannot establish an empty result.
 
-An export set loses order and duplicate writes. Before constructing that
-set, the exporter records whether the original walk yielded at most one
-write. An empty set or a singleton is reusable only with that proof. Two
-writes to the same name still require the ordered fallback. The scope
-counts `reused_entries`, `export_reuses`, `function_reuses` and
-`rescanned_entries` are disjoint.
+The six counts `reused_entries` (collected by the visitor), `visitor_from_export`,
+`visitor_from_function`, `export_reuses`, `function_reuses` and
+`rescanned_entries` are disjoint. The two visitor hit counts measure avoided
+write collection. The two fallback hit counts measure avoided lexical walks.
+
+An export set loses order and duplicate writes. The exporter records
+whether the original walk yielded at most one write. Only then can that
+set supply a visitor or fallback result. For multi-write visitor entries,
+the exporter can retain the original sequence separately, up to 4,096
+occurrences and 65,536 spelling characters across the caller observation.
+Overflow discards the entire sequence and keeps normal visitor collection.
+Multi-write entries requiring lexical fallback still use the full walk.
+In `python_binding_writes`, `export_order_entries` counts retained sequences
+and `export_order_overflow` counts sequences exceeding either limit.
 
 Within `python_binding_writes`, `fallback_flags` counts statements tracked
 for this check, including ineligible statements. The observation allows
@@ -695,7 +712,8 @@ before using these sequences. Parameters remain separate.
 
 In `python_binding_writes`, `function_fallback_entries` counts completed
 statement sequences retained during the observation. The subset used
-in place of a rescan appears in `python_scopes.function_reuses`.
+in place of a rescan appears in `python_scopes.function_reuses`. Visitor
+collection hits appear separately in `python_scopes.visitor_from_function`.
 `function_fallback_overflow` counts probes that reached a retention limit.
 The handoff holds only the latest local probe input, with at most 256
 statements, 1,024 write occurrences and 32,768 characters of spelling.

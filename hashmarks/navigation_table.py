@@ -487,6 +487,21 @@ def _generic_walk_rows(value: object) -> list[str]:
     ]
 
 
+def _visitor_write_rows(costs: dict[str, object]) -> list[str]:
+    if not (
+        costs.get("visitor_from_export")
+        or costs.get("visitor_from_function")
+        or costs.get("visitor_invalidated")
+    ):
+        return []
+    return [
+        f"  Visitor write reuse  {costs['visitor_from_export']} from exports  "
+        f"{costs['visitor_from_function']} from function checks  "
+        f"{costs['visitor_writes_saved']} writes  {costs['visitor_empty_reuses']} empty  "
+        f"{costs['visitor_invalidated']} invalidated",
+    ]
+
+
 def _scope_cost_rows(value: object) -> list[str]:
     costs = cast("dict[str, object]", value)
     if not costs or not costs["builds"]:
@@ -504,6 +519,7 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['builds']} builds  {costs['bounded']} bounded  "
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
+        *_visitor_write_rows(costs),
         *_generic_walk_rows(costs.get("generic_walks_by_type")),
         f"  Body entries  {costs['reused_entries']} reused  {costs['rescanned_entries']} rescanned  "
         f"{costs.get('export_reuses', 0)} reused from exports  "
@@ -519,6 +535,11 @@ def _fallback_rows(costs: dict[str, object]) -> list[str]:
         rows.append(
             f"  Function fallback  Statements retained {costs['function_fallback_entries']}  "
             f"Over budget {costs['function_fallback_overflow']}"
+        )
+    if costs.get("export_order_entries") or costs.get("export_order_overflow"):
+        rows.append(
+            f"  Ordered exports  {costs['export_order_entries']} retained  "
+            f"{costs['export_order_overflow']} over budget"
         )
     if costs.get("fallback_flags") or costs.get("fallback_flag_overflow"):
         rows.append(

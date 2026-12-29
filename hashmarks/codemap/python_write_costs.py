@@ -128,6 +128,8 @@ class WriteCosts:
                     "function_prefix_entries",
                     "function_prefix_resumed_entries",
                     "function_prefix_overflow",
+                    "export_order_entries",
+                    "export_order_overflow",
                     "fallback_flags",
                     "fallback_flag_overflow",
                     "module_summary_entries",

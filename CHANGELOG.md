@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python scope visits reuse completed export and function writes while preserving traversal and ownership. Navigation diagnostics report skipped write collection, retained order and invalidated inputs.
+
 - Python scope construction reuses completed statement writes from earlier function shadow checks. Navigation diagnostics separate these hits from lexical rescans.
 
 - Python function shadowing checks reuse previously witnessed writes and resume unseen names at the interrupted statement. Navigation diagnostics report positive hits, resumed searches and retention limits.

@@ -61,6 +61,13 @@ class _ScopeCosts:
     scopes: int = 0
     reused_entries: int = 0
     rescanned_entries: int = 0
+    visitor_from_export: int = 0
+    visitor_from_function: int = 0
+    visitor_writes_saved: int = 0
+    visitor_empty_reuses: int = 0
+    visitor_duplicate_writes: int = 0
+    visitor_invalidated: int = 0
+    visitor_ordered_exports: int = 0
     function_reuses: int = 0
     function_empty_reuses: int = 0
     function_duplicate_writes: int = 0
@@ -75,7 +82,29 @@ class _ScopeCosts:
     def generic_walks(self) -> int:
         return sum(self.generic_walks_by_type.values())
 
+    def record_visitor_reuse(
+        self, names: tuple[str, ...] | frozenset[str], *, module: bool
+    ) -> None:
+        if module:
+            self.visitor_from_export += 1
+            self.visitor_ordered_exports += len(names) > 1
+        else:
+            self.visitor_from_function += 1
+        self.visitor_writes_saved += len(names)
+        self.visitor_empty_reuses += not names
+        if len(names) > 1:
+            self.visitor_duplicate_writes += len(names) - len(set(names))
+
+    def record_entries(self, entries: list[_BodyEntry]) -> None:
+        for _, observed in entries:
+            if type(observed) is list:
+                self.reused_entries += 1
+            elif observed is None or observed is _DEFERRED:
+                self.rescanned_entries += 1
+                self.visitor_invalidated += observed is _DEFERRED
+
     def record_function_reuse(self, statement: ast.AST, names: tuple[str, ...]) -> None:
+        self.function_reuses += 1
         _count_node_type(self.function_reuses_by_type, statement)
         if not names:
             self.function_empty_reuses += 1
@@ -91,6 +120,13 @@ class _ScopeCosts:
             "reused_entries": self.reused_entries,
             "rescanned_entries": self.rescanned_entries,
             "export_reuses": self.export_reuses,
+            "visitor_from_export": self.visitor_from_export,
+            "visitor_from_function": self.visitor_from_function,
+            "visitor_writes_saved": self.visitor_writes_saved,
+            "visitor_empty_reuses": self.visitor_empty_reuses,
+            "visitor_duplicate_writes": self.visitor_duplicate_writes,
+            "visitor_invalidated": self.visitor_invalidated,
+            "visitor_ordered_exports": self.visitor_ordered_exports,
             "function_reuses": self.function_reuses,
             "function_empty_reuses": self.function_empty_reuses,
             "function_duplicate_writes": self.function_duplicate_writes,
@@ -440,9 +476,34 @@ def _mutation_sites(
     )
 
 
-# Lists come from the visitor. Tuples preserve complete local write order
-# and duplicates. Export sets have at most one occurrence. None needs a walk.
-_BodyEntry = tuple[ast.AST, list[str] | tuple[str, ...] | frozenset[str] | None]
+class _Deferred:
+    """Visit normally, but require a validated source or a lexical walk at bind time."""
+
+    __slots__ = ()
+
+
+_DEFERRED = _Deferred()
+_BodyEntry = tuple[
+    ast.AST, list[str] | tuple[str, ...] | frozenset[str] | _Deferred | None
+]
+
+
+def _visitor_sources(
+    tree: ast.Module, collector: BodyWrites
+) -> dict[ast.AST, dict[int, ast.AST]]:
+    # Eligibility only. Never read names or construct an export index here.
+    sources: dict[ast.AST, dict[int, ast.AST]] = {}
+    if (module := collector.module_fallbacks(tree)) is not None:
+        index, flags, ordered = module
+        sources[tree] = {
+            i: stmt for i, stmt in enumerate(index.body) if flags[i] or i in ordered
+        }
+    if (rows := collector.function_fallbacks(tree)) is not None:
+        for owner, position, original, _ in rows.rows:
+            function, statement = owner(), original()
+            if function is not None and statement is not None:
+                sources.setdefault(function, {})[position] = statement
+    return sources
 
 
 def _reuse_module_fallbacks(
@@ -450,24 +511,25 @@ def _reuse_module_fallbacks(
     entries: list[_BodyEntry],
     collector: BodyWrites,
     costs: _ScopeCosts | None,
-) -> int:
+) -> None:
     source = collector.module_fallbacks(tree)
-    if source is None:
-        return 0
-    index, flags = source
-    if len(index.body) != len(entries) or len(flags) != len(entries):
-        return 0
-    reused = 0
+    if source is None or len(tree.body) != len(entries):
+        return
+    index, flags, ordered = source
     for i, (statement, observed) in enumerate(entries):
-        if observed is not None or not flags[i]:
-            continue
         original = index.body[i]
-        if original is statement:
-            entries[i] = statement, index.writes[original]
-            reused += 1
+        if original is not statement or not (flags[i] or i in ordered):
+            continue
+        if observed is _DEFERRED:
+            names = index.writes[original] if flags[i] else ordered[i]
+            entries[i] = statement, names
             if costs is not None:
+                costs.record_visitor_reuse(names, module=True)
+        elif observed is None and flags[i]:
+            entries[i] = statement, index.writes[original]
+            if costs is not None:
+                costs.export_reuses += 1
                 _count_node_type(costs.export_reuses_by_type, statement)
-    return reused
 
 
 def _scope_bindings(
@@ -480,16 +542,17 @@ def _scope_bindings(
     costs = current_export_costs()
     annotations = scope.kind not in {"module", "class"}
     for statement, observed in entries:
+        # A deferred entry without a live source must take the full walk.
         names = (
-            observed
-            if observed is not None
-            else _binding_writes(statement, annotation_targets_bind=annotations)
+            _binding_writes(statement, annotation_targets_bind=annotations)
+            if observed is None or isinstance(observed, _Deferred)
+            else observed
         )
-        if costs is not None and (observed is None or type(observed) is list):
+        if costs is not None and type(observed) not in (tuple, frozenset):
             names = costs.writes.entry(
                 scope.node,
                 statement,
-                "visitor" if observed is not None else "fallback",
+                "visitor" if type(observed) is list else "fallback",
                 (True, annotations),
                 names,
             )
@@ -589,17 +652,21 @@ class PythonScopes(ast.NodeVisitor):
         self._argument_call: tuple[ast.Call, ast.AST] | None = None
         self._in_type = False
         self._entries: dict[PythonScope, list[_BodyEntry]] = {}
-        self._current_writes: list[str] | None = None
+        self._current_writes: list[str] | _Deferred | None = None
         # Bound methods belong to this visitor only. Drop them on every exit.
         self._handlers: dict[type[ast.AST], Callable[[ast.AST], None]] = {}
         costs = self._costs = _scope_costs.get()
         started = perf_counter_ns() if costs is not None else 0
+        self._sources = (
+            _visitor_sources(tree, collector) if collector is not None else {}
+        )
         try:
             self.visit(tree)
             self._bind_scopes(tree, collector)
             self._qualify_scope_declarations()
             self._qualify_external_writes()
         finally:
+            self._sources.clear()
             self._handlers.clear()
             self._costs = None
             if costs is not None:
@@ -610,11 +677,10 @@ class PythonScopes(ast.NodeVisitor):
 
     def _reuse_function_fallbacks(
         self, tree: ast.Module, collector: BodyWrites
-    ) -> dict[PythonScope, int]:
-        reused: dict[PythonScope, int] = {}
+    ) -> None:
         source = collector.function_fallbacks(tree)
         if source is None:
-            return reused
+            return
         for owner, position, original, names in source.rows:
             function = owner()
             if (
@@ -626,36 +692,29 @@ class PythonScopes(ast.NodeVisitor):
             if position >= len(entries):
                 continue
             statement, observed = entries[position]
-            if observed is not None or statement is not original():
+            if statement is not original() or not (
+                observed is _DEFERRED or observed is None
+            ):
                 continue
             entries[position] = statement, names
-            reused[scope] = reused.get(scope, 0) + 1
             if self._costs is not None:
-                self._costs.record_function_reuse(statement, names)
-        return reused
+                if observed is _DEFERRED:
+                    self._costs.record_visitor_reuse(names, module=False)
+                else:
+                    self._costs.record_function_reuse(statement, names)
 
     def _bind_scopes(self, tree: ast.Module, collector: BodyWrites | None) -> None:
-        # Borrow only after the complete node-budgeted traversal. Module and
-        # function entries have different annotation and scope rules.
-        costs = self._costs
-        functions = (
+        # Revalidate both sources after the complete node-budgeted traversal.
+        if collector is not None:
             self._reuse_function_fallbacks(tree, collector)
-            if collector is not None
-            else {}
-        )
+            _reuse_module_fallbacks(
+                tree, self._entries[self.root], collector, self._costs
+            )
         for scope in self.scopes:
             entries = self._entries.pop(scope)
-            borrowed = 0
-            if scope is self.root and collector is not None:
-                borrowed = _reuse_module_fallbacks(tree, entries, collector, costs)
             _scope_bindings(scope, entries, collector)
-            if costs is not None:
-                rescanned = sum(names is None for _, names in entries)
-                costs.rescanned_entries += rescanned
-                costs.export_reuses += borrowed
-                local = functions.get(scope, 0)
-                costs.function_reuses += local
-                costs.reused_entries += len(entries) - rescanned - borrowed - local
+            if self._costs is not None:
+                self._costs.record_entries(entries)
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -707,8 +766,11 @@ class PythonScopes(ast.NodeVisitor):
         outer = self._current_writes
         entries: list[_BodyEntry] = []
         self._entries[self.current] = entries
+        sources = self._sources.get(self.current.node)
         for statement in _scope_body(self.current):
-            self._current_writes = []
+            self._current_writes = (
+                _DEFERRED if sources and sources.get(len(entries)) is statement else []
+            )
             self.visit(statement)
             entries.append((statement, self._current_writes))
         self._current_writes = outer
@@ -719,7 +781,9 @@ class PythonScopes(ast.NodeVisitor):
             self.visit(ignore)
 
     def visit_Name(self, node: ast.Name) -> None:
-        if not isinstance(node.ctx, ast.Load) and self._current_writes is not None:
+        if not isinstance(node.ctx, ast.Load) and isinstance(
+            self._current_writes, list
+        ):
             self._current_writes.extend(_binding_writes(node))
         self.visit(node.ctx)
 
@@ -796,7 +860,7 @@ class PythonScopes(ast.NodeVisitor):
     def _function(self, node: FunctionNode) -> None:
         # The declaration and header write to the enclosing entry. Its body
         # gets a separate collector, including for a lambda.
-        if self._current_writes is not None:
+        if isinstance(self._current_writes, list):
             self._current_writes.extend(_node_binding_writes(node))
         for child in _binding_children(node):
             if child is getattr(node, "returns", None):
@@ -879,7 +943,7 @@ class PythonScopes(ast.NodeVisitor):
     def _visit_import_names(self, node: ast.Import | ast.ImportFrom) -> None:
         # Charge every alias to the node bound before retaining its spelling.
         self.generic_visit(node)
-        if self._current_writes is not None:
+        if isinstance(self._current_writes, list):
             self._current_writes.extend(_node_binding_writes(node))
 
     def _qualify_external_writes(self) -> None:
