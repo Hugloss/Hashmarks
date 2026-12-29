@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python scope construction reuses class declarations and header writes when the class and its immediately executing nested classes have no global declarations. Navigation diagnostics separate declarations, matching global bindings and rescans.
+
 - Python scope construction avoids a second walk for annotations without values while preserving expression writes and function-local bindings. Navigation diagnostics show annotation-only work by scope.
 
 - Python scope construction collects exception aliases during the original syntax visit. Navigation diagnostics separate handler clauses from the enclosing entries that supplied their writes or needed another walk.

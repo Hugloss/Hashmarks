@@ -45,7 +45,8 @@ def test_name_binding_depends_on_scope_and_value_without_losing_type_effects() -
     assert costs.annotation_only["function"].visitor_writes == 2
     assert len(syntax.annotation_only_targets) == 3
     assert len(syntax.annotation_roots) == 4
-    assert costs.rescanned_entries == costs.rescans["class_globals"].entries == 1
+    assert costs.rescanned_entries == 0
+    assert costs.classes.visitor_entries == 1
     assert "class_effect" not in json.dumps(costs.record())
 
 

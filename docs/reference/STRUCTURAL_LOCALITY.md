@@ -605,6 +605,7 @@ build entirely. A zero count says nothing about repository contents.
 | `rescan_seconds` | Elapsed time consuming those write streams, included in scope construction |
 | `rescans_by_reason` | Completed fallback walks grouped by their first trigger, omitted when none completed |
 | `comprehension_resumes` | Comprehension expressions after which the visitor resumed collecting enclosing writes in a completed scope build |
+| `class_globals` | Class visits, global declarations, matching bindings and enclosing entry outcomes, omitted when no class entry completed |
 | `annotation_only` | Annotations without values and their enclosing entries, grouped by scope kind and omitted when none completed |
 | `exception_handlers` | Handler clauses and their direct entries, omitted when no handler entry completed |
 | `visitor_from_export` | Direct module entries whose visitor write collection was supplied by exports |
@@ -662,7 +663,7 @@ alone cannot establish that a repository binding is absent.
 | --- | --- |
 | `comprehension` | The visitor cannot safely resume the enclosing list of writes after a comprehension |
 | `annotation_only` | An unexpected module or class annotation layout or target requires the full walk |
-| `class_globals` | A class body could publish global writes |
+| `class_globals` | A class or an immediately executing nested class declared a global |
 | `exception_handler` | A handler has an unexpected AST field layout |
 | `pattern_match` | Pattern captures require the ordered lexical walk |
 | `invalidated` | A deferred visitor entry lost its source before binding |
@@ -672,6 +673,32 @@ supplies writes without a rescan. Each entry counts once, so removing one
 trigger can reveal a later trigger in the same statement. The reason counts
 sum to `rescanned_entries`. Labels use fixed categories and native AST
 types, with custom types grouped as `other`.
+
+The **Class globals** section distinguishes classes that declare globals
+from classes with matching writes. In `python_scopes.class_globals`,
+`visits` counts class definitions. The following counts can overlap.
+
+- `with_declarations` counts classes with a `global` declaration in their
+  own suite, including conditional branches.
+- `with_nested_declarations` counts classes with such a declaration in
+  an immediately executing nested class, at any nesting depth. Method
+  bodies break this chain.
+- `with_global_writes` counts classes where at least one declared name
+  also has a binding in the completed class scope. `global_bindings` counts
+  distinct matching names per class. These static counts include
+  conditional and competing sites and do not establish runtime execution.
+
+The visitor keeps the class name and header writes in the enclosing
+entry when the completed body and its immediate class descendants have
+no global declarations. Otherwise a validated handoff or a full walk
+supplies the entry. This preserves the lexical rule that escaping writes
+precede the class name and header. A declaration alone can require this
+check even when there is no matching write.
+
+Class entry totals follow the same rules as the exception handlers below.
+For example, two classes in one `If` contribute two visits and one entry.
+`visitor_writes` counts all writes in collected entries, including class
+names. Use `global_bindings` to investigate global writes specifically.
 
 The **Annotation only** rows separate module, class and function scopes.
 In `python_scopes.annotation_only`, each scope kind has its own counters.

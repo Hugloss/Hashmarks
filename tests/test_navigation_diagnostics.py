@@ -557,6 +557,7 @@ def test_complete_function_writes_save_walks_without_changing_evidence(
         tmp_path,
         "service.py",
         "class Runner:\n"
+        "    global reserved\n"
         "    def perform(self): return 1\n"
         "    def run(self):\n"
         "        token = self.perform()\n"
@@ -632,7 +633,7 @@ def test_module_writes_reuse_preserves_profile_and_freshness(tmp_path: Path) -> 
     _write(
         tmp_path,
         "service.py",
-        "import impl\nflag: int\nclass Config: pass\ndef run(): return impl.send(42)\n",
+        "import impl\nflag: int\nclass Config: global reserved\ndef run(): return impl.send(42)\n",
     )
     _write(tmp_path, "impl.py", "def send(x): return x\n")
 
@@ -949,3 +950,82 @@ def test_annotation_rescan_diagnostics_preserve_navigation_and_freshness(
     )
     assert "Annotation only (class)  1 visited  1 named" in navigation_table(report)
     assert "hidden_field" not in json.dumps(report["diagnostics"])
+
+
+def test_class_global_diagnostics_keep_navigation_evidence_and_checks(
+    tmp_path: Path,
+) -> None:
+    import ast
+
+    from hashmarks.codemap import python_binding_scope as lexical
+    from hashmarks.codemap import python_function_fallback as fallback
+
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    _write(
+        tmp_path,
+        "caller.py",
+        "from service import produce\n"
+        "def run(value):\n"
+        "    class Outer:\n"
+        "        class Inner: pass\n"
+        "    return produce(value)\n",
+    )
+    visit = lexical.PythonScopes.visit_ClassDef
+
+    def require_walk(visitor: lexical.PythonScopes, node: ast.ClassDef) -> None:
+        visitor._require_walk(lexical._Missing.CLASS)
+        visit(visitor, node)
+
+    with patch.object(fallback, "_MAX_ENTRIES", 0):
+        with patch.object(lexical.PythonScopes, "visit_ClassDef", require_walk):
+            reference = _produce_profile(tmp_path)
+        report = _produce_profile(tmp_path)
+    assert reference["profile"] == report["profile"]
+    left, right = _read(reference), _read(report)
+    assert left["store_reads"] == right["store_reads"]
+    for field in ("checks", "digests"):
+        assert (
+            assert_object(left["reconciliation"])[field]
+            == assert_object(right["reconciliation"])[field]
+        )
+    before, after = (assert_object(r["python_scopes"]) for r in (left, right))
+    for field in ("nodes", "scopes", "bounded", "handler_lookups"):
+        assert before[field] == after[field]
+    assert before["rescanned_entries"] == 2 and after["rescanned_entries"] == 0
+    classes = assert_object(after["class_globals"])
+    assert classes["visits"] == classes["visitor_entries"] == 2
+    assert classes["with_declarations"] == classes["with_global_writes"] == 0
+    assert classes["rescans_by_reason"] == {}
+    assert (
+        assert_object(left["python_binding_writes"])["by_query"]
+        == assert_object(right["python_binding_writes"])["by_query"]
+    )
+    assert "Class globals  2 visited  0 with declarations" in navigation_table(report)
+    assert "Outer" not in json.dumps(after)
+
+
+def test_nested_class_write_invalidates_imported_caller_after_edit(
+    tmp_path: Path,
+) -> None:
+    _write(tmp_path, "service.py", "def produce(value): return value\n")
+    prefix = "from service import produce\nclass Outer:\n    class Inner:\n"
+    suffix = "def run(value): return produce(value)\n"
+
+    def callers(report: dict[str, object]) -> object:
+        (row,) = assert_records(assert_object(report["profile"])["targets"])
+        return assert_object(row["dimensions"])["target_exact_caller_count"]
+
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile
+        targets = ["service.py::produce"]
+        _write(tmp_path, "caller.py", prefix + "        produce = other\n" + suffix)
+        assert callers(profile(targets, result_mode="diagnostics")) == 1
+        _write(
+            tmp_path,
+            "caller.py",
+            prefix + "        global produce\n        produce = other\n" + suffix,
+        )
+        changed = profile(targets, result_mode="diagnostics")
+        assert _read(changed)["targets_reused"] is False
+        assert changed["profile"] == profile(targets)
+        assert callers(changed) == 0

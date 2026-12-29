@@ -105,6 +105,7 @@ class _RescanCosts:
 class _EntrySites:
     """Occurrences grouped by direct entry position during a single scope visit."""
 
+    classes: dict[int, tuple[int, int]] = field(default_factory=dict)
     handlers: dict[int, tuple[int, int]] = field(default_factory=dict)
     annotations: dict[int, tuple[int, int]] = field(default_factory=dict)
 
@@ -137,10 +138,10 @@ class _EntryCosts:
             else:
                 self.supplied_entries += 1
 
-    def record(self) -> dict[str, object]:
+    def record(self, *, named_key: str = "named") -> dict[str, object]:
         return {
             "visits": self.visits,
-            "named": self.named,
+            named_key: self.named,
             "visitor_entries": self.visitor_entries,
             "visitor_writes": self.visitor_writes,
             "visitor_empty": self.visitor_empty,
@@ -158,6 +159,10 @@ class _ScopeCosts:
     reused_entries: int = 0
     rescans: dict[str, _RescanCosts] = field(default_factory=dict)
     comprehension_resumes: int = 0
+    classes: _EntryCosts = field(default_factory=_EntryCosts)
+    nested_class_declarations: int = 0
+    writing_classes: int = 0
+    class_global_bindings: int = 0
     exception_handlers: _EntryCosts = field(default_factory=_EntryCosts)
     annotation_only: dict[str, _EntryCosts] = field(default_factory=dict)
     visitor_from_export: int = 0
@@ -208,6 +213,7 @@ class _ScopeCosts:
         self, entries: list[_BodyEntry], kind: str, sites: _EntrySites | None
     ) -> None:
         if sites is not None:
+            self.classes.record_entries(entries, sites.classes)
             self.exception_handlers.record_entries(entries, sites.handlers)
             if sites.annotations:
                 if kind not in self.annotation_only:
@@ -253,6 +259,13 @@ class _ScopeCosts:
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.classes.visits:
+            record["class_globals"] = {
+                **self.classes.record(named_key="with_declarations"),
+                "with_nested_declarations": self.nested_class_declarations,
+                "with_global_writes": self.writing_classes,
+                "global_bindings": self.class_global_bindings,
+            }
         if self.annotation_only:
             record["annotation_only"] = {
                 kind: row.record() for kind, row in sorted(self.annotation_only.items())
@@ -807,6 +820,7 @@ class PythonScopes(ast.NodeVisitor):
         self._entries: dict[PythonScope, list[_BodyEntry]] = {}
         self._current_writes: list[str] | _Missing = _Missing.DEFERRED
         self._resumes = 0
+        self._nested_class_globals: set[PythonScope] = set()
         # Bound methods belong to this visitor only. Drop them on every exit.
         self._handlers: dict[type[ast.AST], Callable[[ast.AST], None]] = {}
         costs = self._costs = _scope_costs.get()
@@ -821,13 +835,12 @@ class PythonScopes(ast.NodeVisitor):
         try:
             self.visit(tree)
             self._bind_scopes(tree, collector)
-            if costs is not None:
-                costs.comprehension_resumes += self._resumes
             self._qualify_scope_declarations()
             self._qualify_external_writes()
         finally:
             self._sources.clear()
             self._handlers.clear()
+            self._nested_class_globals.clear()
             self._costs = None
             if costs is not None:
                 self._entry_sites.clear()
@@ -873,6 +886,9 @@ class PythonScopes(ast.NodeVisitor):
                 self._costs.record_entries(
                     entries, scope.kind, self._entry_sites.get(scope)
                 )
+        if self._costs is not None:
+            self._costs.comprehension_resumes += self._resumes
+            self._costs.nested_class_declarations += len(self._nested_class_globals)
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -1091,13 +1107,25 @@ class PythonScopes(ast.NodeVisitor):
         self._function(node)
 
     def visit_ClassDef(self, node: ast.ClassDef) -> None:
-        # Immediate class bodies can publish globals through nested classes.
-        self._require_walk(_Missing.CLASS)
+        # Keep the declaration and header in their enclosing entry. Its list
+        # remains provisional until this entire class body has been visited.
+        if isinstance(self._current_writes, list):
+            self._current_writes.extend(_node_binding_writes(node))
         for child in _binding_children(node):
             self.visit(child)
         before = self._enter(node, "class", node.name)
         self._visit_body()
+        body = self.current
         self.current = before
+        if self._costs is not None:
+            self._note_site(self._entry_sites[before].classes, named=bool(body.globals))
+        if body.globals or body in self._nested_class_globals:
+            # The lexical walker emits escaping writes *before* the class
+            # name. Discard the whole prefix, propagating only through
+            # immediately enclosing class suites. A method breaks this chain.
+            self._require_walk(_Missing.CLASS)
+            if before.kind == "class":
+                self._nested_class_globals.add(before)
 
     def _comprehension(
         self, node: ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp
@@ -1166,7 +1194,11 @@ class PythonScopes(ast.NodeVisitor):
         for scope in self.scopes:
             if not scope.globals and not scope.nonlocals:
                 continue
-            for name in scope.globals & scope.bindings.keys():
+            written = scope.globals & scope.bindings.keys()
+            if self._costs is not None and scope.kind == "class" and written:
+                self._costs.writing_classes += 1
+                self._costs.class_global_bindings += len(written)
+            for name in written:
                 if scope.bindings[name].kind != "parameter":
                     self.root.external_writes = _record_scope_names(
                         self.root.external_writes, (name,)
