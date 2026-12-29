@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ast
 import json
-from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
@@ -35,7 +34,7 @@ from .python_exports import (
     python_export_bindings,
     python_function_scope_binds,
 )
-from .python_receiver import note_module_receiver
+from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
 from .structural_locality_measurement import LocalityReadReuse
@@ -664,7 +663,7 @@ class RepositoryStructure(ReadScopeOwner):
 
     @diagnostic_stage("target.call_resolution")
     def _resolve_call_target(
-        self, edge: Mapping[str, object], *, single: bool = False
+        self, edge: Mapping[str, object], *, group: ReceiverGroup | None = None
     ) -> LocalityCallTarget:
         target = str(edge.get("target") or "").strip()
         short = target.rsplit(".", 1)[-1]
@@ -681,7 +680,7 @@ class RepositoryStructure(ReadScopeOwner):
         line = locality_coordinate(edge.get("line") or 0)
         snapshot, scope = (
             self.imports._python_call_scope(
-                source_path, source_qualname, target, line, single=single
+                source_path, source_qualname, target, line, group=group
             )
             if source_row and source_row["language"] == "python"
             else (None, "uncertain")
@@ -722,13 +721,13 @@ class RepositoryStructure(ReadScopeOwner):
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = locality_symbol_id(row)
         refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
-        paths = Counter(str(ref["path"]) for ref in refs)
+        paths = receiver_groups(refs)
         self.reads.file_rows(paths)
         callers: dict[tuple[str, str], dict[str, object]] = {}
         unresolved: list[dict[str, object]] = []
         for ref in refs:
             resolved, candidates, uncertain, search = self._resolve_call_target(
-                ref, single=paths[str(ref["path"])] == 1
+                ref, group=paths[str(ref["path"])]
             )
             if resolved is None or locality_symbol_id(resolved) != target_id:
                 candidate_ids = list(candidates)

@@ -405,8 +405,26 @@ def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
     rows = _volume_rows(
         "Full call-resolution misses by receiver", inputs.get("by_receiver")
     )
+    rows.extend(
+        _volume_rows(
+            "Local binding misses by fallback reason",
+            inputs.get("local_binding_fallbacks"),
+        )
+    )
+    if inputs.get("group_proofs"):
+        rows.append(
+            f"  Local receiver proofs in multi-call groups  {inputs['group_proofs']}"
+        )
     proofs = inputs.get("function_proofs")
     if proofs:
+        later = cast("dict[str,int]", inputs.get("full_after_proof") or {})
+        if later:
+            limited = (
+                " (tracking limited)" if inputs.get("proof_tracking_limited") else ""
+            )
+            rows.append(
+                f"  Full parses after local proof  {later['misses']} misses  {later['bytes']} bytes{limited}"
+            )
         rows.append(
             "  Local receiver proofs from function syntax  "
             + _frequent_counts(proofs, 2)

@@ -18,6 +18,25 @@ ParseOrigin = Literal[
     "receiver_function",
 ]
 
+ReceiverFallback = Literal[
+    "outside_caller_group",
+    "reference_limit",
+    "snapshot_unavailable",
+    "indexed_source",
+    "unsupported_owner",
+    "owner_lookup",
+    "span_limit",
+    "over_half_file",
+    "source_bounds",
+    "cached_tree",
+    "function_shape",
+    "receiver_spelling",
+    "import_binding",
+    "expression_scope",
+    "binding_unproven",
+    "source_changed",
+]
+
 ReceiverKind = Literal[
     "parameter",
     "local_binding",
@@ -140,7 +159,13 @@ class ParseInputs:
         self.origin: ParseOrigin | None = None
         self.origins: dict[str, _Volume] = {}
         self.computed_receiver_proofs = 0
-        self.receiver: tuple[int, int] | None = None
+        self.fallback: ReceiverFallback = "outside_caller_group"
+        self.receiver: tuple[int, int, ReceiverFallback] | None = None
+        self.local_fallbacks: dict[str, _Volume] = {}
+        self.group_proofs = 0
+        self._proof_inputs: set[tuple[str, bytes]] = set()
+        self.later_full = _Volume()
+        self.proof_tracking_limited = False
         self.receivers: dict[str, _Volume] = {}
         self.function_proofs: Counter[str] = Counter()
         self.aggregate = _Summary()
@@ -152,12 +177,21 @@ class ParseInputs:
         self._uses = _ExportTrees()
         self._uses_by_size: dict[str, _ExportTrees] = {}
 
+    def track_proof(self, key: tuple[str, bytes]) -> None:
+        if len(self._proof_inputs) < _MAX_INPUTS and len(key[0]) <= 512:
+            self._proof_inputs.add(key)
+        elif key not in self._proof_inputs:
+            self.proof_tracking_limited = True
+
     def classify(self, kind: ReceiverKind) -> None:
         if self.receiver is None:
             return
         if kind not in self.receivers:
             self.receivers[kind] = _Volume()
-        self.receivers[kind].add(*self.receiver)
+        size, elapsed_ns, reason = self.receiver
+        self.receivers[kind].add(size, elapsed_ns)
+        if kind == "local_binding":
+            self.local_fallbacks.setdefault(reason, _Volume()).add(size, elapsed_ns)
         self.receiver = None
 
     def _repeat(self, key: tuple[str, bytes]) -> bool | None:
@@ -183,9 +217,11 @@ class ParseInputs:
             if export
             else self.origin or ("overlap" if phase == "overlap_analysis" else "other")
         )
+        if origin != "receiver_function" and key in self._proof_inputs:
+            self.later_full.add(size, elapsed_ns)
         if origin == "call_resolution":
             self.classify("unresolved")
-            self.receiver = size, elapsed_ns
+            self.receiver = size, elapsed_ns, self.fallback
         if origin not in self.origins:
             self.origins[origin] = _Volume()
         self.origins[origin].add(size, elapsed_ns)
@@ -229,6 +265,7 @@ class ParseInputs:
 
     def clear_keys(self) -> None:
         self._seen.clear()
+        self._proof_inputs.clear()
         self._trees.clear()
 
     def record(self) -> dict[str, object]:
@@ -246,6 +283,12 @@ class ParseInputs:
         return {
             "total": self.aggregate.record(),
             "by_receiver": {k: v.record() for k, v in sorted(self.receivers.items())},
+            "local_binding_fallbacks": {
+                k: v.record() for k, v in sorted(self.local_fallbacks.items())
+            },
+            "full_after_proof": self.later_full.record(),
+            "proof_tracking_limited": self.proof_tracking_limited,
+            "group_proofs": self.group_proofs,
             "function_proofs": dict(sorted(self.function_proofs.items())),
             "by_origin": {
                 name: row.record() for name, row in sorted(self.origins.items())

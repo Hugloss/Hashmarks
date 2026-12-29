@@ -534,15 +534,31 @@ describe the first call that needed syntax. They include `bare`, `self`,
 `imported_module`, `imported_member`, `module_binding`, `ambiguous` and
 `unresolved`. They reveal no receiver spelling and do not identify a callee.
 
-For a single reference from a path in the bounded caller search, a live
-source matching a successful indexed parse can supply a smaller input.
-A lookup limited to two rows must identify one top-level function. The
-function must end within 16,384 lines of the start of a member of at most
-1 MiB. Its input is capped at 16 KiB and half the member size. Only a
-positive parameter or write with unambiguous expression scope and no
-direct import can establish shadowing. A second live check must agree.
-Otherwise the ordinary resolver handles the call, including competing
-declarations, mixed scopes on one line and changed inputs.
+For up to four calls from one path in the bounded caller search, Hashmarks
+can parse one contiguous span from a live source matching the indexed parse.
+Each distinct owner needs a unique top-level function from a lookup limited
+to two rows. The span includes intervening code, ends within the first
+16,384 lines of a member of at most 1 MiB and cannot exceed 16 KiB or
+half the member size. Every call must have a positive parameter or write
+and unambiguous expression scope. Unrelated imports are allowed. A possible
+receiver import keeps the full resolver. Hashmarks retains only the checked
+call results and a weak reference to the snapshot for this group. Each call
+still requires its own live reads and visibility check.
+
+`inputs.local_binding_fallbacks` partitions the `local_binding` row by
+the first reason the group needed full syntax. Each row gives whole-file
+misses, input bytes and parser seconds. For example, `reference_limit`
+means more than four selected calls, `over_half_file` means the span
+exceeded half the file and `unsupported_owner` includes nested owners or
+unsupported receiver forms. One group member can explain another's miss.
+A fallback says nothing about whether a callee exists.
+
+`inputs.group_proofs` counts accepted calls in multi-call groups. It is
+a subset of the function proof counts. `inputs.full_after_proof` counts
+later whole-input parser misses, bytes and seconds for matching syntax
+keys in this observation, including identical content at different paths.
+Tracking covers up to 4,096 distinct keys. When `proof_tracking_limited`
+is true, the later-miss counts are lower bounds.
 
 `inputs.function_proofs` counts accepted checks by binding kind. The
 `receiver_function` origin counts parser misses including unsuccessful

@@ -20,7 +20,13 @@ from typing import TYPE_CHECKING, Any, get_args
 
 from .digest import FILE_DOMAIN, hash_bytes
 from .paths import absolute_file_path
-from .python_parse_inputs import ParseInputs, ParseOrigin, ReceiverKind, TreeConsumer
+from .python_parse_inputs import (
+    ParseInputs,
+    ParseOrigin,
+    ReceiverFallback,
+    ReceiverKind,
+    TreeConsumer,
+)
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -231,26 +237,35 @@ _source_trees: ContextVar[_SourceTrees | None] = ContextVar(
 
 
 _PARSE_ORIGINS = get_args(ParseOrigin)
+_FALLBACKS = get_args(ReceiverFallback)
 _RECEIVER_KINDS = get_args(ReceiverKind)
 
 
 @contextmanager
-def observe_parse_origin(origin: ParseOrigin) -> Iterator[None]:
+def observe_parse_origin(
+    origin: ParseOrigin, *, fallback: ReceiverFallback = "outside_caller_group"
+) -> Iterator[None]:
     """Attribute misses only to the requesting operation, never to a path."""
     trees = _source_trees.get()
     if trees is None or not trees.active or trees.costs is None:
         yield
         return
     inputs = trees.costs.inputs
-    previous = inputs.origin
+    previous = inputs.origin, inputs.fallback
+    inputs.fallback = fallback if fallback in _FALLBACKS else "outside_caller_group"
     inputs.origin = origin if origin in _PARSE_ORIGINS else None
     try:
         yield
     finally:
-        inputs.origin = previous
+        inputs.origin, inputs.fallback = previous
 
 
-def note_receiver(kind: ReceiverKind, *, function: bool = False) -> None:
+def note_receiver(
+    kind: ReceiverKind,
+    *,
+    function: tuple[str, bytes] | None = None,
+    grouped: bool = False,
+) -> None:
     """Attribute a pending named miss once, or count a verified shortcut."""
     trees = _source_trees.get()
     if trees is not None and trees.active and trees.costs is not None:
@@ -258,7 +273,9 @@ def note_receiver(kind: ReceiverKind, *, function: bool = False) -> None:
         if kind not in _RECEIVER_KINDS:
             return
         if function:
+            inputs.track_proof(function)
             inputs.function_proofs[kind] += 1
+            inputs.group_proofs += int(grouped)
         else:
             inputs.classify(kind)
 
@@ -813,24 +830,27 @@ class PythonSourceSnapshot:
         """Bind an indexed observation to these exact, unnormalized UTF-8 bytes."""
         return hash_bytes(self._text.encode("utf-8"), domain=FILE_DOMAIN).hash
 
-    def function_source(self, start: int, end: int) -> str | None:
+    def function_source(
+        self, start: int, end: int
+    ) -> tuple[str | None, ReceiverFallback | None]:
         """Slice indexed lines from this snapshot using universal newlines."""
         self._check_grammar()
         trees = _source_trees.get()
         if trees is not None and (self._syntax_key[0], self._text) in trees.entries:
-            return None
+            return None, "cached_tree"
         if not 1 <= start <= end <= 16384 or self.size_bytes > 1024 * 1024:
-            return None
+            return None, "source_bounds"
         text = self._text.replace("\r\n", "\n").replace("\r", "\n")
         lines = text.split("\n", end)
         if end > len(lines):
-            return None
+            return None, "source_bounds"
         part = "\n".join(lines[start - 1 : end])
-        if len(part) > 16384 or len(part.encode("utf-8")) > min(
-            16384, self.size_bytes // 2
-        ):
-            return None
-        return part
+        size = len(part.encode("utf-8")) if len(part) <= 16384 else len(part)
+        if not size or size > 16384:
+            return None, "span_limit"
+        if size > self.size_bytes // 2:
+            return None, "over_half_file"
+        return part, None
 
     def may_spell_binding(self, name: str) -> bool:
         """A conservative prefilter, never evidence of a binding or its absence."""

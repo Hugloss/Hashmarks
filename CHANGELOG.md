@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation diagnostics explain why local Python receivers need full files and measure subsequent full parses. Up to four calls can share a bounded function span while keeping per-call freshness and ambiguity checks.
+
 - Navigation diagnostics break down named Python call parses by receiver. A verified function can establish local shadowing with a smaller parser input while retaining live source checks.
 
 - Navigation diagnostics group Python parse misses by requesting operation. Computed receivers can reuse a verified indexed scope after a live source check.
