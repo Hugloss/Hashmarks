@@ -444,9 +444,9 @@ def test_shape_encoding_preserves_node_budget(size: int) -> None:
 def test_complete_native_body_text_is_exact(source: str) -> None:
     block = parse_python_ast(source)
     expected = ast.dump(block).encode()
-    rendered = shape.try_body_dump(block)
+    rendered = shape.try_body_dump(block, shape._BodyShape(None).field)
     if renderer._ENABLED:
-        assert rendered is not None and rendered.encode() == expected
+        assert rendered is not None and rendered[0].encode() == expected
     else:
         assert rendered is None
 
@@ -476,7 +476,7 @@ def test_uncertain_syntax_declines_the_entire_block() -> None:
     vars(reordered)["_fields"] = ("ctx", "id")
     for item in (partial, reordered, CustomName(id="x", ctx=ast.Load())):
         block = ast.Module(body=[ast.Pass(), ast.Expr(value=item)], type_ignores=[])
-        assert shape.try_body_dump(block) is None
+        assert shape.try_body_dump(block, shape._BodyShape(None).field) is None
 
 
 @pytest.mark.skipif(not renderer._ENABLED, reason="fast path needs CPython 3.14")
@@ -502,7 +502,8 @@ def test_qualified_shape_walk_avoids_field_iterators(
         raise AssertionError("qualified walk must not rediscover fields")
 
     monkeypatch.setattr(ast, "iter_fields", refuse)
-    assert shape._BodyShape(bindings, qualified=True).value(block) == expected
+    rendered = shape.try_body_dump(block, shape._BodyShape(bindings).field)
+    assert rendered is not None and rendered[1] == expected
 
 
 def test_shape_walk_falls_back_when_renderer_declines() -> None:
@@ -556,7 +557,12 @@ def test_deep_fallback_preserves_generic_recursion_budget(depth: int) -> None:
     expr = "f(" * 60 + "a" + "()" * depth + ")" * 60
     node = parse_python_ast(f"def run(a):\n    b = {expr}\n    return b\n").body[0]
     assert isinstance(node, ast.FunctionDef)
-    assert shape.try_body_dump(ast.Module(body=node.body, type_ignores=[])) is None
+    assert (
+        shape.try_body_dump(
+            ast.Module(body=node.body, type_ignores=[]), shape._BodyShape(None).field
+        )
+        is None
+    )
     expected = _reference_observe(node)
     assert expected.exact is not None
     assert shape.observe_python_body(node) == expected
@@ -574,7 +580,7 @@ def test_shape_qualification_is_local_to_each_body() -> None:
     assert isinstance(node, ast.FunctionDef)
     expected = _reference_observe(node)
     assert expected.normalization == "literal-normalized"
-    original = shape._BodyShape.qualified_value
+    original = shape._BodyShape.value
     blocks = []
 
     def record(walker: shape._BodyShape, value: object) -> object:
@@ -582,9 +588,50 @@ def test_shape_qualification_is_local_to_each_body() -> None:
             blocks.append(value)
         return original(walker, value)
 
-    with patch.object(shape._BodyShape, "qualified_value", record):
+    with patch.object(shape._BodyShape, "value", record):
         assert shape.observe_python_body(node) == expected
         with patch.object(shape, "try_body_dump", return_value=None):
             assert shape.observe_python_body(node) == expected
         assert shape.observe_python_body(node) == expected
-    assert len(blocks) == (2 if renderer._ENABLED else 0)
+    # Only the forced fallback may run a second whole-block traversal on 3.14.
+    assert len(blocks) == (1 if renderer._ENABLED else 3)
+
+
+@pytest.mark.skipif(
+    not renderer._ENABLED, reason="combined traversal needs CPython 3.14"
+)
+@pytest.mark.parametrize(
+    "source",
+    [
+        "def f(x):\n    a = x + 1\n    return a",
+        "def f(α):\n    β = α + 42\n    return β",
+        "def f(obj):\n    obj.child.x = obj.run()\n    del obj.child.y\n    return obj.x",
+        "def f(items):\n    a = [i.label for i in items]\n    return a",
+        "def f(x):\n    try:\n        return x(**{})\n    except ValueError as exc:\n        raise exc",
+        "def f(x):\n    try:\n        return {**x}\n    except:\n        return",
+        "def f():\n    x = None\n    return x, [], {}, (), u'tag', b'bytes'",
+    ],
+)
+def test_combined_output_preserves_omissions_and_order(source: str) -> None:
+    node = parse_python_ast(source).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    block = ast.Module(body=node.body, type_ignores=[])
+    facts = shape._bounded_body_facts(block, 512)
+    bindings = (
+        None
+        if facts.has_comprehension
+        else facts.bindings(tuple(shape._arguments(node)))
+    )
+    pair = shape.try_body_dump(block, shape._BodyShape(bindings).field)
+    assert pair == (ast.dump(block), _GenericShape(bindings).value(block))
+    assert shape.observe_python_body(node) == _reference_observe(node)
+
+
+def test_combined_walk_discards_partial_output_before_fallback() -> None:
+    node = parse_python_ast("def f(x):\n    a = x + 123\n    return a").body[0]
+    assert isinstance(node, ast.FunctionDef)
+    expected = _reference_observe(node)
+    with patch.object(shape._BodyShape, "field", side_effect=ValueError):
+        observed = shape.observe_python_body(node)
+    assert observed.exact == expected.exact and observed.exact is not None
+    assert observed.shape is None and observed.shape_state == "syntax-limit"

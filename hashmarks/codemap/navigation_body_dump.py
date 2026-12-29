@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import ast
 import sys
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from types import MappingProxyType
 
 _ENABLED = sys.implementation.name == "cpython" and sys.version_info[:2] == (3, 14)
@@ -38,47 +38,73 @@ def _context(node: ast.expr_context) -> str:
     return type(node).__name__ + "()"
 
 
-def _sequence(items: Sequence[object], depth: int) -> str:
+_Field = Callable[[ast.AST, str, object], object]
+_Rendered = tuple[str, object]
+
+
+def _sequence(items: Sequence[object], depth: int, field: _Field) -> _Rendered:
     if type(items) is not list:
         raise _UseNative
-    return "[" + ", ".join(_render(item, depth) for item in items) + "]"
+    texts = []
+    values = []
+    for item in items:
+        text, value = _render(item, depth, field)
+        texts.append(text)
+        values.append(value)
+    return "[" + ", ".join(texts) + "]", tuple(values)
 
 
-def _call(node: ast.Call, depth: int) -> str:
-    func = _render(node.func, depth)
+def _call(node: ast.Call, depth: int, field: _Field) -> _Rendered:
+    func, callee = _render(node.func, depth, field)
     if type(node.args) is not list or type(node.keywords) is not list:
         raise _UseNative
-    args = ", args=" + _sequence(node.args, depth) if node.args else ""
-    keywords = ", keywords=" + _sequence(node.keywords, depth) if node.keywords else ""
-    return f"Call(func={func}{args}{keywords})"
+    args, positional = _sequence(node.args, depth, field) if node.args else ("", ())
+    kwargs, named = (
+        _sequence(node.keywords, depth, field) if node.keywords else ("", ())
+    )
+    if args:
+        args = ", args=" + args
+    if kwargs:
+        kwargs = ", keywords=" + kwargs
+    return f"Call(func={func}{args}{kwargs})", (
+        "Call",
+        (("func", callee), ("args", positional), ("keywords", named)),
+    )
 
 
-def _fields(node: ast.AST, depth: int) -> str:
+def _fields(node: ast.AST, depth: int, field: _Field) -> _Rendered:
     parts: list[str] = []
-    for field in node._fields:
-        child = getattr(node, field)
+    values: list[tuple[str, object]] = []
+    for name in node._fields:
+        child = getattr(node, name)
         if child is None:
-            # Required None (e.g. case None) must never be treated as absent.
-            if getattr(type(node), field, _UseNative) is not None:
+            if getattr(type(node), name, _UseNative) is not None:
                 raise _UseNative
+            # The dump omits optional fields. The ordered shape retains them.
+            values.append((name, field(node, name, child)))
             continue
         if type(child) is list:
             if not child:
+                values.append((name, ()))
                 continue
-            text = _sequence(child, depth)
+            text, value = _sequence(child, depth, field)
         else:
-            text = _render(child, depth)
-        parts.append(field + "=" + text)
-    return type(node).__name__ + "(" + ", ".join(parts) + ")"
+            text, value = _render(child, depth, field)
+            if not isinstance(child, ast.AST):
+                value = field(node, name, child)
+        parts.append(name + "=" + text)
+        values.append((name, value))
+    kind = type(node).__name__
+    return kind + "(" + ", ".join(parts) + ")", (kind, tuple(values))
 
 
-def _scalar(value: object) -> str:
+def _scalar(value: object) -> _Rendered:
     if type(value) not in _SCALARS:
         raise _UseNative
-    return repr(value)
+    return repr(value), value
 
 
-def _render(node: object, depth: int) -> str:
+def _render(node: object, depth: int, field: _Field) -> _Rendered:
     if depth > _MAX_DEPTH:
         raise _UseNative
     if not isinstance(node, ast.AST):
@@ -86,22 +112,42 @@ def _render(node: object, depth: int) -> str:
     if node._fields is not _LAYOUTS.get(type(node)):
         raise _UseNative
     if type(node) is ast.Name and type(node.id) is str:
-        return f"Name(id={node.id!r}, ctx={_context(node.ctx)})"
+        return f"Name(id={node.id!r}, ctx={_context(node.ctx)})", (
+            "Name",
+            (
+                ("id", field(node, "id", node.id)),
+                ("ctx", (type(node.ctx).__name__, ())),
+            ),
+        )
     if (
         type(node) is ast.Constant
         and node.kind is None
         and type(node.value) in _SCALARS
     ):
-        return f"Constant(value={node.value!r})"
+        return f"Constant(value={node.value!r})", (
+            "Constant",
+            (("value", field(node, "value", node.value)), ("kind", None)),
+        )
     if type(node) is ast.Attribute and type(node.attr) is str:
-        return f"Attribute(value={_render(node.value, depth + 1)}, attr={node.attr!r}, ctx={_context(node.ctx)})"
+        text, receiver = _render(node.value, depth + 1, field)
+        return (
+            f"Attribute(value={text}, attr={node.attr!r}, ctx={_context(node.ctx)})",
+            (
+                "Attribute",
+                (
+                    ("value", receiver),
+                    ("attr", node.attr),
+                    ("ctx", (type(node.ctx).__name__, ())),
+                ),
+            ),
+        )
     if type(node) is ast.Call:
-        return _call(node, depth + 1)
-    return _fields(node, depth + 1)
+        return _call(node, depth + 1, field)
+    return _fields(node, depth + 1, field)
 
 
-def try_body_dump(block: ast.Module) -> str | None:
-    """Return exact native text when qualified, otherwise request ast.dump."""
+def try_body_dump(block: ast.Module, field: _Field) -> _Rendered | None:
+    """Emit text and ordered shape together or decline the whole block."""
     if not _ENABLED or sys.getrecursionlimit() < 1000:
         return None
     # Leave ample headroom for the original dumper at every admitted depth.
@@ -112,6 +158,6 @@ def try_body_dump(block: ast.Module) -> str | None:
     else:
         return None
     try:
-        return _render(block, 0)
+        return _render(block, 0, field)
     except (_UseNative, AttributeError, RecursionError, ValueError):
         return None
