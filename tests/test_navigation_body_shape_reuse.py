@@ -549,3 +549,42 @@ def test_exact_rendering_stays_after_the_body_bound(size: int) -> None:
         result = shape.observe_python_body(node)
     assert result == expected and result.node_count == size
     assert render.call_count == int(size == 512)
+
+
+@pytest.mark.parametrize("depth", [200, 220, 240])
+def test_deep_fallback_preserves_generic_recursion_budget(depth: int) -> None:
+    expr = "f(" * 60 + "a" + "()" * depth + ")" * 60
+    node = parse_python_ast(f"def run(a):\n    b = {expr}\n    return b\n").body[0]
+    assert isinstance(node, ast.FunctionDef)
+    assert shape.try_body_dump(ast.Module(body=node.body, type_ignores=[])) is None
+    expected = _reference_observe(node)
+    assert expected.exact is not None
+    assert shape.observe_python_body(node) == expected
+
+
+def test_shape_qualification_is_local_to_each_body() -> None:
+    node = parse_python_ast(
+        "def f(items, api):\n"
+        "    try:\n"
+        "        result = [api.fetch(*args, key=x) for x in items]\n"
+        "    except LookupError as exc:\n"
+        "        result = api.handle(exc)\n"
+        "    return result\n"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    expected = _reference_observe(node)
+    assert expected.normalization == "literal-normalized"
+    original = shape._BodyShape.qualified_value
+    blocks = []
+
+    def record(walker: shape._BodyShape, value: object) -> object:
+        if isinstance(value, ast.Module):
+            blocks.append(value)
+        return original(walker, value)
+
+    with patch.object(shape._BodyShape, "qualified_value", record):
+        assert shape.observe_python_body(node) == expected
+        with patch.object(shape, "try_body_dump", return_value=None):
+            assert shape.observe_python_body(node) == expected
+        assert shape.observe_python_body(node) == expected
+    assert len(blocks) == (2 if renderer._ENABLED else 0)
