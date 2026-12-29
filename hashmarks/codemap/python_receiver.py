@@ -1,17 +1,21 @@
-"""Bounded local receiver checks over a single indexed function."""
+"""Bounded local receiver checks over a bounded range of indexed functions."""
 
 from __future__ import annotations
 
 import ast
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
+from weakref import ref
 
 from hashmarks.python_ast_cache import (
     note_receiver,
     observe_parse_origin,
     parse_python_ast,
 )
+from hashmarks.python_parse_inputs import ReceiverFallback
 
 from .python_exports import _arguments_bind, _binding_writes, python_body_call_scope
+from .structural_locality_model import locality_coordinate
 
 if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonSourceSnapshot
@@ -46,85 +50,161 @@ def note_scope(target: str, scope: str) -> None:
         note_receiver("ambiguous")
 
 
-def receiver_function(
-    imports: RepositoryImports,
-    path: str,
-    source: PythonSourceSnapshot,
-    owner: str,
-    line: int,
-    root: str,
-) -> tuple[ast.FunctionDef | ast.AsyncFunctionDef, int] | None:
-    rows = imports.store.visible_symbol_candidates(owner, path=path, limit=2)
-    if len(rows) != 1 or rows[0]["qualname"] != owner or rows[0]["kind"] != "function":
-        return None
-    start, end = rows[0]["start_line"], rows[0]["end_line"]
-    text = source.function_source(start, end) if start <= line <= end else None
-    # These spelling checks only decline the optimization. Successful
-    # local evidence always requires the complete native function AST.
-    if (
-        not text
-        or "import" in text
-        or text.count(root) < 2
-        or not text.startswith(("def ", "async def "))
-    ):
-        return None
-    fn = _parse_function(text)
-    if fn is None:
-        return None
-    if fn.name != owner or fn.lineno != 1 or fn.end_lineno != end - start + 1:
-        return None
-    return fn, line - start + 1
+_Call = tuple[str, str, int]
+_Kind = Literal["local_binding", "parameter"]
+_Function = ast.FunctionDef | ast.AsyncFunctionDef
+_MAX_CALLS = 4
 
 
-def _parse_function(text: str) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
-    try:
-        with observe_parse_origin("receiver_function"):
-            tree = parse_python_ast(text, retain_on_miss=False)
-    except (SyntaxError, ValueError, RecursionError):
-        return None
-    if len(tree.body) == 1 and isinstance(
-        tree.body[0], (ast.FunctionDef, ast.AsyncFunctionDef)
-    ):
-        return tree.body[0]
-    return None
+@dataclass
+class ReceiverGroup:
+    """One path in the selected caller prefix. Never retain a tree or a file."""
+
+    calls: list[_Call] = field(default_factory=list)
+    reason: ReceiverFallback = "reference_limit"
+    snapshot: ref[PythonSourceSnapshot] | None = None
+    proofs: dict[_Call, _Kind] = field(default_factory=dict)
+
+
+def receiver_groups(refs: list[dict[str, object]]) -> dict[str, ReceiverGroup]:
+    groups: dict[str, ReceiverGroup] = {}
+    for row in refs:
+        path = str(row["path"])
+        if path not in groups:
+            groups[path] = ReceiverGroup()
+        calls = groups[path].calls
+        if len(calls) <= _MAX_CALLS:
+            calls.append(
+                (
+                    str(row.get("source") or ""),
+                    str(row.get("target") or "").strip(),
+                    locality_coordinate(row.get("line") or 0),
+                )
+            )
+    return groups
 
 
 def local_receiver(
     imports: RepositoryImports,
     path: str,
     source: PythonSourceSnapshot,
-    owner: str,
-    target: str,
-    line: int,
-) -> Literal["local_binding", "parameter"] | None:
-    root, sep, _ = target.partition(".")
-    if (
-        not sep
-        or not owner.isidentifier()
-        or root in {"self", "cls"}
-        or not root.isidentifier()
-    ):
+    call: _Call,
+    group: ReceiverGroup,
+) -> _Kind | None:
+    if not group.calls or len(group.calls) > _MAX_CALLS:
         return None
     if not path.endswith(".py") or not imports._indexed_python_source(path, source):
+        group.reason = "indexed_source"
         return None
-    result = receiver_function(imports, path, source, owner, line, root)
-    if result is None:
-        return None
-    fn, relative = result
-    return _local_binding(fn, root, relative)
-
-
-def _local_binding(
-    fn: ast.FunctionDef | ast.AsyncFunctionDef, root: str, relative: int
-) -> Literal["local_binding", "parameter"] | None:
-    # Match the ordinary expression-scope and function-import owners. Only
-    # prove local shadowing, never infer a binding from a missing write.
-    if any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in fn.body):
-        return None
-    if python_body_call_scope(fn.body, root, relative) != "outer":
-        return None
-    if _arguments_bind(fn.args, root):
-        return "parameter"
-    if any(root in _binding_writes(stmt) for stmt in fn.body):
-        return "local_binding"
+    if group.snapshot is None:
+        reason = _prepare(imports, path, source, group)
+        if reason is not None:
+            group.reason = reason
+            return None
+    if group.snapshot is not None:
+        if group.snapshot() is source:
+            return group.proofs.get(call)
+        group.reason = "source_changed"
     return None
+
+
+def _prepare(
+    imports: RepositoryImports,
+    path: str,
+    source: PythonSourceSnapshot,
+    group: ReceiverGroup,
+) -> ReceiverFallback | None:
+    spans: dict[str, tuple[int, int]] = {}
+    for owner, target, line in group.calls:
+        root, sep, _ = target.partition(".")
+        if (
+            not sep
+            or not owner.isidentifier()
+            or root in {"self", "cls"}
+            or not root.isidentifier()
+        ):
+            return "unsupported_owner"
+        if owner not in spans:
+            rows = imports.store.visible_symbol_candidates(owner, path=path, limit=2)
+            if (
+                len(rows) != 1
+                or rows[0]["qualname"] != owner
+                or rows[0]["kind"] != "function"
+            ):
+                return "owner_lookup"
+            spans[owner] = rows[0]["start_line"], rows[0]["end_line"]
+        start, end = spans[owner]
+        if not start <= line <= end:
+            return "owner_lookup"
+    return _slice(source, group, spans)
+
+
+def _slice(
+    source: PythonSourceSnapshot,
+    group: ReceiverGroup,
+    spans: dict[str, tuple[int, int]],
+) -> ReceiverFallback | None:
+    start = min(a for a, _ in spans.values())
+    end = max(b for _, b in spans.values())
+    text, reason = source.function_source(start, end)
+    if not text:
+        return reason or "function_shape"
+    if not text.startswith(("def ", "async def ")):
+        return "function_shape"
+    if any(text.count(target.partition(".")[0]) < 2 for _, target, _ in group.calls):
+        return "receiver_spelling"
+    return _prove(source, group, spans, start, text)
+
+
+def _prove(
+    source: PythonSourceSnapshot,
+    group: ReceiverGroup,
+    spans: dict[str, tuple[int, int]],
+    start: int,
+    text: str,
+) -> ReceiverFallback | None:
+    try:
+        with observe_parse_origin("receiver_function"):
+            tree = parse_python_ast(text, retain_on_miss=False)
+    except (SyntaxError, ValueError, RecursionError):
+        return "function_shape"
+    functions = {
+        fn.name: fn
+        for fn in tree.body
+        if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and fn.end_lineno
+        and spans.get(fn.name) == (start + fn.lineno - 1, start + fn.end_lineno - 1)
+    }
+    proofs: dict[_Call, _Kind] = {}
+    for call in group.calls:
+        owner, target, line = call
+        fn = functions.get(owner)
+        if fn is None:
+            return "function_shape"
+        root = target.partition(".")[0]
+        if _import_may_bind(fn, root):
+            return "import_binding"
+        if python_body_call_scope(fn.body, root, line - start + 1) != "outer":
+            return "expression_scope"
+        if _arguments_bind(fn.args, root):
+            proofs[call] = "parameter"
+        elif any(root in _binding_writes(stmt) for stmt in fn.body):
+            proofs[call] = "local_binding"
+        else:
+            return "binding_unproven"
+    group.proofs = proofs
+    group.snapshot = ref(source)
+    return None
+
+
+def _import_may_bind(fn: _Function, root: str) -> bool:
+    # The full resolver only inspects imports when a direct import exists.
+    # In that case also check conditional and nested aliases conservatively.
+    if not any(isinstance(n, (ast.Import, ast.ImportFrom)) for n in fn.body):
+        return False
+    return any(
+        alias.name == "*" or (alias.asname or alias.name.split(".")[0]) == root
+        for node in ast.walk(fn)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    )

@@ -46,7 +46,7 @@ from .python_exports import (
     share_binding_writes,
     static_all_exports,
 )
-from .python_receiver import local_receiver, note_scope
+from .python_receiver import ReceiverGroup, local_receiver, note_scope
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -445,7 +445,7 @@ class RepositoryImports:
         owner: str,
         target: str,
         line: int,
-        single: bool,
+        group: ReceiverGroup | None,
     ) -> tuple[PythonAstSnapshot | None, str]:
         source = inputs.source(self.files, path)
         computed = target.startswith("<expression>.")
@@ -454,8 +454,12 @@ class RepositoryImports:
         if computed and self._computed_scope_proven(path, source, owner):
             note_computed_receiver_proof()
             return None, "outer"
-        if single and not computed and inputs.snapshots.get(path) is source:
-            kind = local_receiver(self, path, source, owner, target, line)
+        if group is not None and not computed:
+            kind = None
+            if inputs.snapshots.get(path) is source:
+                kind = local_receiver(self, path, source, (owner, target, line), group)
+            else:
+                group.reason = "snapshot_unavailable"
             # Qualified resolution rereads the source before deciding the
             # root binding. Preserve that live check even on a local proof.
             if (
@@ -463,15 +467,26 @@ class RepositoryImports:
                 and inputs.source(self.files, path) is source
                 and self.files.decide(path).evidence_visibility.value == "source"
             ):
-                note_receiver(kind, function=True)
+                note_receiver(
+                    kind, function=source.syntax_key, grouped=len(group.calls) > 1
+                )
                 return None, "local"
+            if kind:
+                group.reason = "source_changed"
         with observe_parse_origin(
-            "computed_receiver" if computed else "call_resolution"
+            "computed_receiver" if computed else "call_resolution",
+            fallback=group.reason if group else "outside_caller_group",
         ):
             return source.parsed, ""
 
     def _python_call_scope(
-        self, path: str, owner: str, target: str, line: int, *, single: bool = False
+        self,
+        path: str,
+        owner: str,
+        target: str,
+        line: int,
+        *,
+        group: ReceiverGroup | None = None,
     ) -> tuple[PythonAstSnapshot | None, str]:
         """Keep the live read even when the indexed callable suffices."""
         note_receiver("unresolved")  # Close any prior, unclassified request.
@@ -479,7 +494,7 @@ class RepositoryImports:
         try:
             if inputs is not None and inputs.active:
                 snapshot, scope = self._call_syntax(
-                    inputs, path, owner, target, line, single
+                    inputs, path, owner, target, line, group
                 )
                 if snapshot is None:
                     return None, scope
