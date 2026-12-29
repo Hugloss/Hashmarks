@@ -411,6 +411,11 @@ def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
             inputs.get("local_binding_fallbacks"),
         )
     )
+    if groups := inputs.get("half_file_groups"):
+        rows.append("  Spans over half the file  " + _frequent_counts(groups, 3))
+        rows.append(
+            f"  Local receiver proofs from separate spans  {inputs.get('disjoint_proofs', 0)}"
+        )
     if inputs.get("group_proofs"):
         rows.append(
             f"  Local receiver proofs in multi-call groups  {inputs['group_proofs']}"

@@ -468,7 +468,10 @@ class RepositoryImports:
                 and self.files.decide(path).evidence_visibility.value == "source"
             ):
                 note_receiver(
-                    kind, function=source.syntax_key, grouped=len(group.calls) > 1
+                    kind,
+                    function=source.syntax_key,
+                    grouped=len(group.calls) > 1,
+                    disjoint=group.disjoint,
                 )
                 return None, "local"
             if kind:

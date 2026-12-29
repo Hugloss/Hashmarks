@@ -16,6 +16,7 @@ ParseOrigin = Literal[
     "computed_receiver",
     "call_resolution",
     "receiver_function",
+    "receiver_disjoint",
 ]
 
 ReceiverFallback = Literal[
@@ -27,6 +28,8 @@ ReceiverFallback = Literal[
     "owner_lookup",
     "span_limit",
     "over_half_file",
+    "combined_over_half",
+    "overlapping_spans",
     "source_bounds",
     "cached_tree",
     "function_shape",
@@ -163,6 +166,8 @@ class ParseInputs:
         self.receiver: tuple[int, int, ReceiverFallback] | None = None
         self.local_fallbacks: dict[str, _Volume] = {}
         self.group_proofs = 0
+        self.half_file_groups: Counter[str] = Counter()
+        self.disjoint_proofs = 0
         self._proof_inputs: set[tuple[str, bytes]] = set()
         self.later_full = _Volume()
         self.proof_tracking_limited = False
@@ -217,7 +222,10 @@ class ParseInputs:
             if export
             else self.origin or ("overlap" if phase == "overlap_analysis" else "other")
         )
-        if origin != "receiver_function" and key in self._proof_inputs:
+        if (
+            origin not in {"receiver_function", "receiver_disjoint"}
+            and key in self._proof_inputs
+        ):
             self.later_full.add(size, elapsed_ns)
         if origin == "call_resolution":
             self.classify("unresolved")
@@ -288,6 +296,8 @@ class ParseInputs:
             },
             "full_after_proof": self.later_full.record(),
             "proof_tracking_limited": self.proof_tracking_limited,
+            "half_file_groups": dict(sorted(self.half_file_groups.items())),
+            "disjoint_proofs": self.disjoint_proofs,
             "group_proofs": self.group_proofs,
             "function_proofs": dict(sorted(self.function_proofs.items())),
             "by_origin": {

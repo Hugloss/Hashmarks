@@ -18,6 +18,7 @@ from hashmarks.python_ast_cache import (
     clear_ast_cache,
     observe_parse_costs,
     python_ast_session,
+    read_python_source,
 )
 
 _PATH = "client.py"
@@ -209,7 +210,23 @@ def test_same_size_edit_between_receiver_reads_discards_proof(tmp_path: Path) ->
             "expression_scope",
         ),
         ("def other(client):\n" + "    client.save()\n" * 4, "reference_limit"),
-        (_PADDING * 2 + "def other(client): return client.save()\n", "over_half_file"),
+        (_PADDING * 2 + "def other(client): return client.save()\n", None),
+        (
+            _PADDING * 2
+            + "async def other():\n    import lib as client\n    client.save()\n",
+            "import_binding",
+        ),
+        (
+            _PADDING * 2
+            + "def other(client): return client.save(), (lambda client: client.save())(1)\n",
+            "expression_scope",
+        ),
+        (
+            "def other(client):\n"
+            + "    # repeated padding\n" * 65
+            + "    client.save()\n",
+            "combined_over_half",
+        ),
     ],
 )
 def test_group_proofs_require_every_call_to_qualify(
@@ -241,16 +258,31 @@ def test_group_proofs_require_every_call_to_qualify(
         assert "Local binding misses by fallback reason" in navigation_table(result)
     else:
         assert not reasons and inputs["group_proofs"] == 2
-        trial = assert_object(assert_object(inputs["by_origin"])["receiver_function"])
-        assert trial["misses"] == 1
+        origins = assert_object(inputs["by_origin"])
+        if tail.startswith(_PADDING):
+            trial = assert_object(origins["receiver_disjoint"])
+            assert trial["misses"] == 2
+            assert inputs["disjoint_proofs"] == 2
+            assert inputs["half_file_groups"] == {"separate_fit": 1}
+            assert "Local receiver proofs from separate spans  2" in navigation_table(
+                result
+            )
+        else:
+            assert assert_object(origins["receiver_function"])["misses"] == 1
         assert "multi-call groups  2" in navigation_table(result)
 
 
 @pytest.mark.parametrize("edit", [True, False])
-def test_group_checks_live_source_for_every_call(tmp_path: Path, edit: bool) -> None:
+@pytest.mark.parametrize("separate", [False, True])
+def test_group_checks_live_source_for_every_call(
+    tmp_path: Path, edit: bool, separate: bool
+) -> None:
     source = _LOCAL + "    client.save()\n" + _PADDING
+    if separate:
+        source = _LOCAL + _PADDING + _LOCAL.replace("run", "later")
     _write(tmp_path, _PATH, source)
-    group = ReceiverGroup([("run", "client.save", 3), ("run", "client.save", 4)])
+    second = ("later", "client.save", 56) if separate else ("run", "client.save", 4)
+    group = ReceiverGroup([("run", "client.save", 3), second])
     with _codemap(tmp_path) as cm:
         cm.index.sync()
         clear_ast_cache()
@@ -277,7 +309,10 @@ def test_group_checks_live_source_for_every_call(tmp_path: Path, edit: bool) -> 
             if edit:
                 _write(tmp_path, _PATH, source.replace("client =", "unused ="))
             snapshot, scope = check(_PATH, *group.calls[1], group=group)
-            lookup.assert_called_once_with("run", path=_PATH, limit=2)
+            assert lookup.call_count == 1 + int(separate)
+            lookup.assert_any_call("run", path=_PATH, limit=2)
+            if separate:
+                lookup.assert_any_call("later", path=_PATH, limit=2)
             if edit:
                 assert snapshot is not None and scope == "outer"
                 assert not inputs.reusable and costs.inputs.group_proofs == 1
@@ -285,7 +320,32 @@ def test_group_checks_live_source_for_every_call(tmp_path: Path, edit: bool) -> 
             else:
                 assert snapshot is None and scope == "local"
                 assert reads.call_count == 4 and costs.inputs.group_proofs == 2
-                assert costs.misses == 1
+                assert costs.misses == 1 + int(separate)
                 inputs.read(imports.files, _PATH)
                 assert costs.inputs.later_full.misses == 1
                 assert costs.inputs.later_full.size == len(source)
+
+
+def test_separate_function_budget_uses_combined_utf8_bytes(tmp_path: Path) -> None:
+    first = "def first(): return 'ééé'"
+    last = "def last(): return '猫'"
+    size = len((first + last).encode())
+    for delta in (0, -1):
+        gap = "#" + "." * (size - 3 + delta)
+        path = tmp_path / _PATH
+        path.write_bytes(f"{first}\n{gap}\n{last}".encode())
+        snapshot = read_python_source(path, fresh=True)
+        assert snapshot.size_bytes == size * 2 + delta
+        parts, reason = snapshot.function_sources([(1, 1), (3, 3)])
+        if delta:
+            assert not parts and reason == "combined_over_half"
+        else:
+            assert parts == [(1, 1, first), (3, 3, last)] and reason is None
+        assert snapshot.function_sources([(1, 2), (2, 3)]) == ([], "overlapping_spans")
+        assert snapshot.function_sources([(3, 3), (1, 1)]) == ([], "overlapping_spans")
+        assert snapshot.function_sources([(1, 1), (4, 4)]) == ([], "source_bounds")
+    path.write_bytes(f"{first}\n#{'.' * 16384}\n{last}".encode())
+    assert read_python_source(path, fresh=True).function_sources([(1, 1), (3, 3)]) == (
+        [],
+        "span_limit",
+    )
