@@ -1,4 +1,4 @@
-"""Bounded local receiver checks over a bounded range of indexed functions."""
+"""Local receiver checks over bounded indexed function spans."""
 
 from __future__ import annotations
 
@@ -61,6 +61,7 @@ class ReceiverGroup:
     """One path in the selected caller prefix. Never retain a tree or a file."""
 
     calls: list[_Call] = field(default_factory=list)
+    disjoint: bool = False
     reason: ReceiverFallback = "reference_limit"
     snapshot: ref[PythonSourceSnapshot] | None = None
     proofs: dict[_Call, _Kind] = field(default_factory=dict)
@@ -144,27 +145,41 @@ def _slice(
     group: ReceiverGroup,
     spans: dict[str, tuple[int, int]],
 ) -> ReceiverFallback | None:
-    start = min(a for a, _ in spans.values())
-    end = max(b for _, b in spans.values())
-    text, reason = source.function_source(start, end)
-    if not text:
-        return reason or "function_shape"
-    if not text.startswith(("def ", "async def ")):
-        return "function_shape"
-    if any(text.count(target.partition(".")[0]) < 2 for _, target, _ in group.calls):
-        return "receiver_spelling"
-    return _prove(source, group, spans, start, text)
+    parts, reason = source.function_sources(sorted(spans.values()))
+    if reason:
+        return reason
+    proofs: dict[_Call, _Kind] = {}
+    separate = len(parts) > 1
+    for start, end, text in parts:
+        calls = [call for call in group.calls if start <= call[2] <= end]
+        if not text.startswith(("def ", "async def ")):
+            return "function_shape"
+        if any(text.count(target.partition(".")[0]) < 2 for _, target, _ in calls):
+            return "receiver_spelling"
+        failure = _prove(calls, spans, start, text, separate, proofs)
+        if failure:
+            return failure
+    # Publish only after every requested occurrence has qualified.
+    if not all(call in proofs for call in group.calls):
+        return "binding_unproven"
+    group.proofs = proofs
+    group.disjoint = separate
+    group.snapshot = ref(source)
+    return None
 
 
 def _prove(
-    source: PythonSourceSnapshot,
-    group: ReceiverGroup,
+    calls: list[_Call],
     spans: dict[str, tuple[int, int]],
     start: int,
     text: str,
+    separate: bool,
+    proofs: dict[_Call, _Kind],
 ) -> ReceiverFallback | None:
     try:
-        with observe_parse_origin("receiver_function"):
+        with observe_parse_origin(
+            "receiver_disjoint" if separate else "receiver_function"
+        ):
             tree = parse_python_ast(text, retain_on_miss=False)
     except (SyntaxError, ValueError, RecursionError):
         return "function_shape"
@@ -175,8 +190,7 @@ def _prove(
         and fn.end_lineno
         and spans.get(fn.name) == (start + fn.lineno - 1, start + fn.end_lineno - 1)
     }
-    proofs: dict[_Call, _Kind] = {}
-    for call in group.calls:
+    for call in calls:
         owner, target, line = call
         fn = functions.get(owner)
         if fn is None:
@@ -192,8 +206,6 @@ def _prove(
             proofs[call] = "local_binding"
         else:
             return "binding_unproven"
-    group.proofs = proofs
-    group.snapshot = ref(source)
     return None
 
 

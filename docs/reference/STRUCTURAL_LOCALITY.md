@@ -508,7 +508,8 @@ The table converts seconds to milliseconds.
 | Request | Work that requested the syntax |
 | --- | --- |
 | `call_resolution` | Locating the scope of a named call or receiver |
-| `receiver_function` | Parsing a complete indexed function to check a local receiver |
+| `receiver_function` | Parsing one contiguous span of indexed functions |
+| `receiver_disjoint` | Parsing one complete function from a group of separate spans |
 | `computed_receiver` | Checking a computed receiver such as `factory().save()` |
 | `reverse_alias` | Inspecting imports to find possible callers |
 | `export` | Obtaining export syntax |
@@ -534,12 +535,18 @@ describe the first call that needed syntax. They include `bare`, `self`,
 `imported_module`, `imported_member`, `module_binding`, `ambiguous` and
 `unresolved`. They reveal no receiver spelling and do not identify a callee.
 
-For up to four calls from one path in the bounded caller search, Hashmarks
-can parse one contiguous span from a live source matching the indexed parse.
-Each distinct owner needs a unique top-level function from a lookup limited
-to two rows. The span includes intervening code, ends within the first
-16,384 lines of a member of at most 1 MiB and cannot exceed 16 KiB or
-half the member size. Every call must have a positive parameter or write
+For up to four calls from one path, each owner needs a unique indexed
+top-level function from a lookup limited to two rows. Hashmarks checks
+the live source against the indexed parse. The enclosing span must fit
+within 16 KiB and the first 16,384 lines of a file of at most 1 MiB.
+When that span exceeds half the file, Hashmarks can omit intervening
+lines and parse the distinct functions separately. Their line ranges
+must be disjoint and their combined UTF-8 bytes after newline normalization
+must fit the same half-file budget. Each parse uses its own line offset.
+Only one new tree is needed at a time. Proofs are published together after
+all calls qualify.
+
+Every call must have a positive parameter or write
 and unambiguous expression scope. Unrelated imports are allowed. A possible
 receiver import keeps the full resolver. Hashmarks retains only the checked
 call results and a weak reference to the snapshot for this group. Each call
@@ -548,8 +555,9 @@ still requires its own live reads and visibility check.
 `inputs.local_binding_fallbacks` partitions the `local_binding` row by
 the first reason the group needed full syntax. Each row gives whole-file
 misses, input bytes and parser seconds. For example, `reference_limit`
-means more than four selected calls, `over_half_file` means the span
-exceeded half the file and `unsupported_owner` includes nested owners or
+means more than four selected calls. `over_half_file` identifies a single
+function over budget and `combined_over_half` means the separate functions
+still exceeded half the file. `unsupported_owner` includes nested owners or
 unsupported receiver forms. One group member can explain another's miss.
 A fallback says nothing about whether a callee exists.
 
@@ -560,11 +568,17 @@ keys in this observation, including identical content at different paths.
 Tracking covers up to 4,096 distinct keys. When `proof_tracking_limited`
 is true, the later-miss counts are lower bounds.
 
-`inputs.function_proofs` counts accepted checks by binding kind. The
-`receiver_function` origin counts parser misses including unsuccessful
-probes. Add its bytes and misses to `call_resolution` when comparing named
-call work. Both are already included in parser totals. A later request
-may still need the whole file.
+`inputs.half_file_groups` counts groups before binding checks across all
+receiver kinds. `single_owner`, `combined_over_half` and `separate_fit`
+describe input size eligibility. These counts can differ from the local
+binding misses. `inputs.disjoint_proofs` counts accepted calls using
+separate spans and is a subset of `group_proofs`.
+
+`inputs.function_proofs` counts accepted checks by binding kind. Sum
+`call_resolution`, `receiver_function` and `receiver_disjoint` for named
+call parser bytes, misses and seconds, including unsuccessful probes.
+Separate spans can increase parser attempts while reducing total input.
+All three origins are already included in parser totals.
 
 ### Which parser inputs repeat?
 

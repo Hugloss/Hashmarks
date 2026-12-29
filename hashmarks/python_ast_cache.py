@@ -12,7 +12,7 @@ from contextlib import contextmanager
 from contextvars import ContextVar
 from dataclasses import dataclass, field
 from functools import cached_property, lru_cache
-from itertools import chain
+from itertools import chain, pairwise
 from pathlib import Path
 from time import perf_counter_ns
 from types import MappingProxyType
@@ -260,11 +260,18 @@ def observe_parse_origin(
         inputs.origin, inputs.fallback = previous
 
 
+def _note_half_file(reason: str) -> None:
+    trees = _source_trees.get()
+    if trees is not None and trees.active and trees.costs is not None:
+        trees.costs.inputs.half_file_groups[reason] += 1
+
+
 def note_receiver(
     kind: ReceiverKind,
     *,
     function: tuple[str, bytes] | None = None,
     grouped: bool = False,
+    disjoint: bool = False,
 ) -> None:
     """Attribute a pending named miss once, or count a verified shortcut."""
     trees = _source_trees.get()
@@ -276,6 +283,7 @@ def note_receiver(
             inputs.track_proof(function)
             inputs.function_proofs[kind] += 1
             inputs.group_proofs += int(grouped)
+            inputs.disjoint_proofs += int(disjoint)
         else:
             inputs.classify(kind)
 
@@ -830,27 +838,52 @@ class PythonSourceSnapshot:
         """Bind an indexed observation to these exact, unnormalized UTF-8 bytes."""
         return hash_bytes(self._text.encode("utf-8"), domain=FILE_DOMAIN).hash
 
-    def function_source(
-        self, start: int, end: int
-    ) -> tuple[str | None, ReceiverFallback | None]:
-        """Slice indexed lines from this snapshot using universal newlines."""
+    def function_sources(
+        self, spans: list[tuple[int, int]]
+    ) -> tuple[list[tuple[int, int, str]], ReceiverFallback | None]:
+        """Read ordered, disjoint indexed lines once under one input budget."""
         self._check_grammar()
         trees = _source_trees.get()
         if trees is not None and (self._syntax_key[0], self._text) in trees.entries:
-            return None, "cached_tree"
-        if not 1 <= start <= end <= 16384 or self.size_bytes > 1024 * 1024:
-            return None, "source_bounds"
-        text = self._text.replace("\r\n", "\n").replace("\r", "\n")
-        lines = text.split("\n", end)
+            return [], "cached_tree"
+        if (
+            not spans
+            or self.size_bytes > 1024 * 1024
+            or any(not 1 <= a <= b <= 16384 for a, b in spans)
+        ):
+            return [], "source_bounds"
+        if any(left[1] >= right[0] for left, right in pairwise(spans)):
+            return [], "overlapping_spans"
+        start, end = spans[0][0], spans[-1][1]
+        lines = self._text.replace("\r\n", "\n").replace("\r", "\n").split("\n", end)
         if end > len(lines):
-            return None, "source_bounds"
+            return [], "source_bounds"
+        return self._bounded_parts(lines, spans, start, end)
+
+    def _bounded_parts(
+        self, lines: list[str], spans: list[tuple[int, int]], start: int, end: int
+    ) -> tuple[list[tuple[int, int, str]], ReceiverFallback | None]:
         part = "\n".join(lines[start - 1 : end])
         size = len(part.encode("utf-8")) if len(part) <= 16384 else len(part)
         if not size or size > 16384:
-            return None, "span_limit"
-        if size > self.size_bytes // 2:
-            return None, "over_half_file"
-        return part, None
+            return [], "span_limit"
+        limit = min(16384, self.size_bytes // 2)
+        if size <= limit:
+            return [(start, end, part)], None
+        del part
+        if len(spans) == 1:
+            _note_half_file("single_owner")
+            return [], "over_half_file"
+        parts = []
+        for a, b in spans:
+            text = "\n".join(lines[a - 1 : b])
+            limit -= len(text.encode("utf-8"))
+            if limit < 0:
+                _note_half_file("combined_over_half")
+                return [], "combined_over_half"
+            parts.append((a, b, text))
+        _note_half_file("separate_fit")
+        return parts, None
 
     def may_spell_binding(self, name: str) -> bool:
         """A conservative prefilter, never evidence of a binding or its absence."""
