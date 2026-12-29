@@ -209,10 +209,6 @@ def _literal_dump(node: ast.Constant) -> str:
 @dataclass(frozen=True)
 class _BodyShape:
     bindings: dict[str, tuple[str, int]] | None
-    # True only when try_body_dump qualified this exact block: every node
-    # has its native field layout, exact scalar types and bounded depth.
-    # The walk may then skip re-verifying layouts the renderer proved.
-    qualified: bool = False
 
     def field(self, node: ast.AST, name: str, value: object) -> object:
         if self.bindings is not None and (
@@ -230,8 +226,6 @@ class _BodyShape:
         return self.value(value)
 
     def value(self, value: object) -> object:
-        if self.qualified:
-            return self.qualified_value(value)
         # Keep the fallback traversal in this frame. A helper per AST node
         # consumes more stack and changes which bodies reach syntax-limit.
         if isinstance(value, ast.AST):
@@ -270,82 +264,38 @@ class _BodyShape:
             else value
         )
 
-    def qualified_value(self, value: object) -> object:
-        # Layout, scalar types and depth were already proved for this block
-        # by try_body_dump. Handle frequent nodes directly and walk the
-        # remaining proven fields in order, preserving field() semantics.
-        if not isinstance(value, ast.AST):
-            return (
-                tuple(map(self.qualified_value, value))
-                if isinstance(value, list)
-                else value
-            )
-        parts: tuple[tuple[str, object], ...]
-        if not value._fields:
-            parts = ()
-        elif type(value) is ast.Name:
-            parts = (
-                ("id", self.field(value, "id", value.id)),
-                ("ctx", self.qualified_value(value.ctx)),
-            )
-        elif type(value) is ast.Constant:
-            parts = (
-                ("value", self.field(value, "value", value.value)),
-                ("kind", self.qualified_value(value.kind)),
-            )
-        elif type(value) is ast.Attribute:
-            parts = (
-                ("value", self.qualified_value(value.value)),
-                ("attr", self.qualified_value(value.attr)),
-                ("ctx", self.qualified_value(value.ctx)),
-            )
-        elif type(value) is ast.Call:
-            parts = (
-                ("func", self.qualified_value(value.func)),
-                ("args", tuple(map(self.qualified_value, value.args))),
-                ("keywords", tuple(map(self.qualified_value, value.keywords))),
-            )
-        else:
-            return self._qualified_fields(value)
-        return type(value).__name__, parts
 
-    def _qualified_fields(self, value: ast.AST) -> object:
-        # Only exception names still need binding normalization here.
-        parts = []
-        for name in value._fields:
-            child = getattr(value, name)
-            if name == "name" and isinstance(value, ast.ExceptHandler):
-                parts.append((name, self.field(value, name, child)))
-            else:
-                parts.append((name, self.qualified_value(child)))
-        return type(value).__name__, tuple(parts)
+def _shape_inputs(
+    node: ast.FunctionDef | ast.AsyncFunctionDef, facts: _BodyNodeFacts, max_nodes: int
+) -> _BodyShape | str:
+    try:
+        parameters = tuple(islice(_arguments(node), max_nodes + 1))
+        if len(parameters) > max_nodes:
+            return "parameter-limit"
+        if facts.unsupported_scope or len({arg.arg for arg in parameters}) != len(
+            parameters
+        ):
+            return "unsupported-scope"
+        if facts.unsupported_syntax:
+            # A template retains authored expression text alongside its AST.
+            return "unsupported-syntax"
+        return _BodyShape(
+            None if facts.has_comprehension else facts.bindings(parameters)
+        )
+    except (RecursionError, ValueError):
+        # A shape input failure must still allow exact body observation.
+        return "syntax-limit"
 
 
 def _shape_observation(
-    node: ast.FunctionDef | ast.AsyncFunctionDef,
     block: ast.Module,
     facts: _BodyNodeFacts,
     exact: bytes,
-    max_nodes: int,
-    *,
-    qualified: bool = False,
+    inputs: _BodyShape | str,
+    combined: object | None,
 ) -> BodySyntaxObservation:
-    parameters = tuple(islice(_arguments(node), max_nodes + 1))
-    if len(parameters) > max_nodes:
-        return BodySyntaxObservation(
-            "observed", facts.node_count, "parameter-limit", exact=exact
-        )
-    if facts.unsupported_scope or len({arg.arg for arg in parameters}) != len(
-        parameters
-    ):
-        return BodySyntaxObservation(
-            "observed", facts.node_count, "unsupported-scope", exact=exact
-        )
-    if facts.unsupported_syntax:
-        # A template retains authored expression text alongside its AST.
-        return BodySyntaxObservation(
-            "observed", facts.node_count, "unsupported-syntax", exact=exact
-        )
+    if isinstance(inputs, str):
+        return BodySyntaxObservation("observed", facts.node_count, inputs, exact=exact)
     normalization = (
         "literal-normalized"
         if facts.has_comprehension
@@ -354,10 +304,7 @@ def _shape_observation(
     # Preserving every identifier avoids inferring comprehension binding
     # correspondence, including outer iterables, shadowing and assignment
     # expressions. The AST's written scope structure remains significant.
-    shape = _BodyShape(
-        None if facts.has_comprehension else facts.bindings(parameters),
-        qualified=qualified,
-    ).value(block)
+    shape = inputs.value(block) if combined is None else combined
     literals = tuple(_literal_dump(item) for item in facts.literals)
     return BodySyntaxObservation(
         "observed",
@@ -404,21 +351,23 @@ def observe_python_body(
         return BodySyntaxObservation("node-limit", facts.node_count, "node-limit")
     if not body or (len(body) == 1 and facts.node_count < _MIN_SINGLE_STATEMENT_NODES):
         return BodySyntaxObservation("trivial", facts.node_count, "trivial")
+    inputs = _shape_inputs(node, facts, max_nodes)
     try:
-        rendered = try_body_dump(block)
-        qualified = rendered is not None
+        rendered = (
+            try_body_dump(block, inputs.field)
+            if isinstance(inputs, _BodyShape)
+            else None
+        )
         if rendered is None:
-            rendered = ast.dump(block)
-        exact = sha256(rendered.encode("utf-8")).digest()
-        del rendered
+            text, combined = ast.dump(block), None
+        else:
+            text, combined = rendered
+        exact = sha256(text.encode("utf-8")).digest()
+        del rendered, text
     except (RecursionError, ValueError):
-        # Deep trees and oversized decimal representations are bounded evidence,
-        # not parser or source failure. Do not retain source-bearing exceptions.
         return BodySyntaxObservation("syntax-limit", facts.node_count, "syntax-limit")
     try:
-        return _shape_observation(
-            node, block, facts, exact, max_nodes, qualified=qualified
-        )
+        return _shape_observation(block, facts, exact, inputs, combined)
     except (RecursionError, ValueError):
         # A shape-only bound cannot withdraw an already observed exact body.
         return BodySyntaxObservation(
