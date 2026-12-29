@@ -6,7 +6,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, cast
 
-from hashmarks.python_ast_cache import parse_python_ast
+from hashmarks.python_ast_cache import observe_parse_origin, parse_python_ast
 from hashmarks.records import EvidenceVisibility, qualified_symbol_span
 
 from .source_coordinates import indexed_line_count, indexed_python_line_basis
@@ -36,7 +36,8 @@ def locality_file_metrics(
         return {"lines": None, "bytes": None, "reason": meta.get("reason", "unindexed")}
     if python_forwarding is not None:
         try:
-            tree = parse_python_ast(raw, filename=path, snapshot=caller_snapshot)
+            with observe_parse_origin("forwarding"):
+                tree = parse_python_ast(raw, filename=path, snapshot=caller_snapshot)
         except (SyntaxError, ValueError, RecursionError):
             python_forwarding[path] = None
         else:

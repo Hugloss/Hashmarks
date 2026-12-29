@@ -496,6 +496,34 @@ breakdown includes no paths or source identities. A streamed overlap
 miss can protect retained target syntax from eviction, so the count
 alone cannot establish redundant work.
 
+### What requested the parse?
+
+Run `hashmarks navigation-profile --path hashmarks --limit 16 --diagnostics --table`
+and look for **Parse misses by request**. The JSON equivalent is
+`diagnostics.accepted_read.python_parsing.inputs.by_origin`. Each miss
+contributes once to `misses`, `bytes` and `seconds` in the category that
+first required the parse. Later uses of the same tree do not add misses.
+The table converts seconds to milliseconds.
+
+| Request | Work that requested the syntax |
+| --- | --- |
+| `call_resolution` | Locating the scope of a named call or receiver |
+| `computed_receiver` | Checking a computed receiver such as `factory().save()` |
+| `reverse_alias` | Inspecting imports to find possible callers |
+| `export` | Obtaining export syntax |
+| `forwarding` | Measuring whether a declaration only forwards a call |
+| `overlap` | Comparing overlap inputs |
+| `other` | Requests outside these categories |
+
+`python_parsing.computed_receiver_proofs` counts scope checks that used
+indexed syntax after a live source read. These checks do not resolve a
+computed receiver to a symbol. They require a matching successful Python
+artifact and either module scope or a unique indexed function or method.
+A bounded lookup of at most two rows detects competing declarations.
+Missing proof, occurrence suffixes and changed inputs keep the AST path.
+The same input can need syntax later, so this counter does not measure
+the net reduction in misses. Wide overlap still parses its own inputs.
+
 ### Which parser inputs repeat?
 
 Inspect `diagnostics.accepted_read.python_parsing.inputs`. The table

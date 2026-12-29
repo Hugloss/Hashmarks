@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, overload
 from hashmarks.paths import is_canonical_member_path
 from hashmarks.python_ast_cache import (
     current_source_costs,
+    note_computed_receiver_proof,
+    observe_parse_origin,
     parse_python_ast,
     read_python_ast,
     read_python_source,
@@ -23,6 +25,7 @@ from hashmarks.python_ast_cache import (
 
 from .decision_session import diagnostic_stage
 from .go_module_declaration import declared_go_module
+from .model import symbol_occurrence_parts
 from .parsers import artifact_key_for
 from .python_call_bindings import (
     python_import_member_changed,
@@ -34,6 +37,7 @@ from .python_exports import (
     current_export_costs,
     python_class_export_binding,
     python_export_bindings,
+    python_expression_call_scope,
     python_import_alias_targets,
     python_import_target,
     python_may_reexport,
@@ -394,19 +398,72 @@ class RepositoryImports:
             if export_name is None:
                 return inputs.read(self.files, path)
             source = inputs.source(self.files, path)
-            if not source.may_spell_binding(export_name):
-                artifact = self.store.retained_python_artifact(path)
-                if artifact is not None and artifact == artifact_key_for(
-                    source.file_digest,
-                    "python",
-                    path=path,
-                    range_provider=self.source.index.range_provider,
-                ):
-                    return None
+            if not source.may_spell_binding(
+                export_name
+            ) and self._indexed_python_source(path, source):
+                return None
             return source.parsed
         except (OSError, UnicodeError, SyntaxError, ValueError):
             inputs.reusable = False
             raise
+
+    def _indexed_python_source(self, path: str, source: PythonSourceSnapshot) -> bool:
+        """Require a successful visible parse of this exact live input."""
+        artifact = self.store.retained_python_artifact(path)
+        return artifact is not None and artifact == artifact_key_for(
+            source.file_digest,
+            "python",
+            path=path,
+            range_provider=self.source.index.range_provider,
+        )
+
+    def _computed_scope_proven(
+        self, path: str, source: PythonSourceSnapshot, owner: str
+    ) -> bool:
+        # The computed receiver marker cannot be a Python identifier. The
+        # expression walker therefore finds no named receiver, but must still
+        # report uncertainty if the enclosing callable is absent or ambiguous.
+        if not self._indexed_python_source(path, source):
+            return False
+        if not owner:
+            return True
+        if symbol_occurrence_parts(owner)[1] is not None:
+            return False
+        rows = self.store.visible_symbol_candidates(owner, path=path, limit=2)
+        return (
+            len(rows) == 1
+            and rows[0]["qualname"] == owner
+            and rows[0]["kind"] in {"function", "method"}
+        )
+
+    def _python_call_scope(
+        self, path: str, owner: str, target: str, line: int
+    ) -> tuple[PythonAstSnapshot | None, str]:
+        """Keep the live read even when the indexed callable suffices."""
+        inputs = self._call_inputs.get()
+        computed = target.startswith("<expression>.")
+        try:
+            if inputs is not None and inputs.active:
+                source = inputs.source(self.files, path)
+                if "parsed" in vars(source):
+                    snapshot = source.parsed
+                elif computed and self._computed_scope_proven(path, source, owner):
+                    note_computed_receiver_proof()
+                    return None, "outer"
+                else:
+                    with observe_parse_origin(
+                        "computed_receiver" if computed else "call_resolution"
+                    ):
+                        snapshot = source.parsed
+            else:
+                snapshot = self._read_python_ast(path)
+        except (OSError, SyntaxError, UnicodeError, ValueError):
+            if inputs is not None and inputs.active:
+                inputs.reusable = False
+            return None, "uncertain"
+        return snapshot, python_expression_call_scope(
+            snapshot, owner, target.split(".", 1)[0], line
+        )
 
     """Own repository import/re-export identity resolution for CodeMap evidence."""
 
@@ -463,7 +520,8 @@ class RepositoryImports:
         ):
             return [], {"source-unavailable"}
         try:
-            snapshot = self._read_python_ast(path)
+            with observe_parse_origin("reverse_alias"):
+                snapshot = self._read_python_ast(path)
         except (OSError, UnicodeError, SyntaxError, ValueError):
             return [], {"source-unavailable"}
         candidates = python_import_alias_targets(snapshot.tree, name)

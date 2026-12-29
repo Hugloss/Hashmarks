@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from collections.abc import Mapping
 from typing import cast
 
 from .operation_contract import operation_schema
@@ -387,6 +388,24 @@ def _export_tree_rows(value: object) -> list[str]:
     return rows
 
 
+def _parse_origin_rows(parsing: Mapping[str, object]) -> list[str]:
+    inputs = cast("dict[str,object]", parsing.get("inputs") or {})
+    groups = cast("dict[str,dict[str,float]]", inputs.get("by_origin") or {})
+    rows: list[str] = []
+    if groups:
+        rows.append("  Parse misses by request")
+        for name in sorted(groups, key=lambda k: (-groups[k]["misses"], k)):
+            row = groups[name]
+            rows.append(
+                f"    {_safe(name.replace('_', ' ')):<22} {row['misses']:>4} misses  {row['bytes']:>9} bytes  {row['seconds'] * 1000:>9.2f} ms"
+            )
+    if parsing.get("computed_receiver_proofs"):
+        rows.append(
+            f"  Computed receivers  Indexed scope checks  {parsing['computed_receiver_proofs']}"
+        )
+    return rows
+
+
 def _parse_input_rows(value: object) -> list[str]:
     inputs = cast("dict[str, dict[str, object]]", value)
     if not inputs:
@@ -473,6 +492,8 @@ def _python_cost_rows(read: dict[str, object]) -> list[str]:
                     f"{phase['streamed']} streamed"
                 )
         rows.extend(_parse_input_rows(parsing.get("inputs")))
+    if parsing:
+        rows.extend(_parse_origin_rows(parsing))
     return rows
 
 

@@ -16,11 +16,11 @@ from itertools import chain
 from pathlib import Path
 from time import perf_counter_ns
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, get_args
 
 from .digest import FILE_DOMAIN, hash_bytes
 from .paths import absolute_file_path
-from .python_parse_inputs import ParseInputs, TreeConsumer
+from .python_parse_inputs import ParseInputs, ParseOrigin, TreeConsumer
 
 if TYPE_CHECKING:
     from functools import _CacheInfo
@@ -182,6 +182,7 @@ class _ParseCosts:
             **totals.record(),
             "by_phase": self.phase_records(),
             "inputs": self.inputs.record(),
+            "computed_receiver_proofs": self.inputs.computed_receiver_proofs,
         }
 
 
@@ -227,6 +228,31 @@ class _SourceTrees:
 _source_trees: ContextVar[_SourceTrees | None] = ContextVar(
     "hashmarks_python_source_trees", default=None
 )
+
+
+_PARSE_ORIGINS = get_args(ParseOrigin)
+
+
+@contextmanager
+def observe_parse_origin(origin: ParseOrigin) -> Iterator[None]:
+    """Attribute misses only to the requesting operation, never to a path."""
+    trees = _source_trees.get()
+    if trees is None or not trees.active or trees.costs is None:
+        yield
+        return
+    inputs = trees.costs.inputs
+    previous = inputs.origin
+    inputs.origin = origin if origin in _PARSE_ORIGINS else None
+    try:
+        yield
+    finally:
+        inputs.origin = previous
+
+
+def note_computed_receiver_proof() -> None:
+    trees = _source_trees.get()
+    if trees is not None and trees.active and trees.costs is not None:
+        trees.costs.inputs.computed_receiver_proofs += 1
 
 
 def note_python_tree_use(tree: ast.Module, consumer: TreeConsumer) -> None:
@@ -948,7 +974,9 @@ __all__ = [
     "clear_ast_cache",
     "current_source_costs",
     "iter_python_statement_contexts",
+    "note_computed_receiver_proof",
     "note_python_tree_use",
+    "observe_parse_origin",
     "observe_parse_costs",
     "observe_parse_phase",
     "parse_phase_costs",
