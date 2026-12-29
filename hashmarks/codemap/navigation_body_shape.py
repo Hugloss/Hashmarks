@@ -22,7 +22,8 @@ from typing import TypeAlias, cast
 
 from hashmarks.python_ast_cache import iter_python_child_nodes
 
-from .navigation_body_dump import try_body_dump
+from .navigation_body_dump import _ENABLED as _POSITIONAL
+from .navigation_body_dump import fallback_shape, try_body_dump
 from .structural_locality_model import body_without_docstring
 
 _MAX_NODES = 512
@@ -230,16 +231,19 @@ class _BodyShape:
         # consumes more stack and changes which bodies reach syntax-limit.
         if isinstance(value, ast.AST):
             if not value._fields:
-                return type(value).__name__, ()
+                return fallback_shape(type(value).__name__, ())
             if (
                 type(value) is ast.Name
                 and value._fields == ("id", "ctx")
                 and hasattr(value, "id")
                 and hasattr(value, "ctx")
             ):
-                return "Name", (
-                    ("id", self.field(value, "id", value.id)),
-                    ("ctx", self.value(value.ctx)),
+                return fallback_shape(
+                    "Name",
+                    (
+                        ("id", self.field(value, "id", value.id)),
+                        ("ctx", self.value(value.ctx)),
+                    ),
                 )
             if (
                 type(value) is ast.Constant
@@ -247,22 +251,24 @@ class _BodyShape:
                 and hasattr(value, "value")
                 and hasattr(value, "kind")
             ):
-                return "Constant", (
-                    ("value", self.field(value, "value", value.value)),
-                    ("kind", self.value(value.kind)),
+                return fallback_shape(
+                    "Constant",
+                    (
+                        ("value", self.field(value, "value", value.value)),
+                        ("kind", self.value(value.kind)),
+                    ),
                 )
-            return (
+            return fallback_shape(
                 type(value).__name__,
                 tuple(
                     (name, self.field(value, name, child))
                     for name, child in ast.iter_fields(value)
                 ),
             )
-        return (
-            tuple(self.value(item) for item in value)
-            if isinstance(value, list)
-            else value
-        )
+        if isinstance(value, list):
+            items = tuple(self.value(item) for item in value)
+            return (None, *items) if _POSITIONAL else items
+        return value
 
 
 def _shape_inputs(
