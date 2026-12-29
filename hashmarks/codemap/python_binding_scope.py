@@ -102,6 +102,46 @@ class _RescanCosts:
 
 
 @dataclass(slots=True)
+class _ExceptionCosts:
+    """Count handlers separately from the direct entries that own them."""
+
+    visits: int = 0
+    named: int = 0
+    visitor_entries: int = 0
+    visitor_writes: int = 0
+    visitor_empty: int = 0
+    supplied_entries: int = 0
+    rescans: dict[str, int] = field(default_factory=dict)
+
+    def record_entries(
+        self, entries: list[_BodyEntry], sites: dict[int, tuple[int, int]]
+    ) -> None:
+        for position, (visits, named) in sites.items():
+            self.visits += visits
+            self.named += named
+            _, observed = entries[position]
+            if isinstance(observed, list):
+                self.visitor_entries += 1
+                self.visitor_writes += len(observed)
+                self.visitor_empty += not observed
+            elif isinstance(observed, _Missing):
+                self.rescans[observed.value] = self.rescans.get(observed.value, 0) + 1
+            else:
+                self.supplied_entries += 1
+
+    def record(self) -> dict[str, object]:
+        return {
+            "visits": self.visits,
+            "named": self.named,
+            "visitor_entries": self.visitor_entries,
+            "visitor_writes": self.visitor_writes,
+            "visitor_empty": self.visitor_empty,
+            "supplied_entries": self.supplied_entries,
+            "rescans_by_reason": dict(sorted(self.rescans.items())),
+        }
+
+
+@dataclass(slots=True)
 class _ScopeCosts:
     builds: int = 0
     bounded: int = 0
@@ -110,6 +150,7 @@ class _ScopeCosts:
     reused_entries: int = 0
     rescans: dict[str, _RescanCosts] = field(default_factory=dict)
     comprehension_resumes: int = 0
+    exception_handlers: _ExceptionCosts = field(default_factory=_ExceptionCosts)
     visitor_from_export: int = 0
     visitor_from_function: int = 0
     visitor_writes_saved: int = 0
@@ -134,6 +175,12 @@ class _ScopeCosts:
     @property
     def generic_walks(self) -> int:
         return sum(self.generic_walks_by_type.values())
+
+    def record_build(self, nodes: int, scopes: int, started: int) -> None:
+        self.builds += 1
+        self.nodes += nodes
+        self.scopes += scopes
+        self.elapsed_ns += perf_counter_ns() - started
 
     def record_visitor_reuse(
         self, names: tuple[str, ...] | frozenset[str], *, module: bool
@@ -189,6 +236,8 @@ class _ScopeCosts:
             "generic_walks": self.generic_walks,
             "seconds": self.elapsed_ns / 1e9,
         }
+        if self.exception_handlers.visits:
+            record["exception_handlers"] = self.exception_handlers.record()
         if self.rescanned_entries:
             record["rescans_by_reason"] = {
                 name: row.record()
@@ -741,6 +790,8 @@ class PythonScopes(ast.NodeVisitor):
         self._handlers: dict[type[ast.AST], Callable[[ast.AST], None]] = {}
         costs = self._costs = _scope_costs.get()
         started = perf_counter_ns() if costs is not None else 0
+        if costs is not None:
+            self._handler_sites: dict[PythonScope, dict[int, tuple[int, int]]] = {}
         self._sources = (
             _visitor_sources(tree, collector) if collector is not None else {}
         )
@@ -756,10 +807,8 @@ class PythonScopes(ast.NodeVisitor):
             self._handlers.clear()
             self._costs = None
             if costs is not None:
-                costs.builds += 1
-                costs.nodes += len(self.nodes)
-                costs.scopes += len(self.scopes)
-                costs.elapsed_ns += perf_counter_ns() - started
+                self._handler_sites.clear()
+                costs.record_build(len(self.nodes), len(self.scopes), started)
 
     def _reuse_function_fallbacks(
         self, tree: ast.Module, collector: BodyWrites
@@ -799,6 +848,8 @@ class PythonScopes(ast.NodeVisitor):
             _scope_bindings(scope, entries, collector)
             if self._costs is not None:
                 self._costs.record_entries(entries)
+                if sites := self._handler_sites.get(scope):
+                    self._costs.exception_handlers.record_entries(entries, sites)
 
     def visit(self, node: ast.AST) -> None:
         if len(self.nodes) >= MAX_BINDING_NODES:
@@ -881,8 +932,21 @@ class PythonScopes(ast.NodeVisitor):
             self._current_writes = reason
 
     def visit_ExceptHandler(self, node: ast.ExceptHandler) -> None:
-        # Exception and pattern captures can bind without a Name store.
-        self._require_walk(_Missing.EXCEPTION)
+        # The lexical walk emits the alias before the exception type and
+        # body. Keep it on the enclosing entry like any conditional write.
+        if node._fields != ast.ExceptHandler._fields:
+            self._require_walk(_Missing.EXCEPTION)
+        elif isinstance(self._current_writes, list):
+            self._current_writes.extend(_node_binding_writes(node))
+        if self._costs is not None:
+            # Several handlers can belong to one try or larger compound entry.
+            sites = self._handler_sites.setdefault(self.current, {})
+            position = len(self._entries[self.current])
+            visits, named = sites.get(position, (0, 0))
+            sites[position] = (
+                visits + 1,
+                named + isinstance(getattr(node, "name", None), str),
+            )
         self.generic_visit(node)
 
     def visit_Match(self, node: ast.Match) -> None:

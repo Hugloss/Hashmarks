@@ -40,9 +40,12 @@ def test_reasons_count_first_trigger_per_entry_and_keep_nested_scopes_separate()
         "annotation_only": ("AnnAssign", "class", 0),
         "class_globals": ("ClassDef", "module", 1),
         "comprehension": ("If", "function", 3),
-        "exception_handler": ("Try", "function", 1),
         "pattern_match": ("Match", "function", 2),
     }
+    handlers = assert_object(report["exception_handlers"])
+    assert handlers["visits"] == handlers["named"] == 2
+    assert handlers["visitor_entries"] == handlers["visitor_writes"] == 1
+    assert handlers["rescans_by_reason"] == {"comprehension": 1}
     assert set(rows) == set(expected)
     assert report["rescanned_entries"] == len(expected)
     elapsed = 0.0

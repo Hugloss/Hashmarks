@@ -605,6 +605,7 @@ build entirely. A zero count says nothing about repository contents.
 | `rescan_seconds` | Elapsed time consuming those write streams, included in scope construction |
 | `rescans_by_reason` | Completed fallback walks grouped by their first trigger, omitted when none completed |
 | `comprehension_resumes` | Comprehension expressions after which the visitor resumed collecting enclosing writes in a completed scope build |
+| `exception_handlers` | Handler clauses and their direct entries, omitted when no handler entry completed |
 | `visitor_from_export` | Direct module entries whose visitor write collection was supplied by exports |
 | `visitor_from_function` | Direct function entries whose visitor write collection was supplied by completed local probes |
 | `visitor_ordered_exports` | Subset of visitor export hits requiring multiple ordered writes |
@@ -661,7 +662,7 @@ alone cannot establish that a repository binding is absent.
 | `comprehension` | The visitor cannot safely resume the enclosing list of writes after a comprehension |
 | `annotation_only` | A module or class annotation has no assigned value |
 | `class_globals` | A class body could publish global writes |
-| `exception_handler` | An exception handler can bind a name outside ordinary stores |
+| `exception_handler` | A handler has an unexpected AST field layout |
 | `pattern_match` | Pattern captures require the ordered lexical walk |
 | `invalidated` | A deferred visitor entry lost its source before binding |
 
@@ -670,6 +671,27 @@ supplies writes without a rescan. Each entry counts once, so removing one
 trigger can reveal a later trigger in the same statement. The reason counts
 sum to `rescanned_entries`. Labels use fixed categories and native AST
 types, with custom types grouped as `other`.
+
+The **Exception handlers** section separates handler clauses from enclosing
+entries. Two handlers in a `Try` inside one `For` can contribute two visits
+and one direct entry. In `python_scopes.exception_handlers`, `visits` counts
+clauses and `named` counts those with an alias. Only entries processed after
+the full syntax visit fits the node bound contribute.
+
+- `visitor_entries` counts direct entries whose writes came from the visitor.
+  `visitor_writes` counts all write occurrences in those entries, including
+  duplicates and writes outside the handler. `visitor_empty` counts entries
+  whose complete visitor list contained no writes.
+- `supplied_entries` counts direct entries supplied by a validated export
+  or function observation.
+- `rescans_by_reason` counts the remaining handler-containing entries by
+  first trigger. These counts are included in the enclosing scope's rescan
+  totals. A pattern or comprehension can still require a full walk.
+
+The visitor records each `except` or `except*` alias before the exception
+type and body, matching the lexical write walk. This describes static
+binding order. A handler alias stays conditional, and repeated writes can
+still make a name ambiguous. The diagnostic groups contain no alias names.
 
 The first iterable of a comprehension is visited in its enclosing scope.
 Iteration targets stay local. The visitor can resume the enclosing list
