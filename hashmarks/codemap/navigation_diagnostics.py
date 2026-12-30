@@ -94,6 +94,7 @@ def diagnosed_profile(
         scope._source_member_reads.elapsed_ns = 0
         with (
             structure.index.artifacts.observe_reads() as artifacts,
+            structure.store.observe_symbol_sql() as symbol_sql,
             observe_scope_costs() as costs,
             observe_call_costs() as calls,
             observe_export_costs() as exports,
@@ -110,6 +111,7 @@ def diagnosed_profile(
             {
                 "artifact_reads": artifacts.record(),
                 "call_candidates": scope.call_candidates,
+                "symbol_sql": symbol_sql.record(),
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
                 "python_exports": exports.record(),

@@ -42,17 +42,29 @@ def read_occurrences(
     if limit < 1:
         raise ValueError("limit must be >= 1")
     parent, _, name = query.rpartition(".")
-    rows = store._db.execute(
-        occurrence_sql(path is not None, include_short_name),
-        {
-            "query": query,
-            "path": path,
-            "name": name,
-            "parent": parent or None,
-            "repeat_prefix": query + "@L",
-            "bound": min(limit, 1024),
-        },
-    ).fetchall()
+    sql = occurrence_sql(path is not None, include_short_name)
+    params = {
+        "query": query,
+        "path": path,
+        "name": name,
+        "parent": parent or None,
+        "repeat_prefix": query + "@L",
+        "bound": min(limit, 1024),
+    }
+    costs = store._symbol_sql.get()
+    if costs is None:
+        rows = store._db.execute(sql, params).fetchall()
+    elif path is None:
+        rows = costs.read(store._db, sql, params, "global_single")
+    elif include_short_name:
+        rows = costs.read(store._db, sql, params, "path_lookup")
+    else:
+        rows = costs.read(
+            store._db,
+            sql,
+            params,
+            "owner_single" if costs.single_owner else "scoped_single",
+        )
     return [dict(row) for row in rows]
 
 
@@ -115,10 +127,22 @@ def owner_candidates(
     if len(pending) == 1:
         store._count_read("visible_symbol_single_owner")
         name = pending[0]
-        result[name] = store.visible_symbol_candidates(name, path=path, limit=2)
+        result[name] = _single_owner(store, path, name)
     elif pending:
         result.update(_read_batch(store, path, pending))
     return result
+
+
+def _single_owner(store: WorkspaceMapStore, path: str, name: str) -> list[dict]:
+    costs = store._symbol_sql.get()
+    if costs is None:
+        return store.visible_symbol_candidates(name, path=path, limit=2)
+    previous = costs.single_owner
+    costs.single_owner = True
+    try:
+        return store.visible_symbol_candidates(name, path=path, limit=2)
+    finally:
+        costs.single_owner = previous
 
 
 def _read_batch(
@@ -128,7 +152,14 @@ def _read_batch(
     params.update({f"q{i}": name for i, name in enumerate(names)})
     store._count_read("visible_symbol_candidate_batches")
     rows: dict[str, list[dict]] = {name: [] for name in names}
-    for raw in store._db.execute(_batch_sql(len(names)), params):
+    sql = _batch_sql(len(names))
+    costs = store._symbol_sql.get()
+    cursor = (
+        store._db.execute(sql, params)
+        if costs is None
+        else costs.read(store._db, sql, params, "owner_batch", len(names))
+    )
+    for raw in cursor:
         row = dict(raw)
         rows[names[row.pop("owner_slot")]].append(row)
     inputs = store._reconciliation_inputs
@@ -189,7 +220,14 @@ def _preload_batch(
     store._count_read("visible_symbol_name_batches")
     for _ in names:
         store._count_read("visible_symbol_batched_names")
-    for raw in store._db.execute(_batch_sql(len(names), scoped=False), params):
+    sql = _batch_sql(len(names), scoped=False)
+    costs = store._symbol_sql.get()
+    cursor = (
+        store._db.execute(sql, params)
+        if costs is None
+        else costs.read(store._db, sql, params, "name_batch", len(names))
+    )
+    for raw in cursor:
         row = dict(raw)
         slot = row.pop("owner_slot")
         weight += symbol_text_bytes([row])
