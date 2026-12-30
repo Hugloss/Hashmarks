@@ -143,6 +143,14 @@ def _bounded_text(
     return text
 
 
+def _test_navigation_query(query: str) -> str:
+    # The query may be a literal filename, including meaningful spaces.
+    value = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS, strip=False)
+    if not value.strip():
+        raise McpSurfaceError("query must not be blank")
+    return value
+
+
 def _bounded_int(value: object, *, name: str, minimum: int, maximum: int) -> int:
     if isinstance(value, bool) or not isinstance(value, int):
         raise McpSurfaceError(f"{name} must be an integer")
@@ -389,7 +397,7 @@ class HashmarksMcpSurface:
         result_mode: str = "default",
     ) -> dict[str, object]:
         """Expose the existing test navigation/legacy producers, never selection."""
-        query = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS)
+        query = _test_navigation_query(query)
         max_depth = _bounded_int(
             max_depth,
             name="max_depth",

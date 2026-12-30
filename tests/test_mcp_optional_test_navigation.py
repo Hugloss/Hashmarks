@@ -33,6 +33,7 @@ def _repo(tmp_path: Path) -> Path:
     repo = tmp_path / "repo"
     files = {
         "owner.py": "def owner(): return 1\n",
+        " owner.py": "def space_owner(): return 3\n",
         "bridge.py": "from owner import owner\n",
         "tests/test_direct.py": "from owner import owner\n",
         "tests/test_indirect.py": "from bridge import owner\n",
@@ -143,6 +144,7 @@ def test_optional_native_sdk_parity_and_bounds(
         ("owner.py", {"max_depth": 2, "limit": 1}),
         ("owner.py", {"max_depth": 2, "result_mode": "default"}),
         ("owner.py", {}),
+        (" owner.py", {}),
         ("owner", {"max_depth": 2, "limit": 12}),
         ("tests/test_direct.py", {}),
     ):
@@ -153,6 +155,7 @@ def test_optional_native_sdk_parity_and_bounds(
         ]
         assert main([*args, query, *flags]) == 0
         controls[(query, tuple(options.items()))] = json.loads(capsys.readouterr().out)
+    assert controls[(" owner.py", ())]["roots"] == [" owner.py"]
 
     server = build_server(repo, state_dir=state, tool_names=("tests",))
 
@@ -178,6 +181,8 @@ def test_optional_native_sdk_parity_and_bounds(
             # Direct SDK dispatch raises ToolError; stdio converts this into isError.
             with pytest.raises(ToolError):
                 await server.call_tool("tests", {"query": "owner.py", **invalid_args})
+        with pytest.raises(ToolError, match="query must not be blank"):
+            await server.call_tool("tests", {"query": "  "})
         with pytest.raises(ToolError, match="path or symbol not found"):
             await server.call_tool("tests", {"query": "missing_symbol"})
 
