@@ -229,6 +229,28 @@ def _mcp_inputs(case: dict[str, Any]) -> dict[str, Any]:
     return inputs
 
 
+def _initial_capture(
+    response: dict[str, Any], text: str, presentation: str
+) -> dict[str, Any]:
+    """Verify native initial evidence and its independently rendered text channel."""
+    from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+    from hashmarks.evidence_presentation import present_repository_evidence
+
+    decode_initial_packet(response)
+    projection = present_repository_evidence(
+        response, format="text" if presentation == "none" else presentation
+    )
+    displayed = text if presentation in {"none", "text"} else json.loads(text)
+    expected = projection["text"] if presentation in {"none", "text"} else projection
+    if displayed != expected:
+        raise ValueError("backend MCP initial projection differs from native packet")
+    return (
+        response
+        if presentation == "none"
+        else {"result": response, "presentation": projection}
+    )
+
+
 async def _mcp_captures(
     workspace: Path, state: Path, case: dict[str, Any]
 ) -> list[dict[str, Any]]:
@@ -245,6 +267,7 @@ async def _mcp_captures(
     )
     captures = []
     inputs = _mcp_inputs(case)
+    contract = tool_contract(case["operation"])
     # The SDK default can retain an in-memory stderr from import time.
     # Keep a real descriptor alive until the child and its streams close.
     with tempfile.TemporaryFile(mode="w", encoding="utf-8") as stderr:
@@ -255,7 +278,7 @@ async def _mcp_captures(
             await session.initialize()
             for presentation in FORMATS:
                 reply = await session.call_tool(
-                    tool_contract(case["operation"]).name,
+                    contract.name,
                     {**inputs, "presentation": presentation},
                 )
                 if reply.is_error:
@@ -263,7 +286,8 @@ async def _mcp_captures(
                 texts = [part.text for part in reply.content if part.type == "text"]
                 initial = (
                     case["operation"] == "task_evidence"
-                    and case["inputs"].get("result_mode") == "initial"
+                    and inputs.get("result_mode", contract.default_response_mode)
+                    == "initial"
                 )
                 response = reply.structured_content
                 if len(texts) != 1 or not isinstance(response, dict):
@@ -271,29 +295,7 @@ async def _mcp_captures(
                         "backend MCP must provide one text and a native object"
                     )
                 if initial:
-                    from hashmarks.codemap.task_evidence_initial import (
-                        decode_initial_packet,
-                    )
-                    from hashmarks.evidence_presentation import (
-                        present_repository_evidence,
-                    )
-
-                    decode_initial_packet(response)
-                    if presentation != "none":
-                        projection = present_repository_evidence(
-                            response, format=presentation
-                        )
-                        displayed = (
-                            projection["text"]
-                            if presentation == "text"
-                            else json.loads(texts[0])
-                        )
-                        expected = texts[0] if presentation == "text" else projection
-                        if displayed != expected:
-                            raise ValueError(
-                                "backend MCP initial projection differs from native packet"
-                            )
-                        response = {"result": response, "presentation": projection}
+                    response = _initial_capture(response, texts[0], presentation)
                 elif json.loads(texts[0]) != response:
                     raise ValueError("backend MCP text and structured content disagree")
                 # Both fields are consumer-visible. Count their duplication;
