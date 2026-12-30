@@ -223,19 +223,34 @@ class Arm:
     def __init__(self, cm: CodeMap, server: MCPServer, repo: Path, state: Path):
         self.cm, self.server, self.repo, self.state = cm, server, repo, state
 
-    async def call(self, arm: str) -> tuple[dict[str, Any], int, int]:
+    async def call(
+        self, arm: str, *, max_bytes: int | None = None
+    ) -> tuple[dict[str, Any], int, int]:
         from mcp.types import CallToolResult
 
-        if arm == "library-range":
+        member_mode = arm.endswith("-member")
+        request: dict[str, Any] = (
+            {"paths": [PATH], "result_mode": "member"} if member_mode else dict(RANGE)
+        )
+        if max_bytes is not None:
+            request["max_bytes"] = max_bytes
+        source_bound = 1_048_576 if max_bytes is None else max_bytes
+        if arm in ("library-range", "library-member"):
             self.cm.index.sync([PATH])
-            result = self.cm.source.range_receipt(PATH, start_byte=0, end_byte=12)
-            return result, compact_bytes(RANGE), compact_bytes(result)
+            result = (
+                self.cm.source.observe(PATH, max_bytes=source_bound)
+                if member_mode
+                else self.cm.source.range_receipt(
+                    PATH, start_byte=0, end_byte=12, max_bytes=source_bound
+                )
+            )
+            return result, compact_bytes(request), compact_bytes(result)
         if arm == "library-binding":
             bindings = BINDING["bindings"]
             assert isinstance(bindings, list)
             result = self.cm.bindings.observe(bindings, include_relationships=False)
             return result, compact_bytes(BINDING), compact_bytes(result)
-        if arm == "cli-range":
+        if arm in ("cli-range", "cli-member"):
             args = [
                 "--workspace",
                 str(self.repo),
@@ -244,24 +259,23 @@ class Arm:
                 "source-observation",
                 PATH,
                 "--result-mode",
-                "range",
-                "--start-byte",
-                "0",
-                "--end-byte",
-                "12",
+                "member" if member_mode else "range",
             ]
+            if not member_mode:
+                args.extend(["--start-byte", "0", "--end-byte", "12"])
+            if max_bytes is not None:
+                args.extend(["--max-bytes", str(max_bytes)])
             with redirect_stdout(io.StringIO()) as output:
                 assert main(args) == 0
-            # Exclude machine-specific workspace/state from request-size proxy.
             return (
                 json.loads(output.getvalue()),
                 compact_bytes(args[4:]),
                 len(output.getvalue().encode()),
             )
         name, arguments = (
-            ("source_observation", RANGE)
-            if arm == "mcp-range"
-            else ("repository_evidence", {"request": BINDING})
+            ("repository_evidence", {"request": BINDING})
+            if arm == "mcp-binding"
+            else ("source_observation", request)
         )
         reply = await self.server.call_tool(name, arguments)
         assert (
@@ -303,17 +317,19 @@ def summarize(
         identity_equal = packet["observation_identity"] == prior["observation_identity"]
         present = packet["availability"] == "observed"
         facts = {
-            "scope": "exact-range",
+            "scope": "exact-member-source"
+            if arm.endswith("-member")
+            else "exact-range",
             "freshness": freshness,
             "state": member["state"],
             "identity_equal": identity_equal,
             "availability": packet["availability"],
             "completeness": packet["completeness"],
             "truncation": packet["truncation"],
-            "range_bytes_observed": present,
+            "range_bytes_observed": present and arm.endswith("-range"),
             "portable_repository_identity": "repository_identity" in packet,
         }
-    if case in ("rename", "delete"):
+    if case in ("rename", "delete", "bounded"):
         assert not present, (arm, case, facts)
     else:
         assert present
@@ -336,6 +352,16 @@ async def measured_case(probe: Captures, case: str, trial: int, arm: str) -> Non
         with probe.server(repo, state) as server:
             route = Arm(cm, server, repo, state)
             prior, _, _ = await route.call(arm)
+            if arm.endswith("binding"):
+                assert prior["repository"]["freshness"] == "current"
+                baseline_member = prior["bindings"][0]["evidence"][0]
+                assert baseline_member["state"] == "known-present"
+            else:
+                assert prior["freshness"] == "current"
+                assert prior["availability"] == "observed"
+                assert prior["completeness"] == prior["truncation"] == "complete"
+                baseline_member = prior["member"]
+            assert baseline_member["member_revision"] == revision(SOURCE)
             # Independently warmed arm; state and fixture never shared across arms.
             edit(repo, case)
             if case in ("rewrite", "outside", "rename", "delete"):
@@ -359,9 +385,15 @@ async def observe_case(
 ) -> None:
     probe.reset()
     started = time.perf_counter()
-    packet, request_bytes, response_bytes = await route.call(arm)
+    packet, request_bytes, response_bytes = await route.call(
+        arm, max_bytes=12 if case == "bounded" else None
+    )
     elapsed = time.perf_counter() - started
     facts = summarize(packet, prior, case, arm)
+    facts["prior_current_and_observed"] = True
+    if arm.endswith("-range") and case not in ("rename", "delete", "bounded"):
+        assert packet["content"]["digest"] == prior["content"]["digest"]
+        facts["selected_digest_equal"] = True
     probe.record(case, trial, arm, elapsed, (request_bytes, response_bytes), facts)
 
 
@@ -475,29 +507,99 @@ async def mixed_generation(probe: Captures, trial: int, arm: str) -> None:
         )
 
 
-async def run() -> dict[str, object]:
+def foreign_scope(probe: Captures, trial: int) -> None:
+    with probe.fixture() as (repo, state), CodeMap(repo, state_dir=state) as cm:
+        foreign = repo.parent / "foreign"
+        foreign.mkdir()
+        (foreign / PATH).write_bytes(SOURCE)
+        (foreign / "other.py").write_bytes(OTHER)
+        with CodeMap(foreign, state_dir=repo.parent / "foreign-state") as other:
+            cm.index.sync()
+            other.index.sync()
+            first = cm.source.range_receipt(PATH, start_byte=0, end_byte=12)
+            second = other.source.range_receipt(PATH, start_byte=0, end_byte=12)
+            assert first["observation_identity"] == second["observation_identity"]
+            bindings = BINDING["bindings"]
+            assert isinstance(bindings, list)
+            old_packet = cm.bindings.observe(bindings, include_relationships=False)
+            foreign_packet = other.bindings.observe(
+                bindings, include_relationships=False
+            )
+            old_repository = old_packet["repository"]
+            new_repository = foreign_packet["repository"]
+            assert isinstance(old_repository, dict) and isinstance(new_repository, dict)
+            assert (
+                old_repository["repository_identity"]
+                != new_repository["repository_identity"]
+            )
+            try:
+                cm.bindings.delta(old_packet, foreign_packet)
+            except ValueError as exc:
+                assert "repository-mismatch" in str(exc)
+            else:
+                raise AssertionError("foreign native binding unexpectedly accepted")
+            probe.rows.append(
+                {
+                    "trial": trial,
+                    "case": "foreign-range-identity",
+                    "arm": "library-native-binding",
+                    "facts": {
+                        "source_range_identity_equal": True,
+                        "repository_identity_equal": False,
+                        "native_binding_delta_rejected": True,
+                    },
+                }
+            )
+
+
+async def member_campaign(probe: Captures, trial: int) -> None:
+    arms = (
+        "library-member",
+        "cli-member",
+        "mcp-member",
+        "library-binding",
+        "mcp-binding",
+    )
+    for case in ("unchanged", "rewrite", "outside"):
+        for arm in arms[trial:] + arms[:trial]:
+            await measured_case(probe, case, trial, arm)
+    for arm in ARMS[:3]:
+        await measured_case(probe, "bounded", trial, arm)
+    foreign_scope(probe, trial)
+
+
+async def range_campaign(probe: Captures, trial: int) -> None:
+    arms = ARMS[trial:] + ARMS[:trial]
+    for case in CASES:
+        for arm in arms:
+            await measured_case(probe, case, trial, arm)
+    paused_watcher(probe, trial)
+    for arm in ARMS[:3]:
+        await mixed_generation(probe, trial, arm)
+
+
+async def run(*, member_only: bool = False) -> dict[str, object]:
     affinity = sorted(os.sched_getaffinity(0))
     assert len(affinity) == 2
     probe = Captures()
     start_load = os.getloadavg()
+    retention = Probe()
+    campaign = member_campaign if member_only else range_campaign
     with probe.counters():
         for trial in range(TRIALS):
-            arms = ARMS[trial:] + ARMS[:trial]
-            for case in CASES:
-                for arm in arms:
-                    await measured_case(probe, case, trial, arm)
-            paused_watcher(probe, trial)
-            for arm in ARMS[:3]:
-                await mixed_generation(probe, trial, arm)
-    # Reuse the maintained #714 native retention controls with its own fixture.
-    retention = Probe()
-    for trial in range(TRIALS):
-        await retention.task_errors(trial)
+            await campaign(probe, trial)
+    if not member_only:
+        for trial in range(TRIALS):
+            await retention.task_errors(trial)
     return {
         "schema": "hashmarks.receipt-cost-feasibility.v1",
         "producer_ref": subprocess.check_output(
             ["git", "rev-parse", "HEAD"], text=True
         ).strip(),
+        "source_tree": subprocess.check_output(
+            ["git", "rev-parse", "HEAD:hashmarks"], text=True
+        ).strip(),
+        "campaign": "member-only" if member_only else "range-and-controls",
         "python": platform.python_version(),
         "affinity": affinity,
         "load_start": start_load,
@@ -517,4 +619,11 @@ async def run() -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    sys.stdout.write(json.dumps(asyncio.run(run()), indent=2, sort_keys=True) + "\n")
+    if sys.argv[1:] not in ([], ["--member-only"]):
+        raise SystemExit("use --member-only for the second campaign")
+    sys.stdout.write(
+        json.dumps(
+            asyncio.run(run(member_only=bool(sys.argv[1:]))), indent=2, sort_keys=True
+        )
+        + "\n"
+    )
