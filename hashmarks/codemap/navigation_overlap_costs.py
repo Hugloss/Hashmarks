@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 _Name = Literal[
     "sample_inputs",
     "source",
+    "syntax_check",
     "python_parse",
     "indexed_symbols",
     "python_statements",

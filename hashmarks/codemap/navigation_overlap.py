@@ -13,7 +13,9 @@ from typing import TYPE_CHECKING
 from hashmarks.producer_identity import native_producer_implementation_identity
 from hashmarks.python_ast_cache import (
     iter_python_scoped_statements,
+    note_overlap_indexed_only,
     note_python_tree_use,
+    observe_parse_origin,
     observe_parse_phase,
     parse_python_ast,
 )
@@ -28,9 +30,9 @@ from .navigation_overlap_projection import (
     OverlapProjection,
     OverlapSite,
 )
-from .parsers import parser_signature
-from .providers import source_grammar
-from .python_ast import identifier_terms, module_binding_names
+from .parsers import artifact_key_for, parser_signature
+from .providers import TreeSitterRangeProvider, source_grammar
+from .python_ast import identifier_terms, module_binding_names, python_source_byte_lines
 from .python_binding_scope import function_defaults
 from .source_coordinates import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
@@ -40,6 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
 
     from hashmarks.python_ast_cache import PythonSourceSnapshot
+    from hashmarks.python_parse_inputs import ParseOrigin
 
     from .structural_locality import RepositoryStructure
 
@@ -424,6 +427,64 @@ def _sample_sources(
     return snapshots
 
 
+def _plain_bindings_cover_equals(
+    raw: bytes, symbols: Sequence[Mapping[str, object]]
+) -> bool:
+    """Every '=' needs a distinct indexed, non-default assignment site."""
+    count = raw.count(b"=")
+    if not count:
+        return True
+    if count > len(symbols):
+        return False
+    lines = python_source_byte_lines(raw)
+    covered: set[int] = set()
+    for symbol in symbols:
+        if symbol["kind"] != "binding":
+            continue
+        name, start = symbol["name"], symbol["start_line"]
+        if type(start) is not int or not 1 <= start <= len(lines):
+            continue
+        if (
+            isinstance(name, str)
+            and name.isascii()
+            and name.isidentifier()
+            and not name.isupper()
+        ):
+            left, marker, _ = lines[start - 1].partition(b"=")
+            if marker and left.strip(b" \t") == name.encode():
+                covered.add(start)
+    return len(covered) == count
+
+
+def _overlap_origin(
+    structure: RepositoryStructure,
+    path: str,
+    revision: object,
+    row: Mapping[str, object],
+    raw: bytes,
+    symbols: Sequence[Mapping[str, object]],
+) -> ParseOrigin | None:
+    """Only skip a tree when neither body nor field work is possible."""
+    if any(s["kind"] in {"function", "method"} for s in symbols):
+        return "overlap_function"
+    provider = structure.index.range_provider
+    # Index rows alone cannot rule out class fields or missing declarations.
+    # Limit temporary line storage and leave empty inputs on normal tree reuse.
+    if not raw or len(raw) > 64 * 1024 or b"def" in raw:
+        return "overlap_unproven"
+    if (
+        not isinstance(revision, str)
+        or revision != row.get("file_digest")
+        or type(provider) is not TreeSitterRangeProvider
+        or row.get("artifact_key")
+        != artifact_key_for(revision, "python", range_provider=provider, path=path)
+    ):
+        return "overlap_unproven"
+    if not _plain_bindings_cover_equals(raw, symbols):
+        return "overlap_assignment"
+    return None
+
+
 def _observe_file(
     structure: RepositoryStructure,
     facts: _Observations,
@@ -443,11 +504,20 @@ def _observe_file(
         if not row or row.get("parse_error") is not None:
             return consumed, "syntax-unavailable"
     tree = None
-    if row["language"] == "python":
+    with operation("syntax_check"):
+        symbols = structure.reads.symbols_for_path(path)
+        origin = (
+            _overlap_origin(
+                structure, path, meta.get("member_revision"), row, raw, symbols
+            )
+            if row["language"] == "python"
+            else None
+        )
+    if origin is not None:
         try:
             # Indexed multiplicity is only a retention hint. The syntax
             # owner still checks exact admitted bytes and grammar on every hit.
-            with operation("python_parse"):
+            with operation("python_parse"), observe_parse_origin(origin):
                 tree = parse_python_ast(
                     raw,
                     filename=path,
@@ -459,6 +529,8 @@ def _observe_file(
                 )
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
+    elif row["language"] == "python":
+        note_overlap_indexed_only(consumed)
     with operation("indexed_symbols"):
         facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
         # The profile may already have qualified this same indexed revision.
@@ -471,7 +543,7 @@ def _observe_file(
         )
         targets = facts.indexed_symbols(
             path,
-            structure.reads.symbols_for_path(path),
+            symbols,
             line_count=line_count,
             language=str(row["language"]),
         )

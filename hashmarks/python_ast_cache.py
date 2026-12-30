@@ -335,6 +335,14 @@ def note_receiver(
             inputs.classify(kind)
 
 
+def note_overlap_indexed_only(size: int) -> None:
+    trees = _source_trees.get()
+    if trees is not None and trees.active and trees.costs is not None:
+        inputs = trees.costs.inputs
+        inputs.indexed_only_files += 1
+        inputs.indexed_only_bytes += size
+
+
 def note_computed_receiver_proof() -> None:
     trees = _source_trees.get()
     if trees is not None and trees.active and trees.costs is not None:
@@ -1115,6 +1123,7 @@ __all__ = [
     "current_source_costs",
     "iter_python_statement_contexts",
     "note_computed_receiver_proof",
+    "note_overlap_indexed_only",
     "note_receiver",
     "note_receiver_group",
     "note_python_tree_use",
