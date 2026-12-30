@@ -172,7 +172,9 @@ def test_retained_native_association_is_not_import_distance(
         root,
         {
             "owner.ts": "export function owner() {}\n",
-            "tests/link.test.ts": "export function testLink() {}\n",
+            "bridge.ts": "import { owner } from './owner.ts';\n",
+            "tests/link.test.ts": "import { owner } from '../bridge.ts';\n",
+            "tests/indirect.test.ts": "import { owner } from '../bridge.ts';\n",
         },
     )
     with CodeMap(root, state_dir=tmp_path / "state") as cm:
@@ -195,11 +197,35 @@ def test_retained_native_association_is_not_import_distance(
                         "basis": "retained-native-file-association",
                     }
                 ],
-            }
+            },
+            {
+                "path": "tests/indirect.test.ts",
+                "relationship_distance": 2,
+                "import_distance": 2,
+                "root": "owner.ts",
+                "witness": [
+                    {
+                        "from": "tests/indirect.test.ts",
+                        "to": "bridge.ts",
+                        "basis": "indexed-unique-relative-import-candidate",
+                    },
+                    {
+                        "from": "bridge.ts",
+                        "to": "owner.ts",
+                        "basis": "indexed-unique-relative-import-candidate",
+                    },
+                ],
+            },
         ]
         edges.clear()
         removed = cm.relationships.test_navigation("owner.ts")
-        assert removed["tests"] == []
+        restored = removed["tests"]
+        assert isinstance(restored, list)
+        assert [row["path"] for row in restored] == [
+            "tests/indirect.test.ts",
+            "tests/link.test.ts",
+        ]
+        assert [row["import_distance"] for row in restored] == [2, 2]
         assert removed["negative_evidence_admissible"] is False
 
 

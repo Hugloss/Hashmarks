@@ -627,6 +627,7 @@ Run `hashmarks --help` for the complete command surface.
 | `navigation-profile [PATH::QUALNAME ...]` | Compare selected symbols or use `--path src --limit 5` for the longest indexed functions. Add `--diagnostics` for costs and `--table` for a terminal summary. |
 | `structural-locality-delta --before A --after B` | Compare two locality packets without deciding whether the tradeoff is good |
 | `task-evidence TASK` | Project bounded retrieval, explicit-target, ownership, verification, freshness, and related repository evidence |
+| `task-evidence TASK --result-mode initial --presentation text` | Read bounded exploratory evidence in `presentation.text`; native initial packet remains in `result` |
 | `change-impact TASK --changed PATH` | Recompute impact and verification relevance from changed paths |
 | `post-change TASK --changed PATH --previous-evidence FILE` | Reconcile changed paths and return evidence deltas |
 | `doctor` | Show runtime/observer configuration |

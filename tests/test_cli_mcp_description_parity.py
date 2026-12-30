@@ -28,10 +28,10 @@ def test_shorter_requests_keep_the_original_ambiguity(
     assert main([*args, "--presentation", "text"]) == 0
     full = json.loads(capsys.readouterr().out)
     hint = full["presentation"]["text"]
-    assert hint.count("--result-mode initial") == 1
+    assert hint.count("--result-mode initial --presentation text") == 1
     assert "shorter_request" not in full
-    assert main([*args, "--result-mode", "initial"]) == 0
-    short = decode_initial_packet(json.loads(capsys.readouterr().out))
+    assert main([*args, "--result-mode", "initial", "--presentation", "text"]) == 0
+    short = decode_initial_packet(json.loads(capsys.readouterr().out)["result"])
     assert (
         short["source_evidence_identity"] == full["result"]["evidence_packet_identity"]
     )

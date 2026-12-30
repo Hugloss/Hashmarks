@@ -7,8 +7,11 @@ path). Each displayed path includes one shortest observed witness, its root and
 relationship distance. Import distance is numeric only when every hop is a
 qualified indexed import (Python unique static resolution or uniquely resolved
 relative ECMAScript candidate); ambiguous relative candidates and retained
-native file associations do not justify an import distance. None of these
-relationships is a runtime-call, coverage, or sufficient-test claim.
+native file associations do not justify an import distance. A direct native
+association ranks before a longer qualified import chain. Null import distance
+qualifies the chosen shortest witness; it does not disprove another import
+path. None of these relationships is a runtime-call, coverage, or
+sufficient-test claim.
 
 The reported population is scoped to the existing observed graph and depth
 (default 12); a symbol query has at most 50 visible symbol candidate roots. A
@@ -64,7 +67,8 @@ The two direct observed tests are
 ordered population has distances 1:2, 2:17, 3:79, 4:286, 5:160, 6:14, 7:5, 8:1.
 A separate breadth-first traversal of the existing full reverse-file graph
 checks shortest relationship distances and every contiguous witness edge,
-with displayed distinct hops also checked against public `deps()` resolutions.
+with all 14 distinct displayed hops also checked against public `deps()`
+resolutions.
 The full v1 library result and default bounded library result equal the
 respective CLI results. The expanded ordered receipt is retained losslessly
 in compact JSON, with original CLI byte count and hash recorded. Native
