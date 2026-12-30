@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python receiver checks retrieve up to eight owners per SQL statement with independent ambiguity checks. Navigation diagnostics separate SQL statements from the number of owners searched.
+
 - Python caller analysis shares up to four syntax slices across five to eight calls in small files. Navigation diagnostics report group sizes, fallback reasons and calls accepted after live checks.
 
 - Python caller analysis can skip gaps between indexed functions when their combined input fits half the file. Navigation diagnostics report separate parse costs and groups still over budget.

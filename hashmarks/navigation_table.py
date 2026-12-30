@@ -766,6 +766,18 @@ def _reuse_label(reused: object) -> str:
     return "revalidated" if reused else "measured"
 
 
+def _symbol_query_rows(value: object) -> list[str]:
+    reads = cast("dict[str,int]", value or {})
+    batches = reads.get("store_visible_symbol_candidate_batches", 0)
+    if not batches:
+        return []
+    singles = reads.get("store_visible_symbol_candidates", 0)
+    owners = reads.get("store_visible_symbol_batched_owners", 0)
+    return [
+        f"Visible symbol candidates  {singles + batches} statements  Single {singles}  Batches {batches}  Owners {owners}"
+    ]
+
+
 def _diagnostic_rows(value: object) -> list[str]:
     costs = cast("dict[str, object]", value)
     sync = cast("dict[str, object]", costs["sync"])
@@ -791,6 +803,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         *_artifact_rows("Read", read.get("artifact_reads")),
         *_target_work_rows(read.get("target_work")),
         *_reconciliation_rows(read.get("reconciliation")),
+        *_symbol_query_rows(read.get("store_reads")),
         *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),
         *_binding_write_rows(read.get("python_binding_writes")),
