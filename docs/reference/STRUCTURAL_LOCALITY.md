@@ -1128,6 +1128,38 @@ with a matching call location can supply a span. Cached results and
 singleton misses follow the same rules. A warm request reusing measured
 targets can omit these counters.
 
+### How much time do symbol searches spend in SQLite?
+
+`diagnostics.accepted_read.symbol_sql` measures wall time inside the Python
+SQLite adapter for visible symbol lookups in the accepted navigation read.
+The table reports milliseconds. JSON reports seconds. These costs are
+already included in the enclosing navigation work.
+
+| Field | Observation |
+| --- | --- |
+| `statements` | Calls to SQLite `execute` |
+| `searches` | Logical searches submitted, including every name in a batch |
+| `rows` | Rows fetched, including ambiguity lookahead and rows later discarded |
+| `execute_seconds` | Statement execution, including binding, preparation when needed and initial stepping |
+| `fetch_seconds` | Fetching results and creating SQLite row objects |
+| `seconds` | Sum of execution and fetch time |
+
+`owner_single` covers one uncached receiver owner on a path. Its `groups`
+counts caller searches with at least one such statement. `largest_group`
+is the maximum number of those statements for a single caller search.
+`owner_batch` covers multiple owners on one path. `global_single` and
+`name_batch` cover repository-wide searches. `scoped_single` covers
+other path-scoped searches, and `path_lookup` includes short names at
+a path. Categories without statements are omitted.
+
+The clock excludes cache hits, SQL construction, Python dictionary
+conversion, grouping, retention and live source checks. It includes
+adapter overhead and any waits inside SQLite. Streaming queries stop
+timing between fetches, including when a budget ends the stream early.
+No SQL, file paths or symbol names are retained. The observer never
+executes a comparison query. A lower statement count alone cannot show
+that a batch reduced latency.
+
 **Observer scope (OBSERVER).** RepositoryStructure combines RepositoryIndex
 publication costs with DecisionScope phase totals and source reuse counters.
 The report is request-local and descriptive. It carries no source bytes,

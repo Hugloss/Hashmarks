@@ -711,6 +711,7 @@ class RepositoryStructure(ReadScopeOwner):
     ) -> tuple[list[dict[str, object]], list[str], list[dict[str, object]]]:
         target_id = locality_symbol_id(row)
         refs, reasons = self.imports._python_call_reference_candidates(row, ref_limit)
+        self.store.begin_caller_group()
         paths = receiver_groups(refs)
         self.reads.file_rows(paths)
         callers: dict[tuple[str, str], dict[str, object]] = {}

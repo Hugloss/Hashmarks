@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation diagnostics measure SQLite execution and fetch time for symbol searches, including singleton receiver owners and batches. They also report how singleton lookups are distributed across caller searches.
+
 - Navigation batches bare call spellings alongside qualified calls while preserving live import resolution order. Diagnostics distinguish unchanged and redirected names, single queries and reuse.
 
 - Navigation batches repository-wide searches for qualified outgoing calls. Diagnostics separate single searches, owner batches and name batches, including budget fallbacks.

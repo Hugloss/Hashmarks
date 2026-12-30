@@ -784,6 +784,27 @@ def _symbol_query_rows(value: object) -> list[str]:
     ]
 
 
+def _symbol_sql_rows(value: object) -> list[str]:
+    groups = cast("dict[str,dict[str,float]]", value or {})
+    if not groups:
+        return []
+    rows = [
+        "  Symbol SQLite time (included, ms)",
+        f"    {'Query':<18} {'SQL':>5} {'Searches':>8} {'Rows':>6} {'Execute':>10} {'Fetch':>10} {'Total':>10}",
+    ]
+    for key, row in groups.items():
+        rows.append(
+            f"    {_safe(key.replace('_', ' ')):<18} {row['statements']:>5} {row['searches']:>8} {row['rows']:>6} "
+            f"{row['execute_seconds'] * 1000:>10.3f} {row['fetch_seconds'] * 1000:>10.3f} {row['seconds'] * 1000:>10.3f}"
+        )
+    single = groups.get("owner_single", {})
+    if single.get("groups"):
+        rows.append(
+            f"  Singleton owner searches  {single['groups']} caller groups  Largest {single['largest_group']}"
+        )
+    return rows
+
+
 def _call_candidate_rows(value: object) -> list[str]:
     groups = cast("dict[str,dict[str,int]]", value or {})
     if not groups:
@@ -823,6 +844,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         *_target_work_rows(read.get("target_work")),
         *_reconciliation_rows(read.get("reconciliation")),
         *_symbol_query_rows(read.get("store_reads")),
+        *_symbol_sql_rows(read.get("symbol_sql")),
         *_call_candidate_rows(read.get("call_candidates")),
         *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),

@@ -4,6 +4,7 @@ import json
 import sqlite3
 import threading
 from contextlib import contextmanager
+from contextvars import ContextVar
 from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, TypedDict, cast
@@ -17,6 +18,7 @@ from hashmarks.records import (
 from hashmarks.sqlite_boundary import configure_sqlite_connection, sqlite_transaction
 
 from ._queries import WorkspaceMapQueryMixin, _DecodedSymbols, configure_symbol_indexes
+from ._symbol_sql import SymbolSqlCosts
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
@@ -233,6 +235,9 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         # Process-local diagnostics for repository-read amplification. These
         # counters are observational only and are never persisted as authority.
         self._read_counters: dict[str, int] = {}
+        self._symbol_sql: ContextVar[SymbolSqlCosts | None] = ContextVar(
+            "symbol_sql", default=None
+        )
         self._decoded_symbols: _DecodedSymbols | None = None
         self._bulk_file_write_batch_size = 0
         self._bulk_file_write_count = 0
@@ -297,6 +302,20 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                 if not committed and self._db.in_transaction:
                     self._db.execute("ROLLBACK")
                 self._publication_transaction_active = False
+
+    @contextmanager
+    def observe_symbol_sql(self) -> Generator[SymbolSqlCosts, None, None]:
+        """Measure only statements executed by this store in the active context."""
+        costs = SymbolSqlCosts()
+        token = self._symbol_sql.set(costs)
+        try:
+            yield costs
+        finally:
+            self._symbol_sql.reset(token)
+
+    def begin_caller_group(self) -> None:
+        if (costs := self._symbol_sql.get()) is not None:
+            costs.begin_caller_group()
 
     def _count_read(self, name: str) -> None:
         self._read_counters[name] = self._read_counters.get(name, 0) + 1
