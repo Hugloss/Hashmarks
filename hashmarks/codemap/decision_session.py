@@ -52,6 +52,11 @@ class ReadScope:
         default_factory=SourceMemberReadReuse, init=False, repr=False
     )
 
+    # Fixed diagnostic categories only. No path, spelling or binding result.
+    call_candidates: dict[str, dict[str, int]] = field(
+        default_factory=dict, init=False, repr=False
+    )
+
     def source_statistics(self) -> dict[str, int | bool]:
         """Report bounded read reuse without exposing any retained source."""
         return self._source_member_reads.statistics()

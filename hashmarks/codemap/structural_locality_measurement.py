@@ -11,6 +11,7 @@ from hashmarks.records import EvidenceVisibility, qualified_symbol_span
 
 from .source_coordinates import indexed_line_count, indexed_python_line_basis
 from .source_member_reuse import source_member_once
+from .structural_locality_model import NamedSymbolCandidateEvidence
 
 if TYPE_CHECKING:
     from hashmarks.python_ast_cache import PythonSourceSnapshot
@@ -21,16 +22,54 @@ if TYPE_CHECKING:
 _ForwardingFacts = dict[tuple[int, str], bool | None]
 
 
+def call_candidates(
+    structure: RepositoryStructure,
+    path: str,
+    target: str,
+    short: str,
+    limit: int,
+    *,
+    incoming: bool,
+) -> NamedSymbolCandidateEvidence:
+    """Only live alias resolution selects the key, even after prefetch."""
+    name = (
+        structure.imports._python_imported_call_name(path, short)
+        if target == short
+        else short
+    )
+    scope = structure.reads.scope
+    observe = scope is not None and structure.reads._diagnostics_enabled
+    before = structure.store.candidate_read_counts() if observe else None
+    probe = structure.store.visible_symbol_candidates(name, limit=limit + 1)
+    if scope is not None and before is not None:
+        kind = (
+            "qualified"
+            if target != short
+            else "redirected"
+            if name != short
+            else "bare"
+        )
+        key = ("incoming_" if incoming else "outgoing_") + kind
+        counts = scope.call_candidates.setdefault(
+            key, {"single": 0, "prefetched": 0, "reuse": 0}
+        )
+        after = structure.store.candidate_read_counts()
+        for bucket, prior, current in zip(
+            ("single", "prefetched", "reuse"), before, after, strict=True
+        ):
+            counts[bucket] += current - prior
+    return NamedSymbolCandidateEvidence(
+        rows=[dict(row) for row in probe[:limit]], complete=len(probe) <= limit
+    )
+
+
 def calls_with_candidates(
     structure: RepositoryStructure, edges: list[dict[str, object]], limit: int
 ) -> list[dict[str, object]]:
-    """Dotted targets already name the lookup. Bare calls still need live alias resolution."""
-    names = []
-    for edge in edges:
-        target = str(edge.get("target") or "").strip()
-        _, dot, short = target.rpartition(".")
-        if dot and short:
-            names.append(short)
+    """Nominate raw spellings without observing live imports ahead of their call."""
+    names = dict.fromkeys(
+        str(edge.get("target") or "").strip().rpartition(".")[2] for edge in edges
+    )
     if len(names) > 1:
         with structure.reads.diagnostic_phase("target.candidate_batches"):
             structure.store.preload_visible_names(names, limit)

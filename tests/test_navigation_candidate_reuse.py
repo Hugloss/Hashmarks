@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import pytest
 from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
+from hashmarks.codemap import import_resolution
 from hashmarks.navigation_table import navigation_table
 from hashmarks.store import _queries
 
@@ -260,11 +261,13 @@ def test_selected_qualified_names_share_queries_but_keep_call_resolution(
     assert left["store_visible_symbol_global"] == 2
     assert right.get("store_visible_symbol_global", 0) == 0
     assert right["store_visible_symbol_name_batches"] == 1
-    assert (
-        right["store_visible_symbol_batched_names"]
-        == right["store_visible_symbol_prefetched"]
-        == 2
-    )
+    # The raw spelling "invoke" is nominated but never selected by the live resolver.
+    assert right["store_visible_symbol_batched_names"] == 3
+    assert right["store_visible_symbol_prefetched"] == 2
+    read = assert_object(assert_object(new["diagnostics"])["accepted_read"])
+    groups = assert_object(read["call_candidates"])
+    assert groups["outgoing_redirected"] == {"single": 0, "prefetched": 0, "reuse": 1}
+    assert "outgoing redirected" in navigation_table(new)
     assert (
         right["store_visible_symbol_candidate_reuse"]
         == left["store_visible_symbol_candidate_reuse"]
@@ -374,11 +377,14 @@ def test_name_batch_exhaustion_keeps_full_scalar_search(
             )
 
 
-def test_name_batches_only_read_the_selected_call_prefix(tmp_path: Path) -> None:
+@pytest.mark.parametrize("prefix", ["", "client."])
+def test_name_batches_only_read_the_selected_call_prefix(
+    tmp_path: Path, prefix: str
+) -> None:
     _write(
         tmp_path,
         "a.py",
-        "def run(client):\n" + "".join(f"    client.op{i}()\n" for i in range(70)),
+        "def run(client):\n" + "".join(f"    {prefix}op{i}()\n" for i in range(70)),
     )
     with _codemap(tmp_path) as cm:
         cm.index.sync()
@@ -393,3 +399,106 @@ def test_name_batches_only_read_the_selected_call_prefix(tmp_path: Path) -> None
             == 64
         )
         assert reads.get("store_visible_symbol_global", 0) == 0
+
+
+def test_bare_preload_preserves_live_lookup_order_and_redirects(tmp_path: Path) -> None:
+    source = (
+        "from lib import true_target as invoke\n"
+        "import lib as api\n"
+        "def run():\n    invoke()\n    plain()\n    api.other()\n    invoke()\n"
+    )
+    _write(tmp_path, "run.py", source)
+    _write(tmp_path, "lib.py", "def true_target(): pass\ndef other(): pass\n")
+    _write(tmp_path, "collision.py", "def invoke(): pass\ndef plain(): pass\n")
+
+    def measure(batch: bool) -> tuple[dict[str, object], list[tuple[str, str]]]:
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            imports = cm.structure.imports
+            order = Mock()
+            with (
+                patch.object(
+                    imports,
+                    "_python_imported_call_name",
+                    wraps=imports._python_imported_call_name,
+                ) as alias,
+                patch.object(
+                    import_resolution,
+                    "read_python_source",
+                    wraps=import_resolution.read_python_source,
+                ) as live,
+                patch.object(
+                    imports, "_python_call_scope", wraps=imports._python_call_scope
+                ) as scope,
+                patch.object(
+                    cm.store,
+                    "visible_symbol_candidates",
+                    wraps=cm.store.visible_symbol_candidates,
+                ) as query,
+                patch.object(
+                    cm.store,
+                    "preload_visible_names",
+                    wraps=cm.store.preload_visible_names if batch else None,
+                ),
+            ):
+                order.attach_mock(alias, "alias")
+                order.attach_mock(live, "read")
+                order.attach_mock(scope, "scope")
+                order.attach_mock(query, "query")
+                report = cm.structure.navigation_profile(
+                    ["run.py::run"], result_mode="diagnostics"
+                )
+            events = [
+                (
+                    action,
+                    str(args[{"alias": 1, "query": 0, "scope": 2, "read": 0}[action]]),
+                )
+                for action, args, _ in order.mock_calls
+            ]
+            return report, events
+
+    scalar, expected = measure(False)
+    batched, actual = measure(True)
+    assert scalar["profile"] == batched["profile"]
+    assert actual == expected
+    assert any(kind == "read" for kind, _ in actual)
+    assert [name for kind, name in actual if kind == "alias"] == [
+        "invoke",
+        "plain",
+        "invoke",
+    ]
+    assert [name for kind, name in actual if kind == "query"] == [
+        "true_target",
+        "plain",
+        "other",
+        "true_target",
+    ]
+    read = assert_object(assert_object(batched["diagnostics"])["accepted_read"])
+    groups = assert_object(read["call_candidates"])
+    assert groups["outgoing_redirected"] == {"single": 1, "reuse": 1, "prefetched": 0}
+    assert groups["outgoing_bare"] == {"single": 0, "reuse": 0, "prefetched": 1}
+    assert groups["outgoing_qualified"] == {"single": 0, "reuse": 0, "prefetched": 1}
+
+
+def test_bare_batches_preserve_ambiguity_after_new_declarations(tmp_path: Path) -> None:
+    _write(tmp_path, "run.py", "def run():\n    helper()\n    other()\n")
+    _write(tmp_path, "lib.py", "def helper(): pass\ndef other(): pass\n")
+    with _codemap(tmp_path) as cm:
+
+        def profile() -> dict[str, object]:
+            return cm.structure.navigation_profile(
+                ["run.py::run"], result_mode="diagnostics"
+            )
+
+        initial = profile()
+        assert _reads(initial)["store_visible_symbol_prefetched"] == 2
+        _write(tmp_path, "duplicates.py", "def helper(): pass\n" * 65)
+        changed = profile()
+        (target,) = assert_records(assert_object(changed["profile"])["targets"])
+        assert assert_object(target["coverage"])["candidate_search_bounded"] is True
+        assert changed["profile"] != initial["profile"]
+    with (
+        _codemap(tmp_path) as fresh,
+        patch.object(fresh.store, "preload_visible_names"),
+    ):
+        assert fresh.structure.navigation_profile(["run.py::run"]) == changed["profile"]
