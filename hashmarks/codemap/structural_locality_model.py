@@ -27,6 +27,12 @@ DEFAULT_REF_LIMIT = 256
 VERIFICATION_MAX_DEPTH = 3
 
 
+@dataclass(frozen=True)
+class NamedSymbolCandidateEvidence:
+    rows: list[dict[str, object]]
+    complete: bool
+
+
 class LocalityNodeFacts(SignatureDisclosure):
     path: str
     qualname: str

@@ -1073,17 +1073,34 @@ without changing the reference or overlap bounds. The snapshot closes
 before source reconciliation and the enclosing generation check. No row
 or freshness result from that snapshot survives into the next request.
 
-For visible-symbol SQL statements, add the single searches and batches.
-For logical searches, add the single searches, batched owners and reuse
-hits. A budget bypass is already included in the search counts.
+For the total visible-symbol SQL statement count, add single searches,
+path-scoped owner batches and repository-wide name batches. For logical
+requests, add single searches, batched owners, consumed prefetched results
+and reuse hits. The other counters describe subsets or attempted work.
 
 | Counter in `accepted_read.store_reads` | Unit |
 | --- | --- |
-| `store_visible_symbol_candidates` | Single-search SQL statements |
+| `store_visible_symbol_candidates` | All single-search SQL statements |
+| `store_visible_symbol_global` | Repository-wide single searches |
+| `store_visible_symbol_scoped` | Path-scoped single searches |
+| `store_visible_symbol_single_owner` | Path-scoped searches for one uncached receiver owner, included in scoped singles |
 | `store_visible_symbol_candidate_batches` | SQL statements for two to eight uncached owners in one path |
-| `store_visible_symbol_batched_owners` | Distinct names looked up in each batch, summed over batches |
+| `store_visible_symbol_batched_owners` | Distinct names looked up in each owner batch, summed over batches |
+| `store_visible_symbol_name_batches` | Repository-wide SQL statements for two to eight names |
+| `store_visible_symbol_batched_names` | Names submitted in repository-wide batches, including bypassed batches |
+| `store_visible_symbol_prefetched` | First uses of prefetched name results, including empty results |
+| `store_visible_symbol_batch_bypass` | Name batches discarded on reaching the row or text budget |
 | `store_visible_symbol_candidate_reuse` | Repeated searches answered from the same SQLite snapshot |
-| `store_visible_symbol_candidate_bypass` | SQL results that exceeded the retention budget |
+| `store_visible_symbol_candidate_bypass` | Individual results that exceeded the retention budget |
+
+During an active reconciliation snapshot, qualified outgoing calls such
+as `client.save()` can share a query for their final names. Hashmarks
+considers only the selected call prefix. Bare calls still need live alias
+resolution. Each name keeps its own ordered 65-row limit, including the
+lookahead for ambiguity. If a batch exceeds the remaining budget, none of
+its rows are retained and ordinary lookups still run. The
+`target_work.candidate_batches` phase measures preparation within the
+graph walk, including checks that find no eligible batch.
 
 During first-time target measurement, a search can reuse only the exact
 spelling, path scope and limit. Each caller receives independent rows in

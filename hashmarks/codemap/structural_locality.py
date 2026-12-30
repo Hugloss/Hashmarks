@@ -3,7 +3,6 @@ from __future__ import annotations
 import ast
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
 
 from hashmarks._version import __version__
@@ -37,7 +36,7 @@ from .python_exports import (
 from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
-from .structural_locality_measurement import LocalityReadReuse
+from .structural_locality_measurement import LocalityReadReuse, calls_with_candidates
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -48,6 +47,7 @@ from .structural_locality_model import (
     LocalityNode,
     LocalityNodeFacts,
     LocalityVerification,
+    NamedSymbolCandidateEvidence,
     body_without_docstring,
     locality_coordinate,
     locality_dimensions,
@@ -70,12 +70,6 @@ if TYPE_CHECKING:
 
 STRUCTURAL_LOCALITY_SCHEMA = LOCALITY_SCHEMA
 _LOCALITY_SYMBOL_CANDIDATE_LIMIT = 64
-
-
-@dataclass(frozen=True)
-class _NamedSymbolCandidateEvidence:
-    rows: list[dict[str, object]]
-    complete: bool
 
 
 def _is_call_value(node: ast.AST | None) -> bool:
@@ -165,11 +159,11 @@ class RepositoryStructure(ReadScopeOwner):
 
     def _visible_named_symbol_candidates(
         self, name: str
-    ) -> _NamedSymbolCandidateEvidence:
+    ) -> NamedSymbolCandidateEvidence:
         probe = self.store.visible_symbol_candidates(
             name, limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT + 1
         )
-        return _NamedSymbolCandidateEvidence(
+        return NamedSymbolCandidateEvidence(
             rows=[dict(row) for row in probe[:_LOCALITY_SYMBOL_CANDIDATE_LIMIT]],
             complete=len(probe) <= _LOCALITY_SYMBOL_CANDIDATE_LIMIT,
         )
@@ -212,7 +206,7 @@ class RepositoryStructure(ReadScopeOwner):
         self,
         edge: Mapping[str, object],
         short: str,
-        evidence: _NamedSymbolCandidateEvidence,
+        evidence: NamedSymbolCandidateEvidence,
         snapshot: PythonAstSnapshot,
     ) -> tuple[dict[str, object] | None, list[str], bool]:
         candidates = evidence.rows
@@ -883,7 +877,11 @@ class RepositoryStructure(ReadScopeOwner):
                 )
                 if edge.get("kind") == "call" and edge.get("source") == row["qualname"]
             ]
-            for edge in outgoing[:call_limit_per_symbol]:
+            for edge in calls_with_candidates(
+                self,
+                outgoing[:call_limit_per_symbol],
+                _LOCALITY_SYMBOL_CANDIDATE_LIMIT + 1,
+            ):
                 resolved, candidates, uncertain, search = self._resolve_call_target(
                     edge
                 )

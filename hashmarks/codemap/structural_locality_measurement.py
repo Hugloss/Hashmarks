@@ -21,6 +21,22 @@ if TYPE_CHECKING:
 _ForwardingFacts = dict[tuple[int, str], bool | None]
 
 
+def calls_with_candidates(
+    structure: RepositoryStructure, edges: list[dict[str, object]], limit: int
+) -> list[dict[str, object]]:
+    """Dotted targets already name the lookup. Bare calls still need live alias resolution."""
+    names = []
+    for edge in edges:
+        target = str(edge.get("target") or "").strip()
+        _, dot, short = target.rpartition(".")
+        if dot and short:
+            names.append(short)
+    if len(names) > 1:
+        with structure.reads.diagnostic_phase("target.candidate_batches"):
+            structure.store.preload_visible_names(names, limit)
+    return edges
+
+
 def locality_file_metrics(
     structure: RepositoryStructure,
     path: str,

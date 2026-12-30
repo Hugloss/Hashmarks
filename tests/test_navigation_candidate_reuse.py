@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from pathlib import Path
+from unittest.mock import patch
 
 import pytest
 from contract_assertions import assert_object, assert_records
 from test_structural_locality import _codemap, _write
 
+from hashmarks.navigation_table import navigation_table
 from hashmarks.store import _queries
 
 
@@ -232,3 +234,162 @@ def test_owner_batch_budgets_and_mixed_scalar_hits(
             assert counts["visible_symbol_candidate_bypass"] == 5
             assert counts["visible_symbol_candidate_reuse"] == 3
             assert counts["visible_symbol_candidates"] == 2
+
+
+def test_selected_qualified_names_share_queries_but_keep_call_resolution(
+    tmp_path: Path,
+) -> None:
+    source = "import lib as api\nfrom lib import first as invoke\ndef run():\n    api.first()\n    invoke()\n    api.second()\n    api.first()\n"
+    _write(tmp_path, "run.py", source)
+    _write(tmp_path, "lib.py", "def first(): pass\ndef second(): pass\n")
+    _write(tmp_path, "other.py", "def first(): pass\ndef second(): pass\n")
+
+    def profile(batch: bool) -> dict[str, object]:
+        with _codemap(tmp_path) as cm:
+            cm.index.sync()
+            measure = cm.structure.navigation_profile
+            if batch:
+                return measure(["run.py::run"], result_mode="diagnostics")
+            with patch.object(cm.store, "preload_visible_names"):
+                return measure(["run.py::run"], result_mode="diagnostics")
+
+    old = profile(False)
+    new = profile(True)
+    assert old["profile"] == new["profile"]
+    left, right = _reads(old), _reads(new)
+    assert left["store_visible_symbol_global"] == 2
+    assert right.get("store_visible_symbol_global", 0) == 0
+    assert right["store_visible_symbol_name_batches"] == 1
+    assert (
+        right["store_visible_symbol_batched_names"]
+        == right["store_visible_symbol_prefetched"]
+        == 2
+    )
+    assert (
+        right["store_visible_symbol_candidate_reuse"]
+        == left["store_visible_symbol_candidate_reuse"]
+    )
+    assert "Repository-wide batches" in navigation_table(new)
+    for k in ("checks", "digests"):
+        assert (
+            assert_object(
+                assert_object(assert_object(old["diagnostics"])["accepted_read"])[
+                    "reconciliation"
+                ]
+            )[k]
+            == assert_object(
+                assert_object(assert_object(new["diagnostics"])["accepted_read"])[
+                    "reconciliation"
+                ]
+            )[k]
+        )
+
+
+def test_short_name_batches_keep_each_ordered_lookahead_and_scope(
+    tmp_path: Path,
+) -> None:
+    names = [
+        "café",
+        "save",
+        "missing",
+        "one",
+        "two",
+        "three",
+        "four",
+        "five",
+        "six",
+        "seven",
+    ]
+    _write(tmp_path, "last.py", "def save(): pass\ndef café(): pass\n")
+    for n in range(66):
+        _write(
+            tmp_path,
+            f"a{n:02}.py",
+            "class C:\n    def save(self): pass\n    def café(self): pass\n",
+        )
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        lookup = store.visible_symbol_candidates
+        expected = {q: lookup(q, limit=65) for q in names}
+        for q in names[:2]:
+            assert len(expected[q]) == 65 and expected[q][0]["path"] == "last.py"
+        store.reset_read_counters()
+        store.preload_visible_names(names, 65)
+        assert not store.read_counters()
+        with store.reconciliation_snapshot():
+            sql: list[str] = []
+            store._db.set_trace_callback(sql.append)
+            try:
+                store.preload_visible_names([*names, *names], 65)
+                store.preload_visible_names(names, 65)
+                assert {q: lookup(q, limit=65) for q in names} == expected
+            finally:
+                store._db.set_trace_callback(None)
+            assert len(sql) == 2
+            assert store.read_counters()["visible_symbol_prefetched"] == 10
+            lookup("save", limit=65)[0].clear()
+            assert lookup("save", limit=65) == expected["save"]
+            assert lookup("save", limit=1) == expected["save"][:1]
+            assert lookup("save", limit=65, path="a00.py") == []
+            assert store.read_counters()["visible_symbol_candidate_reuse"] == 2
+        _write(tmp_path, "last.py", "def missing(): pass\n")
+        cm.index.sync()
+        with store.reconciliation_snapshot():
+            store.preload_visible_names(names, 65)
+            assert lookup("missing", limit=65)[0]["path"] == "last.py"
+            assert all(row["path"] != "last.py" for row in lookup("save", limit=65))
+
+
+@pytest.mark.parametrize(
+    "budget", ["_MAX_SYMBOL_ROWS", "_MAX_SYMBOL_TEXT_BYTES", "_MAX_CANDIDATE_SEARCHES"]
+)
+def test_name_batch_exhaustion_keeps_full_scalar_search(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, budget: str
+) -> None:
+    _write(tmp_path, "a.py", "def f(): pass\ndef g(): pass\ndef g(): pass\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        expected = store.visible_symbol_candidates("g", limit=2)
+        assert len(expected) == 2
+        monkeypatch.setattr(
+            _queries,
+            budget,
+            2
+            if budget == "_MAX_SYMBOL_ROWS"
+            else 10
+            if budget == "_MAX_SYMBOL_TEXT_BYTES"
+            else 1,
+        )
+        with store.reconciliation_snapshot():
+            store.reset_read_counters()
+            store.preload_visible_names(["f", "g"], 2)
+            assert store.visible_symbol_candidates("g", limit=2) == expected
+            counts = store.read_counters()
+            assert counts["visible_symbol_global"] == 1
+            assert counts.get("visible_symbol_prefetched", 0) == 0
+            assert counts.get("visible_symbol_batch_bypass", 0) == int(
+                budget != "_MAX_CANDIDATE_SEARCHES"
+            )
+
+
+def test_name_batches_only_read_the_selected_call_prefix(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        "a.py",
+        "def run(client):\n" + "".join(f"    client.op{i}()\n" for i in range(70)),
+    )
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        report = cm.structure.navigation_profile(
+            ["a.py::run"], result_mode="diagnostics"
+        )
+        reads = _reads(report)
+        assert reads["store_visible_symbol_name_batches"] == 8
+        assert (
+            reads["store_visible_symbol_batched_names"]
+            == reads["store_visible_symbol_prefetched"]
+            == 64
+        )
+        assert reads.get("store_visible_symbol_global", 0) == 0

@@ -10,7 +10,13 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
 
-from ._symbol_occurrences import occurrence_sql, owner_candidates
+from ._symbol_occurrences import (
+    owner_candidates,
+    plain_probe,
+    preload_names,
+    read_occurrences,
+    symbol_text_bytes,
+)
 
 if TYPE_CHECKING:
     import sqlite3
@@ -88,25 +94,6 @@ def _navigation_file_scope(
     )
 
 
-def _plain_probe(query: str, path: str | None, limit: int) -> bool:
-    # Preserve the SQL path for nonstandard inputs (e.g. 1.0 hashes like 1).
-    return (
-        type(query) is str
-        and (path is None or type(path) is str)
-        and type(limit) is int
-        and 1 <= limit <= 1024
-    )
-
-
-def _symbol_text_bytes(rows: list[dict]) -> int:
-    return sum(
-        len(value.encode("utf-8"))
-        for row in rows
-        for value in row.values()
-        if isinstance(value, str)
-    )
-
-
 @dataclass(slots=True)
 class _ReconciliationInputs:
     """Raw inputs for one read-only view, never binding or freshness decisions."""
@@ -114,8 +101,18 @@ class _ReconciliationInputs:
     files: dict[str, FileReuseRow] = field(default_factory=dict)
     parsed_python: set[str] | None = None
     probes: dict[_CandidateKey, list[dict]] = field(default_factory=dict)
+    prefetched: set[_CandidateKey] = field(default_factory=set)
     rows: int = 0
     text_bytes: int = 0
+
+    def accept_preload(
+        self, staged: dict[_CandidateKey, list[dict]], count: int, weight: int
+    ) -> None:
+        """Take ownership of a complete batch checked against the remaining budgets."""
+        self.probes.update(staged)
+        self.prefetched.update(staged)
+        self.rows += count
+        self.text_bytes += weight
 
     def retain_probe(self, key: _CandidateKey, rows: list[dict]) -> bool:
         if (
@@ -125,7 +122,7 @@ class _ReconciliationInputs:
             return False
         query, path, _ = key
         size = (
-            len(query.encode()) + len((path or "").encode()) + _symbol_text_bytes(rows)
+            len(query.encode()) + len((path or "").encode()) + symbol_text_bytes(rows)
         )
         if self.text_bytes + size > _MAX_SYMBOL_TEXT_BYTES:
             return False
@@ -158,7 +155,7 @@ class _DecodedSymbols:
     def retain(self, path: str, rows: list[dict]) -> None:
         if not rows or len(rows) > _MAX_SYMBOL_ROWS:
             return
-        size = _symbol_text_bytes(rows)
+        size = symbol_text_bytes(rows)
         if size > _MAX_SYMBOL_TEXT_BYTES:
             return
         self.groups[path] = rows, size
@@ -485,21 +482,42 @@ class WorkspaceMapQueryMixin:
             self = cast("WorkspaceMapStore", self)
         with self._lock:
             inputs = self._reconciliation_inputs
-            if inputs is not None and not _plain_probe(query, path, limit):
+            if inputs is not None and not plain_probe(query, path, limit):
                 inputs = None
             key = query, path, limit
             if inputs is not None:
                 probe = inputs.probes.get(key)
                 if probe is not None:
-                    self._count_read("visible_symbol_candidate_reuse")
+                    if key in inputs.prefetched:
+                        inputs.prefetched.remove(key)
+                        self._count_read("visible_symbol_prefetched")
+                    else:
+                        self._count_read("visible_symbol_candidate_reuse")
                     return [row.copy() for row in probe]
             self._count_read("visible_symbol_candidates")
+            self._count_read(
+                "visible_symbol_global" if path is None else "visible_symbol_scoped"
+            )
             rows = self._visible_symbol_occurrences(
                 query, path=path, limit=limit, include_short_name=path is None
             )
             if inputs is not None and not inputs.retain_probe(key, rows):
                 self._count_read("visible_symbol_candidate_bypass")
             return rows
+
+    def preload_visible_names(self, names: Iterable[str], limit: int) -> None:
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            inputs = self._reconciliation_inputs
+            if inputs is not None:
+                preload_names(
+                    self,
+                    inputs,
+                    names,
+                    limit,
+                    (_MAX_CANDIDATE_SEARCHES, _MAX_SYMBOL_ROWS, _MAX_SYMBOL_TEXT_BYTES),
+                )
 
     def visible_owner_candidates(
         self, path: str, owners: Sequence[str]
@@ -515,22 +533,8 @@ class WorkspaceMapQueryMixin:
     ) -> list[dict]:
         if TYPE_CHECKING:
             self = cast("WorkspaceMapStore", self)
-        if limit < 1:
-            raise ValueError("limit must be >= 1")
-        parent, _, name = query.rpartition(".")
         with self._lock:
-            rows = self._db.execute(
-                occurrence_sql(path is not None, include_short_name),
-                {
-                    "query": query,
-                    "path": path,
-                    "name": name,
-                    "parent": parent or None,
-                    "repeat_prefix": query + "@L",
-                    "bound": min(limit, 1024),
-                },
-            ).fetchall()
-        return [dict(row) for row in rows]
+            return read_occurrences(self, query, path, limit, include_short_name)
 
     def symbol(self, query: str) -> list[dict]:
         if TYPE_CHECKING:
