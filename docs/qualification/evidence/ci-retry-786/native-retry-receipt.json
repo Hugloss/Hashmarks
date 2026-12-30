@@ -293,6 +293,25 @@
         "tests/test_sdist_policy.py"
       ],
       "host_boundary": "YAML wiring and manifest-binding controls always remain enabled; only the actual shell guard subcase skips when a POSIX Bash is unavailable. Linux local run exercised it."
+    },
+    "native_plan_emit": {
+      "candidate": "1b29ba0931fc71cf214a580cabf12680b6030642",
+      "tree": "2162918db8cc041cd6c8f174bec1d0d5f769bbc7",
+      "actual_native_test_count": 11329,
+      "native_collection_identity": "sha256:fe27419c8767a409c9bab083b000484da0f8c182526d0321801c726653919951",
+      "plan_identity": "sha256:22b5360820877e6cb0f567b7f8ba2081d8bbf63169ce6a5678f8933971c1ecbd",
+      "manifest_sha256": "cdbd2b6827b84a739abb1c95315ba4ae16a6a208cc66b6b101320df0b8675344",
+      "shard_member_counts": [
+        2667,
+        2634,
+        3064,
+        2964
+      ],
+      "emit_shard": 2,
+      "normal_selectors": 174,
+      "expected_normal_members": 3062,
+      "singleton_members": 2,
+      "result": "plan and fresh bind/emit both successful on exact checkpoint, no full suite execution; later change is receipt-only"
     }
   }
 }
