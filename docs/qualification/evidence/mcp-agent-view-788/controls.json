@@ -1,0 +1,73 @@
+{
+  "base_commit": "69092b5f72680ada01791945e9f81b33ac809722",
+  "base_production_aggregate_sha256": "38df747dec39cd6433877e1d52769828582181cf224772eb8",
+  "base_tree": "0d346adc90850be753a5b8bafd692e69871144e2",
+  "baseline": {
+    "actual_installed_python": "3.11.18",
+    "calls": 25,
+    "driver": "docs/qualification/evidence/claude-structured-only-778.py.txt",
+    "driver_sha256": "b1538e1ad77278e63398d6d1b60ebe2dc8ffb38cb3ab65f51a2db5b395a57e0a",
+    "gap": "Omitted initial locator compressed; next focused post-change reference present only in text; fresh full v5 observation before second edit recovers exact reference.",
+    "receipt_sha256": "099d7b266b2e4dc62a5949dc025a64dbad986dd37e42ac55633fadc5298f1040"
+  },
+  "candidate": {
+    "actual_installed_python": "3.11.18",
+    "all_native_file_reads": 1,
+    "calls": 35,
+    "driver_sha256": "99d3bb979f1a15fd8b167f29cbdf30332da0533245310b18d2beb9a91e903533",
+    "four_workflow_call_counts": [
+      3,
+      3,
+      5,
+      4
+    ],
+    "native_modes_exact_packet_parity": true,
+    "negative_control_scope": "Six actual native SDK error cases (stale, mismatch, tampered initial, evicted, foreign, unretained), and test-only 512-byte existing retention limit after first observation. Ambiguity and omissions measured in independent fixture. No host model cost or default promotion claim.",
+    "receipt_sha256": "dd91f0244c5cccfc173b3857f0967a43f3034339b5d8261ce0b08963ab5b11eb",
+    "same_edit_delta_and_generation_observations": true
+  },
+  "cpu_affinity": [
+    0,
+    1
+  ],
+  "dependency_lock_sha256": "7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7",
+  "development_controls": [
+    {
+      "observed": "First native ambiguity assertion failed because six source declarations lacked independent referencing tests; no structural_owners field was produced. Fixture corrected by adding corresponding source-reference tests; no producer change."
+    },
+    {
+      "observed": "Public helper rejected new view keyword before wiring; fixed shared helper delegation."
+    },
+    {
+      "observed": "Independent review found direct view=agent with invalid presentation bypassed presentation validator. Fixed shared presentation validation and tested negative directly."
+    },
+    {
+      "observed": "Initial broad run 259 passed, 1 failed in test_evidence_presentation_contract.py::test_sdk_calls_all_tools_with_native_defaults_and_optional_formats: old method seam was bypassed when normal views called receipt path. Restored original task and post-change focused dispatch, existing test unchanged. Exact 4-test replay passed, exact final affected ring 260/260 passed. Prior actual wire receipt and candidate retained at branch commit 5a879531d224c75096ca024dbebc62d257e3d7d6."
+    }
+  ],
+  "final_production_aggregate_sha256": "af4b54864db6d5035594319eca8e7977831789f27f6c20f5fd0b7e786a567215",
+  "limitations": [
+    "Actual Claude Code/model-visible delivery remains #778; no model tokens or efficacy measurement.",
+    "Fixture freshness unknown (filesystem continuity unproven); no strengthening of locator qualification.",
+    "Envelope validation verifies exact view and reference internal consistency, not independent post-change after-packet identity authentication; same-observation server retention owner remains authority."
+  ],
+  "production_aggregate_definition": "SHA-256 of concatenated contents of sorted git ls-files hashmarks/*.py, 319 tracked files; exact final noneditable installed files compared byte-for-byte",
+  "production_diff_definition": "git diff --binary base_commit -- hashmarks",
+  "production_diff_sha256": "1dac05a36c994071b31011c95e6243008bb72c820cbd79746e824bc18bbcdd27",
+  "schema": "hashmarks.mcp-agent-view-control-receipt.v1",
+  "tests": {
+    "affected_pyright": "0 errors, 0 warnings, 0 informations",
+    "affected_ring": {
+      "failed": 0,
+      "files": "tests/test_mcp_agent_view.py tests/test_mcp_contract.py tests/test_mcp_native_interop.py tests/test_mcp_surface.py tests/test_mcp_endpoint_comparison.py tests/test_mcp_readiness.py tests/test_mcp_launch.py tests/test_post_change_inspection.py tests/test_python_evidence_inspection.py tests/test_cli_mcp_description_parity.py tests/test_cli_help_meanings.py tests/test_native_evidence_transport.py tests/test_task_evidence_default_authority.py tests/test_task_evidence_initial.py tests/test_task_evidence_initial_compression.py tests/test_evidence_presentation_contract.py tests/test_presentation_response_validation.py tests/test_documentation_links.py tests/test_sdist_policy.py",
+      "passed": 260,
+      "seconds": 68.23
+    },
+    "final_docs_sdist": {
+      "failed": 0,
+      "passed": 6
+    },
+    "full_ty_check": "pass",
+    "make_agent_preflight": "pass; 1318 files unchanged; zero hygiene/complexity/debt findings"
+  }
+}

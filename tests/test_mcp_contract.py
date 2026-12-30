@@ -50,6 +50,8 @@ def _input_schema(contract: McpToolContract) -> dict[str, object]:
 
         properties["surface_name"] = {"enum": list(QUERY_SURFACES)}
         properties["profile"] = {"enum": list(PROFILE_NAMES), "default": "compact"}
+    if contract.views:
+        properties["view"] = {"enum": list(contract.views), "default": "normal"}
     if len(contract.response_modes) > 1:
         properties["result_mode"] = {
             "type": "string",

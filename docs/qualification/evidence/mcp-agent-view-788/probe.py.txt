@@ -1,0 +1,281 @@
+"""Installed model-free native SDK/Wire qualification for #788.
+
+Run from the pinned noneditable installed environment on two CPUs:
+  HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 0,1 python -I -B \
+    docs/qualification/evidence/mcp-agent-view-788/probe.py.txt .
+Uses the existing benchmark's transparent byte-counting capture, not a
+product proxy. No raw private payloads, models or host-token claims.
+"""
+from __future__ import annotations
+
+import asyncio
+import importlib.metadata
+import json
+import os
+import runpy
+import sys
+import tempfile
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+from hashmarks.evidence_inspection import post_change_view, task_first_look
+from hashmarks.mcp_contract import MCP_TOOL_NAMES, contract_from_tool_models, validate_tool_response
+
+TASK = 'Inspect normalize_value behavior'
+MEMBER = 'src/formatting.py'
+TEST = 'tests/test_formatting.py'
+
+
+def write_owner(repo, owner):
+    (repo / MEMBER).write_text(f'class {owner}:\n    def normalize_value(self, text):\n' + '        text = text.strip()\n' * 140 + '        return text.strip()\n')
+
+
+def fixture(repo):
+    (repo / 'src').mkdir(parents=True)
+    (repo / 'tests').mkdir()
+    write_owner(repo, 'Alpha')
+    (repo / TEST).write_text('import src.formatting as formatting\n\ndef test_formatting():\n    assert formatting\n')
+
+
+def reference(identity):
+    return {'source_evidence_identity': identity}
+
+
+def chosen_path(view):
+    owner = view['ownership']['owner']
+    assert owner and owner['path'] == MEMBER, view
+    return owner['path']
+
+
+def prior_identity(packet):
+    return packet.get('source_evidence_identity', packet.get('evidence_packet_identity'))
+
+
+def recorded(call, args, reply, bench):
+    row = {'case': call, 'arguments': {k: v for k, v in args.items() if k != 'previous_evidence'}, **bench['_sizes'](reply)}
+    if 'previous_evidence' in args:
+        previous = args['previous_evidence']
+        row['previous_schema'] = previous.get('schema', 'reference') if isinstance(previous, dict) else None
+    if reply.is_error:
+        text = reply.content[0].text
+        try:
+            row['error'] = json.loads(text)
+        except ValueError:
+            row['error'] = text
+    else:
+        row['structured_keys'] = sorted(reply.structured_content)
+    return row
+
+
+async def workflow(arm, root, bench, *, foreign=None, special=None):
+    repo = root / 'repo'
+    fixture(repo)
+    if special == 'ambiguity':
+        for i in range(6):
+            name = 'formatting' if i == 0 else f'formatting_{i}'
+            (repo / 'src' / (name + '.py')).write_text('def normalize_value(value): return value.strip()\n')
+            (repo / 'tests' / ('test_' + name + '.py')).write_text(f'from src.{name} import normalize_value\n\ndef test_normalize_value():\n    assert normalize_value(" a ")=="a"\n')
+    command, args = bench['_capture_command'](repo, root)
+    if special == 'retention-cap':
+        # Test-only ceiling injection to exercise the exact real retention path.
+        # First observation is retained with production limit; before every
+        # later attempt retain_current is checked against the forced 512 bytes.
+        inject = """from hashmarks import mcp_surface
+from hashmarks.cli import main
+original = mcp_surface.HashmarksMcpSurface._retain_baseline
+attempts = 0
+def retain(self, full, initial=None):
+    global attempts
+    attempts += 1
+    if attempts > 1:
+        mcp_surface._MAX_PREVIOUS_EVIDENCE_BYTES = 512
+    return original(self, full, initial)
+mcp_surface.HashmarksMcpSurface._retain_baseline = retain
+raise SystemExit(main())
+"""
+        args = [*args[:4], sys.executable, '-I', '-c', inject, *args[5:]]
+    params = StdioServerParameters(command=command, args=args, env={
+        'HOME': str(root), 'USERPROFILE': str(root), 'XDG_CACHE_HOME': str(root / 'cache'),
+        'LOCALAPPDATA': str(root / 'cache'), 'HASHMARKS_NO_UPDATE_CHECK': '1',
+    })
+    rows = []
+    steps = []
+    reads = 0
+    controls = []
+    async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+        init = await session.initialize()
+        tools = (await session.list_tools()).tools
+        assert tuple(t.name for t in tools) == MCP_TOOL_NAMES
+        manifest = contract_from_tool_models(init.server_info.version, tools)
+        task_tool = next(t for t in tools if t.name == 'task_evidence')
+        post_tool = next(t for t in tools if t.name == 'post_change')
+        assert task_tool.input_schema['properties']['view']['default'] == 'normal'
+        assert 'agent' in task_tool.input_schema['properties']['view']['enum']
+        assert 'agent' in post_tool.input_schema['properties']['view']['enum']
+        assert all('hashmarks.mcp-agent-view.v1' in t.input_schema['properties']['view']['description'] for t in (task_tool, post_tool))
+
+        async def call(tool, args, label, error=None):
+            reply = await session.call_tool(tool, args)
+            row = recorded(label, args, reply, bench)
+            rows.append(row)
+            if error is not None:
+                assert reply.is_error and error in json.dumps(row['error']), row
+                controls.append(label)
+                return None, None
+            assert not reply.is_error, row
+            native = reply.structured_content
+            assert isinstance(native, dict), row
+            # Only legacy text+structured arm parses projection text. In the
+            # structured arms the workflow consumes structuredContent only.
+            display = json.loads(reply.content[0].text) if arm == 'text-and-structured' else None
+            return native, display
+
+        async def task(label, **kwargs):
+            return await call('task_evidence', {'task': TASK, **kwargs}, label)
+
+        async def edit(previous, label, **kwargs):
+            return await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': previous, **kwargs}, label)
+
+        if special == 'ambiguity':
+            packet, _ = await task('ambiguous-owner', view='agent')
+            view = packet['view']
+            assert view == task_first_look(packet['result'])
+            assert view['ownership']['owner'] is None
+            assert view['ownership']['ambiguous'] is True and not view['ownership']['display_qualified']
+            assert view['negative_evidence_admissible'] is False
+            assert view['structural_owners']['omitted'] == 3
+            steps.append(view)
+            # Six changed paths exercise an independent post-change sample bound.
+            names = [f'src/added_{i}.py' for i in range(6)]
+            for name in names:
+                (repo / name).write_text('enabled = True\n')
+            delta, _ = await call('post_change', {'task': TASK, 'changed_paths': names, 'previous_evidence': packet['next_reference'], 'view': 'agent'}, 'changed-path-omissions')
+            assert len(delta['view']['path_changes']) == 3 and delta['view']['path_changes_omitted'] == 3
+            assert delta['view'] == post_change_view(delta['result'])
+            assert delta['view']['negative_evidence_admissible'] is False
+            steps.append(delta['view'])
+            terminal = None
+        elif special == 'retention-cap':
+            first, _ = await task('retained-first', view='agent')
+            assert first['next_reference'] is not None
+            write_owner(repo, 'Beta')
+            delta, _ = await edit(first['next_reference'], 'unretained-after-edit', view='agent')
+            assert delta['next_reference'] is None
+            second, _ = await task('unretained-task', view='agent')
+            assert second['next_reference'] is None and second['source_evidence_identity'] == delta['source_evidence_identity']
+            await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': reference(second['source_evidence_identity']), 'view': 'agent'}, 'unretained-reference', error='unavailable or mismatched')
+            steps.append({'after_identity': delta['source_evidence_identity'], 'task_identity': second['source_evidence_identity'], 'delta_reference': delta['next_reference'], 'task_reference': second['next_reference'], 'test_only_cap_bytes': 512})
+            terminal = None
+        elif foreign is not None:
+            await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': foreign, 'view': 'agent'}, 'foreign-reference', error='unavailable or mismatched')
+            terminal = None
+        else:
+            if arm == 'agent-structured':
+                first, _ = await task('agent-initial', view='agent')
+                assert validate_tool_response('task_evidence', first, view='agent') == first
+                first_view = first['view']
+                previous = first['next_reference']
+                assert previous == reference(first['source_evidence_identity'])
+                assert first_view == task_first_look(first['result'])  # auditor only
+                assert MEMBER not in json.dumps(first['result'])
+            elif arm == 'text-and-structured':
+                first, first_view = await task('first-look', view='first_look')
+                previous = reference(prior_identity(first))
+                assert first_view == task_first_look(first)
+            elif arm == 'initial-to-full-fallback':
+                initial, _ = await task('old-initial')
+                assert MEMBER not in json.dumps(initial)  # gap, no consumer decoding
+                first, _ = await task('full-before-first-edit', result_mode='default')
+                assert prior_identity(first) == prior_identity(initial)
+                first_view = {'ownership': first['ownership'], 'freshness': first['freshness']}
+                previous = first
+            else:
+                first, _ = await task('explicit-full', result_mode='default')
+                first_view = {'ownership': first['ownership'], 'freshness': first['freshness']}
+                previous = first
+            path = chosen_path(first_view)
+            assert 'Alpha' in (repo / path).read_text()
+            reads += 1
+            steps.append({'owner': first_view['ownership']['owner'], 'freshness': first_view['freshness']})
+            first_reference = previous
+            for index, owner in enumerate(('Beta', 'Gamma'), 1):
+                write_owner(repo, owner)
+                delta, display = await edit(previous, f'edit-{index}', view='agent' if arm == 'agent-structured' else 'changes')
+                if arm == 'agent-structured':
+                    assert validate_tool_response('post_change', delta, view='agent') == delta
+                    native = delta['result']
+                    view = delta['view']
+                    previous = delta['next_reference']
+                    assert previous == reference(delta['source_evidence_identity'])
+                    assert view == post_change_view(native)
+                else:
+                    native = delta
+                    view = post_change_view(native)  # auditor only; not a consumer operation
+                    if arm == 'text-and-structured':
+                        previous = reference(display['source_evidence_identity'])
+                    elif index == 1:
+                        # Structured-only legacy delta lacks the after reference;
+                        # an extra real observation before the next edit is required.
+                        assert 'source_evidence_identity' not in native
+                        previous, _ = await task('full-before-second-edit', result_mode='default')
+                if index == 2:
+                    assert native['generation_before'] == steps[-1]['generation_after']
+                steps.append({'generation_before': native['generation_before'], 'generation_after': native['generation_after'], 'change': native['change'], 'invalidated': native['invalidated'], 'reused': native['reused'], 'freshness': native['freshness'], 'ownership_status': native['ownership_status'], 'view_coverage': view['coverage'], 'negative_evidence_admissible': view['negative_evidence_admissible'], 'changed_paths': view['path_changes']})
+            terminal = previous
+            workflow_count = len(rows)
+            if arm == 'agent-structured':
+                # Controls occur AFTER measured workflow, so none can mask extra
+                # observations or artificially warm the measured workflow.
+                full, _ = await task('full-identity-control', result_mode='default')
+                assert terminal == reference(prior_identity(full))
+                wrapped, _ = await task('explicit-full-agent-control', result_mode='default', view='agent')
+                assert wrapped['result'] == full and wrapped['next_reference'] == terminal
+                native_initial, _ = await task('native-initial-control')
+                wrapped_initial, _ = await task('agent-initial-control', view='agent')
+                assert wrapped_initial['result'] == native_initial
+                assert decode_initial_packet(wrapped_initial['result']) == decode_initial_packet(native_initial)
+                await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': first_reference, 'view': 'agent'}, 'stale-reference', error='codemap-generation-mismatch')
+                await call('post_change', {'task': 'other task', 'changed_paths': [MEMBER], 'previous_evidence': terminal, 'view': 'agent'}, 'task-mismatch', error='task-mismatch')
+                bad = dict(native_initial)
+                bad['encoding'] = dict(bad['encoding'])
+                bad['encoding']['kind'] = 'mismatched'
+                await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': bad, 'view': 'agent'}, 'mismatched-initial', error='unavailable or mismatched')
+                for i in range(5):
+                    await call('task_evidence', {'task': f'other observation {i}', 'view': 'agent'}, f'eviction-fill-{i}')
+                await call('post_change', {'task': TASK, 'changed_paths': [MEMBER], 'previous_evidence': terminal, 'view': 'agent'}, 'evicted-reference', error='unavailable or mismatched')
+        if foreign is not None or special is not None:
+            workflow_count = 0
+    tool_calls = [row for row in bench['_wire_calls'](root / 'wire.jsonl') if row['method'] == 'tools/call']
+    assert len(tool_calls) == len(rows)
+    for row, wire in zip(rows, tool_calls, strict=True):
+        row.update(wire)
+    measured = rows[:workflow_count]
+    return ({'arm': arm, 'catalog_identity': manifest['contract_identity'], 'catalog_names': list(MCP_TOOL_NAMES), 'workflow_calls': workflow_count, 'native_file_reads': reads, 'workflow_sizes': {key: sum(row[key] for row in measured) for key in ('text_bytes', 'structured_bytes', 'sdk_result_bytes', 'request_wire_bytes', 'response_wire_bytes')}, 'steps': steps, 'controls': controls, 'rows': rows}, terminal)
+
+
+async def main(source):
+    bench = runpy.run_path(str(source / 'benchmarks/mcp_default_response_sizes.py'))
+    results = []
+    with tempfile.TemporaryDirectory(prefix='hashmarks-agent-view-') as tmp:
+        root = Path(tmp)
+        for arm in ('agent-structured', 'text-and-structured', 'initial-to-full-fallback', 'explicit-full-fallback'):
+            path = root / arm
+            row, terminal = await workflow(arm, path, bench)
+            results.append(row)
+            if arm == 'agent-structured':
+                foreign, _ = await workflow('foreign-server', root / 'foreign', bench, foreign=terminal)
+        ambiguous, _ = await workflow('ambiguity-and-omissions', root / 'ambiguity', bench, special='ambiguity')
+        unretained, _ = await workflow('forced-retention-cap', root / 'unretained', bench, special='retention-cap')
+        assert [x['workflow_calls'] for x in results] == [3, 3, 5, 4]
+        assert all(x['native_file_reads'] == 1 for x in results)
+        # Generation numbers and actual change/role/freshness facts are compared
+        # between independent repositories; per-repository identities differ.
+        assert all(x['steps'][1:] == results[0]['steps'][1:] for x in results)
+    return {'schema': 'hashmarks.mcp-agent-view-qualification.v1', 'python': sys.version.split()[0], 'hashmarks': importlib.metadata.version('hashmarks'), 'mcp': importlib.metadata.version('mcp'), 'affinity': sorted(os.sched_getaffinity(0)), 'host_delivery': 'not-measured', 'model_tokens': None, 'arms': results, 'foreign_control': foreign, 'ambiguity_control': ambiguous, 'forced_retention_control': unretained}
+
+
+if __name__ == '__main__':
+    print(json.dumps(asyncio.run(main(Path(sys.argv[1]).resolve())), indent=2, sort_keys=True))

@@ -20,14 +20,18 @@ from .evidence_presentation import (
 from .evidence_presentation_response import presentation_response
 from .evidence_presentation_text import encode_record
 from .mcp_contract import (
+    MCP_AGENT_VIEW_HELP,
+    MCP_POST_CHANGE_VIEWS,
     MCP_READ_ONLY_ANNOTATIONS,
     MCP_SERVER_DESCRIPTION,
     MCP_SERVER_INSTRUCTIONS,
     MCP_SERVER_NAME,
+    MCP_TASK_VIEWS,
     MCP_TOOL_NAMES,
     McpToolContract,
     _projection_instructions,
     _projection_selection,
+    agent_view_response,
     tool_contract,
 )
 from .mcp_surface import (
@@ -38,6 +42,7 @@ from .mcp_surface import (
     MCP_MAX_TOKEN_BUDGET,
     HashmarksMcpSurface,
     McpSurfaceError,
+    TaskEvidenceRetention,
 )
 from .operation_contract import operation_modes
 
@@ -71,6 +76,8 @@ if TYPE_CHECKING:
     _RepositoryEvidenceResultMode = str
     _EvidenceComparisonResultMode = str
     _TaskEvidenceResultMode = str
+    _TaskView = str
+    _PostChangeView = str
 else:
     _DependencyCodemapResultMode = Literal[
         *tuple(operation_modes("dependency_codemap"))
@@ -88,6 +95,8 @@ else:
         *tuple(operation_modes("evidence_comparison"))
     ]
     _TaskEvidenceResultMode = Literal[*tuple(operation_modes("task_evidence"))]
+    _TaskView = Literal[*MCP_TASK_VIEWS]
+    _PostChangeView = Literal[*MCP_POST_CHANGE_VIEWS]
 
 
 class _StrictSdkInteger:
@@ -189,6 +198,29 @@ def _compact_json_tool_result(
     )
 
 
+def _agent_tool_result(
+    contract: McpToolContract,
+    result: dict[str, object],
+    receipt: TaskEvidenceRetention | None,
+    *,
+    mode: str | None = None,
+) -> CallToolResult:
+    if receipt is None:
+        raise RuntimeError("agent view observation identity unavailable")
+    envelope = agent_view_response(
+        contract,
+        result,
+        identity=receipt.identity,
+        retained_identity=receipt.retained_identity,
+        result_mode=mode,
+    )
+    # Text is only a projection, not a second incomplete v1 envelope.
+    display = {
+        key: value for key, value in envelope.items() if key not in {"schema", "result"}
+    }
+    return _compact_json_tool_result(envelope, display=display)
+
+
 def _task_evidence_tool_result(
     result: dict[str, Any], mode: str, presentation: str, view: str
 ) -> CallToolResult:
@@ -284,6 +316,79 @@ def _call_surface(
     )
 
 
+def _register_task_evidence_tool(
+    server: MCPServer,
+    surface: HashmarksMcpSurface,
+    annotations: ToolAnnotations,
+    tool_error: type[Exception],
+) -> None:
+    task_evidence_contract = tool_contract("task_evidence")
+
+    def task_evidence(  # noqa: PLR0913 - preserve explicit MCP inputs with disclosure mode
+        task: _TaskQuestion,
+        *,
+        limit: _ResultLimit = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        per_role: Annotated[
+            int, _SdkBounds(MCP_MAX_PER_ROLE), _SdkHelp(_help.TASK_ROLE_HELP)
+        ] = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        token_budget: _TokenBudget = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        presentation: _Presentation = "none",
+        supplied_observations: _SuppliedObservations = None,
+        result_mode: Annotated[
+            _TaskEvidenceResultMode,
+            _SdkHelp(_help.TASK_MODE_HELP + " MCP defaults to initial."),
+        ] = task_evidence_contract.default_response_mode,
+        view: Annotated[
+            _TaskView,
+            _SdkHelp(
+                "first_look narrows text only; source forces full default mode and narrows text to admitted source. These legacy views leave structured evidence unchanged; focused views ignore presentation. "
+                + MCP_AGENT_VIEW_HELP
+            ),
+        ] = "normal",
+    ) -> CallToolResult:
+        receipt: TaskEvidenceRetention | None = None
+
+        def observe(*, result_mode: str) -> Mapping[str, object]:
+            nonlocal receipt
+            if view != "agent":
+                return surface.task_evidence(
+                    task,
+                    limit=limit,
+                    per_role=per_role,
+                    token_budget=token_budget,
+                    supplied_observations=supplied_observations,
+                    result_mode=result_mode,
+                )
+            result, receipt = surface.task_evidence_observation(
+                task,
+                limit=limit,
+                per_role=per_role,
+                token_budget=token_budget,
+                supplied_observations=supplied_observations,
+                result_mode=result_mode,
+            )
+            return result
+
+        result = _call_surface(
+            task_evidence_contract,
+            tool_error,
+            observe,
+            result_mode=result_mode,
+            response_mode=result_mode,
+            presentation=presentation,
+            view=view,
+        )
+        if view == "agent":
+            return _agent_tool_result(
+                task_evidence_contract, result, receipt, mode=result_mode
+            )
+        return _task_evidence_tool_result(result, result_mode, presentation, view)
+
+    _register_json_mirror_tool(
+        server, task_evidence_contract, annotations, task_evidence
+    )
+
+
 def _register_post_change_tool(
     server: MCPServer,
     surface: HashmarksMcpSurface,
@@ -306,23 +411,33 @@ def _register_post_change_tool(
         token_budget: _TokenBudget = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
         presentation: _Presentation = "none",
         view: Annotated[
-            Literal["normal", "changes"],
+            _PostChangeView,
             _SdkHelp(
-                "changes narrows text to locators and a new reference if retained; native structured result remains"
+                "changes narrows text to locators and a new reference if retained; native structured result remains. "
+                + MCP_AGENT_VIEW_HELP
             ),
         ] = "normal",
     ) -> CallToolResult:
         from .evidence_inspection import post_change_view
 
+        receipt: TaskEvidenceRetention | None = None
         identity: str | None = None
 
         def compare() -> Mapping[str, object]:
-            nonlocal identity
+            nonlocal receipt, identity
             if view == "normal":
                 return surface.post_change(
                     task, changed_paths, previous_evidence, token_budget=token_budget
                 )
-            delta, identity = surface.post_change_observation(
+            if view == "changes":
+                delta, identity = surface.post_change_observation(
+                    task,
+                    changed_paths,
+                    previous_evidence,
+                    token_budget=token_budget,
+                )
+                return delta
+            delta, receipt = surface.post_change_retained_observation(
                 task,
                 changed_paths,
                 previous_evidence,
@@ -339,6 +454,8 @@ def _register_post_change_tool(
         )
         if view == "normal":
             return _compact_json_tool_result(result)
+        if view == "agent":
+            return _agent_tool_result(post_change_contract, result, receipt)
         display = post_change_view(result)
         display["source_evidence_identity"] = identity
         return _compact_json_tool_result(result, display=display)
@@ -773,48 +890,7 @@ def build_server(
 
     _register_json_mirror_tool(server, find_contract, annotations, find)
 
-    task_evidence_contract = tool_contract("task_evidence")
-
-    def task_evidence(  # noqa: PLR0913 - preserve explicit MCP inputs with disclosure mode
-        task: _TaskQuestion,
-        *,
-        limit: _ResultLimit = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
-        per_role: Annotated[
-            int, _SdkBounds(MCP_MAX_PER_ROLE), _SdkHelp(_help.TASK_ROLE_HELP)
-        ] = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
-        token_budget: _TokenBudget = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
-        presentation: _Presentation = "none",
-        supplied_observations: _SuppliedObservations = None,
-        result_mode: Annotated[
-            _TaskEvidenceResultMode,
-            _SdkHelp(_help.TASK_MODE_HELP + " MCP defaults to initial."),
-        ] = task_evidence_contract.default_response_mode,
-        view: Annotated[
-            Literal["normal", "first_look", "source"],
-            _SdkHelp(
-                "first_look narrows text only; source forces full default mode and narrows text to admitted source; focused views ignore presentation and retain native structured evidence"
-            ),
-        ] = "normal",
-    ) -> CallToolResult:
-        result = _call_surface(
-            task_evidence_contract,
-            ToolError,
-            surface.task_evidence,
-            task,
-            limit=limit,
-            per_role=per_role,
-            token_budget=token_budget,
-            supplied_observations=supplied_observations,
-            result_mode=result_mode,
-            response_mode=result_mode,
-            presentation=presentation,
-            view=view,
-        )
-        return _task_evidence_tool_result(result, result_mode, presentation, view)
-
-    _register_json_mirror_tool(
-        server, task_evidence_contract, annotations, task_evidence
-    )
+    _register_task_evidence_tool(server, surface, annotations, ToolError)
 
     change_impact_contract = tool_contract("change_impact")
 
