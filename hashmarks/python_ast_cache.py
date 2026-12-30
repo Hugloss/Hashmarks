@@ -6,7 +6,7 @@ import re
 import sys
 import tokenize
 from codecs import BOM_UTF8
-from collections import OrderedDict, deque
+from collections import Counter, OrderedDict, deque
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -260,10 +260,55 @@ def observe_parse_origin(
         inputs.origin, inputs.fallback = previous
 
 
+def _share_nearby_ranges(
+    lines: list[str], spans: list[tuple[int, int]], excess: int
+) -> list[tuple[int, int]]:
+    """Cut the largest gaps first to fit the budget with the fewest parses."""
+    gaps = []
+    for (_, end), (start, _) in pairwise(spans):
+        # One newline separates adjacent spans, even with no gap lines.
+        size = 1 + sum(len(line.encode("utf-8")) + 1 for line in lines[end : start - 1])
+        gaps.append((size, end))
+    cuts = set()
+    for gap, end in sorted(gaps, reverse=True)[:3]:
+        cuts.add(end)
+        excess -= gap
+        if excess <= 0:
+            break
+    ranges = []
+    first = spans[0][0]
+    for (_, end), (start, _) in pairwise(spans):
+        if end in cuts:
+            ranges.append((first, end))
+            first = start
+    ranges.append((first, spans[-1][1]))
+    return ranges
+
+
 def _note_half_file(reason: str) -> None:
     trees = _source_trees.get()
     if trees is not None and trees.active and trees.costs is not None:
         trees.costs.inputs.half_file_groups[reason] += 1
+
+
+def note_receiver_group(
+    reason: ReceiverFallback | None, calls: int, owners: int, size: int
+) -> None:
+    """Count first syntax decisions for paths with more than four selected calls."""
+    trees = _source_trees.get()
+    if trees is None or not trees.active or trees.costs is None:
+        return
+    if reason is not None and reason not in _FALLBACKS:
+        return
+    groups = trees.costs.inputs.large_groups
+    key = reason or "qualified"
+    if key not in groups:
+        groups[key] = Counter()
+    row = groups[key]
+    row["groups"] += 1
+    row["calls"] += calls
+    row["owners"] += owners
+    row["bytes"] += size
 
 
 def note_receiver(
@@ -271,6 +316,7 @@ def note_receiver(
     *,
     function: tuple[str, bytes] | None = None,
     grouped: bool = False,
+    large: bool = False,
     disjoint: bool = False,
 ) -> None:
     """Attribute a pending named miss once, or count a verified shortcut."""
@@ -283,6 +329,7 @@ def note_receiver(
             inputs.track_proof(function)
             inputs.function_proofs[kind] += 1
             inputs.group_proofs += int(grouped)
+            inputs.large_proofs += int(large)
             inputs.disjoint_proofs += int(disjoint)
         else:
             inputs.classify(kind)
@@ -839,7 +886,7 @@ class PythonSourceSnapshot:
         return hash_bytes(self._text.encode("utf-8"), domain=FILE_DOMAIN).hash
 
     def function_sources(
-        self, spans: list[tuple[int, int]]
+        self, spans: list[tuple[int, int]], *, share: bool = False
     ) -> tuple[list[tuple[int, int, str]], ReceiverFallback | None]:
         """Read ordered, disjoint indexed lines once under one input budget."""
         self._check_grammar()
@@ -847,7 +894,7 @@ class PythonSourceSnapshot:
         if trees is not None and (self._syntax_key[0], self._text) in trees.entries:
             return [], "cached_tree"
         if (
-            not spans
+            not 1 <= len(spans) <= 8
             or self.size_bytes > 1024 * 1024
             or any(not 1 <= a <= b <= 16384 for a, b in spans)
         ):
@@ -858,10 +905,15 @@ class PythonSourceSnapshot:
         lines = self._text.replace("\r\n", "\n").replace("\r", "\n").split("\n", end)
         if end > len(lines):
             return [], "source_bounds"
-        return self._bounded_parts(lines, spans, start, end)
+        return self._bounded_parts(lines, spans, start, end, share)
 
     def _bounded_parts(
-        self, lines: list[str], spans: list[tuple[int, int]], start: int, end: int
+        self,
+        lines: list[str],
+        spans: list[tuple[int, int]],
+        start: int,
+        end: int,
+        share: bool,
     ) -> tuple[list[tuple[int, int, str]], ReceiverFallback | None]:
         part = "\n".join(lines[start - 1 : end])
         size = len(part.encode("utf-8")) if len(part) <= 16384 else len(part)
@@ -874,6 +926,8 @@ class PythonSourceSnapshot:
         if len(spans) == 1:
             _note_half_file("single_owner")
             return [], "over_half_file"
+        if share or len(spans) > 4:
+            spans = _share_nearby_ranges(lines, spans, size - limit)
         parts = []
         for a, b in spans:
             text = "\n".join(lines[a - 1 : b])
@@ -1062,6 +1116,7 @@ __all__ = [
     "iter_python_statement_contexts",
     "note_computed_receiver_proof",
     "note_receiver",
+    "note_receiver_group",
     "note_python_tree_use",
     "observe_parse_origin",
     "observe_parse_costs",

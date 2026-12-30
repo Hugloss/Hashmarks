@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Python caller analysis shares up to four syntax slices across five to eight calls in small files. Navigation diagnostics report group sizes, fallback reasons and calls accepted after live checks.
+
 - Python caller analysis can skip gaps between indexed functions when their combined input fits half the file. Navigation diagnostics report separate parse costs and groups still over budget.
 
 - Navigation diagnostics explain why local Python receivers need full files and measure subsequent full parses. Up to four calls can share a bounded function span while keeping per-call freshness and ambiguity checks.

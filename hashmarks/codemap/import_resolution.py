@@ -471,6 +471,7 @@ class RepositoryImports:
                     kind,
                     function=source.syntax_key,
                     grouped=len(group.calls) > 1,
+                    large=group.large,
                     disjoint=group.disjoint,
                 )
                 return None, "local"
