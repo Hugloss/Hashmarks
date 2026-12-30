@@ -63,9 +63,10 @@ also exercise stale references, eviction and outside-scope edits.
 The older five rows above remain historical surface-only measurements; do not
 pool them with the new registered SDK samples. The new synthetic public
 fixture, all individual rows and exact producer and catalog identities are
-in [native-sdk-trials.json](evidence/receipt-scope-inventory/native-sdk-trials.json).
-The reproducible driver is
-[`benchmarks/receipt_scope_inventory.py`](../../benchmarks/receipt_scope_inventory.py):
+in [native-sdk-trials.json](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/receipt-scope-inventory/native-sdk-trials.json).
+These evidence and benchmark files are repository-only, not part of the
+source distribution. The reproducible driver is
+[`benchmarks/receipt_scope_inventory.py`](https://github.com/Hugloss/Hashmarks/blob/main/benchmarks/receipt_scope_inventory.py):
 
 ```bash
 uv sync --frozen --group test --extra mcp --python 3.11
