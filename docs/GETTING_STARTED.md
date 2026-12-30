@@ -1,6 +1,6 @@
 # Getting started with Hashmarks repository intelligence
 
-Hashmarks provides local repository intelligence, codebase search for coding agents, repository context, change-impact evidence, and an optional read-only MCP server for coding agents. This guide covers the current repository-intelligence workflow from installation through CLI, Python, and MCP usage.
+Hashmarks provides local repository intelligence, codebase search for coding agents, repository context, change-impact evidence, and an optional read-only MCP server for coding agents. This guide covers the current repository-intelligence workflow from installation through CLI, Python, and MCP usage. If you are a coding agent, start with the short [Agent quick-start](AGENT_QUICK_START.md).
 
 ## Requirements
 
@@ -199,7 +199,6 @@ make test-shard TEST_SHARD=0
 
 ## Next reading
 
-- [`AGENT_QUICK_START.md`](AGENT_QUICK_START.md) — owner discovery, callers, moves, change checks and cycle limits
 - [`reference/ARCHITECTURE.md`](reference/ARCHITECTURE.md) — system layers and authority model
 - [`maintainers/CODEMAP.md`](maintainers/CODEMAP.md) — where CodeMap behavior is implemented and how common requests flow through the code
 - [`reference/PRODUCT_BOUNDARY.md`](reference/PRODUCT_BOUNDARY.md) — what belongs in Hashmarks
