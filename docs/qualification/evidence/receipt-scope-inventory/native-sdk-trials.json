@@ -1,0 +1,3137 @@
+{
+  "affinity": [
+    4,
+    5
+  ],
+  "contract_identity": "sha256:0908b14e39d8cceb759449300241324e8fe7cb4ef25e5e063794618403c1ce36",
+  "fixture": {
+    "other.py": "def other():\n    return 2\n",
+    "owner.py": "def owner():\n    return 1\n# marker\n# marker\n"
+  },
+  "host_tokens": null,
+  "load_end": [
+    1.70849609375,
+    0.86572265625,
+    0.34619140625
+  ],
+  "load_start": [
+    1.65478515625,
+    0.82666015625,
+    0.32763671875
+  ],
+  "os": "Linux",
+  "producer_ref": "3b4425543a6d2bb4e38631f0451280713e797d7e",
+  "python": "3.11.18",
+  "rows": [
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "unchanged/reference/baseline",
+      "elapsed_ms": 68.376912,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "unchanged/reference",
+      "elapsed_ms": 14.824203,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 931,
+      "case": "unchanged/full/baseline",
+      "elapsed_ms": 26.567867,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3586,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2729,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full",
+      "elapsed_ms": 10.357406,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "unchanged/full-sync/baseline",
+      "elapsed_ms": 25.647906,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "unchanged/full-sync/reported-path-sync",
+      "elapsed_ms": 2.188706,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full-sync",
+      "elapsed_ms": 10.411357,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "rewrite/reference/baseline",
+      "elapsed_ms": 22.839455,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 372,
+      "case": "rewrite/reference",
+      "elapsed_ms": 12.810048,
+      "outcome": {
+        "change": "changed",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "changed"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 1250,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 544,
+      "text_bytes": 544,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/full/baseline",
+      "elapsed_ms": 26.734299,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full",
+      "elapsed_ms": 16.969968,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/full-sync/baseline",
+      "elapsed_ms": 25.548539,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "rewrite/full-sync/reported-path-sync",
+      "elapsed_ms": 4.748778,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full-sync",
+      "elapsed_ms": 13.515629,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/reference/baseline",
+      "elapsed_ms": 24.217292,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "outside/reference",
+      "elapsed_ms": 13.40156,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/full/baseline",
+      "elapsed_ms": 24.185309,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full",
+      "elapsed_ms": 9.931755,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "outside/full-sync/baseline",
+      "elapsed_ms": 24.092589,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "outside/full-sync/reported-path-sync",
+      "elapsed_ms": 2.361109,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full-sync",
+      "elapsed_ms": 10.099321,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 17.462625,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 0.385565,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 2.375186,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.305264,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 5.116531,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "initial/envelope",
+      "elapsed_ms": 13.6576,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 940,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 10.961633,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2860,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 786,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.366189,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2861,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 4.499441,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 0.348575,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.417916,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 16.918487,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "stale/baseline",
+      "elapsed_ms": 15.010455,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 3.386017,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/before",
+      "elapsed_ms": 4.524207,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "member_bytes": 44,
+        "selected_bytes": 12
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/unchanged",
+      "elapsed_ms": 2.02125,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "range/full-member",
+      "elapsed_ms": 1.334489,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 381,
+      "case": "range/oversize",
+      "elapsed_ms": 1.368453,
+      "outcome": {
+        "available": "unavailable",
+        "coverage": "unknown",
+        "freshness": "unknown"
+      },
+      "request_bytes": 145,
+      "sdk_result_or_exception_bytes": 1378,
+      "source_open_attempts": {},
+      "structured_bytes": 602,
+      "text_bytes": 602,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 743,
+      "case": "literal/truncated",
+      "elapsed_ms": 2.261212,
+      "outcome": {
+        "completeness": "incomplete",
+        "coverage": "complete",
+        "freshness": "stale",
+        "truncation": "truncated"
+      },
+      "request_bytes": 117,
+      "sdk_result_or_exception_bytes": 2852,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1310,
+      "text_bytes": 1310,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/before",
+      "elapsed_ms": 7.613387,
+      "outcome": {
+        "descriptor_current": false,
+        "descriptor_equal": "matching-claim",
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 2
+      },
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1473,
+      "case": "binding/preserved",
+      "elapsed_ms": 6.73319,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "preserved": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 2656,
+      "source_open_attempts": {},
+      "structured_bytes": 1234,
+      "text_bytes": 1234,
+      "tool": "evidence_comparison",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/outside-selected-bytes",
+      "elapsed_ms": 2.779747,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "observation_identity_equal": false,
+        "selected_bytes_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/requery",
+      "elapsed_ms": 6.31232,
+      "outcome": {
+        "claims": "different-or-unknown",
+        "descriptor_current": false,
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {},
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2211,
+      "case": "binding/delta",
+      "elapsed_ms": 6.55705,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "changed": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 5608,
+      "source_open_attempts": {},
+      "structured_bytes": 2622,
+      "text_bytes": 2622,
+      "tool": "evidence_comparison",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1318,
+      "case": "snapshot/before",
+      "elapsed_ms": 33.947021,
+      "outcome": {
+        "completeness": {
+          "dynamic_runtime_relationships": "unknown",
+          "scope": "bounded-explicit-change-set",
+          "state": "complete"
+        },
+        "generation": 1
+      },
+      "request_bytes": 162,
+      "sdk_result_or_exception_bytes": 5108,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 10
+      },
+      "structured_bytes": 2393,
+      "text_bytes": 2393,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 830,
+      "case": "freshness",
+      "elapsed_ms": 16.018363,
+      "outcome": {
+        "continuity": "unknown",
+        "entries": {
+          "impact": "unknown",
+          "ownership": "unknown",
+          "verification-membership": "unknown"
+        }
+      },
+      "request_bytes": 163,
+      "sdk_result_or_exception_bytes": 3156,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 1466,
+      "text_bytes": 1466,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1371,
+      "case": "snapshot/unchanged",
+      "elapsed_ms": 33.838365,
+      "outcome": {
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {}
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 3256,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 1516,
+      "text_bytes": 1516,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed",
+      "elapsed_ms": 41.241408,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "changed_member_revision_matches_written": true,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 10
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed-reconciled",
+      "elapsed_ms": 37.005803,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 592,
+      "case": "snapshot/misbound",
+      "elapsed_ms": 3.133632,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 2170,
+      "sdk_result_or_exception_bytes": 196,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 196,
+      "tool": "repository_intelligence_query",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-before",
+      "elapsed_ms": 1.678322,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current"
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-unchanged",
+      "elapsed_ms": 1.406158,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "watched/full-member",
+      "elapsed_ms": 1.467674,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-changed",
+      "elapsed_ms": 1.958136,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": false
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "unchanged/full/baseline",
+      "elapsed_ms": 19.625282,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full",
+      "elapsed_ms": 8.758512,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "unchanged/full-sync/baseline",
+      "elapsed_ms": 25.679763,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "unchanged/full-sync/reported-path-sync",
+      "elapsed_ms": 2.110193,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full-sync",
+      "elapsed_ms": 8.657421,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "unchanged/reference/baseline",
+      "elapsed_ms": 19.095455,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "unchanged/reference",
+      "elapsed_ms": 10.077776,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "rewrite/full/baseline",
+      "elapsed_ms": 20.86311,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full",
+      "elapsed_ms": 12.754424,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/full-sync/baseline",
+      "elapsed_ms": 20.248576,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "rewrite/full-sync/reported-path-sync",
+      "elapsed_ms": 3.002213,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full-sync",
+      "elapsed_ms": 11.167657,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/reference/baseline",
+      "elapsed_ms": 22.827906,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 372,
+      "case": "rewrite/reference",
+      "elapsed_ms": 13.83456,
+      "outcome": {
+        "change": "changed",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "changed"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 1250,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 544,
+      "text_bytes": 544,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/full/baseline",
+      "elapsed_ms": 18.537124,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full",
+      "elapsed_ms": 8.453967,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "outside/full-sync/baseline",
+      "elapsed_ms": 20.657876,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "outside/full-sync/reported-path-sync",
+      "elapsed_ms": 1.751337,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full-sync",
+      "elapsed_ms": 7.565121,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "outside/reference/baseline",
+      "elapsed_ms": 28.042424,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "outside/reference",
+      "elapsed_ms": 13.137266,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 18.488742,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 0.373634,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 0.420422,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.267964,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 2.571553,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "initial/envelope",
+      "elapsed_ms": 11.32863,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 940,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 12.222524,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2860,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 786,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.538444,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2861,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 3.565633,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 0.339629,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.50451,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 17.429588,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "stale/baseline",
+      "elapsed_ms": 19.770897,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 2.800663,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/before",
+      "elapsed_ms": 4.802894,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "member_bytes": 44,
+        "selected_bytes": 12
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/unchanged",
+      "elapsed_ms": 1.879369,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "range/full-member",
+      "elapsed_ms": 1.829896,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 381,
+      "case": "range/oversize",
+      "elapsed_ms": 1.601696,
+      "outcome": {
+        "available": "unavailable",
+        "coverage": "unknown",
+        "freshness": "unknown"
+      },
+      "request_bytes": 145,
+      "sdk_result_or_exception_bytes": 1378,
+      "source_open_attempts": {},
+      "structured_bytes": 602,
+      "text_bytes": 602,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 743,
+      "case": "literal/truncated",
+      "elapsed_ms": 2.50712,
+      "outcome": {
+        "completeness": "incomplete",
+        "coverage": "complete",
+        "freshness": "stale",
+        "truncation": "truncated"
+      },
+      "request_bytes": 117,
+      "sdk_result_or_exception_bytes": 2852,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1310,
+      "text_bytes": 1310,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/before",
+      "elapsed_ms": 7.001453,
+      "outcome": {
+        "descriptor_current": false,
+        "descriptor_equal": "matching-claim",
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 2
+      },
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1473,
+      "case": "binding/preserved",
+      "elapsed_ms": 5.307965,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "preserved": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 2656,
+      "source_open_attempts": {},
+      "structured_bytes": 1234,
+      "text_bytes": 1234,
+      "tool": "evidence_comparison",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/outside-selected-bytes",
+      "elapsed_ms": 2.933573,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "observation_identity_equal": false,
+        "selected_bytes_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/requery",
+      "elapsed_ms": 5.597108,
+      "outcome": {
+        "claims": "different-or-unknown",
+        "descriptor_current": false,
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {},
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2211,
+      "case": "binding/delta",
+      "elapsed_ms": 4.922819,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "changed": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 5608,
+      "source_open_attempts": {},
+      "structured_bytes": 2622,
+      "text_bytes": 2622,
+      "tool": "evidence_comparison",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1318,
+      "case": "snapshot/before",
+      "elapsed_ms": 28.976436,
+      "outcome": {
+        "completeness": {
+          "dynamic_runtime_relationships": "unknown",
+          "scope": "bounded-explicit-change-set",
+          "state": "complete"
+        },
+        "generation": 1
+      },
+      "request_bytes": 162,
+      "sdk_result_or_exception_bytes": 5108,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 10
+      },
+      "structured_bytes": 2393,
+      "text_bytes": 2393,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 830,
+      "case": "freshness",
+      "elapsed_ms": 21.747238,
+      "outcome": {
+        "continuity": "unknown",
+        "entries": {
+          "impact": "unknown",
+          "ownership": "unknown",
+          "verification-membership": "unknown"
+        }
+      },
+      "request_bytes": 163,
+      "sdk_result_or_exception_bytes": 3156,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 1466,
+      "text_bytes": 1466,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1371,
+      "case": "snapshot/unchanged",
+      "elapsed_ms": 70.202278,
+      "outcome": {
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {}
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 3256,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 1516,
+      "text_bytes": 1516,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed",
+      "elapsed_ms": 122.90653,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "changed_member_revision_matches_written": true,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 10
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed-reconciled",
+      "elapsed_ms": 29.20029,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 592,
+      "case": "snapshot/misbound",
+      "elapsed_ms": 2.049099,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 2170,
+      "sdk_result_or_exception_bytes": 196,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 196,
+      "tool": "repository_intelligence_query",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-before",
+      "elapsed_ms": 1.576869,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current"
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-unchanged",
+      "elapsed_ms": 1.730889,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "watched/full-member",
+      "elapsed_ms": 1.386771,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-changed",
+      "elapsed_ms": 1.352858,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": false
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "unchanged/full-sync/baseline",
+      "elapsed_ms": 23.512151,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "unchanged/full-sync/reported-path-sync",
+      "elapsed_ms": 1.67802,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full-sync",
+      "elapsed_ms": 7.966749,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "unchanged/reference/baseline",
+      "elapsed_ms": 19.138135,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "unchanged/reference",
+      "elapsed_ms": 9.627007,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "unchanged/full/baseline",
+      "elapsed_ms": 24.628523,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "unchanged/full",
+      "elapsed_ms": 10.413758,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/full-sync/baseline",
+      "elapsed_ms": 17.61112,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "rewrite/full-sync/reported-path-sync",
+      "elapsed_ms": 2.75119,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full-sync",
+      "elapsed_ms": 9.895743,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "rewrite/reference/baseline",
+      "elapsed_ms": 19.785367,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 372,
+      "case": "rewrite/reference",
+      "elapsed_ms": 15.759581,
+      "outcome": {
+        "change": "changed",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "changed"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 1250,
+      "source_open_attempts": {
+        "owner.py": 8
+      },
+      "structured_bytes": 544,
+      "text_bytes": 544,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "rewrite/full/baseline",
+      "elapsed_ms": 17.784038,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "rewrite/full",
+      "elapsed_ms": 10.162198,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/full-sync/baseline",
+      "elapsed_ms": 17.935975,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 877,
+      "case": "outside/full-sync/reported-path-sync",
+      "elapsed_ms": 1.666604,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "revision_matches_written": true
+      },
+      "request_bytes": 64,
+      "sdk_result_or_exception_bytes": 3442,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full-sync",
+      "elapsed_ms": 6.680982,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/reference/baseline",
+      "elapsed_ms": 17.419524,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 285,
+      "case": "outside/reference",
+      "elapsed_ms": 9.389985,
+      "outcome": {
+        "change": "unchanged",
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "outside/full/baseline",
+      "elapsed_ms": 19.389628,
+      "outcome": {
+        "retained_ref": true
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "outside/full",
+      "elapsed_ms": 7.073991,
+      "outcome": {
+        "freshness": "unknown",
+        "ownership": "unresolved",
+        "scope": "bounded-task-reacquisition"
+      },
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 14.709318,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 0.25015,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 0.223821,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.262474,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 2.29742,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "initial/envelope",
+      "elapsed_ms": 10.331024,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 940,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 9.47191,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2860,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 786,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.23428,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2861,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 2.492256,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 0.241795,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.339378,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 13.513128,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "stale/baseline",
+      "elapsed_ms": 14.973013,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 2.462611,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/before",
+      "elapsed_ms": 3.597785,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "member_bytes": 44,
+        "selected_bytes": 12
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/unchanged",
+      "elapsed_ms": 1.254559,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "range/full-member",
+      "elapsed_ms": 1.087494,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 381,
+      "case": "range/oversize",
+      "elapsed_ms": 1.154441,
+      "outcome": {
+        "available": "unavailable",
+        "coverage": "unknown",
+        "freshness": "unknown"
+      },
+      "request_bytes": 145,
+      "sdk_result_or_exception_bytes": 1378,
+      "source_open_attempts": {},
+      "structured_bytes": 602,
+      "text_bytes": 602,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 743,
+      "case": "literal/truncated",
+      "elapsed_ms": 1.608194,
+      "outcome": {
+        "completeness": "incomplete",
+        "coverage": "complete",
+        "freshness": "stale",
+        "truncation": "truncated"
+      },
+      "request_bytes": 117,
+      "sdk_result_or_exception_bytes": 2852,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 1310,
+      "text_bytes": 1310,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/before",
+      "elapsed_ms": 5.9569,
+      "outcome": {
+        "descriptor_current": false,
+        "descriptor_equal": "matching-claim",
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 2
+      },
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1473,
+      "case": "binding/preserved",
+      "elapsed_ms": 4.539335,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "preserved": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 2656,
+      "source_open_attempts": {},
+      "structured_bytes": 1234,
+      "text_bytes": 1234,
+      "tool": "evidence_comparison",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "range/outside-selected-bytes",
+      "elapsed_ms": 2.082055,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "unknown",
+        "observation_identity_equal": false,
+        "selected_bytes_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 3
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 892,
+      "case": "binding/requery",
+      "elapsed_ms": 4.569402,
+      "outcome": {
+        "claims": "different-or-unknown",
+        "descriptor_current": false,
+        "freshness": "unknown"
+      },
+      "request_bytes": 172,
+      "sdk_result_or_exception_bytes": 3394,
+      "source_open_attempts": {},
+      "structured_bytes": 1573,
+      "text_bytes": 1573,
+      "tool": "repository_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 2211,
+      "case": "binding/delta",
+      "elapsed_ms": 4.771744,
+      "outcome": {
+        "carried_freshness": "unknown",
+        "changed": true
+      },
+      "request_bytes": 3234,
+      "sdk_result_or_exception_bytes": 5608,
+      "source_open_attempts": {},
+      "structured_bytes": 2622,
+      "text_bytes": 2622,
+      "tool": "evidence_comparison",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1318,
+      "case": "snapshot/before",
+      "elapsed_ms": 27.736894,
+      "outcome": {
+        "completeness": {
+          "dynamic_runtime_relationships": "unknown",
+          "scope": "bounded-explicit-change-set",
+          "state": "complete"
+        },
+        "generation": 1
+      },
+      "request_bytes": 162,
+      "sdk_result_or_exception_bytes": 5108,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 10
+      },
+      "structured_bytes": 2393,
+      "text_bytes": 2393,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 830,
+      "case": "freshness",
+      "elapsed_ms": 11.503208,
+      "outcome": {
+        "continuity": "unknown",
+        "entries": {
+          "impact": "unknown",
+          "ownership": "unknown",
+          "verification-membership": "unknown"
+        }
+      },
+      "request_bytes": 163,
+      "sdk_result_or_exception_bytes": 3156,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 1466,
+      "text_bytes": 1466,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1371,
+      "case": "snapshot/unchanged",
+      "elapsed_ms": 24.225561,
+      "outcome": {
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {}
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 3256,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 1516,
+      "text_bytes": 1516,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed",
+      "elapsed_ms": 28.580199,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "changed_member_revision_matches_written": true,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 10
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1626,
+      "case": "snapshot/changed-reconciled",
+      "elapsed_ms": 24.547526,
+      "outcome": {
+        "after_generation": 2,
+        "before_generation": 1,
+        "completeness": {
+          "after": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "before": {
+            "dynamic_runtime_relationships": "unknown",
+            "scope": "bounded-explicit-change-set",
+            "state": "complete"
+          },
+          "changed": false
+        },
+        "semantic": {
+          "freshness_changed": true
+        }
+      },
+      "request_bytes": 2227,
+      "sdk_result_or_exception_bytes": 4274,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2000,
+      "text_bytes": 2000,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 592,
+      "case": "snapshot/misbound",
+      "elapsed_ms": 2.135475,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 2170,
+      "sdk_result_or_exception_bytes": 196,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 196,
+      "tool": "repository_intelligence_query",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-before",
+      "elapsed_ms": 1.270418,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current"
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-unchanged",
+      "elapsed_ms": 1.693464,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 570,
+      "case": "watched/full-member",
+      "elapsed_ms": 1.171282,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "selected_bytes": 44
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2150,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 976,
+      "text_bytes": 976,
+      "tool": "source_observation",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 548,
+      "case": "watched/range-changed",
+      "elapsed_ms": 3.503417,
+      "outcome": {
+        "coverage": "complete",
+        "freshness": "current",
+        "identity_equal": false
+      },
+      "request_bytes": 130,
+      "sdk_result_or_exception_bytes": 2062,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "structured_bytes": 932,
+      "text_bytes": 932,
+      "tool": "source_observation",
+      "trial": 2
+    }
+  ],
+  "schema": "hashmarks.receipt-scope-inventory.v1",
+  "trials": 3
+}
