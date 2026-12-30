@@ -1,0 +1,64 @@
+{
+  "producer_parent": "a289b32bcec266b513c337e922beda0b2fccf7d4",
+  "transport_fix_checkpoint": "360977ee361c661f64f44998fc1aad53a9947963",
+  "test_sha256": "e9dc9b39fde6a46a179d7ca7e591d924ff6a9cd68d8af90f4825ac9abd2ee8f9",
+  "baseline_frozen_selection": "omitted_mode or full_native_evidence",
+  "baseline": {
+    "exit_code": 1,
+    "failed": 2,
+    "passed": 2,
+    "deselected": 21,
+    "failure": "ValueError: Expecting value: line 1 column 1 (char 0)",
+    "failed_tests": [
+      "tests/test_task_evidence_explicit_retrieval.py::test_official_mcp_omitted_mode_preserves_initial_evidence[False]",
+      "tests/test_task_evidence_explicit_retrieval.py::test_official_mcp_omitted_mode_preserves_initial_evidence[True]"
+    ]
+  },
+  "candidate_targeted": {
+    "first_run": {
+      "passed": 23,
+      "failed": 0,
+      "note": "Earlier direct ring before two additional full-v5 controls"
+    },
+    "final_full_and_malformed_selection": {
+      "passed": 6,
+      "failed": 0,
+      "deselected": 19
+    },
+    "preflight": "pass",
+    "documentation_and_sdist": {
+      "passed": 6,
+      "failed": 0
+    },
+    "affected_typing": {
+      "ty": "pass",
+      "pyright": {
+        "errors": 0,
+        "warnings": 0,
+        "information": 0
+      }
+    },
+    "affected_ring": {
+      "passed": 243,
+      "failed": 0,
+      "seconds": 136.89,
+      "affinity": [
+        0,
+        1
+      ],
+      "tests": [
+        "test_task_evidence.py",
+        "test_task_evidence_explicit_retrieval.py",
+        "test_task_evidence_source_context.py",
+        "test_task_evidence_field_declarations.py",
+        "test_task_evidence_default_authority.py",
+        "test_native_evidence_transport.py",
+        "test_receipt_current_evidence.py",
+        "test_mcp_surface.py",
+        "test_backend_declaration_transport.py",
+        "test_backend_evaluation_workflows.py"
+      ]
+    }
+  },
+  "model_evaluation": "not performed; #691/#720/#711 open"
+}
