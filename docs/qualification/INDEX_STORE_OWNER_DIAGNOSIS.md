@@ -801,4 +801,73 @@ ambiguity/negative-evidence bounds, source-policy refresh, native MCP
 interop and agent envelope continuity. Receipt files preserve each
 actual control outcome; none are silently relaxed to fit an override.
 
-**Checkpoint:** true cold-map and independent profile confirmation in progress; no final decision yet.
+### Independent repeat and true empty-map cold confirmation
+
+The bounded confirmation runner starts a fresh process for one more
+warm diagnostic profile at each capacity and then a *genuinely empty*
+map/cache/HOME full native request. Current order 32,64,128; historical
+order 128,64,32. This separates map initialization from cold reference
+state and preserves all six complete cold native packets. Reproduce
+after the screen (both corpora's warmed capacity states must still be
+available):
+
+```sh
+taskset -c 6,7 "$P/.venv/bin/python" -I "$CONFIRM_RUNNER" \
+  "$P" "$NATIVE_DRIVER" "$RECEIPTS" "$CURRENT_CORPUS" "$HISTORICAL_CORPUS"
+```
+
+All six independent profile repeats reproduce **exactly** the table's
+native hits, misses, repeated keys, evictions, retained source peak,
+AST structural proxy and AST node counts. All six repeat packets and
+all six cold-map full packets are object-identical to their
+respective corpus's prior full evidence. This verifies the actual
+work change across independent fresh processes and retains the
+previous native #782 baseline's pure parse misses. Profile wall
+differences are not used for performance promotion.
+
+| Corpus / cap | Empty-map full wall seconds | Child CPU seconds | Actual peak RSS KiB |
+| --- | ---: | ---: | ---: |
+| Current 32 | 87.918 | 86.035 | 193160 |
+| Current 64 | 87.348 | 85.977 | 211056 |
+| Current 128 | 91.359 | 89.982 | 249716 |
+| Historical 32 | 76.709 | 75.445 | 192716 |
+| Historical 64 | 76.455 | 75.242 | 222240 |
+| Historical 128 | 80.163 | 78.590 | 263476 |
+
+True empty-map 64 is effectively neutral in these individual
+observations (<1% wall and CPU change); 128 was **slower** in both
+corpora (about 3.9% and 4.5% wall increase) with larger peak RSS.
+Cold map indexing dominates this entry point. These are individual
+balanced observations under recorded host load, not a population
+estimate; no true-cold speed improvement is claimed. Preserve both
+128 adverse full-first-request results; a warm-path gain must not
+be promoted as a general cold-start improvement.
+
+### Bounded decision
+
+**64 is the most conservative measured candidate for a future
+target-qualified retention decision**: all four native warm-light
+repeats improve wall and actual process CPU; the observed median wall
+decrease is about 14% on both corpora with 8.6–11.0% higher median
+peak RSS. The same counts reproduce exactly, evidence remains
+unchanged, and both cold-map observations are essentially neutral.
+128 further reduces pure repeated parsing and improves the measured
+native SDK sequence but costs roughly 27–28% higher warm CLI peak RSS,
+24–28% higher native server-session peak RSS and slower empty-map
+first requests here. It remains a measured high-throughput/greater
+memory alternative, not a general default recommendation. Stop at
+these three bounded choices: 128 has already reduced repeated misses
+to 44/27 on the two corpora, source-byte pressure has not justified
+extending the range, and actual AST structure and peak-process memory
+increase materially.
+
+The experiment is complete. It proves a warm evidence-production
+tradeoff, not an agent-level target or universally safe default.
+No production source has changed and the 32-entry default is
+retained. A later policy promotion requires applicable #720 targets,
+memory/cold-start budget and the separately verified candidate
+decision with required CI. No low/high-model comparison, host
+presentation measurement, correctness delta from a model, or
+agent token savings is asserted here. Preserve every capacity,
+including the adverse cold 128 outcomes, rather than selecting a
+threshold after seeing measurements.
