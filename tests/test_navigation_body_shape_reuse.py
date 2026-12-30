@@ -766,3 +766,54 @@ def test_late_decline_discards_fragments_and_restarts_at_observer() -> None:
     assert callers == ["observe_python_body"]
     assert result.exact == expected.exact and result.exact is not None
     assert result.shape is None and result.shape_state == "syntax-limit"
+
+
+@pytest.mark.parametrize("local", ["result", "renamed"])
+def test_name_and_attribute_contexts_preserve_exact_and_normalized_keys(
+    local: str,
+) -> None:
+    node = parse_python_ast(
+        f"def f(obj):\n    {local} = obj.child.value\n"
+        f"    obj.child.value = {local}\n    del obj.child.value, {local}"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    block = ast.Module(body=node.body, type_ignores=[])
+    bindings = {"obj": ("parameter", 0), local: ("local-binding", 0)}
+    pair = renderer.try_body_dump(block, shape._BodyShape(bindings).field)
+    if renderer._ENABLED:
+        assert pair == (ast.dump(block), _GenericShape(bindings).value(block))
+    else:
+        assert pair is None
+    expected = _reference_observe(node)
+    assert shape.observe_python_body(node) == expected
+    with patch.object(shape, "try_body_dump", return_value=None):
+        assert shape.observe_python_body(node) == expected
+
+
+@pytest.mark.parametrize("target", ["obj", "obj.child.value"])
+def test_late_nonstandard_context_declines_whole_body(target: str) -> None:
+    class UnknownContext(ast.expr_context):
+        pass
+
+    class DerivedDel(ast.Del):
+        pass
+
+    node = deepcopy(
+        parse_python_ast(f"def f(obj):\n    x = obj.child\n    del {target}").body[0]
+    )
+    assert isinstance(node, ast.FunctionDef)
+    statement = node.body[-1]
+    assert isinstance(statement, ast.Delete)
+    item = statement.targets[0]
+    assert isinstance(item, (ast.Name, ast.Attribute))
+    block = ast.Module(body=node.body, type_ignores=[])
+    original = item.ctx
+    changed = ast.Del()
+    vars(changed)["_fields"] = ("extra",)
+    vars(changed)["extra"] = ast.Load()
+    for context in (changed, DerivedDel(), UnknownContext()):
+        item.ctx = context
+        assert renderer.try_body_dump(block, shape._BodyShape(None).field) is None
+        assert shape.observe_python_body(node) == _reference_observe(node)
+    item.ctx = original
+    assert shape.observe_python_body(node) == _reference_observe(node)
