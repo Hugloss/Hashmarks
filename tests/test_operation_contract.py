@@ -104,7 +104,10 @@ _EXPECTED = {
     "symbol": {"default": "hashmarks.symbol.v1"},
     "source": {"default": "hashmarks.source.v1"},
     "affected": {"default": "hashmarks.codemap-affected.v1"},
-    "tests": {"default": "hashmarks.codemap-tests.v1"},
+    "tests": {
+        "default": "hashmarks.codemap-tests.v1",
+        "navigation": "hashmarks.codemap-test-navigation.v1",
+    },
     "structural_locality": {
         "default": "hashmarks.structural-locality.v1",
         "relationships": "hashmarks.semantic-relationship-observation.v1",
@@ -444,7 +447,6 @@ _FIXED_MODE_CORE_BOUNDARIES = {
     "symbol": ("hashmarks/codemap/repository_source.py", "symbol"),
     "source": ("hashmarks/codemap/repository_source.py", "read"),
     "affected": ("hashmarks/codemap/evidence_graph.py", "affected"),
-    "tests": ("hashmarks/codemap/evidence_graph.py", "tests"),
     "context": ("hashmarks/codemap/model.py", "ContextPack.as_dict"),
     "repository_findings": (
         "hashmarks/codemap/ownership_analysis.py",
