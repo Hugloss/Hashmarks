@@ -668,7 +668,7 @@ def _task_evidence_code(args: Namespace) -> int:
         _print_plain_task_evidence(value)
     else:
         _print_operation(
-            "task_evidence", value, presentation=args.presentation, mode=mode
+            "task_evidence", value, presentation=args.presentation or "none", mode=mode
         )
     return 0
 
@@ -1327,7 +1327,9 @@ def _add_task_evidence_cli(
     display.add_argument(
         "--presentation",
         choices=FORMATS,
-        default="none",
+        # Distinguish an explicit "none" from omission even on argparse
+        # versions that detect mutually exclusive non-default values by identity.
+        default=None,
         help=_help.CLI_PRESENTATION_HELP,
     )
     display.add_argument(

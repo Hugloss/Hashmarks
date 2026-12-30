@@ -1,0 +1,40 @@
+"""Installed and in-process explicit conflict control, run from pinned venv.
+`taskset -c 0,1 python -I -B compat-probe.py.txt` (one interpreter per run).
+"""
+import contextlib,hashlib,io,json,os,pathlib,subprocess,sys,tempfile
+from hashmarks.cli import main
+
+os.environ['HASHMARKS_NO_UPDATE_CHECK']='1'
+rows=[]
+flags=[['--plain','--presentation',v] for v in ('none','text','compact','structured')]+[['--presentation',v,'--plain'] for v in ('none','text','compact','structured')]+[['--plain','--result-mode','default'],['--result-mode','default','--plain']]
+for mode in ('main-list','installed-console'):
+    for conflict in flags:
+        with tempfile.TemporaryDirectory() as tmp:
+            repo=pathlib.Path(tmp);state=repo/'state';args=['--workspace',tmp,'--state-dir',str(state),'task-evidence','Inspect total',*conflict]
+            if mode=='main-list':
+                stdout=io.StringIO();stderr=io.StringIO();code=0
+                with contextlib.redirect_stdout(stdout),contextlib.redirect_stderr(stderr):
+                    try: code=main(args)
+                    except SystemExit as exc:
+                        if isinstance(exc.code,int): code=exc.code
+                        else: code=1;stderr.write(str(exc.code))
+                out=stdout.getvalue().encode();err=stderr.getvalue()
+            else:
+                exe=pathlib.Path(sys.executable).with_name('hashmarks.exe' if os.name=='nt' else 'hashmarks')
+                proc=subprocess.run([str(exe),*args],capture_output=True);code=proc.returncode;out=proc.stdout;err=proc.stderr.decode()
+            row={'mode':mode,'flags':conflict,'returncode':code,'stdout_bytes':len(out),'state_exists':state.exists(),'stderr':err.replace(tmp,'<fixture>')}
+            assert code and not out and not state.exists() and 'plain' in err,row
+            rows.append(row)
+# Valid route preserves default/native output before and after direct display.
+with tempfile.TemporaryDirectory() as tmp:
+    root=pathlib.Path(tmp);(root/'prices.py').write_text('def total(value): return value + 1\n');exe=pathlib.Path(sys.executable).with_name('hashmarks.exe' if os.name=='nt' else 'hashmarks')
+    def run(*options):
+        proc=subprocess.run([str(exe),'--workspace',tmp,'task-evidence','Inspect total behavior',*options],capture_output=True);assert proc.returncode==0;return proc.stdout
+    full=run();initial=run('--result-mode','initial');wrapped=run('--result-mode','initial','--presentation','text');plain=run('--plain')
+    assert full==run('--result-mode','default','--presentation','none')
+    assert initial==run('--result-mode','initial','--presentation','none')
+    assert wrapped==run('--result-mode','initial','--presentation','text')
+    assert plain==run('--plain','--result-mode','initial')
+    payload=json.loads(wrapped);assert payload['result']==json.loads(initial) and plain.decode().startswith(payload['presentation']['text']+'\n')
+    observations={k:{'bytes':len(v),'sha256':hashlib.sha256(v).hexdigest()} for k,v in [('full',full),('initial',initial),('wrapped',wrapped),('plain',plain)]}
+print(json.dumps({'python':sys.version.split()[0],'affinity':sorted(os.sched_getaffinity(0)),'invalid_controls':rows,'valid_legacy_parity':observations},indent=2,sort_keys=True))

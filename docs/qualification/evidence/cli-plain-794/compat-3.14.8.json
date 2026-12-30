@@ -1,0 +1,267 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "invalid_controls": [
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "none"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "text"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "compact"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "structured"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "none",
+        "--plain"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "text",
+        "--plain"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "compact",
+        "--plain"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "structured",
+        "--plain"
+      ],
+      "mode": "main-list",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--result-mode",
+        "default"
+      ],
+      "mode": "main-list",
+      "returncode": 1,
+      "state_exists": false,
+      "stderr": "--plain requires initial evidence; omit --result-mode or use initial",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--result-mode",
+        "default",
+        "--plain"
+      ],
+      "mode": "main-list",
+      "returncode": 1,
+      "state_exists": false,
+      "stderr": "--plain requires initial evidence; omit --result-mode or use initial",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "none"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "text"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "compact"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--presentation",
+        "structured"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "none",
+        "--plain"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "text",
+        "--plain"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "compact",
+        "--plain"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--presentation",
+        "structured",
+        "--plain"
+      ],
+      "mode": "installed-console",
+      "returncode": 2,
+      "state_exists": false,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--plain",
+        "--result-mode",
+        "default"
+      ],
+      "mode": "installed-console",
+      "returncode": 1,
+      "state_exists": false,
+      "stderr": "--plain requires initial evidence; omit --result-mode or use initial\n",
+      "stdout_bytes": 0
+    },
+    {
+      "flags": [
+        "--result-mode",
+        "default",
+        "--plain"
+      ],
+      "mode": "installed-console",
+      "returncode": 1,
+      "state_exists": false,
+      "stderr": "--plain requires initial evidence; omit --result-mode or use initial\n",
+      "stdout_bytes": 0
+    }
+  ],
+  "python": "3.14.8",
+  "valid_legacy_parity": {
+    "full": {
+      "bytes": 5501,
+      "sha256": "a9fac35661fa79b73c7263dc7dc16b0ca31ea40deb94669dcd2113c7fe52b1a8"
+    },
+    "initial": {
+      "bytes": 2771,
+      "sha256": "11f0c8fcd7b276586b24662899d06fdf905b758610a7d4966b043340a140c888"
+    },
+    "plain": {
+      "bytes": 1451,
+      "sha256": "8cca9d8e1020521c03c0ee2f79f200f90df73db3efae792861f6921adde231e6"
+    },
+    "wrapped": {
+      "bytes": 4536,
+      "sha256": "76c50d58363ae169a8aa2aaa4ac3540c823a984d0581c30624c34002a82506b2"
+    }
+  }
+}

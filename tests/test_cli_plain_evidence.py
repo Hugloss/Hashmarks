@@ -49,7 +49,14 @@ def test_plain_reuses_exact_native_text_and_identity(
     [
         ["--plain", "--presentation", "text"],
         ["--plain", "--presentation", "none"],
+        ["--plain", "--presentation", "compact"],
+        ["--plain", "--presentation", "structured"],
+        ["--presentation", "text", "--plain"],
+        ["--presentation", "none", "--plain"],
+        ["--presentation", "compact", "--plain"],
+        ["--presentation", "structured", "--plain"],
         ["--plain", "--result-mode", "default"],
+        ["--result-mode", "default", "--plain"],
     ],
 )
 def test_plain_conflicts_fail_before_observation(
