@@ -1,0 +1,76 @@
+{
+  "parent": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "candidate_source_checkpoint": "f0f413271f98e423771fa55ee7a41c013e8f1e5e",
+  "test_sha256": "63eb8b11ff061e7b342f6747114643d9fee5b30047f481c2aa5a6b2dc067b985",
+  "baseline_frozen_selection": "unknown_agent_verb or other_invalid_arguments",
+  "baseline": {
+    "exit_code": 1,
+    "failed": 3,
+    "passed": 4,
+    "deselected": 2,
+    "failed_tests": [
+      "tests/test_cli_help_meanings.py::test_unknown_agent_verb_fails_with_actionable_command[search-total-commands0]",
+      "tests/test_cli_help_meanings.py::test_unknown_agent_verb_fails_with_actionable_command[query-where is order total calculated?-commands1]",
+      "tests/test_cli_help_meanings.py::test_unknown_agent_verb_fails_with_actionable_command[read-prices.py::total-commands2]"
+    ],
+    "reason": "Three installed CLI guessed-verb requests exit2 but lack actionable command suggestions."
+  },
+  "candidate_probe": {
+    "calls": 18,
+    "matching_returncodes": 18,
+    "unrelated_invalid_stderr_identical": 4,
+    "known_unknown_verb_errors_remain_nonzero": 3,
+    "valid_source_commands": 4,
+    "unpresented_initial_still_native": true,
+    "presented_initial_native_equal": true,
+    "omitted_full_equal_explicit": true,
+    "invalid_initial_wrapper_rejects_before_saved_full_post_change": true
+  },
+  "candidate_affected_ring": {
+    "passed": 228,
+    "failed": 0,
+    "seconds": 89.28,
+    "affinity": [
+      0,
+      1
+    ],
+    "tests": [
+      "test_cli_help_meanings.py",
+      "test_cli_mcp_description_parity.py",
+      "test_cli_responsibility.py",
+      "test_cli_startup_import_boundary.py",
+      "test_cli_version.py",
+      "test_task_evidence_default_authority.py",
+      "test_task_evidence.py",
+      "test_task_evidence_initial.py",
+      "test_task_evidence_initial_compression.py",
+      "test_task_evidence_explicit_retrieval.py",
+      "test_task_evidence_source_context.py",
+      "test_task_evidence_field_declarations.py",
+      "test_evidence_presentation_contract.py",
+      "test_presentation_response_validation.py",
+      "test_native_evidence_transport.py",
+      "test_documentation_links.py",
+      "test_sdist_policy.py"
+    ]
+  },
+  "minimum_python_3_11": {
+    "passed": 8,
+    "deselected": 1,
+    "version": "3.11.18"
+  },
+  "canonical_preflight": "pass",
+  "formatted_python_files": 1312,
+  "complexity_size_debt": 0,
+  "ty": "pass",
+  "affected_pyright": {
+    "errors": 0,
+    "warnings": 0,
+    "information": 0
+  },
+  "full_ci": "required; runs on PR head",
+  "raw_receipt_sha256": {
+    "baseline.json": "d9a4bc390d5ab47560c11f601569172c27e6ec75e7426a9d2aa792a56ef825b9",
+    "candidate.json": "7b2d2d5b5d64850dfd9813573969bb67332e33f50414c2b8982bb91a2f4800b9"
+  }
+}

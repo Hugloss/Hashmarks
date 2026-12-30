@@ -9,13 +9,15 @@ it with `--workspace`.
 ## Where is behavior implemented?
 
 ```bash
-hashmarks task-evidence 'where is order total calculated?' --result-mode initial --limit 8 --per-role 3 --budget 1200
+hashmarks task-evidence 'where is order total calculated?' --result-mode initial --presentation text --limit 8 --per-role 3 --budget 1200
 ```
 
 MCP `task_evidence` accepts the same question as `task`; the equivalent bounds
 are `limit=8`, `per_role=3` and `token_budget=1200`. It defaults to `initial`,
-while the CLI defaults to the full v5 packet. Normal MCP initial delivery is
-readable text plus its bounded encoded packet in `structuredContent`. Initial mode omits source bodies
+while the CLI defaults to the full v5 packet. Read CLI initial output in
+`presentation.text`; the native encoded packet is retained in `result`.
+Normal MCP initial delivery is readable text plus its bounded encoded packet
+in `structuredContent`. Initial mode omits source bodies
 and bounds retrieval, not just display. Request `--result-mode default` or
 `result_mode=default` for full bounded evidence. Check ownership status,
 alternatives and freshness before interpreting a locator; ambiguity and
@@ -43,7 +45,7 @@ Save the full unwrapped CLI packet **before** editing, outside the indexed
 checkout. Use the same task and workspace for comparison.
 
 ```bash
-hashmarks task-evidence 'change total in prices.py' --result-mode default > ../prior-packet.json
+hashmarks task-evidence 'change total in prices.py' --result-mode default --presentation none > ../prior-packet.json
 # After a caller-reported edit to prices.py, before another index refresh
 hashmarks post-change 'change total in prices.py' --changed prices.py --previous-evidence ../prior-packet.json
 ```

@@ -710,8 +710,32 @@ def _add_input_observation_cli(
     observe.set_defaults(func=_observe_inputs, automatic_update_check=True)
 
 
+_UNKNOWN_COMMAND_GUIDANCE = {
+    "search": "Try hashmarks find QUERY for indexed paths/symbols or hashmarks grep QUERY for lexical matches.",
+    "query": "Try hashmarks task-evidence TASK --result-mode initial --presentation text for a repository question, or hashmarks repository-intelligence-query --input-json FILE for a structured query.",
+    "read": "For a known file read it directly. Try hashmarks source PATH::QUALNAME for an exact symbol or hashmarks outline PATH for structure.",
+}
+
+
+class _RootCommandParser(argparse.ArgumentParser):
+    def _check_value(self, action: argparse.Action, value: object) -> None:
+        # Let argparse identify the actual parsed command token. Inspecting argv
+        # or matching its rendered error could mistake option values for verbs.
+        try:
+            super()._check_value(action, value)
+        except argparse.ArgumentError:
+            hint = (
+                _UNKNOWN_COMMAND_GUIDANCE.get(value)
+                if action.dest == "command" and isinstance(value, str)
+                else None
+            )
+            if hint is None:
+                raise
+            self.exit(2, f"{self.prog}: error: unknown command {value!r}. {hint}\n")
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hashmarks")
+    parser = _RootCommandParser(prog="hashmarks")
     parser.add_argument(
         "--version",
         action="version",
@@ -719,7 +743,9 @@ def main(argv: list[str] | None = None) -> int:
     )
     _add_common_arguments(parser)
     parser.set_defaults(automatic_update_check=False)
-    sub = parser.add_subparsers(dest="command", required=True)
+    sub = parser.add_subparsers(
+        dest="command", required=True, parser_class=argparse.ArgumentParser
+    )
     _add_daemon_cli(sub)
     _add_identity_cli(sub)
     mcp = sub.add_parser(

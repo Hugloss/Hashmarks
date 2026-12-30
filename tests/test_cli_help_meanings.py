@@ -23,11 +23,43 @@ def test_cli_saved_packet_workflow(
     args = ["--workspace", str(root)]
     assert main([*args, "task-evidence", task]) == 0
     packet = capsys.readouterr().out
+    assert (
+        main(
+            [
+                *args,
+                "task-evidence",
+                task,
+                "--result-mode",
+                "default",
+                "--presentation",
+                "none",
+            ]
+        )
+        == 0
+    )
+    assert json.loads(capsys.readouterr().out) == json.loads(packet)
     saved = tmp_path / "previous.json"
-    saved.write_text(packet)
     assert main([*args, "task-evidence", task, "--result-mode", "initial"]) == 0
     brief = capsys.readouterr().out
-    initial = decode_initial_packet(json.loads(brief))
+    assert (
+        main(
+            [
+                *args,
+                "task-evidence",
+                task,
+                "--result-mode",
+                "initial",
+                "--presentation",
+                "text",
+            ]
+        )
+        == 0
+    )
+    readable = capsys.readouterr().out
+    presented = json.loads(readable)
+    assert presented["result"] == json.loads(brief)
+    assert "prices.py" in presented["presentation"]["text"]
+    initial = decode_initial_packet(presented["result"])
     assert (
         initial["source_evidence_identity"]
         == json.loads(packet)["evidence_packet_identity"]
@@ -43,14 +75,18 @@ def test_cli_saved_packet_workflow(
         "--previous-evidence",
         str(saved),
     ]
+    # Neither encoded initial evidence nor its readable wrapper is portable.
+    # Reject both before publication, then the original v5 must still work.
+    for invalid in (brief, readable):
+        saved.write_text(invalid)
+        with pytest.raises(SystemExit):
+            main(change)
+        assert not capsys.readouterr().out
+    saved.write_text(packet)
     assert main(change) == 0
     result = json.loads(capsys.readouterr().out)
     assert result["change"] == "changed"
     assert result["path_changes"][0]["state"] == "changed"
-    saved.write_text(brief)
-    with pytest.raises(SystemExit):
-        main(change)
-    assert not capsys.readouterr().out
 
 
 def test_public_quick_start_observes_callers_and_cycle_edges(
@@ -71,20 +107,22 @@ def test_public_quick_start_observes_callers_and_cycle_edges(
         return json.loads(capsys.readouterr().out)
 
     assert observe("find", "total")["results"][0]["path"] == "prices.py"
-    initial = decode_initial_packet(
-        observe(
-            "task-evidence",
-            "where is order total calculated?",
-            "--result-mode",
-            "initial",
-            "--limit",
-            "8",
-            "--per-role",
-            "3",
-            "--budget",
-            "1200",
-        )
+    readable = observe(
+        "task-evidence",
+        "where is order total calculated?",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text",
+        "--limit",
+        "8",
+        "--per-role",
+        "3",
+        "--budget",
+        "1200",
     )
+    assert "prices.py" in readable["presentation"]["text"]
+    initial = decode_initial_packet(readable["result"])
     owner = initial["ownership"]
     assert (owner["owner"] or owner["candidate"])["path"] == "prices.py"
     assert owner["source_budget"]["requested_tokens"] == 1200
@@ -122,3 +160,75 @@ def test_public_quick_start_observes_callers_and_cycle_edges(
     )
     assert impact["changed"][0]["path"] == "prices.py"
     assert impact["bounds"]["depth"] == 2
+
+
+@pytest.mark.host_console_script
+@pytest.mark.parametrize(
+    ("verb", "query", "commands"),
+    [
+        ("search", "total", ("hashmarks find", "hashmarks grep")),
+        (
+            "query",
+            "where is order total calculated?",
+            ("hashmarks task-evidence", "--result-mode initial", "--presentation text"),
+        ),
+        ("read", "prices.py::total", ("hashmarks source", "hashmarks outline")),
+    ],
+)
+def test_unknown_agent_verb_fails_with_actionable_command(
+    tmp_path: Path,
+    verb: str,
+    query: str,
+    commands: tuple[str, ...],
+) -> None:
+    import os
+    import subprocess
+    import sys
+
+    executable = Path(sys.executable).with_name(
+        "hashmarks.exe" if os.name == "nt" else "hashmarks"
+    )
+    state = tmp_path / "state"
+    result = subprocess.run(
+        [
+            str(executable),
+            "--workspace",
+            str(tmp_path),
+            "--state-dir",
+            str(state),
+            verb,
+            query,
+        ],
+        env={**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"},
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 2 and result.stdout == ""
+    assert verb in result.stderr
+    for command in commands:
+        assert command in result.stderr
+    assert not state.exists()
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ["frobnicate"],
+        ["task-evidence", "where is total calculated?", "--result-mode", "search"],
+        ["find", "total", "--limit", "query"],
+        ["map", "read"],
+    ],
+)
+def test_other_invalid_arguments_do_not_receive_top_level_verb_hint(
+    tmp_path: Path,
+    args: list[str],
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    state = tmp_path / "state"
+    with pytest.raises(SystemExit) as failure:
+        main(["--workspace", str(tmp_path), "--state-dir", str(state), *args])
+    captured = capsys.readouterr()
+    assert failure.value.code == 2 and not captured.out
+    assert "Try hashmarks" not in captured.err
+    assert not state.exists()
