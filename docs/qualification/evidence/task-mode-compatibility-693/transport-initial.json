@@ -1,0 +1,498 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "fixture": {
+    "edit": "def owner():\n    return 9\n",
+    "other.py": "def other():\n    return 2\n",
+    "owner.py": "def owner():\n    return 1\n"
+  },
+  "host_tokens": null,
+  "load_end": [
+    1.18017578125,
+    0.4853515625,
+    0.19091796875
+  ],
+  "load_start": [
+    1.0302734375,
+    0.43310546875,
+    0.17041015625
+  ],
+  "model": null,
+  "producer_ref": "a289b32bcec266b513c337e922beda0b2fccf7d4",
+  "python": "3.14.11",
+  "rows": [
+    {
+      "case": "omitted",
+      "elapsed_ms": 589.658402,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence.v5",
+        "source_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 8468,
+      "transport": "cli-process"
+    },
+    {
+      "case": "explicit-full",
+      "elapsed_ms": 516.669679,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence.v5",
+        "source_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 8468,
+      "transport": "cli-process"
+    },
+    {
+      "case": "explicit-initial",
+      "elapsed_ms": 520.67058,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:57b97ba33ef2603f786f55aaa1feaddf9ce584dd5b04bffe076ee18e006f36b7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 2931,
+      "transport": "cli-process"
+    },
+    {
+      "case": "default-readable",
+      "elapsed_ms": 516.789766,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence.v5",
+        "source_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 45419,
+      "transport": "cli-process"
+    },
+    {
+      "case": "initial-readable",
+      "elapsed_ms": 609.167327,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:57b97ba33ef2603f786f55aaa1feaddf9ce584dd5b04bffe076ee18e006f36b7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:2bad45dde3b2a6878778b9627f4bff266a3aee5e631f24a376f6df1593d0e24f"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 5329,
+      "transport": "cli-process"
+    },
+    {
+      "case": "reject-initial-file",
+      "elapsed_ms": 475.128953,
+      "error": "previous_evidence must be a hashmarks.task-evidence.v5 packet",
+      "returncode": 1,
+      "stderr_bytes": 62,
+      "stdout_bytes": 0,
+      "transport": "cli-process"
+    },
+    {
+      "case": "saved-full-after-edit",
+      "elapsed_ms": 511.373499,
+      "outcome": {
+        "freshness": "unknown",
+        "paths": {
+          "owner.py": "changed"
+        },
+        "schema": "hashmarks.task-post-change-delta.v2",
+        "scope": "changed-paths-only"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 731,
+      "transport": "cli-process"
+    },
+    {
+      "case": "source-revision-after-edit",
+      "elapsed_ms": 448.143902,
+      "outcome": {
+        "matches_written_bytes": true,
+        "member_revision": "33504acf1d16c54758d701a866a0dec3e818d7f16e30ae0b86382c462eeb7364",
+        "schema": "hashmarks.source-observation.v1"
+      },
+      "returncode": 0,
+      "stderr_bytes": 0,
+      "stdout_bytes": 1906,
+      "transport": "cli-process"
+    },
+    {
+      "case": "registered-schema",
+      "properties": {
+        "limit": {
+          "default": 20,
+          "description": "maximum candidate rows returned. Omitted candidates may still exist",
+          "maximum": 50,
+          "minimum": 1,
+          "title": "Limit",
+          "type": "integer"
+        },
+        "per_role": {
+          "default": 3,
+          "description": "maximum candidates per evidence role (edit, verify, contract)",
+          "maximum": 8,
+          "minimum": 1,
+          "title": "Per Role",
+          "type": "integer"
+        },
+        "presentation": {
+          "default": "none",
+          "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+          "enum": [
+            "none",
+            "structured",
+            "compact",
+            "text"
+          ],
+          "title": "Presentation",
+          "type": "string"
+        },
+        "result_mode": {
+          "default": "initial",
+          "description": "initial omits source bodies and bounds retrieval. default returns the full v5 packet with bounded source. MCP defaults to initial.",
+          "enum": [
+            "default",
+            "initial"
+          ],
+          "title": "Result Mode",
+          "type": "string"
+        },
+        "token_budget": {
+          "default": 1536,
+          "description": "maximum estimated tokens of source evidence, excluding the rest of the response",
+          "maximum": 8192,
+          "minimum": 1,
+          "title": "Token Budget",
+          "type": "integer"
+        },
+        "view": {
+          "default": "normal",
+          "description": "first_look narrows text only; source forces full default mode and narrows text to admitted source; focused views ignore presentation and retain native structured evidence",
+          "enum": [
+            "normal",
+            "first_look",
+            "source"
+          ],
+          "title": "View",
+          "type": "string"
+        }
+      },
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "omitted",
+      "elapsed_ms": 134.118746,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:d2d872202a424b12d906c5de7be25dea83b2785a91efa857cb1be8ac1e30bcc7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7"
+      },
+      "sdk_result_bytes": 4303,
+      "structured_bytes": 2894,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "explicit-initial",
+      "elapsed_ms": 18.540786,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:d2d872202a424b12d906c5de7be25dea83b2785a91efa857cb1be8ac1e30bcc7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7"
+      },
+      "sdk_result_bytes": 4303,
+      "structured_bytes": 2894,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "explicit-full",
+      "elapsed_ms": 12.950802,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence.v5",
+        "source_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7"
+      },
+      "sdk_result_bytes": 13222,
+      "structured_bytes": 6260,
+      "text_bytes": 6260,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "default-first-look",
+      "elapsed_ms": 13.118339,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "first_look_coverage": "locators-only",
+        "freshness": "unknown",
+        "negative_evidence_admissible": false,
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence.v5",
+        "source_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7"
+      },
+      "sdk_result_bytes": 7403,
+      "structured_bytes": 6260,
+      "text_bytes": 945,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "initial-first-look",
+      "elapsed_ms": 15.13675,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "first_look_coverage": "locators-only",
+        "freshness": "unknown",
+        "negative_evidence_admissible": false,
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:d2d872202a424b12d906c5de7be25dea83b2785a91efa857cb1be8ac1e30bcc7",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:03488a924590f47e541e77087505e2417b939f239cc0858dc721c3c51e9211d7"
+      },
+      "sdk_result_bytes": 4037,
+      "structured_bytes": 2894,
+      "text_bytes": 945,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "cross-session-reference",
+      "elapsed_ms": 2.970023,
+      "error": "stale-or-foreign-evidence",
+      "sdk_result_bytes": 377,
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "cross-session-initial",
+      "elapsed_ms": 2.370216,
+      "error": "stale-or-foreign-evidence",
+      "sdk_result_bytes": 377,
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "foreign-full",
+      "elapsed_ms": 36.951629,
+      "error": "stale-or-foreign-evidence",
+      "sdk_result_bytes": 309,
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "same-session-reference-after-edit",
+      "elapsed_ms": 21.720949,
+      "outcome": {
+        "freshness": "unknown",
+        "paths": {
+          "owner.py": "changed"
+        },
+        "schema": "hashmarks.task-post-change-delta.v2",
+        "scope": "changed-paths-only"
+      },
+      "sdk_result_bytes": 1332,
+      "structured_bytes": 582,
+      "text_bytes": 582,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "source-revision-after-edit",
+      "elapsed_ms": 4.924284,
+      "outcome": {
+        "matches_written_bytes": true,
+        "member_revision": "33504acf1d16c54758d701a866a0dec3e818d7f16e30ae0b86382c462eeb7364",
+        "schema": "hashmarks.source-observation.v1"
+      },
+      "sdk_result_bytes": 3442,
+      "structured_bytes": 1587,
+      "text_bytes": 1587,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "eviction-baseline",
+      "elapsed_ms": 49.135826,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:b0b9e91dc969bd1f05129da4c08cec11862e556359240aab8f7a5881e75130c1",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:4bbde35176e3b51d3d493f5b8540f8131e7c5a1616413206d9d37897479f451e"
+      },
+      "sdk_result_bytes": 4298,
+      "structured_bytes": 2889,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "newer-0",
+      "elapsed_ms": 24.418851,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:4144a93021ff29e9933c49918f61825d13fc97570a461b2da143f10fbd36f08f",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:c3848bd5fbf85328ecf41bc80291d31d76b359abdea8d8e3e5a2d92050703a19"
+      },
+      "sdk_result_bytes": 4313,
+      "structured_bytes": 2904,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "newer-1",
+      "elapsed_ms": 22.460191,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:a7541bc5c715ba6b08d5bb2f7fff05e31b97569a82a5d16a13a5e680ee7d43e8",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:8764163774b8617e1756cd632573ab20826e0d45ac8de60294f88b124d2b1df7"
+      },
+      "sdk_result_bytes": 4313,
+      "structured_bytes": 2904,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "newer-2",
+      "elapsed_ms": 17.569431,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:0f6515637cced9a8d44e09296d0a48e4c1afeb926bffa821d404258488055c38",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:b852a7df1bac4e640f1e936b93d39b3a56b41ae00fca72a650675783b3ce494b"
+      },
+      "sdk_result_bytes": 4313,
+      "structured_bytes": 2904,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "newer-3",
+      "elapsed_ms": 21.507411,
+      "outcome": {
+        "authority_proof_identity": "sha256:564c18726232e2d1ba359b43d07aef7e05217ca5ce884a670b7eef222549e20c",
+        "freshness": "unknown",
+        "owner": [
+          "owner.py",
+          null
+        ],
+        "packet_identity": "sha256:6968c7284885d4eaa88f4fcc86afd86a08d2865908388771bb60ef2d15896afe",
+        "retrieval_authority": false,
+        "schema": "hashmarks.task-evidence-initial.v2",
+        "source_identity": "sha256:df42ebadd66cb035ec1319ef6ce96a939387dca1c3280c30c30630cbdb8ca02d"
+      },
+      "sdk_result_bytes": 4313,
+      "structured_bytes": 2904,
+      "text_bytes": 1268,
+      "transport": "mcp-sdk-stdio"
+    },
+    {
+      "case": "evicted-reference",
+      "elapsed_ms": 3.170121,
+      "error": "stale-or-foreign-evidence",
+      "sdk_result_bytes": 377,
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "transport": "mcp-sdk-stdio"
+    }
+  ],
+  "schema": "hashmarks.task-mode-compatibility.v1"
+}
