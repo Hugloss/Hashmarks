@@ -17,6 +17,8 @@ from .watch_continuity import (
 )
 
 if TYPE_CHECKING:
+    from hashmarks.observation import ChangeSnapshot
+
     from .indexing_lifecycle import RepositoryIndex
     from .model import SyncResult
 
@@ -39,19 +41,31 @@ class _IndexWatchSession:
     update_lock: threading.RLock = field(default_factory=threading.RLock)
     owner: str = field(default_factory=lambda: uuid.uuid4().hex)
     fence: int | None = None
+    covered_generation: int | None = None
+    synchronize: Callable[[], bool] | None = None
+    _barrier_in_progress: bool = False
 
-    def _record(self, *, fence: int, active: bool) -> WatchContinuityRecord:
+    def _record(
+        self, *, fence: int, active: bool, snapshot: ChangeSnapshot | None = None
+    ) -> WatchContinuityRecord:
         return watch_record_from_snapshot(
-            self.tracker.snapshot(),
+            self.tracker.snapshot() if snapshot is None else snapshot,
             owner=self.owner,
             fence=fence,
             heartbeat_unix=time.time(),
             active=active,
-            codemap_generation=self.index.store.generation(),
+            codemap_generation=(
+                self.index.store.generation()
+                if self.covered_generation is None
+                else self.covered_generation
+            ),
         )
 
     def acquire(self) -> None:
         with self.update_lock:
+            # A new claim cannot inherit any previous watcher's continuity.
+            self.covered_generation = None
+            self.tracker.mark_unknown("watcher lease acquired")
             for _ in range(8):
                 raw = self.index.store.meta(WATCH_CONTINUITY_META)
                 current = WatchContinuityRecord.from_json(raw)
@@ -71,30 +85,64 @@ class _IndexWatchSession:
                     return
             raise RuntimeError("CodeMap watch continuity authority changed repeatedly")
 
-    def publish(self, *, active: bool = True) -> None:
+    def _owned_record(
+        self, *, active: bool = True
+    ) -> tuple[str | None, WatchContinuityRecord]:
+        if self.fence is None:
+            raise RuntimeError("CodeMap watch continuity lease is not acquired")
+        raw = self.index.store.meta(WATCH_CONTINUITY_META)
+        current = WatchContinuityRecord.from_json(raw)
+        if (
+            current is None
+            or current.owner != self.owner
+            or current.fence != self.fence
+            or (active and not current.active)
+        ):
+            raise WatchLeaseLostError(
+                "CodeMap watch continuity lease was replaced by another owner"
+            )
+        return raw, current
+
+    def _covers_generation(self, current: WatchContinuityRecord) -> bool:
+        return (
+            current.lease_live()
+            and self.covered_generation is not None
+            and current.codemap_generation == self.covered_generation
+            and self.index.store.generation() == self.covered_generation
+            and current.observation.state is not ObservationState.UNKNOWN
+            and current.observation.has_complete_path_set
+        )
+
+    def publish(
+        self, *, active: bool = True, reconciled: bool = False
+    ) -> WatchContinuityRecord:
         with self.update_lock:
-            if self.fence is None:
-                raise RuntimeError("CodeMap watch continuity lease is not acquired")
-            raw = self.index.store.meta(WATCH_CONTINUITY_META)
-            current = WatchContinuityRecord.from_json(raw)
-            if (
-                current is None
-                or current.owner != self.owner
-                or current.fence != self.fence
-                or (active and not current.active)
-            ):
-                raise WatchLeaseLostError(
-                    "CodeMap watch continuity lease was replaced by another owner"
+            raw, current = self._owned_record(active=active)
+            generation_covered = (
+                self.covered_generation is not None
+                and self.index.store.generation() == self.covered_generation
+            )
+            with self.tracker.publication_snapshot() as snapshot:
+                if (
+                    active
+                    and snapshot.state is ObservationState.CLEAN
+                    and (
+                        not generation_covered
+                        or not (reconciled or current.lease_live())
+                    )
+                ):
+                    self.tracker.mark_unknown("CodeMap continuity is not covered")
+                    snapshot = self.tracker.snapshot()
+                record = self._record(
+                    fence=current.fence, active=active, snapshot=snapshot
                 )
-            record = self._record(fence=self.fence, active=active)
-            if not self.index.store.compare_and_set_meta(
-                WATCH_CONTINUITY_META,
-                expected=raw,
-                value=record.to_json(),
-            ):
-                raise WatchLeaseLostError(
-                    "CodeMap watch continuity changed while publishing"
-                )
+                if not self.index.store.compare_and_set_meta(
+                    WATCH_CONTINUITY_META, expected=raw, value=record.to_json()
+                ):
+                    raise WatchLeaseLostError(
+                        "CodeMap watch continuity changed while publishing"
+                    )
+                return record
 
     def release(self) -> None:
         if self.fence is None:
@@ -104,27 +152,61 @@ class _IndexWatchSession:
         except WatchLeaseLostError:
             pass
 
+    def _publish_after_barrier(self, *, reconciled: bool = False) -> None:
+        # Native barrier draining can synchronously invoke another reconciliation.
+        # That callback may update the generation, but the outer barrier alone
+        # publishes the resulting clean observation after draining finishes.
+        if self._barrier_in_progress:
+            return
+        if self.synchronize is not None:
+            self._barrier_in_progress = True
+            try:
+                available = self.synchronize()
+            finally:
+                self._barrier_in_progress = False
+            if not available:
+                self.tracker.mark_unknown("watcher request barrier unavailable")
+        self.publish(reconciled=reconciled)
+
     def reconcile(self, paths: list[str]) -> None:
         with self.update_lock:
-            before = self.tracker.snapshot()
-            result = self.index.sync(
-                None if before.state is ObservationState.UNKNOWN else paths
+            _, current = self._owned_record()
+            snapshot = self.tracker.snapshot()
+            observation = self._record(
+                fence=current.fence, active=True, snapshot=snapshot
+            ).observation
+            incremental = (
+                self._covers_generation(current)
+                and observation.can_incrementally_reconcile
+                and set(paths) == set(observation.dirty_paths)
+                and len(paths) == observation.dirty_path_count
             )
-            self.tracker.mark_reconciled(expected_generation=before.generation)
-            self.publish()
+            if not incremental and snapshot.state is not ObservationState.UNKNOWN:
+                self.tracker.mark_unknown("watcher path coverage not proven")
+                snapshot = self.tracker.snapshot()
+            # Publish the untrusted/dirty state before discovery so failed syncs
+            # cannot leave the previous clean watch record authorizing freshness.
+            record = self.publish()
+            result = self.index.sync(
+                paths if incremental else None, _expected_watch=record
+            )
+            self.covered_generation = result.generation
+            self.tracker.mark_reconciled(expected_generation=snapshot.generation)
+            self._publish_after_barrier(reconciled=True)
             if self.on_update is not None:
                 self.on_update(result, paths)
 
     def refresh_state(self) -> None:
-        snapshot = self.tracker.snapshot()
-        if snapshot.state is ObservationState.UNKNOWN:
-            with self.update_lock:
-                snapshot = self.tracker.snapshot()
-                if snapshot.state is ObservationState.UNKNOWN:
-                    self.publish()
-                    self.reconcile([])
-                    return
-        self.publish()
+        with self.update_lock:
+            _, current = self._owned_record()
+            snapshot = self.tracker.snapshot()
+            if (
+                not self._covers_generation(current)
+                or snapshot.state is not ObservationState.CLEAN
+            ):
+                self.reconcile(list(snapshot.paths))
+                return
+            self._publish_after_barrier()
 
 
 class IndexWatchMixin:
@@ -164,16 +246,10 @@ class IndexWatchMixin:
                 change_tracker=session.tracker,
                 exclude_relative_paths=exclude,
             )
+            session.synchronize = watcher.synchronize
             watcher.start()
             # Observer starts first so the cold scan has no uncovered gap.
-            initial = self.sync()
-            watcher.synchronize()
-            session.tracker.mark_reconciled(
-                expected_generation=session.tracker.snapshot().generation
-            )
-            session.publish()
-            if on_update is not None:
-                on_update(initial, [])
+            session.reconcile([])
 
             while True:
                 time.sleep(0.5)
