@@ -1,0 +1,89 @@
+"""Recompute #782 measured work identities/cost bounds from raw receipts."""
+import collections,gzip,hashlib,json,pathlib,subprocess,sys
+def key(x):return json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+def digest(b):return hashlib.sha256(b).hexdigest()
+def load(path):
+    if path.exists():return json.loads(path.read_text())
+    return json.loads(gzip.decompress(path.with_suffix(path.suffix+".gz").read_bytes()))
+def spans(data):
+    sums={}
+    for x in data["spans"]:
+        dest=sums.setdefault(x["method"],{"calls":0,"inclusive_ns":0,"exclusive_ns":0})
+        for k in dest:dest[k]+=x[k]
+    return sums
+def broad(data):
+    selected=("RepositoryImports._resolve_import_owner_evidence","RepositoryImports._resolve_import_paths","RepositoryOwnership._uncached_exact_ownership_import_paths","RepositoryOwnership._ownership_targets_for_edge","RepositoryOwnership._ownership_import_resolution","RepositoryOwnership._exact_ownership_import_paths","RepositoryVerification._verification_resolved_import_paths","RepositoryVerification._verification_reference_index_for_path")
+    out={}
+    for method in selected:
+        groups=collections.defaultdict(list)
+        for x in data["work"]:
+            if x["method"]==method:groups[key([x["scope"],x["input"],x["result"]])].append(x)
+        rows=[x for xs in groups.values() for x in xs]
+        repeat=[xs for xs in groups.values() if sum(x["calls"] for x in xs)>1]
+        out[method]={"calls":sum(x["calls"] for x in rows),"distinct_observed_keys":len(groups),
+                     "repeated_calls":sum(sum(x["calls"] for x in xs)-1 for xs in repeat),
+                     "total_inclusive_ns":sum(x["inclusive_ns"] for x in rows),
+                     "all_repeated_group_inclusive_ns_upper_bound":sum(x["inclusive_ns"] for xs in repeat for x in xs)}
+        for hit in (True,False):
+            match=[x for x in rows if x["input"].get("native_reuse_hit") is hit]
+            if match:out[method]["native_reuse_hit" if hit else "native_reuse_miss"]={"calls":sum(x["calls"] for x in match),"inclusive_ns":sum(x["inclusive_ns"] for x in match)}
+    return {"spans":spans(data),"keys":out,"roots":data["roots"],"observer_overhead_ns":data["observer_overhead_ns"]}
+def parse_repeat(data,visibility,corpus,*,parent=None):
+    rows=[x for x in data["work"] if x["method"].endswith("._parse_uncached") and "ast_sha256" in x["result"] and (parent is None or x["parent"]==parent)]
+    groups=collections.defaultdict(list)
+    for x in rows:
+        z=x["input"]
+        groups[key([x["scope"],z["path"],z["grammar"],z["source_argument_sha256"],z["source_argument_type"],x["result"]["ast_sha256"]])].append(x)
+    repeated=[xs for xs in groups.values() if sum(x["calls"] for x in xs)>1]
+    admitted=[];excluded=collections.Counter()
+    for xs in repeated:
+        x=xs[0];z=x["input"];v=visibility.get(key([x["scope"],z["path"]]))
+        f=corpus/z["path"]
+        if not v or v.get("evidence_visibility")!="source":excluded["visibility_unknown"]+=1;continue
+        if not f.is_file() or digest(f.read_bytes())!=z["source_argument_sha256"]:excluded["raw_bytes_mismatch"]+=1;continue
+        admitted.append(xs)
+    def lower(rr):
+        # Remove the largest whole aggregate per key. A group can hold
+        # several calls; removing it is conservative rather than guessing
+        # an unknown first call elapsed time.
+        return sum(sum(x["exclusive_ns"] for x in xs)-max(x["exclusive_ns"] for x in xs) for xs in rr)
+    return {"calls":sum(x["calls"] for x in rows),"distinct_exact_keys":len(groups),
+            "repeated_calls":sum(sum(x["calls"] for x in xs)-1 for xs in repeated),
+            "total_exclusive_ns":sum(x["exclusive_ns"] for x in rows),
+            "repeated_exclusive_ns_lower_bound":lower(repeated),
+            "source_visible_exact_file_keys_with_repeat":len(admitted),
+            "source_visible_exact_file_repeated_calls":sum(sum(x["calls"] for x in xs)-1 for xs in admitted),
+            "source_visible_exact_file_repeated_ns_lower_bound":lower(admitted),
+            "excluded_repeat_keys":dict(excluded),
+            "misses_at_32_tree_entries":sum(x["calls"] for x in rows if x["input"]["retained_trees_before"]==32),
+            "max_observed_retained_source_bytes_before_miss":max((x["input"]["retained_source_bytes_before"] or 0 for x in rows),default=0)}
+def leaf(data,visibility,corpus):
+    out={"spans":spans(data),"observer_overhead_ns":data["observer_overhead_ns"],
+         "cache_configuration":data["cache_configuration"],
+         "parse_all":parse_repeat(data,visibility,corpus),
+         "parse_under_import_owner":parse_repeat(data,visibility,corpus,parent="RepositoryImports._read_python_ast")}
+    refs=[x for x in data["work"] if x["method"].endswith("._verification_reference_index")]
+    disk=[x for x in data["work"] if x["method"]=="ReferenceIndexDiskCache.get"]
+    scans=[x for x in data["work"] if x["method"].endswith("._observe_references")]
+    out["verification_reference_cache"]={"memory_hits":sum(x["calls"]*x["result"].get("memory_hit_delta",0) for x in refs),
+         "memory_misses":sum(x["calls"]*x["result"].get("memory_miss_delta",0) for x in refs),
+         "disk_hits":sum(x["calls"] for x in disk if x["result"].get("present")),
+         "disk_misses":sum(x["calls"] for x in disk if not x["result"].get("present")),
+         "pure_scans":sum(x["calls"] for x in scans)}
+    return out
+root,current,historical=map(pathlib.Path,sys.argv[1:]);output={}
+for label,corpus in (("current",current),("historical",historical)):
+    p=root/label;meta=load(p/"meta.json")
+    assert subprocess.check_output(["git","-C",str(corpus),"rev-parse","HEAD"],text=True).strip()==meta["corpus"]
+    assert not subprocess.check_output(["git","-C",str(corpus),"status","--porcelain","--ignored","--untracked-files=all"],text=True).strip()
+    plain=load(p/"plain-full.receipt.json")["packet"];b2=load(p/"probe-full-2.probe.json")
+    result={"meta":meta,"parity":load(p/"parity.json"),"broad":[],"leaf":[],"native_wall_seconds":{}}
+    for trial in (1,2):
+        result["broad"].append(broad(load(p/f"probe-full-{trial}.probe.json")))
+        result["leaf"].append(leaf(load(p/f"leaf-full-{trial}.probe.json"),b2["visibility"],corpus))
+    for name in ("probe-full-1","probe-full-2","plain-full","plain-initial","mcp-full","mcp-initial","leaf-full-1","leaf-full-2"):
+        receipt=load(p/(name+".receipt.json"));result["native_wall_seconds"][name]=receipt["wall_seconds"]
+        if "full" in name:assert receipt["packet"]==plain
+    assert result["parity"]["all_full_equal"] and result["parity"]["decoded_initial_cli_mcp_equal"]
+    output[label]=result
+print(key(output))
