@@ -1,0 +1,225 @@
+"""Model-free SDK channel-loss probe for #778; not Claude Code or model evidence.
+
+Run from a pinned, noneditable installed venv:
+  HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 3,8 python -I -B \
+    docs/qualification/evidence/claude-structured-only-778.py.txt .
+The sole argument is the source checkout containing the existing measurement
+request owner. Output is bounded aggregate JSON (no host or model payloads).
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import importlib.metadata
+import json
+import os
+import runpy
+import sys
+import tempfile
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+from hashmarks.evidence_inspection import call_view, post_change_view, task_first_look, task_source_view
+from hashmarks.mcp_contract import MCP_TOOL_NAMES, contract_from_tool_models
+from hashmarks.mcp_launch import mcp_server_args
+
+TASK = "Inspect normalize_value behavior"
+MEMBER = "src/formatting.py"
+TEST = "tests/test_formatting.py"
+
+
+def pack(value):
+    return json.dumps(value, ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+
+
+def sha(raw):
+    return hashlib.sha256(raw.encode()).hexdigest()
+
+
+def fixture(root):
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    (root / TEST).write_text(
+        "import src.formatting as formatting\n\ndef test_formatting():\n    assert formatting\n"
+    )
+    write_owner(root, "Alpha")
+
+
+def write_owner(root, owner):
+    (root / MEMBER).write_text(
+        f"class {owner}:\n    def normalize_value(self, text):\n"
+        + "        text = text.strip()\n" * 140
+        + "        return text.strip()\n"
+    )
+
+
+def measure(label, reply):
+    assert not reply.is_error, label
+    native = reply.structured_content
+    assert isinstance(native, dict) and len(reply.content) == 1, label
+    text = reply.content[0].text
+    structured = pack(native)
+    try:
+        display = json.loads(text)
+    except ValueError:
+        display = None
+    row = {
+        "case": label,
+        "schema": native.get("schema"),
+        "text_bytes": len(text.encode()),
+        "structured_compact_bytes": len(structured.encode()),
+        "text_sha256": sha(text),
+        "structured_canonical_sha256": sha(structured),
+        "text_json_equals_native": display == native,
+        "locator_in_text": MEMBER in text,
+        "locator_in_structured_json": MEMBER in structured,
+        "structured_keys": sorted(native),
+        "text_keys": sorted(display) if isinstance(display, dict) else None,
+    }
+    if native.get("schema") == "hashmarks.task-evidence-initial.v2":
+        decoded = decode_initial_packet(native)
+        owner = decoded["ownership"].get("owner")
+        row.update(
+            encoding=native["encoding"]["kind"],
+            decoded_locator=MEMBER in pack(decoded),
+            decoded_owner_path=owner.get("path") if owner else None,
+            decoded_owner_symbol=owner.get("qualname") if owner else None,
+            initial_reference_in_text=native["source_evidence_identity"] in text,
+            initial_reference_in_structured=native["source_evidence_identity"] in structured,
+        )
+    return native, display, row
+
+
+async def run(source, root):
+    workspace = root / "repo"
+    fixture(workspace)
+    owner = runpy.run_path(str(source / "benchmarks/mcp_default_response_sizes.py"))
+    requests = owner["_requests"]()
+    requests.update({
+        "find": {"query": "normalize_value"},
+        "task_evidence": {"task": TASK},
+        "post_change": {"task": TASK, "changed_paths": [MEMBER]},
+        "change_impact": {"task": TASK, "changed_paths": [MEMBER]},
+        "source_observation": {"paths": [MEMBER]},
+        "structural_locality": {"target": f"{MEMBER}::Alpha.normalize_value"},
+        "repository_intelligence_query": {"surface_name": "snapshot", "task": TASK, "changed_paths": [MEMBER]},
+        "repository_evidence": {
+            "request": {"bindings": [{"binding_id": "sample", "evidence": [{"scope": "member", "path": MEMBER}]}]}
+        },
+    })
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=["-I", "-B", "-m", "hashmarks.cli", *mcp_server_args(workspace, state_dir=root / "state")],
+        env={
+            "HOME": str(root),
+            "USERPROFILE": str(root),
+            "XDG_CACHE_HOME": str(root / "cache"),
+            "LOCALAPPDATA": str(root / "cache"),
+            "HASHMARKS_NO_UPDATE_CHECK": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+        },
+    )
+    rows = []
+    packets = {}
+    async with stdio_client(params) as (read, write), ClientSession(read, write) as session:
+        init = await session.initialize()
+        tools = (await session.list_tools()).tools
+        assert {t.name for t in tools} == set(MCP_TOOL_NAMES) == set(requests)
+        contract = contract_from_tool_models(init.server_info.version, tools)
+
+        async def call(name, args, label):
+            native, display, row = measure(label, await session.call_tool(name, args))
+            rows.append(row)
+            return native, display
+
+        for name, args in requests.items():
+            if name == "post_change":
+                args["previous_evidence"] = {
+                    "source_evidence_identity": packets["task_evidence"]["source_evidence_identity"]
+                }
+            if name == "evidence_comparison":
+                args.update(before=packets["structural_locality"], after=packets["structural_locality"])
+            packets[name], _ = await call(name, args, name + "/default")
+        default_rows = list(rows)
+        assert len(default_rows) == 15
+        differing_defaults = [r["case"] for r in default_rows if not r["text_json_equals_native"]]
+        assert differing_defaults == ["task_evidence/default"]
+
+        prior = packets["task_evidence"]
+        assert prior["schema"] == "hashmarks.task-evidence-initial.v2"
+        for label, kwargs in [
+            ("initial-text", {"result_mode": "initial", "presentation": "text"}),
+            ("initial-compact", {"result_mode": "initial", "presentation": "compact"}),
+            ("initial-structured", {"result_mode": "initial", "presentation": "structured"}),
+            ("first-look", {"view": "first_look"}),
+            ("full-v5", {"result_mode": "default"}),
+            ("source", {"view": "source"}),
+        ]:
+            native, display = await call("task_evidence", {"task": TASK, **kwargs}, "task_evidence/" + label)
+            if label == "first-look":
+                assert display == task_first_look(native)
+            if label == "source":
+                assert display == task_source_view(native)
+            if label == "full-v5":
+                assert display == native and native["evidence_packet_identity"] == prior["source_evidence_identity"]
+        native, display = await call(
+            "structural_locality", {**requests["structural_locality"], "view": "calls"}, "structural_locality/calls"
+        )
+        assert display == call_view(native)
+
+        # The input identity is available to a structured-only consumer.
+        write_owner(workspace, "Beta")
+        delta, display = await call(
+            "post_change",
+            {
+                "task": TASK,
+                "changed_paths": [MEMBER],
+                "previous_evidence": {"source_evidence_identity": prior["source_evidence_identity"]},
+                "view": "changes",
+            },
+            "post_change/changes",
+        )
+        reference = display.pop("source_evidence_identity")
+        assert isinstance(reference, str) and display == post_change_view(delta)
+        next_reference_visible = reference in pack(delta)
+        assert not next_reference_visible and "source_evidence_identity" not in delta
+
+        # A structured-only caller can make a new explicit full request BEFORE
+        # the next edit, rather than inventing the text-only reference.
+        before_next, _ = await call("task_evidence", {"task": TASK, "result_mode": "default"}, "task_evidence/full-before-next-edit")
+        assert before_next["evidence_packet_identity"] == reference
+        write_owner(workspace, "Gamma")
+        delta2, _ = await call(
+            "post_change",
+            {"task": TASK, "changed_paths": [MEMBER], "previous_evidence": before_next, "view": "changes"},
+            "post_change/changes-full-packet-followup",
+        )
+        assert delta2["generation_before"] == delta["generation_after"]
+        return {
+            "schema": "hashmarks.sdk-channel-audit.v1",
+            "probe": "native SDK stdio; hypothetical structured-only filter, not model-visible evidence",
+            "hashmarks": importlib.metadata.version("hashmarks"),
+            "mcp": importlib.metadata.version("mcp"),
+            "python": sys.version.split()[0],
+            "affinity": sorted(os.sched_getaffinity(0)),
+            "catalog_contract_identity": contract["contract_identity"],
+            "catalog_names": [t.name for t in tools],
+            "differing_defaults": differing_defaults,
+            "next_reference": {
+                "present_in_focused_text": True,
+                "literal_in_structured_json": next_reference_visible,
+                "structured_has_key": "source_evidence_identity" in delta,
+                "fresh_full_before_next_edit_matches_reference": before_next["evidence_packet_identity"] == reference,
+                "delta_generations_chain": True,
+            },
+            "host_delivered_tokens": None,
+            "host_channel_visibility": None,
+            "rows": rows,
+        }
+
+
+with tempfile.TemporaryDirectory(prefix="hashmarks-778-public-fixture-") as directory:
+    print(json.dumps(asyncio.run(run(Path(sys.argv[1]).resolve(), Path(directory))), indent=2, sort_keys=True))
