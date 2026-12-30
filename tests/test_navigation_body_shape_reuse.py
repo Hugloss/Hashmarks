@@ -722,3 +722,47 @@ def test_fact_dispatch_preserves_partial_changed_and_subclass_layouts() -> None:
         ("Name", "obj"),
         ("Name", "added"),
     ]
+
+
+@pytest.mark.skipif(
+    not renderer._ENABLED, reason="fragment rendering needs CPython 3.14"
+)
+def test_late_decline_discards_fragments_and_restarts_at_observer() -> None:
+    node = parse_python_ast(
+        "def f(α):\n    xs = obj.run([α, [], inner('a\\nb', key=α.x)], **kw)\n"
+        "    return outer(xs, last)"
+    ).body[0]
+    assert isinstance(node, ast.FunctionDef)
+    block = ast.Module(body=node.body, type_ignores=[])
+    field = shape._BodyShape(None).field
+    pair = renderer.try_body_dump(block, field)
+    assert pair == (ast.dump(block), _GenericShape(None).value(block))
+    expected = _reference_observe(node)
+    seen: list[object] = []
+
+    def decline(item: ast.AST, name: str, value: object) -> object:
+        seen.append(value)
+        if value == "last":
+            raise ValueError
+        return field(item, name, value)
+
+    assert renderer.try_body_dump(block, decline) is None
+    assert seen[-1] == "last" and "α" in seen
+    assert renderer.try_body_dump(block, field) == pair
+
+    native = ast.dump
+    callers: list[str] = []
+
+    def dump(item: ast.AST) -> str:
+        if isinstance(item, ast.Module):
+            callers.append(sys._getframe(1).f_code.co_name)
+        return native(item)
+
+    with (
+        patch.object(ast, "dump", dump),
+        patch.object(shape._BodyShape, "field", staticmethod(decline)),
+    ):
+        result = shape.observe_python_body(node)
+    assert callers == ["observe_python_body"]
+    assert result.exact == expected.exact and result.exact is not None
+    assert result.shape is None and result.shape_state == "syntax-limit"

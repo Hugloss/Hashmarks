@@ -57,43 +57,46 @@ _Field = Callable[[ast.AST, str, object], object]
 _Rendered = tuple[str, object]
 
 
-def _sequence(items: Sequence[object], depth: int, field: _Field) -> _Rendered:
+def _sequence(
+    items: Sequence[object], depth: int, field: _Field, parts: list[str]
+) -> tuple[object, ...]:
     if type(items) is not list:
         raise _UseNative
-    texts = []
     values: list[object] = [None]
+    parts.append("[")
     for item in items:
-        text, value = _render(item, depth, field)
-        texts.append(text)
-        values.append(value)
-    return "[" + ", ".join(texts) + "]", tuple(values)
+        if len(values) > 1:
+            parts.append(", ")
+        values.append(_render(item, depth, field, parts))
+    parts.append("]")
+    return tuple(values)
 
 
-def _call(node: ast.Call, depth: int, field: _Field) -> _Rendered:
-    func, callee = _render(node.func, depth, field)
+def _call(node: ast.Call, depth: int, field: _Field, parts: list[str]) -> object:
+    parts.append("Call(func=")
+    callee = _render(node.func, depth, field, parts)
     if type(node.args) is not list or type(node.keywords) is not list:
         raise _UseNative
-    args, positional = (
-        _sequence(node.args, depth, field) if node.args else ("", (None,))
-    )
-    kwargs, named = (
-        _sequence(node.keywords, depth, field) if node.keywords else ("", (None,))
-    )
-    if args:
-        args = ", args=" + args
-    if kwargs:
-        kwargs = ", keywords=" + kwargs
-    return f"Call(func={func}{args}{kwargs})", (
-        "Call",
-        callee,
-        positional,
-        named,
-    )
+    positional: tuple[object, ...] = (None,)
+    named: tuple[object, ...] = (None,)
+    if node.args:
+        parts.append(", args=")
+        positional = _sequence(node.args, depth, field, parts)
+    if node.keywords:
+        parts.append(", keywords=")
+        named = _sequence(node.keywords, depth, field, parts)
+    parts.append(")")
+    return "Call", callee, positional, named
 
 
-def _fields(node: ast.AST, depth: int, field: _Field) -> _Rendered:
-    parts: list[str] = []
-    values: list[object] = []
+def _fields(node: ast.AST, depth: int, field: _Field, parts: list[str]) -> object:
+    kind = type(node).__name__
+    if not node._fields:
+        parts.append(kind + "()")
+        return (kind,)
+    parts.append(kind + "(")
+    values: list[object] = [kind]
+    separator = ""
     for name in node._fields:
         child = getattr(node, name)
         if child is None:
@@ -102,64 +105,54 @@ def _fields(node: ast.AST, depth: int, field: _Field) -> _Rendered:
             # The dump omits optional fields. The ordered shape retains them.
             values.append(field(node, name, child))
             continue
+        if type(child) is list and not child:
+            values.append((None,))
+            continue
+        parts.append(separator + name + "=")
+        separator = ", "
         if type(child) is list:
-            if not child:
-                values.append((None,))
-                continue
-            text, value = _sequence(child, depth, field)
+            value = _sequence(child, depth, field, parts)
         else:
-            text, value = _render(child, depth, field)
+            value = _render(child, depth, field, parts)
             if not isinstance(child, ast.AST):
                 value = field(node, name, child)
-        parts.append(name + "=" + text)
         values.append(value)
-    kind = type(node).__name__
-    return kind + "(" + ", ".join(parts) + ")", (kind, *values)
+    parts.append(")")
+    return tuple(values)
 
 
-def _scalar(value: object) -> _Rendered:
+def _scalar(value: object, parts: list[str]) -> object:
     if type(value) not in _SCALARS:
         raise _UseNative
-    return repr(value), value
+    parts.append(repr(value))
+    return value
 
 
-def _render(node: object, depth: int, field: _Field) -> _Rendered:
+def _render(node: object, depth: int, field: _Field, parts: list[str]) -> object:
     if depth > _MAX_DEPTH:
         raise _UseNative
     if not isinstance(node, ast.AST):
-        return _scalar(node)
+        return _scalar(node, parts)
     if node._fields is not _LAYOUTS.get(type(node)):
         raise _UseNative
     if type(node) is ast.Name and type(node.id) is str:
-        return f"Name(id={node.id!r}, ctx={_context(node.ctx)})", (
-            "Name",
-            field(node, "id", node.id),
-            (type(node.ctx).__name__,),
-        )
+        parts.append(f"Name(id={node.id!r}, ctx={_context(node.ctx)})")
+        return "Name", field(node, "id", node.id), (type(node.ctx).__name__,)
     if (
         type(node) is ast.Constant
         and node.kind is None
         and type(node.value) in _SCALARS
     ):
-        return f"Constant(value={node.value!r})", (
-            "Constant",
-            field(node, "value", node.value),
-            None,
-        )
+        parts.append(f"Constant(value={node.value!r})")
+        return "Constant", field(node, "value", node.value), None
     if type(node) is ast.Attribute and type(node.attr) is str:
-        text, receiver = _render(node.value, depth + 1, field)
-        return (
-            f"Attribute(value={text}, attr={node.attr!r}, ctx={_context(node.ctx)})",
-            (
-                "Attribute",
-                receiver,
-                node.attr,
-                (type(node.ctx).__name__,),
-            ),
-        )
+        parts.append("Attribute(value=")
+        receiver = _render(node.value, depth + 1, field, parts)
+        parts.append(f", attr={node.attr!r}, ctx={_context(node.ctx)})")
+        return "Attribute", receiver, node.attr, (type(node.ctx).__name__,)
     if type(node) is ast.Call:
-        return _call(node, depth + 1, field)
-    return _fields(node, depth + 1, field)
+        return _call(node, depth + 1, field, parts)
+    return _fields(node, depth + 1, field, parts)
 
 
 def try_body_dump(block: ast.Module, field: _Field) -> _Rendered | None:
@@ -174,6 +167,9 @@ def try_body_dump(block: ast.Module, field: _Field) -> _Rendered | None:
     else:
         return None
     try:
-        return _render(block, 0, field)
+        # No partial text escapes if a later child declines the fast path.
+        parts: list[str] = []
+        shape = _render(block, 0, field, parts)
+        return "".join(parts), shape
     except (_UseNative, AttributeError, RecursionError, ValueError):
         return None
