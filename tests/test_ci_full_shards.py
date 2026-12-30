@@ -4,11 +4,13 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from scripts import ci_full_shards as handoff
 
@@ -128,6 +130,122 @@ def test_rechecked_native_membership_rejects_drift(
     monkeypatch.setattr(handoff, "_native_collection", lambda: collected[:-1])
     with pytest.raises(ValueError, match="differs"):
         handoff._bound_plan(native_repository, manifest, shard_count=2, isolated=())
+
+
+def test_bound_plan_rejects_missing_foreign_and_tampered_manifest(
+    native_repository: Path,
+    collected: list[str],
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+) -> None:
+    """An artifact from an older checkout or altered plan cannot authorize a shard."""
+    monkeypatch.setattr(handoff, "_native_collection", lambda: collected)
+    plan = handoff._build_plan(native_repository, collected, isolated=(), shard_count=2)
+    manifest = tmp_path / "plan.json"
+    with pytest.raises(FileNotFoundError):
+        handoff._bound_plan(native_repository, manifest, shard_count=2, isolated=())
+    for key, value in (
+        ("candidate_sha", "1" * 40),
+        ("plan_identity", "sha256:" + "0" * 64),
+        ("native_collection_identity", "sha256:" + "1" * 64),
+        ("shard_count", 3),
+    ):
+        manifest.write_text(json.dumps({**plan, key: value}), encoding="utf-8")
+        with pytest.raises(ValueError, match="differs"):
+            handoff._bound_plan(native_repository, manifest, shard_count=2, isolated=())
+    manifest.write_text(json.dumps(plan), encoding="utf-8")
+    subprocess.run(
+        [
+            "git",
+            "-C",
+            str(native_repository),
+            "-c",
+            "user.name=Test",
+            "-c",
+            "user.email=ci@example.test",
+            "commit",
+            "--allow-empty",
+            "-qm",
+            "new exact candidate with identical test membership",
+        ],
+        check=True,
+    )
+    with pytest.raises(ValueError, match="differs"):
+        handoff._bound_plan(native_repository, manifest, shard_count=2, isolated=())
+
+
+def test_workflow_downloads_only_the_admitted_upload_identity() -> None:
+    """Retry retains the prerequisite output instead of inventing an attempt name."""
+    root = Path(__file__).resolve().parents[1]
+    jobs = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())["jobs"]
+    admission = jobs["fast-gate"]
+    producer = next(
+        step for step in admission["steps"] if step.get("id") == "full_shard_artifact"
+    )
+    assert producer["uses"].startswith("actions/upload-artifact@")
+    assert producer["with"]["if-no-files-found"] == "error"
+    assert not producer.get("continue-on-error")
+    output = "${{ needs.fast-gate.outputs.full_shard_artifact_id }}"
+    assert admission["outputs"]["full_shard_artifact_id"] == (
+        "${{ steps.full_shard_artifact.outputs.artifact-id }}"
+    )
+    shard = jobs["full-shards"]
+    assert "fast-gate" in shard["needs"]
+    guard, download = next(
+        (a, b)
+        for a, b in zip(shard["steps"], shard["steps"][1:], strict=False)
+        if b.get("uses", "").startswith("actions/download-artifact@")
+    )
+    assert guard["env"]["FULL_SHARD_ARTIFACT_ID"] == output
+    assert not guard.get("continue-on-error") and not guard.get("if")
+    assert download["with"] == {
+        "artifact-ids": output,
+        "path": "${{ runner.temp }}/full-shard-plan",
+        "digest-mismatch": "error",
+    }
+    assert not download.get("continue-on-error")
+
+
+@pytest.mark.skipif(
+    os.name != "posix" or shutil.which("bash") is None,
+    reason="actual GitHub Actions Bash guard requires a local POSIX Bash",
+)
+def test_admitted_artifact_id_guard_rejects_missing_or_multiple_ids() -> None:
+    """Exercise the Linux runner guard while keeping workflow wiring tested everywhere."""
+    root = Path(__file__).resolve().parents[1]
+    steps = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())["jobs"][
+        "full-shards"
+    ]["steps"]
+    guard = next(
+        step for step in steps if "FULL_SHARD_ARTIFACT_ID" in step.get("env", {})
+    )
+    bash = shutil.which("bash")
+    assert bash is not None
+    cases = (
+        ("1", "18273458664", 0),
+        ("2", "18273458664", 0),
+        ("2", "", 2),
+        ("2", "0", 2),
+        ("2", "12,13", 2),
+        ("2", "12junk", 2),
+        ("2", " 12", 2),
+    )
+    for attempt, artifact_id, expected in cases:
+        observed = subprocess.run(
+            [bash, "-c", guard["run"]],
+            env={
+                **os.environ,
+                "GITHUB_RUN_ATTEMPT": attempt,
+                "FULL_SHARD_ARTIFACT_ID": artifact_id,
+            },
+            capture_output=True,
+            text=True,
+            check=False,
+            timeout=10,
+        )
+        assert observed.returncode == expected, observed.stdout + observed.stderr
+        if expected:
+            assert "Missing or invalid admitted" in observed.stderr
 
 
 def test_execution_collection_rejects_missing_and_unplanned_items() -> None:

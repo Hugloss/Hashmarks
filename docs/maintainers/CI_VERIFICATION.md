@@ -131,6 +131,57 @@ If the initial native collection cannot be qualified, the development gate
 **falls back to its existing unsharded full pytest**. A later shard membership
 mismatch fails closed, never silently downgrading or skipping tests.
 
+### Failed-job retries retain the admitted artifact
+
+The full-suite plan file is uploaded once per successful admission job. Its
+attempt-specific name remains useful for diagnostics, but each dependent shard
+uses the immutable `artifact-id` output from **that actual successful upload**,
+not a name constructed from its own current attempt. GitHub [retains outputs
+from successful jobs when rerunning failed or specific jobs](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs).
+The pinned [upload action](https://github.com/actions/upload-artifact/blob/043fb46d1a93c77aae656e7c1c64a875d1fc6a0a/action.yml)
+and [download action](https://github.com/actions/download-artifact/blob/3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c/action.yml)
+transport that one artifact ID within the existing workflow run. A missing,
+malformed or multiple-ID output fails before download; a missing/foreign
+artifact or mismatched archive digest fails the action. The existing native
+manifest reader still rebuilds and compares the *entire* exact checked-out
+commit, native test membership, partition and deterministic plan identity before
+emitting any worker selectors. No fallback from consumer-side failure to a
+smaller plan, unchecked artifact or skipped native tests is permitted.
+
+This fixes the observed [run 52832802326](https://github.com/Hugloss/Hashmarks/actions/runs/52832802326)
+retry: attempt 1 admitted 11,326 unique tests (artifact 18273458664) and the
+failed shard had a real singleton watcher readiness failure. Attempt 2 requested
+a nonexistent `hashmarks-full-shards-52832802326-2`; it did **not** execute the
+failed watcher test. Do not treat this orchestration failure as a second watcher
+failure or increase any timeout. The original archive digest, exact checkout
+commit, recomputed complete collection and plan identities are retained in the
+[repository-only evidence](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/ci-retry-786).
+
+The actual bounded [native Actions control, run 52838222153](https://github.com/Hugloss/Hashmarks/actions/runs/52838222153)
+used a separate branch-only workflow, identical pinned actions and output/guard
+wiring, and one synthetic plan. Attempt 1 verified the uploaded artifact then
+intentionally returned exit 42; convergence failed. Re-running failed jobs
+only retained admission's start/completion timestamps, downloaded the exact
+same artifact ID and verified the origin attempt, run, commit, membership and
+plan digest on attempt 2. Convergence passed. Both attempts also rejected a
+known different-run artifact ID and a missing ID. The [exact control YAML](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/ci-retry-786/native-artifact-retry-control.yml.txt)
+and [run receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/ci-retry-786/native-retry-receipt.json)
+are repository evidence, not an installed workflow or a second execution layer.
+This control proves the host transport contract; it does not claim that the
+original production shard ran again.
+
+When a genuinely failed required shard warrants retry, rerun the failed job(s)
+through GitHub Actions, retain previously successful jobs and inspect the new
+attempt's `Retrieve committed-sha-bound native collection` and native membership
+recheck. It must use the original successful admission artifact ID, then execute
+all assigned ordinary and singleton tests and satisfy the existing convergence
+gate. Do not repeatedly retry a deterministic failure merely to obtain green.
+Artifact retention is 14 days; if the admitted artifact has expired or been
+removed, fail closed. Explicitly rerun admission and its dependent shards (or a
+fresh complete workflow) rather than inventing a replacement plan in a consumer.
+No extra workflow, time budget, test timeout, shard count, selection, or
+convergence authority was added to required CI.
+
 Focused source-only and documentation PRs retain the one-runner fast path.
 Nightly and exact-release qualification remain independent and unchanged.
 The matrix's potential wall-time benefit must be measured rather than assumed.
