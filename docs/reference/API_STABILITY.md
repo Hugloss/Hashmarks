@@ -90,6 +90,19 @@ owns qualified member/range reads and returns detached public outline symbols.
 Its instruction-scope primitive consumes explicit paths. Query-based instruction
 seed selection remains Context composition, above Source and retrieval.
 
+Standalone `CodeMap.source.outline()` and CLI `outline PATH` retain the
+`hashmarks.outline.v1` schema and add `declaration_basis` and `syntax_qualified`.
+The basis uses the same parser authority as navigation coverage: `python-ast`,
+`native-syntax`, `advisory-outline-with-optional-native-ranges`,
+`path-only-with-optional-native-ranges`, or `configured-provider-index`.
+`syntax_qualified` describes the indexed declaration artifact, not current
+freshness or completeness: it is true for successful canonical Python or
+ECMAScript parsing, false when that syntax is unavailable or failed, and null
+when qualification is not retained (advisory, path-only, or arbitrary provider
+artifacts). A null `parse_error` is not proof of successful syntax parsing in
+these latter cases. Empty or bounded outlines do not establish absence; retain
+the separate visibility, parse error and generation/staleness observations.
+
 Indexed JavaScript, TypeScript, Go, Rust, Java and SQL declaration and import positions use physical
 LF source lines, matching canonical Source observations. Unicode separators
 inside source strings or comments do not shift those positions, including

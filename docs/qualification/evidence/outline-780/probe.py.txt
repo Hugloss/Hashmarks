@@ -1,0 +1,61 @@
+"""Probe actual installed outline and library against independent synthetic sources."""
+from __future__ import annotations
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+from hashmarks.codemap import CodeMap
+from hashmarks.codemap.providers import TreeSitterRangeProvider
+
+FIXTURES = {
+    "valid.py": "def good():\n    return 17\n",
+    "valid.js": "export function good() { return 17; }\n",
+    "valid.ts": "export function good(): number { return 17; }\n",
+    "valid.tsx": "export function Good() { return <div>17</div>; }\n",
+    "broken.py": "def retained():\n    return 17\ndef fractured(\n",
+    "broken.js": "export function retained() { return 17; }\nfunction fractured(\n",
+    "broken.ts": "export function retained(): number { return 17; }\nfunction fractured(\n",
+    "broken.tsx": "export function Retained() { return <div>17</div>; }\nfunction Fractured(\n",
+    "broken.go": "package specimen\nfunc Visible() int { return 17 }\nfunc fractured(\n",
+    "broken.rs": "pub fn visible() -> i32 { 17 }\nfn fractured(\n",
+    "broken.java": "class Visible {\n public int count() { return 17; }\n}\nclass Fractured {\n",
+    "broken.sql": "CREATE TABLE visible (count INT);\nCREATE TABLE fractured (\n",
+    "broken.c": "int visible(void) { return 17; }\nint fractured(\n",
+}
+
+
+def main() -> None:
+    import hashmarks
+    from hashmarks.codemap import providers
+
+    with tempfile.TemporaryDirectory(prefix="hm-outline-probe-") as temp:
+        base = Path(temp)
+        repo = base / "repo"
+        repo.mkdir()
+        for path, data in FIXTURES.items():
+            (repo / path).write_text(data)
+        state = base / "state"
+        executable = Path(sys.executable).with_name("hashmarks")
+        rows = []
+        with CodeMap(repo, state_dir=state) as cm:
+            cm.index.sync()
+            for path, data in FIXTURES.items():
+                outline = cm.source.outline(path)
+                profile = cm.structure.navigation_profile(path=path)
+                language = profile["coverage"]["languages"][0]
+                # Separate process reads the installed entrypoint from outside the source checkout.
+                cli = subprocess.run([str(executable), "--workspace",str(repo), "--state-dir",str(state), "outline",path], cwd=base, capture_output=True, text=True, check=True, env={**os.environ, "HASHMARKS_NO_UPDATE_CHECK":"1"})
+                packet = json.loads(cli.stdout)
+                assert packet == outline, path
+                rows.append({"path":path,"source":data,"packet":packet,"library_cli_equal":True,"navigation":{"declaration_basis":language["declaration_basis"],"syntax_qualified_files":language["syntax_qualified_files"],"negative_evidence_admissible":profile["coverage"]["negative_evidence_admissible"]}})
+        with CodeMap(repo, state_dir=base / "no-provider-state", range_provider=TreeSitterRangeProvider()) as cm:
+            missing = cm.source.outline("valid.ts")
+        report={"package":hashmarks.__version__, "python":sys.version.split()[0], "native_syntax_provider":providers.TreeSitterRangeProvider.auto().status().name, "native_syntax_available":providers.TreeSitterRangeProvider.auto().available, "cpus":sorted(os.sched_getaffinity(0)), "files":rows,"provider_unavailable_library":missing}
+        Path(sys.argv[1]).write_text(json.dumps(report,indent=2,sort_keys=True)+"\n")
+
+if __name__ == "__main__":
+    main()
