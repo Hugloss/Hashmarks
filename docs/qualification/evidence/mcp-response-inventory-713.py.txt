@@ -42,7 +42,7 @@ rows=[]; packets={}; requests=reqs()
 def summarize(packet):
  if not isinstance(packet,dict):return {}
  # Keep disclosed truncation/ambiguity/coverage classifications where present; no source body or absolute paths.
- keys={'truncated','truncation','coverage','complete','completeness','selection','match_count','observed_match_count','total','candidate_count','source_budget','token_budget','negative_evidence_admissible','state','status','outcome','ambiguity','matches','source_bytes','bytes','returned_count','has_more','more_files','owner_status','authority','visibility'}
+ keys={'truncated','truncation','coverage','complete','completeness','selection','match_count','observed_match_count','total','candidate_count','source_budget','token_budget','negative_evidence_admissible','state','status','outcome','ambiguity','matches','source_bytes','bytes','returned_count','has_more','more_files','owner_status','authority','visibility','resolution','owner_resolution','ownership','reason','returned','eligible','source_budget','budget','token_estimate','estimated_tokens','candidate_owners','rank','count'}
  result={}
  def walk(value,path='',depth=0):
   if depth>7 or len(result)>120:return
@@ -59,6 +59,16 @@ def summarize(packet):
 
 def diagnostic_fixture():
  return external_diagnostic_observation(producer='synthetic-check',binding=RepositoryGenerationBinding('synthetic-repo-identity',1),diagnostics=[{'tool':'synthetic-check','rule':'E1','path':member,'line':3,'message':'synthetic diagnostic'}],outcome='fail',collection_state='fresh-complete',environment_identity='synthetic-environment',scope_paths=[member])
+
+def supplied_requests():
+ count=24 if fixture=='large' else 1
+ paths=[f'src/module_{i:02}.py' for i in range(count)] if fixture=='large' else [member]
+ snapshot=copy.deepcopy(reqs()['dependency_codemap']['snapshot']);snapshot['evidence_sources']=[{'source_id':'tree:runtime','kind':'synthetic-resolution-source','authorities':['resolution-graph','selection'],'context':'runtime','completeness':'complete','truncation':'complete','producer_digest':'sha256:'+'a'*64}];snapshot['components']=[{'component_id':f'lib{i}','name':f'lib{i}','ecosystem':'synthetic'} for i in range(count)];snapshot['selections']=[{'node_id':f'lib{i}@1','component_id':f'lib{i}','version':'1','source':'registry','contexts':['runtime'],'evidence_sources':['tree:runtime']} for i in range(count)];snapshot['coverage']=[{'context':'runtime','kind':key,'completeness':'complete','truncation':'complete','evidence_sources':['tree:runtime']} for key in ('resolution-graph','selection')]
+ groups=[]
+ for i,path in enumerate(paths):
+  declaration={'declaration_id':f'fixture-declaration-{i}','value_state':'resolved','value':f'caller-value-{i}','producer':{'kind':'synthetic-claim'},'evidence':[{'path':path,'start_line':1,'end_line':1}]};groups.append({'group_id':f'fixture-group-{i}','semantic_namespace':'fixture','concept':{'kind':'runtime-compatibility','identity':f'synthetic-{i}'},'scope':{},'correspondence':{'state':'declared','basis':{'provider':'fixture','rule':'explicit-semantic-mapping'}},'declarations':[declaration],'coverage':{'state':'complete','truncation':'complete','expected_declaration_ids':[declaration['declaration_id']],'scope':{'repository':'fixture'},'provenance':{'provider':'fixture'}}})
+ bundles=[{'bundle_id':'synthetic-observation','producer':{'kind':'synthetic-fixture'},'completeness':'complete','scope':{'kind':'synthetic-scope'},'truncation':'complete','anchors':[{'anchor_id':f'frame:{i}','path':'/synthetic/'+path,'line':2,'symbol':'git_base_identity','metadata':{'opaque':'fixture-value'}} for i,path in enumerate(paths)]}]
+ return {'repository_declarations':{'groups':groups},'dependency_codemap':{'snapshot':snapshot},'correlate_evidence':{'bundles':bundles,'path_mappings':[{'external_prefix':'/synthetic','repository_prefix':''}]}}
 
 async def mcp_run():
  command,args=capture(workspace,run);params=StdioServerParameters(command=command,args=args,env={'HOME':str(run),'USERPROFILE':str(run),'XDG_CACHE_HOME':str(run/'cache'),'LOCALAPPDATA':str(run/'cache'),'HASHMARKS_NO_UPDATE_CHECK':'1','PYTHONDONTWRITEBYTECODE':'1'})
@@ -85,6 +95,11 @@ async def mcp_run():
      if name=='post_change':a['previous_evidence']={'source_evidence_identity':packets['task_evidence/default']['source_evidence_identity']}
      if name=='evidence_comparison':a.update(before=packets['structural_locality/default'],after=packets['structural_locality/default'])
      await call(name,a,name+'/default')
+    if mode=='supplied':
+     supplied=supplied_requests()
+     for name,args in supplied.items():await call(name,args,name+'/nonempty')
+     dep=supplied['dependency_codemap'];observed=packets['dependency_codemap/nonempty'];await call('dependency_codemap',{**dep,'result_mode':'explain'},'dependency_codemap/nonempty-explain');await call('dependency_codemap',{**dep,'result_mode':'compare','previous_observation':observed['observation']},'dependency_codemap/nonempty-compare')
+     await call('repository_declarations',{**supplied['repository_declarations'],'result_mode':'explain'},'repository_declarations/nonempty-explain')
     if mode=='variants':
      # One factor at its registered defaults; every advertised presentation, mode and view, no Cartesian explosion.
      for name,a in requests.items():
@@ -153,8 +168,33 @@ def cli_run():
  call('repository_declarations',['repository-declarations','--python-backend-path',member],'repository_declarations/discovery-only');call('repository_findings',['map','findings'],'repository_findings/default')
  # Comparable bounded source/locators; CLI lacks scoped/literals MCP modes, view selectors, repository_evidence and diagnostic/binding comparison.
  call('find',['find','__absent_synthetic_symbol__'],'find/absent');call('find',['find','git_base_identity','--limit','2'],'find/bounded');call('task_evidence',['task-evidence',task,'--budget','100','--limit','2','--per-role','1'],'task_evidence/bounded');call('source_observation',['source-observation',member,'--result-mode','range','--start-byte','0','--end-byte','64'],'source_observation/range');call('source_observation',['source-observation',js,'--result-mode','ecmascript'],'source_observation/ecmascript');call('source_observation',['source-observation',member,'--result-mode','bindings'],'source_observation/bindings');call('structural_locality',['structural-locality',member+'::git_overlay_paths','--result-mode','relationships'],'structural_locality/relationships');call('navigation_profile',['navigation-profile','--overlap','--overlap-file-limit','2','--limit','2'],'navigation_profile/overlap-bound')
+ if mode=='cli-supplied':
+  supplied=supplied_requests()
+  for name in ('dependency_codemap','correlate_evidence'):
+   args=supplied[name];f=saved(name+'-nonempty',args);call(name,[name.replace('_','-'),'--input-json',f],name+'/nonempty')
+ if mode=='cli-variants':
+  # Reuse actual CLI packets for comparison endpoints. Read-only synthetic observations.
+  query=requests['repository_intelligence_query'];snapshot=call('repository_intelligence_query',['repository-intelligence-query','--input-json',saved('query-snapshot',query)],'query/native-snapshot-endpoint')
+  for surface in ('change-intelligence','verification-explanation','freshness','profile','delta','cross-repository','economics'):
+   a={**query,'surface_name':surface}
+   if surface=='verification-explanation':a['member_path']=member
+   if surface=='delta':a['previous_snapshot']=snapshot.get('result',snapshot)
+   call('repository_intelligence_query',['repository-intelligence-query','--input-json',saved('query-'+surface,a)],'query/surface='+surface)
+  for profile in ('standard','audit'):
+   a={**query,'surface_name':'profile','profile':profile};call('repository_intelligence_query',['repository-intelligence-query','--input-json',saved('query-profile-'+profile,a)],'query/profile='+profile)
+  dep=requests['dependency_codemap'];observed=call('dependency_codemap',['dependency-codemap','--input-json',saved('dependency-observation',dep)],'dependency/observation-endpoint')
+  for selected in ('explain','compare'):
+   a={**dep,'result_mode':selected}
+   if selected=='compare':a['previous_observation']=observed['observation']
+   call('dependency_codemap',['dependency-codemap','--input-json',saved('dependency-'+selected,a)],'dependency_codemap/result_mode='+selected)
+  relation=call('structural_locality',['structural-locality',member+'::git_overlay_paths','--result-mode','relationships'],'comparison/relationship-endpoint');f=saved('relationship-endpoint',relation);call('evidence_comparison',['structural-locality-delta','--before',f,'--after',f,'--result-mode','relationships'],'evidence_comparison/result_mode=relationships')
+  test_path='tests/test_git_observation.py';q=call('source_observation',['source-observation',test_path],'membership/source-endpoint');report={'schema':'hashmarks.verification-membership-report.v1','selection_kind':'native-collected','producer':{'name':'synthetic-collector','version':'1'},'provenance':{'report_id':'supplied:synthetic'},'scope':{'paths':[test_path]},'status':'succeeded','completeness':'complete','truncation':'complete','members':[{'path':test_path,'test_symbol':'test_git_overlay_paths'}],'inputs':[{'path':test_path,'member_revision':q['member']['member_revision']}]};call('repository_evidence',['verification-membership','--input-json',saved('membership',report)],'repository_evidence/result_mode=membership')
+  variants={'task_evidence':['task-evidence',task],'post_change':['post-change',task,'--changed',member,'--previous-evidence','previous-task.json'],'change_impact':['change-impact',task,'--changed',member],'source_observation':['source-observation',member],'structural_locality':['structural-locality',member+'::git_overlay_paths'],'evidence_comparison':['structural-locality-delta','--before','local.json','--after','local.json'],'navigation_profile':['navigation-profile'],'repository_intelligence_query':['repository-intelligence-query','--input-json','repository_intelligence_query.json'],'correlate_evidence':['correlate-evidence','--input-json','correlate_evidence.json'],'dependency_codemap':['dependency-codemap','--input-json','dependency_codemap.json'],'repository_declarations':['repository-declarations','--python-backend-path',member],'repository_evidence':['verification-membership','--input-json','membership.json']}
+  for name,argv in variants.items():
+   for presentation in ('structured','compact','text'):
+    call(name,[*argv,'--presentation',presentation],name+'/presentation='+presentation)
  meta['load_end']=os.getloadavg();write(run/'meta.json',meta)
 
-if mode=='cli':cli_run()
+if mode in ('cli','cli-variants','cli-supplied'):cli_run()
 else:asyncio.run(mcp_run())
 print(label,len(rows),sum(r['status']=='ok' for r in rows),flush=True)

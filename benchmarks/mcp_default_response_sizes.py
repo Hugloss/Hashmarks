@@ -11,6 +11,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -168,28 +169,41 @@ def _wire_frames(log: Path) -> list[dict[str, object]]:
 def _wire_calls(log: Path) -> list[dict[str, object]]:
     """Pair the exact request and response frame by JSON-RPC ID."""
     frames = _wire_frames(log)
-    responses = {row["id"]: row for row in frames if row["direction"] == "response"}
-    result = []
-    for request in frames:
-        if request["direction"] != "request" or request["id"] is None:
-            continue
-        response = responses.get(request["id"])
-        if response is None:
-            continue
-        result.append(
-            {
-                "method": request["method"],
-                "request_wire_bytes": request["bytes"],
-                "response_wire_bytes": response["bytes"],
-                "request_sha256": request["sha256"],
-                "response_sha256": response["sha256"],
-            }
-        )
-    return result
+    requests: dict[int | str, dict[str, object]] = {}
+    responses: dict[int | str, dict[str, object]] = {}
+    for frame in frames:
+        identifier = frame["id"]
+        method = frame["method"]
+        if identifier is None and isinstance(method, str):
+            continue  # notification, not part of an exchange
+        if not isinstance(identifier, (int, str)) or isinstance(identifier, bool):
+            raise ValueError("unpairable JSON-RPC frame ID")
+        if frame["direction"] == "request" and isinstance(method, str):
+            side = requests
+        elif frame["direction"] == "response" and method is None:
+            side = responses
+        else:
+            raise ValueError("unexpected reverse-direction JSON-RPC exchange")
+        if identifier in side:
+            raise ValueError("duplicate JSON-RPC frame ID")
+        side[identifier] = frame
+    if requests.keys() != responses.keys():
+        raise ValueError("unpaired JSON-RPC frame ID")
+    return [
+        {
+            "method": request["method"],
+            "request_wire_bytes": request["bytes"],
+            "response_wire_bytes": responses[identifier]["bytes"],
+            "request_sha256": request["sha256"],
+            "response_sha256": responses[identifier]["sha256"],
+        }
+        for identifier, request in requests.items()
+    ]
 
 
 def _capture_command(workspace: Path, root: Path) -> tuple[str, list[str]]:
-    executable = str(Path(sys.executable).with_name("hashmarks"))
+    launcher = "hashmarks.exe" if os.name == "nt" else "hashmarks"
+    executable = str(Path(sys.executable).with_name(launcher))
     return sys.executable, [
         "-I",
         str(Path(__file__).resolve()),

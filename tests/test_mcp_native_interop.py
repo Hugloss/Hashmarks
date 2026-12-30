@@ -690,3 +690,31 @@ def test_response_measurement_observes_both_channels_at_registered_defaults(
     assert report["host_tokens"] is None
     assert not (repo / ".hashmarks").exists()
     assert not (cache / "hashmarks").exists()
+
+
+@pytest.mark.parametrize(
+    "invalid", ["duplicate-request", "duplicate-response", "missing", "unpaired"]
+)
+def test_native_wire_receipts_reject_unpaired_and_duplicate_ids(
+    tmp_path: Path, invalid: str
+) -> None:
+    from benchmarks.mcp_default_response_sizes import _frame_receipt, _wire_calls
+
+    request = _frame_receipt(
+        "request", b'{"jsonrpc":"2.0","id":1,"method":"tools/call"}\n'
+    )
+    raw_response = '{"jsonrpc":"2.0","id":1,"result":{"text":"å"}}\n'.encode()
+    response = _frame_receipt("response", raw_response)
+    assert response["bytes"] == len(raw_response)
+    log = tmp_path / "wire.jsonl"
+    log.write_text("\n".join(json.dumps(row) for row in (request, response)))
+    assert _wire_calls(log)[0]["response_wire_bytes"] == len(raw_response)
+    frames = {
+        "duplicate-request": [request, request, response],
+        "duplicate-response": [request, response, response],
+        "missing": [request],
+        "unpaired": [request, {**response, "id": 2}],
+    }[invalid]
+    log.write_text("\n".join(json.dumps(row) for row in frames))
+    with pytest.raises(ValueError, match="duplicate|unpaired"):
+        _wire_calls(log)
