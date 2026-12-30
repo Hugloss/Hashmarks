@@ -1,0 +1,69 @@
+{
+  "affected_tests": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 1041,
+    "scope": "Every source.outline() caller test file and navigation qualification, operation contract, architecture, documentation and source distribution tests; 2 interpreter-floor controls skipped on Python 3.14.",
+    "seconds": 71.09,
+    "skipped": 2
+  },
+  "all_prior_packet_fields_exact": 14,
+  "base": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "candidate_source_checkpoint": "44b6f23175ae2f67a19d892db4ccffe37c45721e",
+  "candidate_source_tree": "00a1b16c74670e4ed9bd40da3892cfdd03c55324",
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "frozen_regression": {
+    "baseline_installed": {
+      "all_failure_reason": "KeyError: declaration_basis",
+      "exit_code": 1,
+      "failed": 15,
+      "passed": 0
+    },
+    "candidate_installed": {
+      "exit_code": 0,
+      "failed": 0,
+      "passed": 15
+    },
+    "note": "Run frozen test and contract_assertions helpers in external disposable directory to prevent conftest from importing candidate checkout; initial attempted baseline run was invalid (candidate source loaded), so repeated with isolated installed package.",
+    "path": "tests/test_outline_declaration_qualification.py",
+    "sha256": "fa096245fc726e47013410c532b05d2389769f00b44bc6c81e424897b18426e6"
+  },
+  "independent_source_fixtures": 13,
+  "installed_candidate_python_files": {
+    "exact": 318,
+    "tracked": 318
+  },
+  "installed_cli_library_parity": 13,
+  "issue": 780,
+  "native_provider_available": true,
+  "navigation_qualification_exact": 13,
+  "new_fields": [
+    "declaration_basis",
+    "syntax_qualified"
+  ],
+  "python": "3.14.8",
+  "qualification": {
+    "advisory_path_only_or_custom": "syntax_qualified null even when parse_error null; absence not established",
+    "canonical_python_or_ecmascript": "syntax_qualified true on success, false on parse failure or unavailable provider; bound to indexed artifact, not completeness/freshness"
+  },
+  "raw_receipt_sha256": {
+    "installed-after.json": "9a7dd592c5013743d6f99ec9ea221423a646fafe0893b153ffddf312015b3f13",
+    "installed-before.json": "5bbb3405243c313f50b1073258a7655de63bcd2e8e7b601ba969607d21f6aa9a",
+    "probe.py.txt": "f5b8eba8b969b2abed6a7e5d78854da115eecc16f062cea0ae32a4568304ea38"
+  },
+  "reproduction": {
+    "native": "Copy probe.py.txt to external probe.py; from outside checkout run taskset -c 2,3 VENV/bin/python -I probe.py OUTPUT.json.",
+    "package_install": "uv sync --frozen --group typing --group lint --extra syntax --extra mcp --no-editable (separate checkout/venv per producer)",
+    "regression": "Copy frozen test and contract_assertions.py into isolated external directory; taskset -c 2,3 VENV/bin/python -I -m pytest -q test_outline_declaration_qualification.py."
+  },
+  "schema_unchanged": "hashmarks.outline.v1",
+  "supported_routes": {
+    "cli": "hashmarks --workspace REPO --state-dir STATE outline PATH",
+    "library": "CodeMap.source.outline(path)",
+    "standalone_mcp_tool": false,
+    "standalone_service_route": false
+  }
+}
