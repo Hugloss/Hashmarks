@@ -1,0 +1,18 @@
+{
+  "archive_sha256": "655529ad1dbef66ec28d8d996064bce41bc0aa23fb16d8580320e4ada1f2ef79",
+  "manifest_sha256": "ece3dab34ebc8eca7cb29e4f5390b1dfe63860d590822abacac84ab295d2e19c",
+  "candidate_sha": "9d244ed52c4bf3c6de1f028f94bd873679bacae6",
+  "native_test_count": 11326,
+  "native_collection_identity": "sha256:8bdcc32c74554860687cf21517038d6b43ca7688f10ba6524cd8faa66826a538",
+  "recomputed_collection_identity": "sha256:8bdcc32c74554860687cf21517038d6b43ca7688f10ba6524cd8faa66826a538",
+  "plan_identity": "sha256:9f15d91dcec941dfd39a7ea3e78a5f2a5055292927b026b95f6a889b4afa6828",
+  "recomputed_plan_identity": "sha256:9f15d91dcec941dfd39a7ea3e78a5f2a5055292927b026b95f6a889b4afa6828",
+  "unique_members": 11326,
+  "shard_counts": [
+    2666,
+    2633,
+    3063,
+    2964
+  ],
+  "schema": "hashmarks.ci-native-full-shards.v3"
+}
