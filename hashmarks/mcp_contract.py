@@ -492,6 +492,18 @@ def _projection_selection(
     return selected_tools, selected_surfaces
 
 
+def mcp_query_surface_description(surfaces: tuple[str, ...] | list[str]) -> str:
+    """Describe the admitted query surface selection using its canonical tool."""
+    description = tool_contract("repository_intelligence_query").description
+    if tuple(surfaces) != normalize_mcp_query_surfaces(None):
+        description += (
+            " This server projection permits only these surfaces: "
+            + ", ".join(surfaces)
+            + "."
+        )
+    return description
+
+
 def mcp_projection_instructions(
     names: tuple[str, ...] | list[str] | None,
     *,

@@ -1,0 +1,68 @@
+# Explicit secure ChatGPT MCP handoff projection (#798)
+
+The existing native installed MCP selection works, but the original secure
+ChatGPT tunnel handoff only accepted the full catalog. Appending a selector
+manually would produce a different unqualified command. On original public
+main `f6bb157819d5fc3bf47b58d085b9d6eb7aba6a5e`, the actual installed handoff
+rejected `--tool` and `--query-surface` (exit 2, no receipt). This is a local
+host integration defect, not evidence that ChatGPT rejected a tool it saw.
+
+The correction keeps the existing full installed contract unchanged and admits
+explicit caller selection through the existing canonical tool/query-selection
+and projection identity owner. It observes both the full and projected
+official SDK stdio catalogs on the exact executable between implementation
+identity checks. The projected `mcp` catalog is compared to the full qualified
+observation, with only the explicitly selected query facet declaration and
+query description permitted to differ. The projected receipt carries the
+existing `hashmarks.mcp-projection.v1` identity, the full `canonical_mcp`
+observation, the full `mcp_contract` summary, and the projected observed `mcp`
+for the exact launch. The unfiltered v1 receipt shape and values are unchanged
+apart from naturally varying timestamp/executable/workspace identity fields.
+The tunnel, ChatGPT configuration and credentials remain external.
+
+## Reproduction and retained catalog observations
+
+Use the locked source-managed installation with Python 3.11.18 and the optional
+MCP and syntax extras. Run `probe.py.txt` as Python with checkout and output
+arguments, on two cores. The synthetic temporary workspace contains only a
+public authored `total` function. It independently observes actual native
+SDK catalogs, invokes the actual handoff entry point, retains the native
+catalog data, and omits machine-local paths and implementation timestamps in
+derived summaries. A local READY receipt never qualifies host-visible MCP or
+ChatGPT workspace/app access. No credentials, remote tunnel or ingress were
+created. There is no registered Hashmarks MCP tool in the current Dot catalog.
+
+| Selected catalog | Actual tools | Compact observed SDK catalog + instructions bytes | Before handoff exit | After handoff exit |
+| --- | ---: | ---: | ---: | ---: |
+| Omitted (full) | 15 | 27,410 | 0 | 0 |
+| Explicit five tools (`find`, `task_evidence`, `change_impact`, `post_change`, `structural_locality`) | 5 | 9,834 | 2 | 0 |
+| Explicit `find` + `repository_intelligence_query` restricted to `freshness` | 2 | 4,020 | 2 | 0 |
+
+All three original independently observed native catalog objects and compact
+SHA-256 hashes exactly match the candidate observations. The five-tool
+example is 64.1% smaller in observed compact UTF-8 bytes than the full
+catalog; it is not a new default shortlist or a result from a real model.
+The final selected receipt canonicalizes the tool order and preserves the
+exact selected projection identity `sha256:26c3cc13780ec4fd169573aa7bea4651d6fc24c811bbf5e7528ea09e76b72112`.
+The singleton query restriction's actual input schema contains only the
+`freshness` const; its projection identity is
+`sha256:2711c724d510cb23e85fb6a2cc41607f30c3976b395f963c9143a196a3370e06`.
+The actual source-managed Make handoff also qualified two selected facets as
+an exact ordered enum. The full contract identity remained
+`sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128`.
+
+`before.json` and `after.json` retain original SDK observation data and safe
+receipt summaries. The derived nullable comparison for absent legacy
+`canonical_mcp` is explicitly null (rather than comparing two absent values);
+no source observation or byte measurement was altered. `controls.json`
+records five actual invalid CLI selector errors (no output receipt or state),
+successful source-managed Make qualification and early local test fixture
+failure/correction. The initial focused ring exposed a negative test fixture
+copy issue (104 passed, one failed); corrected assignment ensures the extra
+row actually enters the observation and the production validator rejects it.
+The first static check exceeded the per-test branch complexity cap; splitting
+the test preserved all cases. Final 125 affected native tests, 14 docs/
+publication/sdist tests, full ty, affected Pyright (0/0/0), and repository
+preflight passed. No provider token or adoption claim, no default/ranking or
+repository fact changes. Actual ChatGPT registration remains external, and
+#711/#701 require independent matched agent/model qualification.

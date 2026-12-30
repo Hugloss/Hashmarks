@@ -103,6 +103,36 @@ make mcp-chatgpt-handoff \
   CHATGPT_MCP_SOURCE_ROOT=
 ```
 
+To choose a smaller native catalog explicitly for a particular ChatGPT app,
+pass the caller-selected tools to the same handoff (this is an example, not a
+new default or demonstrated model preference):
+
+```bash
+make mcp-chatgpt-handoff \
+  CHATGPT_MCP_WORKSPACE=/absolute/path/to/repository \
+  CHATGPT_MCP_TOOLS='find task_evidence structural_locality change_impact post_change'
+```
+
+If `repository_intelligence_query` is available in that selection, optionally
+set `CHATGPT_MCP_QUERY_SURFACES='verification-explanation freshness'` to
+restrict its facets. The underlying handoff accepts repeated `--tool` and
+`--query-surface` arguments. Omit both Make variables for the existing full
+catalog. Invalid, duplicate or unexposed query selections fail closed.
+
+The tool names are normalized to canonical catalog order. The handoff
+independently initializes the full installed stdio catalog and the explicitly
+selected stdio launch. In a projected receipt, `mcp` is the actual selected
+catalog, `canonical_mcp` is the full observation, `mcp_contract` still describes
+the full installed contract, and `mcp_projection` is the existing versioned
+projection identity bound to that contract. The exact qualified `mcp_command`
+contains the selected arguments: use it unchanged for the external tunnel.
+Do not confuse withheld tools with unavailable product capabilities or treat
+this local receipt as proof of the ChatGPT host-visible catalog. On a synthetic
+installed SDK fixture, the five selected tools and server instructions made
+9,834 compact observed UTF-8 bytes versus 27,410 for the full catalog. These
+are observed catalog bytes, not provider tokens or evidence of better routing.
+[Qualification receipts](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/chatgpt-projection-798).
+
 The default receipt is `dist/chatgpt-secure-mcp-tunnel-handoff.json`. It binds:
 
 - the canonical workspace;

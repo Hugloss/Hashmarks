@@ -1,0 +1,116 @@
+{
+  "focused_native_final": {
+    "passed": 125
+  },
+  "initial_test_fixture_failure": {
+    "cause": "assert_records returns a new list; extra-row negative fixture appended to copy instead of assigning the mutated projection. Test fixture corrected, production validation unchanged.",
+    "failed": 1,
+    "passed": 104
+  },
+  "make_source_managed": {
+    "actual_query_selector": {
+      "description": "one advertised bounded repository-intelligence facet",
+      "enum": [
+        "freshness",
+        "snapshot"
+      ],
+      "title": "Surface Name",
+      "type": "string"
+    },
+    "canonical_observation_tool_count": 15,
+    "exit": 0,
+    "projection": {
+      "instructions": "Hashmarks read-only MCP tool projection derived from the canonical repository-intelligence contract. Available tools: find, repository_intelligence_query. repository_intelligence_query is restricted to these query surfaces: freshness, snapshot. Other repository_intelligence_query surfaces are intentionally withheld. Intent hints from selected tool contracts: find: Use when you already know an exact path or symbol name but need to locate it. repository_intelligence_query: Read-only bounded repository-intelligence facets: change description, profile, snapshot, delta, freshness, verification explanation, cross-repository and evidence economics. Use only advertised tools and query surfaces; unavailable Hashmarks capabilities are intentionally withheld by the caller's experiment. Hashmarks remains descriptive repository intelligence and does not replace editing, shell, tests, or git.",
+      "projection_identity": "sha256:02353f8967d18e5871b72a2f773e56216c561470f4e559cb5da1d5c8a481f62e",
+      "repository_intelligence_query_surfaces": [
+        "freshness",
+        "snapshot"
+      ],
+      "schema": "hashmarks.mcp-projection.v1",
+      "source_contract_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+      "tools": [
+        "find",
+        "repository_intelligence_query"
+      ]
+    },
+    "selected_observation_tool_count": 2,
+    "selector_argv_after_mcp": [
+      "--tool",
+      "find",
+      "--tool",
+      "repository_intelligence_query",
+      "--query-surface",
+      "freshness",
+      "--query-surface",
+      "snapshot"
+    ],
+    "source_identity_bound": true,
+    "status": "READY"
+  },
+  "negative_cli": [
+    {
+      "args": [
+        "--tool",
+        "unknown"
+      ],
+      "exit": 1,
+      "receipt_created": false,
+      "state_created": false,
+      "stderr_final_line": "ChatGPT MCP tunnel handoff unavailable: unknown Hashmarks MCP projection tool(s): unknown",
+      "stdout_bytes": 0
+    },
+    {
+      "args": [
+        "--tool",
+        "find",
+        "--tool",
+        "find"
+      ],
+      "exit": 1,
+      "receipt_created": false,
+      "state_created": false,
+      "stderr_final_line": "ChatGPT MCP tunnel handoff unavailable: MCP tool projection contains duplicate tools",
+      "stdout_bytes": 0
+    },
+    {
+      "args": [
+        "--tool",
+        "find",
+        "--query-surface",
+        "freshness"
+      ],
+      "exit": 1,
+      "receipt_created": false,
+      "state_created": false,
+      "stderr_final_line": "ChatGPT MCP tunnel handoff unavailable: repository_intelligence_query surface projection requires repository_intelligence_query to be exposed",
+      "stdout_bytes": 0
+    },
+    {
+      "args": [
+        "--query-surface",
+        "unknown"
+      ],
+      "exit": 1,
+      "receipt_created": false,
+      "state_created": false,
+      "stderr_final_line": "ChatGPT MCP tunnel handoff unavailable: unknown repository_intelligence_query projection surface(s): unknown",
+      "stdout_bytes": 0
+    },
+    {
+      "args": [
+        "--query-surface",
+        "freshness",
+        "--query-surface",
+        "freshness"
+      ],
+      "exit": 1,
+      "receipt_created": false,
+      "state_created": false,
+      "stderr_final_line": "ChatGPT MCP tunnel handoff unavailable: repository_intelligence_query projection contains duplicate surfaces",
+      "stdout_bytes": 0
+    }
+  ],
+  "ruff_initial_test_complexity": {
+    "cause": "11-branch drift test exceeded max 8; split inventory and field drift tests without reducing negative cases."
+  }
+}

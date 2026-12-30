@@ -454,6 +454,8 @@ mcp-chatgpt-handoff:
 	  --hashmarks "$(CHATGPT_MCP_HASHMARKS)" \
 	  --workspace "$(CHATGPT_MCP_WORKSPACE)" \
 	  $(if $(strip $(CHATGPT_MCP_SOURCE_ROOT)),--source-root "$(CHATGPT_MCP_SOURCE_ROOT)",) \
+	  $(foreach tool,$(CHATGPT_MCP_TOOLS),--tool "$(tool)") \
+	  $(foreach surface,$(CHATGPT_MCP_QUERY_SURFACES),--query-surface "$(surface)") \
 	  $(if $(strip $(CHATGPT_MCP_HANDOFF_RECEIPT)),--output "$(CHATGPT_MCP_HANDOFF_RECEIPT)",)
 
 release-prepare:

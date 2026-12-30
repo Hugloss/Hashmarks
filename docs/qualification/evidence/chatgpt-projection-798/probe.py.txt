@@ -1,0 +1,104 @@
+"""Repository-only synthetic witness. Run with installed locked MCP extra.
+
+Usage: python /path/to/probe.py /path/to/Hashmarks/source /path/to/output.json
+The source checkout supplies its .venv/bin/hashmarks and handoff script.
+The output retains public SDK catalog and safe selector outcomes, not local paths.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+TOOLS = ["post_change", "structural_locality", "find", "task_evidence", "change_impact"]
+QUERY_TOOLS = ["repository_intelligence_query", "find"]
+CASES = [("full", [], []), ("selected", TOOLS, []), ("query", QUERY_TOOLS, ["freshness"])]
+
+
+def encoded(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+
+
+async def observe(executable, workspace, tools, surfaces):
+    args = ["--workspace", str(workspace), "--state-dir", str(workspace / "state"), "mcp"]
+    for name in tools:
+        args.extend(["--tool", name])
+    for name in surfaces:
+        args.extend(["--query-surface", name])
+    async with stdio_client(StdioServerParameters(command=str(executable), args=args)) as (read, write):
+        async with ClientSession(read, write) as session:
+            initialized = await session.initialize()
+            catalog = await session.list_tools()
+    return {
+        "protocol_version": str(initialized.protocol_version),
+        "server": {
+            "name": initialized.server_info.name,
+            "version": initialized.server_info.version,
+            "instructions": initialized.instructions,
+        },
+        "tools": [
+            {
+                "name": tool.name,
+                "description": tool.description,
+                "input_schema": tool.input_schema,
+                "output_schema": tool.output_schema,
+                "annotations": tool.annotations.model_dump(mode="json", by_alias=True),
+            }
+            for tool in catalog.tools
+        ],
+    }
+
+
+async def main():
+    checkout = Path(sys.argv[1]).resolve()
+    executable = checkout / ".venv/bin/hashmarks"
+    handoff = checkout / "scripts/host_qualification/chatgpt_secure_mcp_tunnel_handoff.py"
+    result = {}
+    with tempfile.TemporaryDirectory() as directory:
+        workspace = Path(directory)
+        (workspace / "total.py").write_text("def total(price, qty):\n    return price * qty\n")
+        for label, tools, surfaces in CASES:
+            observation = await observe(executable, workspace, tools, surfaces)
+            payload = encoded(observation)
+            receipt = workspace / "receipt.json"
+            receipt.unlink(missing_ok=True)
+            args = [sys.executable, str(handoff), "--hashmarks", str(executable), "--workspace", str(workspace), "--state-dir", str(workspace / "state"), "--output", str(receipt)]
+            for name in tools:
+                args.extend(["--tool", name])
+            for name in surfaces:
+                args.extend(["--query-surface", name])
+            completed = subprocess.run(args, cwd=checkout, capture_output=True, text=True, check=False)
+            observed_receipt = json.loads(receipt.read_text()) if receipt.is_file() else None
+            result[label] = {
+                "tools_requested": tools,
+                "surfaces_requested": surfaces,
+                "observed": observation,
+                "observed_compact_bytes": len(payload),
+                "observed_sha256": hashlib.sha256(payload).hexdigest(),
+                "tool_catalog_bytes": len(encoded(observation["tools"])),
+                "instruction_bytes": len(observation["server"]["instructions"].encode()),
+                "handoff_exit": completed.returncode,
+                "handoff_stderr_final_line": completed.stderr.splitlines()[-1] if completed.stderr else None,
+                "handoff": None if observed_receipt is None else {
+                    "schema": observed_receipt["schema"],
+                    "status": observed_receipt["status"],
+                    "authority": observed_receipt["authority"],
+                    "keys": sorted(observed_receipt),
+                    "mcp_contract": observed_receipt["mcp_contract"],
+                    "mcp_projection": observed_receipt.get("mcp_projection"),
+                    "mcp_matches_independent_native_observation": observed_receipt["mcp"] == observation,
+                    "canonical_mcp_matches_independent_full_observation": None if "canonical_mcp" not in observed_receipt else observed_receipt["canonical_mcp"] == result.get("full", {}).get("observed"),
+                    "selector_argv_after_mcp": observed_receipt["mcp_command_argv"][observed_receipt["mcp_command_argv"].index("mcp") + 1:],
+                },
+            }
+    Path(sys.argv[2]).write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
+
+
+asyncio.run(main())
