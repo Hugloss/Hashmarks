@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import math
 import os
 import time
 from dataclasses import dataclass
@@ -26,6 +27,16 @@ def _number(value: object) -> TypeGuard[int | float]:
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
 
+def _finite_number(value: object) -> float | None:
+    if not _number(value):
+        return None
+    try:
+        numeric = float(value)
+    except OverflowError:
+        return None
+    return numeric if math.isfinite(numeric) else None
+
+
 def _decode_payload(raw: str | None) -> dict[str, object] | None:
     if not raw:
         return None
@@ -46,20 +57,20 @@ def _parse_lease(
     owner = payload.get("owner")
     fence = payload.get("fence")
     pid = payload.get("pid")
-    heartbeat = payload.get("heartbeat_unix")
+    heartbeat = _finite_number(payload.get("heartbeat_unix"))
     active = payload.get("active")
     generation = payload.get("codemap_generation")
     if not isinstance(owner, str) or not owner:
         return None
     if not _plain_int(fence) or int(fence) < 1:
         return None
-    if not _plain_int(pid) or not _number(heartbeat):
+    if not _plain_int(pid) or not 0 <= pid <= 2**31 - 1 or heartbeat is None:
         return None
     if not isinstance(active, bool) or not _plain_int(generation):
         return None
     if int(generation) < 0:
         return None
-    return owner, int(fence), int(pid), float(heartbeat), active, int(generation)
+    return owner, int(fence), int(pid), heartbeat, active, int(generation)
 
 
 def _string_paths(value: object) -> tuple[str, ...] | None:
@@ -95,7 +106,7 @@ def _observation_semantics_valid(
     complete: bool,
     count: int,
 ) -> bool:
-    if generation < 0 or count < len(paths):
+    if generation < 0 or count < len(paths) or len(paths) > _MAX_DIRTY_PATHS:
         return False
     if complete and count != len(paths):
         return False

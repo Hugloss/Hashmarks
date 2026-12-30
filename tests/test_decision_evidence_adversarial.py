@@ -226,7 +226,7 @@ def test_freshness_state_does_not_upgrade_or_downgrade_owner_identity(
         codemap.index.sync()
         watcher = _IndexWatchSession(codemap.index, None)
         watcher.acquire()
-        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.reconcile([])
         watcher.tracker.mark_dirty(["src/owner.py"])
         watcher.publish()
         packet = codemap.tasks.evidence("change target_impl")

@@ -22,7 +22,7 @@ from .cache_locations import default_base_snapshot, write_base_snapshot
 from .derived import derive_file_nodes
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
-from .index_watch import IndexWatchMixin
+from .index_watch import IndexWatchMixin, WatchLeaseLostError
 from .model import (
     SyncResult,
     _DiscoveredFile,
@@ -1102,6 +1102,7 @@ class RepositoryIndex(IndexWatchMixin):
         *,
         expected_generation: int | None = None,
         include_base_snapshot: bool = True,
+        _expected_watch: WatchContinuityRecord | None = None,
     ) -> SyncResult:
         """Publish the current index, optionally accounting for Git base reuse.
 
@@ -1121,6 +1122,21 @@ class RepositoryIndex(IndexWatchMixin):
         # complete generation until rows + generation + COMPLETE commit together.
         with self.store.publication_transaction():
             self._require_expected_generation(expected_generation)
+            if _expected_watch is not None:
+                if self.watch_continuity() != _expected_watch:
+                    raise WatchLeaseLostError("watcher lease changed before sync")
+                # Explicit caller paths are independent of watcher confidence;
+                # only a watcher-admitted path window is subject to this gate.
+                if paths is not None:
+                    paths = tuple(paths)
+                    if (
+                        not _expected_watch.lease_live()
+                        or _expected_watch.codemap_generation != self.store.generation()
+                        or not _expected_watch.observation.can_incrementally_reconcile
+                        or tuple(sorted(str(path) for path in paths))
+                        != tuple(sorted(_expected_watch.observation.dirty_paths))
+                    ):
+                        paths = None
             # Compare with the scope held by this writer. A different parser
             # can invalidate reverse evidence outside the requested paths.
             if (

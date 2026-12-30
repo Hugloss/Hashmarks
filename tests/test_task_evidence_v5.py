@@ -981,8 +981,7 @@ def test_task_freshness_uses_one_qualified_watcher_state(tmp_path: Path) -> None
         cm.index.sync()
         session = _IndexWatchSession(cm.index, None)
         session.acquire()
-        assert session.tracker.mark_reconciled(expected_generation=0)
-        session.publish()
+        session.reconcile([])
         clean = cm.index.watch_continuity()
         assert clean is not None
         for record, reason in [

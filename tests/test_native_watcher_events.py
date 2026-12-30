@@ -1,7 +1,11 @@
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
+import pytest
+
+from hashmarks.observation import ChangeTracker, ObservationState
 from hashmarks.watcher import (
     _IN_CREATE,
     _IN_DELETE,
@@ -16,8 +20,6 @@ from hashmarks.watcher import (
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
 
 def _event(mask: int, name: bytes = b"", *, wd: int = 1) -> bytes:
@@ -100,3 +102,25 @@ def test_inotify_recursive_watch_failure_stops_current_event_buffer(
 
     assert reasons == ["failed to extend recursive inotify coverage"]
     assert watcher._batch.drain() == ["new"]
+
+
+@pytest.mark.parametrize("mask", [_IN_Q_OVERFLOW, _IN_IGNORED, _IN_MOVE_SELF])
+def test_full_reconciliation_does_not_restore_lost_watch_coverage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mask: int
+) -> None:
+    tracker = ChangeTracker()
+    watcher = NativeLinuxBatchWatcher(
+        tmp_path, lambda _paths: None, change_tracker=tracker
+    )
+    watcher._wd_to_rel[1] = ""
+    watcher._rel_to_wd[""] = 1
+    watcher._process_data(_event(mask))
+    assert tracker.snapshot().state is ObservationState.UNKNOWN
+    # Simulate the full-scan completion, then a live-thread barrier. Losing the
+    # actual watch registrations cannot be repaired by reconciling source bytes.
+    tracker.mark_reconciled()
+    monkeypatch.setattr(watcher, "_fd", 1)
+    monkeypatch.setattr(watcher, "_thread", Mock(is_alive=Mock(return_value=True)))
+    monkeypatch.setattr(watcher, "_drain_ready", lambda: None)
+    assert not watcher.synchronize()
+    assert tracker.snapshot().state is ObservationState.UNKNOWN

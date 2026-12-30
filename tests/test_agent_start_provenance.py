@@ -81,8 +81,7 @@ def test_task_evidence_maps_generation_bound_continuity_to_current(
         codemap.index.sync()
         watcher = _IndexWatchSession(codemap.index, None)
         watcher.acquire()
-        assert watcher.tracker.mark_reconciled(expected_generation=0)
-        watcher.publish()
+        watcher.reconcile([])
         start = codemap.tasks.evidence(_task(), token_budget=512)
 
     provenance = start["provenance"]
@@ -100,7 +99,7 @@ def test_task_evidence_reports_stale_when_continuity_reports_change(
         codemap.index.sync()
         watcher = _IndexWatchSession(codemap.index, None)
         watcher.acquire()
-        assert watcher.tracker.mark_reconciled(expected_generation=0)
+        watcher.reconcile([])
         watcher.tracker.mark_dirty(["src/engine.py"])
         watcher.publish()
         start = codemap.tasks.evidence(_task(), token_budget=512)
@@ -205,8 +204,7 @@ def test_task_evidence_context_identity_changes_with_freshness_authority(
         unknown = codemap.tasks.evidence(_task(), token_budget=32)
         watcher = _IndexWatchSession(codemap.index, None)
         watcher.acquire()
-        assert watcher.tracker.mark_reconciled(expected_generation=0)
-        watcher.publish()
+        watcher.reconcile([])
         current = codemap.tasks.evidence(_task(), token_budget=32)
     assert unknown["provenance"]["freshness"] == "unknown"
     assert current["provenance"]["freshness"] == "current"

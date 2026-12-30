@@ -175,6 +175,9 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
         self._rel_to_wd: dict[str, int] = {}
         self._watch_lock = threading.RLock()
         self._read_lock = threading.RLock()
+        # A scan can reconcile bytes, but cannot repair missed recursive watch
+        # registration or a lost native watch. Restart this existing observer.
+        self._coverage_lost = False
         self._libc = ctypes.CDLL(None, use_errno=True)
         self._init1 = self._libc.inotify_init1
         self._init1.argtypes = [ctypes.c_int]
@@ -185,6 +188,11 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
         self._rm_watch_fn = self._libc.inotify_rm_watch
         self._rm_watch_fn.argtypes = [ctypes.c_int, ctypes.c_int]
         self._rm_watch_fn.restype = ctypes.c_int
+
+    def _lose_coverage(self, reason: str) -> None:
+        with self._watch_lock:
+            self._coverage_lost = True
+        self.mark_unknown(reason)
 
     def _add_watch(self, absolute: Path, rel: str) -> None:
         if self._fd is None or self._excluded(rel):
@@ -202,7 +210,7 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
             if wd < 0:
                 err = ctypes.get_errno()
                 if err in (errno.ENOSPC, errno.EMFILE, errno.ENFILE):
-                    self.mark_unknown("inotify watch capacity exhausted")
+                    self._lose_coverage("inotify watch capacity exhausted")
                     raise RuntimeError(
                         "inotify watch capacity exhausted while indexing workspace; "
                         "increase fs.inotify.max_user_watches or use the optional watchdog backend"
@@ -246,7 +254,7 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
                     errno.EINVAL,
                     errno.ENOENT,
                 ):
-                    self.mark_unknown("failed to remove inotify watch")
+                    self._lose_coverage("failed to remove inotify watch")
 
     def _event_path(self, wd: int, name: str) -> tuple[str, Path] | None:
         with self._watch_lock:
@@ -277,21 +285,25 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
 
     def _handle_watch_state_event(self, wd: int, mask: int, name: str) -> bool:
         if mask & _IN_Q_OVERFLOW:
-            self.mark_unknown("inotify queue overflow")
+            self._lose_coverage("inotify queue overflow")
             return True
         if mask & _IN_IGNORED:
             with self._watch_lock:
                 old_rel = self._wd_to_rel.pop(wd, None)
                 if old_rel is not None:
                     self._rel_to_wd.pop(old_rel, None)
-            if old_rel == "" and not self._stop.is_set():
-                self.mark_unknown("workspace root inotify watch was lost")
+            if old_rel is not None and not self._stop.is_set():
+                self._lose_coverage(
+                    "workspace root inotify watch was lost"
+                    if old_rel == ""
+                    else "recursive inotify watch was lost"
+                )
             return True
         if name == "" and mask & (_IN_DELETE_SELF | _IN_MOVE_SELF):
             with self._watch_lock:
                 watched_rel = self._wd_to_rel.get(wd)
             if watched_rel == "":
-                self.mark_unknown("workspace root moved or deleted")
+                self._lose_coverage("workspace root moved or deleted")
                 return True
         return False
 
@@ -303,7 +315,7 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
                 try:
                     self._add_recursive(absolute, rel)
                 except RuntimeError:
-                    self.mark_unknown("failed to extend recursive inotify coverage")
+                    self._lose_coverage("failed to extend recursive inotify coverage")
                     return False
             return True
 
@@ -328,7 +340,7 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
                     break
                 except OSError:
                     if not self._stop.is_set():
-                        self.mark_unknown("inotify read failed")
+                        self._lose_coverage("inotify read failed")
                     break
                 if not data:
                     break
@@ -340,6 +352,11 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
             return False
         self._drain_ready()
         self._flush_now()
+        with self._watch_lock:
+            coverage_lost = self._coverage_lost
+        if coverage_lost:
+            self.mark_unknown("native watcher coverage requires restart")
+            return False
         return (
             self.change_tracker is None
             or self.change_tracker.snapshot().state.value != "unknown"
@@ -356,7 +373,7 @@ class NativeLinuxBatchWatcher(_BatchedWatcherBase):
                 self._drain_ready()
         except Exception:
             if not self._stop.is_set():
-                self.mark_unknown("inotify observer failed")
+                self._lose_coverage("inotify observer failed")
             return
 
     def start(self) -> None:
