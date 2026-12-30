@@ -1,0 +1,75 @@
+{
+  "schema": "hashmarks-chatgpt-cli-guidance-pilot.v1",
+  "source_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "design": "Same read-only watcher task as unguided-calls.json; four fresh independent exact public checkouts. Both guidance variants see the respective Start here block explicitly at start; native CLI is installed in all four guidance arms and ordinary shell remains available. Same inherited ChatGPT Dot model, requested low/high, max eight shell invocations and 180s. Two CPUs and sequential independent cold map prebuilds, before agent calls. Agent command output/timing logged separately. No provider tokens, actual external ChatGPT MCP connection, or task qualification claim.",
+  "guidance": {
+    "existing": {
+      "text": "## Start here\n\nFor a Git status problem, follow the [CodeMap owner and test table](docs/maintainers/CODEMAP.md#start-with-an-owner-and-its-direct-tests).\nThe [state owners](docs/reference/STATE_AND_SEMANTIC_OWNERS.md) explain what a\nresult can prove. Use the [architecture guide](docs/reference/ARCHITECTURE.md)\nfor dependencies, the [product boundary](docs/reference/PRODUCT_BOUNDARY.md)\nfor responsibility and the [refactoring policy](docs/maintainers/RESPONSIBILITY_REFACTORING.md)\nfor the measurement required before a structural change.\n\n`hashmarks/cli.py` starts the process. `hashmarks/repository_cli.py` registers\nrepository commands. `hashmarks/codemap/` implements indexing and queries.\n\n- Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.\n- For an unknown owner, try `hashmarks task-evidence \"why is Git status missing?\" --result-mode initial --presentation text` or MCP `task_evidence` with that question and `view=\"agent\"` when structured-only delivery is needed. Use its `next_reference` unchanged with `post_change(view=\"agent\")` on the same server when retained.\n- Use `make init` for setup. Check the affected behavior with focused tests or\n  `make dev-check-batch DEV_BATCH=N`.\n- At handoff run `make agent-preflight` once when lint tooling is available;\n  use `make agent-finish` only as needed for an earlier formatting pass. See\n  [Formatting and text hygiene](#formatting-and-text-hygiene) for the fallback.\n",
+      "utf8_bytes": 1475,
+      "sha256": "2997f9003b6c1b1727cf18c5a43e22e8e7fafb2936021fc7cf1d19ad0eff22b8"
+    },
+    "short": {
+      "text": "## Start here\nKnown file: read it directly. Known symbol: hashmarks find \"<symbol>\". Unknown implementation: run hashmarks task-evidence \"<question>\" --result-mode initial --presentation text; read presentation.text for owner, source and test locators, check freshness and ambiguity, then open the source. Related tests: hashmarks tests \"<symbol-or-path>\" --result-mode navigation; read actual tests. Use hashmarks <command> --help for options.\n",
+      "utf8_bytes": 445,
+      "sha256": "93ba1e3d4419d2f1a18e1e4f97bacac13a938b9fefcc9f23151af35499c53520"
+    }
+  },
+  "native_smoke": {
+    "fixture": "src/formatting.py defines normalize_value using strip; tests/test_formatting.py imports and asserts it.",
+    "commands": [
+      "hashmarks task-evidence 'Inspect normalize_value behavior' --result-mode initial --presentation text",
+      "hashmarks tests 'src/formatting.py' --result-mode navigation"
+    ],
+    "results": [
+      {
+        "case": "presentation-smoke",
+        "sha256": "c53b61c73e1a3dc8b7657dbe5ca99bf34f69d17760ad016866fe52bf7cae3af9",
+        "bytes": 6221,
+        "schema": "hashmarks.evidence-presentation-envelope.v1",
+        "top_keys": [
+          "authority",
+          "execution_effect",
+          "operation",
+          "presentation",
+          "result",
+          "result_mode",
+          "schema"
+        ],
+        "text_utf8_bytes": 1562,
+        "native_schema": "hashmarks.task-evidence-initial.v2",
+        "text_preview_has_expected_locator": true,
+        "text_contains_test_candidate": true,
+        "text_contains_freshness_ambiguity": true
+      },
+      {
+        "case": "tests-smoke",
+        "sha256": "f4f8abeaa6222a73083e1ad40f621bcd58655de7348f37d2d866b24a07c44485",
+        "bytes": 1270,
+        "schema": "hashmarks.codemap-test-navigation.v1",
+        "top_keys": [
+          "bounds",
+          "completeness",
+          "evidence",
+          "full_result_mode",
+          "generation",
+          "identity_generation",
+          "negative_evidence_admissible",
+          "observed_affected_file_count",
+          "observed_test_count",
+          "observed_test_count_scope",
+          "omitted_test_count",
+          "query",
+          "root_scope",
+          "root_test_paths",
+          "roots",
+          "schema",
+          "stale",
+          "tests"
+        ],
+        "test_path_present": true,
+        "observed_test_count": 1
+      }
+    ],
+    "finding": "Text presentation currently emitted as an ordinary compact JSON envelope with native result and text field. Existing help documents that projection sits alongside native JSON; no direct text-only output flag. Both native commands work; bounded test navigation returns test path without implying sufficiency. A direct, explicitly selected text output at existing CLI rendering owner could remove JSON framing and preserve default JSON ABI; this is a proposed follow-up, not implemented."
+  }
+}
