@@ -682,6 +682,11 @@ def test_response_measurement_observes_both_channels_at_registered_defaults(
     for row in rows.values():
         assert row["text_bytes"] > 0 and row["structured_bytes"] > 0
         assert row["sdk_result_bytes"] > row["text_bytes"] + row["structured_bytes"]
+        assert row["response_wire_bytes"] > 0 and row["request_wire_bytes"] > 0
+        assert len(row["response_sha256"]) == 64
+    assert report["transport_bytes"] == sum(
+        frame["bytes"] for frame in report["transport_frames"]
+    )
     assert report["host_tokens"] is None
     assert not (repo / ".hashmarks").exists()
     assert not (cache / "hashmarks").exists()

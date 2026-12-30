@@ -1,0 +1,160 @@
+"""Model-free native inventory. Run with installed venv Python -I and two CPUs.
+Arguments: SOURCE_CHECKOUT OUTPUT_ROOT [small|large|empty] [trial] [defaults|variants|cli].
+Only synthetic source, request descriptions, counts, frame hashes and catalog are retained.
+"""
+import asyncio, copy, hashlib, json, os, runpy, subprocess, sys, time
+from pathlib import Path
+from statistics import median
+from importlib.metadata import version
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+from hashmarks.mcp_contract import MCP_TOOL_NAMES, contract_from_tool_models
+from hashmarks.codemap.diagnostic_observation import external_diagnostic_observation
+from hashmarks.codemap.diagnostic_observation import RepositoryGenerationBinding
+
+source, root = (Path(x).resolve() for x in sys.argv[1:3]); fixture, trial, mode = sys.argv[3:6]
+owner = runpy.run_path(str(source/'benchmarks/mcp_default_response_sizes.py'),run_name='response_size_benchmark_owner')
+reqs, sizes, capture, wire_calls, wire_frames = (owner[x] for x in ('_requests','_sizes','_capture_command','_wire_calls','_wire_frames'))
+member=owner['_MEMBER']; task=owner['_TASK']; js='src/shape.ts'; exe=Path(sys.executable).with_name('hashmarks')
+assert len(os.sched_getaffinity(0))==2
+assert Path(__import__('hashmarks').__file__).resolve().is_relative_to(Path(sys.executable).parent.parent/'lib')
+label=f'{fixture}-{trial}-{mode}'; run=root/label; run.mkdir(parents=True,exist_ok=False); workspace=run/'repo';workspace.mkdir()
+
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def pack(value):return json.dumps(value,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()
+def write(path,value):path.write_text(json.dumps(value,ensure_ascii=False,sort_keys=True,indent=2)+'\n')
+def put(path,text):
+ p=workspace/path;p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text,encoding='utf-8')
+
+if fixture!='empty':
+ base='"""Synthetic Git status evidence fixture, not Hashmarks implementation."""\n\ndef git_base_identity(ref: str) -> str:\n    return ref.strip()\n\ndef git_overlay_paths(ref: str) -> list[str]:\n    return [git_base_identity(ref)]\n'
+ if fixture=='large':
+  base+='\n'.join(f'def extra_{i}(ref: str) -> str:\n    return git_base_identity(ref) + "synthetic-marker-{i}"\n' for i in range(160))
+  for i in range(48):put(f'src/module_{i:02}.py',f'def git_base_identity(ref: str)->str:\n    return ref + "{i}"\n'+''.join(f'\ndef helper_{j}(x: int)->int:\n    return x + {j}\n' for j in range(10)))
+ put(member,base);put('tests/test_git_observation.py','from hashmarks.codemap.git_observation import git_overlay_paths\n\ndef test_git_overlay_paths():\n    assert git_overlay_paths("base") == ["base"]\n');put(js,'export function shape(value: number): number { return value + 1; }\n');
+ if fixture=='large':
+  for i in range(12):put(f'tests/test_module_{i:02}.py',f'from src.module_{i:02} import git_base_identity\n\ndef test_identity():\n    assert git_base_identity("base")\n')
+files={p.relative_to(workspace).as_posix():sha(p.read_bytes()) for p in workspace.rglob('*') if p.is_file()}
+meta={'label':label,'fixture_files':files,'fixture_identity':sha(pack(files)),'fixture_bytes':sum(p.stat().st_size for p in workspace.rglob('*') if p.is_file()),'benchmark_checkout_revision':subprocess.check_output(['git','-C',str(source),'rev-parse','HEAD'],text=True).strip(),'installed_implementation':os.environ['HASHMARKS_INVENTORY_IMPLEMENTATION'],'installed_version':version('hashmarks'),'sdk':version('mcp'),'python':sys.version.split()[0],'lock_sha256':sha((source/'uv.lock').read_bytes()),'driver_sha256':sha(Path(__file__).read_bytes()),'benchmark_sha256':sha((source/'benchmarks/mcp_default_response_sizes.py').read_bytes()),'affinity':sorted(os.sched_getaffinity(0)),'load_start':os.getloadavg(),'host_delivered_tokens':None,'host_channel_visibility':None}
+write(run/'meta.json',meta)
+rows=[]; packets={}; requests=reqs()
+
+def summarize(packet):
+ if not isinstance(packet,dict):return {}
+ # Keep disclosed truncation/ambiguity/coverage classifications where present; no source body or absolute paths.
+ keys={'truncated','truncation','coverage','complete','completeness','selection','match_count','observed_match_count','total','candidate_count','source_budget','token_budget','negative_evidence_admissible','state','status','outcome','ambiguity','matches','source_bytes','bytes','returned_count','has_more','more_files','owner_status','authority','visibility'}
+ result={}
+ def walk(value,path='',depth=0):
+  if depth>7 or len(result)>120:return
+  if isinstance(value,dict):
+   for k,v in value.items():
+    p=path+'.'+k if path else k
+    if k in keys and (v is None or isinstance(v,(bool,int,float)) or (isinstance(v,str) and len(v)<120)):result[p]=v
+    elif k in keys and isinstance(v,list):result[p+'.count']=len(v)
+    if isinstance(v,dict):walk(v,p,depth+1)
+    elif isinstance(v,list) and len(v)<4:
+     for i,item in enumerate(v):
+      if isinstance(item,dict):walk(item,p+f'[{i}]',depth+1)
+ walk(packet);return result
+
+def diagnostic_fixture():
+ return external_diagnostic_observation(producer='synthetic-check',binding=RepositoryGenerationBinding('synthetic-repo-identity',1),diagnostics=[{'tool':'synthetic-check','rule':'E1','path':member,'line':3,'message':'synthetic diagnostic'}],outcome='fail',collection_state='fresh-complete',environment_identity='synthetic-environment',scope_paths=[member])
+
+async def mcp_run():
+ command,args=capture(workspace,run);params=StdioServerParameters(command=command,args=args,env={'HOME':str(run),'USERPROFILE':str(run),'XDG_CACHE_HOME':str(run/'cache'),'LOCALAPPDATA':str(run/'cache'),'HASHMARKS_NO_UPDATE_CHECK':'1','PYTHONDONTWRITEBYTECODE':'1'})
+ with (run/'stderr.log').open('w',encoding='utf-8') as err:
+  async with stdio_client(params,errlog=err) as (read,write_stream),ClientSession(read,write_stream) as client:
+   init=await client.initialize();tools=(await client.list_tools()).tools;catalog={t.name:t.input_schema for t in tools};assert set(catalog)==set(MCP_TOOL_NAMES)==set(requests)
+   manifest=contract_from_tool_models(init.server_info.version,tools);meta['contract_identity']=manifest['contract_identity'];write(run/'catalog.json',{'initialize':init.model_dump(mode='json',by_alias=True),'tools':[t.model_dump(mode='json',by_alias=True) for t in tools],'contract_identity':manifest['contract_identity']})
+   async def call(name,args,case):
+    before=time.perf_counter();reply=await client.call_tool(name,args);elapsed=time.perf_counter()-before;packet=reply.structured_content
+    framed=[x for x in wire_calls(run/'wire.jsonl') if x['method']=='tools/call'];assert len(framed)==len(rows)+1,(len(framed),len(rows))
+    requests_meta={k:v for k,v in args.items() if k not in ('before','after','snapshot','previous_observation','previous_snapshot','previous_evidence','request','groups','bundles')}
+    row={'tool':name,'case':case,'fixture':fixture,'trial':trial,'request_selectors':requests_meta,'request_argument_sha256':sha(pack(args)),'elapsed_seconds':elapsed,**sizes(reply),**framed[-1], 'qualifications':summarize(packet), 'packet_sha256':sha(pack(packet)) if packet is not None else None}
+    if row['status']=='error':
+     row['error_kind']=str(reply.content[0].text)[:400] if reply.content and hasattr(reply.content[0],'text') else 'unavailable'
+    rows.append(row);write(run/'rows.json',rows)
+    if row['status']=='ok':packets[case]=packet
+    return packet
+   await call('repository_context',{},'warmup')
+   if fixture=='empty':
+    for name in ['repository_context','find','task_evidence','navigation_profile','repository_findings','repository_declarations','correlate_evidence','dependency_codemap']:
+     a=requests[name];await call(name,a,name+'/default')
+   else:
+    for name,a in requests.items():
+     if name=='post_change':a['previous_evidence']={'source_evidence_identity':packets['task_evidence/default']['source_evidence_identity']}
+     if name=='evidence_comparison':a.update(before=packets['structural_locality/default'],after=packets['structural_locality/default'])
+     await call(name,a,name+'/default')
+    if mode=='variants':
+     # One factor at its registered defaults; every advertised presentation, mode and view, no Cartesian explosion.
+     for name,a in requests.items():
+      props=catalog[name]['properties']
+      for key in ('presentation','view','result_mode'):
+       if key not in props:continue
+       for val in props[key].get('enum',[]):
+        if val==props[key].get('default'):continue
+        b=copy.deepcopy(a);b[key]=val
+        if name=='dependency_codemap' and key=='result_mode' and val=='compare':b['previous_observation']=packets[name+'/default']['observation']
+        if name=='repository_evidence' and key=='result_mode':
+         if val=='coverage':b['request']={'bindings_packet':packets[name+'/default'],'changed_paths':[member],'change_set_complete':False}
+         elif val=='membership':
+          test_path='tests/test_git_observation.py';q=await call('source_observation',{'paths':[test_path]},'membership/source-endpoint');b['request']={'schema':'hashmarks.verification-membership-report.v1','selection_kind':'native-collected','producer':{'name':'synthetic-collector','version':'1'},'provenance':{'report_id':'supplied:synthetic'},'scope':{'paths':[test_path]},'status':'succeeded','completeness':'complete','truncation':'complete','members':[{'path':test_path,'test_symbol':'test_git_overlay_paths'}],'inputs':[{'path':test_path,'member_revision':q['member']['member_revision']}]}
+        if name=='repository_declarations' and key=='result_mode' and val=='discovery':b['source_selection']={'python_backend_paths':[member]}
+        if name=='source_observation' and key=='result_mode':
+         if val=='scope':b['literal']='git_base_identity'
+         elif val=='literals':b['literal']=['git_base_identity','git_overlay_paths']
+         elif val=='range':b['byte_range']={'start_byte':0,'end_byte':64}
+         elif val=='ecmascript':b['paths']=[js]
+        if name=='evidence_comparison' and key=='result_mode':
+         if val=='bindings':b['before']=b['after']=packets['repository_evidence/default']
+         elif val=='diagnostics':b['before']=b['after']=diagnostic_fixture()
+         elif val=='relationships':
+          q=await call('structural_locality',{**requests['structural_locality'],'result_mode':'relationships'},'comparison/relationship-endpoint');b['before']=b['after']=q
+        await call(name,b,f'{name}/{key}={val}')
+     query=requests['repository_intelligence_query']
+     snap=await call('repository_intelligence_query',{**query,'presentation':'none'},'query/native-snapshot-endpoint')
+     for val in catalog['repository_intelligence_query']['properties']['surface_name']['enum']:
+      if val=='snapshot':continue
+      b={**query,'surface_name':val}
+      if val=='verification-explanation':b['member_path']=member
+      if val=='delta':b['previous_snapshot']=snap.get('result',snap)
+      await call('repository_intelligence_query',b,'query/surface='+val)
+     for val in ['standard','audit']:
+      await call('repository_intelligence_query',{**query,'surface_name':'profile','profile':val},'query/profile='+val)
+     # Explicit representative empty, truncated, ambiguous and large-disclosure cases.
+     for name,args,case in [('find',{'query':'__absent_synthetic_symbol__'},'find/absent'),('find',{'query':'git_base_identity','limit':2},'find/bounded'),('task_evidence',{'task':'where is git_base_identity implemented?','token_budget':100,'limit':2,'per_role':1},'task_evidence/bounded'),('source_observation',{'paths':[member],'literal':'git_base_identity','result_mode':'scope','limit':2},'source_observation/bounded'),('source_observation',{'paths':[member],'result_mode':'range','byte_range':{'start_byte':0,'end_byte':128},'max_bytes':64},'source_observation/range-bound'),('navigation_profile',{'overlap':True,'overlap_file_limit':2,'limit':2},'navigation_profile/overlap-bound')]:await call(name,args,case)
+   # Keep raw catalog and per-case lengths/qualifications, not machine-identifying response payloads.
+   meta['load_end']=os.getloadavg();write(run/'meta.json',meta)
+ write(run/'transport.json',wire_frames(run/'wire.jsonl'))
+
+
+def cli_run():
+ env={**os.environ,'HOME':str(run),'XDG_CACHE_HOME':str(run/'cache'),'HASHMARKS_NO_UPDATE_CHECK':'1','PYTHONDONTWRITEBYTECODE':'1'}
+ prefix=[str(exe),'--workspace',str(workspace),'--state-dir',str(run/'state'),'--timeout','120']
+ def call(name,argv,case):
+  start=time.perf_counter();p=subprocess.run(prefix+argv,env=env,capture_output=True,timeout=180);ended=time.perf_counter()
+  try:packet=json.loads(p.stdout)
+  except ValueError:packet=None
+  row={'tool':name,'case':case,'fixture':fixture,'trial':trial,'cli_args':argv,'status':'ok' if p.returncode==0 else 'error','returncode':p.returncode,'stdout_bytes':len(p.stdout),'stderr_bytes':len(p.stderr),'stdout_sha256':sha(p.stdout),'elapsed_seconds':ended-start,'compact_json_bytes':len(pack(packet)) if packet is not None else None,'schema':packet.get('schema') if isinstance(packet,dict) else None,'qualifications':summarize(packet)}
+  if p.returncode:row['error_kind']=p.stderr.decode(errors='replace')[:400]
+  rows.append(row);write(run/'rows.json',rows);return packet
+ def saved(name,value):
+  f=run/(name+'.json');write(f,value);return f.name
+ # CLI relative input filenames use subprocess cwd=run; keep paths private from receipts.
+ os.chdir(run)
+ call('repository_context',['orient'],'repository_context/default');call('find',['find','git_base_identity'],'find/default');full=call('task_evidence',['task-evidence',task],'task_evidence/default');call('task_evidence',['task-evidence',task,'--result-mode','initial'],'task_evidence/result_mode=initial')
+ if full:call('post_change',['post-change',task,'--changed',member,'--previous-evidence',saved('previous-task',full)],'post_change/default')
+ call('change_impact',['change-impact',task,'--changed',member],'change_impact/default');call('source_observation',['source-observation',member],'source_observation/default');local=call('structural_locality',['structural-locality',member+'::git_overlay_paths'],'structural_locality/default')
+ if local:
+  f=saved('local',local);call('evidence_comparison',['structural-locality-delta','--before',f,'--after',f],'evidence_comparison/default')
+ call('navigation_profile',['navigation-profile'],'navigation_profile/default');call('navigation_profile',['navigation-profile','--diagnostics'],'navigation_profile/result_mode=diagnostics');call('navigation_profile',['navigation-profile','--table'],'navigation_profile/table')
+ for name in ('repository_intelligence_query','correlate_evidence','dependency_codemap'):
+  args=requests[name];f=saved(name,args);call(name,[name.replace('_','-'),'--input-json',f],name+'/default')
+ call('repository_declarations',['repository-declarations','--python-backend-path',member],'repository_declarations/discovery-only');call('repository_findings',['map','findings'],'repository_findings/default')
+ # Comparable bounded source/locators; CLI lacks scoped/literals MCP modes, view selectors, repository_evidence and diagnostic/binding comparison.
+ call('find',['find','__absent_synthetic_symbol__'],'find/absent');call('find',['find','git_base_identity','--limit','2'],'find/bounded');call('task_evidence',['task-evidence',task,'--budget','100','--limit','2','--per-role','1'],'task_evidence/bounded');call('source_observation',['source-observation',member,'--result-mode','range','--start-byte','0','--end-byte','64'],'source_observation/range');call('source_observation',['source-observation',js,'--result-mode','ecmascript'],'source_observation/ecmascript');call('source_observation',['source-observation',member,'--result-mode','bindings'],'source_observation/bindings');call('structural_locality',['structural-locality',member+'::git_overlay_paths','--result-mode','relationships'],'structural_locality/relationships');call('navigation_profile',['navigation-profile','--overlap','--overlap-file-limit','2','--limit','2'],'navigation_profile/overlap-bound')
+ meta['load_end']=os.getloadavg();write(run/'meta.json',meta)
+
+if mode=='cli':cli_run()
+else:asyncio.run(mcp_run())
+print(label,len(rows),sum(r['status']=='ok' for r in rows),flush=True)
