@@ -175,6 +175,31 @@ prior ordinary/bounded cases were current and observed; range/member
 priors were complete and untruncated. The two first-pass receipts
 preserve their own original measurement rows without merging denominators.
 
+### Integration smoke after subsequent main changes
+
+The report branch was merged with main 03ca7b46d31bee852140124f0c04c840ca61de15
+using unchanged production source tree 96589607b408e3b7574546aa8d99e8c1d2233121
+and byte-identical historical driver and four original receipts. Local
+integration commit 193c4eee81e43232a7991494539ebac0fd274679 had tree
+e4d4d0401a9778c3e13cfbc3b86949236c597bc6 (same tree as remote merge
+object bc9444f3a1d5d739601a89b3681d106430f32c2e). A single native trial
+per case on this integrated tree passed
+every control: 41 range/control facts and 14 retention outcomes, plus 19
+member/control facts, were exactly equal to trial 0 of the corresponding
+qualified historical receipts. Only semantic facts and retention outcomes
+were compared; timing, read counts and size measurements were not.
+The smoke is not a new performance estimate or replacement for the
+historical three-trial campaigns.
+
+The repository-only receipts are
+[range integration smoke](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/receipt-cost-feasibility/native-range-integrated-smoke.json)
+and
+[member integration smoke](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/receipt-cost-feasibility/native-member-integrated-smoke.json).
+Run the same driver with TRIALS temporarily set to 1 in an importing
+Python process to reproduce the smoke. The full campaigns remain pinned
+to their original producer and conditions.
+
+
 
 
 ## Correctness controls
