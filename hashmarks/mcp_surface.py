@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from threading import RLock
 from typing import TYPE_CHECKING, Any, Literal, TypeVar, overload
 
@@ -62,6 +63,14 @@ _MAX_DEPENDENCY_CODEMAP_BYTES = 1_048_576
 _MAX_DEPENDENCY_QUERIES = 32
 
 _T = TypeVar("_T")
+
+
+@dataclass(frozen=True)
+class TaskEvidenceRetention:
+    """The observed packet identity and actual same-server retention outcome."""
+
+    identity: str
+    retained_identity: str | None
 
 
 class McpSurfaceError(ValueError):
@@ -413,6 +422,26 @@ class HashmarksMcpSurface:
         supplied_observations: list[dict[str, Any]] | None = None,
         result_mode: str = "default",
     ) -> TaskEvidencePacket | InitialTaskEvidenceEnvelope:
+        native, _ = self.task_evidence_observation(
+            task,
+            limit=limit,
+            per_role=per_role,
+            token_budget=token_budget,
+            supplied_observations=supplied_observations,
+            result_mode=result_mode,
+        )
+        return native
+
+    def task_evidence_observation(
+        self,
+        task: str,
+        *,
+        limit: int = TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
+        per_role: int = TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
+        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        supplied_observations: list[dict[str, Any]] | None = None,
+        result_mode: str = "default",
+    ) -> tuple[TaskEvidencePacket | InitialTaskEvidenceEnvelope, TaskEvidenceRetention]:
         if not isinstance(result_mode, str) or result_mode not in operation_modes(
             "task_evidence"
         ):
@@ -426,7 +455,9 @@ class HashmarksMcpSurface:
             token_budget, name="token_budget", minimum=1, maximum=MCP_MAX_TOKEN_BUDGET
         )
 
-        def observe() -> TaskEvidencePacket | InitialTaskEvidenceEnvelope:
+        def observe() -> tuple[
+            TaskEvidencePacket | InitialTaskEvidenceEnvelope, TaskEvidenceRetention
+        ]:
             full = self._map.tasks.evidence(
                 task,
                 limit=limit,
@@ -435,8 +466,10 @@ class HashmarksMcpSurface:
                 supplied_observations=supplied_observations,
             )
             initial = initial_response(full) if result_mode == "initial" else None
-            self._retain_baseline(full, initial)
-            return initial if initial is not None else full
+            retained = self._retain_baseline(full, initial)
+            return (initial if initial is not None else full), TaskEvidenceRetention(
+                full["evidence_packet_identity"], retained
+            )
 
         return self._read(observe)
 
@@ -1119,6 +1152,25 @@ class HashmarksMcpSurface:
         retain_current: bool = True,
     ) -> tuple[TaskPostChangeDelta, str | None]:
         """Return a same-session reference only when this observation was retained."""
+        delta, receipt = self.post_change_retained_observation(
+            task,
+            changed_paths,
+            previous_evidence,
+            token_budget=token_budget,
+            retain_current=retain_current,
+        )
+        return delta, receipt.retained_identity if receipt is not None else None
+
+    def post_change_retained_observation(
+        self,
+        task: str,
+        changed_paths: list[str],
+        previous_evidence: Mapping[str, object],
+        *,
+        token_budget: int = TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
+        retain_current: bool = True,
+    ) -> tuple[TaskPostChangeDelta, TaskEvidenceRetention | None]:
+        """Expose exact after-packet identity, distinct from successful retention."""
         task = _bounded_text(task, name="task", maximum=_MAX_TASK_CHARS)
         paths = _changed_paths(changed_paths)
         previous = _previous_evidence(previous_evidence)
@@ -1126,7 +1178,7 @@ class HashmarksMcpSurface:
             token_budget, name="token_budget", minimum=1, maximum=MCP_MAX_TOKEN_BUDGET
         )
 
-        def project() -> tuple[TaskPostChangeDelta, str | None]:
+        def project() -> tuple[TaskPostChangeDelta, TaskEvidenceRetention | None]:
             baseline = self._comparison_packet(previous)
             limit, per_role = _comparison_bounds(baseline)
             try:
@@ -1139,7 +1191,10 @@ class HashmarksMcpSurface:
                         per_role=per_role,
                         token_budget=token_budget,
                     )
-                    return delta, self._retain_baseline(current)
+                    return delta, TaskEvidenceRetention(
+                        current["evidence_packet_identity"],
+                        self._retain_baseline(current),
+                    )
                 return self._map.changes.task_delta(
                     task,
                     paths,

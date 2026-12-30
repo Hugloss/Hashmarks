@@ -207,7 +207,7 @@ all selectors and limits:
 | Observation | CLI | MCP |
 | --- | --- | --- |
 | Broad orientation / exact lookup | `orient`, `find`; no presentation selector or `max_areas` on `orient` | `repository_context` may set `max_areas`; both tools accept presentation |
-| Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text |
+| Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text; `agent` is opt-in structured locators/reference |
 | Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default or relationships | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default and narrows text |
 | Change impact / post-change | `--changed`, additional impact and candidate limits; `post-change` requires saved unwrapped full v5 JSON | `changed_paths`; impact exposes depth and optional changed-line spans; `post_change` reuses baseline candidate limits and accepts same-server retained evidence/reference as well as a full packet |
 | Explicit source facts | `source-observation` selects one path in member, range, ecmascript or bindings mode | `source_observation` supports literal scope/multi-literal modes for up to 32 explicit paths as well; one path in the other modes |
@@ -489,8 +489,8 @@ The source and calls views keep readable native facts but do not narrow
 `structuredContent`. The new retained reference from
 `post_change(view="changes")` was present only in focused text, not in
 the native v2 delta (neither as a key nor as the same literal identity).
-For a structured-only client, a fresh explicit full v5 task observation
-made **before the next edit** supplies a new usable baseline. The probe
+For the original modes, a structured-only client can make a fresh explicit full v5 task observation
+**before the next edit** to obtain a new usable baseline. The probe
 verified that this observation's identity equaled the focused-text reference
 and that a second edit using the full packet chained the generations. This
 requires another real observation; it is not replay of a lost reference
@@ -507,6 +507,42 @@ supersedes the original duplicate report. Historical local-stdio reports
 on Claude Code 2.1.222 (Linux) and 2.1.280 (macOS) distinguish mixed text
 and structured markers, with and without an output schema, from a text-only
 control. They are leads, not a Hashmarks-specific or current-host result.
+
+### Native structured agent view (opt-in)
+
+When a client consumes `structuredContent` only, request the explicit native
+`view="agent"` for `task_evidence` and `post_change`. It preserves the native
+result, exposes the existing bounded qualified view directly as JSON, and
+supplies the exact reference to pass unchanged to the next comparison.
+
+1. `task_evidence({"task":"Inspect normalize_value behavior","view":"agent"})`
+2. Inspect `structuredContent.view`, including `ownership`, `freshness`,
+   ambiguity and omitted evidence. Read the indicated source if needed; edit
+   using the consumer's own tools.
+3. `post_change({"task":"Inspect normalize_value behavior","changed_paths":["src/formatting.py"],"previous_evidence":<next_reference from step 1>,"view":"agent"})`
+4. After the next edit, pass the previous comparison's `next_reference`
+   unchanged on the same server. No decoder, text parsing or extra task observation is needed.
+
+The `hashmarks.mcp-agent-view.v1` structured envelope contains `operation`,
+`result_mode`, exact unchanged native `result` (initial v2 or full v5 for a
+task observation; delta v2 for a comparison), and `view` (the existing
+`task_first_look` or `post_change_view` projection). `source_evidence_identity`
+is the canonical native task packet identity (the after-packet for a comparison).
+`next_reference` is `{"source_evidence_identity":"sha256:..."}` only when the
+same server retained that exact packet, otherwise `null`. A canonical identity
+alone does not assert availability; retention can also expire/evict. References
+remain subject to native task, workspace and generation checks. Never pass the
+new envelope itself as `previous_evidence`; use `next_reference` or the original
+complete full v5 packet within the existing input bound. `view` is descriptive,
+not proof of absent repository facts or execution authority.
+
+Existing omitted/explicit result modes and legacy focused views are unchanged.
+For a portable caller-owned full baseline, request `result_mode="default"`
+with ordinary `view="normal"`; `view="agent"` with explicit full mode wraps the
+same full packet under `result`. Agent view ignores the independent
+`presentation` selector, like the other focused views; its text mirrors the
+bounded envelope metadata/view, without the native result. This is native SDK
+capability, not verified Claude Code model-visible delivery or token savings.
 
 To qualify an existing authorized Claude Code installation for
 [#778](https://github.com/Hugloss/Hashmarks/issues/778):
@@ -548,9 +584,10 @@ The optional `view` selector changes the text content emitted by the server.
 The server also emits the complete selected response in `structuredContent`.
 A host that retains both can keep the native response available for inspection
 and avoid sending the same facts twice.
-The default `view="normal"` preserves the usual delivery. Focused views accept
+The default `view="normal"` preserves the usual delivery. Legacy focused views accept
 valid `presentation` choices and supply their own display without wrapping the
-structured response. The `source` and `calls` views select `result_mode="default"`
+structured response. Explicit `view="agent"` instead uses the versioned native
+structured envelope described above. The `source` and `calls` views select `result_mode="default"`
 even if a shorter mode was requested. Each request observes current evidence, so compare
 identities before combining facts from different requests.
 
