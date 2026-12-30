@@ -296,3 +296,296 @@ performance comparison. Final integration base
 `010c9432b7965881f264ee888414eb696144787e` changes only documentation and
 retained evidence relative to that qualified base; the production
 and test source trees are unchanged.
+
+## Owner-local repeat discrimination (#782)
+
+This follow-up to #775 independently locates the work beneath the two
+dominant boundaries. It does not choose a first-response target or
+promote any performance correction. #720 remains that authority.
+The earlier timings and their producer are unchanged. The new installed
+producer is Hashmarks 0.39.1 at
+`69092b5f72680ada01791945e9f81b33ac809722` (tree
+`0d346adc90850be753a5b8bafd692e69871144e2`), Python 3.14.8, MCP 2.2.0,
+tree-sitter 0.26.0, language pack 0.13.0, lock SHA-256
+`7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7`.
+The two independent observed checkouts are the exact #775 corpus
+identities: `cd0fc18eca26c691fba5d0fa708ac6d30b385b48` (tree
+`692f8b69458d098e076e89a5b553af227e23a786`) and
+`993c2f6e407f65dd2567a1aa747f94938a8f2aaa` (tree
+`aacaaa488bef0d19b046bfa80a77f531df7f0b1c`). Both clean public
+checkouts remain unchanged. Actual map initialization admitted 1829
+and 1712 files, no parse errors. No cold task-evidence timing is rerun;
+the first fresh-process warm-map probe also populates the existing
+reference-index disk cache, and the second reopens that same map with
+the now-warm reference cache. The different cold-reference state is
+reported, not averaged or treated as a speedup.
+
+### Reproduce and inspect the raw records
+
+The [broad probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-work-782.py.txt),
+[native runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-run-782.py.txt),
+[targeted syntax leaf probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-leaf-782.py.txt),
+[leaf repeat runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-leaf-run-782.py.txt),
+[analysis](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-analyze-782.py.txt)
+and [raw receipts and manifest](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/task-evidence-owner-work-782)
+are repository-only. The manifest binds both exact compressed and
+decompressed SHA-256 identities. The `.probe.json.gz` files are standard,
+deterministically compressed raw JSON; decompress with `gzip -dc`.
+The analyzer accepts either the gzip record or its original JSON.
+Public path, import spelling, edge input/result and source digest
+observations are retained; execution-private paths and file content are
+not retained. The source bytes for the parser admission cross-check are
+read from the publicly pinned clean Git trees, not a private project.
+Driver SHA-256 identities are recorded in the manifest and receipts.
+
+Use installed producer venv Python, separate clean corpus clones, and
+two CPUs (actual affinity was [6, 7]); no process exclusivity or OS page
+cache flush is assumed. The runner records host load and wall/child CPU
+for CLI. SDK wall is actual native stdio client wait; no model, host
+presentation, token or framed traffic inference is made. For each
+corpus, initialize isolated HOME, cache and state outside the corpus
+(the label is `current` or `historical`):
+
+```sh
+TRIAL="$RECEIPTS/$LABEL"
+mkdir -p "$TRIAL/cache"
+export HOME="$TRIAL" USERPROFILE="$TRIAL" XDG_CACHE_HOME="$TRIAL/cache"
+export LOCALAPPDATA="$TRIAL/cache" HASHMARKS_NO_UPDATE_CHECK=1
+export PYTHONDONTWRITEBYTECODE=1
+taskset -c 6,7 "$PRODUCER/.venv/bin/hashmarks" \
+  --workspace "$CORPUS" --state-dir "$TRIAL/state" --timeout 300 \
+  map sync >"$TRIAL/map-sync.stdout"
+taskset -c 6,7 "$PRODUCER/.venv/bin/python" -I "$RUNNER" \
+  "$PRODUCER" "$BROAD_PROBE" "$RECEIPTS" "$CORPUS" "$LABEL"
+```
+
+The runner invokes the actual native CLI main for two independent
+instrumented full requests, and native installed CLI for plain full
+and initial requests. The official SDK initializes native stdio,
+confirms the advertised tool, and calls default initial and explicit
+full. Subsequent targeted leaf repeats use the same warmed map/cache,
+each in an independent process (repeat twice per corpus):
+
+```sh
+taskset -c 6,7 "$PRODUCER/.venv/bin/python" -I "$LEAF_PROBE" \
+  probe "$TRIAL/leaf-full-1.probe.json" --workspace "$CORPUS" \
+  --state-dir "$TRIAL/state" --timeout 300 task-evidence \
+  "move git subprocess calls out of the index store" \
+  --limit 20 --per-role 3 --budget 1536 --result-mode default
+```
+
+The first leaf output/second leaf output are separately captured with
+native stdout hash, packet object, wall and child CPU. Run the analyzer
+against both frozen corpora:
+`python "$ANALYZER" "$RECEIPTS" "$CURRENT_CORPUS" "$HISTORICAL_CORPUS"`.
+The leaf runner reproduces the original here-document invocation, with an explicit
+affinity assertion. The two probes were smoke-tested on a tiny authored synthetic public
+fixture before the real trials. Neither probe changes a product
+implementation, visibility, freshness check, parser, bounds or cache;
+it observes existing owners and actual input/result identities.
+Instrumentation records its overhead separately and subtracts observed
+child native and instrumentation interval from parent exclusive spans.
+Inclusive values below may contain nested work and must not be added.
+Unobserved work and instrumentation costs are not a performance budget.
+
+| Corpus | Broad 1 (reference cold) | Broad 2 (reference warm) | Plain full | Plain initial | SDK initial | SDK full | Leaf 1 | Leaf 2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Current | 36.841 | 18.145 | 10.507 | 9.883 | 9.634 | 8.861 | 23.531 | 22.787 |
+| Historical | 30.227 | 18.743 | 12.074 | 12.552 | 9.478 | 9.988 | 24.397 | 26.929 |
+
+All full packets (two broad, plain CLI, native SDK, two leaf) within
+each corpus are object-identical; decoded initial CLI and SDK packets
+are identical and both carry the full producer identity. The two
+corpora have distinct full identities: current
+`sha256:71a1623b77df50a5bf552c8b68a6ae8781c83b8409c06a2ee4cb1d6aee60e976`,
+historical
+`sha256:025b3f0e8fbbfbbfc482ac1ff36342dbb409cf7431796c69c1b2a25d759617e0`.
+Both retain `multiple-task-local-structural-owners`, unknown freshness
+`filesystem-continuity-unproven`, 20 retrieval rows and two canonical
+omissions. Candidate verifier disclosure omits 15 and 21 respectively;
+neither owner uniqueness nor negative authority is manufactured. All
+11/14 observed structural-start graphs remain incomplete under the
+original edge-per-path, node-symbol and symbol-alias bounds. Actual
+subject/start, admitted path/line/symbol, generation (accepted read
+scope 1, generation 1 in every measured root here), import spelling,
+candidate/edge keys, result/visibility, and search-bound outcomes
+are available in the raw broad records. No comparison of cross-corpus
+or cross-producer speed is inferred.
+
+### Existing verification and ownership work
+
+The observed warm-reference broad probe (second run) attributes
+actual owner costs as follows. Timings are seconds, rounded; the
+inclusive / exclusive pair is retained in the raw records. A mutating
+verification state summary is attribution-only, not a complete cache
+key. Native reuse hit/miss and exact pure input/result identities are
+recorded separately. Scope identity does not authorize caching a live
+source check.
+
+| Existing owner boundary | Current calls / inclusive / exclusive | Historical calls / inclusive / exclusive |
+| --- | ---: | ---: |
+| `_task_evidence_candidate_verifiers` | 3 / 6.138 / 0.363 | 4 / 5.971 / 0.637 |
+| `_verification_collect_direct_references` | 3 / 0.411 / ~0 | 4 / 0.389 / ~0 |
+| `_verification_collect_indirect_references` | 3 / 3.726 / 0.101 | 4 / 2.795 / 0.123 |
+| `_verification_candidates` | 6 / 1.292 / 0.049 | 8 / 1.869 / 0.040 |
+| `_verification_lexical_candidates` | 3 / 0.208 / 0.018 | 4 / 0.801 / 0.019 |
+| `relations` | 11 / 5.931 / 0.005 | 14 / 5.975 / 0.011 |
+| `_expand_ownership_level` | 39 / 5.923 / 0.320 | 54 / 5.960 / 0.468 |
+| `_ownership_import_resolution` | 302 / 5.205 / 0.016 | 514 / 4.872 / 0.025 |
+| `_uncached_exact_ownership_import_paths` | 2745 / 5.169 / 0.038 | 2895 / 4.819 / 0.039 |
+| `_resolve_import_owner_evidence` (both owners) | 4114 / 6.124 / 0.189 | 4029 / 5.343 / 0.153 |
+| `_ownership_targets_for_edge` | 24304 / 0.050 / 0.050 | 42277 / 0.083 / 0.083 |
+
+The current candidate subjects are `RepositoryIndex`,
+`FileDigestStore` and `VerificationReferenceIndex`; the historical
+ones are `_VerificationReferenceIndexVisitor.visit_Call`,
+`_VerificationReferenceIndexVisitor`, `RepositoryIndex` and
+`FileDigestStore`. The admitted exact path/line identities and
+all scopes are recorded, not reconstructed from the result.
+The actual indirect reference collection accounts for most of the
+cold-reference verifier time (19.273 / 13.196 s). Its reference-index
+calls account for 18.277 / 15.050 s in broad first probe, but only
+1.342 / 1.645 s after reference storage warms. This is a different
+cache state, not evidence that a new cache is required.
+
+The existing ownership scope reuse is already effective: all
+2745 current and 2895 historical *uncached* exact import queries
+have distinct input/result keys in each repeat. Repeated lower
+`_resolve_import_owner_evidence` observed keys do occur (459 and
+374 repeats respectively) but the **entire inclusive cost of all
+calls in repeated groups, including the first**, is only 0.162 /
+0.162 s in warm broad probes. Repeated edge-resolution inputs
+(16596 / 33705 beyond first) similarly account for at most 0.042 /
+0.079 s in all their repeated groups. Existing reuse already makes
+these cheap; no broader graph, import memo, edge cache or
+verification subject merging is justified. The expensive import
+boundary on the warm map is the Python AST source path
+(`RepositoryImports._read_python_ast`: 4.678 / 3.971 s in the second
+broad run), whose source-read and pure parse portions are
+discriminated below.
+
+### Positive repeat proof: immutable parser inputs, not live checks
+
+The leaf probe observes the *actual* `python_ast_cache._parse_uncached`
+body, which is reached only on an actual parse miss. It records
+the existing grammar, exact source argument SHA-256 and kind, path,
+same admitted scope, successful AST digest
+(`ast.dump(..., include_attributes=True)`), actual parent and
+subject/start. It records existing tree-cache occupancy before
+that miss without introducing another lookup, parse, source read,
+cache or freshness check. The repeat key is
+(scope, path, grammar, source argument type and digest, AST result
+digest). Occupancy is an observation, not a semantic parser input.
+For each repeated key, the conservative repeated-time lower bound
+subtracts the largest **whole observed aggregate** from the group
+total (if an aggregate contains multiple calls, discard all of
+it rather than guessing which was first). This is observed repeated
+pure parse cost, **not** a promised end-to-end time saving. The AST
+dump and record creation are probe overhead, not native parser
+time; leaf overhead is 10–12 s and excluded from nested exclusive
+attribution. Source visibility is independently observed in the
+broad run's existing generation row cache and matched against the
+same unchanged corpus. The analyzer additionally verifies exact
+parse-argument raw bytes against the frozen public file for every
+admitted repeated key. Unknown visibility groups are excluded rather
+than assumed admissible.
+
+| Corpus / leaf repeat | Actual pure parse misses | Distinct exact keys | Repeats | Total pure parse s | Conservative repeated s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current 1 | 599 | 335 | 264 | 4.879 | 1.653 |
+| Current 2 | 599 | 335 | 264 | 4.372 | 1.393 |
+| Historical 1 | 565 | 314 | 251 | 4.269 | 1.573 |
+| Historical 2 | 565 | 314 | 251 | 4.818 | 1.819 |
+
+The more narrowly attributable, independently observed **source-visible
+import-parser** subset is decisive: all repeated keys under the native
+`RepositoryImports._read_python_ast` parent match observed source
+visibility and frozen raw file bytes, in every run.
+
+| Corpus / leaf repeat | Import pure parse misses | Distinct exact keys | Repeats | Lower bound repeated exclusive s |
+| --- | ---: | ---: | ---: | ---: |
+| Current 1 | 501 | 257 | 244 | 1.529 |
+| Current 2 | 501 | 257 | 244 | 1.258 |
+| Historical 1 | 486 | 250 | 236 | 1.408 |
+| Historical 2 | 486 | 250 | 236 | 1.667 |
+
+Current repeated import keys: 107 distinct repeated keys, 244 calls
+beyond first. Historical: 106 keys, 236 calls beyond first. Every
+import repeat had known source visibility and matching exact authored
+bytes; 17 current and 13 historical repeated groups outside the
+import subset lacked a comparable broad visibility row and remain
+unknown. The existing `_SourceTrees` LRU has 32 entries and an 8 MiB
+retained source-byte ceiling. 469/501 and 454/486 observed import
+parse misses, respectively, occur with 32 retained trees; maximum
+observed retained source bytes before those misses is below 0.94 MiB
+in both corpora. Actual examples of identical successful pure parse
+outputs include `hashmarks/python_ast_cache.py` (current 10 misses
+over five measured contexts) and
+`hashmarks/codemap/repository_source.py` (historical seven over four
+contexts). This is evidence of material repeated immutable syntax
+work before export/binding resolution, not license to skip the
+separate live file/grammar/visibility/admission authority. It does
+not prove every entry-cap miss was avoidable or predict actual AST
+resident memory; the byte ceiling is source bytes, not measured AST
+allocation.
+
+The existing detached verification reference syntax cache is already
+doing its job: both current leaf repeats observe 791 memory hits,
+851 memory misses served by 851 disk hits/0 disk misses, and only
+3 actual pure reference scans; historical repeats report
+642 memory hits, 745 memory misses served by 745 disk hits/0 misses,
+and 4 actual scans. The cold-reference-cache cost is not proof of
+repeated same-scope pure reference construction. The correct owner
+for the proven repeat is the existing bounded
+`hashmarks/python_ast_cache.py::_SourceTrees` and its admitted
+syntax reuse, not a new verification or graph cache.
+
+### Decision and parity gate
+
+**Next bounded experiment [#790](https://github.com/Hugloss/Hashmarks/issues/790)**:
+independently qualify existing read-session-local tree retention
+(entry pressure versus retained source bytes) against
+the repeated exact admitted parse misses, keeping the existing byte
+ceiling and safety/resource guards. No new cache, no live
+metadata/digest/visibility/parser check shortcut, no rank or evidence
+limit change; do not promote a larger retention default solely
+because it reduces parse counts. The experiment is independently ready;
+product promotion still requires the applicable #720 target decision. Independently compare actual
+repeated two-core work counts and wall, actual peak resident memory
+and source-byte limits, full/decoded initial native CLI/MCP evidence
+on both pinned corpora, source edit/atomic-replace/race and grammar
+transition, visibility and parser admission, ambiguity, omission
+and negative evidence authority. Stop at a negative result if the
+target, exact parity or memory gate fails. Retain the original
+candidate and rejected measurements. This closes the causal
+investigation, not a correction or a numeric latency target.
+
+Existing baseline control tests in the installed producer's pinned
+3.14.8 environment passed 127/127 on cores 6 and 7: Python AST cache
+stable/changed/same-size restored-mtime/atomic replace/race/invalid
+source/recreated/grammar controls, ownership scope exact reuse
+and bounds, reference index persistence/misbound cache/oversized
+source, decision freshness convergence and scope, candidate
+verification stale and visibility controls, ownership adversarial
+and negative-evidence bounds, source-policy refresh, parser
+provenance and native MCP interoperability. These qualify the
+unchanged baseline, not a future retention policy. The #790
+correction must repeat the discriminating controls against its actual
+candidate. No product files changed in #782.
+
+### Later integration control (not a timing rerun)
+
+The final serial integration base
+`7767389c7b7c74c2a203939bcb7f9fd3a7ce9324` introduces the independently
+qualified opt-in MCP agent view. No historical #782 measurement,
+producer pin, raw receipt or analyzed summary changes. The measured
+CodeMap and Python AST owner source is unchanged; the MCP transport
+now additionally wraps unchanged native results when explicitly
+asked. The independent [integration smoke](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-integration-782.py.txt)
+exercised actual installed CLI and official SDK stdio on an authored
+ambiguous fixture. All normal full, decoded initial, agent-envelope
+native full/initial, source identity and next-reference comparisons
+passed. [Receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-work-782/integration-smoke.json)
+records this independent control and the 96 affected test passes.
+This is integration qualification only, not a latency or agent-token
+measurement and not an implementation of #790.
