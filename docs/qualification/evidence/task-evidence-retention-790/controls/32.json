@@ -1,0 +1,27 @@
+{
+  "byte_pressure_and_oversized_exclusion": true,
+  "capacity": 32,
+  "entry_eviction_and_scope_disposal": true,
+  "pytest_exit_code": 0,
+  "pytest_files": [
+    "tests/test_python_ast_cache.py",
+    "tests/test_python_source_syntax.py",
+    "tests/test_navigation_parse_inputs.py",
+    "tests/test_navigation_python_work.py",
+    "tests/test_ownership_import_path_session_reuse.py",
+    "tests/test_verification_reference_cache.py",
+    "tests/test_verification_reference_retention.py",
+    "tests/test_decision_freshness_convergence.py",
+    "tests/test_decision_freshness_scope.py",
+    "tests/test_task_evidence_candidate_verification.py",
+    "tests/test_ownership_intelligence_adversarial.py",
+    "tests/test_negative_evidence_ownership_graph.py",
+    "tests/test_source_policy_refresh.py",
+    "tests/test_locality_parser_provenance.py",
+    "tests/test_mcp_native_interop.py",
+    "tests/test_mcp_agent_view.py"
+  ],
+  "pytest_wall_seconds": 17.150169603999984,
+  "source_byte_ceiling": 8388608,
+  "pytest_output": "........................................................................ [ 39%]\n........................................................................ [ 78%]\n........................................                                 [100%]\n184 passed in 16.63s\n"
+}

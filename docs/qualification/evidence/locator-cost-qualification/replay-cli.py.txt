@@ -1,0 +1,20 @@
+import os, json, time, subprocess, hashlib, asyncio, statistics, sys
+from pathlib import Path
+# Usage: python SCRIPT TARGET COPIED_STATE INSTALLED_CLI OUTPUT_DIR
+# Caller chooses two available CPUs using taskset and must preserve workspace binding.
+target=Path(sys.argv[1]).resolve(); state=Path(sys.argv[2]).resolve(); hm=Path(sys.argv[3]).resolve(); root=Path(sys.argv[4]).resolve(); root.mkdir(parents=True,exist_ok=True)
+task='background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?'
+known='hashmarks/codemap/watch_continuity.py'
+inputs={'verification':{'surface_name':'verification-explanation','task':task,'member_path':'tests/test_codemap_watcher.py'},'freshness':{'surface_name':'freshness','task':task,'changed_paths':[known]},'change-intelligence':{'surface_name':'change-intelligence','task':task,'changed_paths':[known]}}
+for name,v in inputs.items(): (root/f'{name}-input.json').write_text(json.dumps(v))
+commands={'rg-locate':['rg','--files'],'find-general':[str(hm),'find',task,'--limit','8'],'find-keywords':[str(hm),'find','watcher continuity','--limit','8'],'find-exact':[str(hm),'find','watch_continuity','--limit','8'],'tests-known':[str(hm),'tests',known,'--limit','8','--max-depth','2'],'initial-bound':[str(hm),'task-evidence',task,'--result-mode','initial','--limit','8','--per-role','3','--budget','1200','--presentation','none'],'initial-text':[str(hm),'task-evidence',task,'--result-mode','initial','--presentation','text'],'verification-query':[str(hm),'repository-intelligence-query','--input-json',str(root/'verification-input.json')],'freshness-query':[str(hm),'repository-intelligence-query','--input-json',str(root/'freshness-input.json')],'impact-known':[str(hm),'change-impact',task,'--changed',known]}
+records=[]
+env=os.environ.copy(); env.update(HASHMARKS_NO_UPDATE_CHECK='1',PYTHONDONTWRITEBYTECODE='1'); env.pop('PYTHONPATH',None)
+for i in range(2):
+ for name,cmd in commands.items():
+  if name!='rg-locate': cmd=[cmd[0],'--workspace',str(target),'--state-dir',str(state),*cmd[1:]]
+  else: cmd=['bash','-c','rg --files | rg -i "watch|continuity"']
+  start=time.monotonic(); p=subprocess.run(cmd,cwd=target,env=env,capture_output=True,timeout=180); dt=time.monotonic()-start
+  (root/f'cli-{name}-{i}.out').write_bytes(p.stdout); (root/f'cli-{name}-{i}.err').write_bytes(p.stderr)
+  r={'surface':name,'mode':'cli','trial':i,'seconds':round(dt,4),'bytes':len(p.stdout),'exit':p.returncode,'sha256':hashlib.sha256(p.stdout).hexdigest()}; records.append(r); print(r,flush=True)
+  (root/'cli-measures.json').write_text(json.dumps(records,indent=2))

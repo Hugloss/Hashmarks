@@ -1,0 +1,34 @@
+"""Existing-owner negative controls and direct verification at trial capacity."""
+import json,sys,time
+from pathlib import Path
+from hashmarks import python_ast_cache as pac
+import pytest
+cap=int(sys.argv[1]);out=Path(sys.argv[2]);assert cap in (32,64,128)
+assert pac._MAX_SOURCE_TREES==32 and pac._MAX_SOURCE_BYTES==8*1024*1024
+pac._MAX_SOURCE_TREES=cap
+# Actual parser + native existing session: identity reuse, bounded entry
+# eviction, nested scope reuse, and disposal; no custom cache mechanism.
+with pac.python_ast_session():
+    first=pac.parse_python_ast("value=0\n")
+    assert pac.parse_python_ast("value=0\n") is first
+    with pac.python_ast_session():
+        assert pac.parse_python_ast("value=0\n") is first
+    for i in range(1,cap+1):pac.parse_python_ast(f"value={i}\n")
+    entries=pac._source_trees.get()
+    assert len(entries.entries)==cap and ("value=0\n" not in [key[1] for key in entries.entries])
+assert pac._source_trees.get() is None
+# The actual source-byte ceiling remains the owner authority regardless
+# of entry choice. Use authored comment-only source (small AST even for
+# large source text). Oversized source still parses but is never retained.
+with pac.python_ast_session():
+    for i in range(9):pac.parse_python_ast("#"+str(i)+" x"*((1024*1024)//2)+"\npass\n")
+    trees=pac._source_trees.get()
+    assert 0<len(trees.entries)<9 and trees.size<=8*1024*1024
+    before=len(trees.entries)
+    pac.parse_python_ast("#"+"x"*(8*1024*1024)+"\npass\n")
+    assert len(trees.entries)==before and trees.size<=8*1024*1024
+assert pac._source_trees.get() is None
+tests=["tests/test_python_ast_cache.py","tests/test_python_source_syntax.py","tests/test_navigation_parse_inputs.py","tests/test_navigation_python_work.py","tests/test_ownership_import_path_session_reuse.py","tests/test_verification_reference_cache.py","tests/test_verification_reference_retention.py","tests/test_decision_freshness_convergence.py","tests/test_decision_freshness_scope.py","tests/test_task_evidence_candidate_verification.py","tests/test_ownership_intelligence_adversarial.py","tests/test_negative_evidence_ownership_graph.py","tests/test_source_policy_refresh.py","tests/test_locality_parser_provenance.py","tests/test_mcp_native_interop.py","tests/test_mcp_agent_view.py"]
+start=time.perf_counter();status=pytest.main(["-q",*tests]);assert pac._MAX_SOURCE_TREES==cap and pac._MAX_SOURCE_BYTES==8*1024*1024
+out.write_text(json.dumps({"capacity":cap,"source_byte_ceiling":pac._MAX_SOURCE_BYTES,"entry_eviction_and_scope_disposal":True,"byte_pressure_and_oversized_exclusion":True,"pytest_files":tests,"pytest_exit_code":int(status),"pytest_wall_seconds":time.perf_counter()-start},sort_keys=True,indent=2)+"\n")
+raise SystemExit(status)

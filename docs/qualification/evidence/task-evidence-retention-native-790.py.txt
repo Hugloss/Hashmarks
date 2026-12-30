@@ -1,0 +1,104 @@
+"""Benchmark-only capacity override of existing _SourceTrees; no product change.
+
+Use exact installed producer Python -I. Arguments: CAPACITY (light|profile)
+SIDE_RECEIPT followed by the ordinary native Hashmarks CLI arguments.
+Profile mode reuses existing parse diagnostics and observes the existing
+retention owner's actual post-call state. Light mode has no observation
+hooks and is the timing/RSS comparison.
+"""
+import ast
+import contextlib
+import json
+import resource
+import sys
+import time
+import weakref
+from pathlib import Path
+from hashmarks import python_ast_cache as pac
+
+cap=int(sys.argv[1]);mode=sys.argv[2];out=Path(sys.argv[3])
+assert cap in (32,64,128) and mode in ("light","profile")
+assert pac._MAX_SOURCE_TREES==32 and pac._MAX_SOURCE_BYTES==8*1024*1024
+pac._MAX_SOURCE_TREES=cap
+stats={"capacity":cap,"source_byte_ceiling":pac._MAX_SOURCE_BYTES,"mode":mode,"sessions":[]}
+active={}
+memory=weakref.WeakKeyDictionary()
+def structural_bytes(tree):
+    # Approximate retained AST structure, not exact resident memory:
+    # AST nodes, __dict__, and list containers; no scalar payloads.
+    # Shared singleton nodes across separate trees may be counted twice.
+    found=memory.get(tree)
+    if found is not None:return found
+    stack=[tree];seen=set();nodes=0;size=0
+    while stack:
+        node=stack.pop()
+        if id(node) in seen:continue
+        seen.add(id(node));nodes+=1
+        size+=sys.getsizeof(node)+sys.getsizeof(vars(node))
+        for _,value in ast.iter_fields(node):
+            if isinstance(value,ast.AST):stack.append(value)
+            elif isinstance(value,list):
+                size+=sys.getsizeof(value)
+                stack.extend(item for item in value if isinstance(item,ast.AST))
+    found=(nodes,size);memory[tree]=found;return found
+
+if mode=="profile":
+    from hashmarks.codemap import decision_session
+    original_session=pac.python_ast_session
+    original_retain=pac._SourceTrees.retain
+    @contextlib.contextmanager
+    def observed_session():
+        before=pac._source_trees.get()
+        with original_session():
+            if before is not None and before.active:
+                yield;return
+            trees=pac._source_trees.get()
+            assert trees is not None and trees.active
+            current={"retention_calls":0,"retained":0,"evicted_entries":0,
+                     "entry_pressure_calls":0,"byte_pressure_calls":0,
+                     "oversized_skipped":0,"unexpected_existing_key":0,
+                     "peak_entries":0,"peak_source_bytes":0,
+                     "peak_ast_nodes_proxy":0,"peak_ast_structure_bytes_proxy":0}
+            active[id(trees)]=current
+            with pac.observe_parse_costs() as costs:
+                try:yield
+                finally:
+                    current["native_parse_diagnostics"]=costs.record()
+                    stats["sessions"].append(current)
+                    active.pop(id(trees),None)
+    def observed_retain(self,key,tree):
+        current=active.get(id(self))
+        if current is None:return original_retain(self,key,tree)
+        before_entries=len(self.entries);before_bytes=self.size
+        existing=key in self.entries;size=len(key[1].encode("utf-8"))
+        result=original_retain(self,key,tree)
+        current["retention_calls"]+=1
+        if existing:current["unexpected_existing_key"]+=1
+        if key in self.entries:
+            current["retained"]+=1
+            added=0 if existing else 1
+            current["evicted_entries"]+=max(0,before_entries+added-len(self.entries))
+            current["entry_pressure_calls"]+=int(before_entries+added>pac._MAX_SOURCE_TREES)
+            current["byte_pressure_calls"]+=int(before_bytes+size>pac._MAX_SOURCE_BYTES)
+        elif size>pac._MAX_SOURCE_BYTES:current["oversized_skipped"]+=1
+        current["peak_entries"]=max(current["peak_entries"],len(self.entries))
+        current["peak_source_bytes"]=max(current["peak_source_bytes"],self.size)
+        assert len(self.entries)<=cap and self.size<=pac._MAX_SOURCE_BYTES
+        occupied=[structural_bytes(t) for t in self.entries.values()]
+        current["peak_ast_nodes_proxy"]=max(current["peak_ast_nodes_proxy"],sum(x[0] for x in occupied))
+        current["peak_ast_structure_bytes_proxy"]=max(current["peak_ast_structure_bytes_proxy"],sum(x[1] for x in occupied))
+        return result
+    pac._SourceTrees.retain=observed_retain
+    pac.python_ast_session=observed_session
+    decision_session.python_ast_session=observed_session
+
+from hashmarks.cli import main
+started=time.perf_counter()
+try:
+    raise SystemExit(main(sys.argv[4:]))
+finally:
+    u=resource.getrusage(resource.RUSAGE_SELF)
+    stats.update(native_main_wall_seconds=time.perf_counter()-started,
+                 process_user_seconds=u.ru_utime,process_system_seconds=u.ru_stime,
+                 process_peak_rss_kib=u.ru_maxrss)
+    out.write_text(json.dumps(stats,sort_keys=True,separators=(",",":"))+"\n")
