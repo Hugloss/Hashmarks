@@ -1,0 +1,142 @@
+"""Targeted benchmark-only syntax cost discrimination for public issue #782.
+
+Fresh native CLI process against an initialized warm map. No extra source
+read or parse. Record existing AST/source/reference-cache behavior.
+"""
+import functools,hashlib,json,sys,time,ast
+from pathlib import Path
+def key(x):return json.dumps(x,sort_keys=True,ensure_ascii=False,separators=(",",":"))
+def digest(x):return hashlib.sha256(x).hexdigest()
+def syntax_id(snapshot):
+    s=snapshot.syntax_key
+    return None if s is None else [s[0],s[1].hex()]
+def reference_id(index):
+    from hashmarks.codemap.verification_reference_cache import _encode
+    value=json.loads(_encode(index))
+    for k in ("uncertain_imports","unresolved","flat_tests"):
+        value[k]=sorted(value[k],key=key)
+    for k in ("guards","name_uses"):
+        value[k]={n:sorted(v,key=key) for n,v in value[k].items()}
+    for k in ("attributes","bare_calls"):
+        value[k]=sorted([[a,b,sorted(c,key=key)] for a,b,c in value[k]],key=key)
+    return digest(key(value).encode())
+def install(out):
+    from hashmarks.codemap.task_evidence_scoped_method import TaskEvidenceScopedMethodMixin
+    from hashmarks.codemap.ownership_graph import RepositoryOwnership
+    from hashmarks.codemap.import_resolution import RepositoryImports
+    from hashmarks.codemap.evidence_verification import RepositoryVerification
+    from hashmarks.codemap import evidence_verification as ev,verification_reference_syntax as vr
+    from hashmarks.codemap.verification_reference_cache import ReferenceIndexDiskCache
+    from hashmarks import python_ast_cache as pac
+    roots=[];scopes=[];contexts=[];frames=[];observations={};work={};seq=0;overhead_ns=0
+    def scope_info(reads):
+        scope=reads.scope
+        if scope is None:return (None,reads.generation)
+        if not any(scope is x for x in scopes):scopes.append(scope)
+        return (next(i for i,x in enumerate(scopes,1) if scope is x),reads.generation)
+    def relative(path):
+        path=Path(path)
+        if not path.is_absolute():return path.as_posix()
+        try:return path.relative_to(contexts[-1]["workspace"]).as_posix()
+        except ValueError:return "<outside-observed-corpus>"
+    def add(table,fields,inc,exc):
+        row=table.setdefault(key(fields),{**fields,"calls":0,"inclusive_ns":0,"exclusive_ns":0})
+        row["calls"]+=1;row["inclusive_ns"]+=inc;row["exclusive_ns"]+=exc
+    def input_for(name,args,kwargs):
+        if name=="_read_python_ast":
+            owner,path=args[:2];active=owner._call_inputs.get()
+            return {"path":path,"export_name":kwargs.get("export_name"),"call_input_active":active is not None and active.active}
+        if name=="read_python_source":
+            return {"path":relative(args[0]),"fresh":kwargs.get("fresh",False),"encoding":kwargs.get("encoding","utf-8"),"errors":kwargs.get("errors","strict")}
+        if name=="_parse_uncached":
+            grammar,text=args[0];filename=args[2]
+            tree_scope=pac._source_trees.get()
+            return {"path":relative(filename),"grammar":grammar,"source_text_sha256":digest(text.encode("utf-8","surrogatepass")),
+                    "source_text_bytes":len(text.encode("utf-8","surrogatepass")),
+                    "source_argument_type":type(args[1]).__name__,"source_argument_sha256":digest(args[1] if isinstance(args[1],bytes) else args[1].encode("utf-8","surrogatepass")),
+                    "tree_scope_active":tree_scope is not None and tree_scope.active,
+                    "retained_trees_before":None if tree_scope is None else len(tree_scope.entries),
+                    "retained_source_bytes_before":None if tree_scope is None else tree_scope.size}
+        if name in {"_verification_reference_index","_observe_references"}:
+            snapshot=args[0]
+            return {"syntax":syntax_id(snapshot),"bytes":snapshot.size_bytes,
+                    "typing_guards":kwargs.get("typing_guards",args[1] if len(args)>1 else True)}
+        if name=="get" or name=="put":
+            return {"key":args[1].hex()}
+        if name=="_verification_reference_index_for_path":
+            owner,state,path=args[:3]
+            return {"path":path,"state_edit":None if state is None else state.edit_path,
+                    "native_state_hit":state is not None and path in state.reference_indexes}
+        return None
+    def output_for(name,result,before):
+        if name in {"_read_python_ast","read_python_source"}:
+            info=pac.ast_cache_info()
+            return {"syntax":None if result is None else syntax_id(result),
+                    "bytes":None if result is None else result.size_bytes,
+                    "source_lru_hit_delta":info.hits-before[0],"source_lru_miss_delta":info.misses-before[1]}
+        if name=="_parse_uncached":
+            return {"ast_sha256":digest(ast.dump(result,include_attributes=True).encode()),"ast_type":type(result).__name__}
+        if name in {"_verification_reference_index","_observe_references"}:
+            info=vr._reference_facts.cache_info()
+            return {"reference_identity":reference_id(result),"memory_hit_delta":info.hits-before[2],"memory_miss_delta":info.misses-before[3]}
+        if name=="get":
+            return {"present":result is not None,"reference_identity":None if result is None else reference_id(result)}
+        if name=="put":return {"returned":None}
+        if name=="_verification_reference_index_for_path":
+            return {"present":result is not None,"used_typing_guard":None if result is None else result.used_typing_guard}
+        return None
+    def patch(obj,name,*,root=False):
+        nonlocal seq
+        orig=getattr(obj,name);qualified=f"{getattr(obj,'__name__',type(obj).__name__)}.{name}"
+        @functools.wraps(orig)
+        def wrapper(*args,**kwargs):
+            nonlocal seq,overhead_ns
+            before=time.perf_counter_ns()
+            if not root and not contexts:return orig(*args,**kwargs)
+            if root:
+                seq+=1;owner=args[0]
+                if name=="relations":c={"kind":"structural-start","path":args[2],"task":args[1],"max_depth":kwargs.get("max_depth",3)}
+                else:
+                    row=args[2];c={"kind":"verifier-subject","path":row.get("path"),"symbol":row.get("symbol"),"start_line":row.get("start_line"),"end_line":row.get("end_line"),"task":args[1]}
+                c.update(id=seq,scope=scope_info(owner.reads),workspace=owner.workspace);contexts.append(c)
+            c=contexts[-1]
+            inp=input_for(name,args,kwargs)
+            source=pac.ast_cache_info();ref=vr._reference_facts.cache_info()
+            counters=(source.hits,source.misses,ref.hits,ref.misses)
+            fr={"child":0,"overhead":0,"name":qualified,"parent":frames[-1]["name"] if frames else None}
+            frames.append(fr);start=time.perf_counter_ns();pre=start-before;ok=False;result=None
+            try:
+                result=orig(*args,**kwargs);ok=True;return result
+            finally:
+                end=time.perf_counter_ns();frames.pop();inc=max(0,end-start-fr["overhead"]);exc=max(0,inc-fr["child"])
+                common={"scope":c["scope"],"context":c["id"],"method":qualified,"parent":fr["parent"]}
+                add(observations,common,inc,exc)
+                if inp is not None:
+                    val=output_for(name,result,counters) if ok else {"raised":True}
+                    add(work,{**common,"input":inp,"result":val},inc,exc)
+                if root:
+                    row={k:v for k,v in c.items() if k!="workspace"}
+                    row.update(inclusive_ns=inc,exclusive_ns=exc,outcome="ok" if ok else "raised")
+                    roots.append(row);contexts.pop()
+                post=time.perf_counter_ns()-end;overhead_ns+=pre+post
+                if frames:frames[-1]["child"]+=inc;frames[-1]["overhead"]+=fr["overhead"]+pre+post
+        setattr(obj,name,wrapper)
+    patch(TaskEvidenceScopedMethodMixin,"_task_evidence_candidate_verifiers",root=True)
+    patch(RepositoryOwnership,"relations",root=True)
+    patch(RepositoryImports,"_read_python_ast")
+    patch(RepositoryVerification,"_verification_reference_index_for_path")
+    patch(ev,"read_python_source")
+    patch(ev,"_verification_reference_index")
+    patch(vr,"_observe_references")
+    patch(ReferenceIndexDiskCache,"get")
+    patch(ReferenceIndexDiskCache,"put")
+    patch(pac,"_parse_uncached")
+    def emit():
+        out.write_text(key({"schema":"hashmarks.owner-syntax-cost-study.v1","roots":roots,"spans":list(observations.values()),"work":list(work.values()),"observer_overhead_ns":overhead_ns,"cache_configuration":{"source_lru_entries":pac._cached_source.cache_info().maxsize,"tree_entries":pac._MAX_SOURCE_TREES,"tree_source_bytes":pac._MAX_SOURCE_BYTES,"verification_memory_entries":vr._reference_facts.cache_info().maxsize}})+"\n")
+    return emit
+if __name__=="__main__":
+    assert sys.argv[1]=="probe"
+    emit=install(Path(sys.argv[2]))
+    from hashmarks.cli import main
+    try:raise SystemExit(main(sys.argv[3:]))
+    finally:emit()
