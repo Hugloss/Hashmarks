@@ -1,0 +1,50 @@
+import os,sys,pathlib,json,subprocess,resource,time,hashlib,asyncio
+from importlib.metadata import version
+p,driver,root,corpus=map(pathlib.Path,sys.argv[1:5]);label=sys.argv[5]
+base=root/label; task="move git subprocess calls out of the index store";bounds={"limit":20,"per_role":3,"token_budget":1536}
+env={**os.environ,"HOME":str(base),"USERPROFILE":str(base),"XDG_CACHE_HOME":str(base/"cache"),"LOCALAPPDATA":str(base/"cache"),"HASHMARKS_NO_UPDATE_CHECK":"1","PYTHONDONTWRITEBYTECODE":"1"}
+def git(path,*args):return subprocess.check_output(["git","-C",str(path),*args],text=True).strip()
+def sha(b):return hashlib.sha256(b).hexdigest()
+def write(path,d):path.write_text(json.dumps(d,ensure_ascii=False,sort_keys=True,separators=(",",":"))+"\n")
+def conditions():return {"affinity":sorted(os.sched_getaffinity(0)),"load_average":list(os.getloadavg())}
+assert conditions()["affinity"]==[6,7] and not git(corpus,"status","--porcelain","--ignored","--untracked-files=all")
+meta={"producer":git(p,"rev-parse","HEAD"),"producer_tree":git(p,"rev-parse","HEAD^{tree}"),"corpus":git(corpus,"rev-parse","HEAD"),"corpus_tree":git(corpus,"rev-parse","HEAD^{tree}"),"python":sys.version.split()[0],"hashmarks":version("hashmarks"),"mcp":version("mcp"),"tree_sitter":version("tree-sitter"),"provider":version("tree-sitter-language-pack"),"driver_sha256":sha(driver.read_bytes()),"lock_sha256":sha((p/"uv.lock").read_bytes()),"task":task,"bounds":bounds,"map_initialization":json.loads((base/"map-sync.stdout").read_text())}
+write(base/"meta.json",meta)
+native=["--workspace",str(corpus),"--state-dir",str(base/"state"),"--timeout","300"]
+command=[str(p/".venv/bin/hashmarks"),*native]
+def cli(name,mode,probe):
+ argv=["task-evidence",task,"--limit","20","--per-role","3","--budget","1536","--result-mode",mode]
+ cmd=[sys.executable,"-I",str(driver),"probe",str(base/(name+".probe.json")),*native] if probe else command
+ before=conditions();a=resource.getrusage(resource.RUSAGE_CHILDREN);t=time.perf_counter();q=subprocess.run([*cmd,*argv],env=env,capture_output=True,timeout=300);elapsed=time.perf_counter()-t;b=resource.getrusage(resource.RUSAGE_CHILDREN)
+ (base/(name+".stdout")).write_bytes(q.stdout);(base/(name+".stderr")).write_bytes(q.stderr)
+ assert q.returncode==0,(name,q.stderr[-1500:])
+ packet=json.loads(q.stdout);write(base/(name+".receipt.json"),{"label":name,"mode":mode,"instrumented":probe,"wall_seconds":elapsed,"child_cpu_seconds":b.ru_utime+b.ru_stime-a.ru_utime-a.ru_stime,"before":before,"after":conditions(),"stdout_sha256":sha(q.stdout),"stdout":q.stdout.decode(),"stderr":q.stderr.decode(),"packet":packet})
+ print(label,name,round(elapsed,3),flush=True)
+ return packet
+async def sdk():
+ from mcp import ClientSession,StdioServerParameters
+ from mcp.client.stdio import stdio_client
+ from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+ out={}
+ with (base/"mcp.stderr").open("w") as err:
+  async with stdio_client(StdioServerParameters(command=command[0],args=[*command[1:],"mcp"],env=env),errlog=err) as (read,write_stream),ClientSession(read,write_stream) as client:
+   init=await client.initialize();assert "task_evidence" in {x.name for x in (await client.list_tools()).tools}
+   for name,mode in [("mcp-initial","initial"),("mcp-full","default")]:
+    args={"task":task,**bounds}
+    if mode=="default":args["result_mode"]="default"
+    before=conditions();t=time.perf_counter();reply=await client.call_tool("task_evidence",args);elapsed=time.perf_counter()-t
+    assert not reply.is_error and reply.structured_content is not None
+    raw=reply.model_dump_json(by_alias=True,exclude_none=True)
+    out[mode]=reply.structured_content
+    write(base/(name+".receipt.json"),{"label":name,"mode":mode,"instrumented":False,"server_version":init.server_info.version,"wall_seconds":elapsed,"before":before,"after":conditions(),"sdk_result":raw,"sdk_serialized_sha256":sha(raw.encode()),"packet":reply.structured_content})
+    print(label,name,round(elapsed,3),flush=True)
+ return out
+# No cold timing repeated; two fresh probe processes on the same established
+# map, plus genuine plain CLI and SDK native response controls.
+a=cli("probe-full-1","default",True);b=cli("probe-full-2","default",True);c=cli("plain-full","default",False);d=cli("plain-initial","initial",False)
+assert a==b==c
+sdk_out=asyncio.run(sdk())
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+assert sdk_out["default"]==c and decode_initial_packet(sdk_out["initial"])==decode_initial_packet(d)
+assert not git(corpus,"status","--porcelain","--ignored","--untracked-files=all")
+write(base/"parity.json",{"all_full_equal":True,"decoded_initial_cli_mcp_equal":True,"initial_source_identity":decode_initial_packet(d)["source_evidence_identity"],"full_identity":c["evidence_packet_identity"],"corpus_clean_after":True})
