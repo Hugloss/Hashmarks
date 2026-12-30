@@ -1,14 +1,15 @@
-"""Confirm selected bounded cap and baseline on true cold map and repeat
+"""Confirm bounded Pareto choices and baseline on true cold map and repeat
 native warm parse diagnostics. Reuse existing runner's warmed cap states.
 Run only after screening identifies a non-dominated choice; no promotion.
 """
 import hashlib,json,os,pathlib,subprocess,sys,time
-p,driver,root,curr,hist=map(pathlib.Path,sys.argv[1:]);assert sorted(os.sched_getaffinity(0))==[6,7]
-task="move git subprocess calls out of the index store";caps=(32,64)
+p,driver,root,curr,hist=map(pathlib.Path,sys.argv[1:6]);chosen=sys.argv[6] if len(sys.argv)>6 else None;assert sorted(os.sched_getaffinity(0))==[6,7]
+task="move git subprocess calls out of the index store";caps=(32,64,128)
 def sha(b):return hashlib.sha256(b).hexdigest()
 def write(path,d):path.write_text(json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(",",":"))+"\n")
 def conditions():return {"affinity":sorted(os.sched_getaffinity(0)),"load_average":list(os.getloadavg())}
 for label,corpus in (("current",curr),("historical",hist)):
+ if chosen is not None and label!=chosen:continue
  r=root/label;order=caps if label=="current" else tuple(reversed(caps))
  expected=json.loads((r/"32/warm-light-1.receipt.json").read_text())["packet"]
  for cap in order:
