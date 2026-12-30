@@ -10,7 +10,7 @@ from pathlib import Path
 from unittest import mock
 
 import pytest
-from contract_assertions import assert_object
+from contract_assertions import assert_array, assert_object, assert_records
 
 from hashmarks.codemap.cache_locations import default_base_snapshot
 from hashmarks.codemap.evidence_profiles import PROFILE_NAMES
@@ -47,6 +47,12 @@ def _input_schema(contract: McpToolContract) -> dict[str, object]:
     if contract.name == "repository_intelligence_query":
         properties["surface_name"] = {"enum": list(QUERY_SURFACES)}
         properties["profile"] = {"enum": list(PROFILE_NAMES), "default": "compact"}
+    if contract.views:
+        properties["view"] = {
+            "type": "string",
+            "enum": list(contract.views),
+            "default": "normal",
+        }
     if len(contract.response_modes) > 1:
         properties["result_mode"] = {
             "type": "string",
@@ -252,6 +258,42 @@ def test_handoff_rejects_unqualified_catalog(
     mutation(value)
     with pytest.raises(HostGateError, match=message):
         _validate_observation(value)
+
+
+@pytest.mark.parametrize("name", ("task_evidence", "post_change"))
+@pytest.mark.parametrize(
+    ("drift", "message"),
+    (
+        ("missing", "view schema is unavailable"),
+        ("enum", "view enum differs"),
+        ("default", "view default differs"),
+        ("required", "view default is not omittable"),
+    ),
+)
+def test_handoff_rejects_missing_or_drifted_agent_view_selector(
+    name: str, drift: str, message: str
+) -> None:
+    # This is a new current-contract handoff, not requalification of an
+    # historical pinned receipt. The exact current catalog is required.
+    observation = _observation()
+    row = next(
+        row for row in assert_records(observation["tools"]) if row["name"] == name
+    )
+    schema = assert_object(row["input_schema"])
+    properties = assert_object(schema["properties"])
+    selector = assert_object(properties["view"])
+    if drift == "missing":
+        del properties["view"]
+    elif drift == "enum":
+        selector["enum"] = [
+            option for option in assert_array(selector["enum"]) if option != "agent"
+        ]
+    elif drift == "default":
+        selector["default"] = "agent"
+    else:
+        schema["required"] = ["view"]
+    with pytest.raises(HostGateError, match=rf"{name} {message}"):
+        _validate_observation(observation)
 
 
 @pytest.mark.host_mcp_sdk
