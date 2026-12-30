@@ -1,0 +1,27 @@
+import json, time, asyncio, hashlib, subprocess, os, sys
+from pathlib import Path
+from hashmarks.mcp_server import build_server
+from hashmarks.mcp_sdk_server import close_sdk_server
+# Usage: python SCRIPT TARGET COPIED_STATE INSTALLED_CLI OUTPUT_DIR
+# Caller chooses two available CPUs using taskset and must preserve workspace binding.
+target=Path(sys.argv[1]).resolve(); state=Path(sys.argv[2]).resolve(); hm=Path(sys.argv[3]).resolve(); root=Path(sys.argv[4]).resolve(); root.mkdir(parents=True,exist_ok=True)
+task='background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?'
+known='hashmarks/codemap/watch_continuity.py'
+(root/'verification-input.json').write_text(json.dumps({'surface_name':'verification-explanation','task':task,'member_path':'tests/test_codemap_watcher.py'}))
+(root/'freshness-input.json').write_text(json.dumps({'surface_name':'freshness','task':task,'changed_paths':[known]}))
+inputs={'find-general':('find',{'query':task,'limit':8}), 'find-keywords':('find',{'query':'watcher continuity','limit':8}), 'find-exact':('find',{'query':'watch_continuity','limit':8}), 'impact-known':('change_impact',{'task':task,'changed_paths':[known]}), 'initial-first-look':('task_evidence',{'task':task,'result_mode':'initial','view':'first_look'}), 'initial-agent-bound':('task_evidence',{'task':task,'result_mode':'initial','view':'agent','limit':8,'per_role':3,'token_budget':1200}), 'verification-query':('repository_intelligence_query',json.loads((root/'verification-input.json').read_text())), 'freshness-query':('repository_intelligence_query',json.loads((root/'freshness-input.json').read_text()))}
+async def main():
+ start=time.monotonic(); server=build_server(target,state_dir=state); print('server construction',time.monotonic()-start,flush=True)
+ records=[]
+ try:
+  catalog=await server.list_tools(); print('tools', [x.name for x in catalog],flush=True)
+  for i in range(2):
+   for name,(tool,args) in inputs.items():
+    start=time.monotonic(); result=await server.call_tool(tool,args); dt=time.monotonic()-start; raw=result.model_dump_json(by_alias=True).encode(); (root/f'sdk-{name}-{i}.json').write_bytes(raw)
+    t=''.join(c.text for c in result.content if getattr(c,'type','')=='text'); sc=result.structured_content; r={'surface':name,'mode':'native-sdk','trial':i,'seconds':round(dt,4),'bytes':len(raw),'text_bytes':len(t.encode()),'structured_bytes':len(json.dumps(sc,separators=(',',':')).encode()),'error':result.is_error,'sha256':hashlib.sha256(raw).hexdigest()}; records.append(r); print(r,flush=True); (root/'sdk-measures.json').write_text(json.dumps(records,indent=2))
+ finally: close_sdk_server(server)
+asyncio.run(main())
+# CLI bounded readable follow-up: run only for matched syntax configuration. A mismatched arm should stop after SDK results to avoid a second scope rebuild.
+if os.environ.get("SKIP_CLI_FOLLOWUP") == "1": sys.exit(0)
+for i in range(2):
+ cmd=[str(hm),'--workspace',str(target),'--state-dir',str(state),'task-evidence',task,'--result-mode','initial','--limit','8','--per-role','3','--budget','1200','--presentation','text']; start=time.monotonic(); p=subprocess.run(cmd,cwd=target,env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'},capture_output=True,timeout=180); dt=time.monotonic()-start; (root/f'cli-initial-bound-text-{i}.out').write_bytes(p.stdout); print({'surface':'initial-bound-text','seconds':round(dt,4),'bytes':len(p.stdout),'exit':p.returncode},flush=True)

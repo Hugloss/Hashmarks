@@ -1,0 +1,51 @@
+{
+  "schema": "hashmarks-chatgpt-cli-guidance-warm-setup.v1",
+  "source_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "method": "Four independently cloned clean checkouts; each serial hashmarks map sync under two CPU affinity, same installed native CLI and isolated state directory. Timer monotonic subprocess start to finish. No agent invocation or task query in setup; setup cost reported separately and not included in guided agent timing. Initial attempt did not launch CLI because /usr/bin/time was absent; all measurements below use same Python monotonic recorder.",
+  "rows": [
+    {
+      "arm": "guide-existing-low",
+      "elapsed_s": 56.104,
+      "exit": 0,
+      "stdout_bytes": 4760,
+      "stderr_bytes": 0,
+      "stdout_sha256": "549eab2e647c3d290e6ae86189f7b21a97b9e736b80992110536dcd2cc85bb20",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexed": 1924,
+      "generation": 1
+    },
+    {
+      "arm": "guide-short-low",
+      "elapsed_s": 61.155,
+      "exit": 0,
+      "stdout_bytes": 4763,
+      "stderr_bytes": 0,
+      "stdout_sha256": "6f1422100670f9819c6f41027be19184bbe06544968a03ec6860528ab38a2dc2",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexed": 1924,
+      "generation": 1
+    },
+    {
+      "arm": "guide-existing-high",
+      "elapsed_s": 56.19,
+      "exit": 0,
+      "stdout_bytes": 4762,
+      "stderr_bytes": 0,
+      "stdout_sha256": "0171aedd778002ffc3082062e966093ceb88d377cc4a6b6a896f5c90fd92981a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexed": 1924,
+      "generation": 1
+    },
+    {
+      "arm": "guide-short-high",
+      "elapsed_s": 59.451,
+      "exit": 0,
+      "stdout_bytes": 4764,
+      "stderr_bytes": 0,
+      "stdout_sha256": "1358461964a7cb2a14bdd71c88e6400149ebd8630f20b1c41fdd13e1e1b929c7",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "indexed": 1924,
+      "generation": 1
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "verification": {
+    "surface_name": "verification-explanation",
+    "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+    "member_path": "tests/test_codemap_watcher.py"
+  },
+  "freshness": {
+    "surface_name": "freshness",
+    "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+    "changed_paths": [
+      "hashmarks/codemap/watch_continuity.py"
+    ]
+  }
+}
