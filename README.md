@@ -622,7 +622,7 @@ Run `hashmarks --help` for the complete command surface.
 | `repository-declarations --make-path Makefile` | Observe explicitly selected first-party declarations; shell and Python/uv manifest selectors are also available |
 | `deps QUERY` / `refs QUERY` | Inspect static dependency/reference evidence |
 | `affected PATH` | Reverse change impact from repository relationships |
-| `tests QUERY` | Structurally related verification surfaces |
+| `tests QUERY` | Bounded ordered test-navigation evidence; `--result-mode default` retains the full v1 path list |
 | `structural-locality PATH::QUALNAME` | Fresh bounded structural-locality facts for one exact symbol |
 | `navigation-profile [PATH::QUALNAME ...]` | Compare selected symbols or use `--path src --limit 5` for the longest indexed functions. Add `--diagnostics` for costs and `--table` for a terminal summary. |
 | `structural-locality-delta --before A --after B` | Compare two locality packets without deciding whether the tradeoff is good |

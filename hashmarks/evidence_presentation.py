@@ -1102,7 +1102,7 @@ def _impact(
         p.field(
             surfaces,
             key,
-            "verification" if key == "tests" else "relationship",
+            "verification" if key in {"tests", "verification"} else "relationship",
             (*ref, "surfaces"),
             ctx,
         )
