@@ -589,3 +589,216 @@ passed. [Receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualificat
 records this independent control and the 96 affected test passes.
 This is integration qualification only, not a latency or agent-token
 measurement and not an implementation of #790.
+
+## Bounded existing syntax-tree retention experiment (#790)
+
+This independent, model-free experiment follows the causal repeat proof
+in #782. It measures **only** the existing
+`hashmarks/python_ast_cache.py::_SourceTrees` entry capacity under its
+unchanged 8 MiB retained-source-byte ceiling. The production default is
+still 32. The 64 and 128 trial choices are benchmark-process overrides
+of that one existing constant, not a new cache, a changed source or
+retrieval bound, a freshness shortcut or a shipped default. No numeric
+agent target, model comparison, agent time or token claim is made.
+Product promotion remains subject to applicable #720 targets and
+separate verified cost/accuracy economics.
+
+The installed non-editable producer is Hashmarks 0.39.1 at
+`0239889785812513193929f41091bcf65a8352ca` (tree
+`a34fc4bb2bd09c8c2297da94c75dec2917c304c4`), Python 3.14.8, MCP 2.2.0,
+tree-sitter 0.26.0, language pack 0.13.0; unchanged lock SHA-256
+`7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7`.
+The two clean independent public checkouts retain exactly the
+#775/#782 observed corpus identities: current
+`cd0fc18eca26c691fba5d0fa708ac6d30b385b48` / tree
+`692f8b69458d098e076e89a5b553af227e23a786`, historical
+`993c2f6e407f65dd2567a1aa747f94938a8f2aaa` / tree
+`aacaaa488bef0d19b046bfa80a77f531df7f0b1c`. Task and bounds are identical
+to prior studies. The measured producer differs from those earlier
+experiments; none of their timing or evidence is repinned.
+
+### Existing owner and experiment method
+
+The existing `python_ast_session` establishes a disposable tree scope.
+`parse_python_ast` keys admitted text by exact grammar and text;
+`_SourceTrees.get` can reuse a retained immutable tree or a matching
+already parsed snapshot. Only an actual miss invokes
+`_parse_uncached`. Retention obeys both entry and byte limits, and
+session exit clears the trees. Source reads, filesystem checks,
+grammar selection, live digests, parser/visibility admission and
+qualification remain independently owned by their existing callers.
+A larger in-session tree cache never supplies a live source check or
+durable repository fact.
+
+The benchmark candidates override only `_MAX_SOURCE_TREES` in the
+installed producer process. The 8 MiB byte ceiling is unchanged.
+The [native capacity driver](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-retention-native-790.py.txt),
+[balanced screen runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-retention-run-790.py.txt),
+[confirmation runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-retention-confirm-790.py.txt),
+[owner/negative controls](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-retention-controls-790.py.txt)
+and [analyzer](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-retention-analyze-790.py.txt)
+are repository-only. [All raw receipts and manifest](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/task-evidence-retention-790)
+include exact producer, capacity, captured native packet/stdout, timing,
+process resource, memory, parse and retention observations; no rejected
+trial is removed. Synthetic smoke established exact packet parity at
+all three choices before measuring.
+
+Every process inherits exactly two CPU cores (actual [6, 7]); host load
+is recorded but exclusivity and OS page-cache flushing are not assumed.
+Two map seed initializations use native `map sync` with isolated
+HOME/cache/state outside the clean corpus; they index 1829 and 1712 files,
+zero parse errors. For each capacity, the screen copies all state/cache
+files from its corpus's prebuilt seed, verifies the complete relative
+file-size/SHA-256 inventory byte-for-byte, and confirms the existing
+verification-reference store is absent before the first task. The
+first light full call is therefore **warm map, cold reference/syntax
+state, fresh process**, not a cold map. Two balanced fresh-process
+warm-light repeats follow the warmed reference store, then a distinct
+profile experiment. No candidate inherits another candidate's state.
+
+Light mode changes only the bound and runs actual installed native CLI
+`main`. Its wall time is parent-observed including process startup;
+CPU and peak RSS are measured by actual child
+`resource.getrusage(RUSAGE_SELF)` (Linux KiB). Profile mode instead
+enables the existing native `observe_parse_costs` within the actual
+scope and observes actual post-retention state: entry evictions, entry
+and byte pressure, peak source bytes and a weak-key measured AST
+structural proxy (sum of AST objects, dictionaries and list
+containers retained by the existing cache; scalar payloads excluded,
+shared singleton nodes may be counted twice). This is not exact total
+AST memory or RSS. Light actual process RSS is the independent peak
+memory control; profile wall and RSS include diagnostic work and are
+not used for speed comparisons. Each scope's native diagnostic
+classifies repeated grammar/bytes keys, unlike #782 which also
+distinguished path and AST-result identities. The earlier baseline's
+actual 599/565 misses are reproduced here.
+
+Native official SDK stdio follows in the warmed state, calling normal
+initial (omitted mode), explicit full and opt-in agent initial. The
+client records actual per-call wall; server exits orderly and records
+its **own** self CPU and peak RSS for the entire three-call session,
+not invented per-call server memory. The structured agent envelope
+wraps its unchanged native initial result, and its next reference
+matches the native full evidence identity. No model or host-visible
+output/token inference.
+
+Reproduction, for each corpus (`LABEL=current|historical`, unmodified
+public clones; `P` installed producer checkout):
+
+```sh
+SEED="$RECEIPTS/$LABEL/seed"
+mkdir -p "$SEED/cache"
+HOME="$SEED" USERPROFILE="$SEED" XDG_CACHE_HOME="$SEED/cache" \
+LOCALAPPDATA="$SEED/cache" HASHMARKS_NO_UPDATE_CHECK=1 \
+PYTHONDONTWRITEBYTECODE=1 taskset -c 6,7 "$P/.venv/bin/hashmarks" \
+  --workspace "$CORPUS" --state-dir "$SEED/state" --timeout 300 \
+  map sync >"$SEED/map-sync.stdout"
+taskset -c 6,7 "$P/.venv/bin/python" -I "$SCREEN_RUNNER" \
+  "$P" "$NATIVE_DRIVER" "$RECEIPTS" "$CORPUS" "$LABEL"
+```
+
+The runner uses the same short task, 20 candidates, three per role,
+1536 token budget and ordinary native result modes. Cold-map
+confirmation and profile repeat are in the separate confirmation
+runner; see its recorded cases. Run the analyzer with the same
+installed package to recompute the receipt summary. The source bytes
+ceiling and original grammar, parser and data checks are unchanged.
+
+### Identical-seed screen: CPU, time, process memory
+
+Time is seconds; peak RSS is KiB. Only light cases are timing
+comparisons. The individual same-state cold-reference observation
+does not establish a robust cold-start speedup.
+
+| Corpus / cap | Cold-reference wall / CPU / RSS | Warm 1 wall / CPU / RSS | Warm 2 wall / CPU / RSS |
+| --- | ---: | ---: | ---: |
+| Current 32 | 23.896 / 23.538 / 179952 | 10.617 / 10.294 / 194220 | 9.711 / 9.383 / 194300 |
+| Current 64 | 22.547 / 22.034 / 199080 | 9.291 / 8.975 / 215592 | 8.170 / 7.774 / 215688 |
+| Current 128 | 22.555 / 22.127 / 234812 | 8.536 / 8.209 / 248476 | 8.784 / 8.476 / 248464 |
+| Historical 32 | 21.203 / 20.664 / 177296 | 10.122 / 9.835 / 187404 | 9.941 / 9.625 / 187408 |
+| Historical 64 | 20.800 / 20.352 / 207276 | 8.858 / 8.415 / 203432 | 8.395 / 8.113 / 203588 |
+| Historical 128 | 21.221 / 20.662 / 248332 | 7.702 / 7.401 / 237284 | 8.417 / 8.082 / 237656 |
+
+Descriptive two-repeat warm medians: 64 lowers current/historical
+wall by about 14.1%/14.0%, with median peak process RSS higher by
+11.0%/8.6%. 128 lowers wall by 14.8%/19.7% while increasing RSS by
+27.9%/26.7%. All four 64 warm observations improve against their
+respective baseline replicate; 128 also improves all four but offers
+little additional current median improvement at much higher memory.
+The historical cold-reference timings are nearly neutral (including
+128 slightly slower); cold-reference memory increases at both larger
+choices. These are native task costs, not total coding-agent runtime.
+
+| Corpus / cap | SDK initial | SDK full | SDK agent initial | Server CPU / own peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Current 32 | 10.806 | 9.471 | 10.001 | 31.397 / 249704 |
+| Current 64 | 9.969 | 9.183 | 8.466 | 29.173 / 267100 |
+| Current 128 | 7.260 | 6.790 | 7.326 | 22.571 / 309948 |
+| Historical 32 | 10.705 | 12.446 | 11.484 | 36.294 / 240980 |
+| Historical 64 | 9.732 | 8.037 | 7.990 | 27.251 / 259756 |
+| Historical 128 | 8.126 | 7.103 | 7.897 | 24.531 / 308524 |
+
+SDK observations are a single three-call sequence per choice and
+corpus, not a randomized agent study or per-call RSS measurement.
+64 raises actual native server peak RSS about 7–8%; 128 raises it
+about 24–28%, with stronger observed native-session throughput.
+Thus 128 remains a measured speed/memory tradeoff, not a strictly
+dominated candidate or automatic default. Host load, process warmup
+and exact sequence are preserved rather than used to invent a
+statistical certainty.
+
+### Existing native parse diagnostics and retained memory
+
+The distinct warm profile uses unchanged native counters plus actual
+retention observation; profile timings are not the light median
+above. Source/AST byte figures are bytes, not RSS.
+
+| Corpus / cap | Native hits | Actual misses / repeated | Evicted entries | Peak retained source bytes | Peak AST structure proxy bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Current 32 | 158 | 599 / 265 | 567 | 938899 | 32368216 |
+| Current 64 | 288 | 469 / 135 | 405 | 1479386 | 51417400 |
+| Current 128 | 379 | 378 / 44 | 250 | 2475706 | 87074200 |
+| Historical 32 | 170 | 565 / 252 | 533 | 897681 | 31074840 |
+| Historical 64 | 306 | 429 / 116 | 365 | 1417252 | 49553216 |
+| Historical 128 | 395 | 340 / 27 | 212 | 2491011 | 87256680 |
+
+Total native parse lookups are unchanged (757 current, 735 historical).
+The actual work decrease is 64: 21.7% / 24.1% misses eliminated;
+128: 36.9% / 39.8%. No byte pressure, oversized source skip or
+unexpected existing-key retention occurred on these real corpora;
+entry pressure is the observed mechanism. Source bytes remain below
+the existing 8 MiB ceiling at all choices, but actual AST structures
+are much larger than source bytes, explaining why the memory
+qualification must not use that ceiling alone. The 128 profile leaves
+only 44/27 repeated native grammar-byte misses, indicating diminishing
+opportunity without larger memory costs. Do not extrapolate to
+arbitrary larger caps.
+
+### Native correctness and negative controls
+
+On each corpus, every cold-reference, warm-light and profile full
+packet across all choices is object-identical. Native CLI decoded
+initial equals native SDK normal initial, and the opt-in agent
+envelope contains the exact native initial and retained reference
+identity; native SDK full is object-identical to CLI full. Current
+full identity
+`sha256:43c31eaa4bf44243caeb53a8b68a6ae8781c83b9409c06a2ee4cb1d6aee60e976`,
+historical
+`sha256:4179e9be9461c13d84ccaaa40261f064f03e86d3c3da5bed180c4e689db51ecf`.
+The owner ambiguity, known omission bounds, negative authority and
+unknown freshness remain exactly equal within each corpus; no ranking
+or result-mode change. Both observed corpora remain clean.
+
+Capacity-specific authored negative controls exercise actual native
+parse reuse, entry eviction, nested scope reuse, disposal, real 8 MiB
+byte-pressure eviction and an over-ceiling source that parses but does
+not retain. Each choice separately passes 184/184 existing focused
+tests (552 total): exact source reuse, same-size/restored-mtime edit,
+atomic replace and concurrent read race, invalid/recreated source,
+grammar/parser/config/visibility transitions, freshness convergence,
+reference-cache persistence/misbound rows, ownership reuse and
+ambiguity/negative-evidence bounds, source-policy refresh, native MCP
+interop and agent envelope continuity. Receipt files preserve each
+actual control outcome; none are silently relaxed to fit an override.
+
+**Checkpoint:** true cold-map and independent profile confirmation in progress; no final decision yet.
