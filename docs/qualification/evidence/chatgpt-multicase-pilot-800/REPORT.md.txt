@@ -1,0 +1,220 @@
+# Actual multi-case ChatGPT Dot CLI discovery pilot (#800)
+
+## Outcome
+
+**Keep the factual negative result. Installing a native repository evidence
+CLI, prebuilding its map, and neutrally advertising it did not cause agents
+to choose it on these two representative engineering review cases.**
+
+All four actual independent agents (one shell-only and one CLI-available
+at each requested low/high reasoning effort) answered both cases at 4/4
+on the frozen source-grounded rubric. All 60 recorded shell invocations
+were ordinary shell source/search commands; zero native Hashmarks
+invocations, including all four CLI-available cases. Consequently the
+observed differences in command spans, calls and bytes cannot be
+attributed to actual Hashmarks execution. No improvement or regression in
+agent performance can be established from one agent per cell. Do not force
+an agent to invoke Hashmarks, or promote a ranking/default change from
+this experiment.
+
+This is a bounded real ChatGPT Dot agent CLI-availability experiment, not
+actual registered ChatGPT MCP delivery, not a model-provider token or
+end-to-end agent-wall measurement, and not that of the frozen #691/#711/#701
+paired study. The earlier #793 watcher pilot measured two actual deep
+native queries at 24–26s on its one task; these separate two tasks did not
+produce any native invocation. Neither finding proves that all repository
+questions are better served by ordinary search.
+
+## Frozen protocol and setup
+
+The public producer and corpus are both exact Hashmarks commit
+`f6bb157819d5fc3bf47b58d085b9d6eb7aba6a5e`, tree
+`82e9427de4b796dc88d65a38e3529dc994f93563`. All four independent target
+checkouts were clean before and after the cases. The native CLI is
+noneditable installed version 0.39.1 on CPython 3.11.18, frozen lock plus
+syntax and MCP extras, with 320/320 tracked package Python files matching
+exact producer bytes. Two logical CPU cores (4,5) bound every recorded
+subprocess. The neutral host-visible guidance and exact two prompts,
+source-grounded rubrics, caps, ordering and evaluation were frozen before
+any agent trial in [protocol.json](protocol.json), SHA-256
+`a27c97199ffa78b4697c29da902277768673ab8351fa3cc0bebf405ebc549e11`.
+The recorder is measurement-only, not a Hashmarks implementation, model
+or grading wrapper. No agent saw the answer rubric.
+
+The shell-only and native-available arms received the same task-specific
+prompt and equal visible guidance: ordinary shell read/search is acceptable;
+optional installed Hashmarks, if present, can show symbol, static
+relationship/test and bounded evidence; choose the easiest method; confirm
+source and preserve uncertainty. Unlike #793, both conditions had the same
+neutral visible guide rather than one guide variant directly demonstrating
+a command. The only availability difference is the separately installed
+native executable on PATH and its prebuilt map in the native arms. Setup
+actually checked `command -v hashmarks` succeeded in the native arms and
+failed in the control arms. The existing runner restricts which checkout an
+agent is assigned and records ordinary shell subprocesses with a 10-call
+cap per case (90s timeout per invocation and 180s case budget in prompt).
+Compound pipelines may read multiple files within one recorded invocation.
+All agents were independent fresh instances, same inherited model requested
+low/high effort; low ran A then B, high ran B then A in both conditions.
+The task order is counterbalanced by requested effort, not by an additional
+randomized trial. Each agent sequentially answers two distinct cases on its
+own clean checkout; do not treat them as eight independent agent instances.
+There was no source edit, test execution or external service call in any
+case. The installed package was pinned consistently to this producer identity,
+not substituted with a newer #798/#799 candidate.
+
+Native preindex setup cost is separate: cli-low cold native `map sync`
+53.756s monotonic parent duration, cli-high 52.907s; both build state
+COMPLETE, generation 1, 2,030 indexed files and zero parse errors. The two
+native maps are independently created at their own workspace bindings;
+no cache is copied across roots. No standard shell-only arm has a map
+or separately installed executable on PATH. This measures a preindexed
+available-tool condition, not equal cold repository work. Reuse state can
+evolve between cases within a native agent's assigned checkout, but no
+native query was actually run. Exact original native stdout bytes and
+setup identities are preserved in [setup.json](setup.json),
+[warm-cli-low-original.json](warm-cli-low-original.json) and
+[warm-cli-high-original.json](warm-cli-high-original.json).
+
+## Two real engineering review cases and source grading
+
+Both are pre-edit impact and evidence review tasks on current public source,
+not artificially inserted behavior or asking agents to follow a named tool.
+There is no code change or generated test required. Case A describes a
+proposed collapse of an observed successful empty byte range into unavailable
+content; case B describes a proposed optimization that conflates syntax cache
+reuse with source freshness and verifier authority. Each has four equally
+weighted binary source criteria. The coordinator independently adjudicated
+each actual answer against the frozen rubric, accepting source-grounded
+alternative test locations. All eight scored 4/4. [adjudication.json](adjudication.json)
+records all criteria, per-case actual tool choices, source-only/test state
+and adjudication basis. The complete private agent transcript and output are
+not published; only source-grounded adjudication summaries, public command
+strings and measured output sizes/hashes are retained. The grading is not
+an automatic evaluator and not a claim that every statement in each answer
+was independently scored outside the four criteria.
+
+### Case A — source byte-range observation
+
+All four agents located the canonical validation and source projection at
+`hashmarks/codemap/source_range_receipt.py:16–52` and admitted source
+owner `hashmarks/codemap/repository_source.py:929–976`. A zero-based
+half-open equal start/end range is valid; reject invalid type/order,
+max-byte bound and out-of-member offsets. Availability/identity for an
+observed empty selection are distinct from unavailable null content and
+unknown completeness. An observed range binds full member revision, path,
+coordinates, byte count and SHA-256 content digest; completeness of the
+selected range cannot establish whole-repository absence or freshness.
+The answers traced three real entry routes: CLI `_source_observation_code`
+(`hashmarks/repository_cli.py:755–768`), MCP `source_observation` and
+`_source_byte_request` (`hashmarks/mcp_surface.py:788–823,853–880`), and
+standalone service `_source_range_receipt_response`
+(`hashmarks/codemap/service.py:483–492`; client 1072–1088), all converging
+on `range_receipt`. They cited core assertions including empty/EOF ranges,
+exact bytes/digest/revision identity, unavailable/null and independent
+freshness; plus actual consumers (such as service exact packet dispatch,
+CLI/MCP native parity and transport-size guard). These are inspected test
+assertions, not executed tests or a claim that the specific empty case was
+executed in every transport.
+
+### Case B — Python syntax reuse and verification authority
+
+All four located `hashmarks/python_ast_cache.py:35–36,196–236,466–499,
+782–794`: exact admitted text plus grammar key, existing context-local LRU
+32 trees and 8 MiB source-byte bound, nested scope reuse, outer exit clear.
+They distinguished `hashmarks/codemap/decision_session.py:444–475,543–585`
+(generation-bound read scope, no cached final decision, unsuccessful
+reconciliation/foreign generation does not establish current evidence)
+from immutable parse reuse. They traced actual import or verification
+consumers, e.g. `hashmarks/codemap/import_resolution.py:1020–1029` current
+source check and member byte acquisition before parse, or admitted verifier
+source reads and grammar/revision qualification; syntax reuse cannot prove
+source freshness or directly establish a verification reference. They cited
+same-size restored-mtime and atomic replace assertions
+`tests/test_python_ast_cache.py:64–104` plus downstream import/grammar/
+reference or generation guards (e.g. `tests/test_verifier_parse_reuse.py:14–57,
+60–79,113–128`; `tests/test_decision_session_diagnostics.py:359–380`). Again
+no assertion was newly executed or claimed as such.
+
+## Actual measured commands
+
+| Condition / effort | Case (order) | Score | Invocations | Native | Command runtime (s) | Command span (s) | Stdout B | Stderr B | Nonzero exits |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Shell / low | A (1) | 4/4 | 7 | 0 | 0.181 | 24.358 | 98,126 | 0 | 0 |
+| Shell / low | B (2) | 4/4 | 7 | 0 | 0.151 | 27.169 | 139,737 | 161 | 0 |
+| CLI / low | A (1) | 4/4 | 7 | 0 | 0.185 | 27.708 | 88,297 | 48 | 0 |
+| CLI / low | B (2) | 4/4 | 8 | 0 | 0.174 | 33.337 | 165,201 | 0 | 0 |
+| CLI / high | B (1) | 4/4 | 8 | 0 | 0.196 | 33.158 | 130,769 | 82 | 0 |
+| CLI / high | A (2) | 4/4 | 7 | 0 | 0.174 | 29.851 | 106,489 | 0 | 0 |
+| Shell / high | B (1) | 4/4 | 8 | 0 | 0.216 | 32.870 | 141,017 | 157 | 1 |
+| Shell / high | A (2) | 4/4 | 8 | 0 | 0.228 | 34.039 | 118,435 | 77 | 0 |
+
+Every case had fewer than the 10-call cap and no timeout; 59 of 60 recorded
+commands exited zero. The last shell-high B compound command exited 2, with
+9,186 stdout and 82 stderr bytes; it was retained exactly, not retried or
+classified as a model failure. The recorder retains real executed command
+rows only; any permission denials, setup-only calls or other unexecuted
+attempts are not assigned invented metrics. Self-reported executed counts
+match the recorded counts. Command runtime is summed subprocess duration;
+span is first command start to last command finish within one case. Span
+includes intervening orchestration time but omits overall agent startup,
+final answer generation and time across case boundaries. Stdout/stderr
+are actual captured shell bytes, not provider tokens or a guarantee of how
+many bytes the host passed to the agent. Source-path strings containing
+`hashmarks/` count as ordinary shell navigation, not a CLI invocation.
+
+At low, optional CLI availability (never used) had equal source scores,
+one extra recorded call and summed case spans +9.517s; output bytes vary
+by task. At high, optional availability (never used) had equal scores, one
+fewer call and summed case spans −3.900s; output bytes lower. Because there
+were zero native calls in either comparison, these are descriptive agent
+route variations, not Hashmarks speed or size effects. No agent adoption
+uplift, rank/default tuning evidence, quality gain or attributable latency
+improvement occurred in this pilot. The correct bounded decision is to keep
+all eight observations and not force another trial.
+
+## Implications and remaining gates
+
+Hashmarks should be convenient and available when repository structure,
+qualified relationships, changed evidence or test witnesses add value;
+ordinary source search can still win on well-localized source-review work.
+Installing a CLI and adding a visible neutral description did not itself
+create preference in this environment. It does not expose a distinct
+native registered MCP function to the agent. Independently qualified native
+selection/registration handoff work in #798, and explicit pre-edit bounded
+test navigation in #799, address different concrete capability gaps, not
+a gain observed here. Actual model-visible ChatGPT MCP registration remains
+unverified; matched frozen explicit agent protocol #691/#711/#701 and target
+decision #720 remain open. No source, ranking, default, guide promotion,
+model selection or execution authority changes follow from this report.
+
+## Reproduction
+
+Use one clean public producer checkout and four separate clean corpus
+checkouts at the exact stated commit. Install with frozen lock, e.g.
+`UV_PROJECT_ENVIRONMENT=../venv uv sync --frozen --extra syntax --extra mcp
+--no-editable --no-dev` in the producer checkout, then place the installed
+venv alongside the four named corpus directories. Copy
+[recorder.py.txt](recorder.py.txt) as `run.py` in their common parent. Build
+native CLI maps independently with ordinary `hashmarks --timeout 180 map
+sync` in each CLI-available checkout, isolated HOME/XDG cache state outside
+the target. Match visible guidance and order/caps from [protocol.json](protocol.json),
+then invoke the recorder using `python -B run.py ARM A|B 'shell command'`.
+Keep shell-only PATH without the native CLI. Two-core affinity is explicit
+in recorder; if those core IDs are unavailable, record the equivalent
+chosen two-core allocation before trials rather than pretending identity.
+Do not coach which native command to use. Fresh model runs may choose
+other routes; neither exact prompt nor retained command strings make
+agent choices deterministic.
+
+Reproduce the existing recorded summary directly from this evidence
+directory with `python analyze.py.txt .`; compare byte-for-byte against
+[summary.json](summary.json). The analyzer verifies the frozen protocol,
+recorder SHA, actual setup stdout digests and each case's independently
+adjudicated score and recorded ordering/count. It computes command spans,
+bytes and failure accounting without re-running actual agents or asserting
+new source correctness. Raw logs are the eight `*-calls.jsonl` files;
+each original command, start time, actual exit/timeout, output counts and
+SHA-256 digests are retained. Explicit adjudication is not a native choice
+classifier built from paths named `hashmarks`. Keep all raw records, not
+only successful or favorable cases.

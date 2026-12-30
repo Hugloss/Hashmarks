@@ -1,0 +1,67 @@
+"""Recompute public measurement summary from the frozen protocol and actual recorder logs."""
+from __future__ import annotations
+
+import datetime
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
+
+
+def digest(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def analyze() -> dict[str, object]:
+    setup = json.loads((ROOT / "setup.json").read_text())
+    protocol = json.loads((ROOT / "protocol.json").read_text())
+    assert digest(ROOT / "protocol.json") == setup["protocol_sha256"]
+    assert digest(ROOT / "recorder.py.txt") == setup["recorder_sha256"]
+    scores = json.loads((ROOT / "adjudication.json").read_text())
+    rows = []
+    hashes = {}
+    for arm in ("shell-low", "cli-low", "cli-high", "shell-high"):
+        order = ("A", "B") if arm.endswith("low") else ("B", "A")
+        previous_end = None
+        for case in order:
+            path = ROOT / f"{arm}-{case}-calls.jsonl"
+            hashes[path.name] = digest(path)
+            logs = [json.loads(line) for line in path.read_text().splitlines()]
+            assert 0 < len(logs) <= 10
+            assert all(row["arm"] == arm and row["case"] == case for row in logs)
+            first = datetime.datetime.fromisoformat(logs[0]["start_utc"])
+            last = datetime.datetime.fromisoformat(logs[-1]["start_utc"])
+            end = last + datetime.timedelta(milliseconds=logs[-1]["duration_ms"])
+            if previous_end is not None:
+                assert first >= previous_end
+            previous_end = end
+            # Native-use classification is the independently adjudicated actual
+            # command choice, NOT the presence of 'hashmarks/' in source paths.
+            score = scores[arm][case]
+            assert score["calls"] == len(logs)
+            assert set(score["criteria"]) == {item["id"] for item in protocol["cases"][case]["rubric"]}
+            assert all(v in (0, 1) for v in score["criteria"].values())
+            rows.append({
+                "arm": arm,
+                "case": case,
+                "score_out_of_4": sum(score["criteria"].values()),
+                "native_calls": score["native_calls"],
+                "calls": len(logs),
+                "exit_nonzero": sum(row["exit"] != 0 for row in logs),
+                "timeouts": sum(row["timed_out"] for row in logs),
+                "command_runtime_ms": round(sum(row["duration_ms"] for row in logs), 2),
+                "command_span_seconds": round((end - first).total_seconds(), 3),
+                "stdout_bytes": sum(row["stdout_bytes"] for row in logs),
+                "stderr_bytes": sum(row["stderr_bytes"] for row in logs),
+            })
+    for arm in ("cli-low", "cli-high"):
+        path = ROOT / f"warm-{arm}-original.json"
+        assert digest(path) == setup["arms"][arm]["cold_map_setup"]["stdout_sha256"]
+        hashes[path.name] = digest(path)
+    return {"schema":"hashmarks.chatgpt-dot-multicase-summary.v1", "cases":rows, "measurement_hashes":hashes}
+
+
+if __name__ == "__main__":
+    print(json.dumps(analyze(), indent=2, sort_keys=True))
