@@ -1,4 +1,5 @@
 import tarfile
+import tomllib
 import zipfile
 from pathlib import Path
 
@@ -43,26 +44,13 @@ def test_build_backend_rejects_runtime_version_mismatch(
 
 def test_build_metadata_exposes_public_release_metadata() -> None:
     metadata = hashmarks_build._metadata_bytes().decode("utf-8")
-    assert (
-        "Summary: Local repository intelligence and a read-only MCP server for coding agents:"
-        in metadata
-    )
-    keyword_line = next(
-        line for line in metadata.splitlines() if line.startswith("Keywords: ")
-    )
-    keywords = set(keyword_line.removeprefix("Keywords: ").split(","))
-    assert {
-        "repository-intelligence",
-        "mcp",
-        "mcp-server",
-        "model-context-protocol",
-        "coding-agents",
-        "codebase-search",
-        "code-navigation",
-        "change-impact",
-        "impact-analysis",
-        "dependency-analysis",
-    } <= keywords
+    with (hashmarks_build.ROOT / "pyproject.toml").open("rb") as source:
+        project = tomllib.load(source)["project"]
+    headers = metadata.split("\n\n", 1)[0].splitlines()
+    assert f"Summary: {project['description']}" in headers
+    keyword_line = next(line for line in headers if line.startswith("Keywords: "))
+    keywords = keyword_line.removeprefix("Keywords: ").split(",")
+    assert sorted(keywords) == sorted(project["keywords"])
     assert "Classifier: Programming Language :: Python :: 3.11" in metadata
     assert "Classifier: Programming Language :: Python :: 3.14" in metadata
     assert "Classifier: Typing :: Typed" in metadata

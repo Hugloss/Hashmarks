@@ -5,9 +5,7 @@ All S1–S6 requirements are fulfilled; see
 [`STABILIZATION_REPORT.md`](../qualification/STABILIZATION_REPORT.md) for exact
 source identities, 4,995 passing cases, full quality gates, the three public
 workflows and 1,109 required witnesses. Broad backend 5/5 remains deferred.
-This is the active delivery plan. It supersedes the exhaustive completion gates
-in `CANONICAL_COMPONENT_REWRITE_PLAN.md`; that document retains implementation
-history, design rationale and the later twenty-capability research backlog.
+See [component boundaries](CANONICAL_COMPONENT_REWRITE_PLAN.md) for the separate twenty-capability research criteria.
 
 Completion means **stabilization complete**, never backend 5/5 qualified.
 The backend matrix, its population minima, review flags and historical results

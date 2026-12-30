@@ -1,11 +1,6 @@
 # Backend E2E campaign
 
-**Development sequencing:** the active
-[canonical component rewrite](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md)
-comes first, with breaking Python APIs and explicit owners. Implementation is
-in progress under the user's explicit instruction.
-This broad campaign is retained as follow-on research qualification; its
-unchanged all-capability requirements do not gate each owner-sized repair.
+Use the [evaluation criteria](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) for a full campaign. Verify individual repairs at their owners.
 
 This is Hashmarks development qualification, not product execution or
 certification authority. The target is independently supported 5/5 evidence

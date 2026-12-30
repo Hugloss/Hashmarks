@@ -54,8 +54,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [Navigation and voluntary MCP use](plans/ISSUE_CLOSURE_PLAN.md) — measurement limits and open questions for #577 and #289.
 - [`plans/HASHMARKS_EVIDENCE_QUALITY_REQUIREMENTS.md`](plans/HASHMARKS_EVIDENCE_QUALITY_REQUIREMENTS.md) — proposed headless evidence-quality improvements, bounded acceptance scenarios and consumer handoff; no Pierre integration or presentation work.
 - [`plans/STABILIZATION_PLAN.md`](plans/STABILIZATION_PLAN.md) — completed finite delivery: canonical ownership, current typing/regressions, representative public evidence and an advisory response-size target.
-- [`plans/CANONICAL_COMPONENT_REWRITE_PLAN.md`](plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) — completed component rewrite design/history and separately deferred broad 5/5 qualification; start implementation work from the current maintainer guide and owner contracts.
-- [`plans/CANONICAL_OWNER_CONSOLIDATION_PLAN.md`](plans/CANONICAL_OWNER_CONSOLIDATION_PLAN.md) — superseded bounded owner-consolidation plan and source-binding/cache repair background.
+- [Component boundaries and evaluation](plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) — ownership, API changes and the deferred research criteria.
 - [`plans/HM_OBS_REPOSITORY_EVIDENCE_OWNER_CENSUS.md`](plans/HM_OBS_REPOSITORY_EVIDENCE_OWNER_CENSUS.md) — diagnostic-to-repository canonical owners, focused baseline, local regressions and standalone follow-on bundles.
 - [`plans/HASHMARKS_TOCTOU_EVIDENCE_DISCOVERY_PLAN.md`](plans/HASHMARKS_TOCTOU_EVIDENCE_DISCOVERY_PLAN.md) — filesystem check/use implementation and required native/reference/external qualification.
 - [`plans/COMPETITOR_EVIDENCE_CONSOLIDATED.md`](plans/COMPETITOR_EVIDENCE_CONSOLIDATED.md) — single-PR admission and implementation checklist for competitor-inspired repository evidence.

@@ -1,10 +1,6 @@
 # Backend E2E qualification
 
-The current architecture handoff is the active
-[canonical component rewrite](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md),
-with breaking Python APIs and explicit owners. Implementation is in progress under the user’s explicit instruction.
-The broader qualification definition below remains intact for later research;
-it is not the completion criterion for every bounded architecture subgoal.
+Apply the [component contracts](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) when evaluating named operations. The full campaign applies only to a backend qualification claim.
 
 The target is defensible **5/5 Local E2E evidence for all twenty backend
 capabilities**. Expected value is a separate audit judgment. A coverage rating

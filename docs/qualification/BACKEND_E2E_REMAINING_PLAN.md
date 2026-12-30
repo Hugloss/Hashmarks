@@ -32,22 +32,7 @@ CLI/MCP proof and 1,109/1,109 required witnesses. Actual maximum reply size is
 6,131 estimated tokens, retained as an advisory improvement item. Do not resume
 this research backlog automatically or claim all twenty capabilities at 5/5.
 
-The current implementation handoff is
-[Canonical component rewrite](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md).
-The user authorizes a breaking Python API and removal of compatibility paths.
-The stabilization delivery is complete under the user's revised scope. Earlier
-source-binding/cache/source-read/manifest/metadata repairs are implemented.
-All 23 canonical component owners are implemented; CodeMap now owns composition
-and resource lifetime. All 95 public operations in the frozen rewrite baseline
-map to current named component operations, with no retired root callables.
-Current full configured Ty and Pyright pass. This is implementation and scoped
-proof, not complete architecture acceptance or backend 5/5 qualification.
-S1–S6 in the stabilization plan qualify current deterministic membership,
-the fixed representative public set, quality gates and source artifact/report.
-Full per-private-stage correspondence/locality and broad qualification below are
-deferred. Do not restart CR-02 or relabel historical reports with the current
-observer. Earlier "next" instructions below retain their historical/research
-scope and do not override the active stabilization finish line.
+Keep observations tied to the revision that produced them. Use [the current component boundaries](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) when testing a new candidate.
 
 The CR-41 checkpoint now qualifies default-provider and cached-yield initial
 source facts on one extracted candidate: 264 affected and 179 unchanged
