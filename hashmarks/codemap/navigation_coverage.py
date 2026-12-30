@@ -7,18 +7,11 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.records import EvidenceVisibility
 
-from .parsers import (
-    GO_PARSER,
-    JAVA_PARSER,
-    NODE_PARSER,
-    PYTHON_PARSER,
-    RUST_PARSER,
-    SQL_PARSER,
-    parser_id,
-)
+from .parsers import PYTHON_PARSER, declaration_basis, parser_id
 from .providers import TreeSitterRangeProvider
 
 if TYPE_CHECKING:
+    from .providers import SourceRangeProvider
     from .structural_locality import RepositoryStructure
 
 
@@ -51,19 +44,13 @@ def _excluded(row: dict) -> dict[str, int]:
     return {reason: n for reason, n in counts.items() if n}
 
 
-def _language_coverage(row: dict, *, canonical_provider: bool) -> dict[str, object]:
+def _language_coverage(
+    row: dict, *, provider: SourceRangeProvider
+) -> dict[str, object]:
     """Describe existing parser ownership without treating ranges as call proof."""
-    parser = parser_id(str(row["language"]))
-    if not canonical_provider:
-        declarations = "configured-provider-index"
-    elif parser == PYTHON_PARSER:
-        declarations = "python-ast"
-    elif parser == NODE_PARSER:
-        declarations = "native-syntax"
-    elif parser in {GO_PARSER, RUST_PARSER, JAVA_PARSER, SQL_PARSER}:
-        declarations = "advisory-outline-with-optional-native-ranges"
-    else:
-        declarations = "path-only-with-optional-native-ranges"
+    language = str(row["language"])
+    parser = parser_id(language)
+    declarations, syntax_retained = declaration_basis(language, provider)
     exclusions = _excluded(row)
     return {
         **row,
@@ -72,9 +59,7 @@ def _language_coverage(row: dict, *, canonical_provider: bool) -> dict[str, obje
         # Advisory/polyglot range enrichment and arbitrary provider artifacts
         # do not persist syntax qualification. A null error alone is no proof.
         "syntax_qualified_files": (
-            row["files_without_parse_error"]
-            if canonical_provider and parser in {PYTHON_PARSER, NODE_PARSER}
-            else None
+            row["files_without_parse_error"] if syntax_retained else None
         ),
         "builtin_call_extraction": (
             "python-ast" if parser == PYTHON_PARSER else "not-emitted"
@@ -104,9 +89,8 @@ def navigation_coverage(
     # Custom enrichers may replace parser artifacts, including parse_error.
     # Their presence does not attest native syntax, even for a known language.
     provider = structure.index.range_provider
-    canonical_provider = type(provider) is TreeSitterRangeProvider
     languages = [
-        _language_coverage(row, canonical_provider=canonical_provider)
+        _language_coverage(row, provider=provider)
         for row in structure.store.navigation_scope_counts(prefix, paths=paths)
     ]
     count = sum(cast("int", row["indexed_files"]) for row in languages)

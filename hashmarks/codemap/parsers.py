@@ -18,7 +18,7 @@ from hashmarks.records import (
 
 from .model import allocate_symbol_occurrence
 from .outline_text import outline_lines
-from .providers import ECMASCRIPT_GRAMMARS, source_grammar
+from .providers import ECMASCRIPT_GRAMMARS, TreeSitterRangeProvider, source_grammar
 from .python_ast import (
     PYTHON_PARSER,
     estimate_tokens,
@@ -72,6 +72,26 @@ def parser_id(language: str) -> str:
     if language in ECMASCRIPT_GRAMMARS:
         return NODE_PARSER
     return _PARSER_BY_LANGUAGE.get(language, PATH_ONLY_PARSER)
+
+
+def declaration_basis(
+    language: str, range_provider: SourceRangeProvider
+) -> tuple[str, bool]:
+    """Return the declaration source and whether syntax qualification is retained.
+
+    This is parser provenance, not a per-file success or completeness claim.
+    Arbitrary enrichers may replace parser artifacts, including parse_error.
+    """
+    if type(range_provider) is not TreeSitterRangeProvider:
+        return "configured-provider-index", False
+    parser = parser_id(language)
+    if parser == PYTHON_PARSER:
+        return "python-ast", True
+    if parser == NODE_PARSER:
+        return "native-syntax", True
+    if parser in {GO_PARSER, RUST_PARSER, JAVA_PARSER, SQL_PARSER}:
+        return "advisory-outline-with-optional-native-ranges", False
+    return "path-only-with-optional-native-ranges", False
 
 
 def parser_signature(
