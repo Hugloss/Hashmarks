@@ -501,11 +501,34 @@ and [raw per-case channel receipt](https://github.com/Hugloss/Hashmarks/blob/mai
 are repository-only. The installed package's 318 tracked Python files
 matched the pinned production source tree. This tests the server/client
 channel difference, **not** Claude Code delivery. The actual Claude Code
-host was unavailable to this investigation. The
-[upstream report](https://github.com/anthropics/claude-code/issues/117717)
-is a lead, not a Hashmarks-specific result. Keep [#778](https://github.com/Hugloss/Hashmarks/issues/778)
-open until an authorized actual host transcript establishes its version,
-model-visible channels, and follow-up behavior.
+host was unavailable to this investigation. The canonical
+[upstream report](https://github.com/anthropics/claude-code/issues/79944)
+supersedes the original duplicate report. Historical local-stdio reports
+on Claude Code 2.1.222 (Linux) and 2.1.280 (macOS) distinguish mixed text
+and structured markers, with and without an output schema, from a text-only
+control. They are leads, not a Hashmarks-specific or current-host result.
+
+To qualify an existing authorized Claude Code installation for
+[#778](https://github.com/Hugloss/Hashmarks/issues/778):
+
+1. Record the host version, installed Hashmarks producer and actual exposed
+   tool list. Start a fresh headless stream JSON session with an exclusive
+   synthetic MCP configuration (`--strict-mcp-config --mcp-config` and
+   `--output-format stream-json --verbose`); see the
+   [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference).
+2. Exercise distinguishable text and structured markers in mixed responses
+   with and without an output schema, then a text-only control. Capture
+   source-side stdio responses and completed host `tool_result` records
+   separately from display/UI rendering and demonstrable model use. An
+   asynchronous transcript hook or paraphrased model answer alone does not
+   establish which channels reached the model.
+3. With the controls recorded, run actual Hashmarks omitted initial,
+   focused and full-v5 requests and the same-server two-edit continuity
+   case above. Preserve the observed channels and bounded negative results,
+   including unusable references or absent controls.
+
+The host gate remains open until versioned evidence establishes the
+model-visible channels and continuity behavior.
 
 If that host qualification confirms text loss, evaluate a versioned
 correction at the existing MCP presentation/retention boundary: expose
