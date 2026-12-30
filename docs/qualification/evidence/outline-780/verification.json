@@ -60,6 +60,29 @@
     "regression": "Copy frozen test and contract_assertions.py into isolated external directory; taskset -c 2,3 VENV/bin/python -I -m pytest -q test_outline_declaration_qualification.py."
   },
   "schema_unchanged": "hashmarks.outline.v1",
+  "static_checks": {
+    "cpu_affinity": [
+      2,
+      3
+    ],
+    "exit_code": 0,
+    "pyright": {
+      "errors": 0,
+      "informations": 0,
+      "warnings": 0
+    },
+    "repository_hygiene": "pass",
+    "ruff_check": "pass",
+    "ruff_debt": {
+      "excess": 0,
+      "functions": 0,
+      "max_python_file_lines": 1600,
+      "oversized_files": {},
+      "rule_findings": 0
+    },
+    "ruff_format": "1313 already formatted",
+    "ty": "pass"
+  },
   "supported_routes": {
     "cli": "hashmarks --workspace REPO --state-dir STATE outline PATH",
     "library": "CodeMap.source.outline(path)",
