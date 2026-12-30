@@ -1,0 +1,225 @@
+"""Benchmark-only owner-local observation for #782; use installed public Hashmarks.
+
+Command: taskset -c 6,7 python -I DRIVER probe OUT --workspace CORPUS
+ --state-dir STATE --timeout 300 task-evidence TASK --limit 20 --per-role 3
+ --budget 1536 --result-mode default
+The existing native CLI main is the only evidence producer. All timings
+are observational; no product state, bounds, ranking or source checks change.
+"""
+import contextlib
+import functools
+import hashlib
+import json
+import sys
+import time
+from collections import defaultdict
+from pathlib import Path
+
+def canonical(x):
+    return json.dumps(x, sort_keys=True, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+def identity(x):
+    return hashlib.sha256(canonical(x).encode()).hexdigest()
+def normal_target(path, target):
+    return target.strip() if path.endswith((".py", ".pyi")) else target
+def reference_keys(rows):
+    return [[str(r.get(k, "")) for k in ("path", "line", "kind", "target", "target_short", "evidence_visibility")] for r in rows]
+def state_info(state):
+    return {"edit":state.edit_path,"indirect":state.indirect,
+            "terms":sorted(state.task_terms),"bound_reasons":sorted(state.search_bound_reasons),
+            "candidate_paths":len(state.candidate_paths),"source_ref_paths":len(state.source_ref_paths)}
+
+def install(out):
+    from hashmarks.codemap.decision_session import DecisionScope
+    from hashmarks.codemap.evidence_verification import RepositoryVerification
+    from hashmarks.codemap.ownership_graph import RepositoryOwnership
+    from hashmarks.codemap.import_resolution import RepositoryImports
+    from hashmarks.codemap.task_evidence_scoped_method import TaskEvidenceScopedMethodMixin
+    from hashmarks.codemap.verification_support import VerificationSupportMixin
+    from hashmarks.codemap.indexing_lifecycle import RepositoryIndex
+    contexts=[]; frames=[]; scopes=[]; work={}; spans={}; roots=[]; visibility={}; sessions=[]
+    overhead_ns=0
+    def scope_info(reads):
+        scope=reads.scope
+        if scope is None:return (None,reads.generation)
+        if not any(scope is x for x in scopes):scopes.append(scope)
+        return (next(i for i,x in enumerate(scopes,1) if scope is x),reads.generation)
+    def stamp(owner):
+        reads=getattr(owner,"reads",None)
+        if reads is None and isinstance(owner,DecisionScope):reads=owner
+        return scope_info(reads) if reads is not None else contexts[-1]["scope"]
+    def collect_visibility(owner,scope):
+        # Observe only existing generation dictionary, never perform a new read.
+        reads=owner.reads
+        for (generation,path), row in reads._file_row_cache.items():
+            if generation!=scope[1]:continue
+            val=None if row is None else {k:row.get(k) for k in ("evidence_visibility","file_digest","language")}
+            visibility[canonical([scope,path])]=val
+    def add(table,key,fields,inc,exc):
+        row=table.setdefault(key,{**fields,"calls":0,"inclusive_ns":0,"exclusive_ns":0})
+        row["calls"]+=1;row["inclusive_ns"]+=inc;row["exclusive_ns"]+=exc
+    def context_start(name,args,kwargs):
+        if name=="_task_evidence_candidate_verifiers":
+            row=args[1]
+            return {"kind":"verifier-subject","path":row.get("path"),"symbol":row.get("symbol"),
+                    "start_line":row.get("start_line"),"end_line":row.get("end_line"),"task":args[0]}
+        if name=="relations":
+            return {"kind":"structural-start","path":args[1],"task":args[0],"max_depth":kwargs.get("max_depth",3)}
+        return None
+    def inputs(name, owner, args, kw):
+        # Each exact comparable key uses only inputs actually consumed by
+        # this observed owner. Mutating state operations are attribution-only.
+        if name in {"_resolve_import_owner_evidence","_resolve_import_paths","_resolve_python_import_paths","_python_import_module_candidates","_exact_ownership_import_paths","_uncached_exact_ownership_import_paths"}:
+            path,target=args[:2]
+            x={"path":path,"authored_target":target,"normalized_target":normal_target(path,target),
+               "pythonpath":list(kw.get("pythonpath",()))}
+            if name=="_resolve_import_owner_evidence":
+                x["support_requested"]=kw.get("supporting_paths") is not None
+                x["support_before"]=sorted(kw.get("supporting_paths") or ())
+            if name=="_exact_ownership_import_paths":
+                reads=owner.reads;cache=owner._ownership_import_reuse
+                x["native_reuse_hit"]=cache.scope is reads.scope and (reads.generation,path,target) in cache.entries
+            return x
+        if name=="_verification_resolved_import_paths":
+            state,path,target=args[:3]
+            return {"path":path,"authored_target":target,"normalized_target":normal_target(path,target),
+                    "state_edit":state.edit_path,"indirect":state.indirect,
+                    "native_reuse_hit":(path,target) in state.import_owner_evidence}
+        if name=="_verification_reference_index_for_path":
+            state,path=args[:2]
+            return {"path":path,"state_edit":None if state is None else state.edit_path,
+                    "native_reuse_hit":state is not None and path in state.reference_indexes}
+        if name=="_verification_pythonpath_context":
+            state,path=args[:2]
+            return {"path":path,"state_edit":state.edit_path,"native_reuse_hit":path in state.pythonpath_contexts}
+        if name=="_ownership_targets_for_edge":
+            path,edge,resolved,imports,symbols=args
+            kind=str(edge.get("kind") or "");target=str(edge.get("target") or "");short=str(edge.get("target_short") or "")
+            result={"path":path,"edge_kind":kind,"target":target,"target_short":short,
+                    "edge_visibility":edge.get("evidence_visibility")}
+            if kind=="import":result["resolved"]=resolved.get(target,[])
+            if kind=="call":
+                result["imported_paths"]=sorted(imports)
+                result["symbols"]=[[s.get("path"),s.get("evidence_visibility")] for s in symbols.get(short.lower(),())]
+            return result
+        if name=="_ownership_import_resolution":
+            path,edges=args
+            return {"path":path,"import_targets":list(dict.fromkeys(str(e.get("target") or "") for e in edges if e.get("kind")=="import" and e.get("target")))}
+        if name in {"_verification_collect_direct_symbol_refs","_verification_collect_indirect_symbol_refs"}:
+            state=args[0];symbol=args[1] if name.endswith("direct_symbol_refs") and not name.endswith("indirect_symbol_refs") else args[2]
+            refs=args[-1]
+            return {"state_edit":state.edit_path,"indirect":state.indirect,"symbol":symbol,
+                    "via_path":None if len(args)==3 else args[1],"rows":len(refs),"ref_key_sha256":identity(reference_keys(refs))}
+        if name=="_expand_ownership_path":
+            state,item,edges,symbols,_frontier=args
+            path,depth,ancestry=item
+            return {"start":state.start,"path":path,"depth":depth,"ancestry":list(ancestry),
+                    "edge_count":len(edges.get(path,())),"edge_key_sha256":identity(reference_keys(edges.get(path,())))}
+        if name=="_expand_ownership_level":
+            state,frontier,depth=args
+            return {"start":state.start,"frontier":len(frontier),"max_depth":depth}
+        if name.startswith("_verification_") and args and hasattr(args[0],"edit_path"):
+            value=state_info(args[0]);value["attribution_only"]=True
+            if name in {"_verification_collect_direct_references","_verification_bounded_direct_refs"}:value["symbols"]=list(args[1])
+            if name=="_verification_candidate_row":value["candidate_path"]=args[1]
+            return value
+        return None
+    def output(name,args,kw,result,inp):
+        if name=="_resolve_import_owner_evidence":
+            return {"paths":result[0],"unresolved":result[1],"support_after":sorted(kw.get("supporting_paths") or ())}
+        if name in {"_resolve_import_paths","_resolve_python_import_paths","_python_import_module_candidates","_exact_ownership_import_paths","_uncached_exact_ownership_import_paths","_ownership_targets_for_edge","_verification_pythonpath_context"}:
+            return result
+        if name=="_verification_resolved_import_paths":
+            state,path,target=args[:3]
+            return {"paths":sorted(result),"unresolved":state.import_owner_evidence.get((path,target),((),False))[1],
+                    "pythonpath":list(state.pythonpath_contexts.get(path,())),"contributors":sorted(state.import_owner_contributors.get(path,()))}
+        if name=="_verification_reference_index_for_path":
+            # The index has more than this summary; do not identify exact
+            # reusable input/result equality for this operator from this alone.
+            return {"present":result is not None,"typing_guard":None if result is None else result.used_typing_guard}
+        if name=="_ownership_import_resolution":
+            return {"resolved":result[0],"imported":sorted(result[1])}
+        if name in {"_expand_ownership_path","_expand_ownership_level"}:
+            state=args[0]
+            return {"nodes":len(state.nodes),"edges":len(state.edges),"bound_reasons":sorted(state.search_bound_reasons)}
+        if name.startswith("_verification_") and args and hasattr(args[0],"edit_path"):
+            val=state_info(args[0]);val["result_count"]=len(result) if isinstance(result,(list,dict,set,tuple)) else None
+            return val
+        return None
+    def patch(cls,name):
+        original=getattr(cls,name);qualified=f"{cls.__name__}.{name}"
+        @functools.wraps(original)
+        def wrapper(self,*args,**kw):
+            nonlocal overhead_ns
+            before=time.perf_counter_ns()
+            ctx=context_start(name,args,kw)
+            if ctx is None and not contexts:return original(self,*args,**kw)
+            scope=stamp(self)
+            if ctx is not None:
+                ctx["scope"]=scope;ctx["id"]=len(roots)+len(contexts)+1
+                contexts.append(ctx)
+            ctx=contexts[-1]
+            keyinfo=inputs(name,self,args,kw)
+            fr={"child":0,"overhead":0,"name":qualified,"parent":frames[-1]["name"] if frames else None};frames.append(fr)
+            start=time.perf_counter_ns();own_pre=start-before
+            ok=False;result=None
+            try:
+                result=original(self,*args,**kw);ok=True;return result
+            finally:
+                end=time.perf_counter_ns();frames.pop()
+                inclusive=max(0,end-start-fr["overhead"])
+                exclusive=max(0,inclusive-fr["child"])
+                common={"scope":scope,"context":ctx["id"],"method":qualified,
+                        "parent":fr["parent"]}
+                add(spans,canonical([scope,ctx["id"],qualified,fr["parent"]]),common,inclusive,exclusive)
+                if keyinfo is not None:
+                    val=output(name,args,kw,result,keyinfo) if ok else {"raised":True}
+                    fields={**common,"input":keyinfo,"result":val}
+                    add(work,canonical([scope,ctx["id"],qualified,fr["parent"],keyinfo,val]),fields,inclusive,exclusive)
+                if name in {"_task_evidence_candidate_verifiers","relations"}:
+                    observed=dict(ctx)
+                    if ok and name=="relations":
+                        observed["result"]={k:result[k] for k in ("start_path","max_depth","completeness","search_bound_reasons","bounds","negative_evidence_admissible","uniqueness_admissible","selected","cycle_count","revisit_count")}
+                        observed["result"].update(nodes=len(result["nodes"]),edges=len(result["edges"]))
+                    elif ok:
+                        observed["result"]={"candidates":len(result),"basis":[row.get("source_candidate_basis",[]) for row in result]}
+                    observed.update(inclusive_ns=inclusive,exclusive_ns=exclusive,outcome="ok" if ok else "raised")
+                    roots.append(observed);collect_visibility(self,scope);contexts.pop()
+                own_post=time.perf_counter_ns()-end
+                overhead_ns+=own_pre+own_post
+                if frames:
+                    frames[-1]["child"]+=inclusive
+                    frames[-1]["overhead"]+=fr["overhead"]+own_pre+own_post
+        setattr(cls,name,wrapper)
+    # Scope owner keeps actual native read-generation diagnostics. No
+    # alternate observation or product packet fields are created.
+    orig_session=DecisionScope.session
+    @contextlib.contextmanager
+    def session(self,*,diagnostics=False,**kw):
+        outer=self.depth==0
+        with orig_session(self,diagnostics=diagnostics or outer,**kw) as scope:
+            try:yield scope
+            finally:
+                if outer:sr=scope.source_statistics()
+        if outer:
+            d=self.diagnostics()
+            if d is not None:sessions.append({"decision":d,"source_reads":sr})
+    DecisionScope.session=session
+    for name in ("_task_evidence_candidate_verifiers","_task_evidence_collect_source_references","_task_evidence_test_module_references","_task_evidence_filename_test_candidates"):
+        patch(TaskEvidenceScopedMethodMixin,name)
+    for name in ("_verification_collect_direct_references","_verification_bounded_direct_refs","_verification_targeted_direct_refs","_verification_preload_import_resolution","_verification_collect_direct_symbol_refs","_verification_exact_import_paths","_verification_resolved_import_paths","_verification_reference_index_for_path","_verification_collect_indirect_references","_verification_via_symbols","_verification_test_ref_supplements","_verification_collect_indirect_symbol_refs","_verification_candidates","_verification_candidate_row","_verification_lexical_candidates","_verification_test_paths","_verification_module_test_paths","_verification_task_keyword_syntax","_verification_reference_owner_match"):
+        patch(RepositoryVerification,name)
+    patch(VerificationSupportMixin,"_verification_pythonpath_context")
+    for name in ("relations","_expand_ownership_level","_expand_ownership_path","_preload_direct_ownership_import_modules","_ownership_symbol_map","_ownership_import_resolution","_exact_ownership_import_paths","_uncached_exact_ownership_import_paths","_ownership_targets_for_edge","_record_ownership_target","_ownership_node","_rank_ownership_candidates"):
+        patch(RepositoryOwnership,name)
+    for name in ("_resolve_import_owner_evidence","_resolve_import_paths","_resolve_python_import_paths","_python_import_module_candidates","_read_python_ast","_python_reexport_targets","_python_export_observation","_python_export_binding"):
+        patch(RepositoryImports,name)
+    def emit():
+        out.write_text(canonical({"schema":"hashmarks.owner-local-work-study.v1","roots":roots,"spans":list(spans.values()),"work":list(work.values()),"visibility":visibility,"decision_sessions":sessions,"observer_overhead_ns":overhead_ns})+"\n")
+    return emit
+
+if __name__=="__main__":
+    assert sys.argv[1]=="probe"
+    emit=install(Path(sys.argv[2]))
+    from hashmarks.cli import main
+    try:raise SystemExit(main(sys.argv[3:]))
+    finally:emit()
