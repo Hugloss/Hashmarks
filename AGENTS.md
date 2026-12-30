@@ -34,9 +34,8 @@ repository commands. `hashmarks/codemap/` implements indexing and queries.
 
 - Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.
 - For an unknown owner, try `hashmarks task-evidence "why is Git status missing?" --result-mode initial` or MCP `task_evidence` with that question.
-- Run `make init` for setup, check the affected behavior, and use bounded
-  `make dev-check-batch DEV_BATCH=N` runs. Finish with `make agent-finish`
-  and, when lint tooling is available, `make agent-preflight`.
+- Use `make init` for setup. Check the affected behavior with focused tests or
+  `make dev-check-batch DEV_BATCH=N`. See the formatting guidance for handoff.
 
 ## Protect private repositories when working in public
 
@@ -362,7 +361,7 @@ finding unsupported reconstruction or strengthened claims. Native Git
 execution witnesses and shared hashing algorithms alone do not establish a
 repository-intelligence defect. This guidance adds no approval or CI/release gate.
 
-Before file-size, naming, or complexity cleanup, apply `docs/maintainers/RESPONSIBILITY_REFACTORING.md`. Large LOC and Ruff debt are investigation signals, not extraction requirements. Every candidate must be classified KEEP COHESIVE, REFACTOR INTERNALLY, EXTRACT RESPONSIBILITY, or DECOMPOSE MULTIPLE RESPONSIBILITIES before code movement. Interoperability transfers information, never authority.
+For a responsibility split consult `docs/maintainers/RESPONSIBILITY_REFACTORING.md`. Explain the problem and how to verify the change. Size and lint findings guide investigation. A local rename needs no classification. Interoperability transfers information, never authority.
 
 ## CLI responsibility ownership
 
@@ -493,10 +492,9 @@ Local exception handling remains appropriate only when the current scope owns a 
 
 Ruff is the repository's canonical Python formatter and linter.
 
-Before handing an edit back, run `make agent-finish`. If Ruff is available, apply canonical formatting and verify the full configured Ruff check. `make lint-debt` separately enforces zero current complexity findings and the production file-size ceiling; no historical baseline grants an exception. If Ruff is unavailable, run portable repository hygiene, do not install or substitute another Python formatter merely to mimic Ruff, do not manually guess Ruff formatting, and report canonical formatting as `UNVERIFIED`.
-
-Portable hygiene may normalize CRLF to LF, missing final newlines, ordinary trailing whitespace, and Git whitespace errors. It must not rewrite Python semantics or formatting structure. Do not wait for full CI to discover text hygiene or locally available Ruff formatting errors. Missing Ruff reduces local evidence; it does not block unrelated useful repository work. CI remains authoritative when Ruff was unavailable locally.
-
-### Cheap normalization checkpoint
-
-After every meaningful repair batch and before expensive validation, run `make agent-finish`, then focused validation, then continue semantic dogfood. Before CI or handoff when the lint environment is available, run `make agent-preflight` to add the current zero-debt and file-size gate. Formatting normalization is routine candidate hygiene, not a campaign boundary, and successful formatting is not evidence that repaired behavior is correct.
+At handoff run `make agent-preflight` once when lint tooling is available.
+It already runs `agent-finish` and checks complexity and production file size.
+For an earlier formatting pass use `make agent-finish` only as needed. If
+Ruff is unavailable use `make hygiene` for portable whitespace checks and
+report canonical formatting as unverified. Review changes and rerun affected
+checks after edits. Formatting alone cannot establish behavior.

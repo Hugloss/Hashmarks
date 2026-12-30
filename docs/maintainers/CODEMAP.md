@@ -180,9 +180,7 @@ The [stabilization report](../qualification/STABILIZATION_REPORT.md) records the
 qualified source milestone and its limitations; it does not establish every
 later revision or agent-effectiveness claim. Broad backend 5/5 qualification
 remains a [deferred research backlog](../qualification/BACKEND_E2E_REMAINING_PLAN.md).
-The [component rewrite plan](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) retains
-implementation history and future qualification specifications, not a current
-component-migration queue.
+See [component boundaries and evaluation](../plans/CANONICAL_COMPONENT_REWRITE_PLAN.md) for design constraints and the scope of future evaluation.
 
 ## Trace common requests before reading everything
 
