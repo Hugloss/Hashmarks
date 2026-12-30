@@ -65,6 +65,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/CLOSURE_EVIDENCE_702.md`](qualification/CLOSURE_EVIDENCE_702.md) — issue-by-issue closure evidence and limits, current watcher checks and code-health decisions (#774).
 - [`qualification/PAIRED_AGENT_STUDY.md`](qualification/PAIRED_AGENT_STUDY.md) — frozen two-repository study, independent controls and the earlier model-free pilot.
 - [`qualification/INDEX_STORE_OWNER_DIAGNOSIS.md`](qualification/INDEX_STORE_OWNER_DIAGNOSIS.md) — where the pinned index-store owner answer loses its owner (#712).
+- [`qualification/LOCATOR_COST_QUALIFICATION.md`](qualification/LOCATOR_COST_QUALIFICATION.md) — existing native small-locator and task-evidence cost/coverage controls, including scope-rebuild and unresolved-owner negatives (#796).
 - [`qualification/RECEIPT_SCOPES.md`](qualification/RECEIPT_SCOPES.md) — which receipt scopes can support a current-evidence comparison (#714).
 - [`qualification/RECEIPT_COST_FEASIBILITY.md`](qualification/RECEIPT_COST_FEASIBILITY.md) — native receipt comparison cost feasibility and negative delivery decision (#696).
 - [`qualification/TEST_NAVIGATION_EVIDENCE.md`](qualification/TEST_NAVIGATION_EVIDENCE.md) — ordered bounded test-path evidence, full-response parity and readable change-impact qualification (#777).

@@ -1,0 +1,20 @@
+{
+  "matched": {
+    "generation": 2,
+    "analysis_scope_conformance_identity": "sha256:13bbb0377712d8d33b8bc2b38c124ea2dda5446e14c4636d5621a8e5e0d662af",
+    "parser_configuration_identity": "sha256:6df62db57a89ac5f20382af7fd9f67d30def7cfbc4dc6e03937e27413b62c432",
+    "policy_fingerprint": "823271624137e43d812731b5b2aa75ae02371ddf37eeb5956e752ca8d80cbd27",
+    "file_map_rows": 1924,
+    "path_digest_inventory_sha256": "03d68371ce1621eb459c06fa95cb83a31e07f053a384a4499a8b9c87a7d2b9f3",
+    "backend": "SQLite 3.55.0 / WorkspaceMapStore"
+  },
+  "mismatch": {
+    "generation": 3,
+    "analysis_scope_conformance_identity": "sha256:510079650e7ff3fe9c5f29edd5257aa91158e01dd322591f67266d4adcb7afe9",
+    "parser_configuration_identity": "sha256:9dd93ba898204fde0177597956589b81669d041be232798198b2b4da46e343bd",
+    "policy_fingerprint": "823271624137e43d812731b5b2aa75ae02371ddf37eeb5956e752ca8d80cbd27",
+    "file_map_rows": 1924,
+    "path_digest_inventory_sha256": "03d68371ce1621eb459c06fa95cb83a31e07f053a384a4499a8b9c87a7d2b9f3",
+    "backend": "SQLite 3.55.0 / WorkspaceMapStore"
+  }
+}
