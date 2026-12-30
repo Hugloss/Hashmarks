@@ -37,6 +37,27 @@
         "warnings": 0,
         "information": 0
       }
+    },
+    "affected_ring": {
+      "passed": 243,
+      "failed": 0,
+      "seconds": 136.89,
+      "affinity": [
+        0,
+        1
+      ],
+      "tests": [
+        "test_task_evidence.py",
+        "test_task_evidence_explicit_retrieval.py",
+        "test_task_evidence_source_context.py",
+        "test_task_evidence_field_declarations.py",
+        "test_task_evidence_default_authority.py",
+        "test_native_evidence_transport.py",
+        "test_receipt_current_evidence.py",
+        "test_mcp_surface.py",
+        "test_backend_declaration_transport.py",
+        "test_backend_evaluation_workflows.py"
+      ]
     }
   },
   "model_evaluation": "not performed; #691/#720/#711 open"

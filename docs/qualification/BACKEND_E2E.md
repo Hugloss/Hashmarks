@@ -186,6 +186,14 @@ malformed/mismatched channels and preserves full JSON mirrors. Explicit modes
 and legacy non-task mirror capture remain unchanged. No producer capability
 or compatibility alias was added.
 
+The actual SDK catalog captured contract identity
+`sha256:0908b14e39d8cceb759449300241324e8fe7cb4ef25e5e063794618403c1ce36`;
+registered omitted bounds are `limit=20`, `per_role=3`, `token_budget=1536`,
+`presentation=none`, `result_mode=initial`, `view=normal`. CLI/library share
+the task bound owner, not the registered MCP mode. The driver deliberately
+sets matched smaller bounds below rather than confusing fixture overrides with
+registered defaults.
+
 The reproducible model-free driver is
 [`benchmarks/task_mode_compatibility.py`](https://github.com/Hugloss/Hashmarks/blob/main/benchmarks/task_mode_compatibility.py),
 with [both measured runs and negative controls](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/task-mode-compatibility-693).
@@ -237,6 +245,16 @@ Reproduce the two-core model-free transport run:
 uv sync --python 3.14 --frozen --group typing --group lint --extra mcp
 HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 0,1 .venv/bin/python -m benchmarks.task_mode_compatibility
 ```
+
+The frozen base controls reproduce two omitted-MCP failures (both ownership
+fixtures) and pass two legacy full captures. Candidate targeted compatibility,
+malformed/tampered initial channels, task-evidence/core, native transport,
+receipt/surface and backend legacy workflow regression ring: **243 passed**
+(136.89 s on the specified two-core host). Documentation links and sdist policy
+6/6 pass, canonical preflight passes (1,310 files formatted, zero complexity or
+production size debt), and affected ty/Pyright pass. Exact test list and
+negative-control provenance are preserved in `controls.json` beside the raw
+receipts.
 
 **Pending final decision:** #691 (paired baseline), #720 (fixed targets), and
 #711 (independent unprompted small-model discovery) remain open. No same-model
