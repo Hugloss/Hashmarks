@@ -1,0 +1,29 @@
+"""Case-scoped observational recorder; does not implement Hashmarks or grade answers."""
+import datetime, hashlib, json, os, subprocess, sys, time
+from pathlib import Path
+root=Path(__file__).resolve().parent
+if len(sys.argv)!=4 or sys.argv[1] not in {'shell-low','cli-low','shell-high','cli-high'} or sys.argv[2] not in {'A','B'}:
+    raise SystemExit("usage: run.py ARM A|B 'shell command'")
+arm,case,command=sys.argv[1:]
+repo=root/arm; home=root/'state'/arm
+home.mkdir(parents=True,exist_ok=True)
+log=home/f'{case}-calls.jsonl'
+if log.exists() and len(log.read_text().splitlines())>=10:
+    raise SystemExit('10 recorded shell invocations reached for this case; stop and report current evidence.')
+env=os.environ.copy()
+env.update(HOME=str(home),XDG_CACHE_HOME=str(home/'cache'),HASHMARKS_NO_UPDATE_CHECK='1',PYTHONDONTWRITEBYTECODE='1',GIT_CONFIG_GLOBAL='/dev/null')
+env.pop('PYTHONPATH',None)
+if arm.startswith('cli-'): env['PATH']=str(root/'venv/bin')+':'+env['PATH']
+# Preserve ordinary shell PATH for the control; setup confirms no hashmarks executable there.
+start=time.time_ns(); wall=time.monotonic_ns()
+timed_out=False
+try:
+    proc=subprocess.run(['taskset','-c','4,5','bash','-c',command],cwd=repo,env=env,capture_output=True,timeout=90)
+    code=proc.returncode; out=proc.stdout; err=proc.stderr
+except subprocess.TimeoutExpired as e:
+    code=124; timed_out=True; out=e.stdout or b''; err=e.stderr or b''
+end=time.monotonic_ns()
+record={'arm':arm,'case':case,'command':command,'start_utc':datetime.datetime.fromtimestamp(start/1e9,datetime.timezone.utc).isoformat(),'duration_ms':round((end-wall)/1e6,2),'exit':code,'timed_out':timed_out,'stdout_bytes':len(out),'stderr_bytes':len(err),'stdout_sha256':hashlib.sha256(out).hexdigest(),'stderr_sha256':hashlib.sha256(err).hexdigest()}
+with log.open('a') as f: f.write(json.dumps(record,ensure_ascii=False)+'\n')
+sys.stdout.buffer.write(out);sys.stderr.buffer.write(err)
+raise SystemExit(code)
