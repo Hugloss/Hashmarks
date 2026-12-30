@@ -1,0 +1,5 @@
+{
+  "base": "a1121e699dc4c2150e3d686affaddcfc3fd5e5d7",
+  "format": "unified-diff",
+  "content": "diff --git a/hashmarks/store/_map_store.py b/hashmarks/store/_map_store.py\nindex 7041ad6..86ae0b5 100644\n--- a/hashmarks/store/_map_store.py\n+++ b/hashmarks/store/_map_store.py\n@@ -107,11 +107,8 @@ def _matching_symbol_basis(\n         and previous.get(\"producer\") == node.producer\n         and previous.get(\"dependencies\") == list(node.dependencies)\n         and previous.get(\"input_identities\") == [old_ids[d] for d in node.dependencies]\n-        # A lexical change is a cheap conservative nomination rejection. It\n-        # does not prove coordinates when unchanged (e.g. byte-only shifts).\n         and (\n-            node.kind\n-            not in (\"symbol_surface\", \"relationship_surface\", \"lexical_surface\")\n+            node.kind not in (\"symbol_surface\", \"relationship_surface\")\n             or previous.get(\"identity\") == node.identity\n         )\n         for node in nodes\n"
+}

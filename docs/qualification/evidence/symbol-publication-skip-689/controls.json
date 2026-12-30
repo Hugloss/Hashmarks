@@ -1,0 +1,104 @@
+{
+  "parent": "cb01f11c3fe4c3b6f4fead7615ccec4c503550c7",
+  "source_checkpoint": "a1121e699dc4c2150e3d686affaddcfc3fd5e5d7",
+  "test_sha256": "da27590c957095fd363a62d928f055c60c2c3f2216abfbd1745534d1712ae18e",
+  "comment": "Fresh run after cloud reset: same frozen test bytes. Base expected missing skip/probe assertions; unsafe expected actual parity and work assertion failures. Unsafe method separate checkout.",
+  "base": {
+    "exit_code": 1,
+    "counts": {
+      "passed": 23,
+      "failed": 8
+    },
+    "failed_tests": [
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[body-def public(x: int):\\n    return first(x) + 2\\n-True]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[tokens-def public(x: int):\\n    return first(x) + 234567890123456789\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[stale-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[missing-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[extra-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_interruption_rolls_back_siblings",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_rejects_byte_column_shift",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_preserves_bounded_tied_row_order"
+    ]
+  },
+  "unsafe_identity_only": {
+    "exit_code": 1,
+    "counts": {
+      "passed": 14,
+      "failed": 17
+    },
+    "failed_tests": [
+      "tests/test_codemap_derived_graph.py::test_shielding_never_skips_line_level_storage_refresh",
+      "tests/test_codemap_derived_graph.py::test_incremental_sync_matches_clean_rebuild_after_generated_edits",
+      "tests/test_codemap_derived_graph.py::test_seeded_member_changes_match_clean_rebuild[31]",
+      "tests/test_codemap_derived_graph.py::test_seeded_member_changes_match_clean_rebuild[57]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[body-def public(x: int):\\n    return first(x) + 2\\n-True]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[line-# shifted\\ndef public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[tokens-def public(x: int):\\n    return first(x) + 234567890123456789\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[outgoing-def public(x: int):\\n    return other(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[visibility-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[missing-node-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[stale-node-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[stale-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[missing-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_requires_current_complete_rows[extra-row-def public(x: int):\\n    return first(x) + 2\\n-False]",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_rejects_byte_column_shift",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_rejects_dependency_module_change",
+      "tests/test_codemap_derived_graph.py::test_symbol_publication_skip_preserves_bounded_tied_row_order"
+    ]
+  },
+  "candidate": {
+    "passed": 31,
+    "failed": 0
+  },
+  "unsafe_method_body": "return nodes.symbol_basis is not None and any(node.kind == \"symbol_surface\" and old_nodes.get(node.kind, {}).get(\"identity\") == node.identity for node in nodes)",
+  "affected_direct_ring": {
+    "passed": 420,
+    "failed": 0,
+    "seconds": 37.91,
+    "affinity": [
+      0,
+      1
+    ],
+    "includes_sdist_policy": true
+  },
+  "host_socket_controls": {
+    "base": {
+      "exit_code": 1,
+      "counts": {
+        "failed": 2,
+        "passed": 0,
+        "warnings": 2
+      },
+      "failed_tests": [
+        "tests/test_codemap_concurrency.py::test_shared_service_pressure_keeps_one_generation_and_one_sync",
+        "tests/test_codemap_service.py::test_codemap_service_shares_one_warm_authority"
+      ]
+    },
+    "candidate": {
+      "exit_code": 1,
+      "counts": {
+        "failed": 2,
+        "passed": 0,
+        "warnings": 2
+      },
+      "failed_tests": [
+        "tests/test_codemap_concurrency.py::test_shared_service_pressure_keeps_one_generation_and_one_sync",
+        "tests/test_codemap_service.py::test_codemap_service_shares_one_warm_authority"
+      ]
+    },
+    "reason": "Both native AF_UNIX startup paths denied with PermissionError errno 1, same test names and result; normal CI unchanged."
+  },
+  "static": {
+    "ruff": "pass",
+    "format_python_files": 1309,
+    "complexity_size_debt": 0,
+    "source_hygiene": "pass",
+    "compileall": "pass",
+    "ty": "pass",
+    "affected_pyright": {
+      "errors": 0,
+      "warnings": 0,
+      "information": 0
+    }
+  }
+}
