@@ -535,16 +535,23 @@ describe the first call that needed syntax. They include `bare`, `self`,
 `imported_module`, `imported_member`, `module_binding`, `ambiguous` and
 `unresolved`. They reveal no receiver spelling and do not identify a callee.
 
-For up to four calls from one path, each owner needs a unique indexed
+For up to eight selected calls from one path, each owner needs a unique indexed
 top-level function from a lookup limited to two rows. Hashmarks checks
 the live source against the indexed parse. The enclosing span must fit
 within 16 KiB and the first 16,384 lines of a file of at most 1 MiB.
 When that span exceeds half the file, Hashmarks can omit intervening
-lines and parse the distinct functions separately. Their line ranges
-must be disjoint and their combined UTF-8 bytes after newline normalization
-must fit the same half-file budget. Each parse uses its own line offset.
+lines and parse up to four separate slices. Their line ranges must be
+disjoint and their combined UTF-8 bytes after newline normalization must
+fit the same half-file budget. Each parse uses its own line offset.
 Only one new tree is needed at a time. Proofs are published together after
 all calls qualify.
+
+For five to eight calls, the member must fit within 32 KiB so that half
+the file fits within the 16 KiB window. When a split is needed, Hashmarks
+removes the largest gaps by UTF-8 size first, stopping as soon as the
+remaining input fits. Nearby functions share a parse, including any code
+between them. A fourth cut would require five slices, so the resolver
+uses the full file if three cuts cannot meet the budget.
 
 Every call must have a positive parameter or write
 and unambiguous expression scope. Unrelated imports are allowed. A possible
@@ -555,8 +562,10 @@ still requires its own live reads and visibility check.
 `inputs.local_binding_fallbacks` partitions the `local_binding` row by
 the first reason the group needed full syntax. Each row gives whole-file
 misses, input bytes and parser seconds. For example, `reference_limit`
-means more than four selected calls. `over_half_file` identifies a single
-function over budget and `combined_over_half` means the separate functions
+means more than eight selected calls and `large_group_source` means a
+five-to-eight-call group exceeds the 32 KiB member bound.
+`over_half_file` identifies a single
+function over budget and `combined_over_half` means the separate slices
 still exceeded half the file. `unsupported_owner` includes nested owners or
 unsupported receiver forms. One group member can explain another's miss.
 A fallback says nothing about whether a callee exists.
@@ -567,6 +576,14 @@ later whole-input parser misses, bytes and seconds for matching syntax
 keys in this observation, including identical content at different paths.
 Tracking covers up to 4,096 distinct keys. When `proof_tracking_limited`
 is true, the later-miss counts are lower bounds.
+
+`inputs.large_groups` summarizes syntax preparation for groups of five
+to eight calls with a matching indexed source. Each outcome reports group
+count, selected calls, distinct caller names per group summed across groups
+and full member bytes counted once per group. `qualified` records successful
+preparation. `inputs.large_proofs` counts calls accepted after their own
+live checks. A later source change can prevent acceptance. These counters
+do not contain path or symbol names.
 
 `inputs.half_file_groups` counts groups before binding checks across all
 receiver kinds. `single_owner`, `combined_over_half` and `separate_fit`

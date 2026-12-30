@@ -9,6 +9,7 @@ from weakref import ref
 
 from hashmarks.python_ast_cache import (
     note_receiver,
+    note_receiver_group,
     observe_parse_origin,
     parse_python_ast,
 )
@@ -53,7 +54,10 @@ def note_scope(target: str, scope: str) -> None:
 _Call = tuple[str, str, int]
 _Kind = Literal["local_binding", "parameter"]
 _Function = ast.FunctionDef | ast.AsyncFunctionDef
-_MAX_CALLS = 4
+_MAX_CALLS = 8
+# For larger groups require the half-file budget to fit the 16 KiB
+# window. Avoid speculative syntax on large, repeatedly queried modules.
+_MAX_LARGE_GROUP_BYTES = 2 * 16384
 
 
 @dataclass
@@ -65,6 +69,10 @@ class ReceiverGroup:
     reason: ReceiverFallback = "reference_limit"
     snapshot: ref[PythonSourceSnapshot] | None = None
     proofs: dict[_Call, _Kind] = field(default_factory=dict)
+
+    @property
+    def large(self) -> bool:
+        return len(self.calls) > 4
 
 
 def receiver_groups(refs: list[dict[str, object]]) -> dict[str, ReceiverGroup]:
@@ -98,7 +106,7 @@ def local_receiver(
         group.reason = "indexed_source"
         return None
     if group.snapshot is None:
-        reason = _prepare(imports, path, source, group)
+        reason = _prepare_group(imports, path, source, group)
         if reason is not None:
             group.reason = reason
             return None
@@ -107,6 +115,27 @@ def local_receiver(
             return group.proofs.get(call)
         group.reason = "source_changed"
     return None
+
+
+def _prepare_group(
+    imports: RepositoryImports,
+    path: str,
+    source: PythonSourceSnapshot,
+    group: ReceiverGroup,
+) -> ReceiverFallback | None:
+    reason: ReceiverFallback | None
+    if group.large and source.size_bytes > _MAX_LARGE_GROUP_BYTES:
+        reason = "large_group_source"
+    else:
+        reason = _prepare(imports, path, source, group)
+    if group.large:
+        note_receiver_group(
+            reason,
+            len(group.calls),
+            len({item[0] for item in group.calls}),
+            source.size_bytes,
+        )
+    return reason
 
 
 def _prepare(
@@ -145,7 +174,7 @@ def _slice(
     group: ReceiverGroup,
     spans: dict[str, tuple[int, int]],
 ) -> ReceiverFallback | None:
-    parts, reason = source.function_sources(sorted(spans.values()))
+    parts, reason = source.function_sources(sorted(spans.values()), share=group.large)
     if reason:
         return reason
     proofs: dict[_Call, _Kind] = {}

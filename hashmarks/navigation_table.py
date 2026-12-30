@@ -401,6 +401,19 @@ def _volume_rows(title: str, value: object) -> list[str]:
     return rows
 
 
+def _large_group_rows(inputs: Mapping[str, object]) -> list[str]:
+    groups = cast("dict[str,dict[str,int]]", inputs.get("large_groups") or {})
+    if not groups:
+        return []
+    rows = ["  Receiver groups above four calls"]
+    for key, row in groups.items():
+        rows.append(
+            f"    {_safe(key.replace('_', ' ')):<22} {row['groups']} groups  {row['calls']} calls  {row['owners']} owners  {row['bytes']} bytes"
+        )
+    rows.append(f"  Accepted calls in larger groups  {inputs.get('large_proofs', 0)}")
+    return rows
+
+
 def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
     rows = _volume_rows(
         "Full call-resolution misses by receiver", inputs.get("by_receiver")
@@ -411,6 +424,7 @@ def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
             inputs.get("local_binding_fallbacks"),
         )
     )
+    rows.extend(_large_group_rows(inputs))
     if groups := inputs.get("half_file_groups"):
         rows.append("  Spans over half the file  " + _frequent_counts(groups, 3))
         rows.append(

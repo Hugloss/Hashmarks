@@ -26,6 +26,15 @@ _PADDING = "# outside the function\n" * 50
 _LOCAL = "def run():\n    client = factory()\n    return client.save()\n"
 
 
+def _profile(tmp_path: Path) -> dict[str, object]:
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        clear_ast_cache()
+        return cm.structure.navigation_profile(
+            ["owner.py::Writer.save"], result_mode="diagnostics"
+        )
+
+
 @pytest.mark.parametrize(
     ("source", "kind", "eligible"),
     [
@@ -71,17 +80,9 @@ def test_receiver_costs_preserve_evidence(
     _write(tmp_path, "owner.py", "class Writer:\n    def save(self): pass\n")
     _write(tmp_path, _PATH, source + _PADDING)
 
-    def profile() -> dict[str, object]:
-        with _codemap(tmp_path) as cm:
-            cm.index.sync()
-            clear_ast_cache()
-            return cm.structure.navigation_profile(
-                ["owner.py::Writer.save"], result_mode="diagnostics"
-            )
-
     with patch.object(import_resolution, "local_receiver", return_value=None):
-        old = profile()
-    new = profile()
+        old = _profile(tmp_path)
+    new = _profile(tmp_path)
     assert old["profile"] == new["profile"]
     left, right = (
         assert_object(assert_object(r["diagnostics"])["accepted_read"])
@@ -209,7 +210,11 @@ def test_same_size_edit_between_receiver_reads_discards_proof(tmp_path: Path) ->
             "def other(client): return client.save(), (lambda client: client.save())(1)\n",
             "expression_scope",
         ),
-        ("def other(client):\n" + "    client.save()\n" * 4, "reference_limit"),
+        ("def other(client):\n" + "    client.save()\n" * 8, "reference_limit"),
+        (
+            "def other(client):\n" + "    client.save()\n" * 4 + _PADDING * 30,
+            "large_group_source",
+        ),
         (_PADDING * 2 + "def other(client): return client.save()\n", None),
         (
             _PADDING * 2
@@ -235,17 +240,9 @@ def test_group_proofs_require_every_call_to_qualify(
     _write(tmp_path, "owner.py", "class Writer:\n    def save(self): pass\n")
     _write(tmp_path, _PATH, _LOCAL + tail + _PADDING)
 
-    def profile() -> dict[str, object]:
-        with _codemap(tmp_path) as cm:
-            cm.index.sync()
-            clear_ast_cache()
-            return cm.structure.navigation_profile(
-                ["owner.py::Writer.save"], result_mode="diagnostics"
-            )
-
     with patch.object(import_resolution, "local_receiver", return_value=None):
-        full = profile()
-    result = profile()
+        full = _profile(tmp_path)
+    result = _profile(tmp_path)
     assert result["profile"] == full["profile"]
     read = assert_object(assert_object(result["diagnostics"])["accepted_read"])
     inputs = assert_object(assert_object(read["python_parsing"])["inputs"])
@@ -349,3 +346,143 @@ def test_separate_function_budget_uses_combined_utf8_bytes(tmp_path: Path) -> No
         [],
         "span_limit",
     )
+
+
+def _many_functions(count: int) -> str:
+    return "".join(
+        (_PADDING if i == 3 else "") + _LOCAL.replace("run", f"run{i}")
+        for i in range(count)
+    )
+
+
+@pytest.mark.parametrize("count", [5, 8])
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_large_group_shares_two_slices_only_after_all_calls_qualify(
+    tmp_path: Path, count: int, ambiguous: bool
+) -> None:
+    source = _many_functions(count - int(ambiguous))
+    if ambiguous:
+        source = source.rstrip() + ", (lambda client: client.save())(1)\n"
+    _write(tmp_path, "owner.py", "class Writer:\n    def save(self): pass\n")
+    _write(tmp_path, _PATH, source)
+
+    with patch.object(import_resolution, "local_receiver", return_value=None):
+        full = _profile(tmp_path)
+    result = _profile(tmp_path)
+    assert result["profile"] == full["profile"]
+    read = assert_object(assert_object(result["diagnostics"])["accepted_read"])
+    inputs = assert_object(assert_object(read["python_parsing"])["inputs"])
+    assert "Receiver groups above four calls" in navigation_table(result)
+    assert "client" not in json.dumps(inputs["large_groups"])
+    if ambiguous:
+        assert inputs["large_proofs"] == 0 and not inputs["function_proofs"]
+        assert set(assert_object(inputs["large_groups"])) == {"expression_scope"}
+    else:
+        assert inputs["large_groups"] == {
+            "qualified": {
+                "groups": 1,
+                "calls": count,
+                "owners": count,
+                "bytes": len(source),
+            }
+        }
+        assert inputs["large_proofs"] == inputs["disjoint_proofs"] == count
+        assert (
+            assert_object(assert_object(inputs["by_origin"])["receiver_disjoint"])[
+                "misses"
+            ]
+            == 2
+        )
+
+
+def test_large_group_rechecks_snapshot_after_earlier_calls(tmp_path: Path) -> None:
+    source = _many_functions(8)
+    _write(tmp_path, _PATH, source)
+    group = ReceiverGroup(
+        [
+            (f"run{i}", "client.save", 3 * (i + 1) + (50 if i >= 3 else 0))
+            for i in range(8)
+        ]
+    )
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        clear_ast_cache()
+        imports = cm.structure.imports
+        with (
+            cm.store.reconciliation_snapshot(track_python=True),
+            imports._observe_call_inputs() as inputs,
+            python_ast_session(),
+            observe_parse_costs() as costs,
+            patch.object(
+                import_resolution,
+                "read_python_source",
+                wraps=import_resolution.read_python_source,
+            ) as reads,
+            patch.object(
+                cm.store,
+                "visible_symbol_candidates",
+                wraps=cm.store.visible_symbol_candidates,
+            ) as lookup,
+        ):
+            cm.store.preload_reconciliation_rows([_PATH])
+            check = imports._python_call_scope
+            for call in group.calls[:-1]:
+                assert check(_PATH, *call, group=group) == (None, "local")
+            assert reads.call_count == 14 and costs.misses == 2
+            assert lookup.call_count == 8
+            assert all(c.kwargs["limit"] == 2 for c in lookup.call_args_list)
+            _write(tmp_path, _PATH, source.replace("client =", "unused ="))
+            snapshot, scope = check(_PATH, *group.calls[-1], group=group)
+            assert snapshot is not None and scope == "outer"
+            assert not inputs.reusable and costs.inputs.large_proofs == 7
+
+
+def test_large_group_limits_parts_and_counts_utf8_gap_bytes(tmp_path: Path) -> None:
+    path = tmp_path / _PATH
+    fn = "def run(client): return client.save()"
+    spans = [(i, i) for i in range(1, 10, 2)]
+    # Omitting all four gaps would fit, but would require five parses.
+    path.write_text(("\n#" + "x" * 48 + "\n").join([fn] * 5))
+    assert read_python_source(path, fresh=True).function_sources(spans, share=True) == (
+        [],
+        "combined_over_half",
+    )
+    # Largest byte gap is shorter in characters. Keep original line offsets.
+    path.write_text(
+        "\n".join([fn, "#" + "x" * 110, fn, "#" + "猫" * 108, fn, "#", fn, "#", fn])
+    )
+    parts, reason = read_python_source(path, fresh=True).function_sources(
+        spans, share=True
+    )
+    assert reason is None
+    assert [(a, b) for a, b, _ in parts] == [(1, 3), (5, 9)]
+
+
+@pytest.mark.parametrize("size", [32768, 32769])
+def test_large_group_reuses_one_owner_up_to_byte_limit(
+    tmp_path: Path, size: int
+) -> None:
+    source = _LOCAL + "    client.save()\n" * 4
+    _write(tmp_path, _PATH, source + "#" + "." * (size - len(source) - 1))
+    _write(tmp_path, "owner.py", "class Writer:\n    def save(self): pass\n")
+    read = assert_object(
+        assert_object(_profile(tmp_path)["diagnostics"])["accepted_read"]
+    )
+    inputs = assert_object(assert_object(read["python_parsing"])["inputs"])
+    eligible = size == 32768
+    assert inputs["large_proofs"] == (5 if eligible else 0)
+    assert inputs["large_groups"] == {
+        ("qualified" if eligible else "large_group_source"): {
+            "calls": 5,
+            "owners": 1,
+            "groups": 1,
+            "bytes": size,
+        }
+    }
+    if eligible:
+        assert (
+            assert_object(assert_object(inputs["by_origin"])["receiver_function"])[
+                "misses"
+            ]
+            == 1
+        )

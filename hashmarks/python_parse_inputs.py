@@ -22,6 +22,7 @@ ParseOrigin = Literal[
 ReceiverFallback = Literal[
     "outside_caller_group",
     "reference_limit",
+    "large_group_source",
     "snapshot_unavailable",
     "indexed_source",
     "unsupported_owner",
@@ -166,6 +167,8 @@ class ParseInputs:
         self.receiver: tuple[int, int, ReceiverFallback] | None = None
         self.local_fallbacks: dict[str, _Volume] = {}
         self.group_proofs = 0
+        self.large_groups: dict[str, Counter[str]] = {}
+        self.large_proofs = 0
         self.half_file_groups: Counter[str] = Counter()
         self.disjoint_proofs = 0
         self._proof_inputs: set[tuple[str, bytes]] = set()
@@ -298,6 +301,11 @@ class ParseInputs:
             "proof_tracking_limited": self.proof_tracking_limited,
             "half_file_groups": dict(sorted(self.half_file_groups.items())),
             "disjoint_proofs": self.disjoint_proofs,
+            "large_groups": {
+                reason: dict(counts)
+                for reason, counts in sorted(self.large_groups.items())
+            },
+            "large_proofs": self.large_proofs,
             "group_proofs": self.group_proofs,
             "function_proofs": dict(sorted(self.function_proofs.items())),
             "by_origin": {
