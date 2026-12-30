@@ -23,7 +23,12 @@ from ._symbol_sql import SymbolSqlCosts
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Mapping, Sequence
 
-    from hashmarks.records import DerivedFileNodes, ProjectEdge, ProjectNode
+    from hashmarks.records import (
+        DerivedFileNodes,
+        ProjectEdge,
+        ProjectNode,
+        SymbolPublicationBasis,
+    )
 
 
 class _NativeFileEdge(Protocol):
@@ -85,6 +90,33 @@ def _stored_columns(start: object, end: object) -> tuple[int | None, int | None]
     # The artifact retains the original values; NULL would grant whole-line
     # source authority. Source qualifies the remaining geometry against bytes.
     return -1, -1
+
+
+def _matching_symbol_basis(
+    nodes: DerivedFileNodes,
+    old_nodes: dict[str, dict],
+    basis: SymbolPublicationBasis,
+) -> bool:
+    if set(old_nodes) != {node.kind for node in nodes}:
+        return False
+    if old_nodes["content"].get("identity") != basis.content_identity:
+        return False
+    old_ids = {node.node_id: old_nodes[node.kind].get("identity") for node in nodes}
+    return all(
+        previous.get("node_id") == node.node_id
+        and previous.get("producer") == node.producer
+        and previous.get("dependencies") == list(node.dependencies)
+        and previous.get("input_identities") == [old_ids[d] for d in node.dependencies]
+        # A lexical change is a cheap conservative nomination rejection. It
+        # does not prove coordinates when unchanged (e.g. byte-only shifts).
+        and (
+            node.kind
+            not in ("symbol_surface", "relationship_surface", "lexical_surface")
+            or previous.get("identity") == node.identity
+        )
+        for node in nodes
+        for previous in (old_nodes[node.kind],)
+    )
 
 
 class WorkspaceMapStore(WorkspaceMapQueryMixin):
@@ -730,6 +762,47 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
         if callback is not None:
             callback(self._bulk_file_write_committed)
 
+    def _symbol_rows_unchanged(
+        self,
+        nodes: DerivedFileNodes,
+        old_nodes: dict[str, dict],
+        symbol_rows: Sequence[tuple[object, ...]],
+        *,
+        membership: tuple[str | None, str, str],
+    ) -> bool:
+        # The semantic surface alone omits coordinates and token counts.
+        # A complete, matching prior binding only nominates the row probe;
+        # compare normalized stored values under the publication transaction.
+        basis = nodes.symbol_basis
+        if (
+            basis is None
+            or nodes.artifact.parse_error is not None
+            or not symbol_rows
+            or not _matching_symbol_basis(nodes, old_nodes, basis)
+        ):
+            return False
+        path = nodes.values[0].path
+        previous_file = self._db.execute(
+            """SELECT artifact_key,language,module_name,evidence_visibility,index_surface
+            FROM file_map WHERE path=? AND parse_error IS NULL""",
+            (path,),
+        ).fetchone()
+        if previous_file is None or tuple(previous_file) != (
+            basis.artifact_key,
+            nodes.artifact.language,
+            *membership,
+        ):
+            return False
+        # An extra row rejects reuse rather than silently accepting a bounded prefix.
+        # Preserve relative insertion order too: tied line ranges have bounded
+        # consumers whose SQL ordering does not break ties with the qualname.
+        cursor = self._db.execute(
+            "SELECT * FROM symbol WHERE path=? ORDER BY rowid LIMIT ?",
+            (path, len(symbol_rows) + 1),
+        )
+        cursor.row_factory = None
+        return cursor.fetchall() == symbol_rows
+
     def set_file(
         self,
         path: str,
@@ -770,7 +843,29 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                     and tuple(old_nodes[node.kind].get("input_identities", ()))
                     != node.input_identities
                 )
-                self._db.execute("DELETE FROM symbol WHERE path=?", (path,))
+                symbol_rows = [
+                    (
+                        path,
+                        s.name,
+                        s.qualname,
+                        s.kind,
+                        s.signature,
+                        *_stored_span(s.start_line, s.end_line),
+                        s.signature_tokens,
+                        s.body_tokens,
+                        s.parent,
+                        *_stored_columns(s.start_byte_column, s.end_byte_column),
+                    )
+                    for s in artifact.symbols
+                ]
+                skip_symbol_rows = self._symbol_rows_unchanged(
+                    nodes,
+                    old_nodes,
+                    symbol_rows,
+                    membership=(module_name, visibility.value, index_surface),
+                )
+                if not skip_symbol_rows:
+                    self._db.execute("DELETE FROM symbol WHERE path=?", (path,))
                 self._db.execute("DELETE FROM edge WHERE path=?", (path,))
                 self._db.execute("DELETE FROM lexical WHERE path=?", (path,))
                 self._db.execute("DELETE FROM derived_node WHERE path=?", (path,))
@@ -797,25 +892,12 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
                         len(artifact.lexical),
                     ),
                 )
-                self._db.executemany(
-                    """INSERT INTO symbol(path,name,qualname,kind,signature,start_line,end_line,signature_tokens,body_tokens,parent,start_byte_column,end_byte_column)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
-                    [
-                        (
-                            path,
-                            s.name,
-                            s.qualname,
-                            s.kind,
-                            s.signature,
-                            *_stored_span(s.start_line, s.end_line),
-                            s.signature_tokens,
-                            s.body_tokens,
-                            s.parent,
-                            *_stored_columns(s.start_byte_column, s.end_byte_column),
-                        )
-                        for s in artifact.symbols
-                    ],
-                )
+                if not skip_symbol_rows:
+                    self._db.executemany(
+                        """INSERT INTO symbol(path,name,qualname,kind,signature,start_line,end_line,signature_tokens,body_tokens,parent,start_byte_column,end_byte_column)
+                        VALUES (?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        symbol_rows,
+                    )
                 self._db.executemany(
                     "INSERT INTO edge(path,source,kind,target,target_short,line,confidence) VALUES (?,?,?,?,?,?,?)",
                     [

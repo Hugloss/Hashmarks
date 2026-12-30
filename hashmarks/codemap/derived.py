@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from hashmarks.records import DerivedFileNodes, DerivedNode
 
 if TYPE_CHECKING:
-    from hashmarks.records import ParsedArtifact
+    from hashmarks.records import ParsedArtifact, SymbolPublicationBasis
 
 
 def _identity(domain: str, value: object) -> str:
@@ -19,21 +19,28 @@ def _identity(domain: str, value: object) -> str:
     )
 
 
-def derive_file_nodes(path: str, artifact: ParsedArtifact) -> DerivedFileNodes:
+def content_identity(file_digest: str, language: str, parser: str) -> str:
+    return _identity(
+        "hashmarks.codemap-derived.content.v1",
+        {"file_digest": file_digest, "language": language, "parser": parser},
+    )
+
+
+def derive_file_nodes(
+    path: str,
+    artifact: ParsedArtifact,
+    *,
+    symbol_basis: SymbolPublicationBasis | None = None,
+) -> DerivedFileNodes:
     """Derive stable semantic surfaces without changing retrieval behavior.
 
     A node identity represents the *derived value*, while input_identities record
     which upstream values were consumed to compute it.  Keeping those separate
-    is intentional: a future invalidation shield can recompute after source-byte
-    change and stop propagation when the semantic identity remains unchanged.
+    is intentional: an invalidation shield can compare semantic identity after source-byte
+    changes; a downstream consumer must still qualify its complete inputs.
     """
-    content_id = _identity(
-        "hashmarks.codemap-derived.content.v1",
-        {
-            "file_digest": artifact.file_digest,
-            "language": artifact.language,
-            "parser": artifact.parser,
-        },
+    content_id = content_identity(
+        artifact.file_digest, artifact.language, artifact.parser
     )
     content = DerivedNode(path, "content", content_id, (), ())
 
@@ -90,5 +97,5 @@ def derive_file_nodes(path: str, artifact: ParsedArtifact) -> DerivedFileNodes:
         path, "lexical_surface", lexical_id, (content.node_id,), (content.identity,)
     )
     return DerivedFileNodes(
-        artifact, (content, symbols, relationships, outline, lexical)
+        artifact, (content, symbols, relationships, outline, lexical), symbol_basis
     )

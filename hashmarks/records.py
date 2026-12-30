@@ -177,11 +177,20 @@ class DerivedNode:
 
 
 @dataclass(frozen=True, slots=True)
+class SymbolPublicationBasis:
+    """Prior source address under the current parser, not a reuse decision."""
+
+    artifact_key: str
+    content_identity: str
+
+
+@dataclass(frozen=True, slots=True)
 class DerivedFileNodes:
     """Keep the exact input with its projections until publication, never on disk."""
 
     artifact: ParsedArtifact
     values: tuple[DerivedNode, DerivedNode, DerivedNode, DerivedNode, DerivedNode]
+    symbol_basis: SymbolPublicationBasis | None = None
 
     def __iter__(self) -> Iterator[DerivedNode]:
         return iter(self.values)
