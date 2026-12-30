@@ -122,20 +122,27 @@ class _IndexWatchSession:
                 self.covered_generation is not None
                 and self.index.store.generation() == self.covered_generation
             )
-            if (
-                active
-                and self.tracker.snapshot().state is ObservationState.CLEAN
-                and (not generation_covered or not (reconciled or current.lease_live()))
-            ):
-                self.tracker.mark_unknown("CodeMap continuity is not covered")
-            record = self._record(fence=current.fence, active=active)
-            if not self.index.store.compare_and_set_meta(
-                WATCH_CONTINUITY_META, expected=raw, value=record.to_json()
-            ):
-                raise WatchLeaseLostError(
-                    "CodeMap watch continuity changed while publishing"
+            with self.tracker.publication_snapshot() as snapshot:
+                if (
+                    active
+                    and snapshot.state is ObservationState.CLEAN
+                    and (
+                        not generation_covered
+                        or not (reconciled or current.lease_live())
+                    )
+                ):
+                    self.tracker.mark_unknown("CodeMap continuity is not covered")
+                    snapshot = self.tracker.snapshot()
+                record = self._record(
+                    fence=current.fence, active=active, snapshot=snapshot
                 )
-            return record
+                if not self.index.store.compare_and_set_meta(
+                    WATCH_CONTINUITY_META, expected=raw, value=record.to_json()
+                ):
+                    raise WatchLeaseLostError(
+                        "CodeMap watch continuity changed while publishing"
+                    )
+                return record
 
     def release(self) -> None:
         if self.fence is None:

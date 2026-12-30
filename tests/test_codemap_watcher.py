@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import threading
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -31,6 +32,8 @@ from hashmarks.watcher import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from hashmarks.codemap.model import SyncResult
 
 
@@ -718,4 +721,116 @@ def test_expired_clean_lease_cannot_be_renewed_by_publication_alone(
         with patch.object(cm.index, "sync", wraps=cm.index.sync) as sync:
             session.refresh_state()
             assert sync.call_count == 1 and sync.call_args.args[0] is None
+        session.release()
+
+
+def _native_barrier_for_session(
+    workspace: Path, session: _IndexWatchSession, monkeypatch: pytest.MonkeyPatch
+) -> NativeLinuxBatchWatcher:
+    native = NativeLinuxBatchWatcher(
+        workspace, lambda _paths: None, change_tracker=session.tracker
+    )
+    monkeypatch.setattr(native, "_fd", 1)
+    monkeypatch.setattr(native, "_thread", Mock(is_alive=Mock(return_value=True)))
+    monkeypatch.setattr(native, "_drain_ready", lambda: None)
+    return native
+
+
+def test_native_flush_handoff_cannot_hide_dirty_paths_at_heartbeat(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_repo(tmp_path)
+    with CodeMap(tmp_path) as cm:
+        monkeypatch.setattr(cm._observation_source, "observe", lambda: None)
+        session = _IndexWatchSession(cm.index, None)
+        session.acquire()
+        session.reconcile([])
+        native = _native_barrier_for_session(tmp_path, session, monkeypatch)
+        marking, finish_mark, barrier_started, refresh_done = (
+            threading.Event() for _ in range(4)
+        )
+        real_mark = session.tracker.mark_dirty
+
+        def pause_mark(paths: Iterable[str | Path]) -> None:
+            marking.set()
+            assert finish_mark.wait(5)
+            real_mark(paths)
+
+        def barrier() -> bool:
+            barrier_started.set()
+            return native.synchronize()
+
+        def refresh() -> None:
+            session.refresh_state()
+            observed.append(cm.views.status()["daemon_generation_changed"])
+            refresh_done.set()
+
+        observed: list[object] = []
+        monkeypatch.setattr(session.tracker, "mark_dirty", pause_mark)
+        session.synchronize = barrier
+        (tmp_path / "src/auth.py").write_text("def changed(): pass\n")
+        native._batch.add("src/auth.py")
+        flush = threading.Thread(target=native._flush_now)
+        heartbeat = threading.Thread(target=refresh)
+        flush.start()
+        try:
+            assert marking.wait(5)
+            heartbeat.start()
+            assert barrier_started.wait(5)
+            # With the dirty mark paused, the earlier implementation could
+            # complete its native barrier on an empty batch and publish CLEAN.
+            refresh_done.wait(0.5)
+        finally:
+            finish_mark.set()
+            flush.join(5)
+            heartbeat.join(5)
+        assert not flush.is_alive() and not heartbeat.is_alive()
+        assert observed == [True]
+        session.release()
+
+
+def test_heartbeat_serializes_clean_snapshot_with_tracker_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _write_repo(tmp_path)
+    with CodeMap(tmp_path) as cm:
+        session = _IndexWatchSession(cm.index, None)
+        session.acquire()
+        session.reconcile([])
+        at_cas, finish_cas, dirty_started, dirty_done = (
+            threading.Event() for _ in range(4)
+        )
+        real_cas = cm.store.compare_and_set_meta
+        states: list[ObservationState] = []
+
+        def paused_cas(key: str, *, expected: str | None, value: str) -> bool:
+            at_cas.set()
+            assert finish_cas.wait(5)
+            states.append(session.tracker.snapshot().state)
+            return real_cas(key, expected=expected, value=value)
+
+        def mark_dirty() -> None:
+            dirty_started.set()
+            session.tracker.mark_dirty(["src/auth.py"])
+            dirty_done.set()
+
+        with monkeypatch.context() as scoped:
+            scoped.setattr(cm.store, "compare_and_set_meta", paused_cas)
+            heartbeat = threading.Thread(target=session.refresh_state)
+            event = threading.Thread(target=mark_dirty)
+            heartbeat.start()
+            try:
+                assert at_cas.wait(5)
+                event.start()
+                assert dirty_started.wait(5)
+                dirty_done.wait(0.5)
+            finally:
+                finish_cas.set()
+                heartbeat.join(5)
+                event.join(5)
+            assert not heartbeat.is_alive() and not event.is_alive()
+        # If dirty publication completed before the clean CAS, the persisted
+        # watch record would strengthen an already dirty tracker observation.
+        assert states == [ObservationState.CLEAN]
+        assert session.tracker.snapshot().state is ObservationState.DIRTY
         session.release()

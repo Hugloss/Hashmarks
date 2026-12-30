@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from enum import Enum
 from typing import TYPE_CHECKING
@@ -9,7 +10,7 @@ from .generation_domain import is_valid_generation
 from .paths import is_canonical_member_path, normalize_relative_path
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Iterable, Iterator
     from pathlib import Path
 
 
@@ -146,3 +147,14 @@ class ChangeTracker:
                 paths=tuple(sorted(self._paths)),
                 reason=self._reason,
             )
+
+    @contextmanager
+    def publication_snapshot(self) -> Iterator[ChangeSnapshot]:
+        """Linearize a bounded persistence operation with tracker changes.
+
+        The caller must not run a watcher callback or an indexing scan inside
+        this guard. Later events remain distinct observations, not part of
+        the generation being published.
+        """
+        with self._lock:
+            yield self.snapshot()

@@ -69,9 +69,13 @@ class DirtyBatch:
         with self._lock:
             self._paths.update(Path(p).as_posix() for p in paths)
 
-    def drain(self) -> list[str]:
+    def drain(self, *, change_tracker: ChangeTracker | None = None) -> list[str]:
         with self._lock:
             result = sorted(self._paths)
+            if result and change_tracker is not None:
+                # A concurrent request barrier cannot see an empty batch
+                # until its exact dirty paths are visible to the tracker.
+                change_tracker.mark_dirty(result)
             self._paths.clear()
             return result
 
@@ -131,11 +135,11 @@ class _BatchedWatcherBase:
             self.change_tracker.mark_unknown(reason)
 
     def _flush_now(self) -> None:
-        paths = self._batch.drain()
+        paths = self._batch.drain(change_tracker=self.change_tracker)
         if not paths:
             return
-        if self.change_tracker is not None:
-            self.change_tracker.mark_dirty(paths)
+        # Reconciliation can acquire its own locks and even reenter a native
+        # barrier; never hold the batch/tracker handoff lock across it.
         try:
             self.callback(paths)
         except Exception:
