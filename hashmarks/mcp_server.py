@@ -21,6 +21,7 @@ from .evidence_presentation_response import presentation_response
 from .evidence_presentation_text import encode_record
 from .mcp_contract import (
     MCP_AGENT_VIEW_HELP,
+    MCP_MAX_QUERY_CHARS,
     MCP_POST_CHANGE_VIEWS,
     MCP_READ_ONLY_ANNOTATIONS,
     MCP_SERVER_DESCRIPTION,
@@ -142,6 +143,18 @@ class _SdkBounds:
         self, schema: CoreSchema, handler: GetJsonSchemaHandler
     ) -> JsonSchemaValue:
         return {**handler(schema), "minimum": self.minimum, "maximum": self.maximum}
+
+
+@dataclass(frozen=True)
+class _SdkTextBounds:
+    """Advertise the same text length bounds enforced by the surface owner."""
+
+    maximum: int
+
+    def __get_pydantic_json_schema__(
+        self, schema: CoreSchema, handler: GetJsonSchemaHandler
+    ) -> JsonSchemaValue:
+        return {**handler(schema), "minLength": 1, "maxLength": self.maximum}
 
 
 @dataclass(frozen=True)
@@ -818,7 +831,9 @@ def _register_tests_tool(
     contract = tool_contract("tests")
 
     def tests(
-        query: Annotated[str, _SdkHelp(_help.FIND_QUERY_HELP)],
+        query: Annotated[
+            str, _SdkTextBounds(MCP_MAX_QUERY_CHARS), _SdkHelp(_help.FIND_QUERY_HELP)
+        ],
         max_depth: Annotated[
             _SourceInteger,
             _SdkBounds(MCP_TEST_NAVIGATION_MAX_DEPTH),

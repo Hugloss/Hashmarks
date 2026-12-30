@@ -16,6 +16,7 @@ from hashmarks.cli import main
 from hashmarks.mcp_contract import (
     MCP_OPTIONAL_PROJECTION_SCHEMA,
     MCP_PROJECTION_SCHEMA,
+    MCP_READ_ONLY_ANNOTATIONS,
     MCP_TOOL_NAMES,
     mcp_projection_summary,
     normalize_mcp_tool_names,
@@ -129,10 +130,32 @@ def _assert_optional_tool_model(tool: object) -> None:
         ("max_depth", {"default": 11}),
         ("limit", {"default": 12}),
         ("result_mode", {"default": "default"}),
+        ("query", {"enum": ["only-this-member"]}),
+        ("query", {"maxLength": 1}),
+        ("limit", {"maximum": 1}),
+        ("presentation", {"type": "boolean"}),
+        ("max_depth", {"minimum": True}),
+        ("query", {"description": "foreign"}),
     ):
         invalid = copy.deepcopy(raw)
         props = assert_object(assert_object(invalid["input_schema"])["properties"])
         assert_object(props[field]).update(drift)
+        with pytest.raises(ValueError):
+            qualify_optional_mcp_tool(invalid)
+    invalid = copy.deepcopy(raw)
+    properties = assert_object(assert_object(invalid["input_schema"])["properties"])
+    properties["title"] = {
+        "type": "string"
+    }  # a real extra property, not a schema title
+    with pytest.raises(ValueError):
+        qualify_optional_mcp_tool(invalid)
+    invalid = copy.deepcopy(raw)
+    assert_object(invalid["output_schema"])["additionalProperties"] = False
+    with pytest.raises(ValueError):
+        qualify_optional_mcp_tool(invalid)
+    for drift in ({"readOnlyHint": 1}, {"foreignHint": True}):
+        invalid = copy.deepcopy(raw)
+        invalid["annotations"] = {**MCP_READ_ONLY_ANNOTATIONS, **drift}
         with pytest.raises(ValueError):
             qualify_optional_mcp_tool(invalid)
 

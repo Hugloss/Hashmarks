@@ -13,6 +13,8 @@ from .evidence_presentation import (
     validate_presentation,
 )
 from .operation_contract import (
+    FIND_QUERY_HELP,
+    MAX_DEPTH_HELP,
     PRESENTATION_HELP,
     TASK_BUDGET_HELP,
     TASK_LIMIT_HELP,
@@ -592,26 +594,67 @@ def _projection_instructions(
 def _test_navigation_projection_contract(
     contract: McpToolContract,
 ) -> dict[str, object]:
-    """Bind additional operation selectors/bounds not in the default catalog."""
+    """The versioned, explicitly selected test-navigation tool contract.
+
+    Semantic schema is declared here from the shared operation selectors and
+    transport bounds. SDK registration derives its arguments from those same
+    owners, and installed catalog qualification compares the semantic schema
+    exactly. Only presentation titles are SDK-generated metadata.
+    """
     return {
         "name": contract.name,
         "description": contract.description,
         "operation": contract.operation,
         "default_response_mode": contract.default_response_mode,
         "response_modes": operation_modes(contract.operation),
-        "presentation_formats": list(FORMATS),
-        "default_presentation": contract.default_presentation,
-        "annotations": dict(MCP_READ_ONLY_ANNOTATIONS),
-        "query_max_chars": MCP_MAX_QUERY_CHARS,
-        "max_depth": {
-            "minimum": 1,
-            "maximum": MCP_TEST_NAVIGATION_MAX_DEPTH,
-            "default": MCP_TEST_NAVIGATION_MAX_DEPTH,
+        "input_schema": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": FIND_QUERY_HELP,
+                    "minLength": 1,
+                    "maxLength": MCP_MAX_QUERY_CHARS,
+                },
+                "max_depth": {
+                    "type": "integer",
+                    "description": MAX_DEPTH_HELP,
+                    "minimum": 1,
+                    "maximum": MCP_TEST_NAVIGATION_MAX_DEPTH,
+                    "default": MCP_TEST_NAVIGATION_MAX_DEPTH,
+                },
+                "limit": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": MCP_TEST_NAVIGATION_MAX_LIMIT,
+                        },
+                        {"type": "null"},
+                    ],
+                    "description": MCP_TEST_NAVIGATION_LIMIT_HELP,
+                    "default": None,
+                },
+                "result_mode": {
+                    "type": "string",
+                    "enum": list(contract.response_modes),
+                    "default": contract.default_response_mode,
+                },
+                "presentation": {
+                    "type": "string",
+                    "enum": list(FORMATS),
+                    "description": PRESENTATION_HELP,
+                    "default": contract.default_presentation,
+                },
+            },
         },
-        "navigation_limit": {
-            "minimum": 1,
-            "maximum": MCP_TEST_NAVIGATION_MAX_LIMIT,
-            "default": TEST_NAVIGATION_DEFAULT_LIMIT,
+        "output_schema": {"type": "object", "additionalProperties": True},
+        "annotations": dict(MCP_READ_ONLY_ANNOTATIONS),
+        "runtime_constraints": {
+            "blank_query_invalid": True,
+            "full_result_rejects_limit": True,
+            "navigation_limit_when_null": TEST_NAVIGATION_DEFAULT_LIMIT,
         },
     }
 
@@ -866,48 +909,74 @@ def _qualified_tool(
     }
 
 
+def _semantic_tool_schema(
+    value: object, *, label: str, depth: int = 0
+) -> dict[str, object]:
+    """Remove only cosmetic SDK titles at schema nodes, not property names.
+
+    No restriction or relaxation keyword is discarded. Descriptions remain
+    part of the tool contract; extra schema keywords and property names must
+    fail exact semantic comparison rather than silently narrowing a catalog.
+    """
+    if depth > 2:
+        raise ValueError(f"Hashmarks MCP {label} has unsupported schema nesting")
+    schema = dict(_canonical_schema(value, label=label))
+    if "title" in schema and not isinstance(schema.pop("title"), str):
+        raise ValueError(f"Hashmarks MCP {label} title is malformed")
+    if "properties" in schema:
+        properties = schema["properties"]
+        if not isinstance(properties, dict):
+            raise ValueError(f"Hashmarks MCP {label} properties are malformed")
+        schema["properties"] = {
+            name: _semantic_tool_schema(field, label=label, depth=depth + 1)
+            for name, field in properties.items()
+        }
+    if "anyOf" in schema:
+        choices = schema["anyOf"]
+        if not isinstance(choices, list):
+            raise ValueError(f"Hashmarks MCP {label} choices are malformed")
+        schema["anyOf"] = [
+            _semantic_tool_schema(choice, label=label, depth=depth + 1)
+            for choice in choices
+        ]
+    return schema
+
+
+def _semantic_schema_encoding(value: object) -> str:
+    # JSON comparison preserves the distinction between booleans and integers.
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "Hashmarks MCP optional tool semantic schema is malformed"
+        ) from exc
+
+
 def qualify_optional_mcp_tool(raw: dict[str, object | None]) -> dict[str, object]:
     """Qualify an observed explicitly selected tool, not a default contract row."""
     name = raw.get("name")
     if not isinstance(name, str) or name not in MCP_OPTIONAL_TOOL_NAMES:
         raise ValueError("Hashmarks optional MCP tool is unavailable")
-    qualified = _qualified_tool(tool_contract(name), raw)
-    schema = cast("dict[str, Any]", qualified["input_schema"])
-    properties = schema["properties"]
-    if set(properties) != {
-        "query",
-        "max_depth",
-        "limit",
-        "result_mode",
-        "presentation",
-    }:
-        raise ValueError("Hashmarks MCP tests input selectors differ from the contract")
-    query = _canonical_schema(properties["query"], label="tests query schema")
-    depth = _canonical_schema(properties["max_depth"], label="tests max_depth schema")
-    limit = _canonical_schema(properties["limit"], label="tests limit schema")
-    if (
-        schema.get("required") != ["query"]
-        or schema.get("type") != "object"
-        or query.get("type") != "string"
-        or cast("dict[str, Any]", qualified["output_schema"]).get("type") != "object"
-    ):
-        raise ValueError("Hashmarks MCP tests required fields differ from the contract")
-    expected_depth = {
-        "type": "integer",
-        "minimum": 1,
-        "maximum": MCP_TEST_NAVIGATION_MAX_DEPTH,
-        "default": MCP_TEST_NAVIGATION_MAX_DEPTH,
-    }
-    expected_limits = [
-        {"type": "integer", "minimum": 1, "maximum": MCP_TEST_NAVIGATION_MAX_LIMIT},
-        {"type": "null"},
-    ]
-    if (
-        {key: depth.get(key) for key in expected_depth} != expected_depth
-        or limit.get("default", False) is not None
-        or limit.get("anyOf") != expected_limits
-    ):
-        raise ValueError("Hashmarks MCP tests input bounds differ from the contract")
+    contract = tool_contract(name)
+    qualified = _qualified_tool(contract, raw)
+    expected = _test_navigation_projection_contract(contract)
+    annotations = _canonical_schema(raw.get("annotations"), label=f"{name} annotations")
+    semantic_annotations = dict(annotations)
+    title = semantic_annotations.pop("title", None)
+    if (title is not None and not isinstance(title, str)) or _semantic_schema_encoding(
+        semantic_annotations
+    ) != _semantic_schema_encoding(expected["annotations"]):
+        raise ValueError(
+            f"Hashmarks MCP {name} annotations differ from the semantic contract"
+        )
+    for key in ("input_schema", "output_schema"):
+        actual = _semantic_tool_schema(qualified[key], label=f"{name} {key}")
+        if _semantic_schema_encoding(actual) != _semantic_schema_encoding(
+            expected[key]
+        ):
+            raise ValueError(
+                f"Hashmarks MCP {name} {key} differs from the semantic contract"
+            )
     return qualified
 
 
