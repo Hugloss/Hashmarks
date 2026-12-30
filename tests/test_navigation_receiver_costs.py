@@ -296,8 +296,8 @@ def test_group_checks_live_source_for_every_call(
             ) as reads,
             patch.object(
                 cm.store,
-                "visible_symbol_candidates",
-                wraps=cm.store.visible_symbol_candidates,
+                "visible_owner_candidates",
+                wraps=cm.store.visible_owner_candidates,
             ) as lookup,
         ):
             cm.store.preload_reconciliation_rows([_PATH])
@@ -306,10 +306,9 @@ def test_group_checks_live_source_for_every_call(
             if edit:
                 _write(tmp_path, _PATH, source.replace("client =", "unused ="))
             snapshot, scope = check(_PATH, *group.calls[1], group=group)
-            assert lookup.call_count == 1 + int(separate)
-            lookup.assert_any_call("run", path=_PATH, limit=2)
-            if separate:
-                lookup.assert_any_call("later", path=_PATH, limit=2)
+            lookup.assert_called_once_with(
+                _PATH, ["run", "later"] if separate else ["run"]
+            )
             if edit:
                 assert snapshot is not None and scope == "outer"
                 assert not inputs.reusable and costs.inputs.group_proofs == 1
@@ -373,6 +372,11 @@ def test_large_group_shares_two_slices_only_after_all_calls_qualify(
     read = assert_object(assert_object(result["diagnostics"])["accepted_read"])
     inputs = assert_object(assert_object(read["python_parsing"])["inputs"])
     assert "Receiver groups above four calls" in navigation_table(result)
+    owners = count - int(ambiguous)
+    assert f"Batches 1  Owners {owners}" in navigation_table(result)
+    counts = assert_object(read["store_reads"])
+    assert counts["store_visible_symbol_candidate_batches"] == 1
+    assert counts["store_visible_symbol_batched_owners"] == owners
     assert "client" not in json.dumps(inputs["large_groups"])
     if ambiguous:
         assert inputs["large_proofs"] == 0 and not inputs["function_proofs"]
@@ -420,8 +424,8 @@ def test_large_group_rechecks_snapshot_after_earlier_calls(tmp_path: Path) -> No
             ) as reads,
             patch.object(
                 cm.store,
-                "visible_symbol_candidates",
-                wraps=cm.store.visible_symbol_candidates,
+                "visible_owner_candidates",
+                wraps=cm.store.visible_owner_candidates,
             ) as lookup,
         ):
             cm.store.preload_reconciliation_rows([_PATH])
@@ -429,8 +433,10 @@ def test_large_group_rechecks_snapshot_after_earlier_calls(tmp_path: Path) -> No
             for call in group.calls[:-1]:
                 assert check(_PATH, *call, group=group) == (None, "local")
             assert reads.call_count == 14 and costs.misses == 2
-            assert lookup.call_count == 8
-            assert all(c.kwargs["limit"] == 2 for c in lookup.call_args_list)
+            lookup.assert_called_once_with(_PATH, [f"run{i}" for i in range(8)])
+            counters = cm.store.read_counters()
+            assert counters["visible_symbol_candidate_batches"] == 1
+            assert counters["visible_symbol_batched_owners"] == 8
             _write(tmp_path, _PATH, source.replace("client =", "unused ="))
             snapshot, scope = check(_PATH, *group.calls[-1], group=group)
             assert snapshot is not None and scope == "outer"

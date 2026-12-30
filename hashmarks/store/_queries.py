@@ -10,6 +10,8 @@ from typing import TYPE_CHECKING, cast
 
 from hashmarks.sqlite_boundary import sqlite_transaction
 
+from ._symbol_occurrences import occurrence_sql, owner_candidates
+
 if TYPE_CHECKING:
     import sqlite3
     from collections.abc import Iterable, Iterator, Sequence
@@ -499,6 +501,15 @@ class WorkspaceMapQueryMixin:
                 self._count_read("visible_symbol_candidate_bypass")
             return rows
 
+    def visible_owner_candidates(
+        self, path: str, owners: Sequence[str]
+    ) -> dict[str, list[dict]]:
+        """Look up at most eight top-level owners with independent ambiguity rows."""
+        if TYPE_CHECKING:
+            self = cast("WorkspaceMapStore", self)
+        with self._lock:
+            return owner_candidates(self, path, owners)
+
     def _visible_symbol_occurrences(
         self, query: str, *, path: str | None, limit: int, include_short_name: bool
     ) -> list[dict]:
@@ -507,18 +518,9 @@ class WorkspaceMapQueryMixin:
         if limit < 1:
             raise ValueError("limit must be >= 1")
         parent, _, name = query.rpartition(".")
-        scope = "" if path is None else "AND s.path=:path"
-        short_name = "OR s.name=:query" if include_short_name else ""
         with self._lock:
             rows = self._db.execute(
-                f"""SELECT s.*, f.evidence_visibility FROM symbol s
-                JOIN file_map f ON f.path=s.path
-                WHERE f.evidence_visibility!='deny' {scope}
-                  AND (s.qualname=:query {short_name}
-                       OR (f.language='python' AND s.name=:name AND
-                           (s.parent IS :parent OR instr(s.qualname,:repeat_prefix)=1)))
-                ORDER BY CASE WHEN s.qualname=:query THEN 0 ELSE 1 END,
-                         s.path,s.start_line,s.qualname LIMIT :bound""",
+                occurrence_sql(path is not None, include_short_name),
                 {
                     "query": query,
                     "path": path,

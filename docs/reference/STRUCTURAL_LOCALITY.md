@@ -1073,12 +1073,15 @@ without changing the reference or overlap bounds. The snapshot closes
 before source reconciliation and the enclosing generation check. No row
 or freshness result from that snapshot survives into the next request.
 
-For visible-symbol searches, add the first two counters below to get the
-number of requests. A budget bypass is already included in the query count.
+For visible-symbol SQL statements, add the single searches and batches.
+For logical searches, add the single searches, batched owners and reuse
+hits. A budget bypass is already included in the search counts.
 
 | Counter in `accepted_read.store_reads` | Unit |
 | --- | --- |
-| `store_visible_symbol_candidates` | SQL lookups for visible candidates |
+| `store_visible_symbol_candidates` | Single-search SQL statements |
+| `store_visible_symbol_candidate_batches` | SQL statements for two to eight uncached owners in one path |
+| `store_visible_symbol_batched_owners` | Distinct names looked up in each batch, summed over batches |
 | `store_visible_symbol_candidate_reuse` | Repeated searches answered from the same SQLite snapshot |
 | `store_visible_symbol_candidate_bypass` | SQL results that exceeded the retention budget |
 
@@ -1087,7 +1090,12 @@ spelling, path scope and limit. Each caller receives independent rows in
 query order. The 65th row still signals that the 64-candidate search is
 bounded. An empty probe says only what that query returned. Call sites
 still qualify imports, ambiguity and source freshness independently.
-A warm request reusing measured targets can omit all three counters.
+For Python receiver checks, each owner in a batch has its own two-row
+limit. A repeated declaration can prevent a unique match even when a
+different owner in the batch has no candidates. Only one exact function
+with a matching call location can supply a span. Cached results and
+singleton misses follow the same rules. A warm request reusing measured
+targets can omit these counters.
 
 **Observer scope (OBSERVER).** RepositoryStructure combines RepositoryIndex
 publication costs with DecisionScope phase totals and source reuse counters.

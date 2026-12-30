@@ -149,3 +149,86 @@ def test_probe_budget_never_shortens_results(
             == counts["visible_symbol_candidate_bypass"]
             == 2
         )
+
+
+def test_owner_batches_preserve_independent_occurrences_and_snapshot(
+    tmp_path: Path,
+) -> None:
+    path = "a.py"
+    source = (
+        "def repeated(): pass\n" * 4
+        + "def café(): pass\ndef after(): pass\nclass C:\n    def nested(self): pass\n"
+    )
+    _write(tmp_path, path, source)
+    _write(tmp_path, "b.py", "def café(): pass\ndef missing(): pass\n")
+    names = ["repeated", "missing", "café", "nested", "C", "after", "CAFÉ", "other"]
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+
+        def single(name: str) -> list[dict]:
+            return store.visible_symbol_candidates(name, path=path, limit=2)
+
+        expected = {name: single(name) for name in names}
+        assert len(expected["repeated"]) == 2 and len(expected["after"]) == 1
+        assert not expected["nested"] and not expected["missing"]
+        store.reset_read_counters()
+        with store.reconciliation_snapshot():
+            statements: list[str] = []
+            store._db.set_trace_callback(statements.append)
+            try:
+                rows = store.visible_owner_candidates(path, names)
+            finally:
+                store._db.set_trace_callback(None)
+            assert len(statements) == 1 and rows == expected
+            rows["café"][0].clear()
+            rows["missing"].append({})
+            assert store.visible_owner_candidates(path, names) == expected
+            assert {name: single(name) for name in names} == expected
+            counts = store.read_counters()
+            assert counts["visible_symbol_candidate_batches"] == 1
+            assert counts["visible_symbol_batched_owners"] == 8
+            assert counts["visible_symbol_candidate_reuse"] == 16
+        _write(tmp_path, path, "def missing(): pass\ndef repeated(): pass\n")
+        cm.index.sync()
+        with store.reconciliation_snapshot():
+            changed = store.visible_owner_candidates(path, names)
+            assert len(changed["repeated"]) == len(changed["missing"]) == 1
+            assert not changed["café"]
+        store._db.execute(
+            "UPDATE file_map SET evidence_visibility='deny' WHERE path='a.py'"
+        )
+        store._db.commit()
+        with store.reconciliation_snapshot():
+            assert not any(store.visible_owner_candidates(path, names).values())
+
+
+def test_owner_batch_budgets_and_mixed_scalar_hits(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_queries, "_MAX_CANDIDATE_SEARCHES", 1)
+    _write(tmp_path, "a.py", "def f(): pass\ndef g(): pass\ndef g(): pass\n")
+    with _codemap(tmp_path) as cm:
+        cm.index.sync()
+        store = cm.store
+        batch = store.visible_owner_candidates
+        with store.reconciliation_snapshot():
+            store.reset_read_counters()
+            assert batch("a.py", []) == {}
+            for invalid in (["f"] * 9, ["C.f"], [""]):
+                with pytest.raises(ValueError):
+                    batch("a.py", invalid)
+            assert not store.read_counters()
+            first = store.visible_symbol_candidates("f", path="a.py", limit=2)
+            names = ["f", "g", "absent", "g"]
+            result = batch("a.py", names)
+            assert result["f"] == first and len(result["g"]) == 2
+            assert not result["absent"]
+            assert batch("a.py", names) == result
+            assert batch("a.py", ["f", "g"])["g"] == result["g"]
+            counts = store.read_counters()
+            assert counts["visible_symbol_candidate_batches"] == 2
+            assert counts["visible_symbol_batched_owners"] == 4
+            assert counts["visible_symbol_candidate_bypass"] == 5
+            assert counts["visible_symbol_candidate_reuse"] == 3
+            assert counts["visible_symbol_candidates"] == 2

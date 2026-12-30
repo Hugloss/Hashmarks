@@ -145,7 +145,7 @@ def _prepare(
     group: ReceiverGroup,
 ) -> ReceiverFallback | None:
     spans: dict[str, tuple[int, int]] = {}
-    for owner, target, line in group.calls:
+    for owner, target, _ in group.calls:
         root, sep, _ = target.partition(".")
         if (
             not sep
@@ -154,15 +154,18 @@ def _prepare(
             or not root.isidentifier()
         ):
             return "unsupported_owner"
-        if owner not in spans:
-            rows = imports.store.visible_symbol_candidates(owner, path=path, limit=2)
-            if (
-                len(rows) != 1
-                or rows[0]["qualname"] != owner
-                or rows[0]["kind"] != "function"
-            ):
-                return "owner_lookup"
-            spans[owner] = rows[0]["start_line"], rows[0]["end_line"]
+    owners = list(dict.fromkeys(call[0] for call in group.calls))
+    candidates = imports.store.visible_owner_candidates(path, owners)
+    for owner in owners:
+        rows = candidates[owner]
+        if (
+            len(rows) != 1
+            or rows[0]["qualname"] != owner
+            or rows[0]["kind"] != "function"
+        ):
+            return "owner_lookup"
+        spans[owner] = rows[0]["start_line"], rows[0]["end_line"]
+    for owner, _, line in group.calls:
         start, end = spans[owner]
         if not start <= line <= end:
             return "owner_lookup"
