@@ -1,0 +1,21 @@
+"""Reproduce the two targeted syntax leaf repeats per frozen public corpus.
+
+Use installed producer venv Python -I with two CPUs; the broad runner must
+already have completed both corpora and saved plain full parity controls.
+"""
+import os,subprocess,sys,json,time,resource,hashlib,pathlib
+p,driver,root,curr,hist=map(pathlib.Path,sys.argv[1:])
+assert sorted(os.sched_getaffinity(0))==[6,7]
+for label,corpus in [('current',curr),('historical',hist)]:
+ base=root/label
+ for trial in (1,2):
+  name=f"leaf-full-{trial}";args=["--workspace",str(corpus),"--state-dir",str(base/"state"),"--timeout","300","task-evidence","move git subprocess calls out of the index store","--limit","20","--per-role","3","--budget","1536","--result-mode","default"]
+  env={**os.environ,"HOME":str(base),"USERPROFILE":str(base),"XDG_CACHE_HOME":str(base/"cache"),"LOCALAPPDATA":str(base/"cache"),"HASHMARKS_NO_UPDATE_CHECK":"1","PYTHONDONTWRITEBYTECODE":"1"}
+  u=resource.getrusage(resource.RUSAGE_CHILDREN);pre=os.getloadavg();start=time.perf_counter();q=subprocess.run([sys.executable,"-I",str(driver),"probe",str(base/(name+".probe.json")),*args],env=env,capture_output=True,timeout=300);elapsed=time.perf_counter()-start;v=resource.getrusage(resource.RUSAGE_CHILDREN)
+  (base/(name+".stdout")).write_bytes(q.stdout);(base/(name+".stderr")).write_bytes(q.stderr)
+  assert q.returncode==0,(name,q.stderr[-1500:])
+  packet=json.loads(q.stdout);original=json.loads((base/"plain-full.receipt.json").read_text())["packet"];assert packet==original
+  receipt={"label":name,"driver_sha256":hashlib.sha256(driver.read_bytes()).hexdigest(),"wall_seconds":elapsed,"process_cpu_seconds":(v.ru_utime+v.ru_stime)-(u.ru_utime+u.ru_stime),"conditions_before":pre,"conditions_after":os.getloadavg(),"affinity":sorted(os.sched_getaffinity(0)),"stdout_sha256":hashlib.sha256(q.stdout).hexdigest(),"full_packet_equal":True,"packet":packet,"stdout":q.stdout.decode(),"stderr":q.stderr.decode()}
+  (base/(name+".receipt.json")).write_text(json.dumps(receipt,sort_keys=True,ensure_ascii=False,separators=(",",":"))+"\n")
+  print(label,name,elapsed,(base/(name+".probe.json")).stat().st_size,flush=True)
+ assert not subprocess.check_output(["git","-C",str(corpus),"status","--porcelain","--ignored","--untracked-files=all"],text=True).strip()
