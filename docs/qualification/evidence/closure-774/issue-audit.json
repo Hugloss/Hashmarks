@@ -10,15 +10,15 @@
   "parent_gate_recommendations": {
     "688": {
       "state": "leave_unchecked",
-      "reason": "Milestone's #688 criterion 1 requires comparable measured improvement for each structural change; #724 documents dependency direction alone not demonstrated cost and initial pre-freeze chronology is retrospective. Preserve accepted components; don't reopen just because original timestamp evidence is absent."
+      "reason": "Original #688 criterion 1 remains partially supported; dependency-direction improvement and current parity not comparable measured benefit for each structural move. Do not reopen historical issues solely to manufacture a pre-freeze timestamp. Clarify current owner of remaining aggregate gate (#688/#702)."
     },
     "689": {
       "state": "keep_existing_checked",
       "reason": "PR #769 actual work savings and #770 integrated parity."
     },
     "690": {
-      "state": "await_current_affected_recheck",
-      "reason": "#766 corrected-head real operations plus full qualification, later lifecycle changes warrant focused current recheck."
+      "state": "supported_at_pinned_main",
+      "reason": "#766 corrected-head completed, current affected ring 236 passed and exact pinned already-completed public full qualification (52821026515) succeeded. Other local daemon ring preserves prior AF_UNIX sandbox failure."
     },
     "701": {
       "state": "leave_unchecked",
@@ -63,7 +63,13 @@
       "decision": "No demonstrated binding/contract confusion from remaining imports; #703 strict storage-private guard and #673 import graph remain. Specific defects already fixed under #706 etc. No new public aliases or cleanup issue without measured caller defect."
     },
     "parsers": {
-      "decision": "Existing Python and native ECMAScript deliberately retain lexical retrieval and reject untrustworthy partial semantic structure; native JS/TS test requires unavailable/not-admissible and parse cause. Go/Rust/Java/SQL advisory outline fallback coverage may differ; current model-free checks pending. Do not equate heuristic partial symbol preservation with qualified semantic completeness."
+      "decision": "Native Python and ECMAScript fail closed, keep lexical markers and report errors. Go/Rust/Java/SQL advisory outline fallback retains positive and unfinished headers, C path-only retains lexical only. Navigation profile correctly names declaration basis and unknown syntax qualification, standalone outline does not.",
+      "new_gap": "Standalone CodeMap.source.outline and actual installed CLI produce symbols or empty list and parse_error:null for invalid advisory/path-only sources, with no declaration_basis or syntax qualification field. This cannot tell the caller what is missing without a second profile or separate docs.",
+      "existing_owner": "#697 reports recorded parse errors and costs, does not own standalone disclosure. GitHub searches for open parser and outline issues both returned zero.",
+      "recommendation": "Bounded follow-up to disclose existing advisory/path-only versus qualified declaration and syntax availability at standalone outline surface; preserve lexical facts and current fail-closed native structure; no parser expansion or claim of complete syntax. Coordinate existing Source and presentation owners; verify direct library, CLI and applicable transport output with synthetic broken and valid inputs.",
+      "probe": "parser-probe.json",
+      "driver": "parser-probe.py.txt",
+      "followup": "https://github.com/Hugloss/Hashmarks/issues/780"
     }
   },
   "issues": [
@@ -1434,8 +1440,8 @@
         {
           "line": 16,
           "text": "- [ ] Recheck watcher fallback on the integrated revision where changes invalidate the earlier proof.",
-          "status": "partly-proved",
-          "rationale": "#724 54 watcher/observation/freshness checks plus later #766 corrected-head work; #770 materially changes lifecycle, refreshed current checks listed separately."
+          "status": "proved",
+          "rationale": "#724 54 historical watcher/observation/freshness checks plus #766 corrected-head real operations. Fresh current ring 236 passes on exact cd0fc18 after #769/#770 lifecycle changes. Extra ring separately preserves local daemon AF_UNIX limitation; same pinned main existing native full CI 52821026515 all four shards and convergence succeeded."
         }
       ],
       "issue_body_sha256": "d0ff0a015b445ec7398452bf3a145652b6fb788c454d1168d0dc0c733b382edc"
@@ -1524,7 +1530,8 @@
         "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_index_watch_lifecycle.py",
         "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_native_watcher_events.py",
         "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/index_watch.py",
-        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md"
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md",
+        "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515"
       ],
       "criteria": [
         {
@@ -1564,7 +1571,8 @@
           "rationale": "Explicit path sync remains independent of watcher confidence."
         }
       ],
-      "issue_body_sha256": "f6ea13d1c94ff400322cc647de48d6601d5f144ff32353617c03af414fa95058"
+      "issue_body_sha256": "f6ea13d1c94ff400322cc647de48d6601d5f144ff32353617c03af414fa95058",
+      "current_validation": "236 focused current passes; separate 138-pass/1-skip/1-local-AF_UNIX failure ring; exact current existing native full CI success. See verification.json."
     },
     {
       "issue": 692,
@@ -1927,7 +1935,9 @@
       "evidence_paths": [
         "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
         "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cache_invalidation_ownership.py",
-        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/ownership_graph.py"
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/ownership_graph.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/ownership_analysis.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/dotted_name.py"
       ],
       "criteria": [
         {
@@ -2706,5 +2716,9 @@
       ],
       "issue_body_sha256": "a61853b7cbc9e050dc65ca0c1c57814417df8f8bcbe8026271a263bb9bff4cfa"
     }
-  ]
+  ],
+  "criteria_summary": {
+    "partly-proved": 8,
+    "proved": 233
+  }
 }
