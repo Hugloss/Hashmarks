@@ -558,9 +558,9 @@ the extra full observations for structured-only clients.
 
 | Workflow (two edits) | Tool calls | Native file reads | Request wire bytes | Response wire bytes | Structured bytes |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Opt-in agent structured only | 3 | 1 | 807 | 23,601 | 19,256 |
-| Legacy focused text + structured | 3 | 1 | 816 | 19,130 | 15,477 |
-| Omitted initial + explicit full fallback | 5 | 1 | 70,309 | 166,449 | 84,840 |
+| Opt-in agent structured only | 3 | 1 | 807 | 23,606 | 19,261 |
+| Legacy focused text + structured | 3 | 1 | 816 | 19,120 | 15,467 |
+| Omitted initial + explicit full fallback | 5 | 1 | 70,309 | 166,454 | 84,845 |
 | Explicit full fallback | 4 | 1 | 70,161 | 161,524 | 81,796 |
 
 Byte counts come from the SDK and the existing benchmark's transparent

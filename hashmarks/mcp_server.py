@@ -350,6 +350,15 @@ def _register_task_evidence_tool(
 
         def observe(*, result_mode: str) -> Mapping[str, object]:
             nonlocal receipt
+            if view != "agent":
+                return surface.task_evidence(
+                    task,
+                    limit=limit,
+                    per_role=per_role,
+                    token_budget=token_budget,
+                    supplied_observations=supplied_observations,
+                    result_mode=result_mode,
+                )
             result, receipt = surface.task_evidence_observation(
                 task,
                 limit=limit,
@@ -412,13 +421,22 @@ def _register_post_change_tool(
         from .evidence_inspection import post_change_view
 
         receipt: TaskEvidenceRetention | None = None
+        identity: str | None = None
 
         def compare() -> Mapping[str, object]:
-            nonlocal receipt
+            nonlocal receipt, identity
             if view == "normal":
                 return surface.post_change(
                     task, changed_paths, previous_evidence, token_budget=token_budget
                 )
+            if view == "changes":
+                delta, identity = surface.post_change_observation(
+                    task,
+                    changed_paths,
+                    previous_evidence,
+                    token_budget=token_budget,
+                )
+                return delta
             delta, receipt = surface.post_change_retained_observation(
                 task,
                 changed_paths,
@@ -439,9 +457,7 @@ def _register_post_change_tool(
         if view == "agent":
             return _agent_tool_result(post_change_contract, result, receipt)
         display = post_change_view(result)
-        display["source_evidence_identity"] = (
-            receipt.retained_identity if receipt else None
-        )
+        display["source_evidence_identity"] = identity
         return _compact_json_tool_result(result, display=display)
 
     _register_json_mirror_tool(server, post_change_contract, annotations, post_change)
