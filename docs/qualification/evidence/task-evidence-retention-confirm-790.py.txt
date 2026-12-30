@@ -1,0 +1,31 @@
+"""Confirm selected bounded cap and baseline on true cold map and repeat
+native warm parse diagnostics. Reuse existing runner's warmed cap states.
+Run only after screening identifies a non-dominated choice; no promotion.
+"""
+import hashlib,json,os,pathlib,subprocess,sys,time
+p,driver,root,curr,hist=map(pathlib.Path,sys.argv[1:]);assert sorted(os.sched_getaffinity(0))==[6,7]
+task="move git subprocess calls out of the index store";caps=(32,64)
+def sha(b):return hashlib.sha256(b).hexdigest()
+def write(path,d):path.write_text(json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(",",":"))+"\n")
+def conditions():return {"affinity":sorted(os.sched_getaffinity(0)),"load_average":list(os.getloadavg())}
+for label,corpus in (("current",curr),("historical",hist)):
+ r=root/label;order=caps if label=="current" else tuple(reversed(caps))
+ expected=json.loads((r/"32/warm-light-1.receipt.json").read_text())["packet"]
+ for cap in order:
+  for name,mode,run in [("warm-profile-repeat","profile",r/str(cap)),("cold-map-full","light",r/f"{cap}-cold-map")]:
+   if name=="cold-map-full":run.mkdir(exist_ok=False)
+   else:assert (run/"state").is_dir()
+   env={**os.environ,"HOME":str(run),"USERPROFILE":str(run),"XDG_CACHE_HOME":str(run/"cache"),"LOCALAPPDATA":str(run/"cache"),"HASHMARKS_NO_UPDATE_CHECK":"1","PYTHONDONTWRITEBYTECODE":"1"}
+   path=run/(name+".stats.json")
+   cmd=[str(p/".venv/bin/python"),"-I",str(driver),str(cap),mode,str(path),"--workspace",str(corpus),"--state-dir",str(run/"state"),"--timeout","300","task-evidence",task,"--limit","20","--per-role","3","--budget","1536","--result-mode","default"]
+   pre=conditions();start=time.perf_counter();q=subprocess.run(cmd,env=env,capture_output=True,timeout=600);wall=time.perf_counter()-start
+   (run/(name+".stdout")).write_bytes(q.stdout);(run/(name+".stderr")).write_bytes(q.stderr)
+   assert q.returncode==0,(name,q.stderr[-1600:])
+   packet=json.loads(q.stdout);stats=json.loads(path.read_text())
+   # If cold-map identity diverges, retain actual evidence; do not silently
+   # exclude it or adjust scopes. Parity is checked, not assumed.
+   equal=packet==expected
+   write(run/(name+".receipt.json"),{"label":name,"capacity":cap,"mode":mode,"wall_seconds":wall,"before":pre,"after":conditions(),"stdout_sha256":sha(q.stdout),"stdout":q.stdout.decode(),"stderr":q.stderr.decode(),"packet":packet,"stats":stats,"full_packet_equal":equal})
+   print(label,cap,name,round(wall,3),stats["process_peak_rss_kib"],equal,flush=True)
+   if not equal:print("ADVERSE NATIVE PACKET PARITY",label,cap,name,flush=True)
+ assert not subprocess.check_output(["git","-C",str(corpus),"status","--porcelain","--ignored","--untracked-files=all"],text=True).strip()
