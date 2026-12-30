@@ -39,6 +39,16 @@ def _repo(tmp_path: Path) -> Path:
         "tests/test_indirect.py": "from bridge import owner\n",
         "tests/test_dynamic.py": "from importlib import import_module\nimport_module('owner')\n",
         "other/owner.py": "def owner(): return 2\n",
+        "owner.ts": "export function owner_ts() {}\n",
+        "owner.js": "export function owner_ts() {}\n",
+        "tests/a.test.ts": "import { owner_ts } from '../owner';\n",
+        "tests/z.test.ts": "import { owner_ts } from '../owner.ts';\n",
+        "private/hidden.py": "def hidden(): return 9\n",
+        "tests/private/test_hidden.py": "from owner import owner\n",
+        ".hashmarks-context.toml": (
+            '[[rule]]\npattern="private/**"\nvisibility="deny"\n'
+            '[[rule]]\npattern="tests/private/**"\nvisibility="deny"\n'
+        ),
     }
     for name, body in files.items():
         path = repo / name
@@ -127,6 +137,30 @@ def _assert_optional_tool_model(tool: object) -> None:
             qualify_optional_mcp_tool(invalid)
 
 
+def _assert_default_catalog_unchanged(repo: Path, state: Path) -> None:
+    from hashmarks.mcp_server import build_server
+
+    default_server = build_server(repo, state_dir=state)
+    try:
+        assert [tool.name for tool in asyncio.run(default_server.list_tools())] == list(
+            MCP_TOOL_NAMES
+        )
+    finally:
+        close_sdk_server(default_server)
+
+
+def _assert_qualified_native_controls(controls: dict) -> None:
+    assert controls[(" owner.py", ())]["roots"] == [" owner.py"]
+    owner_controls = controls[("owner.py", ())]
+    assert "tests/private/test_hidden.py" not in json.dumps(owner_controls)
+    assert owner_controls["negative_evidence_admissible"] is False
+    rows = controls[("owner.ts", ())]["tests"]
+    assert [(row["path"], row["import_distance"]) for row in rows] == [
+        ("tests/z.test.ts", 1),
+        ("tests/a.test.ts", None),
+    ]
+
+
 @pytest.mark.host_mcp_sdk
 def test_optional_native_sdk_parity_and_bounds(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
@@ -146,6 +180,7 @@ def test_optional_native_sdk_parity_and_bounds(
         ("owner.py", {}),
         (" owner.py", {}),
         ("owner", {"max_depth": 2, "limit": 12}),
+        ("owner.ts", {}),
         ("tests/test_direct.py", {}),
     ):
         flags = [
@@ -155,7 +190,7 @@ def test_optional_native_sdk_parity_and_bounds(
         ]
         assert main([*args, query, *flags]) == 0
         controls[(query, tuple(options.items()))] = json.loads(capsys.readouterr().out)
-    assert controls[(" owner.py", ())]["roots"] == [" owner.py"]
+    _assert_qualified_native_controls(controls)
 
     server = build_server(repo, state_dir=state, tool_names=("tests",))
 
@@ -185,19 +220,15 @@ def test_optional_native_sdk_parity_and_bounds(
             await server.call_tool("tests", {"query": "  "})
         with pytest.raises(ToolError, match="path or symbol not found"):
             await server.call_tool("tests", {"query": "missing_symbol"})
+        with pytest.raises(ToolError, match="repository evidence denied"):
+            await server.call_tool("tests", {"query": "private/hidden.py"})
 
     try:
         asyncio.run(exercise())
     finally:
         close_sdk_server(server)
 
-    default_server = build_server(repo, state_dir=state)
-    try:
-        assert [tool.name for tool in asyncio.run(default_server.list_tools())] == list(
-            MCP_TOOL_NAMES
-        )
-    finally:
-        close_sdk_server(default_server)
+    _assert_default_catalog_unchanged(repo, state)
 
 
 @pytest.mark.host_mcp_sdk
