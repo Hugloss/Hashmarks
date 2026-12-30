@@ -126,8 +126,11 @@ structured content when both are delivered.
 Task evidence now supports an explicit `initial` result mode:
 
 ```sh
-hashmarks task-evidence 'Describe the repository question' --result-mode initial
+hashmarks task-evidence 'Describe the repository question' --result-mode initial --presentation text
 ```
+
+Read the CLI text in `presentation.text`; the original encoded packet remains
+in `result`. For raw transport captures, omit the presentation.
 
 The API and MCP accept `result_mode="initial"` as well. Omitted CLI and
 Python library modes remain full `hashmarks.task-evidence.v5`; the registered
@@ -152,6 +155,55 @@ verified against the decoded view. Presentation references use the explicit
 `decoded-initial-data` namespace. Initial MCP responses deliver the native packet
 once in `structuredContent`, with the readable projection in text content.
 Explicit full MCP responses retain their JSON mirror.
+
+### Readable CLI discovery and unsupported-verb recovery (#776)
+
+The independently scoped review reproduced the guessed `search`, `query` and
+`read` commands through the installed executable at
+`cd0fc18eca26c691fba5d0fa708ac6d30b385b48`. All exited 2 with a long argparse
+invalid-choice list but no actionable command line. The agent entrypoint's
+initial-mode invocation also returned a `json+lzma-base85` packet with no
+readable `prices.py` locator in stdout on an independent synthetic fixture.
+This was an existing native initial packet, not an invalid encoded response.
+
+The root parser now handles only these actual parsed, unsupported top-level
+verbs, after ordinary argparse choice validation. It exits 2 without
+execution, suggests `find`/`grep` for search, readable `task-evidence` or the
+structured `repository-intelligence-query` route for query, and direct file
+read / exact `source` / `outline` for read. They are **not aliases**. Nested
+commands, unknown unrelated verbs, invalid argument values and options retain
+ordinary failure behavior. Entrypoint/help/quick-start and the full-text
+shorter-request hint use `--result-mode initial --presentation text` for
+readable initial guidance. Native modes and defaults are unchanged; saved
+full v5 is explicitly `--result-mode default --presentation none`.
+
+[Installed before and after receipts](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/cli-guidance-776)
+record the exact synthetic fixture, ordered argv, exit status, sanitized
+stderr, stdout UTF-8 bytes and selected native/projection identities or
+schema facts; they do not contain the private absolute workspace paths or
+entire native packets. Both runs use 18 real separate executable processes
+under two-core affinity. Return codes match 18/18. The four unrelated invalid
+controls have byte-identical stderr. Guessed verbs retain nonzero exit with
+short supported-command hints; `find`, `grep`, `source`, `outline` execute
+successfully. Explicit readable initial has exactly the same native packet
+as unpresented initial within the same revision and exposes the locator in
+`presentation.text`. Full v5 omitted mode equals explicit full; after editing
+`prices.py`, the presentation wrapper rejects before reconciliation and the
+original full v5 saved outside the indexed fixture succeeds in a later process,
+reporting the changed path. No default migration or agent-token saving is
+claimed. Reproduce the documented behavior with the installed executable and
+`tests/test_cli_help_meanings.py` (including explicit text, native saved packet
+and unrelated error controls). The entrypoint also makes the existing #715
+handoff commands easy to find, preserving the conditional formatting guidance
+rather than creating a second qualification policy.
+
+Frozen final baseline controls: 3 expected guessed-verb failures, 4 unrelated
+invalid-input passes. Candidate affected CLI, presentation, native transport,
+default, documentation and sdist ring: **228 passed** (89.28 s, Python 3.14.11,
+two cores); the minimum supported Python 3.11.18 installed CLI selection
+passed 8/8. Canonical preflight, full ty and affected Pyright pass. Exact test
+list, hashes, before/after parity and failures are in `controls.json` beside
+the installed receipts. Full required CI remains a separate qualification gate.
 
 ### Caller and mode compatibility checkpoint (#693)
 

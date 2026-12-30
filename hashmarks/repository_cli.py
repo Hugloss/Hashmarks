@@ -1364,8 +1364,8 @@ def _add_task_evidence_cli(
         description=_help.operation_description("task_evidence"),
         epilog=(
             "examples:\n"
-            "  hashmarks task-evidence 'fix the Git status failure in map sync'\n"
-            "  hashmarks task-evidence 'rename the index store' --result-mode initial\n"
+            "  hashmarks task-evidence 'fix the Git status failure in map sync' --result-mode initial --presentation text\n"
+            "  hashmarks task-evidence 'rename the index store' --result-mode default --presentation none > prior.json\n"
             "  hashmarks task-evidence 'add a cache entry' --presentation compact"
         ),
     )

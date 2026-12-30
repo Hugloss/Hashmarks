@@ -1,0 +1,398 @@
+{
+  "producer_ref": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "affinity": [
+    0,
+    1
+  ],
+  "fixture": {
+    "prices.py": "def total(amount):\n    \"\"\"Calculate an order total.\"\"\"\n    return amount + 1\n",
+    "checkout.py": "from prices import total\ndef checkout(amount):\n    return total(amount)\n"
+  },
+  "label": "baseline",
+  "rows": [
+    {
+      "argv": [
+        "search",
+        "total"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks [-h] [--version] [--workspace WORKSPACE]\n                 [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                 {version,daemon,snapshot,observe-inputs,stats,prune,doctor,mcp,install,upgrade,map,orient,outline,find,grep,structural,symbol,deps,refs,source,affected,tests,structural-locality,structural-locality-delta,navigation-profile,context,task-evidence,verification-relevance,change-impact,post-change,source-observation,verification-membership,correlate-evidence,dependency-codemap,repository-intelligence-query,repository-declarations} ...\nhashmarks: error: argument command: invalid choice: 'search' (choose from 'version', 'daemon', 'snapshot', 'observe-inputs', 'stats', 'prune', 'doctor', 'mcp', 'install', 'upgrade', 'map', 'orient', 'outline', 'find', 'grep', 'structural', 'symbol', 'deps', 'refs', 'source', 'affected', 'tests', 'structural-locality', 'structural-locality-delta', 'navigation-profile', 'context', 'task-evidence', 'verification-relevance', 'change-impact', 'post-change', 'source-observation', 'verification-membership', 'correlate-evidence', 'dependency-codemap', 'repository-intelligence-query', 'repository-declarations')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "query",
+        "where is order total calculated?"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks [-h] [--version] [--workspace WORKSPACE]\n                 [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                 {version,daemon,snapshot,observe-inputs,stats,prune,doctor,mcp,install,upgrade,map,orient,outline,find,grep,structural,symbol,deps,refs,source,affected,tests,structural-locality,structural-locality-delta,navigation-profile,context,task-evidence,verification-relevance,change-impact,post-change,source-observation,verification-membership,correlate-evidence,dependency-codemap,repository-intelligence-query,repository-declarations} ...\nhashmarks: error: argument command: invalid choice: 'query' (choose from 'version', 'daemon', 'snapshot', 'observe-inputs', 'stats', 'prune', 'doctor', 'mcp', 'install', 'upgrade', 'map', 'orient', 'outline', 'find', 'grep', 'structural', 'symbol', 'deps', 'refs', 'source', 'affected', 'tests', 'structural-locality', 'structural-locality-delta', 'navigation-profile', 'context', 'task-evidence', 'verification-relevance', 'change-impact', 'post-change', 'source-observation', 'verification-membership', 'correlate-evidence', 'dependency-codemap', 'repository-intelligence-query', 'repository-declarations')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "read",
+        "prices.py::total"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks [-h] [--version] [--workspace WORKSPACE]\n                 [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                 {version,daemon,snapshot,observe-inputs,stats,prune,doctor,mcp,install,upgrade,map,orient,outline,find,grep,structural,symbol,deps,refs,source,affected,tests,structural-locality,structural-locality-delta,navigation-profile,context,task-evidence,verification-relevance,change-impact,post-change,source-observation,verification-membership,correlate-evidence,dependency-codemap,repository-intelligence-query,repository-declarations} ...\nhashmarks: error: argument command: invalid choice: 'read' (choose from 'version', 'daemon', 'snapshot', 'observe-inputs', 'stats', 'prune', 'doctor', 'mcp', 'install', 'upgrade', 'map', 'orient', 'outline', 'find', 'grep', 'structural', 'symbol', 'deps', 'refs', 'source', 'affected', 'tests', 'structural-locality', 'structural-locality-delta', 'navigation-profile', 'context', 'task-evidence', 'verification-relevance', 'change-impact', 'post-change', 'source-observation', 'verification-membership', 'correlate-evidence', 'dependency-codemap', 'repository-intelligence-query', 'repository-declarations')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "frobnicate"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks [-h] [--version] [--workspace WORKSPACE]\n                 [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                 {version,daemon,snapshot,observe-inputs,stats,prune,doctor,mcp,install,upgrade,map,orient,outline,find,grep,structural,symbol,deps,refs,source,affected,tests,structural-locality,structural-locality-delta,navigation-profile,context,task-evidence,verification-relevance,change-impact,post-change,source-observation,verification-membership,correlate-evidence,dependency-codemap,repository-intelligence-query,repository-declarations} ...\nhashmarks: error: argument command: invalid choice: 'frobnicate' (choose from 'version', 'daemon', 'snapshot', 'observe-inputs', 'stats', 'prune', 'doctor', 'mcp', 'install', 'upgrade', 'map', 'orient', 'outline', 'find', 'grep', 'structural', 'symbol', 'deps', 'refs', 'source', 'affected', 'tests', 'structural-locality', 'structural-locality-delta', 'navigation-profile', 'context', 'task-evidence', 'verification-relevance', 'change-impact', 'post-change', 'source-observation', 'verification-membership', 'correlate-evidence', 'dependency-codemap', 'repository-intelligence-query', 'repository-declarations')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "find",
+        "total",
+        "--limit",
+        "not-a-number"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks find [-h] [--workspace WORKSPACE] [--state-dir STATE_DIR]\n                      [--timeout TIMEOUT] [--limit LIMIT]\n                      query\nhashmarks find: error: argument --limit: invalid int value: 'not-a-number'\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "where is order total calculated?",
+        "--result-mode",
+        "search"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text}]\n                               [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --result-mode: invalid choice: 'search' (choose from 'default', 'initial')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "map",
+        "search"
+      ],
+      "returncode": 2,
+      "stderr": "usage: hashmarks map [-h] [--workspace WORKSPACE] [--state-dir STATE_DIR]\n                     [--timeout TIMEOUT]\n                     {sync,status,findings,import-ownership,cache-ownership,cache-invalidation-ownership,authority-ownership,concurrency-risk,verification-ownership,enrich,projects,import-scip,clean,watch} ...\nhashmarks map: error: argument map_command: invalid choice: 'search' (choose from 'sync', 'status', 'findings', 'import-ownership', 'cache-ownership', 'cache-invalidation-ownership', 'authority-ownership', 'concurrency-risk', 'verification-ownership', 'enrich', 'projects', 'import-scip', 'clean', 'watch')\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "where is order total calculated?",
+        "--result-mode",
+        "initial",
+        "--limit",
+        "8",
+        "--per-role",
+        "3",
+        "--budget",
+        "1200"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 2831,
+      "schema": "hashmarks.task-evidence-initial.v2",
+      "native_schema": "hashmarks.task-evidence-initial.v2",
+      "keys": [
+        "data",
+        "encoding",
+        "evidence_packet_identity",
+        "schema",
+        "source_evidence_identity"
+      ],
+      "encoding_kind": "json+lzma-base85",
+      "has_readable_prices_path": false,
+      "has_presentation": false,
+      "native_identity": "sha256:e77c7ad45a56e0e46c932ec8fe758ff60a60b46ecc533cc3c61342d319ea1750"
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "where is order total calculated?",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text",
+        "--limit",
+        "8",
+        "--per-role",
+        "3",
+        "--budget",
+        "1200"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 4844,
+      "schema": "hashmarks.evidence-presentation-envelope.v1",
+      "native_schema": "hashmarks.task-evidence-initial.v2",
+      "keys": [
+        "authority",
+        "execution_effect",
+        "operation",
+        "presentation",
+        "result",
+        "result_mode",
+        "schema"
+      ],
+      "encoding_kind": "json+lzma-base85",
+      "has_readable_prices_path": true,
+      "has_presentation": true,
+      "readable_text_has_prices_path": true,
+      "native_identity": "sha256:e77c7ad45a56e0e46c932ec8fe758ff60a60b46ecc533cc3c61342d319ea1750",
+      "native_equal_to_unpresented": true
+    },
+    {
+      "argv": [
+        "find",
+        "total"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 1174,
+      "schema": "hashmarks.find.v2",
+      "native_schema": "hashmarks.find.v2",
+      "keys": [
+        "admissibility_reasons",
+        "completeness",
+        "freshness",
+        "generation",
+        "identity_generation",
+        "negative_evidence",
+        "observed_exact_match_count",
+        "omissions",
+        "query",
+        "query_intent",
+        "results",
+        "schema",
+        "scope",
+        "truncated",
+        "uniqueness_evidence"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false
+    },
+    {
+      "argv": [
+        "grep",
+        "Calculate"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 410,
+      "schema": "hashmarks.grep.v1",
+      "native_schema": "hashmarks.grep.v1",
+      "keys": [
+        "generation",
+        "identity_generation",
+        "matches",
+        "negative_evidence",
+        "omissions",
+        "query",
+        "schema",
+        "stale"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false
+    },
+    {
+      "argv": [
+        "source",
+        "prices.py::total"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 384,
+      "schema": "hashmarks.source.v1",
+      "native_schema": "hashmarks.source.v1",
+      "keys": [
+        "budget",
+        "content",
+        "estimated_tokens",
+        "lines",
+        "path",
+        "qualname",
+        "query",
+        "schema",
+        "signature",
+        "symbol_id",
+        "too_large"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false
+    },
+    {
+      "argv": [
+        "outline",
+        "prices.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 675,
+      "schema": "hashmarks.outline.v1",
+      "native_schema": "hashmarks.outline.v1",
+      "keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "change total in prices.py",
+        "--result-mode",
+        "default"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 8474,
+      "schema": "hashmarks.task-evidence.v5",
+      "native_schema": "hashmarks.task-evidence.v5",
+      "keys": [
+        "consumer_action",
+        "evidence_packet_identity",
+        "evidence_receipt",
+        "explicit_target",
+        "freshness",
+        "ownership",
+        "provenance",
+        "related",
+        "retrieval",
+        "schema",
+        "task",
+        "verification"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false,
+      "native_identity": "sha256:c3578a78fcc6fe54eac43f42d93b7ebbdb6d49753334e1546eb987d651e0c7d5"
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "change total in prices.py"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 8474,
+      "schema": "hashmarks.task-evidence.v5",
+      "native_schema": "hashmarks.task-evidence.v5",
+      "keys": [
+        "consumer_action",
+        "evidence_packet_identity",
+        "evidence_receipt",
+        "explicit_target",
+        "freshness",
+        "ownership",
+        "provenance",
+        "related",
+        "retrieval",
+        "schema",
+        "task",
+        "verification"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false,
+      "native_identity": "sha256:c3578a78fcc6fe54eac43f42d93b7ebbdb6d49753334e1546eb987d651e0c7d5",
+      "same_as_explicit_full": true
+    },
+    {
+      "argv": [
+        "task-evidence",
+        "change total in prices.py",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 5328,
+      "schema": "hashmarks.evidence-presentation-envelope.v1",
+      "native_schema": "hashmarks.task-evidence-initial.v2",
+      "keys": [
+        "authority",
+        "execution_effect",
+        "operation",
+        "presentation",
+        "result",
+        "result_mode",
+        "schema"
+      ],
+      "encoding_kind": "json+lzma-base85",
+      "has_readable_prices_path": true,
+      "has_presentation": true,
+      "readable_text_has_prices_path": true,
+      "native_identity": "sha256:8e8ec024093ee691ece46e33ed6030da46cd48f443e355932c8f66929ea6a5fb"
+    },
+    {
+      "argv": [
+        "post-change",
+        "change total in prices.py",
+        "--changed",
+        "prices.py",
+        "--previous-evidence",
+        "<fixture>/bad.json"
+      ],
+      "returncode": 1,
+      "stderr": "previous_evidence must be a hashmarks.task-evidence.v5 packet\n",
+      "stdout_utf8_bytes": 0
+    },
+    {
+      "argv": [
+        "post-change",
+        "change total in prices.py",
+        "--changed",
+        "prices.py",
+        "--previous-evidence",
+        "<fixture>/prior.json"
+      ],
+      "returncode": 0,
+      "stderr": "",
+      "stdout_utf8_bytes": 732,
+      "schema": "hashmarks.task-post-change-delta.v2",
+      "native_schema": "hashmarks.task-post-change-delta.v2",
+      "keys": [
+        "change",
+        "consumer_owner",
+        "freshness",
+        "generation_after",
+        "generation_before",
+        "invalidated",
+        "ownership_status",
+        "path_changes",
+        "reused",
+        "schema",
+        "scope",
+        "semantic_invalidation"
+      ],
+      "encoding_kind": null,
+      "has_readable_prices_path": true,
+      "has_presentation": false,
+      "path_changes": [
+        {
+          "path": "prices.py",
+          "state": "changed"
+        }
+      ]
+    }
+  ]
+}

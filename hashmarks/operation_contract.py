@@ -78,12 +78,14 @@ AFTER_PACKET_HELP = "later comparison evidence packet"
 CLI_PRESENTATION_HELP = PRESENTATION_HELP + ". Projection is alongside native JSON."
 CLI_TASK_MODE_HELP = (
     f"{TASK_MODE_HELP} CLI uses default unless specified. "
-    "Save the default packet without a presentation for post-change."
+    "For readable initial evidence use --presentation text. "
+    "Save the default packet with --presentation none for post-change."
 )
 CLI_SUPPLIED_OBSERVATIONS_HELP = "JSON file of " + SUPPLIED_OBSERVATIONS_HELP
 
 TASK_SHORTER_REQUEST = (
-    "For a smaller packet use CLI --result-mode initial or MCP result_mode=initial. "
+    "For readable bounded evidence use CLI --result-mode initial --presentation text "
+    "or MCP result_mode=initial. "
     "MCP view=first_look shortens text only. For detail request default again. "
     "A new observation can differ."
 )

@@ -25,8 +25,13 @@
       "reason": "Paired study incomplete and observed tokens higher."
     },
     "715": {
-      "state": "await_776",
-      "reason": "#749 changed explicit early handoff to generic reference. Original docs delivery still closes historical milestone; #776 owns current opening correction."
+      "state": "supported_at_d9485bd",
+      "reason": "#779 fixes the actual current opening handoff and readable discovery route. Exact current AGENTS lines 25–41 and canonical formatting section; PR-head convergence passed. Broad criterion line 14 remains partly-proved as distinct historical consolidation obligation; do not infer full generic audit.",
+      "evidence": [
+        "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L25-L41",
+        "https://github.com/Hugloss/Hashmarks/pull/779",
+        "https://github.com/Hugloss/Hashmarks/actions/runs/52825804639"
+      ]
     },
     "716": {
       "state": "supported",
@@ -2385,7 +2390,35 @@
           "rationale": "#749 consolidates handoff semantics in canonical section, preflight includes finish, but no independent retained comparison of all repeating Make defaults/overrides for #715."
         }
       ],
-      "issue_body_sha256": "336168cbc31d3a8ec7f9d899c3f4fb61a2cdb3801c15b9a0547a703df66bcf1a"
+      "issue_body_sha256": "336168cbc31d3a8ec7f9d899c3f4fb61a2cdb3801c15b9a0547a703df66bcf1a",
+      "later_evidence": {
+        "revision": "d9485bded85833ac0c2e0a40a2d8f636672d1b22",
+        "tree": "6d515f359ae35f2051cca071310fbe823245e638",
+        "merged_pr": "https://github.com/Hugloss/Hashmarks/pull/779",
+        "qualified_pr_head": "d22c73c2b1442a415e31f4d6f5e6eb16ea227dc4",
+        "qualification_ci": "https://github.com/Hugloss/Hashmarks/actions/runs/52825804639",
+        "criteria_overrides": [
+          {
+            "line": 13,
+            "effective_status": "proved",
+            "rationale": "Current root opening explicitly lists make init, bounded development checks, conditional agent-preflight and agent-finish plus direct formatting fallback pointer. Measured-value guidance remains directly linked at lines 29–30. #779 found a stale opening and repaired it; 228 affected tests and final 6 documentation/sdist passed, exact PR-head qualification convergence green.",
+            "evidence": [
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L25-L41",
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L494-L505"
+            ]
+          },
+          {
+            "line": 14,
+            "effective_status": "partly-proved",
+            "rationale": "Separate bounded review compared Makefile 412–554 and per-producer default paragraphs. Exact stale corpus convenience entry was corrected: script retains its own default workspace, but make metrics-agent-corpus requires HASHMARKS_TARGET and passes it as --workspace. Dry-run verified transport without executing corpus. Broader all-defaults consolidation chronology remains unproved, do not tick full conjunction.",
+            "evidence": [
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L439-L445",
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/Makefile#L504-L507"
+            ]
+          }
+        ],
+        "limitations": "No additional model or token claim. The audit’s original pointed revision, body checksum, criterion text and previous statuses are immutable historical evidence; use effective_status for current tracker reconciliation only after matching the issue body."
+      }
     },
     {
       "issue": 716,
@@ -2733,5 +2766,11 @@
       "measured-rejection": 4
     },
     "note": "Separate related scope, not #702 milestone children."
+  },
+  "effective_criteria_summary": {
+    "revision": "d9485bded85833ac0c2e0a40a2d8f636672d1b22",
+    "proved": 234,
+    "partly-proved": 7,
+    "historical_counts_preserved": true
   }
 }
