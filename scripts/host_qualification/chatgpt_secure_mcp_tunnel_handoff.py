@@ -177,7 +177,9 @@ async def _observe_mcp(
         command=command[0], args=command[1:], env=cache_environment
     )
     try:
-        async with stdio_client(params) as (read, write):
+        # The SDK default binds stderr when imported, which can retain an
+        # earlier capture stream without a live subprocess file descriptor.
+        async with stdio_client(params, errlog=sys.stderr) as (read, write):
             async with ClientSession(read, write) as session:
                 initialized = await session.initialize()
                 tools = await session.list_tools()

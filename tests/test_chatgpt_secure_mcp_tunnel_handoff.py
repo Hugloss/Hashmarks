@@ -600,7 +600,15 @@ def test_native_handoff_observes_project_stdio_catalog(
     stale.parent.mkdir(parents=True)
     stale.write_text("{}")
     os.utime(stale, (1, 1))
-    observation = asyncio.run(_observe_mcp(executable, workspace, None))
+    from mcp.client.stdio import stdio_client
+
+    with mock.patch("mcp.client.stdio.stdio_client", wraps=stdio_client) as launch:
+        observation = asyncio.run(_observe_mcp(executable, workspace, None))
+    # Native subprocess logging must use the current live descriptor, never
+    # the SDK's default bound when an earlier test imported the module.
+    launch.assert_called_once()
+    errlog = launch.call_args.kwargs["errlog"]
+    assert errlog is sys.stderr and errlog.fileno() >= 0
     assert not stale.exists()
     assert not list(cache.rglob("artifacts.sqlite3"))
     assert not list(home.rglob("artifacts.sqlite3"))
