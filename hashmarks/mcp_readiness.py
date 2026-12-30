@@ -5,10 +5,13 @@ from collections.abc import Mapping
 from pathlib import Path
 
 from .mcp_contract import (
+    MCP_OPTIONAL_TOOL_NAMES,
     MCP_TOOL_NAMES,
     _projection_selection,
     mcp_projection_summary,
     normalize_mcp_query_surfaces,
+    qualify_optional_mcp_tool,
+    tool_model_observation,
 )
 from .mcp_launch import current_contract_summary, mcp_server_args
 from .paths import canonical_host_path
@@ -35,6 +38,9 @@ async def _observed_projection(
     try:
         tools = await server.list_tools()
         names = tuple(str(tool.name) for tool in tools)
+        for tool in tools:
+            if tool.name in MCP_OPTIONAL_TOOL_NAMES:
+                qualify_optional_mcp_tool(tool_model_observation(tool))
         query_tool = next(
             (tool for tool in tools if tool.name == "repository_intelligence_query"),
             None,

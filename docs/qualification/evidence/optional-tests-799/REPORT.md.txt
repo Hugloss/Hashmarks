@@ -1,0 +1,120 @@
+# Explicit pre-edit native MCP test navigation (#799)
+
+## Existing capability and gap
+
+The existing `RepositoryRelationships.test_navigation` and `.tests` producers
+own all facts. No graph, authority, ranking, retention, default-mode or
+verification-selection change is proposed. CLI `tests` already exposes bounded
+ordered `hashmarks.codemap-test-navigation.v1` and explicit full
+`hashmarks.codemap-tests.v1`; the prior qualification #777 preserves that
+behavior. The unmodified default 15-tool MCP catalog has no `tests` operation.
+In the actual installed native SDK stdio witness the attempted tool returns
+`Unknown tool: tests` (twice), with no structured evidence. The available
+`repository_intelligence_query` verification-explanation facet addresses a
+*different* question (selected test explanation); it returns `no-edit-owner`
+with an empty facts list on this case. `change_impact` expects caller-reported
+changed paths and supplies advisory impact, not exact test navigation witnesses
+or observed/omitted test count. Its control here is explicitly hypothetical,
+not a claim that the pinned source changed. Agents should not invent a changed
+path to ask which tests are related before an edit.
+
+## Bounded transport extension
+
+The explicit optional `--tool tests` selector reuses the native producer.
+Ordinary no-selector and previously available projections are unchanged.
+The optional identity uses `hashmarks.mcp-projection.v2`, preserving the
+full default `hashmarks.mcp-contract.v1` and the existing projection v1
+contract. Navigation is the MCP tool default; caller may explicitly obtain
+full v1 path lists without a display limit. The bounded MCP transport admits
+max depth 1–12, display limit 1–50 (12 when omitted), explicit native query,
+and the existing presentation selector. The existing qualification metadata
+and omitted evidence remain exactly equal. No execution, freshness or
+coverage authority is added. Invalid selectors/bounds and unresolved members
+fail rather than returning invented absence.
+
+## Actual native test witness
+
+Producer baseline `f6bb157819d5fc3bf47b58d085b9d6eb7aba6a5e`, target public
+`0239889785812513193929f41091bcf65a8352ca`, generation 1, 1,924 files,
+zero parse errors, independent cold map sync 50.345s. Non-editable installed
+Hashmarks 0.39.1 with Python 3.11.18, frozen dependencies including syntax
+and MCP SDK 2.2.0. Two CPU cores (0,1). Warm/preindexed state retained on the
+same host between native calls, no assertion of exclusive system load. The
+recorded baseline/candidate calls and byte hashes are in the sibling receipt
+directories; these early candidate measurements are from the installed
+pre-commit development producer, whose actual Python file hashes were
+independently retained. Final integrated exact candidate requalification is
+separate (see final receipts when present); do not infer historical source
+commit from the earlier timings.
+
+Known member `hashmarks/codemap/watch_continuity.py`, depth 2, limit 8 yields
+61 observed test paths, 53 omitted, eight displayed, four direct indexed
+unique import relationships (including `tests/test_codemap_watcher.py` and
+`tests/test_index_watch_lifecycle.py`, verified source and existing assertions
+in #793/#796). Root test control `tests/test_codemap_watcher.py` reports that
+root separately and no dependent tests; negative evidence remains inadmissible.
+Freshness is unknown (`stale: null`) because filesystem continuity is not
+proven. Full v1 lists all 61 observed test paths, 122 affected files within
+the given depth; it is not every test that might execute.
+
+| Actual native control | Wall seconds, trials 1 / 2 | Bytes | Boundary |
+| --- | ---: | ---: | --- |
+| baseline CLI bounded tests | .68325 / .58242 | 4,976 stdout | eight witnesses, 53 omitted |
+| baseline CLI full v1 | .59382 / .54512 | 9,136 stdout | observed path lists |
+| baseline SDK `tests` | .00312 / .00252 | 167 serialized result | unknown tool, not a result |
+| baseline SDK verification-explanation | 1.85491 / 1.46063 | 9,683 result | no-edit-owner, no facts |
+| baseline SDK hypothetical reported-change impact | 1.73001 / 1.50465 | 4,551 result | advisory, caller-reported inputs |
+| development CLI bounded tests | 1.41969 / .75016 | 4,976 stdout | exact baseline bytes |
+| development optional SDK bounded tests | .20194 / .00540 | 7,991 result | native packet equal to CLI |
+| development optional SDK full v1 | .00384 / .00386 | 16,875 result | native packet equal to CLI |
+
+CLI stdout and serialized SDK output are different measurements; they are
+not wire bytes, host-visible context or tokens. The SDK mirror preserves both
+native channels (bounded compact text+structured 3,766 bytes each) and may
+use more bytes than a different advisory response. No universal savings or
+agent efficacy claim follows. Initialization+catalog listing took 1.32176s
+for baseline default, 1.56052s for development default, and 1.49329s for the
+explicit one-tool projection. The repeated calls benefit from an existing
+retained read/native graph scope; these are individually observed times, not
+population statistics or promises of speed. Compare like semantics only.
+
+All six baseline native CLI outputs and development native CLI outputs are
+byte-identical. All six optional projected SDK structured packets and their
+JSON text mirrors are object-identical to the corresponding CLI packets.
+The unprojected actual 15-tool catalog is byte-identical across baseline and
+development, catalog hash `0032552478a276fa80b12d15db1fc5c7b974ed94a4633f45013f36e69518d5f0`;
+canonical MCP identity `sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128`.
+The optional native SDK control also preserves all ten error results for
+zero depth/limit, full+limit conflict, boolean limit, and unresolved member,
+without structured evidence. Initial direct in-process test expected an
+`isError` return; the actual direct SDK API raises `ToolError`. The harness
+was corrected to assert that API while official stdio records `isError`.
+No product validation or negative expectation was weakened.
+
+## Reproduction
+
+Use the two clean public clones and frozen installed native producers. The
+[probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/optional-tests-799/probe.py.txt)
+is repository-only. Copy it outside the indexed source and run with the
+installed producer's Python. `PRODUCER` is the project checkout with the
+noneditable `.venv`, `TARGET` is the clean pinned public checkout, and `STATE`
+is a separately initialized state directory for it. Run the initial native
+`map sync` before the probes, keeping that time separate. Use the same
+workspace binding and parser extras in both runs, separate state copies if
+independently qualifying scope. The historical witness retains the same
+already-preindexed state across baseline and optional transport because the
+observation owner and parser did not change. The probe's baseline/candidate
+modes make exactly the measured calls, preserve their raw response hashes,
+and report elapsed wall time and native bytes. No external model or provider
+invocation is involved in this transport qualification.
+
+```sh
+HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 0,1 "$PRODUCER/.venv/bin/python" -I \
+  "$PROBE" "$PRODUCER" "$TARGET" "$STATE" "$RECEIPTS" baseline
+```
+
+Repeat with the separately installed optional producer and `candidate` mode.
+The resulting projection must be explicitly installed/selected in an actual
+agent host to test discoverability. This does not establish that ChatGPT
+registers the tool or chooses it over native search; that requires an observed
+host catalog and separate paired agent runs.

@@ -647,14 +647,14 @@ def _add_identity_cli(sub: argparse._SubParsersAction[argparse.ArgumentParser]) 
             "diagnostic-only machine-readable readiness receipt"
         ),
     )
-    from .mcp_contract import MCP_TOOL_NAMES
+    from .mcp_contract import MCP_AVAILABLE_TOOL_NAMES
 
     doctor.add_argument(
         "--mcp-tool",
         action="append",
-        choices=MCP_TOOL_NAMES,
+        choices=MCP_AVAILABLE_TOOL_NAMES,
         default=None,
-        help="with --mcp, qualify an explicit canonical tool projection",
+        help="with --mcp, qualify an explicit tool projection",
     )
     from .codemap.repository_intelligence_query import QUERY_SURFACES
 
@@ -752,7 +752,7 @@ def main(argv: list[str] | None = None) -> int:
         "mcp", help="serve this workspace as a local read-only MCP stdio server"
     )
     _add_common_arguments(mcp, inherited=True)
-    from .mcp_contract import MCP_TOOL_NAMES
+    from .mcp_contract import MCP_AVAILABLE_TOOL_NAMES
 
     mcp.add_argument(
         "--contract",
@@ -762,9 +762,9 @@ def main(argv: list[str] | None = None) -> int:
     mcp.add_argument(
         "--tool",
         action="append",
-        choices=MCP_TOOL_NAMES,
+        choices=MCP_AVAILABLE_TOOL_NAMES,
         default=None,
-        help="repeat to expose only the selected canonical MCP tools",
+        help="repeat to expose only the selected MCP tools (tests is explicit opt-in)",
     )
     from .codemap.repository_intelligence_query import QUERY_SURFACES
 

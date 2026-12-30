@@ -27,6 +27,9 @@ from .mcp_contract import (
     MCP_SERVER_INSTRUCTIONS,
     MCP_SERVER_NAME,
     MCP_TASK_VIEWS,
+    MCP_TEST_NAVIGATION_LIMIT_HELP,
+    MCP_TEST_NAVIGATION_MAX_DEPTH,
+    MCP_TEST_NAVIGATION_MAX_LIMIT,
     MCP_TOOL_NAMES,
     McpToolContract,
     _projection_instructions,
@@ -76,6 +79,7 @@ if TYPE_CHECKING:
     _RepositoryEvidenceResultMode = str
     _EvidenceComparisonResultMode = str
     _TaskEvidenceResultMode = str
+    _TestNavigationResultMode = str
     _TaskView = str
     _PostChangeView = str
 else:
@@ -95,6 +99,7 @@ else:
         *tuple(operation_modes("evidence_comparison"))
     ]
     _TaskEvidenceResultMode = Literal[*tuple(operation_modes("task_evidence"))]
+    _TestNavigationResultMode = Literal[*tuple(operation_modes("tests"))]
     _TaskView = Literal[*MCP_TASK_VIEWS]
     _PostChangeView = Literal[*MCP_POST_CHANGE_VIEWS]
 
@@ -809,6 +814,44 @@ def _register_evidence_comparison_tool(
     _register_json_mirror_tool(server, contract, annotations, evidence_comparison)
 
 
+def _register_tests_tool(
+    server: MCPServer,
+    surface: HashmarksMcpSurface,
+    annotations: ToolAnnotations,
+    tool_error: type[Exception],
+) -> None:
+    contract = tool_contract("tests")
+
+    def tests(
+        query: Annotated[str, _SdkHelp(_help.FIND_QUERY_HELP)],
+        max_depth: Annotated[
+            _SourceInteger,
+            _SdkBounds(MCP_TEST_NAVIGATION_MAX_DEPTH),
+            _SdkHelp(_help.MAX_DEPTH_HELP),
+        ] = MCP_TEST_NAVIGATION_MAX_DEPTH,
+        limit: Annotated[
+            Annotated[_SourceInteger, _SdkBounds(MCP_TEST_NAVIGATION_MAX_LIMIT)] | None,
+            _SdkHelp(MCP_TEST_NAVIGATION_LIMIT_HELP),
+        ] = None,
+        result_mode: _TestNavigationResultMode = contract.default_response_mode,
+        presentation: _Presentation = "none",
+    ) -> CallToolResult:
+        result = _call_surface(
+            contract,
+            tool_error,
+            surface.tests,
+            query,
+            max_depth=max_depth,
+            limit=limit,
+            result_mode=result_mode,
+            response_mode=result_mode,
+            presentation=presentation,
+        )
+        return _compact_json_tool_result(result)
+
+    _register_json_mirror_tool(server, contract, annotations, tests)
+
+
 def _apply_tool_projection(server: MCPServer, selected_tools: tuple[str, ...]) -> None:
     selected = set(selected_tools)
     for name in MCP_TOOL_NAMES:
@@ -1003,6 +1046,9 @@ def build_server(
     )
     _register_navigation_profile_tool(server, surface, annotations, ToolError)
     _register_evidence_comparison_tool(server, surface, annotations, ToolError)
+
+    if "tests" in selected_tools:
+        _register_tests_tool(server, surface, annotations, ToolError)
 
     _apply_tool_projection(server, selected_tools)
 

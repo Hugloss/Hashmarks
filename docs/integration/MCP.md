@@ -166,6 +166,43 @@ duplicates, unknown names and surface restrictions without the query tool.
 Explicit flags follow catalog order. The server and readiness report retain
 the selection they validated even if a caller later changes the input list.
 
+### Explicit pre-edit test navigation
+
+The default 15-tool catalog and its contract identity are unchanged. To expose
+native test-path witnesses in a specifically selected MCP catalog, use:
+
+```bash
+hashmarks --workspace REPO mcp --tool find --tool tests --tool source_observation
+```
+
+This selects exactly those three tools, not the default catalog plus three.
+The optional `tests` tool observes structurally related test paths for a known
+member or symbol *before* any reported edit. For example:
+
+```json
+{"query":"src/prices.py","max_depth":2,"limit":8}
+```
+
+The default `result_mode="navigation"` uses the same existing bounded, ordered
+`hashmarks.codemap-test-navigation.v1` producer as CLI `hashmarks tests`.
+The default depth is 12 (maximum 12) and default displayed limit is 12
+(maximum 50). The response contains observed root-test paths separately and
+relationship/import witnesses, observed and omitted counts, and freshness.
+Unknown, ambiguous, incomplete, unobserved, omitted and dynamic evidence does
+not imply test coverage or absence. This observation does not select or run
+any test. For explicit full v1 observed path lists use `result_mode="default"`
+without `limit`; this mode is not the full ordered-witness presentation.
+`presentation` behaves as on other tools, and can add bytes.
+
+`hashmarks doctor --mcp --mcp-tool find --mcp-tool tests` reports the explicit
+selection and its distinct `hashmarks.mcp-projection.v2` identity, which binds
+the additional tool's selectors and bounds. Ordinary projections retain the
+v1 identity contract. Neither this local readiness nor a native SDK call
+proves model-visible delivery or that an agent uses the tool. A registered
+host must qualify its actual projected catalog separately. See the
+[repository-only qualification](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/optional-tests-799/REPORT.md.txt)
+for the actual native gap, parity, timing and negative controls.
+
 ## Tool surface
 
 Hashmarks intentionally exposes a small read-only repository-intelligence tool catalog:

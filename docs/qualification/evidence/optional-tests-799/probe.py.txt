@@ -1,0 +1,63 @@
+import asyncio, json, os, sys, time, subprocess, hashlib
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+producer, target, state, out, mode = map(Path, sys.argv[1:])
+producer, target, state, out = (p.resolve() for p in (producer, target, state, out))
+mode = str(mode)
+out.mkdir(parents=True, exist_ok=True)
+hm = producer / '.venv/bin/hashmarks'
+base = ['--workspace', str(target), '--state-dir', str(state), '--timeout', '300']
+question='background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?'
+known='hashmarks/codemap/watch_continuity.py'
+known_test='tests/test_codemap_watcher.py'
+records=[]
+def store(name, raw, secs, args, kind, extra):
+    p=out/f'{name}.json'; p.write_bytes(raw)
+    record={'name':name,'mode':kind,'args':args,'elapsed_seconds':round(secs,5),'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest(), **extra}
+    records.append(record); print(json.dumps(record), flush=True)
+    (out/'measurements.json').write_text(json.dumps(records,indent=2)+'\n')
+def cli(name,args):
+    start=time.monotonic(); p=subprocess.run([str(hm),*base,*args],capture_output=True, timeout=300)
+    try: json.loads(p.stdout)
+    except Exception: print(p.stderr.decode(),flush=True); raise
+    store(name,p.stdout,time.monotonic()-start,args,'CLI',{'exit_code':p.returncode,'stderr_bytes':len(p.stderr)})
+    assert p.returncode==0
+
+def controls():
+    for i in range(2):
+        cli(f'tests-known-{i}',['tests',known,'--max-depth','2','--limit','8'])
+        cli(f'tests-root-{i}',['tests',known_test,'--max-depth','2','--limit','8'])
+        cli(f'tests-full-{i}',['tests',known,'--max-depth','2','--result-mode','default'])
+
+async def mcp_run(selected, name):
+    params=StdioServerParameters(command=str(hm),args=[*base,'mcp',*sum((['--tool', x] for x in selected),[])],env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1','PYTHONDONTWRITEBYTECODE':'1'},cwd=target)
+    start=time.monotonic()
+    with (out/f'{name}-stderr.txt').open('w') as err, __import__('contextlib').nullcontext():
+        async with stdio_client(params,errlog=err) as (read,write):
+            async with ClientSession(read,write,read_timeout_seconds=180) as session:
+                info=await session.initialize(); tools=await session.list_tools()
+                catalog={'name':info.server_info.name,'version':info.server_info.version,'instructions':info.instructions,'tools':[x.model_dump(mode='json',by_alias=True,exclude_none=True) for x in tools.tools]}
+                store(f'{name}-catalog',json.dumps(catalog,sort_keys=True,separators=(',',':')).encode(),time.monotonic()-start,selected,'SDK-stdio-setup',{})
+                inputs=[('tests-known','tests',{'query':known,'max_depth':2,'limit':8}),('tests-root','tests',{'query':known_test,'max_depth':2,'limit':8}),('tests-full','tests',{'query':known,'max_depth':2,'result_mode':'default'})]
+                if mode=='baseline':
+                    inputs=[inputs[0],('verification-explanation','repository_intelligence_query',{'surface_name':'verification-explanation','task':question,'member_path':known_test}),('report-changed-control','change_impact',{'task':question,'changed_paths':[known],'max_depth':2})]
+                elif name=='projected':
+                    inputs += [('tests-bad-limit','tests',{'query':known,'limit':0}),('tests-bad-depth','tests',{'query':known,'max_depth':0}),('tests-full-bound','tests',{'query':known,'result_mode':'default','limit':8}),('tests-bool-limit','tests',{'query':known,'limit':True}),('tests-unresolved','tests',{'query':'missing_nonexistent_symbol_here'})]
+                else:
+                    inputs=[inputs[0]]
+                for i in range(2):
+                    for label,tool,args in inputs:
+                        start=time.monotonic(); result=await session.call_tool(tool,args,read_timeout_seconds=180); dt=time.monotonic()-start
+                        raw=result.model_dump_json(by_alias=True).encode(); sc=result.structured_content
+                        msg=''.join(c.text for c in result.content if getattr(c,'type','')=='text')
+                        store(f'{name}-{label}-{i}',raw,dt,{'tool':tool,'arguments':args},'SDK-stdio',{'error':result.is_error,'text_bytes':len(msg.encode()),'structured_bytes':len(json.dumps(sc,separators=(',',':')).encode())})
+
+if mode=='baseline':
+    controls()
+    asyncio.run(mcp_run([], 'default'))
+else:
+    controls()
+    asyncio.run(mcp_run([], 'default'))
+    asyncio.run(mcp_run(['tests'], 'projected'))
