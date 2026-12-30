@@ -14,12 +14,17 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.digest import Digest
 from hashmarks.file_store import FileDigestStore, UnstableFileError
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
-from hashmarks.records import DERIVED_GRAPH_SCHEMA, EvidenceVisibility, ParsedArtifact
+from hashmarks.records import (
+    DERIVED_GRAPH_SCHEMA,
+    EvidenceVisibility,
+    ParsedArtifact,
+    SymbolPublicationBasis,
+)
 from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
 from . import repository_file_discovery
 from .cache_locations import default_base_snapshot, write_base_snapshot
-from .derived import derive_file_nodes
+from .derived import content_identity, derive_file_nodes
 from .git_observation import git_base_identity, git_overlay_paths
 from .index_surfaces import index_surface_for_path
 from .index_watch import IndexWatchMixin, WatchLeaseLostError
@@ -778,6 +783,27 @@ class RepositoryIndex(IndexWatchMixin):
             and has_derived
         )
 
+    def _symbol_publication_basis(
+        self,
+        rel: str,
+        artifact: ParsedArtifact,
+        existing: sqlite3.Row | FileReuseRow | None,
+    ) -> SymbolPublicationBasis | None:
+        if existing is None or artifact.parse_error is not None or not artifact.symbols:
+            return None
+        old_digest, old_key = (
+            (existing[0], existing[1])
+            if isinstance(existing, tuple)
+            else (str(existing["file_digest"]), str(existing["artifact_key"]))
+        )
+        # A parser/configuration transition cannot inherit earlier evidence.
+        if old_digest == artifact.file_digest or old_key != artifact_key_for(
+            old_digest, artifact.language, range_provider=self.range_provider, path=rel
+        ):
+            return None
+        content = content_identity(old_digest, artifact.language, artifact.parser)
+        return SymbolPublicationBasis(old_key, content)
+
     @staticmethod
     def _record_persisted_artifact(
         state: _SyncIndexState,
@@ -854,7 +880,13 @@ class RepositoryIndex(IndexWatchMixin):
         derived_update = self.store.set_file(
             item.rel,
             artifact,
-            nodes=derive_file_nodes(item.rel, artifact),
+            nodes=derive_file_nodes(
+                item.rel,
+                artifact,
+                symbol_basis=self._symbol_publication_basis(
+                    item.rel, artifact, existing
+                ),
+            ),
             module_name=module_name,
             visibility=item.visibility,
             index_surface=self._index_surface_for_path(item.rel),
