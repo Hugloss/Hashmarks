@@ -1,0 +1,1957 @@
+{
+  "full": {
+    "handoff": {
+      "authority": {
+        "chatgpt_configuration_owner": "external",
+        "credentials_owner": "external",
+        "hashmarks_transport": "stdio",
+        "remote_transport_owner": "openai-secure-mcp-tunnel"
+      },
+      "canonical_mcp_matches_independent_full_observation": null,
+      "keys": [
+        "authority",
+        "completed_at",
+        "hashmarks",
+        "mcp",
+        "mcp_command",
+        "mcp_command_argv",
+        "mcp_contract",
+        "schema",
+        "source",
+        "state_dir",
+        "status",
+        "workspace"
+      ],
+      "mcp_contract": {
+        "contract_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+        "error_reasons": [
+          "invalid-request",
+          "stale-or-foreign-evidence",
+          "continuity-mismatch",
+          "unsupported-semantic",
+          "transient-race-exhausted"
+        ],
+        "error_recovery_authority": "consumer-owned",
+        "error_schema": "hashmarks.mcp-error.v1",
+        "operation_contract_identity": "sha256:f8874d18604f01daab3a04feefa8ae500c9bf8c975be97a00fd9c1a5c5f84f51",
+        "schema": "hashmarks.mcp-contract.v1",
+        "server_version": "0.39.1",
+        "tools": [
+          "repository_context",
+          "find",
+          "task_evidence",
+          "change_impact",
+          "correlate_evidence",
+          "dependency_codemap",
+          "repository_declarations",
+          "post_change",
+          "repository_intelligence_query",
+          "source_observation",
+          "repository_evidence",
+          "repository_findings",
+          "structural_locality",
+          "navigation_profile",
+          "evidence_comparison"
+        ]
+      },
+      "mcp_matches_independent_native_observation": true,
+      "mcp_projection": null,
+      "schema": "hashmarks.chatgpt-secure-mcp-tunnel-handoff.v1",
+      "selector_argv_after_mcp": [],
+      "status": "READY"
+    },
+    "handoff_exit": 0,
+    "handoff_stderr_final_line": null,
+    "instruction_bytes": 2556,
+    "observed": {
+      "protocol_version": "2025-11-25",
+      "server": {
+        "instructions": "Hashmarks is the semantic repository-intelligence layer, not a text-search shortcut. For a task asking where behavior is implemented, which file or function owns it, what should be inspected next, or what tests are relevant when the exact implementation path is not already known, call task_evidence before exploratory grep, glob, or read. Its MCP default includes readable initial evidence in text and the bounded lossless initial packet in structuredContent. initial omits source bodies and bounds retrieval. default returns the full v5 packet with bounded source. Task inputs use token_budget for the maximum estimated tokens of source evidence, excluding the rest of the response, per_role for the maximum candidates per evidence role (edit, verify, contract) and limit for the maximum candidate rows returned. Omitted candidates may still exist. The presentation option can add a structured, compact or text evidence projection; changes readability only and can increase total bytes. view=first_look shortens text only to qualified locators. For task_evidence and post_change, view=agent wraps the unchanged native result in hashmarks.mcp-agent-view.v1; bounded qualified locators and exact next_reference (or null) are readable in structuredContent; pass next_reference unchanged as previous_evidence on the same server. Use view=source (forces result_mode=default) for admitted source and structural_locality view=calls (forces default) for direct calls. Request result_mode=default only when the complete v5 packet is needed. task_evidence can separate supporting retrieval from ownership authority, resolve a unique owner when admissible, preserve ambiguity when it cannot, return bounded source evidence or an exact next-read, identify relevant test evidence and a verification plan, and report freshness. Prefer that semantic reduction over reconstructing ownership from repeated native search/read calls. For exact literal occurrences within already known paths, use source_observation with an explicit bounded member scope; literals mode observes up to eight distinct exact strings using one stable source read per member, not regex or repository-wide search. Use native read for a unique known path, a targeted next-read, or a source body needed for editing. For a known exact symbol whose path is unknown, use find. After changed paths exist, use change_impact or post_change when relevant. Caller-visible tool failures carry hashmarks.mcp-error.v1 JSON with consumer-owned recovery. Hashmarks does not replace editing, shell, tests, or git.",
+        "name": "Hashmarks",
+        "version": "0.39.1"
+      },
+      "tools": [
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use for broad repository orientation only: freshness, languages, areas, and topology. Not for where behavior lives, who owns it, or which tests are relevant. For that, use task_evidence.",
+          "input_schema": {
+            "properties": {
+              "max_areas": {
+                "default": 12,
+                "description": "maximum orientation area rows",
+                "title": "Max Areas",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              }
+            },
+            "title": "repository_contextArguments",
+            "type": "object"
+          },
+          "name": "repository_context",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_contextDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use when you already know an exact path or symbol name but need to locate it. For behavior questions where the implementation is unknown, prefer ownership evidence. For that, use task_evidence first.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "default": 20,
+                "description": "maximum candidate rows returned. Omitted candidates may still exist",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "query": {
+                "description": "known path or symbol name, or indexed search terms",
+                "title": "Query",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "findArguments",
+            "type": "object"
+          },
+          "name": "find",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "findDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use first when behavior is described but implementation path is unknown. Find owning file/function, source/next-read, relevant tests, freshness. Default initial. view=agent locators/ref. result_mode=default full v5.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "default": 20,
+                "description": "maximum candidate rows returned. Omitted candidates may still exist",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "per_role": {
+                "default": 3,
+                "description": "maximum candidates per evidence role (edit, verify, contract)",
+                "maximum": 8,
+                "minimum": 1,
+                "title": "Per Role",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "initial",
+                "description": "initial omits source bodies and bounds retrieval. default returns the full v5 packet with bounded source. MCP defaults to initial.",
+                "enum": [
+                  "default",
+                  "initial"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "supplied_observations": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "captured LSP observations used to qualify, never replace, repository evidence",
+                "title": "Supplied Observations"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              },
+              "token_budget": {
+                "default": 1536,
+                "description": "maximum estimated tokens of source evidence, excluding the rest of the response",
+                "maximum": 8192,
+                "minimum": 1,
+                "title": "Token Budget",
+                "type": "integer"
+              },
+              "view": {
+                "default": "normal",
+                "description": "first_look narrows text only; source forces full default mode and narrows text to admitted source. These legacy views leave structured evidence unchanged; focused views ignore presentation. agent wraps the unchanged native result in hashmarks.mcp-agent-view.v1; bounded qualified locators and exact next_reference (or null) are readable in structuredContent; pass next_reference unchanged as previous_evidence on the same server",
+                "enum": [
+                  "normal",
+                  "first_look",
+                  "source",
+                  "agent"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task"
+            ],
+            "title": "task_evidenceArguments",
+            "type": "object"
+          },
+          "name": "task_evidence",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "task_evidenceDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "After reported changed paths, show structural and verifier evidence. Optional changed line spans prove source-bound indexed symbol overlap, not runtime impact. For pre-edit ownership use task_evidence.",
+          "input_schema": {
+            "properties": {
+              "changed_line_spans": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "explicit 1-based inclusive source lines for reported changed paths",
+                "title": "Changed Line Spans"
+              },
+              "changed_paths": {
+                "description": "repository-relative changed paths supplied by the caller",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Changed Paths",
+                "type": "array"
+              },
+              "max_depth": {
+                "default": 4,
+                "description": "maximum relationship hops to follow",
+                "title": "Max Depth",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task",
+              "changed_paths"
+            ],
+            "title": "change_impactArguments",
+            "type": "object"
+          },
+          "name": "change_impact",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "change_impactDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Correlate bounded external or derived observations to repository evidence while preserving ambiguity, provenance, completeness, and source equivalence.",
+          "input_schema": {
+            "properties": {
+              "bundles": {
+                "description": "producer-normalized evidence bundles, not raw logs",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Bundles",
+                "type": "array"
+              },
+              "include_relationships": {
+                "default": true,
+                "description": "include available qualified relationship evidence",
+                "title": "Include Relationships",
+                "type": "boolean"
+              },
+              "path_mappings": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "caller-supplied producer-to-repository path mappings",
+                "title": "Path Mappings"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_correlation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "prior qualified correlation supplied by the caller",
+                "title": "Previous Correlation"
+              },
+              "relationship_limit_per_path": {
+                "default": 100,
+                "description": "maximum relationship rows per path",
+                "title": "Relationship Limit Per Path",
+                "type": "integer"
+              }
+            },
+            "required": [
+              "bundles"
+            ],
+            "title": "correlate_evidenceArguments",
+            "type": "object"
+          },
+          "name": "correlate_evidence",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "correlate_evidenceDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Project dependency evidence as observation, explanation, or explicit endpoint comparison without executing a package manager.",
+          "input_schema": {
+            "properties": {
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_observation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "prior observation packet supplied by the caller",
+                "title": "Previous Observation"
+              },
+              "queries": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "bounded factual queries available only in observation mode",
+                "title": "Queries"
+              },
+              "result_mode": {
+                "default": "observation",
+                "description": "observation returns dependency evidence; explain states its authority; compare uses a prior observation",
+                "enum": [
+                  "observation",
+                  "explain",
+                  "compare"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "snapshot": {
+                "additionalProperties": true,
+                "description": "caller-supplied dependency evidence snapshot",
+                "title": "Snapshot",
+                "type": "object"
+              }
+            },
+            "required": [
+              "snapshot"
+            ],
+            "title": "dependency_codemapArguments",
+            "type": "object"
+          },
+          "name": "dependency_codemap",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "dependency_codemapDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Observe or explain repository declarations, or discover source syntax from explicitly selected source paths. Preserve provenance, ambiguity, coverage, and freshness.",
+          "input_schema": {
+            "properties": {
+              "groups": {
+                "description": "producer-normalized declaration groups; empty list for discovery",
+                "items": {
+                  "additionalProperties": true,
+                  "type": "object"
+                },
+                "title": "Groups",
+                "type": "array"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_observation": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "prior observation packet supplied by the caller",
+                "title": "Previous Observation"
+              },
+              "result_mode": {
+                "default": "observation",
+                "enum": [
+                  "observation",
+                  "explain",
+                  "discovery"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "source_selection": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "selected registered source providers; discovery mode only",
+                "title": "Source Selection"
+              }
+            },
+            "required": [
+              "groups"
+            ],
+            "title": "repository_declarationsArguments",
+            "type": "object"
+          },
+          "name": "repository_declarations",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_declarationsDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Compare reported changed paths with pre-edit v5 evidence. Observe changed and reusable repository evidence. Same server: retained initial or {source_evidence_identity}. view=agent locators/ref.",
+          "input_schema": {
+            "properties": {
+              "changed_paths": {
+                "description": "repository-relative changed paths supplied by the caller",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Changed Paths",
+                "type": "array"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_evidence": {
+                "additionalProperties": true,
+                "description": "full default-mode task evidence v5 packet with no presentation; same server also accepts retained initial evidence or {source_evidence_identity}",
+                "title": "Previous Evidence",
+                "type": "object"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              },
+              "token_budget": {
+                "default": 1536,
+                "description": "maximum estimated tokens of source evidence, excluding the rest of the response",
+                "maximum": 8192,
+                "minimum": 1,
+                "title": "Token Budget",
+                "type": "integer"
+              },
+              "view": {
+                "default": "normal",
+                "description": "changes narrows text to locators and a new reference if retained; native structured result remains. agent wraps the unchanged native result in hashmarks.mcp-agent-view.v1; bounded qualified locators and exact next_reference (or null) are readable in structuredContent; pass next_reference unchanged as previous_evidence on the same server",
+                "enum": [
+                  "normal",
+                  "changes",
+                  "agent"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task",
+              "changed_paths",
+              "previous_evidence"
+            ],
+            "title": "post_changeArguments",
+            "type": "object"
+          },
+          "name": "post_change",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "post_changeDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Read-only bounded repository-intelligence facets: change description, profile, snapshot, delta, freshness, verification explanation, cross-repository and evidence economics. Previous snapshots are caller-supplied.",
+          "input_schema": {
+            "properties": {
+              "changed_paths": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "repository-relative changed paths supplied by the caller",
+                "title": "Changed Paths"
+              },
+              "member_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "exact repository-relative member for verification explanation",
+                "title": "Member Path"
+              },
+              "presentation": {
+                "default": "compact",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_snapshot": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "caller-supplied prior snapshot for delta; no server history",
+                "title": "Previous Snapshot"
+              },
+              "profile": {
+                "default": "compact",
+                "description": "evidence density profile, not a new source of repository facts",
+                "enum": [
+                  "compact",
+                  "standard",
+                  "audit"
+                ],
+                "title": "Profile",
+                "type": "string"
+              },
+              "surface_name": {
+                "description": "one advertised bounded repository-intelligence facet",
+                "enum": [
+                  "change-intelligence",
+                  "verification-explanation",
+                  "freshness",
+                  "snapshot",
+                  "profile",
+                  "delta",
+                  "cross-repository",
+                  "economics"
+                ],
+                "title": "Surface Name",
+                "type": "string"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              }
+            },
+            "required": [
+              "surface_name",
+              "task"
+            ],
+            "title": "repository_intelligence_queryArguments",
+            "type": "object"
+          },
+          "name": "repository_intelligence_query",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_intelligence_queryDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Observe literals (not regex) in up to 32 paths; never infer repository-wide absence. Observe bounded facts for selected source paths; runtime targets remain unknown. One path supports range, syntax or bindings.",
+          "input_schema": {
+            "properties": {
+              "byte_range": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "zero-based inclusive start_byte and exclusive end_byte; range mode only",
+                "title": "Byte Range"
+              },
+              "context_lines": {
+                "anyOf": [
+                  {
+                    "maximum": 1,
+                    "minimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  }
+                ],
+                "default": 0,
+                "title": "Context Lines"
+              },
+              "limit": {
+                "default": 50,
+                "description": "maximum source facts returned; omitted facts are not absence",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "literal": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "exact literal string, or up to eight distinct strings in literals mode; not regex",
+                "title": "Literal"
+              },
+              "max_bytes": {
+                "default": 1048576,
+                "description": "maximum admitted source bytes; range, ecmascript or bindings mode only",
+                "maximum": 8388608,
+                "minimum": 1,
+                "title": "Max Bytes",
+                "type": "integer"
+              },
+              "paths": {
+                "description": "explicit repository-relative members; up to 32 paths, one in member/range/ecmascript/bindings modes",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Paths",
+                "type": "array"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "member",
+                "description": "member: one source member observation; range: exact byte range; ecmascript: syntax facts; bindings: qualified source-local bindings; scope/literals: exact literal occurrences in selected members",
+                "enum": [
+                  "member",
+                  "scope",
+                  "literals",
+                  "range",
+                  "ecmascript",
+                  "bindings"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              }
+            },
+            "required": [
+              "paths"
+            ],
+            "title": "source_observationArguments",
+            "type": "object"
+          },
+          "name": "source_observation",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "source_observationDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Observe exact bindings, changed-path coverage, or supplied verification membership. Preserve source revisions, scope, and caller claims; collection and execution remain external.",
+          "input_schema": {
+            "properties": {
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "request": {
+                "additionalProperties": true,
+                "title": "Request",
+                "type": "object"
+              },
+              "result_mode": {
+                "default": "observation",
+                "enum": [
+                  "observation",
+                  "coverage",
+                  "membership"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ],
+            "title": "repository_evidenceArguments",
+            "type": "object"
+          },
+          "name": "repository_evidence",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_evidenceDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Read repository import, cache-ownership, concurrency and qualified filesystem check/use findings without starting analysis tools or choosing repairs.",
+          "input_schema": {
+            "properties": {
+              "paths": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "workspace-relative path to inspect (default analyzer-nominated paths)",
+                "title": "Paths"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              }
+            },
+            "title": "repository_findingsArguments",
+            "type": "object"
+          },
+          "name": "repository_findings",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_findingsDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Observe static calls, exact callers, unresolved targets, verifier paths and direct SCIP or supplied LSP relationship claims for one exact symbol. view=calls limits text to direct calls.",
+          "input_schema": {
+            "properties": {
+              "max_depth": {
+                "default": 2,
+                "description": "maximum relationship hops to follow",
+                "title": "Max Depth",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "default",
+                "description": "default includes bounded calls and references; relationships selects explicit semantic relationship claims",
+                "enum": [
+                  "default",
+                  "relationships"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "supplied_observations": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "captured LSP observations used to qualify, never replace, repository evidence",
+                "title": "Supplied Observations"
+              },
+              "target": {
+                "description": "exact repository-relative path::qualname",
+                "title": "Target",
+                "type": "string"
+              },
+              "view": {
+                "default": "normal",
+                "description": "calls forces default result mode and narrows text to direct calls; native structured result remains",
+                "enum": [
+                  "normal",
+                  "calls"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "title": "structural_localityArguments",
+            "type": "object"
+          },
+          "name": "structural_locality",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "structural_localityDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Profile exact symbols or longest indexed functions with one-hop navigation and optional bounded overlap. overlap_cursor continues a page; result_mode=diagnostics adds costs.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "maximum automatic selections (default 5, up to 16)",
+                "title": "Limit"
+              },
+              "overlap": {
+                "default": false,
+                "description": "also compare names, Python bodies and default settings across scoped files",
+                "title": "Overlap",
+                "type": "boolean"
+              },
+              "overlap_cursor": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "join cursor_prefix and next_cursor or next_sites_cursor from the same overlap query",
+                "title": "Overlap Cursor"
+              },
+              "overlap_file_limit": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "maximum files compared by overlap (default 256, up to 4096; source byte bound unchanged)",
+                "title": "Overlap File Limit"
+              },
+              "overlap_preview": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "wide returns up to 32 groups per overlap family and 8 sites per group (default 8/4); repeat on continuations",
+                "title": "Overlap Preview"
+              },
+              "path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "scope automatic selection to a file or directory",
+                "title": "Path"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "default",
+                "description": "return the profile alone or include measured navigation costs",
+                "enum": [
+                  "default",
+                  "diagnostics"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "targets": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "exact symbol targets instead of automatic selection",
+                "title": "Targets"
+              }
+            },
+            "title": "navigation_profileArguments",
+            "type": "object"
+          },
+          "name": "navigation_profile",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "navigation_profileDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Compare structural, binding, diagnostic, or qualified relationship endpoints. Keep native incomparability and collection uncertainty; never infer fixes.",
+          "input_schema": {
+            "properties": {
+              "after": {
+                "additionalProperties": true,
+                "description": "later comparison evidence packet",
+                "title": "After",
+                "type": "object"
+              },
+              "after_source": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "After Source"
+              },
+              "before": {
+                "additionalProperties": true,
+                "description": "earlier comparison evidence packet",
+                "title": "Before",
+                "type": "object"
+              },
+              "before_source": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Before Source"
+              },
+              "change_set_complete": {
+                "default": false,
+                "title": "Change Set Complete",
+                "type": "boolean"
+              },
+              "changed_paths": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "repository-relative changed paths supplied by the caller",
+                "title": "Changed Paths"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "relationship_evidence": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Relationship Evidence"
+              },
+              "result_mode": {
+                "default": "structural",
+                "enum": [
+                  "structural",
+                  "bindings",
+                  "diagnostics",
+                  "relationships"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              }
+            },
+            "required": [
+              "before",
+              "after"
+            ],
+            "title": "evidence_comparisonArguments",
+            "type": "object"
+          },
+          "name": "evidence_comparison",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "evidence_comparisonDictOutput",
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "observed_compact_bytes": 27410,
+    "observed_sha256": "983e1b22e33c02ddb6e6a64f85149e53e2245899f00ea396cc5d1b91c7919d7d",
+    "surfaces_requested": [],
+    "tool_catalog_bytes": 24745,
+    "tools_requested": []
+  },
+  "query": {
+    "handoff": null,
+    "handoff_exit": 2,
+    "handoff_stderr_final_line": "chatgpt_secure_mcp_tunnel_handoff.py: error: unrecognized arguments: --tool repository_intelligence_query --tool find --query-surface freshness",
+    "instruction_bytes": 881,
+    "observed": {
+      "protocol_version": "2025-11-25",
+      "server": {
+        "instructions": "Hashmarks read-only MCP tool projection derived from the canonical repository-intelligence contract. Available tools: find, repository_intelligence_query. repository_intelligence_query is restricted to these query surfaces: freshness. Other repository_intelligence_query surfaces are intentionally withheld. Intent hints from selected tool contracts: find: Use when you already know an exact path or symbol name but need to locate it. repository_intelligence_query: Read-only bounded repository-intelligence facets: change description, profile, snapshot, delta, freshness, verification explanation, cross-repository and evidence economics. Use only advertised tools and query surfaces; unavailable Hashmarks capabilities are intentionally withheld by the caller's experiment. Hashmarks remains descriptive repository intelligence and does not replace editing, shell, tests, or git.",
+        "name": "Hashmarks",
+        "version": "0.39.1"
+      },
+      "tools": [
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use when you already know an exact path or symbol name but need to locate it. For behavior questions where the implementation is unknown, prefer ownership evidence. For that, use task_evidence first.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "default": 20,
+                "description": "maximum candidate rows returned. Omitted candidates may still exist",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "query": {
+                "description": "known path or symbol name, or indexed search terms",
+                "title": "Query",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "findArguments",
+            "type": "object"
+          },
+          "name": "find",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "findDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Read-only bounded repository-intelligence facets: change description, profile, snapshot, delta, freshness, verification explanation, cross-repository and evidence economics. Previous snapshots are caller-supplied. This server projection permits only these surfaces: freshness.",
+          "input_schema": {
+            "properties": {
+              "changed_paths": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "repository-relative changed paths supplied by the caller",
+                "title": "Changed Paths"
+              },
+              "member_path": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "exact repository-relative member for verification explanation",
+                "title": "Member Path"
+              },
+              "presentation": {
+                "default": "compact",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_snapshot": {
+                "anyOf": [
+                  {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "caller-supplied prior snapshot for delta; no server history",
+                "title": "Previous Snapshot"
+              },
+              "profile": {
+                "default": "compact",
+                "description": "evidence density profile, not a new source of repository facts",
+                "enum": [
+                  "compact",
+                  "standard",
+                  "audit"
+                ],
+                "title": "Profile",
+                "type": "string"
+              },
+              "surface_name": {
+                "const": "freshness",
+                "description": "one advertised bounded repository-intelligence facet",
+                "title": "Surface Name",
+                "type": "string"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              }
+            },
+            "required": [
+              "surface_name",
+              "task"
+            ],
+            "title": "repository_intelligence_queryArguments",
+            "type": "object"
+          },
+          "name": "repository_intelligence_query",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "repository_intelligence_queryDictOutput",
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "observed_compact_bytes": 4020,
+    "observed_sha256": "41003975e68b785ed04f3e6038215d97584e0175749079f81c92dcf6a87f5d9e",
+    "surfaces_requested": [
+      "freshness"
+    ],
+    "tool_catalog_bytes": 3030,
+    "tools_requested": [
+      "repository_intelligence_query",
+      "find"
+    ]
+  },
+  "selected": {
+    "handoff": null,
+    "handoff_exit": 2,
+    "handoff_stderr_final_line": "chatgpt_secure_mcp_tunnel_handoff.py: error: unrecognized arguments: --tool post_change --tool structural_locality --tool find --tool task_evidence --tool change_impact",
+    "instruction_bytes": 966,
+    "observed": {
+      "protocol_version": "2025-11-25",
+      "server": {
+        "instructions": "Hashmarks read-only MCP tool projection derived from the canonical repository-intelligence contract. Available tools: find, task_evidence, change_impact, post_change, structural_locality. Intent hints from selected tool contracts: find: Use when you already know an exact path or symbol name but need to locate it. task_evidence: Use first when behavior is described but implementation path is unknown. change_impact: After reported changed paths, show structural and verifier evidence. post_change: Compare reported changed paths with pre-edit v5 evidence. structural_locality: Observe static calls, exact callers, unresolved targets, verifier paths and direct SCIP or supplied LSP relationship claims for one exact symbol. Use only advertised tools and query surfaces; unavailable Hashmarks capabilities are intentionally withheld by the caller's experiment. Hashmarks remains descriptive repository intelligence and does not replace editing, shell, tests, or git.",
+        "name": "Hashmarks",
+        "version": "0.39.1"
+      },
+      "tools": [
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use when you already know an exact path or symbol name but need to locate it. For behavior questions where the implementation is unknown, prefer ownership evidence. For that, use task_evidence first.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "default": 20,
+                "description": "maximum candidate rows returned. Omitted candidates may still exist",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "query": {
+                "description": "known path or symbol name, or indexed search terms",
+                "title": "Query",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "title": "findArguments",
+            "type": "object"
+          },
+          "name": "find",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "findDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Use first when behavior is described but implementation path is unknown. Find owning file/function, source/next-read, relevant tests, freshness. Default initial. view=agent locators/ref. result_mode=default full v5.",
+          "input_schema": {
+            "properties": {
+              "limit": {
+                "default": 20,
+                "description": "maximum candidate rows returned. Omitted candidates may still exist",
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "per_role": {
+                "default": 3,
+                "description": "maximum candidates per evidence role (edit, verify, contract)",
+                "maximum": 8,
+                "minimum": 1,
+                "title": "Per Role",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "initial",
+                "description": "initial omits source bodies and bounds retrieval. default returns the full v5 packet with bounded source. MCP defaults to initial.",
+                "enum": [
+                  "default",
+                  "initial"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "supplied_observations": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "captured LSP observations used to qualify, never replace, repository evidence",
+                "title": "Supplied Observations"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              },
+              "token_budget": {
+                "default": 1536,
+                "description": "maximum estimated tokens of source evidence, excluding the rest of the response",
+                "maximum": 8192,
+                "minimum": 1,
+                "title": "Token Budget",
+                "type": "integer"
+              },
+              "view": {
+                "default": "normal",
+                "description": "first_look narrows text only; source forces full default mode and narrows text to admitted source. These legacy views leave structured evidence unchanged; focused views ignore presentation. agent wraps the unchanged native result in hashmarks.mcp-agent-view.v1; bounded qualified locators and exact next_reference (or null) are readable in structuredContent; pass next_reference unchanged as previous_evidence on the same server",
+                "enum": [
+                  "normal",
+                  "first_look",
+                  "source",
+                  "agent"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task"
+            ],
+            "title": "task_evidenceArguments",
+            "type": "object"
+          },
+          "name": "task_evidence",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "task_evidenceDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "After reported changed paths, show structural and verifier evidence. Optional changed line spans prove source-bound indexed symbol overlap, not runtime impact. For pre-edit ownership use task_evidence.",
+          "input_schema": {
+            "properties": {
+              "changed_line_spans": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "explicit 1-based inclusive source lines for reported changed paths",
+                "title": "Changed Line Spans"
+              },
+              "changed_paths": {
+                "description": "repository-relative changed paths supplied by the caller",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Changed Paths",
+                "type": "array"
+              },
+              "max_depth": {
+                "default": 4,
+                "description": "maximum relationship hops to follow",
+                "title": "Max Depth",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task",
+              "changed_paths"
+            ],
+            "title": "change_impactArguments",
+            "type": "object"
+          },
+          "name": "change_impact",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "change_impactDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Compare reported changed paths with pre-edit v5 evidence. Observe changed and reusable repository evidence. Same server: retained initial or {source_evidence_identity}. view=agent locators/ref.",
+          "input_schema": {
+            "properties": {
+              "changed_paths": {
+                "description": "repository-relative changed paths supplied by the caller",
+                "items": {
+                  "type": "string"
+                },
+                "title": "Changed Paths",
+                "type": "array"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "previous_evidence": {
+                "additionalProperties": true,
+                "description": "full default-mode task evidence v5 packet with no presentation; same server also accepts retained initial evidence or {source_evidence_identity}",
+                "title": "Previous Evidence",
+                "type": "object"
+              },
+              "task": {
+                "description": "behavior or repository question to observe, not a command to execute",
+                "title": "Task",
+                "type": "string"
+              },
+              "token_budget": {
+                "default": 1536,
+                "description": "maximum estimated tokens of source evidence, excluding the rest of the response",
+                "maximum": 8192,
+                "minimum": 1,
+                "title": "Token Budget",
+                "type": "integer"
+              },
+              "view": {
+                "default": "normal",
+                "description": "changes narrows text to locators and a new reference if retained; native structured result remains. agent wraps the unchanged native result in hashmarks.mcp-agent-view.v1; bounded qualified locators and exact next_reference (or null) are readable in structuredContent; pass next_reference unchanged as previous_evidence on the same server",
+                "enum": [
+                  "normal",
+                  "changes",
+                  "agent"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "task",
+              "changed_paths",
+              "previous_evidence"
+            ],
+            "title": "post_changeArguments",
+            "type": "object"
+          },
+          "name": "post_change",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "post_changeDictOutput",
+            "type": "object"
+          }
+        },
+        {
+          "annotations": {
+            "destructiveHint": false,
+            "idempotentHint": true,
+            "openWorldHint": false,
+            "readOnlyHint": true,
+            "title": null
+          },
+          "description": "Observe static calls, exact callers, unresolved targets, verifier paths and direct SCIP or supplied LSP relationship claims for one exact symbol. view=calls limits text to direct calls.",
+          "input_schema": {
+            "properties": {
+              "max_depth": {
+                "default": 2,
+                "description": "maximum relationship hops to follow",
+                "title": "Max Depth",
+                "type": "integer"
+              },
+              "presentation": {
+                "default": "none",
+                "description": "add a structured, compact or text evidence projection; changes readability only and can increase total bytes",
+                "enum": [
+                  "none",
+                  "structured",
+                  "compact",
+                  "text"
+                ],
+                "title": "Presentation",
+                "type": "string"
+              },
+              "result_mode": {
+                "default": "default",
+                "description": "default includes bounded calls and references; relationships selects explicit semantic relationship claims",
+                "enum": [
+                  "default",
+                  "relationships"
+                ],
+                "title": "Result Mode",
+                "type": "string"
+              },
+              "supplied_observations": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "additionalProperties": true,
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "captured LSP observations used to qualify, never replace, repository evidence",
+                "title": "Supplied Observations"
+              },
+              "target": {
+                "description": "exact repository-relative path::qualname",
+                "title": "Target",
+                "type": "string"
+              },
+              "view": {
+                "default": "normal",
+                "description": "calls forces default result mode and narrows text to direct calls; native structured result remains",
+                "enum": [
+                  "normal",
+                  "calls"
+                ],
+                "title": "View",
+                "type": "string"
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "title": "structural_localityArguments",
+            "type": "object"
+          },
+          "name": "structural_locality",
+          "output_schema": {
+            "additionalProperties": true,
+            "title": "structural_localityDictOutput",
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "observed_compact_bytes": 9834,
+    "observed_sha256": "af9c81b712742e2ce7f545d8f40fe596607169c2b0952497f301eca8686ecab3",
+    "surfaces_requested": [],
+    "tool_catalog_bytes": 8759,
+    "tools_requested": [
+      "post_change",
+      "structural_locality",
+      "find",
+      "task_evidence",
+      "change_impact"
+    ]
+  }
+}

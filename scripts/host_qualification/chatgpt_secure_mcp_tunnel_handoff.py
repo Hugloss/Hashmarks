@@ -8,13 +8,17 @@ import os
 import shlex
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
 from hashmarks._command_output import log_command_output
 from hashmarks.mcp_contract import (
     MCP_TOOL_NAMES,
+    _projection_selection,
     contract_summary,
+    mcp_projection_summary,
+    mcp_query_surface_description,
     qualify_mcp_observation,
 )
 from hashmarks.mcp_launch import installed_mcp_command
@@ -139,6 +143,9 @@ async def _observe_mcp(
     executable: Path,
     workspace: Path,
     state_dir: Path | None,
+    *,
+    tool_names: tuple[str, ...] | list[str] | None = None,
+    query_surfaces: tuple[str, ...] | list[str] | None = None,
 ) -> dict[str, Any]:
     try:
         from mcp import ClientSession, StdioServerParameters
@@ -148,7 +155,15 @@ async def _observe_mcp(
             "ChatGPT tunnel handoff requires the MCP extra: uv sync --frozen --extra mcp"
         ) from exc
 
-    command = list(installed_mcp_command(executable, workspace, state_dir=state_dir))
+    command = list(
+        installed_mcp_command(
+            executable,
+            workspace,
+            state_dir=state_dir,
+            tool_names=tool_names,
+            query_surfaces=query_surfaces,
+        )
+    )
     # Preserve the selected cache boundary even when the SDK filters the
     # parent environment. Do not copy credentials or unrelated variables.
     cache_environment = {
@@ -198,16 +213,128 @@ def _validate_observation(observation: dict[str, Any]) -> dict[str, object]:
         raise HostGateError(str(exc)) from exc
 
 
-def build_handoff(
+def _validate_query_projection(
+    canonical: dict[str, Any], projected: dict[str, Any], surfaces: tuple[str, ...]
+) -> None:
+    """Compare all native fields except the explicitly admitted query selector."""
+    expected = deepcopy(canonical)
+    observed = deepcopy(projected)
+    if observed.get("description") != mcp_query_surface_description(surfaces):
+        raise HostGateError(
+            "Hashmarks MCP projected query description differs from selection"
+        )
+    observed["description"] = expected["description"]
+    try:
+        full_selector = expected["input_schema"]["properties"]["surface_name"]
+        selected_selector = observed["input_schema"]["properties"]["surface_name"]
+    except (KeyError, TypeError) as exc:
+        raise HostGateError(
+            "Hashmarks MCP projected query selector is unavailable"
+        ) from exc
+    if not isinstance(selected_selector, dict):
+        raise HostGateError("Hashmarks MCP projected query selector is unavailable")
+    if len(surfaces) == 1:
+        valid = (
+            selected_selector.pop("const", None) == surfaces[0]
+            and "enum" not in selected_selector
+        )
+    else:
+        valid = (
+            selected_selector.pop("enum", None) == list(surfaces)
+            and "const" not in selected_selector
+        )
+    if not valid:
+        raise HostGateError(
+            "Hashmarks MCP projected query selector differs from selection"
+        )
+    full_selector.pop("enum")
+    if observed != expected:
+        raise HostGateError(
+            "Hashmarks MCP projected query catalog differs from canonical observation"
+        )
+
+
+def _validate_projected_observation(
+    canonical: dict[str, Any],
+    projected: dict[str, Any],
+    summary: dict[str, object],
+    *,
+    tool_names: tuple[str, ...] | list[str] | None,
+    query_surfaces: tuple[str, ...] | list[str] | None,
+) -> dict[str, object]:
+    selected, surfaces = _projection_selection(tool_names, query_surfaces)
+    projection = mcp_projection_summary(
+        summary, selected, query_surfaces=query_surfaces
+    )
+    expected_server = {
+        **canonical["server"],
+        "instructions": projection["instructions"],
+    }
+    if (
+        projected.get("server") != expected_server
+        or projected.get("protocol_version") != canonical["protocol_version"]
+    ):
+        raise HostGateError(
+            "Hashmarks MCP projected server identity or instructions differ from selection"
+        )
+    tools = projected.get("tools")
+    if not isinstance(tools, list) or not all(isinstance(row, dict) for row in tools):
+        raise HostGateError("Hashmarks MCP projected tool catalog is unavailable")
+    if tuple(row.get("name") for row in tools) != selected:
+        raise HostGateError(
+            "Hashmarks MCP projected tool catalog differs from selection"
+        )
+    canonical_tools = {row["name"]: row for row in canonical["tools"]}
+    for row in tools:
+        expected = canonical_tools[row["name"]]
+        if (
+            row["name"] == "repository_intelligence_query"
+            and query_surfaces is not None
+        ):
+            _validate_query_projection(expected, row, surfaces)
+        elif row != expected:
+            raise HostGateError(
+                f"Hashmarks MCP projected catalog differs from canonical observation: {row['name']}"
+            )
+    return projection
+
+
+def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
     *,
     executable: Path,
     workspace: Path,
     state_dir: Path | None,
     implementation: dict[str, object],
     observation: dict[str, Any],
+    projected_observation: dict[str, Any] | None = None,
+    tool_names: tuple[str, ...] | list[str] | None = None,
+    query_surfaces: tuple[str, ...] | list[str] | None = None,
 ) -> dict[str, Any]:
     contract = _validate_observation(observation)
-    command = list(installed_mcp_command(executable, workspace, state_dir=state_dir))
+    summary = contract_summary(contract)
+    selection_requested = tool_names is not None or query_surfaces is not None
+    if selection_requested != (projected_observation is not None):
+        raise HostGateError(
+            "Hashmarks MCP projection requires an independent projected observation"
+        )
+    projection = None
+    if projected_observation is not None:
+        projection = _validate_projected_observation(
+            observation,
+            projected_observation,
+            summary,
+            tool_names=tool_names,
+            query_surfaces=query_surfaces,
+        )
+    command = list(
+        installed_mcp_command(
+            executable,
+            workspace,
+            state_dir=state_dir,
+            tool_names=tool_names,
+            query_surfaces=query_surfaces,
+        )
+    )
     version = implementation.get("version")
     if not isinstance(version, str) or not version.startswith("hashmarks version "):
         raise HostGateError("qualified Hashmarks implementation version is unavailable")
@@ -239,24 +366,49 @@ def build_handoff(
         },
         "mcp_command_argv": command,
         "mcp_command": _command_text(command),
-        "mcp_contract": contract_summary(contract),
-        "mcp": observation,
+        "mcp_contract": summary,
+        "mcp": observation if projected_observation is None else projected_observation,
+        **(
+            {"mcp_projection": projection, "canonical_mcp": observation}
+            if projection is not None
+            else {}
+        ),
     }
 
 
-async def qualify_handoff(
+async def qualify_handoff(  # noqa: PLR0913 - explicit launch and selection authority
     *,
     executable: Path,
     workspace: Path,
     state_dir: Path | None,
     source_root: Path | None,
+    tool_names: tuple[str, ...] | list[str] | None = None,
+    query_surfaces: tuple[str, ...] | list[str] | None = None,
 ) -> dict[str, Any]:
+    # Fail before launching anything for invalid or empty explicit selections.
+    try:
+        selected, surfaces = _projection_selection(tool_names, query_surfaces)
+    except ValueError as exc:
+        raise HostGateError(str(exc)) from exc
+    tool_names = None if tool_names is None else selected
+    query_surfaces = None if query_surfaces is None else surfaces
     before = _implementation_identity(
         executable,
         source_root,
         workspace=workspace,
     )
     observation = await _observe_mcp(executable, workspace, state_dir)
+    projected_observation = (
+        await _observe_mcp(
+            executable,
+            workspace,
+            state_dir,
+            tool_names=tool_names,
+            query_surfaces=query_surfaces,
+        )
+        if tool_names is not None or query_surfaces is not None
+        else None
+    )
     after = _implementation_identity(
         executable,
         source_root,
@@ -272,6 +424,9 @@ async def qualify_handoff(
         state_dir=state_dir,
         implementation=before,
         observation=observation,
+        projected_observation=projected_observation,
+        tool_names=tool_names,
+        query_surfaces=query_surfaces,
     )
 
 
@@ -285,6 +440,16 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--hashmarks", required=True)
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--state-dir")
+    parser.add_argument(
+        "--tool",
+        action="append",
+        help="repeat to expose only caller-selected canonical MCP tools; omitted keeps the full catalog",
+    )
+    parser.add_argument(
+        "--query-surface",
+        action="append",
+        help="repeat to restrict repository_intelligence_query to selected canonical surfaces",
+    )
     parser.add_argument(
         "--source-root",
         help=(
@@ -326,6 +491,8 @@ def main(argv: list[str] | None = None) -> int:
                 workspace=workspace,
                 state_dir=state_dir,
                 source_root=source_root,
+                tool_names=args.tool,
+                query_surfaces=args.query_surface,
             )
         )
     except HostGateError as exc:
