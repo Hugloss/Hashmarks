@@ -229,3 +229,22 @@ tokens. Refresh affected rows only after #693. No numeric per-tool/family
 targets, failing target projection list, or #695 cost estimate are accepted
 before those dependencies. Track these unknowns explicitly; no invented
 channel deduplication or token conversion.
+
+### Integrated checkpoint after #693 capture qualification
+
+The model-free inventory branch incorporated verified main
+`e475443aecd44e4064fa3e85ba04652a6deda138` (tree
+`703b56c94d2d4ab6894edbf70b526d76a848515d`) carrying #771. That change is
+limited to the model-free task-mode capture fix, its benchmark, transport
+checks and documentary evidence; it does not change installed product
+source or default response modes. Combined producer checkout
+`43506c54ade0a6b0476ca959425e77c9359cbf09` (tree
+`8154d2c361039137d7177ca77734b8ec283016f9`) was tested with a fresh locked
+non-editable installation. Native interop, explicit retrieval, documentation
+catalog and sdist: 47 tests passed; full Ruff, format (1,310 files), debt
+zero, full ty and affected Pyright passed. All retained historical receipts
+replayed under strict frame pairing (10 sessions, 500 MCP calls, 155 CLI
+calls, 1,050 frames; identical byte totals). All original measurement
+identities remain pinned to `a289b32`; no numeric result is relabelled as a
+new #693 or integrated host measurement. This does not resolve the actual
+host/model-token or later target gates above.
