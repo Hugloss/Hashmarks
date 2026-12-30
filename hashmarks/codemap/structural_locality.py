@@ -36,7 +36,11 @@ from .python_exports import (
 from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
-from .structural_locality_measurement import LocalityReadReuse, calls_with_candidates
+from .structural_locality_measurement import (
+    LocalityReadReuse,
+    call_candidates,
+    calls_with_candidates,
+)
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
     DEFAULT_REF_LIMIT,
@@ -156,17 +160,6 @@ class RepositoryStructure(ReadScopeOwner):
                 f"symbol exists but repository evidence is denied: {target}"
             )
         return dict(row)
-
-    def _visible_named_symbol_candidates(
-        self, name: str
-    ) -> NamedSymbolCandidateEvidence:
-        probe = self.store.visible_symbol_candidates(
-            name, limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT + 1
-        )
-        return NamedSymbolCandidateEvidence(
-            rows=[dict(row) for row in probe[:_LOCALITY_SYMBOL_CANDIDATE_LIMIT]],
-            complete=len(probe) <= _LOCALITY_SYMBOL_CANDIDATE_LIMIT,
-        )
 
     def _qualified_path_symbols(self, path: str) -> list[dict[str, object]]:
         """Observe the complete admitted file scope before binding a declaration."""
@@ -664,10 +657,13 @@ class RepositoryStructure(ReadScopeOwner):
         if not short:
             return None, [], False, LocalityCandidateSearch()
         source_path = str(edge.get("path") or "")
-        evidence = self._visible_named_symbol_candidates(
-            self.imports._python_imported_call_name(source_path, short)
-            if target == short
-            else short
+        evidence = call_candidates(
+            self,
+            source_path,
+            target,
+            short,
+            _LOCALITY_SYMBOL_CANDIDATE_LIMIT,
+            incoming=group is not None,
         )
         source_qualname = str(edge.get("source") or "")
         source_row = self.reads.file_row(source_path)

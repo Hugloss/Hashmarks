@@ -784,6 +784,19 @@ def _symbol_query_rows(value: object) -> list[str]:
     ]
 
 
+def _call_candidate_rows(value: object) -> list[str]:
+    groups = cast("dict[str,dict[str,int]]", value or {})
+    if not groups:
+        return []
+    return [
+        "  Candidate searches by call",
+        *(
+            f"    {_safe(key.replace('_', ' ')):<23} {row['single']:>4} single  {row['prefetched']:>4} prefetched  {row['reuse']:>4} reused"
+            for key, row in sorted(groups.items())
+        ),
+    ]
+
+
 def _diagnostic_rows(value: object) -> list[str]:
     costs = cast("dict[str, object]", value)
     sync = cast("dict[str, object]", costs["sync"])
@@ -810,6 +823,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         *_target_work_rows(read.get("target_work")),
         *_reconciliation_rows(read.get("reconciliation")),
         *_symbol_query_rows(read.get("store_reads")),
+        *_call_candidate_rows(read.get("call_candidates")),
         *_python_cost_rows(read),
         *_scope_cost_rows(read.get("python_scopes")),
         *_binding_write_rows(read.get("python_binding_writes")),

@@ -1093,10 +1093,24 @@ and reuse hits. The other counters describe subsets or attempted work.
 | `store_visible_symbol_candidate_reuse` | Repeated searches answered from the same SQLite snapshot |
 | `store_visible_symbol_candidate_bypass` | Individual results that exceeded the retention budget |
 
-During an active reconciliation snapshot, qualified outgoing calls such
-as `client.save()` can share a query for their final names. Hashmarks
-considers only the selected call prefix. Bare calls still need live alias
-resolution. Each name keeps its own ordered 65-row limit, including the
+During an active reconciliation snapshot, outgoing calls can share a query
+for the spellings in the selected call prefix. This includes both qualified
+calls such as `client.save()` and bare calls such as `save()`. Preloading
+reads only the index. Bare calls still resolve imports in their original
+order. For `from lib import save as publish`, a call to `publish()` may
+prefetch `publish` and then search for `save` after live resolution.
+The unused spelling can therefore contribute to submitted names without
+contributing to first uses.
+
+`accepted_read.call_candidates` counts candidate searches by direction
+(`incoming` or `outgoing`) and call form. `qualified` uses the last
+component of a dotted target. `bare` uses the original spelling, including
+imports whose spelling stays the same. `redirected` means live resolution
+selected a different name. Each row partitions these searches into
+`single` SQL statements, `prefetched` first uses and `reuse` hits. These
+are counts of lookups, independent of how many candidates matched.
+
+Each name keeps its own ordered 65-row limit, including the
 lookahead for ambiguity. If a batch exceeds the remaining budget, none of
 its rows are retained and ordinary lookups still run. The
 `target_work.candidate_batches` phase measures preparation within the

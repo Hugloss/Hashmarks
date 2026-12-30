@@ -304,6 +304,14 @@ class WorkspaceMapStore(WorkspaceMapQueryMixin):
     def reset_read_counters(self) -> None:
         self._read_counters.clear()
 
+    def candidate_read_counts(self) -> tuple[int, int, int]:
+        """Single global searches, first prefetch uses and repeated probes."""
+        return (
+            self._read_counters.get("visible_symbol_global", 0),
+            self._read_counters.get("visible_symbol_prefetched", 0),
+            self._read_counters.get("visible_symbol_candidate_reuse", 0),
+        )
+
     def read_counters(self) -> dict[str, int]:
         return dict(self._read_counters)
 

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation batches bare call spellings alongside qualified calls while preserving live import resolution order. Diagnostics distinguish unchanged and redirected names, single queries and reuse.
+
 - Navigation batches repository-wide searches for qualified outgoing calls. Diagnostics separate single searches, owner batches and name batches, including budget fallbacks.
 
 - Python receiver checks retrieve up to eight owners per SQL statement with independent ambiguity checks. Navigation diagnostics separate SQL statements from the number of owners searched.

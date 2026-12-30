@@ -109,6 +109,7 @@ def diagnosed_profile(
             source,
             {
                 "artifact_reads": artifacts.record(),
+                "call_candidates": scope.call_candidates,
                 "python_scopes": costs.record(),
                 "python_call_facts": calls.record(),
                 "python_exports": exports.record(),
