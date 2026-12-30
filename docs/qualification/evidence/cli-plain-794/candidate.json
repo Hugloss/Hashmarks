@@ -1,0 +1,273 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "python": "3.14.8",
+  "rows": [
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "initial"
+      ],
+      "case": "native-initial",
+      "native_identity": "sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0",
+      "returncode": 0,
+      "schema": "hashmarks.task-evidence-initial.v2",
+      "stdout_bytes": 3596,
+      "stdout_lines": 10,
+      "stdout_sha256": "787f794d5c73371976166c998585ff4e832acc3d3ea26f4af9a42f24cd504180"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text"
+      ],
+      "case": "legacy-wrapper",
+      "native_identity": "sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0",
+      "returncode": 0,
+      "schema": "hashmarks.evidence-presentation-envelope.v1",
+      "stdout_bytes": 6174,
+      "stdout_lines": 1,
+      "stdout_sha256": "fe120d4580c24b2b134e9ff744a0de83189de3bd5aadc147c77bff451076cd23"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain"
+      ],
+      "case": "plain",
+      "plain": "Owner observation: src/prices.py::calculate_total; qualification: unqualified (@ /ownership/owner).\nOwnership: resolved; freshness: {\"evidence_needed\": \"complete generation-bound identity or live watcher observation\", \"reason\": \"filesystem-continuity-unproven\", \"state\": \"unknown\"} (@ /ownership, /freshness).\nAmbiguity: False (@ /ownership/ambiguity).\nOwner proof scope: repository-global-symbol-identity; complete: True; authority: repository-ownership-only (@ /ownership).\nAmbiguity reason: resolved-by-role (@ /ownership/ambiguity/reason).\nOwner alternative: {\"path\":\"tests/test_prices.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/0).\nSource candidate: tests/test_prices.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).\nSource candidate: src/prices.py::calculate_total (1:2; basis: canonical-retrieval; @ /retrieval/results/1).\nVerification candidate: {\"direct_reference\":true,\"edit_relationship\":\"unestablished\",\"indirect_reference\":false,\"negative_evidence_admissible\":false,\"path\":\"tests/test_prices.py\",\"reference_strength\":\"reachable-symbol-use\",\"test_revision\":\"8420fe03008b98165df568f188291e3ee646a34f14d0505267fdc6dfc08de4c9\",\"test_symbol\":\"test_total\",\"verification_selection_authority\":false} (@ /verification/relevance/candidates/0).\nQualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.\nSource schema: hashmarks.task-evidence-initial.v2; initial evidence identity: sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0; source evidence identity: sha256:430ab0374130aeae99507f020f2f82bdb86716a17afc6e796fd580aff7a26c4f.\nCoverage: projection-only; authority: descriptive-only; execution effect: none.\nProjection disclosure: [{\"source_ref\":\"\",\"reason\":\"native-packet-details-not-displayed\",\"native_item_count\":13},{\"source_ref\":\"\",\"reason\":\"initial-locators-rendered-in-text\",\"native_item_count\":4}].\nNavigation only; not a saved comparison packet. For a portable full v5 baseline before editing: hashmarks task-evidence TASK --result-mode default --presentation none > prior.json.\n",
+      "returncode": 0,
+      "stdout_bytes": 2223,
+      "stdout_lines": 14,
+      "stdout_sha256": "b2f35e8e6294075e57a774af3a5fb358a51d9eea72003f7c9a867233ae934119"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain",
+        "--result-mode",
+        "initial"
+      ],
+      "case": "explicit-plain-initial",
+      "plain": "Owner observation: src/prices.py::calculate_total; qualification: unqualified (@ /ownership/owner).\nOwnership: resolved; freshness: {\"evidence_needed\": \"complete generation-bound identity or live watcher observation\", \"reason\": \"filesystem-continuity-unproven\", \"state\": \"unknown\"} (@ /ownership, /freshness).\nAmbiguity: False (@ /ownership/ambiguity).\nOwner proof scope: repository-global-symbol-identity; complete: True; authority: repository-ownership-only (@ /ownership).\nAmbiguity reason: resolved-by-role (@ /ownership/ambiguity/reason).\nOwner alternative: {\"path\":\"tests/test_prices.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/0).\nSource candidate: tests/test_prices.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).\nSource candidate: src/prices.py::calculate_total (1:2; basis: canonical-retrieval; @ /retrieval/results/1).\nVerification candidate: {\"direct_reference\":true,\"edit_relationship\":\"unestablished\",\"indirect_reference\":false,\"negative_evidence_admissible\":false,\"path\":\"tests/test_prices.py\",\"reference_strength\":\"reachable-symbol-use\",\"test_revision\":\"8420fe03008b98165df568f188291e3ee646a34f14d0505267fdc6dfc08de4c9\",\"test_symbol\":\"test_total\",\"verification_selection_authority\":false} (@ /verification/relevance/candidates/0).\nQualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.\nSource schema: hashmarks.task-evidence-initial.v2; initial evidence identity: sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0; source evidence identity: sha256:430ab0374130aeae99507f020f2f82bdb86716a17afc6e796fd580aff7a26c4f.\nCoverage: projection-only; authority: descriptive-only; execution effect: none.\nProjection disclosure: [{\"source_ref\":\"\",\"reason\":\"native-packet-details-not-displayed\",\"native_item_count\":13},{\"source_ref\":\"\",\"reason\":\"initial-locators-rendered-in-text\",\"native_item_count\":4}].\nNavigation only; not a saved comparison packet. For a portable full v5 baseline before editing: hashmarks task-evidence TASK --result-mode default --presentation none > prior.json.\n",
+      "returncode": 0,
+      "stdout_bytes": 2223,
+      "stdout_lines": 14,
+      "stdout_sha256": "b2f35e8e6294075e57a774af3a5fb358a51d9eea72003f7c9a867233ae934119"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text"
+      ],
+      "case": "legacy-wrapper-after-plain",
+      "native_identity": "sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0",
+      "returncode": 0,
+      "schema": "hashmarks.evidence-presentation-envelope.v1",
+      "stdout_bytes": 6174,
+      "stdout_lines": 1,
+      "stdout_sha256": "fe120d4580c24b2b134e9ff744a0de83189de3bd5aadc147c77bff451076cd23"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "initial"
+      ],
+      "case": "legacy-native-after-plain",
+      "native_identity": "sha256:b2de5d695f4171db803c2ebfee8b23802f829ad36da178a18dd618bd4dec4cc0",
+      "returncode": 0,
+      "schema": "hashmarks.task-evidence-initial.v2",
+      "stdout_bytes": 3596,
+      "stdout_lines": 10,
+      "stdout_sha256": "787f794d5c73371976166c998585ff4e832acc3d3ea26f4af9a42f24cd504180"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior"
+      ],
+      "case": "full-omitted-mode",
+      "native_identity": "sha256:430ab0374130aeae99507f020f2f82bdb86716a17afc6e796fd580aff7a26c4f",
+      "returncode": 0,
+      "schema": "hashmarks.task-evidence.v5",
+      "stdout_bytes": 13821,
+      "stdout_lines": 432,
+      "stdout_sha256": "ca5e80a45010a01b73baf4965e31242c4376095cb66973af8b83f18be78a4d86"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "default",
+        "--presentation",
+        "none"
+      ],
+      "case": "full-explicit-mode",
+      "native_identity": "sha256:430ab0374130aeae99507f020f2f82bdb86716a17afc6e796fd580aff7a26c4f",
+      "returncode": 0,
+      "schema": "hashmarks.task-evidence.v5",
+      "stdout_bytes": 13821,
+      "stdout_lines": 432,
+      "stdout_sha256": "ca5e80a45010a01b73baf4965e31242c4376095cb66973af8b83f18be78a4d86"
+    },
+    {
+      "args": [
+        "post-change",
+        "Inspect calculate_total behavior",
+        "--changed",
+        "src/prices.py",
+        "--previous-evidence",
+        "<fixture>/prior.json"
+      ],
+      "case": "plain-not-baseline",
+      "returncode": 1,
+      "stderr": "cannot read --previous-evidence JSON: Expecting value: line 1 column 1 (char 0)\n",
+      "stdout_bytes": 0,
+      "stdout_lines": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "post-change",
+        "Inspect calculate_total behavior",
+        "--changed",
+        "src/prices.py",
+        "--previous-evidence",
+        "<fixture>/prior.json"
+      ],
+      "case": "full-saved-edit",
+      "native_identity": null,
+      "returncode": 0,
+      "schema": "hashmarks.task-post-change-delta.v2",
+      "stdout_bytes": 789,
+      "stdout_lines": 35,
+      "stdout_sha256": "b48d47be52295d1c90fb38c3b187d1f2333ffa73475d482ebfef2cecfb3eb28a"
+    },
+    {
+      "args": [
+        "post-change",
+        "Inspect calculate_total behavior",
+        "--changed",
+        "src/prices.py",
+        "--previous-evidence",
+        "<fixture>/prior.json"
+      ],
+      "case": "stale-full-baseline",
+      "returncode": 1,
+      "stderr": "previous_evidence continuity mismatch: codemap-generation-mismatch\n",
+      "stdout_bytes": 0,
+      "stdout_lines": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain",
+        "--presentation",
+        "text"
+      ],
+      "case": "conflict-0",
+      "returncode": 2,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0,
+      "stdout_lines": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain",
+        "--presentation",
+        "none"
+      ],
+      "case": "conflict-1",
+      "returncode": 2,
+      "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n",
+      "stdout_bytes": 0,
+      "stdout_lines": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain",
+        "--result-mode",
+        "default"
+      ],
+      "case": "conflict-2",
+      "returncode": 1,
+      "stderr": "--plain requires initial evidence; omit --result-mode or use initial\n",
+      "stdout_bytes": 0,
+      "stdout_lines": 0,
+      "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain"
+      ],
+      "case": "ambiguous-plain",
+      "plain": "Owner unresolved (@ /ownership/owner).\nOwnership: ambiguous; freshness: {\"evidence_needed\": \"complete generation-bound identity or live watcher observation\", \"reason\": \"filesystem-continuity-unproven\", \"state\": \"unknown\"} (@ /ownership, /freshness).\nAmbiguity: True (@ /ownership/ambiguity).\nOwner proof scope: None; complete: False; authority: repository-ownership-only (@ /ownership).\nAmbiguity reason: multiple-exact-identifier-edit-owners (@ /ownership/ambiguity/reason).\nDiscrimination question: Which worker-visible path actually owns the requested behavior, and what repository evidence distinguishes ownership from verification or compatibility surfaces? (@ /ownership/ambiguity/discrimination_question).\nOwner alternative: {\"path\":\"tests/test_alternate.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/0).\nOwner alternative: {\"path\":\"tests/test_prices.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/1).\nOwner alternative: {\"path\":\"src/prices.py\",\"qualname\":\"calculate_total\",\"start_line\":1,\"end_line\":2} (@ /ownership/ambiguity/alternatives/2).\nSource candidate: tests/test_alternate.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).\nSource candidate: tests/test_prices.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/1).\nSource candidate: src/alternate.py::calculate_total (1:2; basis: canonical-retrieval; @ /retrieval/results/2).\nVerification candidate: {\"direct_reference\":true,\"edit_relationship\":\"unestablished\",\"indirect_reference\":false,\"negative_evidence_admissible\":false,\"path\":\"tests/test_alternate.py\",\"reference_strength\":\"reachable-symbol-use\",\"test_revision\":\"1bcf0ce64f87ab4f19ff8801e498b4bfd847c6378793a0b67ceea7c1ee7940f8\",\"test_symbol\":null,\"verification_selection_authority\":false} (@ /verification/relevance/candidates/0).\nVerification candidate: {\"direct_reference\":false,\"edit_relationship\":\"unestablished\",\"indirect_reference\":false,\"negative_evidence_admissible\":false,\"path\":\"tests/test_prices.py\",\"reference_strength\":\"none\",\"test_revision\":\"8420fe03008b98165df568f188291e3ee646a34f14d0505267fdc6dfc08de4c9\",\"test_symbol\":\"test_total\",\"verification_selection_authority\":false} (@ /verification/relevance/candidates/1).\nQualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.\nSource schema: hashmarks.task-evidence-initial.v2; initial evidence identity: sha256:c9467522fac2a2355ea4493da36359d933b544f72e5da8c4ac40445cee7fd3cd; source evidence identity: sha256:ab29e97fd47d96596ef46073faa220fd6a3d3a95d6c726a0fef1b0638df2a885.\nCoverage: projection-only; authority: descriptive-only; execution effect: none.\nProjection disclosure: [{\"source_ref\":\"\",\"reason\":\"native-packet-details-not-displayed\",\"native_item_count\":13},{\"source_ref\":\"\",\"reason\":\"initial-locators-rendered-in-text\",\"native_item_count\":6}].\nNavigation only; not a saved comparison packet. For a portable full v5 baseline before editing: hashmarks task-evidence TASK --result-mode default --presentation none > prior.json.\n",
+      "returncode": 0,
+      "stdout_bytes": 3194,
+      "stdout_lines": 19,
+      "stdout_sha256": "9365b9d99ddc8af3ac61afe801507ed74b92c793ba0113de391eb8ed35db69d6"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--result-mode",
+        "initial",
+        "--presentation",
+        "text"
+      ],
+      "case": "ambiguous-legacy",
+      "native_identity": "sha256:c9467522fac2a2355ea4493da36359d933b544f72e5da8c4ac40445cee7fd3cd",
+      "returncode": 0,
+      "schema": "hashmarks.evidence-presentation-envelope.v1",
+      "stdout_bytes": 7459,
+      "stdout_lines": 1,
+      "stdout_sha256": "b1b7ce0e445ae3f59261edf798f3be8af5faf75ba19c4fae9e4967af94f7b783"
+    },
+    {
+      "args": [
+        "task-evidence",
+        "Inspect calculate_total behavior",
+        "--plain",
+        "--limit",
+        "1",
+        "--per-role",
+        "1"
+      ],
+      "case": "bounded-low-limit",
+      "plain": "Owner observation: src/alternate.py::calculate_total; qualification: unqualified (@ /ownership/owner).\nOwnership: resolved; freshness: {\"evidence_needed\": \"complete generation-bound identity or live watcher observation\", \"reason\": \"filesystem-continuity-unproven\", \"state\": \"unknown\"} (@ /ownership, /freshness).\nAmbiguity: False (@ /ownership/ambiguity).\nOwner proof scope: repository-global-symbol-identity; complete: True; authority: repository-ownership-only (@ /ownership).\nAmbiguity reason: resolved-by-role (@ /ownership/ambiguity/reason).\nOwner alternative: {\"path\":\"tests/test_alternate.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/0).\nSource candidate: tests/test_alternate.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).\nVerification candidate: {\"direct_reference\":true,\"indirect_reference\":false,\"path\":\"tests/test_alternate.py\",\"reference_strength\":\"reachable-symbol-use\",\"test_symbol\":\"test_total\"} (@ /verification/relevance/candidates/0).\nVerification candidate: {\"direct_reference\":false,\"indirect_reference\":false,\"path\":\"tests/test_prices.py\",\"reference_strength\":\"none\",\"test_symbol\":\"test_total\"} (@ /verification/relevance/candidates/1).\nQualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.\nSource schema: hashmarks.task-evidence-initial.v2; initial evidence identity: sha256:b4c3e4f07a3de64c171e45e250e53a518e103e7b0fee032b269427ffd6357a42; source evidence identity: sha256:79d0b4b6d980f6f6345f5e57b82510977587c96734e9c16c4137f1a10e9e326b.\nCoverage: projection-only; authority: descriptive-only; execution effect: none.\nProjection disclosure: [{\"source_ref\":\"\",\"reason\":\"native-packet-details-not-displayed\",\"native_item_count\":13},{\"source_ref\":\"\",\"reason\":\"initial-locators-rendered-in-text\",\"native_item_count\":4}].\nNavigation only; not a saved comparison packet. For a portable full v5 baseline before editing: hashmarks task-evidence TASK --result-mode default --presentation none > prior.json.\n",
+      "returncode": 0,
+      "stdout_bytes": 2135,
+      "stdout_lines": 14,
+      "stdout_sha256": "d2be225846f0e17be0eb522ce6dbc2002649d66163a8ad0ea8bad1cc8d971bba"
+    }
+  ],
+  "schema": "hashmarks.cli-plain-qualification.v1"
+}

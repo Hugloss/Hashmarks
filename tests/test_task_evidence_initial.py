@@ -642,6 +642,7 @@ def initial_text_source(
 def test_initial_owner_display_qualification_converges_across_formats(
     initial_text_source: tuple[dict[str, Any], dict[str, object]],
     freshness: str,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     native = deepcopy(initial_text_source[0])
     native["freshness"]["state"] = freshness
@@ -675,6 +676,14 @@ def test_initial_owner_display_qualification_converges_across_formats(
     else:
         assert f"qualification: {display_state}" in readable
     assert wire == structured["result"] == text_response["result"] == before
+    from hashmarks.repository_cli import _print_plain_task_evidence
+
+    _print_plain_task_evidence(wire)
+    plain = capsys.readouterr().out
+    assert plain.startswith(readable + "\n")
+    assert wire["source_evidence_identity"] in plain
+    assert wire["evidence_packet_identity"] in plain
+    assert wire == before
 
 
 def test_producer_next_read_is_visible_in_initial_text_and_structured_evidence(

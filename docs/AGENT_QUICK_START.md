@@ -17,7 +17,11 @@ hashmarks task-evidence 'where is order total calculated?' --plain --limit 8 --p
 This explicit opt-in prints the existing bounded initial text projection and its
 identity/qualification/omission disclosure; it is navigation-only, not a
 portable comparison packet. `--plain` cannot be combined with `--presentation`
-or full `--result-mode default`. To retain native JSON alongside the text, use:
+or full `--result-mode default`. On one installed synthetic two-core witness,
+plain output was 2,223 bytes/14 physical lines versus 6,174 bytes/one line for
+the unchanged JSON text envelope. This is measured CLI output, not host/model
+token savings; see the [native CLI qualification receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/cli-plain-794/candidate.json).
+To retain native JSON alongside the text, use:
 
 ```bash
 hashmarks task-evidence 'where is order total calculated?' --result-mode initial --presentation text --limit 8 --per-role 3 --budget 1200
