@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING, cast
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.python_ast_cache import observe_parse_costs
 
+from .navigation_overlap_costs import observe_overlap_costs
 from .python_binding_scope import observe_scope_costs
 from .python_call_bindings import observe_call_costs
 from .python_exports import observe_export_costs
@@ -96,6 +97,7 @@ def diagnosed_profile(
             structure.index.artifacts.observe_reads() as artifacts,
             structure.store.observe_symbol_sql() as symbol_sql,
             observe_scope_costs() as costs,
+            observe_overlap_costs() as overlap,
             observe_call_costs() as calls,
             observe_export_costs() as exports,
             observe_reconciliation_costs() as reconciliation,
@@ -110,6 +112,7 @@ def diagnosed_profile(
             source,
             {
                 "artifact_reads": artifacts.record(),
+                "overlap_work": overlap.record(),
                 "call_candidates": scope.call_candidates,
                 "symbol_sql": symbol_sql.record(),
                 "python_scopes": costs.record(),
