@@ -1,0 +1,29 @@
+{
+  "base_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "baseline_sha256": "5e3f84a1685b10423a4e40676beb6bb039277e6740eac931c945866b4eada1bf",
+  "candidate_sha256": "e550437a0078a0472837e30764bf59a2262cff65fe6b93967632c20da6c3d2c7",
+  "driver_sha256": "77f41173753bfb2de9eaaa228d0238c15f460185f84c719c3726b0f11dc85aa8",
+  "limitations": [
+    "Actual native CLI unknown freshness observed and stale full baseline reference rejected; existing synthetic stale/current/unknown producer fixture extended for plain qualification without promoting stale to current.",
+    "No actual ChatGPT agent adoption or model token measurement; #793 separate."
+  ],
+  "lock_sha256": "7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7",
+  "negative_development_controls": [
+    "Before implementation --plain returned exit 2 with zero stdout.",
+    "First invalid full mode direct main test incorrectly expected stderr; SystemExit message carries error until native process emits it. Actual process verified no stdout and no observation.",
+    "First source comparison across original/candidate installation context revealed provenance.context_identity and derived IDs differed, same projection and byte size. Preserved negative; candidate repeated old JSON bytes stable within fixture and legacy output owner unchanged.",
+    "Initial full preflight failed repository_cli 1652 lines >1600 cap. Extracted existing low-level print/source encoding plus plain rendering into a single output file; initial extraction moved private _print_operation call seam and 10 tests failed. Restored facade validation/emit seam (27 focused replay passed); final all green.",
+    "Restrictive limit=1 ambiguity fixture did not prove ambiguity; corrected by measuring ordinary ambiguous fixture separately from low-limit context, never promoting unproven ambiguity/absence."
+  ],
+  "qualification": {
+    "affected_pyright": "0 errors, 0 warnings, 0 informations",
+    "final_affected_ring": "208 passed in 25.84s",
+    "final_docs_sdist": "6 passed in 2.92s",
+    "full_ty": "pass",
+    "initial_affected_ring": "128 passed",
+    "preflight": "pass; 1320 files unchanged; zero hygiene/complexity/debt; repository_cli 1564 lines"
+  },
+  "schema": "hashmarks.cli-plain-development-controls.v1",
+  "source_aggregate_sha256": "5a0035d4690c0adb36826690ec8408dc9d16a8ec2d48fedcbbf31032b561ed34",
+  "source_files": 320
+}

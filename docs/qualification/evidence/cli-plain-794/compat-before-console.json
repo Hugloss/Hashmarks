@@ -1,0 +1,50 @@
+[
+  {
+    "python": "Python 3.11.18",
+    "flags": [
+      "--plain",
+      "--presentation",
+      "none"
+    ],
+    "returncode": 2,
+    "stdout_bytes": 0,
+    "state_exists": false,
+    "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} | --plain]\n                               [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n"
+  },
+  {
+    "python": "Python 3.11.18",
+    "flags": [
+      "--presentation",
+      "none",
+      "--plain"
+    ],
+    "returncode": 2,
+    "stdout_bytes": 0,
+    "state_exists": false,
+    "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} | --plain]\n                               [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n"
+  },
+  {
+    "python": "Python 3.14.8",
+    "flags": [
+      "--plain",
+      "--presentation",
+      "none"
+    ],
+    "returncode": 2,
+    "stdout_bytes": 0,
+    "state_exists": false,
+    "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --presentation: not allowed with argument --plain\n"
+  },
+  {
+    "python": "Python 3.14.8",
+    "flags": [
+      "--presentation",
+      "none",
+      "--plain"
+    ],
+    "returncode": 2,
+    "stdout_bytes": 0,
+    "state_exists": false,
+    "stderr": "usage: hashmarks task-evidence [-h] [--workspace WORKSPACE]\n                               [--state-dir STATE_DIR] [--timeout TIMEOUT]\n                               [--presentation {none,structured,compact,text} |\n                               --plain] [--result-mode {default,initial}]\n                               [--supplied-observations SUPPLIED_OBSERVATIONS]\n                               [--budget BUDGET] [--limit LIMIT]\n                               [--per-role PER_ROLE]\n                               task\nhashmarks task-evidence: error: argument --plain: not allowed with argument --presentation\n"
+  }
+]

@@ -1,0 +1,27 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "base_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "cross_process_wrapper_byte_comparison": "Not equal: decoded initial packets differed only in provenance.context_identity and derived full/initial evidence identities across environment/installation wake; same 6174 bytes, exact same text; do not claim independent snapshot identities equal. Candidate same-snapshot legacy before/after byte controls pass.",
+  "fixture": {
+    "src/prices.py": "def calculate_total(price, tax):\n    return price + tax\n",
+    "tests/test_prices.py": "from src.prices import calculate_total\n\ndef test_total():\n    assert calculate_total(100, 25) == 125\n"
+  },
+  "legacy_text_equal_after_candidate_install": true,
+  "native_bytes": 3596,
+  "native_lines": 10,
+  "native_literal_locator": false,
+  "native_result_exact_equal": true,
+  "native_sha256": "3cc56a30e91e1caddda16abfa8068e4e4b73366f3811f0e3780d3c96aee9ecaa",
+  "python": "3.14.8",
+  "raw_readable_text": "Owner observation: src/prices.py::calculate_total; qualification: unqualified (@ /ownership/owner).\nOwnership: resolved; freshness: {\"evidence_needed\": \"complete generation-bound identity or live watcher observation\", \"reason\": \"filesystem-continuity-unproven\", \"state\": \"unknown\"} (@ /ownership, /freshness).\nAmbiguity: False (@ /ownership/ambiguity).\nOwner proof scope: repository-global-symbol-identity; complete: True; authority: repository-ownership-only (@ /ownership).\nAmbiguity reason: resolved-by-role (@ /ownership/ambiguity/reason).\nOwner alternative: {\"path\":\"tests/test_prices.py\",\"qualname\":null,\"start_line\":null,\"end_line\":null} (@ /ownership/ambiguity/alternatives/0).\nSource candidate: tests/test_prices.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).\nSource candidate: src/prices.py::calculate_total (1:2; basis: canonical-retrieval; @ /retrieval/results/1).\nVerification candidate: {\"direct_reference\":true,\"edit_relationship\":\"unestablished\",\"indirect_reference\":false,\"negative_evidence_admissible\":false,\"path\":\"tests/test_prices.py\",\"reference_strength\":\"reachable-symbol-use\",\"test_revision\":\"8420fe03008b98165df568f188291e3ee646a34f14d0505267fdc6dfc08de4c9\",\"test_symbol\":\"test_total\",\"verification_selection_authority\":false} (@ /verification/relevance/candidates/0).\nQualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.",
+  "readable_text_bytes": 1512,
+  "schema": "hashmarks.cli-plain-original-mode-control.v1",
+  "task": "Inspect calculate_total behavior",
+  "wrapper_bytes": 6174,
+  "wrapper_lines": 1,
+  "wrapper_literal_locator": true,
+  "wrapper_sha256": "d75aa9349bea66622c621f6abf7334ab9ec6d238d9d25c15d7dba6bc438cafd8"
+}

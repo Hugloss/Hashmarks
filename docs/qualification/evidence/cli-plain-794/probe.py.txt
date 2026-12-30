@@ -1,0 +1,63 @@
+"""Installed model-free native CLI plain evidence controls, two CPU cores.
+Run from pinned noneditable environment: taskset -c 0,1 python -I -B probe.py.txt
+All source fixtures authored; no local paths retained in output.
+"""
+import hashlib,json,os,pathlib,subprocess,sys,tempfile
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+
+rows=[]
+TASK='Inspect calculate_total behavior'
+
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+
+def create(root):
+    (root/'src').mkdir(parents=True);(root/'tests').mkdir()
+    (root/'src/prices.py').write_text('def calculate_total(price, tax):\n    return price + tax\n')
+    (root/'tests/test_prices.py').write_text('from src.prices import calculate_total\n\ndef test_total():\n    assert calculate_total(100, 25) == 125\n')
+
+def call(root,label,*args,ok=True):
+    exe=pathlib.Path(sys.executable).with_name('hashmarks.exe' if os.name=='nt' else 'hashmarks')
+    result=subprocess.run([str(exe),'--workspace',str(root),*args],capture_output=True,env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'})
+    raw=result.stdout
+    row={'case':label,'args':list(args),'returncode':result.returncode,'stdout_bytes':len(raw),'stdout_sha256':sha(raw),'stdout_lines':len(raw.splitlines())}
+    if not ok:
+        assert result.returncode and not raw,(label,result.stderr)
+        row['stderr']=result.stderr.decode().replace(str(root),'<repo>').replace(str(root.parent),'<fixture>');rows.append(row);return None
+    assert result.returncode==0,(label,result.stderr)
+    if '--plain' in args:
+        row['plain']=raw.decode();rows.append(row);return raw
+    packet=json.loads(raw);row['schema']=packet.get('schema');row['native_identity']=(packet.get('result',packet)).get('evidence_packet_identity');rows.append(row);return raw
+
+with tempfile.TemporaryDirectory() as tmp:
+    base=pathlib.Path(tmp);repo=base/'repo';create(repo)
+    initial=call(repo,'native-initial','task-evidence',TASK,'--result-mode','initial')
+    wrapper=call(repo,'legacy-wrapper','task-evidence',TASK,'--result-mode','initial','--presentation','text')
+    parsed=json.loads(wrapper);assert parsed['result']==json.loads(initial)
+    plain=call(repo,'plain','task-evidence',TASK,'--plain');assert plain.decode().startswith(parsed['presentation']['text']+'\n');assert parsed['result']['source_evidence_identity'].encode() in plain;assert parsed['result']['evidence_packet_identity'].encode() in plain
+    assert call(repo,'explicit-plain-initial','task-evidence',TASK,'--plain','--result-mode','initial')==plain
+    assert call(repo,'legacy-wrapper-after-plain','task-evidence',TASK,'--result-mode','initial','--presentation','text')==wrapper
+    assert call(repo,'legacy-native-after-plain','task-evidence',TASK,'--result-mode','initial')==initial
+    full=call(repo,'full-omitted-mode','task-evidence',TASK)
+    assert full==call(repo,'full-explicit-mode','task-evidence',TASK,'--result-mode','default','--presentation','none')
+    assert json.loads(full)['evidence_packet_identity']==parsed['result']['source_evidence_identity']
+    (repo/'src/prices.py').write_text('def calculate_total(price, tax):\n    return price + tax + 1\n')
+    prior=repo.parent/'prior.json';prior.write_bytes(plain)
+    editargs=['post-change',TASK,'--changed','src/prices.py','--previous-evidence',str(prior)]
+    call(repo,'plain-not-baseline',*editargs,ok=False);prior.write_bytes(full)
+    delta=json.loads(call(repo,'full-saved-edit',*editargs));assert delta['change']=='changed'
+    call(repo,'stale-full-baseline',*editargs,ok=False)
+    for i,flags in enumerate((['--plain','--presentation','text'],['--plain','--presentation','none'],['--plain','--result-mode','default'])):
+        call(repo,f'conflict-{i}','task-evidence',TASK,*flags,ok=False)
+    amb=base/'ambiguous';create(amb)
+    (amb/'src/alternate.py').write_text('def calculate_total(price, tax):\n    return price + tax\n')
+    (amb/'tests/test_alternate.py').write_text('from src.alternate import calculate_total\n\ndef test_total():\n    assert calculate_total(1,2)==3\n')
+    ambiguous=call(amb,'ambiguous-plain','task-evidence',TASK,'--plain')
+    assert b'Ambiguity: True' in ambiguous and b'omissions do not establish absence' in ambiguous
+    aw=json.loads(call(amb,'ambiguous-legacy','task-evidence',TASK,'--result-mode','initial','--presentation','text'))
+    assert ambiguous.decode().startswith(aw['presentation']['text']+'\n')
+    bounded=call(amb,'bounded-low-limit','task-evidence',TASK,'--plain','--limit','1','--per-role','1')
+    assert b'omissions do not establish absence' in bounded and b'Projection disclosure:' in bounded
+    # Sanitize the only path-containing argument; all native packet hashes remain exact.
+    for row in rows:
+        row['args']=[arg.replace(str(base),'<fixture>') for arg in row['args']]
+print(json.dumps({'schema':'hashmarks.cli-plain-qualification.v1','affinity':sorted(os.sched_getaffinity(0)),'python':sys.version.split()[0],'rows':rows},indent=2,sort_keys=True))

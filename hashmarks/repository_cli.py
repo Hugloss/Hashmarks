@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import codecs
 import json
 import logging
 import sys
@@ -17,7 +16,6 @@ from .codemap.change_impact import (
 from .codemap.context_defaults import REPOSITORY_CONTEXT_DEFAULTS
 from .codemap.evidence_packet import TASK_EVIDENCE_DEFAULT_OPTIONS
 from .codemap.find_engine import FIND_DEFAULT_OPTIONS
-from .codemap.source_languages import SOURCE_LANGUAGES
 from .codemap.source_line_correspondence import validated_source_lines
 from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
@@ -26,6 +24,11 @@ from .evidence_presentation_response import presentation_response
 from .operation_contract import (
     operation_default_mode,
     validate_operation_response,
+)
+from .repository_cli_output import (
+    _print,
+    _print_plain_task_evidence,
+    _python_source_output,
 )
 from .repository_retry import (
     is_transient_repository_race,
@@ -44,58 +47,6 @@ if TYPE_CHECKING:
 
     from .codemap import CodeMap
     from .codemap.model import SyncResult
-
-
-def _print(
-    value: object, *, compact: bool = False, printable_unicode: bool = False
-) -> None:
-    utf8 = (
-        printable_unicode
-        and codecs.lookup(sys.stdout.encoding or "ascii").name == "utf-8"
-    )
-    rendered = json.dumps(
-        value,
-        indent=None if compact else 2,
-        separators=(",", ":") if compact else None,
-        sort_keys=True,
-        ensure_ascii=not utf8,
-    )
-    if utf8 and (not rendered.isascii() or "\x7f" in rendered):
-        # JSON has already escaped newlines inside strings. Keep formatting
-        # newlines, and escape any other nonprintable characters individually.
-        escapes = {
-            ord(char): json.dumps(char)[1:-1]
-            for char in set(rendered)
-            if char != "\n" and not char.isprintable()
-        }
-        if escapes:
-            rendered = rendered.translate(escapes)
-    log_command_output(logger, rendered)
-
-
-def _python_member(path: object) -> bool:
-    return (
-        isinstance(path, str)
-        and SOURCE_LANGUAGES.get(Path(path).suffix.lower()) == "python"
-    )
-
-
-def _python_source_output(operation: str, packet: dict[str, object]) -> bool:
-    if operation not in {"outline", "source"}:
-        return False
-    if _python_member(packet.get("path")):
-        return True
-    if operation != "source" or packet.get("ambiguous") is not True:
-        return False
-    matches = packet.get("matches")
-    return (
-        isinstance(matches, list)
-        and bool(matches)
-        and all(
-            isinstance(match, dict) and _python_member(match.get("path"))
-            for match in matches
-        )
-    )
 
 
 def _print_operation(
@@ -696,6 +647,11 @@ def _context_code(args: Namespace) -> int:
 
 
 def _task_evidence_code(args: Namespace) -> int:
+    if args.plain and args.result_mode == "default":
+        raise RepositoryCliError(
+            "--plain requires initial evidence; omit --result-mode or use initial"
+        )
+    mode = args.result_mode or ("initial" if args.plain else "default")
     supplied = _supplied_relationship_observations(args)
     value = _call_codemap(
         args,
@@ -705,12 +661,15 @@ def _task_evidence_code(args: Namespace) -> int:
             limit=args.limit,
             per_role=args.per_role,
             supplied_observations=supplied,
-            result_mode=args.result_mode,
+            result_mode=mode,
         ),
     )
-    _print_operation(
-        "task_evidence", value, presentation=args.presentation, mode=args.result_mode
-    )
+    if args.plain:
+        _print_plain_task_evidence(value)
+    else:
+        _print_operation(
+            "task_evidence", value, presentation=args.presentation or "none", mode=mode
+        )
     return 0
 
 
@@ -1357,18 +1316,32 @@ def _add_task_evidence_cli(
         description=_help.operation_description("task_evidence"),
         epilog=(
             "examples:\n"
+            "  hashmarks task-evidence 'fix the Git status failure in map sync' --plain\n"
             "  hashmarks task-evidence 'fix the Git status failure in map sync' --result-mode initial --presentation text\n"
             "  hashmarks task-evidence 'rename the index store' --result-mode default --presentation none > prior.json\n"
             "  hashmarks task-evidence 'add a cache entry' --presentation compact"
         ),
     )
     add_common_arguments(task_evidence, inherited=True)
-    _add_evidence_presentation_cli(task_evidence)
+    display = task_evidence.add_mutually_exclusive_group()
+    display.add_argument(
+        "--presentation",
+        choices=FORMATS,
+        # Distinguish an explicit "none" from omission even on argparse
+        # versions that detect mutually exclusive non-default values by identity.
+        default=None,
+        help=_help.CLI_PRESENTATION_HELP,
+    )
+    display.add_argument(
+        "--plain",
+        action="store_true",
+        help="read bounded initial evidence directly as text; navigation only, not a saved full v5 packet",
+    )
     task_evidence.add_argument("task", help=_help.TASK_QUERY_HELP)
     task_evidence.add_argument(
         "--result-mode",
         choices=("default", "initial"),
-        default="default",
+        default=None,
         help=_help.CLI_TASK_MODE_HELP,
     )
     task_evidence.add_argument(

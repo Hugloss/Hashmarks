@@ -1,0 +1,29 @@
+{
+  "controls": {
+    "both_interpreters": "20 actual controls each (10 direct main(list), 10 installed-console flags in both orderings), all nonzero/zero stdout/no state; actual valid full, initial, wrapper parity and plain explicit-initial equivalence.",
+    "preflight": "pass; 1320 files unchanged; zero hygiene/complexity/debt",
+    "python_3.11.18_affected_ring": "215 passed in 44.08s",
+    "python_3.14.8_affected_ring": "215 passed in 48.25s",
+    "typing_both": "full ty pass and affected Pyright 0/0/0 on both"
+  },
+  "exact_both_interpreter_source_aggregate_sha256": "054ec5f98c6e3416c9e1c7731b8a2e3d380441c556264cb2bbeb9321ce8d20f4",
+  "exact_installed_production_files": 320,
+  "failed_ci_run": 52846987047,
+  "failed_early_relevant_job": 163594748428,
+  "failed_head": "a13c7b2c893bd2229385ecca4c39a733e3428bd7",
+  "failed_test": "tests/test_cli_plain_evidence.py::test_plain_conflicts_fail_before_observation[flags1]",
+  "fix": "Task-specific presentation parser omission sentinel None; existing legacy dispatch maps omitted to native none. Explicit none now differs from omitted even when Python argparse uses identity comparison. No projection/producer/legacy output format changed.",
+  "original_qualification_evidence": "All four original files (baseline.json, candidate.json, controls.json, probe.py.txt) remain byte-identical; unchanged valid behavior, prior installed measurement remains historical with exact prior provenance. No additional CI retry on stale failed head.",
+  "receipts": {
+    "compat-3.11.18.json": "2fb480ac8f791bea8273eb4b258732574a9a4b0ced8047aed88f4ee68bf8f6df",
+    "compat-3.14.8.json": "b3095d7e7786f638983f9ad3ffdcb232037e1b9c2ba3431377328a87be9c1bac",
+    "compat-before-console.json": "cbeed93d2edd7ba8cdef6bf7242c31bcd9fe22e67047e48ade18c0378fecaa3e",
+    "compat-probe.py.txt": "1c83f9157e500184fea0dde618dec7f76ced99e9dfb884fed0b0da022e5f08f5"
+  },
+  "reproduced": {
+    "installed_console_before_both_versions": "Both orderings already rejected (separate OS argv string identities); raw control retained. Do not equate this with the direct main(list) entry point.",
+    "python_3.11.18_in_process": "1 failed (DID NOT RAISE SystemExit), stdout was plain evidence; explicit interned none equaled parser default by identity, skipped non-default-action conflict bookkeeping",
+    "python_3.14.8_in_process": "1 passed"
+  },
+  "schema": "hashmarks.cli-plain-parser-compatibility-correction.v1"
+}
