@@ -2720,5 +2720,18 @@
   "criteria_summary": {
     "partly-proved": 8,
     "proved": 233
+  },
+  "related_closed_scope": {
+    "distinct_issues": 13,
+    "checkboxes": 36,
+    "prose_only_issue": 732,
+    "total_review_population": 59,
+    "audit": "related-closed-audit.json",
+    "criteria_counts": {
+      "proved": 29,
+      "conditional-not-run": 3,
+      "measured-rejection": 4
+    },
+    "note": "Separate related scope, not #702 milestone children."
   }
 }
