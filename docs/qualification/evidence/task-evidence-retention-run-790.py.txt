@@ -1,0 +1,98 @@
+"""Public #790 native CLI/stdio SDK benchmark; each cap gets identical seed.
+
+Use producer installed venv Python -I with cores 6,7. Before running,
+initialize a clean independent seed map per corpus as documented. For
+each cap, native light (capacity-only) wall/RSS and separately profiled
+parse/retained-AST proxy measurements are kept distinct.
+"""
+import asyncio,hashlib,json,os,pathlib,resource,shutil,subprocess,sys,time
+from importlib.metadata import version
+p,driver,root,corpus=map(pathlib.Path,sys.argv[1:5]);label=sys.argv[5]
+root=root/label;seed=root/"seed";task="move git subprocess calls out of the index store";bounds={"limit":20,"per_role":3,"token_budget":1536}
+caps=(32,64,128);assert sorted(os.sched_getaffinity(0))==[6,7]
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def file_sha(path):
+ with path.open("rb") as f:return hashlib.file_digest(f,"sha256").hexdigest()
+def write(path,d):path.write_text(json.dumps(d,sort_keys=True,ensure_ascii=False,separators=(",",":"))+"\n")
+def git(path,*args):return subprocess.check_output(["git","-C",str(path),*args],text=True).strip()
+def conditions():return {"affinity":sorted(os.sched_getaffinity(0)),"load_average":list(os.getloadavg())}
+def inventory(base):
+ out=[]
+ for folder in ("state","cache"):
+  for f in sorted((base/folder).rglob("*")):
+   if f.is_file():out.append((f.relative_to(base).as_posix(),f.stat().st_size,file_sha(f)))
+ return out
+assert not git(corpus,"status","--porcelain","--ignored","--untracked-files=all")
+if not (root/"seed-inventory.json").exists():
+ seedfiles=inventory(seed);write(root/"seed-inventory.json",seedfiles)
+else:seedfiles=json.loads((root/"seed-inventory.json").read_text())
+meta={"producer":git(p,"rev-parse","HEAD"),"producer_tree":git(p,"rev-parse","HEAD^{tree}"),"corpus":git(corpus,"rev-parse","HEAD"),"corpus_tree":git(corpus,"rev-parse","HEAD^{tree}"),"python":sys.version.split()[0],"hashmarks":version("hashmarks"),"mcp":version("mcp"),"tree_sitter":version("tree-sitter"),"provider":version("tree-sitter-language-pack"),"driver_sha256":file_sha(driver),"lock_sha256":file_sha(p/"uv.lock"),"task":task,"bounds":bounds,"seed_initialization":json.loads((seed/"map-sync.stdout").read_text()),"seed_inventory_sha256":file_sha(root/"seed-inventory.json"),"capacities":caps,"cold_reference_definition":"same prebuilt map bytes, empty verification-reference cache and fresh process","source_byte_ceiling":8*1024*1024}
+write(root/"meta.json",meta)
+def base(cap):return root/str(cap)
+for cap in caps:
+ run=base(cap);run.mkdir(exist_ok=False)
+ for folder in ("state","cache"):shutil.copytree(seed/folder,run/folder,copy_function=shutil.copy2)
+ copied=inventory(run);assert json.loads(json.dumps(copied))==json.loads(json.dumps(seedfiles))
+ assert not any((run/"state").rglob("verification-references.sqlite3"))
+ write(run/"initial-state.json",{"seed_inventory_sha256":meta["seed_inventory_sha256"],"copy_exact":True,"verification_reference_absent":True,"file_count":len(copied),"bytes":sum(x[1] for x in copied)})
+def env(cap):
+ r=base(cap)
+ return {**os.environ,"HOME":str(r),"USERPROFILE":str(r),"XDG_CACHE_HOME":str(r/"cache"),"LOCALAPPDATA":str(r/"cache"),"HASHMARKS_NO_UPDATE_CHECK":"1","PYTHONDONTWRITEBYTECODE":"1"}
+def native(cap):
+ return ["--workspace",str(corpus),"--state-dir",str(base(cap)/"state"),"--timeout","300"]
+def cli(cap,name,mode="light",result_mode="default"):
+ r=base(cap);stat=r/(name+".stats.json")
+ cmd=[str(p/".venv/bin/python"),"-I",str(driver),str(cap),mode,str(stat),*native(cap),"task-evidence",task,"--limit","20","--per-role","3","--budget","1536","--result-mode",result_mode]
+ before=conditions();start=time.perf_counter();q=subprocess.run(cmd,env=env(cap),capture_output=True,timeout=300);wall=time.perf_counter()-start
+ (r/(name+".stdout")).write_bytes(q.stdout);(r/(name+".stderr")).write_bytes(q.stderr)
+ assert q.returncode==0,(cap,name,q.stderr[-1600:])
+ packet=json.loads(q.stdout);st=json.loads(stat.read_text())
+ write(r/(name+".receipt.json"),{"label":name,"capacity":cap,"mode":mode,"result_mode":result_mode,"wall_seconds":wall,"before":before,"after":conditions(),"stdout_sha256":sha(q.stdout),"stdout":q.stdout.decode(),"stderr":q.stderr.decode(),"packet":packet,"stats":st})
+ print(label,cap,name,round(wall,3),st["process_peak_rss_kib"],flush=True);return packet
+async def sdk(cap):
+ from mcp import ClientSession,StdioServerParameters
+ from mcp.client.stdio import stdio_client
+ from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+ r=base(cap);cmd=[str(p/".venv/bin/python"),"-I",str(driver),str(cap),"light",str(r/"mcp-server.stats.json"),*native(cap),"mcp"]
+ full=json.loads((r/"warm-light-1.receipt.json").read_text())["packet"];initial=json.loads((r/"plain-initial.receipt.json").read_text())["packet"]
+ result={};start_cpu=resource.getrusage(resource.RUSAGE_CHILDREN)
+ with (r/"mcp.stderr").open("w") as err:
+  async with stdio_client(StdioServerParameters(command=cmd[0],args=cmd[1:],env=env(cap)),errlog=err) as (read,write_stream),ClientSession(read,write_stream) as client:
+   init=await client.initialize();assert "task_evidence" in {x.name for x in (await client.list_tools()).tools}
+   for name,options in [("mcp-normal-initial",{}),("mcp-normal-full",{"result_mode":"default"}),("mcp-agent-initial",{"view":"agent"})]:
+    before=conditions();start=time.perf_counter();reply=await client.call_tool("task_evidence",{"task":task,**bounds,**options});wall=time.perf_counter()-start
+    assert not reply.is_error and reply.structured_content is not None
+    packet=reply.structured_content;raw=reply.model_dump_json(by_alias=True,exclude_none=True)
+    if name=="mcp-normal-full":assert packet==full
+    elif name=="mcp-normal-initial":assert decode_initial_packet(packet)==decode_initial_packet(initial)
+    else:
+     assert packet["result"]==result["mcp-normal-initial"]["packet"]
+     assert packet["source_evidence_identity"]==full["evidence_packet_identity"]
+     assert packet["next_reference"]=={"source_evidence_identity":full["evidence_packet_identity"]}
+    result[name]={"wall_seconds":wall,"before":before,"after":conditions(),"sdk_result":raw,"sdk_serialized_sha256":sha(raw.encode()),"packet":packet,"server_version":init.server_info.version}
+    print(label,cap,name,round(wall,3),flush=True)
+ end=resource.getrusage(resource.RUSAGE_CHILDREN)
+ # ru_maxrss is cumulative over this driver process's earlier children.
+ # Do not attribute it to the server or an individual call. Native CLI
+ # processes have independent actual peak RSS, plus SDK session CPU.
+ result["session_child_cpu_seconds"]=end.ru_utime+end.ru_stime-start_cpu.ru_utime-start_cpu.ru_stime
+ result["all_native_parity"]=True
+ write(r/"mcp.receipts.json",result)
+# First phase: identical seed maps, no existing reference cache. Balance
+# order across corpora and independent warm repetitions.
+order=caps if label=="current" else tuple(reversed(caps))
+reference=None
+for cap in order:
+ packet=cli(cap,"cold-reference")
+ if reference is None:reference=packet
+ assert packet==reference
+for repeat,seq in ((1,tuple(reversed(order))),(2,order)):
+ for cap in seq:assert cli(cap,f"warm-light-{repeat}")==reference
+for cap in order:
+ assert cli(cap,"warm-profile","profile")==reference
+ initial=cli(cap,"plain-initial",result_mode="initial")
+ from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+ assert decode_initial_packet(initial)["source_evidence_identity"]==reference["evidence_packet_identity"]
+ asyncio.run(sdk(cap))
+write(root/"parity.json",{"all_full_equal":True,"full_identity":reference["evidence_packet_identity"],"all_cli_initial_source_bound":True,"all_sdk_normal_full_and_decoded_initial_and_agent_initial_equal":True})
+assert not git(corpus,"status","--porcelain","--ignored","--untracked-files=all")

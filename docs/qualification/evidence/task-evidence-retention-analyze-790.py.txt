@@ -1,0 +1,65 @@
+"""Recompute #790 bounded capacity receipt summaries; no new run."""
+import json,statistics,pathlib,sys,hashlib
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+root=pathlib.Path(sys.argv[1])
+def read(path):return json.loads(path.read_text())
+def median(values):return statistics.median(values)
+def sha(raw):return hashlib.sha256(raw).hexdigest()
+def process_stats(r):
+ s=r["stats"];return {"wall_seconds":r["wall_seconds"],"cpu_seconds":s["process_user_seconds"]+s["process_system_seconds"],"peak_rss_kib":s["process_peak_rss_kib"]}
+def profile(r):
+ sessions=r["stats"]["sessions"];assert sessions
+ d={}
+ for k in ("retention_calls","retained","evicted_entries","entry_pressure_calls","byte_pressure_calls","oversized_skipped","unexpected_existing_key"):
+  d[k]=sum(s[k] for s in sessions)
+ for k in ("peak_entries","peak_source_bytes","peak_ast_nodes_proxy","peak_ast_structure_bytes_proxy"):
+  d[k]=max(s[k] for s in sessions)
+ for k in ("hits","misses","miss_seconds","snapshot_hits","streamed"):
+  d[k]=sum(s["native_parse_diagnostics"][k] for s in sessions)
+ d["repeat_miss_keys"]=sum(s["native_parse_diagnostics"]["inputs"].get("total",{}).get("repeated",{}).get("misses",0) for s in sessions)
+ d["first_miss_keys"]=sum(s["native_parse_diagnostics"]["inputs"].get("total",{}).get("first_misses",0) for s in sessions)
+ d["unclassified_misses"]=sum(s["native_parse_diagnostics"]["inputs"].get("total",{}).get("unclassified",{}).get("misses",0) for s in sessions)
+ assert d["peak_entries"]<=r["capacity"] and d["peak_source_bytes"]<=8*1024*1024 and d["unexpected_existing_key"]==0
+ d["profile_process"]=process_stats(r)
+ return d
+result={}
+for label in ("current","historical"):
+ r=root/label;expected=read(r/"32/warm-light-1.receipt.json")["packet"];identity=expected["evidence_packet_identity"];meta=read(r/"meta.json")
+ assert sha((r/"seed-inventory.json").read_bytes())==meta["seed_inventory_sha256"]
+ data={"meta":meta,"parity":read(r/"parity.json"),"capacity":{}}
+ for cap in (32,64,128):
+  d=r/str(cap);state=read(d/"initial-state.json");assert state["copy_exact"] and state["verification_reference_absent"]
+  cold=read(d/"cold-reference.receipt.json");reps=[read(d/f"warm-light-{i}.receipt.json") for i in (1,2)];prof=read(d/"warm-profile.receipt.json");initial=read(d/"plain-initial.receipt.json");sdk=read(d/"mcp.receipts.json")
+  for x in [cold,*reps,prof]:
+   assert x["packet"]==expected
+   assert sha(x["stdout"].encode())==x["stdout_sha256"]
+  assert decode_initial_packet(initial["packet"])==decode_initial_packet(sdk["mcp-normal-initial"]["packet"])
+  assert decode_initial_packet(initial["packet"])["source_evidence_identity"]==identity
+  assert sdk["mcp-normal-full"]["packet"]==expected
+  assert sdk["mcp-agent-initial"]["packet"]["result"]==sdk["mcp-normal-initial"]["packet"]
+  assert sdk["mcp-agent-initial"]["packet"]["next_reference"]=={"source_evidence_identity":identity}
+  ss=[process_stats(x) for x in reps]
+  summary={"cold_reference":process_stats(cold),"warm_light":ss,"warm_light_median":{k:median([x[k] for x in ss]) for k in ss[0]},
+           "warm_profile":profile(prof),"cli_initial":process_stats(initial),"mcp":{k:v["wall_seconds"] for k,v in sdk.items() if isinstance(v,dict) and "wall_seconds" in v},
+           "mcp_session_child_cpu_seconds":sdk["session_child_cpu_seconds"],"full_and_decoded_initial_parity":True}
+  server=d/"mcp-server.stats.json"
+  if server.exists():
+   st=read(server);summary["mcp_server_actual_session_peak_rss_kib"]=st["process_peak_rss_kib"];summary["mcp_server_actual_session_cpu_seconds"]=st["process_user_seconds"]+st["process_system_seconds"]
+  confirm=d/"warm-profile-repeat.receipt.json"
+  if confirm.exists():
+   x=read(confirm);summary["warm_profile_repeat"]=profile(x);summary["warm_profile_repeat_packet_equal"]=x["packet"]==expected
+  coldmap=r/f"{cap}-cold-map/cold-map-full.receipt.json"
+  if coldmap.exists():
+   x=read(coldmap);summary["cold_map"]=process_stats(x);summary["cold_map_full_packet_equal"]=x["packet"]==expected
+  data["capacity"][str(cap)]=summary
+ base=data["capacity"]["32"]
+ for cap in ("64","128"):
+  x=data["capacity"][cap]
+  x["warm_wall_median_change_pct"]=(x["warm_light_median"]["wall_seconds"]/base["warm_light_median"]["wall_seconds"]-1)*100
+  x["warm_peak_rss_median_change_pct"]=(x["warm_light_median"]["peak_rss_kib"]/base["warm_light_median"]["peak_rss_kib"]-1)*100
+  x["actual_parse_miss_change_pct"]=(x["warm_profile"]["misses"]/base["warm_profile"]["misses"]-1)*100
+ result[label]=data
+controls=root/"controls"
+if controls.exists():
+ result["capacity_controls"]={p.stem:read(p) for p in sorted(controls.glob("*.json"))}
+print(json.dumps(result,sort_keys=True,ensure_ascii=False,separators=(",",":")))
