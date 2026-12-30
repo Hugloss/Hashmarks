@@ -6,6 +6,7 @@ import os
 import subprocess
 import sys
 from collections.abc import Callable
+from copy import deepcopy
 from pathlib import Path
 from unittest import mock
 
@@ -21,7 +22,10 @@ from hashmarks.mcp_contract import (
     MCP_SERVER_INSTRUCTIONS,
     MCP_SERVER_NAME,
     MCP_TOOL_CONTRACTS,
+    MCP_TOOL_NAMES,
     McpToolContract,
+    mcp_projection_instructions,
+    mcp_query_surface_description,
 )
 from scripts.host_qualification.chatgpt_secure_mcp_tunnel_handoff import (
     EXPECTED_TOOLS,
@@ -296,6 +300,272 @@ def test_handoff_rejects_missing_or_drifted_agent_view_selector(
         _validate_observation(observation)
 
 
+def _projected_catalog(
+    canonical: dict[str, object],
+    tools: tuple[str, ...],
+    surfaces: tuple[str, ...] | None = None,
+) -> dict[str, object]:
+    result = deepcopy(canonical)
+    assert_object(result["server"])["instructions"] = mcp_projection_instructions(
+        tools, query_surfaces=surfaces
+    )
+    rows = [row for row in assert_records(result["tools"]) if row["name"] in tools]
+    result["tools"] = rows
+    if surfaces is not None:
+        query = next(
+            row for row in rows if row["name"] == "repository_intelligence_query"
+        )
+        query["description"] = mcp_query_surface_description(surfaces)
+        selector = assert_object(
+            assert_object(assert_object(query["input_schema"])["properties"])[
+                "surface_name"
+            ]
+        )
+        del selector["enum"]
+        if len(surfaces) == 1:
+            selector["const"] = surfaces[0]
+        else:
+            selector["enum"] = list(surfaces)
+    return result
+
+
+def _projected_receipt(
+    workspace: Path,
+    canonical: dict[str, object],
+    projected: dict[str, object] | None,
+    tools: tuple[str, ...] | None,
+    surfaces: tuple[str, ...] | None = None,
+) -> dict[str, object]:
+    return build_handoff(
+        executable=workspace / "hashmarks",
+        workspace=workspace,
+        state_dir=workspace / "state",
+        implementation={"version": "hashmarks version 0.26.1"},
+        observation=canonical,
+        projected_observation=projected,
+        tool_names=tools,
+        query_surfaces=surfaces,
+    )
+
+
+def test_explicit_handoff_preserves_canonical_identity_and_observed_projection(
+    tmp_path: Path,
+) -> None:
+    canonical = _observation()
+    projected = _projected_catalog(canonical, ("find", "task_evidence"))
+    legacy = _projected_receipt(tmp_path, canonical, None, None)
+    receipt = _projected_receipt(
+        tmp_path, canonical, projected, ("task_evidence", "find")
+    )
+    assert "mcp_projection" not in legacy and "canonical_mcp" not in legacy
+    assert receipt["mcp"] == projected and receipt["canonical_mcp"] == canonical
+    assert receipt["mcp_contract"] == legacy["mcp_contract"]
+    assert receipt["authority"] == legacy["authority"]
+    summary = assert_object(receipt["mcp_projection"])
+    assert summary["schema"] == "hashmarks.mcp-projection.v1"
+    assert (
+        summary["source_contract_identity"]
+        == assert_object(receipt["mcp_contract"])["contract_identity"]
+    )
+    assert summary["tools"] == ["find", "task_evidence"]
+    assert str(summary["projection_identity"]).startswith("sha256:")
+    assert assert_array(receipt["mcp_command_argv"])[-4:] == [
+        "--tool",
+        "find",
+        "--tool",
+        "task_evidence",
+    ]
+
+
+@pytest.mark.parametrize(
+    "surfaces", [("freshness",), ("freshness", "snapshot"), QUERY_SURFACES]
+)
+def test_explicit_query_surface_handoff(
+    tmp_path: Path, surfaces: tuple[str, ...]
+) -> None:
+    canonical = _observation()
+    tools = ("find", "repository_intelligence_query")
+    projected = _projected_catalog(canonical, tools, surfaces)
+    receipt = _projected_receipt(
+        tmp_path, canonical, projected, tools, tuple(reversed(surfaces))
+    )
+    summary = assert_object(receipt["mcp_projection"])
+    assert summary["repository_intelligence_query_surfaces"] == list(surfaces)
+    assert receipt["mcp"] == projected
+    assert assert_array(receipt["mcp_command_argv"])[-2:] == [
+        "--query-surface",
+        surfaces[-1],
+    ]
+
+
+@pytest.mark.parametrize("mutation", ["extra", "missing", "order", "foreign"])
+def test_projection_rejects_inventory_drift(tmp_path: Path, mutation: str) -> None:
+    canonical = _observation()
+    tools = ("find", "task_evidence")
+    projected = _projected_catalog(canonical, tools)
+    rows = assert_records(projected["tools"])
+    if mutation == "extra":
+        projected["tools"] = [*rows, assert_records(canonical["tools"])[0]]
+    elif mutation == "missing":
+        projected["tools"] = rows[:-1]
+    elif mutation == "order":
+        projected["tools"] = list(reversed(rows))
+    else:
+        projected = _projected_catalog(canonical, ("find", "post_change"))
+    with pytest.raises(HostGateError, match="projected"):
+        _projected_receipt(tmp_path, canonical, projected, tools)
+
+
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        "instructions",
+        "version",
+        "protocol",
+        "annotations",
+        "input",
+        "output",
+        "description",
+    ],
+)
+def test_projection_rejects_catalog_field_drift(tmp_path: Path, mutation: str) -> None:
+    canonical = _observation()
+    tools = ("find", "task_evidence")
+    projected = _projected_catalog(canonical, tools)
+    rows = assert_records(projected["tools"])
+    if mutation == "instructions":
+        assert_object(projected["server"])["instructions"] = "foreign"
+    elif mutation == "version":
+        assert_object(projected["server"])["version"] = "0.0.1"
+    elif mutation == "protocol":
+        projected["protocol_version"] = "0"
+    elif mutation == "annotations":
+        assert_object(rows[0]["annotations"])["readOnlyHint"] = False
+    elif mutation == "input":
+        assert_object(rows[0]["input_schema"])["required"] = ["presentation"]
+    elif mutation == "output":
+        assert_object(rows[0]["output_schema"])["type"] = "string"
+    else:
+        rows[0]["description"] = "drifted"
+    with pytest.raises(HostGateError, match="projected"):
+        _projected_receipt(tmp_path, canonical, projected, tools)
+
+
+@pytest.mark.parametrize(
+    "mutation", ["surface", "both", "missing", "description", "other-schema"]
+)
+def test_query_projection_rejects_selector_or_schema_drift(
+    tmp_path: Path, mutation: str
+) -> None:
+    canonical = _observation()
+    tools = ("repository_intelligence_query",)
+    surfaces = ("freshness",)
+    projected = _projected_catalog(canonical, tools, surfaces)
+    row = assert_records(projected["tools"])[0]
+    props = assert_object(assert_object(row["input_schema"])["properties"])
+    selector = assert_object(props["surface_name"])
+    if mutation == "surface":
+        selector["const"] = "snapshot"
+    elif mutation == "both":
+        selector["enum"] = ["freshness"]
+    elif mutation == "missing":
+        del props["surface_name"]
+    elif mutation == "description":
+        row["description"] = "foreign"
+    else:
+        assert_object(props["profile"])["default"] = "foreign"
+    with pytest.raises(HostGateError, match="projected query"):
+        _projected_receipt(tmp_path, canonical, projected, tools, surfaces)
+
+
+@pytest.mark.parametrize(
+    ("tools", "surfaces"),
+    [
+        ((), None),
+        (("unknown",), None),
+        (("find", "find"), None),
+        (("find",), ("freshness",)),
+        (("repository_intelligence_query",), ()),
+        (("repository_intelligence_query",), ("unknown",)),
+        (("repository_intelligence_query",), ("freshness", "freshness")),
+    ],
+)
+def test_invalid_projection_fails_before_identity_or_process_launch(
+    tmp_path: Path, tools: tuple[str, ...], surfaces: tuple[str, ...] | None
+) -> None:
+    with mock.patch(
+        "scripts.host_qualification.chatgpt_secure_mcp_tunnel_handoff._implementation_identity"
+    ) as identity:
+        with pytest.raises(HostGateError):
+            asyncio.run(
+                qualify_handoff(
+                    executable=tmp_path / "hashmarks",
+                    workspace=tmp_path,
+                    state_dir=None,
+                    source_root=None,
+                    tool_names=tools,
+                    query_surfaces=surfaces,
+                )
+            )
+        identity.assert_not_called()
+
+
+def test_handoff_snapshots_selection_before_async_observation(tmp_path: Path) -> None:
+    canonical = _observation()
+    requested_tools = ["repository_intelligence_query", "find"]
+    requested_surfaces = ["freshness"]
+    expected_tools = ("find", "repository_intelligence_query")
+    expected_surfaces = ("freshness",)
+    selected = _projected_catalog(canonical, expected_tools, expected_surfaces)
+
+    async def observe(*_args: object, **kwargs: object) -> dict[str, object]:
+        if not kwargs:
+            requested_tools[:] = ["post_change"]
+            requested_surfaces[:] = ["snapshot"]
+            return canonical
+        assert kwargs == {
+            "tool_names": expected_tools,
+            "query_surfaces": expected_surfaces,
+        }
+        return selected
+
+    with (
+        mock.patch(
+            "scripts.host_qualification.chatgpt_secure_mcp_tunnel_handoff._implementation_identity",
+            return_value={"version": "hashmarks version 0.26.1"},
+        ),
+        mock.patch(
+            "scripts.host_qualification.chatgpt_secure_mcp_tunnel_handoff._observe_mcp",
+            side_effect=observe,
+        ),
+    ):
+        receipt = asyncio.run(
+            qualify_handoff(
+                executable=tmp_path / "hashmarks",
+                workspace=tmp_path,
+                state_dir=None,
+                source_root=None,
+                tool_names=requested_tools,
+                query_surfaces=requested_surfaces,
+            )
+        )
+    assert assert_object(receipt["mcp_projection"])["tools"] == list(expected_tools)
+    assert assert_object(receipt["mcp_projection"])[
+        "repository_intelligence_query_surfaces"
+    ] == list(expected_surfaces)
+
+
+def test_projection_cannot_be_forged_without_exact_separate_observation(
+    tmp_path: Path,
+) -> None:
+    canonical = _observation()
+    projected = _projected_catalog(canonical, ("find",))
+    with pytest.raises(HostGateError, match="independent projected observation"):
+        _projected_receipt(tmp_path, canonical, None, ("find",))
+    with pytest.raises(HostGateError, match="independent projected observation"):
+        _projected_receipt(tmp_path, canonical, projected, None)
+
+
 @pytest.mark.host_mcp_sdk
 @pytest.mark.host_git
 @pytest.mark.skipif(not _MCP_AVAILABLE, reason="MCP extra is not installed")
@@ -335,3 +605,47 @@ def test_native_handoff_observes_project_stdio_catalog(
 
     assert observation["server"]["name"] == "Hashmarks"
     assert tuple(row["name"] for row in observation["tools"]) == EXPECTED_TOOLS
+
+
+@pytest.mark.host_mcp_sdk
+@pytest.mark.skipif(not _MCP_AVAILABLE, reason="MCP extra is not installed")
+@pytest.mark.parametrize(
+    "tools,surfaces",
+    [
+        (("task_evidence", "find"), None),
+        (("repository_intelligence_query", "find"), ("freshness",)),
+        (("repository_intelligence_query",), ("snapshot", "freshness")),
+    ],
+)
+def test_projected_native_handoff(
+    tmp_path: Path, tools: tuple[str, ...], surfaces: tuple[str, ...] | None
+) -> None:
+    suffix = ".exe" if sys.platform == "win32" else ""
+    executable = Path(sys.executable).parent / f"hashmarks{suffix}"
+    if not executable.is_file():
+        pytest.skip("project Hashmarks console script is not installed")
+    workspace = tmp_path / "repo"
+    workspace.mkdir()
+    (workspace / "owner.py").write_text("def owner(): return 1\n", encoding="utf-8")
+    receipt = asyncio.run(
+        qualify_handoff(
+            executable=executable,
+            workspace=workspace,
+            state_dir=tmp_path / "state",
+            source_root=None,
+            tool_names=tools,
+            query_surfaces=surfaces,
+        )
+    )
+    projection = assert_object(receipt["mcp_projection"])
+    assert projection["tools"] == [name for name in MCP_TOOL_NAMES if name in tools]
+    assert len(assert_records(assert_object(receipt["canonical_mcp"])["tools"])) == len(
+        EXPECTED_TOOLS
+    )
+    observed = assert_object(receipt["mcp"])
+    assert [row["name"] for row in assert_records(observed["tools"])] == projection[
+        "tools"
+    ]
+    assert (
+        assert_object(observed["server"])["instructions"] == projection["instructions"]
+    )

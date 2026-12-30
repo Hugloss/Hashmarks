@@ -32,6 +32,7 @@ from .mcp_contract import (
     _projection_instructions,
     _projection_selection,
     agent_view_response,
+    mcp_query_surface_description,
     tool_contract,
 )
 from .mcp_surface import (
@@ -526,13 +527,7 @@ def _register_agent_evidence_tools(
     intelligence_contract = tool_contract("repository_intelligence_query")
     selected_surfaces = QUERY_SURFACES if query_surfaces is None else query_surfaces
 
-    query_description = intelligence_contract.description
-    if query_surfaces is not None and query_surfaces != tuple(QUERY_SURFACES):
-        query_description += (
-            " This server projection permits only these surfaces: "
-            + ", ".join(query_surfaces)
-            + "."
-        )
+    query_description = mcp_query_surface_description(selected_surfaces)
 
     def repository_intelligence_query(  # noqa: PLR0913 - explicit MCP query inputs
         surface_name: _QuerySurface,
