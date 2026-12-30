@@ -8,6 +8,17 @@ it with `--workspace`.
 
 ## Where is behavior implemented?
 
+For direct readable navigation without extracting JSON:
+
+```bash
+hashmarks task-evidence 'where is order total calculated?' --plain --limit 8 --per-role 3 --budget 1200
+```
+
+This explicit opt-in prints the existing bounded initial text projection and its
+identity/qualification/omission disclosure; it is navigation-only, not a
+portable comparison packet. `--plain` cannot be combined with `--presentation`
+or full `--result-mode default`. To retain native JSON alongside the text, use:
+
 ```bash
 hashmarks task-evidence 'where is order total calculated?' --result-mode initial --presentation text --limit 8 --per-role 3 --budget 1200
 ```

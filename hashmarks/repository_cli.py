@@ -23,6 +23,7 @@ from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
 from .evidence_presentation import FORMATS
 from .evidence_presentation_response import presentation_response
+from .evidence_presentation_text import encode_record
 from .operation_contract import (
     operation_default_mode,
     validate_operation_response,
@@ -695,7 +696,50 @@ def _context_code(args: Namespace) -> int:
     return 0
 
 
+def _print_plain_task_evidence(value: object) -> None:
+    """Display the existing validated initial text, not a portable packet."""
+    envelope = presentation_response(
+        "task_evidence", value, format="text", result_mode="initial"
+    )
+    projection = cast("dict[str, object]", envelope["presentation"])
+    native = cast("dict[str, object]", envelope["result"])
+    text = projection["text"]
+    if not isinstance(text, str):
+        raise RuntimeError("initial text projection is unavailable")
+    footer = (
+        f"\nSource schema: {projection['source_schema']}; "
+        f"initial evidence identity: {native['evidence_packet_identity']}; "
+        f"source evidence identity: {native['source_evidence_identity']}."
+        f"\nCoverage: {projection['coverage']}; authority: {projection['authority']}; "
+        f"execution effect: {projection['execution_effect']}."
+        f"\nProjection disclosure: {encode_record(projection['unprojected_sections'])}."
+        "\nNavigation only; not a saved comparison packet. For a portable full v5 "
+        "baseline before editing: hashmarks task-evidence TASK --result-mode default "
+        "--presentation none > prior.json."
+    )
+    # Keep intended physical records, escaping other nonprintable characters
+    # and characters unavailable in the selected terminal encoding.
+    rendered = text + footer
+    escapes = {
+        ord(char): json.dumps(char)[1:-1]
+        for char in set(rendered)
+        if char != "\n" and not char.isprintable()
+    }
+    encoding = sys.stdout.encoding or "utf-8"
+    safe = (
+        rendered.translate(escapes)
+        .encode(encoding, errors="backslashreplace")
+        .decode(encoding)
+    )
+    log_command_output(logger, safe)
+
+
 def _task_evidence_code(args: Namespace) -> int:
+    if args.plain and args.result_mode == "default":
+        raise RepositoryCliError(
+            "--plain requires initial evidence; omit --result-mode or use initial"
+        )
+    mode = args.result_mode or ("initial" if args.plain else "default")
     supplied = _supplied_relationship_observations(args)
     value = _call_codemap(
         args,
@@ -705,12 +749,15 @@ def _task_evidence_code(args: Namespace) -> int:
             limit=args.limit,
             per_role=args.per_role,
             supplied_observations=supplied,
-            result_mode=args.result_mode,
+            result_mode=mode,
         ),
     )
-    _print_operation(
-        "task_evidence", value, presentation=args.presentation, mode=args.result_mode
-    )
+    if args.plain:
+        _print_plain_task_evidence(value)
+    else:
+        _print_operation(
+            "task_evidence", value, presentation=args.presentation, mode=mode
+        )
     return 0
 
 
@@ -1357,18 +1404,30 @@ def _add_task_evidence_cli(
         description=_help.operation_description("task_evidence"),
         epilog=(
             "examples:\n"
+            "  hashmarks task-evidence 'fix the Git status failure in map sync' --plain\n"
             "  hashmarks task-evidence 'fix the Git status failure in map sync' --result-mode initial --presentation text\n"
             "  hashmarks task-evidence 'rename the index store' --result-mode default --presentation none > prior.json\n"
             "  hashmarks task-evidence 'add a cache entry' --presentation compact"
         ),
     )
     add_common_arguments(task_evidence, inherited=True)
-    _add_evidence_presentation_cli(task_evidence)
+    display = task_evidence.add_mutually_exclusive_group()
+    display.add_argument(
+        "--presentation",
+        choices=FORMATS,
+        default="none",
+        help=_help.CLI_PRESENTATION_HELP,
+    )
+    display.add_argument(
+        "--plain",
+        action="store_true",
+        help="read bounded initial evidence directly as text; navigation only, not a saved full v5 packet",
+    )
     task_evidence.add_argument("task", help=_help.TASK_QUERY_HELP)
     task_evidence.add_argument(
         "--result-mode",
         choices=("default", "initial"),
-        default="default",
+        default=None,
         help=_help.CLI_TASK_MODE_HELP,
     )
     task_evidence.add_argument(
