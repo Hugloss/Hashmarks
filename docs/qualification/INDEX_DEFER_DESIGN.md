@@ -10,8 +10,10 @@ Cold sync (~40 s) is dominated by `set_file` insertion: `executemany`
 ~14.7 s and `execute` ~5.1 s in a cProfile of a fresh `CodeMap.sync()`.
 The index database holds ~3.1M `lexical` rows, ~184k `edge` rows and
 ~17k `symbol` rows. Secondary indexes are created once at store init
-(`CREATE INDEX IF NOT EXISTS` in `repository_index_store.py`), not per
-sync, so "defer index creation" is the wrong framing: the question is
+(`CREATE INDEX IF NOT EXISTS` in the historical `repository_index_store.py`
+layout; the current definitions belong to
+[`hashmarks/store/_map_store.py`](../../hashmarks/store/_map_store.py)), not
+per sync, so "defer index creation" is the wrong framing: the question is
 whether secondary-index *maintenance during bulk insertion* can be
 deferred and rebuilt once per sync.
 

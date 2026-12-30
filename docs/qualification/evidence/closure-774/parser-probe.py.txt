@@ -1,0 +1,41 @@
+import json, tempfile, subprocess, sys, pathlib
+from hashmarks.codemap.parsers import parse_source
+from hashmarks.codemap.providers import TreeSitterRangeProvider
+from hashmarks import CodeMap
+cases={
+ 'broken.py':('python','def kept():\n    return 1\ndef broken(:\n'),
+ 'broken.js':('javascript','export function kept() { return 1; }\nexport function broken( {\n'),
+ 'broken.ts':('typescript','export function kept(): number { return 1; }\nexport function broken( {\n'),
+ 'broken.tsx':('typescript','export function kept() { return <div/>; }\nexport function broken( {\n'),
+ 'broken.go':('go','package demo\nfunc Kept() {}\nfunc broken(\n'),
+ 'broken.rs':('rust','fn kept() {}\nfn broken(\n'),
+ 'broken.java':('java','class Kept {\n  public void ready() {}\n}\nclass Broken {\n'),
+ 'broken.sql':('sql','CREATE TABLE kept (id INT);\nCREATE TABLE broken (\n'),
+ 'broken.c':('c','int kept(void) { return 1; }\nint broken(\n'),
+}
+provider=TreeSitterRangeProvider.auto()
+records=[]
+with tempfile.TemporaryDirectory(prefix='hm774-fixture-') as td:
+    root=pathlib.Path(td)
+    exe=pathlib.Path(sys.executable).parent/'hashmarks'
+    for path,(lang,source) in cases.items():
+        (root/path).write_text(source)
+        art=parse_source(source,file_digest='synthetic',language=lang,range_provider=provider,path=path)
+        records.append(dict(path=path,source=source,language=lang,parser=art.parser,parse_error=art.parse_error,symbol_names=[r.name for r in art.symbols],lexical_tokens_kept=any(r.token.lower()=='kept' for r in art.lexical)))
+    with CodeMap(root, state_dir=root/'.state', range_provider=provider) as cm:
+        sync=cm.index.sync()
+        for rec in records:
+            out=cm.source.outline(rec['path']); rec['outline_parse_error']=out['parse_error']; rec['outline_symbol_names']=[x['name'] for x in out['symbols']]; rec['outline_keys']=sorted(out)
+    for rec in records:
+        cp=subprocess.run([str(exe),'outline','--workspace',str(root),'--state-dir',str(root/'.state'),rec['path']],capture_output=True,check=True,text=True)
+        out=json.loads(cp.stdout);rec['cli_outline_agrees']=(out['parse_error']==rec['outline_parse_error'] and [x['name'] for x in out['symbols']]==rec['outline_symbol_names'])
+    nav=subprocess.run([str(exe),'navigation-profile','--workspace',str(root),'--state-dir',str(root/'.state'),'--limit','1'],capture_output=True,check=True,text=True)
+    nav=json.loads(nav.stdout)
+    def extract(obj):
+        if isinstance(obj,dict):
+            if 'declaration_basis' in obj and 'syntax_qualified_files' in obj:
+                return [{k:obj.get(k) for k in ('language','declaration_basis','syntax_qualified_files','relationship_completeness','excluded','parse_error_files')}]
+            return [x for v in obj.values() for x in extract(v)]
+        if isinstance(obj,list): return [x for v in obj for x in extract(v)]
+        return []
+    print(json.dumps({'cases':records,'navigation_coverage':extract(nav),'sync_parse_errors':sync.parse_errors,'provider_available':provider.available},indent=2))

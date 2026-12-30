@@ -1,0 +1,1097 @@
+{
+  "schema": "hashmarks-related-closed-evidence-v1",
+  "pinned_main": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "scope": "13 additional public closed issues numbered >=665 as of the review, outside 46 declared #702 milestone children, total review population 59. No implied #702 dependency.",
+  "status_meanings": {
+    "proved": "historical criterion covered by explicit retained measured/test evidence; not an integrated current performance promise",
+    "conditional-not-run": "stopped at earlier failed gate as expressly allowed, not tested or passed, no production delivery",
+    "measured-rejection": "required conditional trial ran and missed performance threshold; documented negative investigation complete, do not claim delivery"
+  },
+  "issues": [
+    {
+      "issue": 730,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/730",
+      "title": "Avoid redundant context and attribute visits in qualified Python body shapes",
+      "body_updated_at": "2026-12-29T13:46:36Z",
+      "closed_at": "2026-12-29T13:46:36Z",
+      "state_reason": "completed",
+      "disposition": "rejected-focused",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/730#issuecomment-8187571248",
+          "updated_at": "2026-12-29T13:46:25Z",
+          "comment_body_sha256": "0da71647f8938c76b080c25796d8ad5e2591ed0ad3243bee415d862b547cff08"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 11,
+          "text": "- [ ] Count actual bypasses and time full body observation, including guards, on the same admitted trees in both orders. Stop with a documented rejection if the savings are inconclusive.",
+          "status": "proved",
+          "rationale": "160,723 visits bypassed; 10 alternating full observer rounds, 7 wins, median 5.82ms (0.33%) not conclusive; stopping rule explicitly met.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/730#issuecomment-8187571248"
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Compare all four private keys, ordered fields, node charges, states and exclusions with the pinned original and independent generic observer. Cover chained receivers, load/store/delete, changed attribute names, comprehensions, partial/custom nodes, 512/513 nodes and the [#652 recursion fixture](https://github.com/Hugloss/Hashmarks/issues/652#issuecomment-8117023750). Run both body-shape suites on Python 3.11 and 3.14. Any evidence difference rejects the candidate.",
+          "status": "proved",
+          "rationale": "4,979 frozen and 5,106 candidate bodies matched four keys and generic oracle; body suites 114 on 3.14 and 111 +3 covered skips 3.11.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/730#issuecomment-8187571248"
+        },
+        {
+          "line": 13,
+          "text": "- [ ] If focused checks pass, run [five randomized pairs](https://github.com/Hugloss/Hashmarks/blob/d66cef1899d37c10cad5530d8f721ea1b54c9ce2/benchmarks/navigation_profile_e2e_pair.py) on two CPUs against `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, commands, every trial's wall/CPU time and peak RSS.",
+          "status": "conditional-not-run",
+          "rationale": "Focused gain inconclusive; five full-request pairs, peak RSS and shipping CI intentionally not run.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/730#issuecomment-8187571248"
+        }
+      ],
+      "issue_body_sha256": "960548e17cd0e4c282dd6f6386d7d049033a00edfb36c46d1ea760d9bbafd530"
+    },
+    {
+      "issue": 732,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/732",
+      "title": "Explain unresolved Python dataclass calls with slots=True in navigation-profile",
+      "body_updated_at": "2026-12-30T15:58:55Z",
+      "closed_at": "2026-12-30T15:58:55Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/765",
+          "merge_commit": "f848a6df19def6a8527aa955974e5baaa874ff17",
+          "head": "b298e1c2c9b18665efddb6918712aec340f09ad4",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163387801990"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163385176968"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163385176898"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163385176782"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163385176699"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163384350810"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52785297086/job/163384350090"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163391149411"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163389052200"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163389052195"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163389052152"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163389052032"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163388104481"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52786385118/job/163388104151"
+            }
+          ]
+        }
+      ],
+      "criteria": [],
+      "prose_acceptance": [
+        {
+          "text": "Explain unresolved dataclass slots=True call in public navigation",
+          "status": "proved",
+          "rationale": "#765 exact installed CLI reproduction and bounded candidate reason; 8 final targeted CLI tests and 127 focused, 1,302 relevant checks."
+        },
+        {
+          "text": "Candidate declaration navigable without strengthening runtime identity",
+          "status": "proved",
+          "rationale": "up to eight outgoing unresolved call site previews, table up to three candidate IDs, omitted counts, null resolved ID and no resolved caller count promotion."
+        },
+        {
+          "text": "Preserve ordinary/slotted, shadowed and ambiguous names in public navigation",
+          "status": "proved",
+          "rationale": "direct parameterized regression in tests/test_navigation_profile.py verifies decorated-class-identity-not-qualified and ordinary variants; exact CI green."
+        }
+      ],
+      "issue_body_sha256": "96a3a7bd7d29dc2e09023bb1e99eab3da240e3f16f3f040616acaa318154db0a"
+    },
+    {
+      "issue": 733,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/733",
+      "title": "Build exact Python body text and normalized shape in one guarded traversal",
+      "body_updated_at": "2026-12-29T14:19:56Z",
+      "closed_at": "2026-12-29T14:19:56Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/735",
+          "merge_commit": "1fd106c08afabbec108da11215bf55d1ec797380",
+          "head": "11fb6f37b03152ea0cd8334de20308f98076ef59",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162552839540"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162550202130"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162550202119"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162550202111"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162550201998"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162549213415"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52538308868/job/162549212654"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "failure",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162556649864"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162555686346"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162555686275"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162555686236"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162555686216"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162554729945"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52539901472/job/162554729470"
+            }
+          ]
+        }
+      ],
+      "criteria": [
+        {
+          "line": 11,
+          "text": "- [ ] **Prove equivalence.** Compare native dump bytes, ordered shape values, all four private keys, states, exclusions and node charges against the pinned original and independent generic observer. Preserve exact evidence if shape construction fails. Uncertain layout or depth must discard partial work and use the original fallback at its original stack depth. Cover required versus omitted fields, `case None`, renamed locals, comprehensions, exception bindings, custom nodes, 512/513 nodes and the [#652 recursion fixture](https://github.com/Hugloss/Hashmarks/issues/652#issuecomment-8117023750). Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 frozen +5,113 candidate-package bodies; all four keys, shape/text, original fallback and depth controls on both interpreters; tests 120/110 +10 covered skips.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/735"
+        },
+        {
+          "line": 12,
+          "text": "- [ ] **Measure complete body observation** on identical admitted trees in both orders, counting actual combined walks and fallbacks. Reject on any mismatch or inconclusive component gain.",
+          "status": "proved",
+          "rationale": "4,340 combined paths, zero eligible declines, 10/10 observer wins, median paired 196.92 ms CPU savings; both orders and original fallback included.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/735"
+        },
+        {
+          "line": 13,
+          "text": "- [ ] **If both pass**, run [five randomized pairs](https://github.com/Hugloss/Hashmarks/blob/d66cef1899d37c10cad5530d8f721ea1b54c9ce2/benchmarks/navigation_profile_e2e_pair.py) on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, commands, per-trial wall/CPU and peak RSS.",
+          "status": "proved",
+          "rationale": "4/5 first wall+CPU wins both orders; median 177.16/155.19 ms paired; all ten records including loss and RSS, public parity, supplemental warm/page, green exact PR-head CI. Merge-commit CI cancels separately, not misreported.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/735"
+        }
+      ],
+      "issue_body_sha256": "f9757fcf723808d5b00f44d57b77ab4729c5c6f0c36d7561e9ff2e54f2f5a621"
+    },
+    {
+      "issue": 737,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/737",
+      "title": "Combine fact collection and child enumeration for four common Python AST nodes",
+      "body_updated_at": "2026-12-29T14:44:55Z",
+      "closed_at": "2026-12-29T14:44:55Z",
+      "state_reason": "completed",
+      "disposition": "rejected-e2e",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/737#issuecomment-8189226763",
+          "updated_at": "2026-12-29T14:44:51Z",
+          "comment_body_sha256": "85b678b8ebc7a217244a7c2fc486061e1dd80794c80c5bac8ed6d60899d859a6"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] Compare one guarded candidate with pinned main and the independent generic observer on all frozen bodies. Match BFS order, bindings, identifiers, literals, flags, node charges, all four keys, states and exclusions. Test altered layouts, subclasses, missing fields, Store/Del, `**kwargs`, 512/513, and early stop inside a wide call. Preserve the single-pass test’s ordering and laziness guarantees. Run both body-shape suites on 3.11 and 3.14 and the #652 recursion control.",
+          "status": "proved",
+          "rationale": "4,979 frozen body parity plus #652 and 122/112 tests with 10 interpreter-specific skips; exact BFS and fields/limits.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/737#issuecomment-8189226763"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Count actual avoided iterator calls separately. On identical admitted trees, time complete `observe_python_body` CPU in ten rounds alternating order every 64 bodies and reversing the start each round. Stop on mismatch or inconclusive gain in either order.",
+          "status": "proved",
+          "rationale": "206,089 avoided calls; ten rounds all faster both block orders, median paired 61.49 ms CPU.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/737#issuecomment-8189226763"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] If both pass, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, commands, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, unchanged qualified reads and public evidence, preserved warm/page behavior, justified memory and green CI.",
+          "status": "measured-rejection",
+          "rationale": "Only 2/5 first wall+CPU wins (0/2 baseline-first), paired median +1011.52ms wall/+1023.46ms CPU; all ten trials and RSS retained. No PR/shipping CI.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/737#issuecomment-8189226763"
+        }
+      ],
+      "issue_body_sha256": "113983a71a23674edf3c22c6a148be5b6825057ef93a4856a43ea1378c0acff7"
+    },
+    {
+      "issue": 739,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/739",
+      "title": "Pack qualified Python body shapes as flat positional tuples",
+      "body_updated_at": "2026-12-29T16:38:19Z",
+      "closed_at": "2026-12-29T16:38:19Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/741",
+          "merge_commit": "30fb9212e28699bf8db89d44fa7e54a25fca6376",
+          "head": "af420422ad5f8dc0f5b7d8848ecb8509119daac4",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162593465339"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162590759924"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162590759905"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162590759903"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162590759897"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162589846522"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52550086166/job/162589845805"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162648275972"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162645231258"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162645231160"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162645231154"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162645231079"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162644447097"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52565757213/job/162644446688"
+            }
+          ]
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Prove grouping parity.** Compare against pinned main and the independent named-field reference on every frozen body. Only private shape digest bytes may change. Check one-to-one buckets and ordered sites before projection, exact dump bytes, other keys, states, exclusions, charges and public results. A forced [generic fallback](https://github.com/Hugloss/Hashmarks/blob/d4f6c28a65998e9b6982569091d4099b62bb8b3e/hashmarks/codemap/navigation_body_shape.py#L228-L269) must group the same body identically. Preserve field identity on uncertain layouts and prevent collisions with sequences or scalar tags. Cover omitted vs required fields, empty lists, contexts, custom layouts, 512/513 and [#652 depth controls](https://github.com/Hugloss/Hashmarks/issues/652#issuecomment-8117023750). Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 bodies, 4,284 ordered buckets equal, forced generic parity and only 4,340 private digests change on 3.14; tests 126/115(+11).",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/741"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Measure the full observer.** Report encoded bytes separately. Time ten CPU rounds on identical admitted trees, alternating arms every 64 bodies and reversing the start each round. Stop on any mismatch or lack of positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "23,830,720→11,959,352 bytes; ten wins both block orders median paired 67.58ms CPU.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/741"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, unchanged qualified reads and public evidence, preserved warm/page behavior, justified memory and green CI.",
+          "status": "proved",
+          "rationale": "4/5 first wall+CPU wins both orders; median 59.94/63.00ms paired; all trials including loss, preindexing slower and bounded warm/page variation recorded, exact green candidate CI.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/741"
+        }
+      ],
+      "issue_body_sha256": "f12319059fe82b8af326bb6836506278d373b9cc421d98cce65510ae1ee8f0ab"
+    },
+    {
+      "issue": 742,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/742",
+      "title": "Benchmark marshal v2 for Python body identifier and literal difference keys",
+      "body_updated_at": "2026-12-29T17:41:44Z",
+      "closed_at": "2026-12-29T17:41:44Z",
+      "state_reason": "completed",
+      "disposition": "rejected-e2e",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/742#issuecomment-8194350329",
+          "updated_at": "2026-12-29T17:41:40Z",
+          "comment_body_sha256": "f60875307d7d94aab4375afa3b1fcea850e6d203da965c22e20bfcc19fd05991"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Equivalence.** Compare against pinned main and an independent original text-key oracle on every frozen body. Prove one-to-one equality partitions for each key, unchanged ordered groups and spelling/value flags before projection, exact and normalized keys, states, exclusions and charges. Cover Unicode, escaping, bytes, repeated/shared strings, missing names, empty sequences and differing identifiers/literals. Preserve existing behavior for unsupported inputs. Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 bodies against independent original key oracle; one-to-one 4,281 identifier/3,562 literal partitions, exact other keys, depth and two-interpreter tests 128/117+11.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/742#issuecomment-8194350329"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Component gate.** Record calls and bytes separately. Time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "8,680 digest calls, hash bytes up 17.3%; ten rounds 9 wins, both order majority, median 45.41ms paired CPU.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/742#issuecomment-8194350329"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory cost, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "measured-rejection",
+          "rationale": "Only 2/5 first wall+CPU wins, all timing and RSS rows, paired median +394.52/+315.37ms; no shipping CI or production change.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/742#issuecomment-8194350329"
+        }
+      ],
+      "issue_body_sha256": "f7be3ae56a62ce6d306bd667f73439cc30f7261371103e79266a9b2a78eb5b70"
+    },
+    {
+      "issue": 745,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/745",
+      "title": "Dispatch Python body facts once per node in the bounded BFS",
+      "body_updated_at": "2026-12-30T08:24:31Z",
+      "closed_at": "2026-12-30T08:24:31Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/747",
+          "merge_commit": "bf6999c7919f6f54441efe5924bdc5bbcd82b01a",
+          "head": "07b6aa09ecf4c6243ab786c20d9247f26e4cbfc9",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162710582662"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162707775775"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162707775646"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162707775630"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162707775558"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162706885787"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52583684002/job/162706884937"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163137379864"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134898633"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134898615"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134898592"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134898537"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134143729"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52711361557/job/163134143225"
+            }
+          ]
+        }
+      ],
+      "criteria": [
+        {
+          "line": 18,
+          "text": "- [ ] **Parity.** Compare all frozen bodies with pinned main and the independent multi-pass observer. Match ordered BFS visits, bindings, identifiers, literals, flags, node charges, all four keys, states and exclusions. Test altered layouts, missing fields, subclasses, Store/Del, comprehension and unsupported scopes, 512/513 including an Attribute at the cutoff, and early stop inside wide arguments. Preserve the single-pass test’s order and laziness guarantees. Run both body-shape suites on 3.11 and 3.14 and the #652 depth control.",
+          "status": "proved",
+          "rationale": "4,979 frozen body parity independent observer BFS, #652 depth, Attribute cutoff and lazy/wide controls; 130/119(+11) tests.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/747"
+        },
+        {
+          "line": 19,
+          "text": "- [ ] **Component gate.** Count actual direct, child-only and fallback visits separately from timing. Time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on any mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "337,858 visits; 200,136 direct, 128,348 child-only, 9,374 general; all ten CPU rounds faster, median paired 113.32ms.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/747"
+        },
+        {
+          "line": 20,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "proved",
+          "rationale": "All five first wall+CPU pairs won, 100.36/108.32ms median paired saving; all raw trials, warm/page parity and +108KiB peak RSS; green exact PR head.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/747"
+        }
+      ],
+      "issue_body_sha256": "2070575b5c1fbec60b64432dcc338f7777ac45d66cdf456fc4345506d2b59831"
+    },
+    {
+      "issue": 748,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/748",
+      "title": "Join exact Python body dump fragments once per guarded traversal",
+      "body_updated_at": "2026-12-30T08:51:42Z",
+      "closed_at": "2026-12-30T08:51:42Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/751",
+          "merge_commit": "0b3020d8abcf3b91cf462631a7d6a3b3ee4dc7f2",
+          "head": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163145593259"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163143666631"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163143666581"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163143666550"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163143666540"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163142976557"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52714008206/job/163142976158"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "failure",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163149782926"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148697009"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148697008"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148696942"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "cancelled",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148696912"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148013293"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52715513021/job/163148012502"
+            }
+          ]
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Parity.** Compare all frozen bodies with pinned main and the independent generic observer. Require byte-identical native dumps, identical ordered shapes, all four keys, states, exclusions and charges. Cover empty and omitted fields, required None, nested calls and lists, Unicode and escaping, altered layouts, 512/513 and the [#652 recursion fixture](https://github.com/Hugloss/Hashmarks/issues/652#issuecomment-8117023750). Force a late decline and verify no partial output leaks, exact evidence survives shape-only failure and native fallback retains its stack depth. Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 frozen body equivalence, all native bytes and tuple parity, forced late error discards fragment list, #652, 131/119(+12) tests.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/751"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Component gate.** Record fragment count and peak temporary memory separately from timing. After warm-up, time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "929,545 fragments total (max 1,040), temporary allocation peaks separately; ten wins median paired 49.57ms CPU and both orders.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/751"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory cost, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "proved",
+          "rationale": "4/5 first wall+CPU wins, full table retains large variability and round 3 loss, 599.99/604.27ms paired median not causal magnitude; warm/page controls, RSS tracked and exact PR head CI green; merge-commit CI cancelled separately.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/751"
+        }
+      ],
+      "issue_body_sha256": "a992013d7e450258e1aed634fd789ccdfe146fd084c2fe51cf042928ba280be2"
+    },
+    {
+      "issue": 753,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/753",
+      "title": "Reuse native Load, Store and Del text and shape pairs in Python body rendering",
+      "body_updated_at": "2026-12-30T09:27:02Z",
+      "closed_at": "2026-12-30T09:27:02Z",
+      "state_reason": "completed",
+      "disposition": "delivered",
+      "source_evidence": [
+        {
+          "type": "merged-pr",
+          "url": "https://github.com/Hugloss/Hashmarks/pull/755",
+          "merge_commit": "91ecbb786a04670e10f30934fc2eb11f60a673a4",
+          "head": "8328df8e83afec3c2c2c2ba55462d8fd1eaa945f",
+          "head_ci": [
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163163306770"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163161309122"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163161309041"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163161309029"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163161309016"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163160422738"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52719205537/job/163160422381"
+            }
+          ],
+          "merge_ci": [
+            {
+              "name": "Nightly qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163175531677"
+            },
+            {
+              "name": "Publication aggregation rehearsal",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163175337004"
+            },
+            {
+              "name": "Qualification convergence",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163170166758"
+            },
+            {
+              "name": "MCP minimum line / Python 3.14",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421839"
+            },
+            {
+              "name": "Tests / Python 3.12",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421613"
+            },
+            {
+              "name": "Tests / Python 3.14",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421610"
+            },
+            {
+              "name": "Pre-commit checks",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421591"
+            },
+            {
+              "name": "Tests / Python 3.11",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421499"
+            },
+            {
+              "name": "Standalone Linux/WSL CLI/MCP artifact",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421477"
+            },
+            {
+              "name": "Standalone Windows CLI/MCP artifact",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421470"
+            },
+            {
+              "name": "Release qualification environment (Python 3.14)",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421439"
+            },
+            {
+              "name": "Repository evidence binding diagnostics",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421412"
+            },
+            {
+              "name": "Consumer wheel artifact",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421376"
+            },
+            {
+              "name": "MCP minimum line / Python 3.11",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421366"
+            },
+            {
+              "name": "Tests / Python 3.13",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421295"
+            },
+            {
+              "name": "MCP latest supported / Python 3.14",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421293"
+            },
+            {
+              "name": "Current Ruff and size gates",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421280"
+            },
+            {
+              "name": "Python formatting",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421199"
+            },
+            {
+              "name": "Workspace authority diagnostics",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168421010"
+            },
+            {
+              "name": "Fast validation gate",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721572430/job/163168420682"
+            },
+            {
+              "name": "Native full pytest shard 3 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163167462376"
+            },
+            {
+              "name": "Native full pytest shard 2 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163167462273"
+            },
+            {
+              "name": "Native full pytest shard 0 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163167462260"
+            },
+            {
+              "name": "Native full pytest shard 1 / 4",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163167462195"
+            },
+            {
+              "name": "Locked static checks and installed artifact smoke",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163166787030"
+            },
+            {
+              "name": "Relevant pytest and full-suite admission",
+              "conclusion": "success",
+              "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52721090301/job/163166786874"
+            }
+          ]
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Parity.** Compare all frozen bodies with pinned main and the independent generic observer. Match exact native bytes, ordered shapes, all four keys, states, exclusions and charges. Test all three contexts on names and attributes, renamed locals, chained receivers, altered and subclass contexts, late decline and forced fallback. Preserve 512/513 and #652 depth controls. Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 bodies with generic forced fallback, 4,340 native outputs exact, context cases, late decline, #652, body suites 135/123(+12).",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/755"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Component gate.** Count actual context selections separately from timing. After warm-up, time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "133,000 selections by context; ten wins, 5/5 each starting order and median 40.55ms paired CPU; 3.11 no selected native route.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/755"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "proved",
+          "rationale": "5/5 end-to-end wall+CPU wins including both orders, 111.54/275.14ms median savings with host variation and no causal magnitude claim; raw RSS and warm/page controls, green exact PR-head CI.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/pull/755"
+        }
+      ],
+      "issue_body_sha256": "a49441fcaa6b1ffec7b2dbd65ba9601f222ea744c966df32a434ad7360b23eb6"
+    },
+    {
+      "issue": 756,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/756",
+      "title": "Reuse native AST opening text and field labels in Python body dumps",
+      "body_updated_at": "2026-12-30T09:36:41Z",
+      "closed_at": "2026-12-30T09:36:41Z",
+      "state_reason": "completed",
+      "disposition": "rejected-focused",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/756#issuecomment-8216647261",
+          "updated_at": "2026-12-30T09:36:36Z",
+          "comment_body_sha256": "6e3a3bfdec9981427afc5fda7da0323929e357e0711888e625148766c6d49938"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Parity.** Compare every frozen body with pinned main and the independent generic observer. Match native dump bytes, ordered shapes, all four keys, states, exclusions and charges. Test omitted leading and intermediate fields, empty lists, fieldless nodes, required None, changed layouts, subclasses, late decline and forced fallback. Preserve 512/513 and #652 depth controls. Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 bodies parity both interpreters, 4,340 guarded outputs, generic fallback and #652; 141/129+12 body tests.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/756#issuecomment-8216647261"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Component gate.** Count reused openings and labels separately from timing. Record bounded metadata size. After warm-up, time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "117,884 opening/177,457 labels reused, 55,834B estimated metadata; full observer only 5/10 wins, baseline-first 2/5 negative median, measured reject.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/756#issuecomment-8216647261"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "conditional-not-run",
+          "rationale": "Component gate failed; E2E timing, shipping CI and PR deliberately not run.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/756#issuecomment-8216647261"
+        }
+      ],
+      "issue_body_sha256": "d21609773a4b990e6972153faddd91d00733417fa3fed98adf687f90ecf17f80"
+    },
+    {
+      "issue": 758,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/758",
+      "title": "Render four common Python body nodes directly after layout validation",
+      "body_updated_at": "2026-12-30T09:57:14Z",
+      "closed_at": "2026-12-30T09:57:14Z",
+      "state_reason": "completed",
+      "disposition": "rejected-e2e",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/758#issuecomment-8217146967",
+          "updated_at": "2026-12-30T09:57:10Z",
+          "comment_body_sha256": "15b15f2f7a7201bef26c7a10063ca0c6a55fcdca5210d674cb8a41da30e166f4"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 13,
+          "text": "- [ ] **Parity.** Compare all frozen bodies with pinned main and the independent generic observer. Match exact native bytes, ordered shapes, all four keys, states, exclusions and charges. Cover multiple assignment targets, type comments, chained comparisons, slices and Load/Store/Del, bare returns, omitted or empty fields, altered layouts, subclasses, forced fallback and late decline. Preserve depth checks including Subscript context at the limit, 512/513 and #652 recursion controls. Run both body-shape suites on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "4,979 bodies and forced generic fallback all keys, 4,340 native matches, #652 and 141/127+14 suites.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/758#issuecomment-8217146967"
+        },
+        {
+          "line": 14,
+          "text": "- [ ] **Component gate.** Count actual bypasses per kind separately. After warm-up, time complete `observe_python_body` CPU on identical admitted trees for ten rounds, alternating order every 64 bodies and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "32,347 field-loop bypasses by exact kinds; 10/10 component rounds faster median paired 18.83ms CPU, both orders.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/758#issuecomment-8217146967"
+        },
+        {
+          "line": 15,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "measured-rejection",
+          "rationale": "Only 1/5 first wall+CPU wins; 0/2 baseline-first. All raw ten rows, RSS and +224.12/+220.02ms paired median retained. No PR or CI.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/758#issuecomment-8217146967"
+        }
+      ],
+      "issue_body_sha256": "e36067698348b1908f21aa5e5ac956e149ee882585c5dd71622b3f80df65966f"
+    },
+    {
+      "issue": 760,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/760",
+      "title": "Skip irrelevant Python scope checks on qualified native nodes",
+      "body_updated_at": "2026-12-30T10:52:56Z",
+      "closed_at": "2026-12-30T10:52:56Z",
+      "state_reason": "completed",
+      "disposition": "rejected-focused",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/760#issuecomment-8218517856",
+          "updated_at": "2026-12-30T10:52:52Z",
+          "comment_body_sha256": "5c1ee6707d72a1b0bb962d23174cd5b30004dde97c0eaca74e3fb7b33be6a3bf"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 15,
+          "text": "- [ ] **Prove parity.** Compare pinned main and the [native dispatch control](https://github.com/Hugloss/Hashmarks/blob/e39562ba4a43d23a9227df39ae35123ff8e1860a/tests/test_python_scope_visitor.py) on the same captured trees. Preserve ordered nodes and owners, annotation and literal evidence, mutation candidates, writes, ambiguity and projected call facts with and without shared writes. Test Load/Store/Del, repeated contexts, overrides, custom layouts and every boundary in the existing prefix fixture. No later argument reads after the bound. Run scope visitor and navigation diagnostics tests on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "98 captured native trees, 3,714 scopes; full capture parity native dispatch with/without shared writes and original projected calls; 33 tests each interpreter with prefix and override controls.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/760#issuecomment-8218517856"
+        },
+        {
+          "line": 16,
+          "text": "- [ ] **Measure.** Count actual shortcuts separately. After warm-up, replay complete PythonScopes construction on identical trees in ten process-CPU rounds, alternating arms every four trees and reversing the start each round. Stop on mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "240,612 of 295,091 skips, including 54,478 Name loads. Ten rounds 6 wins, candidate-first 2/5 and median 1.86ms more CPU; component gate failed.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/760#issuecomment-8218517856"
+        },
+        {
+          "line": 17,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "conditional-not-run",
+          "rationale": "Protocol explicitly stops at failed component gate; five E2E pairs, RSS/CI and shipping not run.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/760#issuecomment-8218517856"
+        }
+      ],
+      "issue_body_sha256": "79bbd247f7095229aa646ea59dc1f00ddbbe27949521b637527e92e7c151bca0"
+    },
+    {
+      "issue": 762,
+      "scope": "related-closed-outside-declared-702-milestones",
+      "url": "https://github.com/Hugloss/Hashmarks/issues/762",
+      "title": "Skip declaration-free function statements during Python navigation overlap",
+      "body_updated_at": "2026-12-30T11:40:46Z",
+      "closed_at": "2026-12-30T11:40:46Z",
+      "state_reason": "completed",
+      "disposition": "rejected-e2e",
+      "source_evidence": [
+        {
+          "type": "measured-rejection-comment",
+          "url": "https://github.com/Hugloss/Hashmarks/issues/762#issuecomment-8219684845",
+          "updated_at": "2026-12-30T11:40:42Z",
+          "comment_body_sha256": "f56a8f26cd689e27706c0dbe2fc2d78583e97614d3eb177334884cf2cb7063a3"
+        }
+      ],
+      "criteria": [
+        {
+          "line": 15,
+          "text": "- [ ] **Parity.** Compare against pinned main on the same captured inputs. Match the retained BFS sequence by node identity, lexical owner and scope. Compare ordered sites, selectors, field/default evidence, groups, keys, exclusions and charges before projection. Test duplicate and nested declarations, nested classes, global/nonlocal, if/else, loops, try/except*/finally, match, altered layouts and subclasses. Prove default BFS and qualified DFS unchanged on 3.11 and 3.14.",
+          "status": "proved",
+          "rationale": "293 captured trees and target maps exact retained BFS, scope, keys/groups/charges; default BFS and qualified DFS unchanged; 178/177+1 tests.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/762#issuecomment-8219684845"
+        },
+        {
+          "line": 16,
+          "text": "- [ ] **Component gate.** Count visits separately. Warm both arms, then time complete `_Observations.python` on identical admitted trees and target maps for ten CPU rounds. Alternate arms every eight files and reverse starting order each round. Stop on any mismatch or failure to show positive median savings and majority wins in each order.",
+          "status": "proved",
+          "rationale": "53,488→23,358 visits; ten rounds 9 wins, 5/5 baseline-first 4/5 candidate-first, median 64.57ms paired CPU.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/762#issuecomment-8219684845"
+        },
+        {
+          "line": 17,
+          "text": "- [ ] **Only if both pass**, run `benchmarks/navigation_profile_e2e_pair.py` on two CPUs against workspace `250b7f34d8768f719403f712954f72ec6db34766` with `--scope hashmarks --limit 16 --overlap-file-limit 1024 --rounds 5 --seed 44 --replays 1 --page-cap 16`. Record revisions, command, per-trial wall/CPU and peak RSS. Require lower first-request wall **and** CPU in at least 4/5 pairs including both orders, justified memory, unchanged qualified reads and public evidence, preserved warm/page behavior and green CI.",
+          "status": "measured-rejection",
+          "rationale": "Only 3/5 first-request joint wins; 1/2 baseline-first and 2/3 candidate-first. Positive paired medians cannot satisfy repeatability. All ten timing/RSS rows retained, no PR/CI.",
+          "evidence": "https://github.com/Hugloss/Hashmarks/issues/762#issuecomment-8219684845"
+        }
+      ],
+      "issue_body_sha256": "7cc122a49c7fb8045aa5f8537c280ab940d6fe5e802d31ff3f5927b0261555dc"
+    }
+  ],
+  "criteria_summary": {
+    "proved": 29,
+    "conditional-not-run": 3,
+    "measured-rejection": 4
+  }
+}
