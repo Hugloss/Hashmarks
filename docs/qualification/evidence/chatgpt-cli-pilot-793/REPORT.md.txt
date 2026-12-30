@@ -56,3 +56,54 @@ Low short guidance: 39.7% fewer output bytes, same six invocations, command span
 ## Reproduction boundaries
 
 The retained [recorder](recorder.py.txt) is only experimental instrumentation, not a product wrapper or test evaluator. Place it beside independent public corpus clones named as in the receipts, with the frozen native CLI installation in `venv`. The two-CPU affinity, subprocess timeout, private isolated home/cache, and complete byte counters are identical across arms. The eight-invocation cap and overall task budget were applied in the actual agent protocol, not enforced in this recorder. Agent answers are independently evaluated by reading the pinned source; these are actual agent outputs as adjudicated, not replayed deterministic outputs or simulated agents. Repeating a model trial can choose different commands. Preserve negative results and avoid claiming improvement on a single read-only task.
+
+## Supplementary corrected native CLI and fast-first guidance confirmation
+
+This addendum is **separate from the eight-arm controlled guidance comparison**.
+Two more fresh actual independent agents on the same frozen public corpus and
+source question received visible fast-first conditional guidance and the
+corrected candidate CLI from PR #795, exact commit
+`3903c17fc1686f424263b9e86cdc71703c727781`, tree
+`be056eab8323f5abdf1def7866e67a8beec189d5`. All 320 tracked package Python files
+were byte-compared to the installed noneditable binary's package source;
+Python 3.12.16, Hashmarks 0.39.1, identical lock digest. The actual corpus
+remained `0239889785812513193929f41091bcf65a8352ca`. Both independent map
+syncs used the pre-correction valid CLI, 69.368 s and 68.425 s, 1,924 indexed
+files each, generation 1. The correction only adjusted the CLI parser
+presentation sentinel, with focused tests/evidence; existing index/store,
+operation contract and lock were unchanged. Repinning the installed CLI did
+not rebuild or alter the preindexed map inventory (six files per map,
+all lengths and nanosecond mtimes remained unchanged). The exact corrected
+parser help advertised `--plain`, and the incompatible explicit
+`--plain --presentation none` combination failed with exit 2. See
+[setup/provenance and verbatim guidance](plain-confirmation-setup.json).
+
+Guidance described existing fast native `find` for known/distinctive
+terms, direct reads for known files, bounded `tests ... --result-mode navigation`,
+and only when ownership remained unresolved:
+`hashmarks task-evidence "<question>" --plain --limit 8 --per-role 3 --budget 1200`.
+It required checking ambiguity, freshness and omissions, and saving a full
+unwrapped v5 packet before editing if comparison is needed. No answer clues
+or mandatory native query; same source-grounded four-criterion rubric.
+
+| Effort | Score | Invocations | Native CLI | Command runtime (s) | Command span (s) | Stdout bytes |
+|---|---:|---:|---:|---:|---:|---:|
+| Low | 4/4 | 6 | 0 | 0.141 | 22.236 | 94,925 |
+| High | 4/4 | 6 | 0 | 0.220 | 23.536 | 94,655 |
+
+All 12 recorded invocations exited zero, with no stderr; no edits or tests
+executed. Both actual agents chose ordinary shell source search/reads only
+and achieved exact source-qualified answers. No `find`, `tests` or
+`--plain` native invocation occurred. Preserve this negative adoption
+result, not a forced rerun. [Exact supplementary command receipts](plain-confirmation-calls.json).
+
+**Conclusion:** the native `--plain` implementation is separately qualified
+by its own automated/native CLI tests, not by these two agents. The different
+binary+guidance cannot establish a controlled comparative effect and did not
+produce any native invocation here. All ten actual agents across the two
+experiments scored 4/4; only the earlier short-guidance low/high pair invoked
+native Hashmarks, both with a latency cost. The bounded single-task pilot
+does not justify guide promotion or an agent speed/confusion claim. Actual
+tool registration, full end-to-end wall/token measurement and independent
+multi-task qualification remain distinct future gates. No product defaults
+or guidance changes are in this report.

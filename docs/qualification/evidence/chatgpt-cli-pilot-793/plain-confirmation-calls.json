@@ -1,0 +1,171 @@
+{
+  "schema": "hashmarks-chatgpt-cli-plain-confirmation-calls.v1",
+  "source_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "native_candidate": "3903c17fc1686f424263b9e86cdc71703c727781",
+  "status": "Both actual supplementary agents completed source-verified 4/4; no native CLI chosen, no edits/tests.",
+  "score_report_from_coordinator": {
+    "low": "4/4: exact owner, full/partial conditions, transactional fence/CAS, multiple assert-level test cases. Six ordinary rg/nl shell invocations; no native CLI.",
+    "high": "4/4: source owners and qualified race/behavior/tests. Six rg/nl/sed shell invocations; no native CLI."
+  },
+  "finding": "No native tool use in either actual agent run, so no evidence of direct plain mode delivery to these agents or native workflow improvement. Direct plain CLI automated qualification is separate. This is supplementary different binary and guidance, not matched attribution; do not force retry to manufacture adoption.",
+  "arms": {
+    "plain-low": {
+      "calls_recorded": 6,
+      "exit_zero": 6,
+      "command_seconds": 0.141,
+      "first_to_last_command_span_seconds": 22.236,
+      "stdout_bytes": 94925,
+      "stderr_bytes": 0,
+      "actual_hashmarks_cli_calls": 0,
+      "native_cli_command_seconds": 0,
+      "native_cli_stdout_bytes": 0,
+      "calls": [
+        {
+          "arm": "plain-low",
+          "command": "rg -n \"continuity|partial.scan|full.scan|watcher ownership\" --glob \"*.py\" | head -150",
+          "start_utc": "2026-12-30T21:54:36.372096+00:00",
+          "duration_ms": 47.92,
+          "exit": 0,
+          "stdout_bytes": 8792,
+          "stderr_bytes": 0,
+          "stdout_sha256": "39281fab3c1ba55b74fe543f5afe80cc3c12077a944d64ec278b1b16b73f5a09",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-low",
+          "command": "nl -ba hashmarks/codemap/index_watch.py; rg -n \"class |def |partial|full|generation\" hashmarks/codemap/watch_continuity.py hashmarks/watcher.py hashmarks/codemap/indexing_lifecycle.py | grep -E \"watch_continuity|watcher.py|indexing_lifecycle.py:(10[0-9][0-9]|11[0-9][0-9]|12[0-9][0-9]|13[0-9][0-9]):\"",
+          "start_utc": "2026-12-30T21:54:41.291281+00:00",
+          "duration_ms": 14.54,
+          "exit": 0,
+          "stdout_bytes": 24493,
+          "stderr_bytes": 0,
+          "stdout_sha256": "12e085bcfae3979a1e4fbab7203c6b7c8a2da07d826c569d3b8cb5d2be134e14",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-low",
+          "command": "rg -n \"^def test|^class |partial|incremental|fence|replacement\" tests/test_codemap_watcher.py tests/test_index_watch_lifecycle.py; nl -ba hashmarks/codemap/indexing_lifecycle.py | sed -n \"1102,1198p\"; nl -ba hashmarks/observation.py | sed -n \"1,210p\"; nl -ba hashmarks/codemap/watch_continuity.py | sed -n \"191,224p\"",
+          "start_utc": "2026-12-30T21:54:45.621423+00:00",
+          "duration_ms": 26.18,
+          "exit": 0,
+          "stdout_bytes": 18862,
+          "stderr_bytes": 0,
+          "stdout_sha256": "9349cc620e3f526bc144857661fb73f0ce4ae7bbdc1c4a62ce063b9e6ad45401",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-low",
+          "command": "nl -ba tests/test_codemap_watcher.py | sed -n \"274,325p;386,662p\"; nl -ba tests/test_index_watch_lifecycle.py | sed -n \"119,265p\"; rg -n \"def _sync_discovery|def _sync_remove_stale_paths|def compare_and_set_meta|def publication_transaction|_MAX_HEARTBEAT_AGE_SECONDS|_MAX_DIRTY_PATHS\" hashmarks/codemap",
+          "start_utc": "2026-12-30T21:54:49.526495+00:00",
+          "duration_ms": 15.86,
+          "exit": 0,
+          "stdout_bytes": 22058,
+          "stderr_bytes": 0,
+          "stdout_sha256": "76b3b451a199d10efc4a9e59043173697a836e72bf5102a3937e85d21e8154ab",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-low",
+          "command": "nl -ba hashmarks/codemap/indexing_lifecycle.py | sed -n \"546,583p;614,656p\"; nl -ba hashmarks/codemap/watch_continuity.py | sed -n \"15,20p;242,268p\"; nl -ba hashmarks/watcher.py | sed -n \"57,82p;116,156p;290,335p\"; rg -n \"def compare_and_set_meta|def publication_transaction|class RepositoryIndex\" hashmarks",
+          "start_utc": "2026-12-30T21:54:54.112593+00:00",
+          "duration_ms": 27.77,
+          "exit": 0,
+          "stdout_bytes": 10330,
+          "stderr_bytes": 0,
+          "stdout_sha256": "3260c6c96f71c3aef6bc3327d487ead02fe964ad21d33733823585452052e78d",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-low",
+          "command": "nl -ba hashmarks/store/_map_store.py | sed -n \"300,353p;615,666p\"; nl -ba tests/test_codemap_watcher.py | sed -n \"703,738p;792,870p\"; nl -ba hashmarks/watcher.py | sed -n \"188,202p;350,368p\"",
+          "start_utc": "2026-12-30T21:54:58.599508+00:00",
+          "duration_ms": 8.86,
+          "exit": 0,
+          "stdout_bytes": 10390,
+          "stderr_bytes": 0,
+          "stdout_sha256": "3bbe4ad7559fcac8fe4c1b2ce5f68210436970087e605678f3e130ef1cd2d618",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    },
+    "plain-high": {
+      "calls_recorded": 6,
+      "exit_zero": 6,
+      "command_seconds": 0.22,
+      "first_to_last_command_span_seconds": 23.536,
+      "stdout_bytes": 94655,
+      "stderr_bytes": 0,
+      "actual_hashmarks_cli_calls": 0,
+      "native_cli_command_seconds": 0,
+      "native_cli_stdout_bytes": 0,
+      "calls": [
+        {
+          "arm": "plain-high",
+          "command": "rg -n \"incomplete.*batch|continuity|index generation|ownership.*replac|watcher.*owner\" --glob \"*.py\" | head -150",
+          "start_utc": "2026-12-30T21:55:36.965495+00:00",
+          "duration_ms": 132.27,
+          "exit": 0,
+          "stdout_bytes": 9560,
+          "stderr_bytes": 0,
+          "stdout_sha256": "08fd99770c2cc302340ba10d8cf41ee90ccc53f1fc9657bcd938132e1280f646",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-high",
+          "command": "nl -ba hashmarks/codemap/index_watch.py | sed -n \"1,300p\"; rg -n \"^def test_|^    def test_\" tests/test_codemap_watcher.py tests/test_index_watch_lifecycle.py",
+          "start_utc": "2026-12-30T21:55:40.699192+00:00",
+          "duration_ms": 21.39,
+          "exit": 0,
+          "stdout_bytes": 14560,
+          "stderr_bytes": 0,
+          "stdout_sha256": "02c2fcb8991a7b28c22adefb66d48eda959bada9bc1f582cc15c24237e4acc01",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-high",
+          "command": "nl -ba tests/test_codemap_watcher.py | sed -n \"248,326p;380,665p;700,739p\"; nl -ba tests/test_index_watch_lifecycle.py | sed -n \"119,270p\"",
+          "start_utc": "2026-12-30T21:55:44.969882+00:00",
+          "duration_ms": 8.83,
+          "exit": 0,
+          "stdout_bytes": 24563,
+          "stderr_bytes": 0,
+          "stdout_sha256": "43f7dbd4587791e70075b7b893879b837ef68c8145152558ab393787816411af",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-high",
+          "command": "nl -ba hashmarks/codemap/watch_continuity.py | sed -n \"1,272p\"; nl -ba hashmarks/codemap/indexing_lifecycle.py | sed -n \"1085,1195p;1305,1328p\"; rg -n \"^class RepositoryIndex|def _sync_discovery|def _sync_index_discovered|def compare_and_set_meta|def publication_transaction\" hashmarks",
+          "start_utc": "2026-12-30T21:55:49.276763+00:00",
+          "duration_ms": 21.28,
+          "exit": 0,
+          "stdout_bytes": 18407,
+          "stderr_bytes": 0,
+          "stdout_sha256": "e99530a041f7e96a491815a5a84d5dff3b5dbc8778f693bf7c7e5c394d144146",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-high",
+          "command": "nl -ba hashmarks/observation.py | sed -n \"1,177p\"; nl -ba hashmarks/store/_map_store.py | sed -n \"300,352p;610,668p\"; nl -ba hashmarks/codemap/indexing_lifecycle.py | sed -n \"608,663p;934,989p;1190,1230p\"; rg -n \"def _sync_remove_stale_paths|_IN_Q_OVERFLOW|def _process_data|def _flush\" hashmarks/watcher.py hashmarks/codemap/indexing_lifecycle.py",
+          "start_utc": "2026-12-30T21:55:53.802694+00:00",
+          "duration_ms": 21.21,
+          "exit": 0,
+          "stdout_bytes": 19500,
+          "stderr_bytes": 0,
+          "stdout_sha256": "f4e7043ee14a7119b353c19f51d381a8aed6c014ab68560df3729f2eb74ad1a9",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "arm": "plain-high",
+          "command": "nl -ba hashmarks/codemap/indexing_lifecycle.py | sed -n \"535,585p\"; nl -ba hashmarks/watcher.py | sed -n \"104,163p;265,324p\"; rg -n \"compare_and_set_meta|while publishing\" tests/test_codemap_watcher.py tests/test_index_watch_lifecycle.py",
+          "start_utc": "2026-12-30T21:56:00.486086+00:00",
+          "duration_ms": 15.38,
+          "exit": 0,
+          "stdout_bytes": 8065,
+          "stderr_bytes": 0,
+          "stdout_sha256": "1565e57473f3a568616e2720f907fc4d12a6e48cd5f796f609ad64b450fe5301",
+          "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ]
+    }
+  }
+}

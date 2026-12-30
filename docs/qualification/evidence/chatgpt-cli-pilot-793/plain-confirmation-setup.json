@@ -1,0 +1,60 @@
+{
+  "schema": "hashmarks-chatgpt-cli-plain-confirmation-setup.v1",
+  "scope": "Supplementary actual independent low/high ChatGPT Dot CLI confirmation, different installed binary and routing guidance than #793. Same task, original source corpus; not a matched causal or external MCP/host token claim.",
+  "source_commit": "0239889785812513193929f41091bcf65a8352ca",
+  "warm_setup_cli": {
+    "commit": "a13c7b2c893bd2229385ecca4c39a733e3428bd7",
+    "tree": "6e24cf32c3c6e62187365c4b473c7511cebc6f60",
+    "version": "0.39.1",
+    "python": "3.12.16",
+    "lock_sha256": "7eed233364bf186fbd7632e798750a2c9c767d3290a4503f2881404fda1426c7",
+    "rows": [
+      {
+        "arm": "plain-low",
+        "elapsed_s": 69.368,
+        "exit": 0,
+        "stdout_bytes": 4744,
+        "stderr_bytes": 0,
+        "stdout_sha256": "dc075231d57656b636559ff0745cd13eed815de9398066b8a5f11da90fb07bbc",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "indexed": 1924,
+        "generation": 1
+      },
+      {
+        "arm": "plain-high",
+        "elapsed_s": 68.425,
+        "exit": 0,
+        "stdout_bytes": 4760,
+        "stderr_bytes": 0,
+        "stdout_sha256": "9bc2255e0154560bf6e93dc6a9aa74ce0d055f7213a670d3c83d3802925e46f2",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "indexed": 1924,
+        "generation": 1
+      }
+    ]
+  },
+  "agent_cli": {
+    "commit": "3903c17fc1686f424263b9e86cdc71703c727781",
+    "tree": "be056eab8323f5abdf1def7866e67a8beec189d5",
+    "version": "0.39.1",
+    "python": "3.12.16",
+    "noneditable_install": true,
+    "installed_python_files_byte_equal": 320,
+    "changed_since_prebuild": [
+      "hashmarks/repository_cli.py (six-line omitted-presentation sentinel correction)",
+      "focused CLI tests and evidence"
+    ],
+    "unchanged_since_prebuild": [
+      "hashmarks/codemap",
+      "hashmarks/store",
+      "hashmarks/operation_contract.py",
+      "uv.lock"
+    ],
+    "warm_map_rebuilt": false,
+    "warm_map_checks": "Complete per-arm file inventory lengths+nanosecond mtimes before and after install identical, six files per map; original map setup generation 1, same unchanged public target corpus. No task query made in either agent arm before actual trial.",
+    "help_plain_selector_verified": true,
+    "conflicting_plain_presentation_none_exit": 2
+  },
+  "visible_guidance": "## Start here\nKnown path: read it directly. Known symbol or distinctive terms: hashmarks find \"<symbol or terms>\"; open the located source. Related tests: hashmarks tests \"<symbol-or-path>\" --result-mode navigation; read the actual tests. If ownership is still unresolved, use hashmarks task-evidence \"<question>\" --plain --limit 8 --per-role 3 --budget 1200. Check ambiguity, freshness and omitted evidence before trusting locators; bounded output is not proof of absence. Before editing save the separate full v5 packet with --result-mode default --presentation none if a later comparison is needed.\n",
+  "protocol": "Two fresh independent actual ChatGPT Dot agents, same inherited model requested low/high, separate exact source checkouts and state, sequential commands on two CPUs. Clocked warm setup cost is separate. Same source-grounded four-criterion watcher task in #793, max eight recorded shell invocations and 180s. Only candidate runner with actual executable, no simulated agents. Actual longer/shorter comparisons across binary+guidance are descriptive only."
+}
