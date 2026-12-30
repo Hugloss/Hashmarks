@@ -1,0 +1,516 @@
+{
+  "cpus": [
+    2,
+    3
+  ],
+  "files": [
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "python-ast",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 1
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "06361c57cb9ab96823e30a771eed005005242dd412563b0db4fdccb85c1b25b3",
+        "full_tokens": 7,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "python",
+        "outline": "def good()  [1-2]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "valid.py",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 7,
+            "end_line": 2,
+            "kind": "function",
+            "name": "good",
+            "parent": null,
+            "path": "valid.py",
+            "qualname": "good",
+            "signature": "def good()",
+            "signature_tokens": 3,
+            "start_line": 1
+          }
+        ]
+      },
+      "path": "valid.py",
+      "source": "def good():\n    return 17\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 1
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "0cfebf47e490f0ac0504f61ed43e40e756f6370368b9af937343671ba41f0a65",
+        "full_tokens": 10,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "javascript",
+        "outline": "function good()  [1]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "valid.js",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 8,
+            "end_line": 1,
+            "kind": "function",
+            "name": "good",
+            "parent": null,
+            "path": "valid.js",
+            "qualname": "good",
+            "signature": "function good()",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "path": "valid.js",
+      "source": "export function good() { return 17; }\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 1
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "01fdd5513beb1723179c4afd445861b86bee6c4a3f74ef8828c5738dd2d83502",
+        "full_tokens": 12,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "function good(): number  [1]",
+        "outline_tokens": 7,
+        "parse_error": null,
+        "path": "valid.ts",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 10,
+            "end_line": 1,
+            "kind": "function",
+            "name": "good",
+            "parent": null,
+            "path": "valid.ts",
+            "qualname": "good",
+            "signature": "function good(): number",
+            "signature_tokens": 6,
+            "start_line": 1
+          }
+        ]
+      },
+      "path": "valid.ts",
+      "source": "export function good(): number { return 17; }\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 1
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "17f504266853a49b6bada9b2be3a477331e5bf95e4986aacadb79d164750bf7d",
+        "full_tokens": 13,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "function Good()  [1]",
+        "outline_tokens": 5,
+        "parse_error": null,
+        "path": "valid.tsx",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 11,
+            "end_line": 1,
+            "kind": "function",
+            "name": "Good",
+            "parent": null,
+            "path": "valid.tsx",
+            "qualname": "Good",
+            "signature": "function Good()",
+            "signature_tokens": 4,
+            "start_line": 1
+          }
+        ]
+      },
+      "path": "valid.tsx",
+      "source": "export function Good() { return <div>17</div>; }\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "python-ast",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 0
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "d1a241d9aa348203016d23eb07ab33210378800c38553da644d77177d4121d66",
+        "full_tokens": 12,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "python",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": "SyntaxError: '(' was never closed (<unknown>, line 3)",
+        "path": "broken.py",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "path": "broken.py",
+      "source": "def retained():\n    return 17\ndef fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 0
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "d1a0321be7be0e3a81a721aaeb06b68540d5e8e7f84cd46c0be10d750c9dbb95",
+        "full_tokens": 16,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "javascript",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": "native-syntax-parse-failed",
+        "path": "broken.js",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "path": "broken.js",
+      "source": "export function retained() { return 17; }\nfunction fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 0
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "81b3e843311f4e4bbc12eebdca4a1084810248ceca8f62169791abd33f129aad",
+        "full_tokens": 18,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": "native-syntax-parse-failed",
+        "path": "broken.ts",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "path": "broken.ts",
+      "source": "export function retained(): number { return 17; }\nfunction fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "native-syntax",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": 0
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "36a29c1a50a845eb268a7a571970845cf82a8be9ca03b8ff1591754fced81e6f",
+        "full_tokens": 19,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "typescript",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": "native-syntax-parse-failed",
+        "path": "broken.tsx",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "path": "broken.tsx",
+      "source": "export function Retained() { return <div>17</div>; }\nfunction Fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "advisory-outline-with-optional-native-ranges",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": null
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "652d4b3700854c38dd2ab6d0a22e412add0ac3e93928914d4c2966bb670bc7ea",
+        "full_tokens": 17,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "go",
+        "outline": "func Visible() int  [2]\nfunc fractured(  [3]",
+        "outline_tokens": 11,
+        "parse_error": null,
+        "path": "broken.go",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 5,
+            "end_line": 2,
+            "kind": "function",
+            "name": "Visible",
+            "parent": null,
+            "path": "broken.go",
+            "qualname": "Visible",
+            "signature": "func Visible() int",
+            "signature_tokens": 5,
+            "start_line": 2
+          },
+          {
+            "body_tokens": 4,
+            "end_line": 3,
+            "kind": "function",
+            "name": "fractured",
+            "parent": null,
+            "path": "broken.go",
+            "qualname": "fractured",
+            "signature": "func fractured(",
+            "signature_tokens": 4,
+            "start_line": 3
+          }
+        ]
+      },
+      "path": "broken.go",
+      "source": "package specimen\nfunc Visible() int { return 17 }\nfunc fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "advisory-outline-with-optional-native-ranges",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": null
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "7161bac89a3189b5fe8894c1f1d06b5dffa0290f6f668d20d1c11d85c2858484",
+        "full_tokens": 12,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "rust",
+        "outline": "pub fn visible() -> i32  [1]\nfn fractured(  [2]",
+        "outline_tokens": 12,
+        "parse_error": null,
+        "path": "broken.rs",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 6,
+            "end_line": 1,
+            "kind": "function",
+            "name": "visible",
+            "parent": null,
+            "path": "broken.rs",
+            "qualname": "visible",
+            "signature": "pub fn visible() -> i32",
+            "signature_tokens": 6,
+            "start_line": 1
+          },
+          {
+            "body_tokens": 4,
+            "end_line": 2,
+            "kind": "function",
+            "name": "fractured",
+            "parent": null,
+            "path": "broken.rs",
+            "qualname": "fractured",
+            "signature": "fn fractured(",
+            "signature_tokens": 4,
+            "start_line": 2
+          }
+        ]
+      },
+      "path": "broken.rs",
+      "source": "pub fn visible() -> i32 { 17 }\nfn fractured(\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "advisory-outline-with-optional-native-ranges",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": null
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "9b29573e0d9cdd7c44827781ff4d0d48302e5d8452948a84f67e17de6c1b9b26",
+        "full_tokens": 18,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "java",
+        "outline": "class Visible  [1]\npublic int count()  [2]\nclass Fractured  [4]",
+        "outline_tokens": 16,
+        "parse_error": null,
+        "path": "broken.java",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 4,
+            "end_line": 1,
+            "kind": "class",
+            "name": "Visible",
+            "parent": null,
+            "path": "broken.java",
+            "qualname": "Visible",
+            "signature": "class Visible",
+            "signature_tokens": 4,
+            "start_line": 1
+          },
+          {
+            "body_tokens": 5,
+            "end_line": 2,
+            "kind": "method",
+            "name": "count",
+            "parent": "Visible",
+            "path": "broken.java",
+            "qualname": "Visible.count",
+            "signature": "public int count()",
+            "signature_tokens": 5,
+            "start_line": 2
+          },
+          {
+            "body_tokens": 4,
+            "end_line": 4,
+            "kind": "class",
+            "name": "Fractured",
+            "parent": null,
+            "path": "broken.java",
+            "qualname": "Fractured",
+            "signature": "class Fractured",
+            "signature_tokens": 4,
+            "start_line": 4
+          }
+        ]
+      },
+      "path": "broken.java",
+      "source": "class Visible {\n public int count() { return 17; }\n}\nclass Fractured {\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "advisory-outline-with-optional-native-ranges",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": null
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "4c9fc7c70f2d5bc3d64079a5ecd1169dd06249689fff69211603fca92a5757f5",
+        "full_tokens": 15,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "sql",
+        "outline": "CREATE TABLE visible  [1]\nCREATE TABLE fractured  [2]",
+        "outline_tokens": 14,
+        "parse_error": null,
+        "path": "broken.sql",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": [
+          {
+            "body_tokens": 5,
+            "end_line": 1,
+            "kind": "table",
+            "name": "visible",
+            "parent": null,
+            "path": "broken.sql",
+            "qualname": "visible",
+            "signature": "CREATE TABLE visible",
+            "signature_tokens": 5,
+            "start_line": 1
+          },
+          {
+            "body_tokens": 6,
+            "end_line": 2,
+            "kind": "table",
+            "name": "fractured",
+            "parent": null,
+            "path": "broken.sql",
+            "qualname": "fractured",
+            "signature": "CREATE TABLE fractured",
+            "signature_tokens": 6,
+            "start_line": 2
+          }
+        ]
+      },
+      "path": "broken.sql",
+      "source": "CREATE TABLE visible (count INT);\nCREATE TABLE fractured (\n"
+    },
+    {
+      "library_cli_equal": true,
+      "navigation": {
+        "declaration_basis": "path-only-with-optional-native-ranges",
+        "negative_evidence_admissible": false,
+        "syntax_qualified_files": null
+      },
+      "packet": {
+        "evidence_visibility": "source",
+        "file_digest": "01edcb7a48e9c78bb6d911a47ae917cb24053a2a57ed15434eaa9881aa1055da",
+        "full_tokens": 12,
+        "generation": 1,
+        "identity_generation": null,
+        "language": "c",
+        "outline": "",
+        "outline_tokens": 0,
+        "parse_error": null,
+        "path": "broken.c",
+        "schema": "hashmarks.outline.v1",
+        "stale": null,
+        "symbols": []
+      },
+      "path": "broken.c",
+      "source": "int visible(void) { return 17; }\nint fractured(\n"
+    }
+  ],
+  "native_syntax_available": true,
+  "native_syntax_provider": "tree-sitter-ranges",
+  "package": "0.39.1",
+  "provider_unavailable_library": {
+    "evidence_visibility": "source",
+    "file_digest": "01fdd5513beb1723179c4afd445861b86bee6c4a3f74ef8828c5738dd2d83502",
+    "full_tokens": 12,
+    "generation": 1,
+    "identity_generation": null,
+    "language": "typescript",
+    "outline": "",
+    "outline_tokens": 0,
+    "parse_error": "native-syntax-unavailable",
+    "path": "valid.ts",
+    "schema": "hashmarks.outline.v1",
+    "stale": null,
+    "symbols": []
+  },
+  "python": "3.14.8"
+}

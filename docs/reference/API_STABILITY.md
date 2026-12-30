@@ -90,6 +90,19 @@ owns qualified member/range reads and returns detached public outline symbols.
 Its instruction-scope primitive consumes explicit paths. Query-based instruction
 seed selection remains Context composition, above Source and retrieval.
 
+Standalone `CodeMap.source.outline()` and CLI `outline PATH` retain the
+`hashmarks.outline.v1` schema and add `declaration_basis` and `syntax_qualified`.
+The basis uses the same parser authority as navigation coverage: `python-ast`,
+`native-syntax`, `advisory-outline-with-optional-native-ranges`,
+`path-only-with-optional-native-ranges`, or `configured-provider-index`.
+`syntax_qualified` describes the indexed declaration artifact, not current
+freshness or completeness: it is true for successful canonical Python or
+ECMAScript parsing, false when that syntax is unavailable or failed, and null
+when qualification is not retained (advisory, path-only, or arbitrary provider
+artifacts). A null `parse_error` is not proof of successful syntax parsing in
+these latter cases. Empty or bounded outlines do not establish absence; retain
+the separate visibility, parse error and generation/staleness observations.
+
 Indexed JavaScript, TypeScript, Go, Rust, Java and SQL declaration and import positions use physical
 LF source lines, matching canonical Source observations. Unicode separators
 inside source strings or comments do not shift those positions, including
@@ -133,6 +146,19 @@ relationship queries use `CodeMap.relationships.projects()`, `.deps()`, `.refs()
 from their explicit lower repository inputs. Their retired root operations are
 removed; reverse-cache validity stays with Relationships and native publication
 uses the existing store transaction and generation.
+
+`.tests(query, max_depth=12)` retains its full `hashmarks.codemap-tests.v1`
+path-list response. `.test_navigation(query, max_depth=12, limit=12)` returns
+`hashmarks.codemap-test-navigation.v1`: ordered, bounded observed test paths
+with relationship distance, qualified import distance (or null), a witness
+chain, and explicit observed/omitted counts. Root test paths are separate from
+dependent tests. Neither response proves test coverage or selects execution.
+The CLI `hashmarks tests QUERY` now defaults to navigation; use
+`--result-mode default` for the unchanged full v1 machine response. To obtain
+all observed paths in navigation order, set `--limit` to `observed_test_count`.
+The navigation result observes the existing graph and depth and up to 50 symbol
+candidate roots, not all potentially affected tests. The MCP catalog has no
+standalone `tests` tool; its existing `change_impact` native result is unchanged.
 
 Independent construction derives redundant authority inputs from their owner:
 `DecisionScope(index)`, `RepositorySource(index, reads)`,

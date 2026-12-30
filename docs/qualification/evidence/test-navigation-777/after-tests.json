@@ -1,0 +1,233 @@
+{
+  "bounds": {
+    "limit": 12,
+    "max_depth": 12,
+    "symbol_candidates": 50
+  },
+  "completeness": "not-claimed",
+  "evidence": "One shortest observed reverse-file relationship per displayed test path. Import distance is limited to qualified indexed import hops, not runtime calls. Omitted, unresolved, dynamic or unobserved tests are not proven unaffected; this is not a test execution selection.",
+  "full_result_mode": "default",
+  "generation": 1,
+  "identity_generation": null,
+  "negative_evidence_admissible": false,
+  "observed_affected_file_count": 803,
+  "observed_test_count": 564,
+  "observed_test_count_scope": "within-observed-graph-and-depth",
+  "omitted_test_count": 552,
+  "query": "hashmarks/store/_map_store.py",
+  "root_scope": "exact-path-or-bounded-symbol-candidate-paths",
+  "root_test_paths": [],
+  "roots": [
+    "hashmarks/store/_map_store.py"
+  ],
+  "schema": "hashmarks.codemap-test-navigation.v1",
+  "stale": null,
+  "tests": [
+    {
+      "import_distance": 1,
+      "path": "tests/test_source_symbol_column_qualification.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_source_symbol_column_qualification.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 1,
+      "path": "tests/test_workspace_symbol_coordinate_preservation.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_workspace_symbol_coordinate_preservation.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_artifact_symbol_coordinate_preservation.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_artifact_symbol_coordinate_preservation.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_codemap.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_codemap.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_codemap_state_binding.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_codemap_state_binding.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_concurrency_ownership.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_concurrency_ownership.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_idle_repository_cache.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_idle_repository_cache.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_lexical_persistence_order.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_lexical_persistence_order.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_native_scip_metadata_changes.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_native_scip_metadata_changes.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_navigation_artifact_decode_reuse.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_navigation_artifact_decode_reuse.py",
+          "to": "hashmarks/store/__init__.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/__init__.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_navigation_candidate_reuse.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_navigation_candidate_reuse.py",
+          "to": "hashmarks/store/_queries.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/_queries.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_navigation_export_filters.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/store/_map_store.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_navigation_export_filters.py",
+          "to": "hashmarks/store/_queries.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/store/_queries.py",
+          "to": "hashmarks/store/_map_store.py"
+        }
+      ]
+    }
+  ]
+}

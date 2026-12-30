@@ -1,0 +1,57 @@
+{
+  "issue": 780,
+  "integrated_source_commit": "db9970202166e01df07629aa817578ce63fee5a8",
+  "integrated_source_tree": "8b81a2a71dde554f149fdb5cf33304effa162280",
+  "main": "2d0070b18cf8def5e882e8b84b756787312a21ad",
+  "main_tree": "d18646bf06a45d1cf4f91856ebdf94188d40c4f2",
+  "prior_verified_branch": "c8db36dae98a243ffaf4ae4339f102f362277683",
+  "python": "3.14.8",
+  "cpu_affinity": [
+    2,
+    3
+  ],
+  "tests": {
+    "passed": 203,
+    "failed": 0,
+    "skipped": 0,
+    "seconds": 30.51,
+    "paths": [
+      "tests/test_outline_declaration_qualification.py",
+      "tests/test_navigation_index_coverage.py",
+      "tests/test_repository_source_component.py",
+      "tests/test_ordered_test_navigation.py",
+      "tests/test_cli_mcp_description_parity.py",
+      "tests/test_cli_help_meanings.py",
+      "tests/test_operation_contract.py",
+      "tests/test_operation_owner_map.py",
+      "tests/test_component_architecture_contract.py",
+      "tests/test_documentation_links.py",
+      "tests/test_sdist_policy.py"
+    ]
+  },
+  "native_installed_reproducer": {
+    "byte_exact_to_frozen_candidate": true,
+    "sha256": "9a7dd592c5013743d6f99ec9ea221423a646fafe0893b153ffddf312015b3f13",
+    "cli_library_navigation_rows": 13,
+    "provider_unavailable_control": true
+  },
+  "static_checks": {
+    "hygiene": "pass",
+    "ruff_check": "pass",
+    "ruff_format": "1317 already formatted",
+    "ruff_debt": {
+      "excess": 0,
+      "functions": 0,
+      "max_python_file_lines": 1600,
+      "oversized_files": {},
+      "rule_findings": 0
+    },
+    "ty": "pass",
+    "pyright": {
+      "errors": 0,
+      "warnings": 0,
+      "informations": 0
+    }
+  },
+  "integration": "Clean merge; only API_STABILITY.md required merging changes from both branches, with both outline qualification and ordered test navigation documentation retained. Historical raw before/after receipts unchanged."
+}

@@ -4,7 +4,11 @@ import hashlib
 import json
 from typing import TYPE_CHECKING
 
-from hashmarks.operation_contract import operation_response, operation_schema
+from hashmarks.operation_contract import (
+    TEST_NAVIGATION_DEFAULT_LIMIT,
+    operation_response,
+    operation_schema,
+)
 from hashmarks.paths import normalize_relative_path
 from hashmarks.records import EvidenceVisibility
 
@@ -24,6 +28,101 @@ if TYPE_CHECKING:
     from .decision_session import DecisionScope
     from .import_resolution import PythonImportSites, RepositoryImports
     from .native_evidence import RepositoryNativeEvidence
+
+_ROOT_CANDIDATE_LIMIT = 50
+_WitnessParents = dict[str, tuple[str, str]]
+_QUALIFIED_IMPORT_BASES = {
+    "indexed-unique-static-import",
+    "indexed-unique-relative-import-candidate",
+}
+
+
+def _supported_import_chain(path: str, parents: _WitnessParents) -> bool:
+    while path in parents:
+        path, basis = parents[path]
+        if basis not in _QUALIFIED_IMPORT_BASES:
+            return False
+    return True
+
+
+def _record_import_kinds(
+    witness_kinds: dict[tuple[str, str], str] | None,
+    source: str,
+    language: str,
+    targets: set[str],
+    visible_targets: set[str],
+) -> None:
+    if witness_kinds is None:
+        return
+    basis = (
+        "indexed-unique-static-import"
+        if language == "python"
+        else "indexed-unique-relative-import-candidate"
+        if len(targets) == 1
+        else "indexed-ambiguous-relative-import-candidate"
+    )
+    for target in visible_targets:
+        key = (source, target)
+        if witness_kinds.get(key) not in _QUALIFIED_IMPORT_BASES:
+            witness_kinds[key] = basis
+
+
+def _add_native_file_associations(
+    graph: dict[str, set[str]],
+    native_edges: Sequence[Mapping[str, object]],
+    witness_kinds: dict[tuple[str, str], str] | None,
+) -> None:
+    for edge in native_edges:
+        source = str(edge["source"])
+        target = str(edge["target"])
+        if source in graph and target in graph:
+            graph[source].add(target)
+            if witness_kinds is not None:
+                witness_kinds.setdefault(
+                    (source, target), "retained-native-file-association"
+                )
+
+
+def _record_witness_parent(
+    parents: _WitnessParents, source: str, target: str, basis: str
+) -> None:
+    """Choose one deterministic shortest observed path, preferring qualified imports."""
+    previous = parents.get(source)
+    candidate = (target, basis)
+    if previous is None:
+        parents[source] = candidate
+        return
+
+    def order(pair: tuple[str, str]) -> tuple[bool, str, str]:
+        parent, relation = pair
+        return (
+            relation not in _QUALIFIED_IMPORT_BASES
+            or not _supported_import_chain(parent, parents),
+            parent,
+            relation,
+        )
+
+    if order(candidate) < order(previous):
+        parents[source] = candidate
+
+
+def _test_navigation_witness(
+    path: str, distance: int, parents: _WitnessParents
+) -> dict[str, object]:
+    chain: list[dict[str, str]] = []
+    current = path
+    while current in parents:
+        target, basis = parents[current]
+        chain.append({"from": current, "to": target, "basis": basis})
+        current = target
+    assert len(chain) == distance
+    return {
+        "path": path,
+        "relationship_distance": distance,
+        "import_distance": distance if _supported_import_chain(path, parents) else None,
+        "root": current,
+        "witness": chain,
+    }
 
 
 class RepositoryRelationships(ReadScopeOwner):
@@ -45,7 +144,8 @@ class RepositoryRelationships(ReadScopeOwner):
         self.native = native
         self.workspace = self.source.workspace
         self._reverse_file_graph_cache: (
-            tuple[int, bytes, dict[str, set[str]]] | None
+            tuple[int, bytes, dict[str, set[str]], dict[tuple[str, str], str] | None]
+            | None
         ) = None
 
     @property
@@ -63,7 +163,10 @@ class RepositoryRelationships(ReadScopeOwner):
         )
 
     def _file_graph(
-        self, *, native_edges: Sequence[Mapping[str, object]]
+        self,
+        *,
+        native_edges: Sequence[Mapping[str, object]],
+        witness_kinds: dict[tuple[str, str], str] | None = None,
     ) -> dict[str, set[str]]:
         rows = {row["path"]: row for row in self.store.all_file_rows()}
         graph: dict[str, set[str]] = {
@@ -100,13 +203,13 @@ class RepositoryRelationships(ReadScopeOwner):
                 targets = self._script_file_graph_targets(
                     source, target, language, known_paths
                 )
-            graph[source].update(target for target in targets if target in graph)
+            visible_targets = {target for target in targets if target in graph}
+            graph[source].update(visible_targets)
+            _record_import_kinds(
+                witness_kinds, source, language, targets, visible_targets
+            )
 
-        for edge in native_edges:
-            source = str(edge["source"])
-            target = str(edge["target"])
-            if source in graph and target in graph:
-                graph[source].add(target)
+        _add_native_file_associations(graph, native_edges, witness_kinds)
         return graph
 
     def _python_import_dependents(
@@ -143,6 +246,7 @@ class RepositoryRelationships(ReadScopeOwner):
         seen: set[str],
         scanned_packages: set[str],
         relative: dict[str, set[str]],
+        parents: _WitnessParents | None = None,
     ) -> set[str] | None:
         rows = self.reads.file_rows(frontier)
         modules_by_path = {
@@ -182,16 +286,29 @@ class RepositoryRelationships(ReadScopeOwner):
                 )
             )
             scanned_packages.update(packages)
-        return {
+        next_frontier = {
             source
             for path in frontier
             for reverse in (absolute, relative)
             for source in reverse.get(path, ())
             if source not in seen
         }
+        if parents is not None:
+            for target in frontier:
+                for reverse in (absolute, relative):
+                    for source in reverse.get(target, ()):
+                        if source not in seen:
+                            _record_witness_parent(
+                                parents, source, target, "indexed-unique-static-import"
+                            )
+        return next_frontier
 
     def _python_reverse_levels(
-        self, roots: set[str], *, max_depth: int
+        self,
+        roots: set[str],
+        *,
+        max_depth: int,
+        parents: _WitnessParents | None = None,
     ) -> list[list[str]] | None:
         """Traverse Python reverse imports without materializing the repository graph.
 
@@ -226,7 +343,7 @@ class RepositoryRelationships(ReadScopeOwner):
         relative: dict[str, set[str]] = {}
         for _ in range(max_depth):
             nxt = self._python_reverse_frontier(
-                frontier, seen, scanned_packages, relative
+                frontier, seen, scanned_packages, relative, parents
             )
             if nxt is None:
                 return None
@@ -238,7 +355,9 @@ class RepositoryRelationships(ReadScopeOwner):
             frontier = nxt
         return levels
 
-    def _reverse_file_graph(self) -> dict[str, set[str]]:
+    def _reverse_file_graph(
+        self, *, witness_kinds: dict[tuple[str, str], str] | None = None
+    ) -> dict[str, set[str]]:
         generation = self.store.generation()
         # Source/manifest drift can disqualify native edges without publishing
         # another index generation. Qualify before a hit and build from that
@@ -253,13 +372,33 @@ class RepositoryRelationships(ReadScopeOwner):
             ).encode("utf-8")
         ).digest()
         cached = self._reverse_file_graph_cache
-        if cached is not None and cached[0] == generation and cached[1] == native_basis:
+        if (
+            cached is not None
+            and cached[0] == generation
+            and cached[1] == native_basis
+            and (witness_kinds is None or cached[3] is not None)
+        ):
+            if witness_kinds is not None:
+                assert cached[3] is not None
+                witness_kinds.update(cached[3])
             return cached[2]
         reverse: dict[str, set[str]] = {}
-        for source, targets in self._file_graph(native_edges=native_edges).items():
+        graph = (
+            self._file_graph(native_edges=native_edges)
+            if witness_kinds is None
+            else self._file_graph(
+                native_edges=native_edges, witness_kinds=witness_kinds
+            )
+        )
+        for source, targets in graph.items():
             for target in targets:
                 reverse.setdefault(target, set()).add(source)
-        self._reverse_file_graph_cache = (generation, native_basis, reverse)
+        self._reverse_file_graph_cache = (
+            generation,
+            native_basis,
+            reverse,
+            witness_kinds,
+        )
         return reverse
 
     def _query_paths(self, query: str) -> set[str]:
@@ -275,7 +414,9 @@ class RepositoryRelationships(ReadScopeOwner):
             return {rel}
         return {
             str(row["path"])
-            for row in self.store.visible_symbol_candidates(query, limit=50)
+            for row in self.store.visible_symbol_candidates(
+                query, limit=_ROOT_CANDIDATE_LIMIT
+            )
         }
 
     def _resolve_edge(
@@ -456,16 +597,36 @@ class RepositoryRelationships(ReadScopeOwner):
         roots: set[str],
         *,
         max_depth: int,
+        parents: _WitnessParents | None = None,
     ) -> tuple[list[list[str]], set[str]]:
-        levels = self._python_reverse_levels(roots, max_depth=max_depth)
+        levels = self._python_reverse_levels(
+            roots, max_depth=max_depth, parents=parents
+        )
         if levels is not None:
             seen = set(roots)
             for level in levels:
                 seen.update(level)
             return levels, seen
 
-        reverse = self._reverse_file_graph()
+        witness_kinds: dict[tuple[str, str], str] | None = None
+        if parents is not None:
+            # The fast path may have observed a prefix before falling back.
+            parents.clear()
+            witness_kinds = {}
+        reverse = self._reverse_file_graph(witness_kinds=witness_kinds)
 
+        return self._walk_reverse_levels(
+            roots, max_depth, reverse, parents, witness_kinds
+        )
+
+    @staticmethod
+    def _walk_reverse_levels(
+        roots: set[str],
+        max_depth: int,
+        reverse: dict[str, set[str]],
+        parents: _WitnessParents | None,
+        witness_kinds: dict[tuple[str, str], str] | None,
+    ) -> tuple[list[list[str]], set[str]]:
         seen = set(roots)
         frontier = set(roots)
         resolved: list[list[str]] = []
@@ -473,6 +634,13 @@ class RepositoryRelationships(ReadScopeOwner):
             next_frontier: set[str] = set()
             for path in frontier:
                 next_frontier.update(reverse.get(path, ()))
+                if parents is not None:
+                    assert witness_kinds is not None
+                    for source in reverse.get(path, ()):
+                        if source not in seen:
+                            _record_witness_parent(
+                                parents, source, path, witness_kinds[(source, path)]
+                            )
             next_frontier -= seen
             if not next_frontier:
                 break
@@ -526,4 +694,68 @@ class RepositoryRelationships(ReadScopeOwner):
             "tests": value["tests"],
             "affected_files": value["affected_files"],
             "evidence": value["evidence"],
+        }
+
+    @operation_response("tests", mode="navigation")
+    @decision_scoped
+    def test_navigation(
+        self,
+        query: str,
+        *,
+        max_depth: int = 12,
+        limit: int = TEST_NAVIGATION_DEFAULT_LIMIT,
+    ) -> dict[str, object]:
+        """Order observed test-path facts without selecting tests to run."""
+        if type(limit) is not int or limit < 1:
+            raise ValueError("limit must be a positive integer")
+        if type(max_depth) is not int or max_depth < 1:
+            raise ValueError("max_depth must be a positive integer")
+        self.reads.ready()
+        roots = self._affected_roots(query)
+        parents: _WitnessParents = {}
+        levels, seen = self._affected_levels(
+            roots, max_depth=max_depth, parents=parents
+        )
+        ordered = sorted(
+            (
+                (depth, path)
+                for depth, level in enumerate(levels, 1)
+                for path in level
+                if is_test_path(path)
+            ),
+            key=lambda row: (
+                row[0],
+                not _supported_import_chain(row[1], parents),
+                row[1],
+            ),
+        )
+        shown = ordered[:limit]
+        return {
+            "schema": operation_schema("tests", "navigation"),
+            "query": query,
+            **self.reads.freshness_fields(),
+            "roots": sorted(roots),
+            "root_test_paths": sorted(path for path in roots if is_test_path(path)),
+            "root_scope": "exact-path-or-bounded-symbol-candidate-paths",
+            "tests": [
+                _test_navigation_witness(path, depth, parents) for depth, path in shown
+            ],
+            "observed_test_count": len(ordered),
+            "observed_test_count_scope": "within-observed-graph-and-depth",
+            "omitted_test_count": len(ordered) - len(shown),
+            "observed_affected_file_count": len(seen - roots),
+            "bounds": {
+                "max_depth": max_depth,
+                "limit": limit,
+                "symbol_candidates": _ROOT_CANDIDATE_LIMIT,
+            },
+            "full_result_mode": "default",
+            "completeness": "not-claimed",
+            "negative_evidence_admissible": False,
+            "evidence": (
+                "One shortest observed reverse-file relationship per displayed test "
+                "path. Import distance is limited to qualified indexed import hops, "
+                "not runtime calls. Omitted, unresolved, dynamic or unobserved tests "
+                "are not proven unaffected; this is not a test execution selection."
+            ),
         }

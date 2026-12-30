@@ -27,7 +27,7 @@ from .decision_session import (
     ReadScopeOwner,
     decision_scoped,
 )
-from .parsers import artifact_key_for
+from .parsers import artifact_key_for, declaration_basis
 from .providers import source_grammar
 from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol_bytes
 from .query_primitives import _WORD_RE
@@ -1451,6 +1451,9 @@ class RepositorySource(
                 f"repository evidence denied by context policy: {rel}"
             )
         generation, identity_generation, stale = self.reads.generation_status()
+        declarations, syntax_retained = declaration_basis(
+            str(row["language"]), self.index.range_provider
+        )
         return {
             "schema": operation_schema("outline"),
             "path": rel,
@@ -1463,6 +1466,8 @@ class RepositorySource(
                 [_public_symbol(item) for item in self.reads.symbols_for_path(rel)],
             ),
             "parse_error": row["parse_error"],
+            "declaration_basis": declarations,
+            "syntax_qualified": row["parse_error"] is None if syntax_retained else None,
             "evidence_visibility": visibility.value,
             "generation": generation,
             "identity_generation": identity_generation,

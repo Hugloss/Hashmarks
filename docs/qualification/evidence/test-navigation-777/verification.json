@@ -1,0 +1,85 @@
+{
+  "catalog_identity_after": "sha256:07675524d436cb25943d8edc2b49149243407feb16afcc985fbcbdd168299e05",
+  "catalog_identity_before": "sha256:0908b14e39d8cceb759449300241324e8fe7cb4ef25e5e063794618403c1ce36",
+  "cpu_affinity": [
+    4,
+    5
+  ],
+  "default_count": 12,
+  "displayed_distinct_import_hops_checked_against_deps": 14,
+  "distance_distribution": {
+    "1": 2,
+    "2": 17,
+    "3": 79,
+    "4": 286,
+    "5": 160,
+    "6": 14,
+    "7": 5,
+    "8": 1
+  },
+  "graph_reverse_bfs_rows_checked": 564,
+  "legacy_cli_byte_identical": true,
+  "mcp_tool_catalog_equal": true,
+  "native_catalog_tool_count": 15,
+  "native_change_impact_cli_sdk_equal": true,
+  "omitted_count": 552,
+  "operation_contract_after": {
+    "contract_identity": "sha256:f8874d18604f01daab3a04feefa8ae500c9bf8c975be97a00fd9c1a5c5f84f51",
+    "tests": {
+      "default": "hashmarks.codemap-tests.v1",
+      "navigation": "hashmarks.codemap-test-navigation.v1"
+    }
+  },
+  "operation_contract_before": {
+    "contract_identity": "sha256:7b4dc60bfa4a65b9eac7a1572ba8f15605f0bf658ccf57336b16d7d68da647e3",
+    "tests": {
+      "default": "hashmarks.codemap-tests.v1"
+    }
+  },
+  "other_operation_mappings_equal": true,
+  "python": "3.11.18",
+  "raw_catalog_receipt_scope": "manifest digests and changed operation only; full native tool schema comparison executed",
+  "raw_files": {
+    "after-catalog": {
+      "bytes": 39908,
+      "sha256": "2281baaca93bcfb998c1c4cccd5c09a9507eedfd4ca993b8456a6fef06e6c033"
+    },
+    "after-full": {
+      "bytes": 67329,
+      "sha256": "294e779cbb3944006e5ac799783d3ad3c47bc13303bbffd2d5114f3a8e28ee6f"
+    },
+    "after-impact": {
+      "bytes": 16476,
+      "sha256": "750137ab759ccfc0eafd05f040a60423210e4688aa88a404f2c99c99a1d235d8"
+    },
+    "after-mcp-impact": {
+      "bytes": 16476,
+      "sha256": "750137ab759ccfc0eafd05f040a60423210e4688aa88a404f2c99c99a1d235d8"
+    },
+    "after-ordered-full": {
+      "bytes": 524095,
+      "sha256": "c5556b93f647d15d1c3a43980caa8550242a9ff2909ae0fc1d01ff3c486e6526"
+    },
+    "after-tests": {
+      "bytes": 7308,
+      "sha256": "298464d3931a9f86404b68f7ad2d00481e05f92bf48d024d8e26c8f6765769b2"
+    },
+    "before-catalog": {
+      "bytes": 39856,
+      "sha256": "cc964bc9c93cda6d58cf4d62089cfb793f07dffedfb15d107f1d6756a0ee1345"
+    },
+    "before-impact": {
+      "bytes": 11343,
+      "sha256": "c408a447130ef43c7bf23ef710914eb5999f02e81db0fee48e6c151e3d2c8c28"
+    },
+    "before-tests": {
+      "bytes": 67329,
+      "sha256": "294e779cbb3944006e5ac799783d3ad3c47bc13303bbffd2d5114f3a8e28ee6f"
+    }
+  },
+  "retained_ordered_compact": {
+    "bytes": 365266,
+    "sha256": "a2eec54157282da69f6898fa2554ff347882855e2d843e1a664feed61e12cbb9"
+  },
+  "target_commit": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48"
+}
