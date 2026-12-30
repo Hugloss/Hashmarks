@@ -48,6 +48,23 @@ _IDENTIFIER_FIELDS = {
     ast.keyword: "arg",
     ast.ExceptHandler: "name",
 }
+# Only exact native layouts with no fact role can skip observation.
+_FACT_ROLES = (
+    *_IDENTIFIER_FIELDS,
+    ast.Constant,
+    *_COMPREHENSIONS,
+    *_UNSUPPORTED_BINDINGS,
+)
+if sys.version_info >= (3, 14):
+    _FACT_ROLES += (ast.TemplateStr,)
+_CHILD_ONLY = {
+    cls: cls._fields
+    for cls in vars(ast).values()
+    if isinstance(cls, type)
+    and issubclass(cls, ast.AST)
+    and cls.__module__ == "ast"
+    and not issubclass(cls, _FACT_ROLES)
+}
 _NORMALIZED_LITERAL_TYPES = (str, bytes, int, float, complex)
 # Native normalized syntax contains ordered tuples and built-in scalar fields.
 _ShapeValue: TypeAlias = (
@@ -99,9 +116,49 @@ class _BodyNodeFacts:
     unsupported_scope: bool = False
     unsupported_syntax: bool = False
 
+    def enqueue(self, node: ast.AST, nodes: list[ast.AST], limit: int) -> None:
+        """Observe one BFS entry and queue at most the first excess child."""
+        if (
+            type(node) is ast.Name
+            and node._fields == ("id", "ctx")
+            and hasattr(node, "id")
+            and hasattr(node, "ctx")
+        ):
+            self.identifiers.append(("Name", node.id))
+            if isinstance(node.ctx, (ast.Store, ast.Del)):
+                self.local_names[node.id] = None
+            nodes.append(node.ctx)
+        elif (
+            type(node) is ast.Constant
+            and node._fields == ("value", "kind")
+            and hasattr(node, "value")
+            and hasattr(node, "kind")
+        ):
+            self.literals.append(node)
+        elif (
+            type(node) is ast.Attribute
+            and node._fields == ("value", "attr", "ctx")
+            and hasattr(node, "attr")
+            and hasattr(node, "value")
+            and hasattr(node, "ctx")
+        ):
+            self.identifiers.append(("Attribute", node.attr))
+            nodes.append(node.value)
+            if len(nodes) <= limit:
+                nodes.append(node.ctx)
+        else:
+            if node._fields is not _CHILD_ONLY.get(type(node)):
+                self.observe(node)
+            self._enqueue_children(node, nodes, limit)
+
+    @staticmethod
+    def _enqueue_children(node: ast.AST, nodes: list[ast.AST], limit: int) -> None:
+        for child in iter_python_child_nodes(node):
+            nodes.append(child)
+            if len(nodes) > limit:
+                break
+
     def observe(self, node: ast.AST) -> None:
-        if self._observe_exact(node):
-            return
         field_name = _IDENTIFIER_FIELDS.get(type(node))
         if field_name is not None:
             self.identifiers.append((type(node).__name__, getattr(node, field_name)))
@@ -114,30 +171,6 @@ class _BodyNodeFacts:
                 self.local_names[node.name] = None
         else:
             self.observe_literal_or_scope(node)
-
-    def _observe_exact(self, node: ast.AST) -> bool:
-        # Exact-type fast paths keep subclass and partial-node semantics in
-        # the generic dispatch in observe().
-        if type(node) is ast.Name:
-            self.identifiers.append(("Name", node.id))
-            if isinstance(node.ctx, (ast.Store, ast.Del)):
-                self.local_names[node.id] = None
-            return True
-        if type(node) is ast.Constant:
-            self.literals.append(node)
-            return True
-        if type(node) is ast.Attribute:
-            self.identifiers.append(("Attribute", node.attr))
-            return True
-        if type(node) is ast.keyword:
-            self.identifiers.append(("keyword", node.arg))
-            return True
-        if type(node) is ast.ExceptHandler:
-            self.identifiers.append(("ExceptHandler", node.name))
-            if node.name is not None:
-                self.local_names[node.name] = None
-            return True
-        return False
 
     def observe_literal_or_scope(self, node: ast.AST) -> None:
         if isinstance(node, ast.Constant):
@@ -168,11 +201,9 @@ def _bounded_body_facts(block: ast.Module, max_nodes: int) -> _BodyNodeFacts:
     for node in nodes:
         if not node._fields:
             continue
-        facts.observe(node)
-        for child in iter_python_child_nodes(node):
-            nodes.append(child)
-            if len(nodes) > max_nodes:
-                return _BodyNodeFacts(node_count=len(nodes))
+        facts.enqueue(node, nodes, max_nodes)
+        if len(nodes) > max_nodes:
+            return _BodyNodeFacts(node_count=len(nodes))
     facts.node_count = len(nodes)
     return facts
 

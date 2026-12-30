@@ -300,18 +300,25 @@ def test_bounded_node_facts_are_collected_during_the_breadth_first_walk(
     block = ast.Module(body=node.body, type_ignores=[])
     expected = list(ast.walk(block))
     observed: list[ast.AST] = []
-    observe = shape._BodyNodeFacts.observe
+    enqueue = shape._BodyNodeFacts.enqueue
 
-    def record(facts: shape._BodyNodeFacts, item: ast.AST) -> None:
+    def record(
+        facts: shape._BodyNodeFacts, item: ast.AST, nodes: list[ast.AST], limit: int
+    ) -> None:
         observed.append(item)
-        observe(facts, item)
+        enqueue(facts, item, nodes, limit)
+        assert nodes == expected[: len(nodes)]
+        if isinstance(item, ast.Constant):
+            assert facts.literals[-1] is item
+        if isinstance(item, ast.Name):
+            assert facts.identifiers[-1] == ("Name", item.id)
 
     def children(item: ast.AST) -> Iterator[ast.AST]:
         # A separate pass over an already counted node list would be too late.
         assert observed[-1] is item
         return iter_python_child_nodes(item)
 
-    monkeypatch.setattr(shape._BodyNodeFacts, "observe", record)
+    monkeypatch.setattr(shape._BodyNodeFacts, "enqueue", record)
     monkeypatch.setattr(shape, "iter_python_child_nodes", children)
     facts = shape._bounded_body_facts(block, 512)
     assert facts.node_count == len(expected)
@@ -673,3 +680,45 @@ def test_flat_and_forced_generic_keys_agree(expr: str) -> None:
     assert observed.shape is not None
     with patch.object(shape, "try_body_dump", return_value=None):
         assert shape.observe_python_body(node) == observed
+
+
+@pytest.mark.parametrize("size", [512, 513, 514])
+def test_attribute_children_stop_at_first_excess(size: int) -> None:
+    # Module + Expr + Tuple + its context + Attribute + receiver + context.
+    attr = ast.Attribute(value=ast.Constant(value=1), attr="field", ctx=ast.Load())
+    items: list[ast.expr] = [ast.Constant(value=i) for i in range(size - 7)]
+    items.append(attr)
+    tree = ast.Module(
+        body=[ast.Expr(value=ast.Tuple(elts=items, ctx=ast.Load()))], type_ignores=[]
+    )
+    assert len(list(ast.walk(tree))) == size
+    facts = shape._bounded_body_facts(tree, 512)
+    if size > 512:
+        assert facts == shape._BodyNodeFacts(node_count=513)
+    else:
+        assert facts.node_count == size and facts.identifiers == [
+            ("Attribute", "field")
+        ]
+
+
+def test_fact_dispatch_preserves_partial_changed_and_subclass_layouts() -> None:
+    class DerivedName(ast.Name):
+        pass
+
+    tree = parse_python_ast("obj.field = 1\ndel obj.field\n")
+    attrs = [n for n in ast.walk(tree) if isinstance(n, ast.Attribute)]
+    del attrs[0].ctx
+    attrs[1].value = DerivedName(id="removed", ctx=ast.Del())
+    literal = next(n for n in ast.walk(tree) if isinstance(n, ast.Constant))
+    object.__setattr__(literal, "_fields", ("value", "extra"))
+    object.__setattr__(literal, "extra", ast.Name(id="added", ctx=ast.Store()))
+    facts = shape._bounded_body_facts(tree, 512)
+    assert facts.node_count == len(list(ast.walk(tree)))
+    assert facts.literals == [literal]
+    assert list(facts.local_names) == ["added", "removed"]
+    assert facts.identifiers == [
+        ("Attribute", "field"),
+        ("Attribute", "field"),
+        ("Name", "obj"),
+        ("Name", "added"),
+    ]
