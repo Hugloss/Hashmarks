@@ -141,6 +141,18 @@ def _qualified_graph(
     )
 
 
+def _unresolved_call_preview(
+    unresolved: Sequence[dict[str, object]],
+) -> dict[str, object]:
+    sites = [row for row in unresolved if "reason" not in row]
+    return {
+        "unresolved_call_sites": sites[:_UNRESOLVED_CANDIDATE_PREVIEW],
+        "unresolved_call_sites_omitted": max(
+            0, len(sites) - _UNRESOLVED_CANDIDATE_PREVIEW
+        ),
+    }
+
+
 def _measure(
     structure: RepositoryStructure, target: str, reuse: LocalityReadReuse
 ) -> tuple[dict[str, object], list[LocalityNode], frozenset[str]]:
@@ -193,6 +205,7 @@ def _measure(
                     if (reasons := root.get("caller_reference_incomplete_reasons"))
                     else {}
                 ),
+                **_unresolved_call_preview(unresolved),
                 "unresolved_caller_candidates": len(candidates),
                 "unresolved_caller_candidate_sites": candidates[
                     :_UNRESOLVED_CANDIDATE_PREVIEW

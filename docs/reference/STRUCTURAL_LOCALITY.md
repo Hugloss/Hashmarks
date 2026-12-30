@@ -60,6 +60,18 @@ freshness, measurement bounds, scope, selection, target rows and a summary.
 The CLI emits the full native profile and locality JSON without indentation.
 The terminal table displays a subset.
 
+Each target row also previews up to eight outgoing unresolved call sites in
+`coverage.unresolved_call_sites`, counting undisplayed sites separately in
+`unresolved_call_sites_omitted`. Their candidate symbol IDs are navigation
+locators, not resolved call targets. The table shows up to three candidate IDs
+per site. For a uniquely observed local decorated class whose direct-call
+identity cannot be qualified, `binding_limitation` records
+`decorated-class-identity-not-qualified`: for example, `@dataclass(slots=True)`
+can return a replacement class, or the decorator may be shadowed. Ordinary
+qualified dataclass calls stay resolved. No candidate-only edge contributes to
+resolved context size or exact callers; a complete name search does not prove
+callable identity.
+
 Each target row reports up to eight unresolved caller sites in
 `coverage.unresolved_caller_candidate_sites`. Each site retains its path,
 line, source, target, `candidate_symbol_ids` and `candidate_search`
