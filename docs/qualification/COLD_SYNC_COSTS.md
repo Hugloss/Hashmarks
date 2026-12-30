@@ -253,3 +253,53 @@ check found zero rule findings, excess complexity or oversized files.
 `_workspace_map_bytes` now has only its private cost-owner definition and
 caller; no caller of the former index method remains. Test-only additions
 and this report do not change the measured production code.
+
+### Integrated main smoke and final qualification
+
+The historical A/B above remains bound to its producer `99787c70`; nothing
+is reinterpreted as a measurement of the later independent optimization.
+After #769 merged, its verified main `54e5b097169dc273989703aae2132d7954fc8930`
+(tree `4a2fce4385d17f8bcbec3f9c40efa41d08d38e8c`) was merged into the
+isolated candidate. Integration producer `332075a690207bac1519f89bae352ef306138e8f`,
+tree `d058cbe03464ab05ef668c0ede66b81c64c3173f`, includes the unchanged
+#689 symbol-publication nomination and projection inside the new elapsed
+span. `indexing_lifecycle.py` is 1,571 lines, below the existing cap.
+
+The existing `benchmarks/symbol_publication_skip.py --mode candidate
+--instrument --fallback` synthetic work check was run with the actual
+merged main implementation and then the integrated producer, both on two
+CPUs (32 files, 128 functions per file, 16 edits). Exact table hashes,
+fingerprints, SQL trace, parsed/reused/persisted/preserved counters and
+SQLite change totals matched in all six stages:
+
+| Stage | Identical SQL total changes | Identical exact-symbol probes |
+| --- | ---: | ---: |
+| Cold build | 39,554 | 0 |
+| Cold body edit | 34,168 | 16 |
+| Warm body edit | 34,168 | 16 |
+| Warm no-change | 18 | 0 |
+| Cold line shift | 38,280 | 0 |
+| Warm line shift | 38,280 | 0 |
+
+This is semantic and work-count parity, not a new speed comparison.
+The original #689 timing and negative controls retain their own provenance.
+The integrated public-corpus native smoke started with an empty map/cache
+and the locked provider: 1,780 indexed, 1,710 parsed, 70 reused, 1,780
+persisted, zero parse errors. Warm replay: 0 parsed/writes, 1,780 reused;
+all five measured child span categories are zero, with the remaining parent
+elapsed cost explicitly unattributed. The integrated cold and warm profiles
+match the historically instrumented candidate exactly apart from expected
+implementation/evidence identities. Fresh real CLI initial and `symbol_names`
+continuation profiles again match with/without diagnostics, including
+freshness. Native smoke wire outputs and the synthetic work receipts are
+preserved in the evidence directory above, separately from historical A/B.
+
+Before integration, full native `ty` and locked Pyright passed (the first ty
+invocation had an incorrect explicit Python path, corrected without code
+changes); full compilation, source hygiene and both runtime import orders
+passed without loading the upper engine. On the exact combined tree,
+365 focused tests passed and one existing Windows-only cache-root test was
+skipped on POSIX. Full Ruff, format (1,309 files), zero debt, full ty and
+affected Pyright passed, including architecture, docs and sdist tests. The
+final report/receipt-only update does not alter production source; required
+integrated repository CI remains the final merge gate.
