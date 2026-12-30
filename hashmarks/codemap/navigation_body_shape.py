@@ -24,6 +24,7 @@ from hashmarks.python_ast_cache import iter_python_child_nodes
 
 from .navigation_body_dump import _ENABLED as _POSITIONAL
 from .navigation_body_dump import fallback_shape, try_body_dump
+from .navigation_overlap_costs import operation
 from .structural_locality_model import body_without_docstring
 
 _MAX_NODES = 512
@@ -118,38 +119,35 @@ class _BodyNodeFacts:
 
     def enqueue(self, node: ast.AST, nodes: list[ast.AST], limit: int) -> None:
         """Observe one BFS entry and queue at most the first excess child."""
-        if (
-            type(node) is ast.Name
-            and node._fields == ("id", "ctx")
-            and hasattr(node, "id")
-            and hasattr(node, "ctx")
-        ):
-            self.identifiers.append(("Name", node.id))
-            if isinstance(node.ctx, (ast.Store, ast.Del)):
-                self.local_names[node.id] = None
-            nodes.append(node.ctx)
-        elif (
-            type(node) is ast.Constant
-            and node._fields == ("value", "kind")
-            and hasattr(node, "value")
-            and hasattr(node, "kind")
-        ):
+        if type(node) is ast.Name and node._fields == ("id", "ctx"):
+            try:
+                identifier, context = node.id, node.ctx
+            except AttributeError:
+                self._generic(node, nodes, limit)
+                return
+            self.identifiers.append(("Name", identifier))
+            if isinstance(context, (ast.Store, ast.Del)):
+                self.local_names[identifier] = None
+            nodes.append(context)
+        elif type(node) is ast.Constant and node._fields == ("value", "kind"):
             self.literals.append(node)
-        elif (
-            type(node) is ast.Attribute
-            and node._fields == ("value", "attr", "ctx")
-            and hasattr(node, "attr")
-            and hasattr(node, "value")
-            and hasattr(node, "ctx")
-        ):
-            self.identifiers.append(("Attribute", node.attr))
-            nodes.append(node.value)
+        elif type(node) is ast.Attribute and node._fields == ("value", "attr", "ctx"):
+            try:
+                attr, receiver, context = node.attr, node.value, node.ctx
+            except AttributeError:
+                self._generic(node, nodes, limit)
+                return
+            self.identifiers.append(("Attribute", attr))
+            nodes.append(receiver)
             if len(nodes) <= limit:
-                nodes.append(node.ctx)
+                nodes.append(context)
         else:
-            if node._fields is not _CHILD_ONLY.get(type(node)):
-                self.observe(node)
-            self._enqueue_children(node, nodes, limit)
+            self._generic(node, nodes, limit)
+
+    def _generic(self, node: ast.AST, nodes: list[ast.AST], limit: int) -> None:
+        if node._fields is not _CHILD_ONLY.get(type(node)):
+            self.observe(node)
+        self._enqueue_children(node, nodes, limit)
 
     @staticmethod
     def _enqueue_children(node: ast.AST, nodes: list[ast.AST], limit: int) -> None:
@@ -381,30 +379,37 @@ def observe_python_body(
     # Even removing one docstring leaves the enclosing module to count.
     if len(node.body) > max_nodes:
         return BodySyntaxObservation("node-limit", max_nodes + 1, "node-limit")
-    body = body_without_docstring(node)
-    block = ast.Module(body=body, type_ignores=[])
-    facts = _bounded_body_facts(block, max_nodes)
-    if facts.node_count > max_nodes:
-        return BodySyntaxObservation("node-limit", facts.node_count, "node-limit")
-    if not body or (len(body) == 1 and facts.node_count < _MIN_SINGLE_STATEMENT_NODES):
-        return BodySyntaxObservation("trivial", facts.node_count, "trivial")
-    inputs = _shape_inputs(node, facts, max_nodes)
+    with operation("body_facts"):
+        body = body_without_docstring(node)
+        block = ast.Module(body=body, type_ignores=[])
+        facts = _bounded_body_facts(block, max_nodes)
+        if facts.node_count > max_nodes:
+            return BodySyntaxObservation("node-limit", facts.node_count, "node-limit")
+        if not body or (
+            len(body) == 1 and facts.node_count < _MIN_SINGLE_STATEMENT_NODES
+        ):
+            return BodySyntaxObservation("trivial", facts.node_count, "trivial")
+        inputs = _shape_inputs(node, facts, max_nodes)
     try:
-        rendered = (
-            try_body_dump(block, inputs.field)
-            if isinstance(inputs, _BodyShape)
-            else None
-        )
+        with operation("body_render"):
+            rendered = (
+                try_body_dump(block, inputs.field)
+                if isinstance(inputs, _BodyShape)
+                else None
+            )
         if rendered is None:
-            text, combined = ast.dump(block), None
+            with operation("body_fallback"):
+                text, combined = ast.dump(block), None
         else:
             text, combined = rendered
-        exact = sha256(text.encode("utf-8")).digest()
-        del rendered, text
+        with operation("body_exact_hash"):
+            exact = sha256(text.encode("utf-8")).digest()
+            del rendered, text
     except (RecursionError, ValueError):
         return BodySyntaxObservation("syntax-limit", facts.node_count, "syntax-limit")
     try:
-        return _shape_observation(block, facts, exact, inputs, combined)
+        with operation("body_shape"):
+            return _shape_observation(block, facts, exact, inputs, combined)
     except (RecursionError, ValueError):
         # A shape-only bound cannot withdraw an already observed exact body.
         return BodySyntaxObservation(

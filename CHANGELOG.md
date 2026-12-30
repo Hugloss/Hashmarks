@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation diagnostics break down overlap analysis by operation. Identical samples can reuse validated groups across file limits and one-page results, and Python body rendering reuses fixed grammar labels.
+
 - Navigation keeps whole Python trees for sampled overlap files while allowing bounded receiver checks elsewhere. Python binding analysis builds line offsets on demand and reports their cost in diagnostics.
 
 - Navigation diagnostics measure SQLite execution and fetch time for symbol searches, including singleton receiver owners and batches. They also report how singleton lookups are distributed across caller searches.

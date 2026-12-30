@@ -21,6 +21,7 @@ from hashmarks.records import qualified_symbol_span
 
 from .model import allocate_symbol_occurrence, symbol_occurrence_parts
 from .navigation_body_shape import BodySyntaxObservation, observe_python_body
+from .navigation_overlap_costs import operation
 from .navigation_overlap_projection import (
     OverlapCursor,
     OverlapGroup,
@@ -72,7 +73,7 @@ class _OverlapReuse:
     observation: dict[str, object]
     families: dict[str, list[OverlapGroup]]
     binding: dict[str, object]
-    prefix: str
+    prefix: str | None
     group_digests: dict[str, list[str]]
 
 
@@ -233,25 +234,30 @@ class _Observations:
         fields: dict[tuple[ast.Module | ast.ClassDef, str], list[ast.stmt]] = (
             defaultdict(list)
         )
-        for node, owner, scope in iter_python_scoped_statements(tree):
-            occurrences.observe(node, owner)
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                bodies.append((node, owner))
-            elif isinstance(scope, (ast.Module, ast.ClassDef)) and isinstance(
-                node, (ast.Assign, ast.AnnAssign, ast.Global, ast.Nonlocal)
-            ):
-                fields[scope, owner].append(node)
+        with operation("python_statements"):
+            for node, owner, scope in iter_python_scoped_statements(tree):
+                occurrences.observe(node, owner)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    bodies.append((node, owner))
+                elif isinstance(scope, (ast.Module, ast.ClassDef)) and isinstance(
+                    node, (ast.Assign, ast.AnnAssign, ast.Global, ast.Nonlocal)
+                ):
+                    fields[scope, owner].append(node)
 
         # An earlier declaration or a scope redirect can arrive later in BFS.
-        for (_, owner), statements in fields.items():
-            self._fields(path, owner, statements)
+        with operation("python_fields"):
+            for (_, owner), statements in fields.items():
+                self._fields(path, owner, statements)
         for function, owner in bodies:
-            for parameter, value in function_defaults(function):
-                self.default(
-                    OverlapSite(path, value.lineno, parameter.arg, "parameter", owner),
-                    value,
-                )
-            target = occurrences.target(targets, owner, function)
+            with operation("python_defaults"):
+                for parameter, value in function_defaults(function):
+                    self.default(
+                        OverlapSite(
+                            path, value.lineno, parameter.arg, "parameter", owner
+                        ),
+                        value,
+                    )
+                target = occurrences.target(targets, owner, function)
             self._body(
                 OverlapSite(
                     path, function.lineno, function.name, qualname=owner, target=target
@@ -428,42 +434,47 @@ def _observe_file(
 ) -> tuple[int, str | None]:
     """Keep consumed source bytes separate from post-read qualification."""
     snapshot = facts.caller_sources.pop(path, None)
-    meta, raw = source_member_once(structure.source, path, max_bytes=remaining)
-    consumed = len(raw) if raw is not None else 0
-    if raw is None or meta.get("index_state") != "indexed":
-        return consumed, str(meta.get("reason", "unindexed"))
-    row = structure.reads.file_row(path)
-    if not row or row.get("parse_error") is not None:
-        return consumed, "syntax-unavailable"
+    with operation("source"):
+        meta, raw = source_member_once(structure.source, path, max_bytes=remaining)
+        consumed = len(raw) if raw is not None else 0
+        if raw is None or meta.get("index_state") != "indexed":
+            return consumed, str(meta.get("reason", "unindexed"))
+        row = structure.reads.file_row(path)
+        if not row or row.get("parse_error") is not None:
+            return consumed, "syntax-unavailable"
     tree = None
     if row["language"] == "python":
         try:
             # Indexed multiplicity is only a retention hint. The syntax
             # owner still checks exact admitted bytes and grammar on every hit.
-            tree = parse_python_ast(
-                raw,
-                filename=path,
-                snapshot=snapshot,
-                retain_on_miss=facts.python_digest_counts[str(row.get("file_digest"))]
-                > 1,
-            )
+            with operation("python_parse"):
+                tree = parse_python_ast(
+                    raw,
+                    filename=path,
+                    snapshot=snapshot,
+                    retain_on_miss=facts.python_digest_counts[
+                        str(row.get("file_digest"))
+                    ]
+                    > 1,
+                )
         except (ValueError, SyntaxError, RecursionError):
             return consumed, "parse-failed"
-    facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
-    # The profile may already have qualified this same indexed revision.
-    line_count = (
-        indexed_line_bound
-        if indexed_line_bound is not None
-        else indexed_line_count(
-            raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+    with operation("indexed_symbols"):
+        facts.name("file", OverlapSite(path, 1, PurePosixPath(path).stem))
+        # The profile may already have qualified this same indexed revision.
+        line_count = (
+            indexed_line_bound
+            if indexed_line_bound is not None
+            else indexed_line_count(
+                raw, line_basis=indexed_python_line_basis(row) or "physical-lf"
+            )
         )
-    )
-    targets = facts.indexed_symbols(
-        path,
-        structure.reads.symbols_for_path(path),
-        line_count=line_count,
-        language=str(row["language"]),
-    )
+        targets = facts.indexed_symbols(
+            path,
+            structure.reads.symbols_for_path(path),
+            line_count=line_count,
+            language=str(row["language"]),
+        )
     if tree is not None:
         facts.python(path, tree, targets)
     return consumed, None
@@ -607,7 +618,6 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         provider,
         tuple(sorted(syntax.items())),
         tuple(sample),
-        file_limit,
         bool(targets),
         eligible,
         first_unscanned,
@@ -623,6 +633,9 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         bounds = reused.observation["bounds"]
         assert isinstance(bounds, dict)
         bounds = bounds.copy()
+        # The exact ordered sample and lookahead already matched. The
+        # requested file bound still participates in the cursor identity.
+        bounds["files"] = file_limit
         bounds["groups_per_family"] = group_limit
         bounds["sites_per_group"] = site_limit
         bounds.pop("preview", None)
@@ -662,17 +675,18 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
         structure.reads.diagnostic_phase("navigation.overlap_analysis"),
         observe_parse_phase("overlap_analysis"),
     ):
-        rows = structure.reads.file_rows(sample)
-        # One pass over distinct paths. Avoid displacing target trees with
-        # single-use parses, but allow repeated content to share a new tree.
-        facts = _Observations(
-            caller_sources=_sample_sources(caller_sources, rows, digest_hints),
-            python_digest_counts=Counter(
-                str(row.get("file_digest"))
-                for row in rows.values()
-                if row["language"] == "python"
-            ),
-        )
+        with operation("sample_inputs"):
+            rows = structure.reads.file_rows(sample)
+            # One pass over distinct paths. Avoid displacing target trees with
+            # single-use parses, but allow repeated content to share a new tree.
+            facts = _Observations(
+                caller_sources=_sample_sources(caller_sources, rows, digest_hints),
+                python_digest_counts=Counter(
+                    str(row.get("file_digest"))
+                    for row in rows.values()
+                    if row["language"] == "python"
+                ),
+            )
         used = 0
         skipped: list[tuple[int, str]] = []
         for position, path in enumerate(sample):
@@ -716,17 +730,21 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
             "invalid_symbol_span_count": facts.invalid_symbol_span_count,
             "negative_evidence_admissible": False,
         }
-        families = {
-            "file_names": _names(facts, "file"),
-            "symbol_names": _names(facts, "symbol"),
-            "python_bodies": [
+        with operation("name_groups"):
+            families = {
+                "file_names": _names(facts, "file"),
+                "symbol_names": _names(facts, "symbol"),
+            }
+        with operation("exact_groups"):
+            families["python_bodies"] = [
                 _group(sites)
                 for sites in facts.bodies.values()
                 if len({site.path for site in sites}) > 1
-            ],
-            "python_defaults": _defaults(facts),
-            "python_body_shapes": _shapes(facts),
-        }
+            ]
+        with operation("default_groups"):
+            families["python_defaults"] = _defaults(facts)
+        with operation("shape_groups"):
+            families["python_body_shapes"] = _shapes(facts)
     binding: dict[str, object] = {
         "repository_identity": repository_identity,
         "policy": policy,
@@ -752,8 +770,15 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     prefix_token = projected.get("cursor_prefix")
     if (
         not skipped
-        and isinstance(prefix_token, str)
-        and _bounded_reuse(families, encoded_group_sizes=encoded_group_sizes)
+        and (prefix_token is None or isinstance(prefix_token, str))
+        # A complete one-page observation needs no cursor serialization.
+        # Apply the same retention caps using the direct size estimate.
+        and _bounded_reuse(
+            families,
+            encoded_group_sizes=encoded_group_sizes
+            if prefix_token is not None
+            else None,
+        )
     ):
         structure._navigation_overlap_snapshot = _OverlapReuse(
             request, observation, families, binding, prefix_token, group_digests

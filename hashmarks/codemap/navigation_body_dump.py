@@ -98,15 +98,32 @@ def _call(node: ast.Call, depth: int, field: _Field, parts: list[str]) -> object
     return "Call", callee, positional, named
 
 
+# Only grammar strings are shared, never values from an observed tree.
+_FIELD_PARTS = {
+    cls: (
+        cls.__name__,
+        cls.__name__ + "(",
+        tuple((name, name + "=", ", " + name + "=") for name in fields),
+    )
+    for cls, fields in _LAYOUTS.items()
+}
+_LEAVES = {
+    cls: (cls.__name__ + "()", (cls.__name__,))
+    for cls, fields in _LAYOUTS.items()
+    if not fields
+}
+
+
 def _fields(node: ast.AST, depth: int, field: _Field, parts: list[str]) -> object:
-    kind = type(node).__name__
-    if not node._fields:
-        parts.append(kind + "()")
-        return (kind,)
-    parts.append(kind + "(")
+    kind, opening, fields = _FIELD_PARTS[type(node)]
+    if not fields:
+        text, leaf = _LEAVES[type(node)]
+        parts.append(text)
+        return leaf
+    parts.append(opening)
     values: list[object] = [kind]
-    separator = ""
-    for name in node._fields:
+    first = True
+    for name, initial, following in fields:
         child = getattr(node, name)
         if child is None:
             if getattr(type(node), name, _UseNative) is not None:
@@ -117,8 +134,8 @@ def _fields(node: ast.AST, depth: int, field: _Field, parts: list[str]) -> objec
         if type(child) is list and not child:
             values.append((None,))
             continue
-        parts.append(separator + name + "=")
-        separator = ", "
+        parts.append(initial if first else following)
+        first = False
         if type(child) is list:
             value = _sequence(child, depth, field, parts)
         else:

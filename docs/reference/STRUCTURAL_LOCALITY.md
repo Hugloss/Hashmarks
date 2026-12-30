@@ -383,6 +383,39 @@ finding the sample, computing groups, checking retained groups and preparing
 the requested page. Evidence identity measures the final packet digest.
 These intervals omit some setup and bookkeeping.
 
+### Which operations account for overlap analysis time?
+
+Inspect `diagnostics.accepted_read.overlap_work`. Each operation reports
+`calls` and elapsed `seconds` in the accepted attempt. The table shows
+milliseconds. These separate intervals are included in
+`phase_seconds.overlap_analysis`. Their sum can be smaller than the phase
+because the enclosing loop, cleanup and bookkeeping also take time.
+Parsing is also measured in `python_parsing`. Do not add that time again.
+
+| Operation | Unit of work |
+| --- | --- |
+| `sample_inputs` | Load indexed rows and prepare exact-input reuse for one sample |
+| `source` | Admit one member and check its indexed parse status, including early skips |
+| `python_parse` | Request one module tree, including cache hits and failed parses |
+| `indexed_symbols` | Collect file name, line bounds and qualified symbol sites for one file |
+| `python_statements` | Walk one module for declarations and field candidates |
+| `python_fields` | Collect module and class defaults in one module |
+| `python_defaults` | Collect parameter defaults and check one function selector |
+| `body_facts` | Check bounded body syntax and prepare normalization inputs |
+| `body_render` | Select and attempt combined exact and shape rendering for an eligible body |
+| `body_fallback` | Run the native whole-body dump when combined rendering is unavailable |
+| `body_exact_hash` | Encode and hash one exact body |
+| `body_shape` | Finalize a shape or its exclusion and any private difference keys |
+| `name_groups`, `exact_groups`, `default_groups`, `shape_groups` | Build each family across the sample |
+
+Only operations that ran appear. An empty object means no measured overlap
+analysis work, including when overlap is off or retained groups passed
+validation. Check `overlap_reused` and the separate validation and projection
+phases to distinguish those cases. The counts do not indicate completeness
+or establish that a group exists. They contain no paths, values or hashes.
+
+### Which operations account for target measurement time?
+
 To investigate a slow `target_measurement`, inspect
 `diagnostics.accepted_read.target_work`. Each entry gives the invocation
 count (`calls`) and inclusive elapsed time (`seconds`) for that stage,
@@ -1260,11 +1293,14 @@ sample, byte limits, group membership and uncertainty. To compare more files,
 change `overlap_file_limit` instead. Keep the same preview mode when following
 a cursor.
 
-A live CodeMap can reuse one bounded comparison across preview modes after
-checking every sampled source revision, the index generation, policy and
-parser identity. A different selection or preview gets a new cursor binding.
-The in-memory cache keeps derived groups and their digests. It discards them
-when validation fails. Each response has independent metadata and preview
+A live CodeMap can reuse one bounded comparison across preview modes and
+file limits when the ordered sample, eligible count and first unscanned
+path are unchanged. Reuse requires current source checks for every sampled
+member and matching generation, repository, policy, provider and parser
+identities. Skipped samples are never retained. A different selection,
+file limit or preview gets a new cursor binding. Complete one-page results
+can reuse derived groups without creating a cursor. The same group, site
+and byte caps apply. Failed validation forces a new observation. Each response has independent metadata and preview
 rows, so editing one page cannot change another.
 
 ### Public reuse by other consumers

@@ -314,12 +314,14 @@ def _artifact_rows(label: str, value: object) -> list[str]:
     ]
 
 
-def _target_work_rows(value: object) -> list[str]:
+def _target_work_rows(
+    value: object, title: str = "Target work (included, nested)"
+) -> list[str]:
     work = cast("dict[str, dict[str, float]]", value)
     if not work:
         return []
     return [
-        "Target work (included, nested)",
+        title,
         *(
             f"  {_safe(name.replace('_', ' ')):<26} {item['seconds'] * 1000:10.2f}  {item['calls']} calls"
             for name, item in work.items()
@@ -852,6 +854,7 @@ def _diagnostic_rows(value: object) -> list[str]:
         *_phase_times(read["phase_seconds"]),
         *_artifact_rows("Read", read.get("artifact_reads")),
         *_target_work_rows(read.get("target_work")),
+        *_target_work_rows(read.get("overlap_work"), "Overlap work (included)"),
         *_reconciliation_rows(read.get("reconciliation")),
         *_symbol_query_rows(read.get("store_reads")),
         *_symbol_sql_rows(read.get("symbol_sql")),
