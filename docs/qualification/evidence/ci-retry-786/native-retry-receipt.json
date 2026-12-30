@@ -1,0 +1,283 @@
+{
+  "schema": "hashmarks.development-ci-retry-evidence.v1",
+  "scope": "Public GitHub Actions artifact transport only; no external model, private payload or production execution claim.",
+  "historical": {
+    "run_id": 52832802326,
+    "run_url": "https://github.com/Hugloss/Hashmarks/actions/runs/52832802326",
+    "head_sha": "44f10ec8b977cb100c2796b86706b14561511a85",
+    "actual_checkout_sha": "9d244ed52c4bf3c6de1f028f94bd873679bacae6",
+    "source_plan_artifact": {
+      "id": 18273458664,
+      "name": "hashmarks-full-shards-52832802326-1",
+      "archive_sha256": "655529ad1dbef66ec28d8d996064bce41bc0aa23fb16d8580320e4ada1f2ef79",
+      "summary_file": "original-admission.json"
+    },
+    "attempt1": {
+      "admission_job": 163546511334,
+      "admission_started": "2026-12-30T20:22:54Z",
+      "admission_completed": "2026-12-30T20:23:30Z",
+      "failed_job": 163546921635,
+      "failure": "FAILED tests/test_codemap_watcher.py::test_codemap_watcher_keeps_map_hot_without_identity_daemon - Failed: CodeMap watcher did not become ready (returncode=None)",
+      "qualification": "first attempt successfully retrieved and bound manifest; ordinary pytest succeeded; singleton watcher readiness failure remains unchanged"
+    },
+    "attempt2": {
+      "admission_job_record": 163551725825,
+      "admission_started": "2026-12-30T20:22:54Z",
+      "admission_completed": "2026-12-30T20:23:30Z",
+      "failed_job": 163551646829,
+      "requested_name": "hashmarks-full-shards-52832802326-2",
+      "failure": "Unable to download artifact(s): Artifact not found for name: hashmarks-full-shards-52832802326-2",
+      "qualification": "manifest reconstruction, ordinary pytest and singleton execution were skipped; no second watcher test result"
+    },
+    "note": "Actual historical manifest archive retrieved via GitHub artifact API; exact archive digest matches metadata; plan and complete collection identity independently recomputed. Source run metadata names PR head; native plan binds actual checked-out PR merge commit."
+  },
+  "control": {
+    "purpose": "Bounded branch-only native Actions control using same upload/download pinned actions, actual prerequisite output and same guard. Not the production full suite.",
+    "branch": "dot/issue-786-native-retry-control-20261230",
+    "head_sha": "e1bf821ffddc3a41a807015b2b753fc846b08c5a",
+    "workflow_blob": "18302bab7eb4ab19cfbf518767f384d8e513b356",
+    "workflow_copy": "native-artifact-retry-control.yml.txt",
+    "run_id": 52838222153,
+    "run_url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153",
+    "artifact": {
+      "id": 18275244375,
+      "name": "hashmarks-full-shards-52838222153-1",
+      "archive_digest": "sha256:060c81f8bcb2da0a07b810e9077137a98ddbef9f5637bb8af818e1e0fa0029e1",
+      "size": 363,
+      "remaining_artifact_count": 1
+    },
+    "synthetic_plan": {
+      "run_id": "52838222153",
+      "candidate_sha": "e1bf821ffddc3a41a807015b2b753fc846b08c5a",
+      "admission_attempt": "1",
+      "native_nodeids": [
+        "tests/test_synthetic.py::test_kept"
+      ],
+      "plan_identity": "sha256:6ec884eed99eb4dbafea22fe7d3bca663c0f548f237f24c05b20a80289addcac"
+    },
+    "attempt1": {
+      "status": "failure",
+      "jobs": [
+        {
+          "name": "fast-gate",
+          "id": 163564868500,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163564868500",
+          "started_at": "2026-12-30T20:55:44Z",
+          "completed_at": "2026-12-30T20:55:47Z",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Admit one synthetic plan",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve native full-suite membership",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "consumer",
+          "id": 163564945667,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163564945667",
+          "started_at": "2026-12-30T20:55:54Z",
+          "completed_at": "2026-12-30T20:55:58Z",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require admitted full-suite artifact identity",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retrieve committed-sha-bound native collection",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reject artifact from different run",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reject missing artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prove immutable original admitted plan and rejected lookups",
+              "conclusion": "success"
+            },
+            {
+              "name": "Deliberate first-attempt control rejection",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "convergence",
+          "id": 163565047405,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163565047405",
+          "started_at": "2026-12-30T20:56:04Z",
+          "completed_at": "2026-12-30T20:56:06Z",
+          "conclusion": "failure",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require both proof stages",
+              "conclusion": "failure"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "consumer_verified": "VERIFIED artifact 18275244375 origin-attempt 1 consumer-attempt 1 identity sha256:6ec884eed99eb4dbafea22fe7d3bca663c0f548f237f24c05b20a80289addcac",
+      "expected_failure": "Expected synthetic first-attempt rejection; retry this failed job only",
+      "exit_code": 42
+    },
+    "attempt2": {
+      "status": "success",
+      "retry": "rerun failed jobs only; successful admission start/complete times exactly unchanged; dependent convergence reran",
+      "jobs": [
+        {
+          "name": "consumer",
+          "id": 163565405595,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163565405595",
+          "started_at": "2026-12-30T20:56:43Z",
+          "completed_at": "2026-12-30T20:56:49Z",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require admitted full-suite artifact identity",
+              "conclusion": "success"
+            },
+            {
+              "name": "Retrieve committed-sha-bound native collection",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reject artifact from different run",
+              "conclusion": "success"
+            },
+            {
+              "name": "Reject missing artifact",
+              "conclusion": "success"
+            },
+            {
+              "name": "Prove immutable original admitted plan and rejected lookups",
+              "conclusion": "success"
+            },
+            {
+              "name": "Deliberate first-attempt control rejection",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "fast-gate",
+          "id": 163565466222,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163565466222",
+          "started_at": "2026-12-30T20:55:44Z",
+          "completed_at": "2026-12-30T20:55:47Z",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Admit one synthetic plan",
+              "conclusion": "success"
+            },
+            {
+              "name": "Preserve native full-suite membership",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        },
+        {
+          "name": "convergence",
+          "id": 163565510527,
+          "url": "https://github.com/Hugloss/Hashmarks/actions/runs/52838222153/job/163565510527",
+          "started_at": "2026-12-30T20:56:56Z",
+          "completed_at": "2026-12-30T20:56:58Z",
+          "conclusion": "success",
+          "steps": [
+            {
+              "name": "Set up job",
+              "conclusion": "success"
+            },
+            {
+              "name": "Require both proof stages",
+              "conclusion": "success"
+            },
+            {
+              "name": "Complete job",
+              "conclusion": "success"
+            }
+          ]
+        }
+      ],
+      "consumer_verified": "VERIFIED artifact 18275244375 origin-attempt 1 consumer-attempt 2 identity sha256:6ec884eed99eb4dbafea22fe7d3bca663c0f548f237f24c05b20a80289addcac"
+    },
+    "negative_lookups": {
+      "foreign_prior_run": 18273458664,
+      "missing_id": 1,
+      "both_attempts": "Both requested IDs failed with None of the provided artifact IDs were found; control asserts step outcomes, no artifact from those requests downloaded."
+    },
+    "constraints": "No heavy workflow on isolated branch (existing heavy CI only main push, pull_request, merge_group); one plan artifact, no full suite run on isolated branch; no subsequent retries."
+  },
+  "local": {
+    "base": "69092b5f72680ada01791945e9f81b33ac809722",
+    "python": "3.12.16",
+    "cpu_count": 2,
+    "baseline_control": {
+      "result": "expected-failure",
+      "test": "tests/test_ci_full_shards.py::test_workflow_downloads_only_the_admitted_upload_identity",
+      "reason": "Original workflow has no full_shard_artifact upload step ID, so no successful prerequisite output to retain."
+    },
+    "affected_tests": {
+      "passed": 75,
+      "failed": 0,
+      "skipped": 0,
+      "wall_seconds": 7.03,
+      "paths": [
+        "tests/test_ci_full_shards.py",
+        "tests/test_ci_verification.py",
+        "tests/test_workflow_supply_chain.py",
+        "tests/test_publication_docs.py"
+      ]
+    },
+    "limitations": "Synthetic selective retry verifies host proof transport, not production 11,326-member execution. Final production CI qualification separately required."
+  }
+}
