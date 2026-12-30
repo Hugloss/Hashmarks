@@ -5,7 +5,7 @@ For the child instrumentation, public CLI main still handles the actual request.
 No profiler timers enter product packets; existing DecisionScope records are
 collected only when its actual outer read session requests diagnostics.
 """
-import asyncio, contextlib, functools, hashlib, json, os, resource, subprocess, sys, threading, time
+import asyncio, contextlib, functools, hashlib, json, os, resource, sqlite3, subprocess, sys, threading, time
 from pathlib import Path
 from importlib.metadata import version
 
@@ -26,6 +26,7 @@ def install_probe(log):
  from hashmarks.codemap.task_freshness import TaskFreshnessMixin
  from hashmarks.codemap.task_entry_points import TaskEntryPointsMixin
  from hashmarks.codemap.task_retrieval import TaskRetrievalMixin
+ from hashmarks.codemap.find_engine import RepositorySearch
  from hashmarks.codemap.ownership_nomination import OwnershipNominationMixin
  from hashmarks.codemap.task_action_projection import TaskActionProjectionMixin
  from hashmarks.codemap.evidence_packet import TaskEvidencePacketMixin
@@ -34,11 +35,11 @@ def install_probe(log):
  from hashmarks.codemap import task_evidence_initial
  from hashmarks import repository_cli,mcp_surface,mcp_server
  from hashmarks.mcp_surface import HashmarksMcpSurface
- local=threading.local(); records=[];diagnostics=[]; counter=0; base=time.perf_counter_ns();lock=threading.Lock()
+ local=threading.local(); records=[];decision_receipts=[]; counter=0; base=time.perf_counter_ns();lock=threading.Lock()
  def emit():
   # Snapshot outside timed spans, only after returned native boundaries.
   with lock:
-   write(log,{'spans':list(records),'decision_sessions':list(diagnostics)})
+   write(log,{'spans':list(records),'decision_sessions':list(decision_receipts)})
  def patch(obj,name,category,*,flush=False):
   nonlocal counter
   orig=getattr(obj,name);qualified=f'{getattr(obj,"__name__",type(obj).__name__)}.{name}'
@@ -79,10 +80,13 @@ def install_probe(log):
   if outer:
    rec=self.diagnostics()
    if rec is not None:
-    with lock:diagnostics.append({'decision':rec,'source_reads':source})
+    with lock:decision_receipts.append({'decision':rec,'source_reads':source})
  DecisionScope.session=session
  # These are existing owners rather than a second retrieval/selection path.
  for obj,name,cat in [(RepositoryIndex,'sync','sync'),(RepositoryIndex,'ensure_ready','readiness'),(TaskFreshnessMixin,'prepare','freshness'),(TaskEntryPointsMixin,'_task_observation','retrieval'),(TaskRetrievalMixin,'observe_task','retrieval'),(TaskRetrievalMixin,'_find_task_evidence_impl','retrieval'),(TaskEvidenceRetrievalMixin,'_task_evidence_attach_retrieval_supplements','retrieval'),(OwnershipNominationMixin,'observe_candidates','ownership'),(OwnershipNominationMixin,'nominate','ownership'),(OwnershipNominationMixin,'qualify','qualification'),(TaskActionProjectionMixin,'action_map','ownership'),(TaskActionProjectionMixin,'_task_action_projection_choices','qualification'),(TaskActionProjectionMixin,'_task_action_projection_result','projection'),(TaskEvidencePacketMixin,'_task_evidence_attach_test_matches','qualification'),(TaskEvidencePacketMixin,'_task_evidence_attach_lifecycle','qualification'),(TaskEvidencePacketMixin,'_task_evidence_attach_owner_source','qualification'),(TaskEvidencePacketMixin,'_task_evidence_attach_provenance','qualification'),(TaskEvidenceScopedMethodMixin,'_task_evidence_attach_scip_discovery','qualification'),(TaskEvidencePacketMixin,'_task_evidence_finalize_packet','encoding'),(TaskEvidencePacketMixin,'evidence','unclassified')]:patch(obj,name,cat)
+ for name in ('_task_find_sequences',):patch(TaskRetrievalMixin,name,'retrieval')
+ for name in ('_find_evidence','_find_compose','_find_add_lexical_candidates','_find_add_caller_candidates','_find_add_semantic_candidates','_find_add_native_candidates','_find_add_path_candidates','_find_rank_candidates'):patch(RepositorySearch,name,'retrieval')
+ for name in ('_task_evidence_natural_retrieval_supplements','_task_evidence_lexical_supplement','_task_evidence_context_supplement'):patch(TaskEvidenceRetrievalMixin,name,'retrieval')
  patch(task_evidence_initial,'initial_response','encoding');patch(mcp_surface,'initial_response','encoding');patch(HashmarksMcpSurface,'_retain_baseline','encoding');patch(HashmarksMcpSurface,'task_evidence','unclassified',flush=True);patch(repository_cli,'_print_operation','projection',flush=True);patch(mcp_server,'_task_evidence_tool_result','projection',flush=True)
  return emit
 
@@ -117,7 +121,7 @@ def cli_run():
 async def mcp_run():
  from mcp import ClientSession,StdioServerParameters
  from mcp.client.stdio import stdio_client
- log=run/'mcp-probe.json';cmd=command(['mcp'],log);params=StdioServerParameters(command=cmd[0],args=cmd[1:],env=env)
+ session_cpu_before=resource.getrusage(resource.RUSAGE_CHILDREN);log=run/'mcp-probe.json';cmd=command(['mcp'],log);params=StdioServerParameters(command=cmd[0],args=cmd[1:],env=env)
  with (run/'mcp.stderr').open('w',encoding='utf-8') as err:
   async with stdio_client(params,errlog=err) as (read,write_stream),ClientSession(read,write_stream) as client:
    init=await client.initialize();tools=(await client.list_tools()).tools;assert 'task_evidence' in {x.name for x in tools};meta['server_version']=init.server_info.version
@@ -125,8 +129,10 @@ async def mcp_run():
     pre=conditions();args={'task':TASK,**BOUNDS};
     if mode=='default':args['result_mode']='default'
     start=time.perf_counter();reply=await client.call_tool('task_evidence',args);wall=time.perf_counter()-start;assert not reply.is_error and reply.structured_content is not None;raw=reply.model_dump_json(by_alias=True,exclude_none=True).encode();(run/(name+'.sdk.json')).write_bytes(raw);receipt(name,mode,wall,None,reply.structured_content,raw,{'conditions_before':pre,'conditions_after':conditions(),'arguments':args,'sdk_text_bytes':sum(len(x.text.encode()) for x in reply.content if hasattr(x,'text'))})
- write(run/'meta.json',meta)
+ session_cpu_after=resource.getrusage(resource.RUSAGE_CHILDREN);meta['session_child_cpu_seconds']=session_cpu_after.ru_utime+session_cpu_after.ru_stime-session_cpu_before.ru_utime-session_cpu_before.ru_stime;write(run/'meta.json',meta)
 
 if channel=='cli':cli_run()
 else:asyncio.run(mcp_run())
+with sqlite3.connect(f'file:{state / "codemap.sqlite3"}?mode=ro&immutable=1',uri=True) as db:meta['final_map_inventory']={'files':db.execute('select count(*) from file_map').fetchone()[0],'parse_errors':db.execute('select count(*) from file_map where parse_error is not null').fetchone()[0]}
+write(run/'meta.json',meta)
 assert not git(corpus,'status','--porcelain','--ignored','--untracked-files=all')
