@@ -1,0 +1,30 @@
+{
+  "scope": "Exact integrated product package and actual local host handoff; no ChatGPT registration, model visibility, agent adoption, provider token or remote tunnel claim.",
+  "independent_schema_review": {
+    "initial_development_catalog_mutations_accepted": ["query enum added", "query maxLength=1", "limit outer maximum=1", "presentation type=boolean"],
+    "subsequent_review_mutation_accepted": "readOnlyHint integer 1 aliased to True by shared default annotation comparison",
+    "fix": "Optional v2 identity binds exact semantic input/output schema from shared declarations, preserving descriptions and property names and ignoring only cosmetic schema title. Compare semantic JSON, not Python equality, and exact raw annotation values including types. Reject schema constraints/relaxations, foreign annotations and identical drift in both independent optional-only and mixed observations. Ordinary default/legacy qualification unchanged.",
+    "independent_final_replay_rejected": ["query enum", "query maxLength", "limit outer maximum", "presentation boolean type", "depth boolean minimum", "output additionalProperties false", "extra property named title", "readOnlyHint integer", "unknown annotation hint"],
+    "independent_legacy_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+    "review_outcome": "No remaining concrete schema blocker; independent actual optional-only/mixed projected handoff and legacy full/selected/query receipts exact. No agent efficacy or host registration inferred."
+  },
+  "native_stderr_order_regression": {
+    "prior_handoff_behavior": "SDK stdio_client(params) uses import-time sys.stderr default. If a prior capsys test imports MCP, SDK retains CaptureIO (no usable child fileno), so actual handoff initialization fails before launching.",
+    "initial_python_3_14_11_reverse_suite": "59 passed, 1 failed: test_native_handoff_observes_project_stdio_catalog; io.UnsupportedOperation: fileno, wrapped HostGateError. Non-canonical venv path also emitted sys.prefix RuntimeWarning; reruns use canonical interpreter spelling without following the venv symlink.",
+    "initial_python_3_11_18_reverse_pair": "1 passed, 1 failed: same existing actual handoff test and HostGateError fileno",
+    "exact_order": ["test_mcp_optional_test_navigation.py::test_optional_native_sdk_parity_and_bounds", "test_chatgpt_secure_mcp_tunnel_handoff.py::test_native_handoff_observes_project_stdio_catalog"],
+    "correction": "Bind current sys.stderr as explicit errlog for each actual stdio launch. Native handoff test wraps real SDK call and asserts current stream identity and valid fileno. No logging suppression or test relaxation.",
+    "final_reverse_pair_python_3_11_18": "2 passed",
+    "final_reverse_pair_python_3_14_11": "2 passed",
+    "final_forward_pair_python_3_14_11": "2 passed",
+    "final_full_forward_order_python_3_11_18": "88 passed (handoff + optional transport)",
+    "final_full_reverse_order_python_3_14_11": "88 passed (optional transport + handoff)",
+    "native_package_tree_unchanged_after_script_only_fix": "6fdd99a950f783b19d1358a128d0a13d6e80bd73"
+  },
+  "affected_qualification": {
+    "pre_script_only_fix_broad_python_3_11_18": "195 passed: actual CLI/SDK native and handoff, catalog/operation/readiness/launch, ordered test navigation, presentation, docs/publication/sdist. Script-only correction separately reruns affected handoff rings above; package tree identical.",
+    "final_python_3_11_and_3_14_native_package_source_hashes": "320/320 Python source files each exactly equal to tracked source",
+    "full_ty": "pass",
+    "affected_pyright": "0 errors, 0 warnings, 0 informations"
+  }
+}

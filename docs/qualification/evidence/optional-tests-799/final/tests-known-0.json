@@ -1,0 +1,151 @@
+{
+  "bounds": {
+    "limit": 8,
+    "max_depth": 2,
+    "symbol_candidates": 50
+  },
+  "completeness": "not-claimed",
+  "evidence": "One shortest observed reverse-file relationship per displayed test path. Import distance is limited to qualified indexed import hops, not runtime calls. Omitted, unresolved, dynamic or unobserved tests are not proven unaffected; this is not a test execution selection.",
+  "full_result_mode": "default",
+  "generation": 1,
+  "identity_generation": null,
+  "negative_evidence_admissible": false,
+  "observed_affected_file_count": 122,
+  "observed_test_count": 61,
+  "observed_test_count_scope": "within-observed-graph-and-depth",
+  "omitted_test_count": 53,
+  "query": "hashmarks/codemap/watch_continuity.py",
+  "root_scope": "exact-path-or-bounded-symbol-candidate-paths",
+  "root_test_paths": [],
+  "roots": [
+    "hashmarks/codemap/watch_continuity.py"
+  ],
+  "schema": "hashmarks.codemap-test-navigation.v1",
+  "stale": null,
+  "tests": [
+    {
+      "import_distance": 1,
+      "path": "tests/test_codemap_status_snapshot.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_codemap_status_snapshot.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 1,
+      "path": "tests/test_codemap_watcher.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_codemap_watcher.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 1,
+      "path": "tests/test_index_watch_lifecycle.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_index_watch_lifecycle.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 1,
+      "path": "tests/test_task_evidence_v5.py",
+      "relationship_distance": 1,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_task_evidence_v5.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_agent_evidence_format_study.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_agent_evidence_format_study.py",
+          "to": "hashmarks/codemap/repository_intelligence_query.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/codemap/repository_intelligence_query.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_agent_start_provenance.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_agent_start_provenance.py",
+          "to": "hashmarks/codemap/index_watch.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/codemap/index_watch.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_change_intelligence_brief.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_change_intelligence_brief.py",
+          "to": "hashmarks/codemap/repository_intelligence_query.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/codemap/repository_intelligence_query.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    },
+    {
+      "import_distance": 2,
+      "path": "tests/test_chatgpt_secure_mcp_tunnel_handoff.py",
+      "relationship_distance": 2,
+      "root": "hashmarks/codemap/watch_continuity.py",
+      "witness": [
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "tests/test_chatgpt_secure_mcp_tunnel_handoff.py",
+          "to": "hashmarks/codemap/repository_intelligence_query.py"
+        },
+        {
+          "basis": "indexed-unique-static-import",
+          "from": "hashmarks/codemap/repository_intelligence_query.py",
+          "to": "hashmarks/codemap/watch_continuity.py"
+        }
+      ]
+    }
+  ]
+}

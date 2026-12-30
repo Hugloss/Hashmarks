@@ -1,0 +1,436 @@
+[
+  {
+    "name": "tests-known-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 2.83686,
+    "bytes": 4976,
+    "sha256": "cc744d8de1b4df574e50a70d3cdfd0d484787ee5393409c218d584efc020c53d",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-root-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "tests/test_codemap_watcher.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.6373,
+    "bytes": 997,
+    "sha256": "dba6f7d63809be9bce0b720aec28bf5e86f33d938946934805b89992eb752ed1",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-full-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--result-mode",
+      "default"
+    ],
+    "elapsed_seconds": 0.72546,
+    "bytes": 9136,
+    "sha256": "2361b4f76f22889380dc6365ebddfb2a7ea4a063dc945c7c820a36810acdeee8",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-known-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.67817,
+    "bytes": 4976,
+    "sha256": "cc744d8de1b4df574e50a70d3cdfd0d484787ee5393409c218d584efc020c53d",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-root-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "tests/test_codemap_watcher.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.7995,
+    "bytes": 997,
+    "sha256": "dba6f7d63809be9bce0b720aec28bf5e86f33d938946934805b89992eb752ed1",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-full-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--result-mode",
+      "default"
+    ],
+    "elapsed_seconds": 0.82619,
+    "bytes": 9136,
+    "sha256": "2361b4f76f22889380dc6365ebddfb2a7ea4a063dc945c7c820a36810acdeee8",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "default-catalog",
+    "mode": "SDK-stdio-setup",
+    "args": [],
+    "elapsed_seconds": 1.54189,
+    "bytes": 27142,
+    "sha256": "0032552478a276fa80b12d15db1fc5c7b974ed94a4633f45013f36e69518d5f0"
+  },
+  {
+    "name": "default-tests-known-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00427,
+    "bytes": 167,
+    "sha256": "640e9e9ce16088f7cfb53cc6e76f3c342411cafdce8f00af18afa3d907417e3d",
+    "error": true,
+    "text_bytes": 19,
+    "structured_bytes": 4
+  },
+  {
+    "name": "default-tests-known-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00207,
+    "bytes": 167,
+    "sha256": "640e9e9ce16088f7cfb53cc6e76f3c342411cafdce8f00af18afa3d907417e3d",
+    "error": true,
+    "text_bytes": 19,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-catalog",
+    "mode": "SDK-stdio-setup",
+    "args": [
+      "tests"
+    ],
+    "elapsed_seconds": 1.3414,
+    "bytes": 1993,
+    "sha256": "e57e9241b837e83d9fb3fc041286f2834d7ba0fa9889133991c5f0f9b27c8a82"
+  },
+  {
+    "name": "projected-tests-known-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.21216,
+    "bytes": 7991,
+    "sha256": "172e66f5ca396eb0277e5ab2f68b91e948d5a116a240c24e2953b6c52027f0ac",
+    "error": false,
+    "text_bytes": 3766,
+    "structured_bytes": 3766
+  },
+  {
+    "name": "projected-tests-root-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "tests/test_codemap_watcher.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00443,
+    "bytes": 1977,
+    "sha256": "4a24f50960c2a573ad59258097557ed8146f8e80cf4620a078ea19badc8109d3",
+    "error": false,
+    "text_bytes": 886,
+    "structured_bytes": 886
+  },
+  {
+    "name": "projected-tests-full-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "result_mode": "default"
+      }
+    },
+    "elapsed_seconds": 0.00361,
+    "bytes": 16875,
+    "sha256": "3162a785bf8236d54e5a7cf2516e06b865bcfa7c47279a9029607c570bac9e7e",
+    "error": false,
+    "text_bytes": 8169,
+    "structured_bytes": 8169
+  },
+  {
+    "name": "projected-tests-bad-limit-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "limit": 0
+      }
+    },
+    "elapsed_seconds": 0.00226,
+    "bytes": 335,
+    "sha256": "55ad17040066e47fa963b469a3ab3183f3ee65cf9693aff2d10afa070c30ef3f",
+    "error": true,
+    "text_bytes": 171,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-bad-depth-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 0
+      }
+    },
+    "elapsed_seconds": 0.00232,
+    "bytes": 339,
+    "sha256": "f2caa5435427c46b978ef82af49de97a77fd96153165f78ac371880adce88376",
+    "error": true,
+    "text_bytes": 175,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-full-bound-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "result_mode": "default",
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00213,
+    "bytes": 342,
+    "sha256": "ba14dcf6140d009627e49e2644b720a7f11d24859118104512eb45b74eaa8d93",
+    "error": true,
+    "text_bytes": 178,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-bool-limit-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "limit": true
+      }
+    },
+    "elapsed_seconds": 0.00192,
+    "bytes": 385,
+    "sha256": "ee2d4aa8a202e62543326b057d6990d2be195fd530ebb6cc916ce33cb4d359e1",
+    "error": true,
+    "text_bytes": 234,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-unresolved-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "missing_nonexistent_symbol_here"
+      }
+    },
+    "elapsed_seconds": 0.00455,
+    "bytes": 364,
+    "sha256": "219315ccc8812a11816d631f529aef68c17a91aa8d21d2e8c9810f5bede5d45b",
+    "error": true,
+    "text_bytes": 200,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-known-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00488,
+    "bytes": 7991,
+    "sha256": "172e66f5ca396eb0277e5ab2f68b91e948d5a116a240c24e2953b6c52027f0ac",
+    "error": false,
+    "text_bytes": 3766,
+    "structured_bytes": 3766
+  },
+  {
+    "name": "projected-tests-root-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "tests/test_codemap_watcher.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00299,
+    "bytes": 1977,
+    "sha256": "4a24f50960c2a573ad59258097557ed8146f8e80cf4620a078ea19badc8109d3",
+    "error": false,
+    "text_bytes": 886,
+    "structured_bytes": 886
+  },
+  {
+    "name": "projected-tests-full-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "result_mode": "default"
+      }
+    },
+    "elapsed_seconds": 0.00288,
+    "bytes": 16875,
+    "sha256": "3162a785bf8236d54e5a7cf2516e06b865bcfa7c47279a9029607c570bac9e7e",
+    "error": false,
+    "text_bytes": 8169,
+    "structured_bytes": 8169
+  },
+  {
+    "name": "projected-tests-bad-limit-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "limit": 0
+      }
+    },
+    "elapsed_seconds": 0.00231,
+    "bytes": 335,
+    "sha256": "55ad17040066e47fa963b469a3ab3183f3ee65cf9693aff2d10afa070c30ef3f",
+    "error": true,
+    "text_bytes": 171,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-bad-depth-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 0
+      }
+    },
+    "elapsed_seconds": 0.0025,
+    "bytes": 339,
+    "sha256": "f2caa5435427c46b978ef82af49de97a77fd96153165f78ac371880adce88376",
+    "error": true,
+    "text_bytes": 175,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-full-bound-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "result_mode": "default",
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00199,
+    "bytes": 342,
+    "sha256": "ba14dcf6140d009627e49e2644b720a7f11d24859118104512eb45b74eaa8d93",
+    "error": true,
+    "text_bytes": 178,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-bool-limit-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "limit": true
+      }
+    },
+    "elapsed_seconds": 0.0023,
+    "bytes": 385,
+    "sha256": "ee2d4aa8a202e62543326b057d6990d2be195fd530ebb6cc916ce33cb4d359e1",
+    "error": true,
+    "text_bytes": 234,
+    "structured_bytes": 4
+  },
+  {
+    "name": "projected-tests-unresolved-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "missing_nonexistent_symbol_here"
+      }
+    },
+    "elapsed_seconds": 0.00302,
+    "bytes": 364,
+    "sha256": "219315ccc8812a11816d631f529aef68c17a91aa8d21d2e8c9810f5bede5d45b",
+    "error": true,
+    "text_bytes": 200,
+    "structured_bytes": 4
+  }
+]

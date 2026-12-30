@@ -118,3 +118,79 @@ The resulting projection must be explicitly installed/selected in an actual
 agent host to test discoverability. This does not establish that ChatGPT
 registers the tool or chooses it over native search; that requires an observed
 host catalog and separate paired agent runs.
+
+## Final hardening and exact installed producer
+
+After integration of #798, product pin `76244a9fbc3660714ad59bb92973598ddffec690`
+(tree `bf19bda1dcb9b267064030d41a26ed4ddc2509d6`) hardened the optional
+projection identity and handoff against independently reproduced schema drift.
+An observed optional-only schema cannot by itself prove conformance: a mixed
+projection and its independent optional reference could carry the same false
+restriction. The review found that extra query enum/maxLength restrictions,
+outer limit maximum and presentation boolean types were incorrectly admitted
+by the initial development qualifier. The final v2 descriptor binds exact
+semantic input/output schema (types, bounds, enum, default, descriptions,
+properties) and annotations from the shared declaration. Actual SDK titles
+are cosmetic; remove only titles at schema nodes, not a property named title.
+No unknown constraints or relaxations are discarded. The optional qualifier
+compares semantic JSON values including boolean versus integer annotation
+types. Review independently replayed and confirmed rejection of all nine
+schema/annotation drifts. Exact required field/bounds and raw selected-row
+comparisons remain separate, complementary controls. The default 15 catalog
+identity and previously selected v1 receipts remain unchanged.
+
+Final native setup on the same public preindexed state recorded 1.54189s
+default catalog startup/listing and 1.3414s optional-only startup/listing.
+The final installed bounded `tests` actual SDK request took 0.21216s first,
+0.00488s repeated (7,991 serialized result bytes); root test 0.00443/0.00299s,
+legacy full 0.00361/0.00288s. Final native CLI bounded query took 2.83686s
+first, 0.67817s repeated; preserve the adverse first observation rather than
+claiming universal speed. Six baseline/early development/final native CLI
+packets remain byte-identical; all six final native SDK structured and JSON
+text mirrors are object-identical. All ten final native invalid/unresolved
+requests reject with no structured evidence. The default catalog hash remains
+`0032552478a276fa80b12d15db1fc5c7b974ed94a4633f45013f36e69518d5f0`.
+Synthetic actual controls preserve exact literal leading-space filenames,
+blank/denied/unknown input, excluded test paths, ambiguous relative import
+witness with import distance null, and no completeness or negative claim.
+
+Minimum Python3.11.18 broad affected native/contract/docs suite passed
+195 checks at the package pin. Latest Python3.14.11 reversed test order
+revealed a pre-existing SDK import-time stderr capture hazard in handoff
+(`fileno` failure before native process launch, reproduced at both versions).
+The script-only fix explicitly passes current live `sys.stderr` into official
+SDK stdio per launch, strengthening the actual native test to assert the live
+descriptor. The fixed product/handoff checkpoint is
+`bc3b5d275c054fc2c248b5c9ae5e548cb9ed3561` (tree
+`892414f54b11996c8cdd6b543120f8d72a297f86`). Its package tree
+`6fdd99a950f783b19d1358a128d0a13d6e80bd73` is **exactly unchanged** from
+76244a9, so the pinned final native measurement is still valid. Actual
+installed noneditable 320/320 Python package source hashes match that tree
+on each Python version; full file manifest is retained, no replay of model
+work. Both exact previously failing reversed pairs pass 2/2; full final
+handoff+optional test rings pass 88/88 on each interpreter (3.11 forward,
+3.14 reverse) and latest forward pair 2/2. Full ty and affected Pyright clean.
+See [runtime and independent review controls](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/optional-tests-799/final/runtime-and-review-controls.json).
+
+The actual existing `make mcp-chatgpt-handoff` runs against the corrected
+checkpoint. Full, five-selected, and query-restricted v1 observations and
+receipt keys/schema, canonical identity, authority and projected identity are
+exactly equal to preserved #798 actual catalogs (27,410 / 9,834 / 4,020
+compact bytes). Setup latencies 3.47951 / 4.75043 / 4.89827 seconds,
+respectively. Explicit optional-only v2 and mixed native find/source/tests
+v2 handoffs are READY with independent canonical15/optional1/selected
+observations. Selected `tests` row equals its complete separately observed
+optional-only counterpart. The observed one-tool/mixed catalogs are 2,051
+and 5,613 compact bytes, respectively; setup 6.32983/5.96111 seconds. The
+actual source-managed Make handoff imports the exact source-root identity
+and gives the same mixed catalog bytes in 8.04107 seconds. All six launches
+had zero stderr bytes. The one additional optional-only observation occurs
+once during handoff, not in ordinary coding requests. The stored summaries
+retain actual semantic observation objects verbatim and SHA-256/size of
+private-path-bearing raw receipts without publishing those raw paths. The
+reproducible [Make probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/optional-tests-799/make-handoff-probe.py.txt)
+uses the actual supported Make target and compares against the #798 receipts.
+An independent reviewer confirmed optional-only/mixed READY, prior full and
+selected identities exactly preserved, and raw same-foreign-row mutation
+controls fail closed. No tunnel is created or contacted, no external host
+registration/model visibility inferred, and no agent/token preference claim.
