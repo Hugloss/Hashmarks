@@ -456,6 +456,12 @@ def _receiver_rows(inputs: Mapping[str, object]) -> list[str]:
 def _parse_origin_rows(parsing: Mapping[str, object]) -> list[str]:
     inputs = cast("dict[str,object]", parsing.get("inputs") or {})
     rows = _volume_rows("Parse misses by request", inputs.get("by_origin"))
+    rows.extend(_volume_rows("Overlap parse misses", inputs.get("overlap_misses")))
+    indexed = cast("dict[str, int]", inputs.get("overlap_indexed_only") or {})
+    if indexed.get("files"):
+        rows.append(
+            f"  Overlap from index only  {indexed['files']} files  {indexed['bytes']} bytes"
+        )
     rows.extend(_receiver_rows(inputs))
     if parsing.get("computed_receiver_proofs"):
         rows.append(

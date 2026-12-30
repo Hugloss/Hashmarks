@@ -392,10 +392,27 @@ milliseconds. These separate intervals are included in
 because the enclosing loop, cleanup and bookkeeping also take time.
 Parsing is also measured in `python_parsing`. Do not add that time again.
 
+Within the accepted read, `python_parsing.inputs.overlap_misses` breaks down
+the `by_origin.overlap` misses, input bytes and parser seconds. Each miss
+counts once. `function` means an indexed function or method needs body and
+parameter inspection. `assignment` means an equals sign could not be ruled
+out as a default. `unproven` covers other fallbacks, including empty inputs,
+inputs above 64 KiB, possible declarations and unqualified parser artifacts.
+These are reasons to inspect syntax, not counts of confirmed defaults.
+
+`overlap_indexed_only` reports files and live bytes handled without a tree
+request, including potential cache hits. The member still consumes its byte
+budget. A successful current Python artifact must match the admitted revision.
+The live source must contain no `def` substring and every `=` must be covered
+by a distinct indexed plain binding with a non-uppercase ASCII name. Class
+fields, annotations with values and chained assignments require a tree.
+File and symbol observations use the same qualified rows in either case.
+
 | Operation | Unit of work |
 | --- | --- |
 | `sample_inputs` | Load indexed rows and prepare exact-input reuse for one sample |
 | `source` | Admit one member and check its indexed parse status, including early skips |
+| `syntax_check` | Load symbol rows once per file and check Python tree requirements |
 | `python_parse` | Request one module tree, including cache hits and failed parses |
 | `indexed_symbols` | Collect file name, line bounds and qualified symbol sites for one file |
 | `python_statements` | Walk one module for declarations and field candidates |

@@ -11,6 +11,9 @@ if TYPE_CHECKING:
     import ast
 
 ParseOrigin = Literal[
+    "overlap_function",
+    "overlap_assignment",
+    "overlap_unproven",
     "reverse_alias",
     "forwarding",
     "computed_receiver",
@@ -162,6 +165,9 @@ class ParseInputs:
     def __init__(self) -> None:
         self._seen: set[tuple[str, bytes]] = set()
         self.origin: ParseOrigin | None = None
+        self.overlap_misses: dict[str, _Volume] = {}
+        self.indexed_only_files = 0
+        self.indexed_only_bytes = 0
         self.origins: dict[str, _Volume] = {}
         self.computed_receiver_proofs = 0
         self.fallback: ReceiverFallback = "outside_caller_group"
@@ -234,6 +240,12 @@ class ParseInputs:
         if origin == "call_resolution":
             self.classify("unresolved")
             self.receiver = size, elapsed_ns, self.fallback
+        if origin.startswith("overlap_"):
+            reason = origin.removeprefix("overlap_")
+            if reason not in self.overlap_misses:
+                self.overlap_misses[reason] = _Volume()
+            self.overlap_misses[reason].add(size, elapsed_ns)
+            origin = "overlap"
         if origin not in self.origins:
             self.origins[origin] = _Volume()
         self.origins[origin].add(size, elapsed_ns)
@@ -281,7 +293,7 @@ class ParseInputs:
         self._trees.clear()
 
     def record(self) -> dict[str, object]:
-        if not self.phases:
+        if not self.phases and not self.indexed_only_files:
             return {}
         self.classify("unresolved")
         exports = self.exports.record()
@@ -309,6 +321,13 @@ class ParseInputs:
             "large_proofs": self.large_proofs,
             "group_proofs": self.group_proofs,
             "function_proofs": dict(sorted(self.function_proofs.items())),
+            "overlap_misses": {
+                k: v.record() for k, v in sorted(self.overlap_misses.items())
+            },
+            "overlap_indexed_only": {
+                "files": self.indexed_only_files,
+                "bytes": self.indexed_only_bytes,
+            },
             "by_origin": {
                 name: row.record() for name, row in sorted(self.origins.items())
             },
