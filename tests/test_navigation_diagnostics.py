@@ -18,6 +18,7 @@ from test_navigation_target_reuse import _fixture
 from test_structural_locality import _codemap, _write
 
 from hashmarks.cli import main
+from hashmarks.codemap import CodeMap
 from hashmarks.navigation_table import navigation_table
 
 
@@ -110,6 +111,67 @@ def test_diagnostics_surface_reuse_and_sync_economics(tmp_path: Path) -> None:
             "parse_errors",
             "surfaces",
         } <= sync.keys()
+
+
+def test_index_reconciliation_subspans_preserve_evidence_and_parse_coverage(
+    tmp_path: Path,
+) -> None:
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    (repo / "good.py").write_text("def owner():\n    return 1\n")
+    (repo / "broken.py").write_text("def broken(:\n    return 1\n")
+    artifact_db = tmp_path / "artifacts.sqlite3"
+    phases = {
+        "artifact_lookup",
+        "source_read",
+        "parse",
+        "artifact_write",
+        "map_projection_write",
+        "unattributed",
+    }
+
+    def recorded(
+        packet: dict[str, object],
+    ) -> tuple[dict[str, object], dict[str, int | float]]:
+        sync = assert_object(assert_object(packet["diagnostics"])["sync"])
+        work = assert_object(sync["file_reconciliation_work_seconds"])
+        assert set(work) == phases
+        measured = {key: assert_number(value) for key, value in work.items()}
+        parent = assert_number(
+            assert_object(sync["phase_seconds"])["file_reconciliation"]
+        )
+        assert all(value >= 0 for value in measured.values())
+        assert sum(measured.values()) == pytest.approx(parent)
+        assert sync["parse_errors"] == 1
+        assert sync["parse_error_causes"] == {"syntax": 1}
+        return sync, measured
+
+    with CodeMap(repo, state_dir=tmp_path / "cold", artifact_db=artifact_db) as cm:
+        profile = cm.structure.navigation_profile
+        first = profile(targets=["good.py::owner"], result_mode="diagnostics")
+        sync, cold = recorded(first)
+        assert sync["parsed_artifacts"] == sync["persisted_file_writes"] == 2
+        assert all(cold[key] > 0 for key in phases - {"unattributed"})
+        normal = profile(targets=["good.py::owner"])
+        assert first["profile"] == normal
+        warm = profile(targets=["good.py::owner"], result_mode="diagnostics")
+        sync, work = recorded(warm)
+        assert warm["profile"] == normal
+        assert sync["parsed_artifacts"] == sync["persisted_file_writes"] == 0
+        assert all(work[key] == 0 for key in phases - {"unattributed"})
+
+    with CodeMap(repo, state_dir=tmp_path / "new-map", artifact_db=artifact_db) as cm:
+        packet = cm.structure.navigation_profile(
+            targets=["good.py::owner"], result_mode="diagnostics"
+        )
+        sync, work = recorded(packet)
+        assert sync["parsed_artifacts"] == 0
+        assert sync["reused_artifacts"] == sync["persisted_file_writes"] == 2
+        assert work["artifact_lookup"] > 0 and work["map_projection_write"] > 0
+        assert work["source_read"] == work["parse"] == work["artifact_write"] == 0
+        assert packet["profile"] == cm.structure.navigation_profile(
+            targets=["good.py::owner"]
+        )
 
 
 def test_each_qualified_source_is_parsed_once_per_read_scope(

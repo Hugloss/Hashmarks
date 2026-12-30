@@ -227,6 +227,7 @@ class _SyncIndexState:
     digest_seconds: float = 0.0
     reuse_row_seconds: float = 0.0
     reconciliation_seconds: float = 0.0
+    reconciliation_work_seconds: dict[str, float] = field(default_factory=dict)
     derived_changed: int = 0
     derived_preserved: int = 0
     semantic_shields: int = 0

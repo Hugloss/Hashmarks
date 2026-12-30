@@ -1,0 +1,144 @@
+"""Outside-checkout driver for native Hashmarks cold-sync receipts.
+
+Run with the selected producer's venv Python and taskset -c CPU1,CPU2.
+Arguments: PRODUCER CORPUS RECEIPT_ROOT LABEL (variants|profile|parity).
+All mutable state and cache directories must be outside the observed corpus.
+"""
+import hashlib
+import json
+import os
+import resource
+import shutil
+import sqlite3
+import subprocess
+import sys
+import time
+from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
+
+producer, corpus, root = (Path(arg).resolve() for arg in sys.argv[1:4])
+label, mode = sys.argv[4:6]
+exe = str(Path(sys.executable).with_name("hashmarks"))
+target = "hashmarks/codemap/git_observation.py::git_base_identity"
+assert root != corpus and not root.is_relative_to(corpus)
+assert root != producer and not root.is_relative_to(producer)
+assert len(os.sched_getaffinity(0)) == 2
+root.mkdir(parents=True, exist_ok=True)
+
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(repo, *args):
+    return subprocess.check_output(["git", "-C", str(repo), *args], text=True).strip()
+
+
+def package(name):
+    try:
+        return version(name)
+    except PackageNotFoundError:
+        return None
+
+
+def conditions():
+    return {"affinity": sorted(os.sched_getaffinity(0)), "load_average": list(os.getloadavg())}
+
+
+def write(name, data):
+    path = root / (name + ".json")
+    assert not path.exists(), path.name
+    path.write_text(json.dumps(data, sort_keys=True, indent=2) + "\n")
+
+
+def native(name, state, cache, args):
+    state, cache = root / state, root / cache
+    env = {**os.environ, "XDG_CACHE_HOME": str(cache), "HASHMARKS_NO_UPDATE_CHECK": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+    cmd = [exe, "--workspace", str(corpus), "--state-dir", str(state), "--timeout", "300", *args]
+    before = conditions()
+    started = time.perf_counter()
+    usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    p = subprocess.run(cmd, cwd=producer, env=env, capture_output=True, timeout=600)
+    elapsed = time.perf_counter() - started
+    end_usage = resource.getrusage(resource.RUSAGE_CHILDREN)
+    after = conditions()
+    packet = json.loads(p.stdout) if p.returncode == 0 else None
+    result = {"command": args, "returncode": p.returncode, "wall_seconds": elapsed,
+              "child_cpu_seconds": end_usage.ru_utime + end_usage.ru_stime - usage.ru_utime - usage.ru_stime,
+              "cpu_before": before, "cpu_after": after, "stdout_sha256": hashlib.sha256(p.stdout).hexdigest(),
+              "packet": packet}
+    (root / (name + ".stdout")).write_bytes(p.stdout)
+    (root / (name + ".stderr")).write_bytes(p.stderr)
+    write(name, result)
+    assert p.returncode == 0, name
+    print(name, round(elapsed, 3), round(result["child_cpu_seconds"], 3), flush=True)
+    return packet
+
+
+def inventory(name, state, extra_paths=()):
+    db = root / state / "codemap.sqlite3"
+    with sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True) as con:
+        count = con.execute("select count(*) from file_map where parse_error is not null").fetchone()[0]
+        fields = "path, language, parse_error, index_surface, lexical_count"
+        rows = list(con.execute(f"select {fields} from file_map where parse_error is not null order by path"))
+        rows.extend(con.execute(f"select {fields} from file_map where path=? and parse_error is null", (path,)).fetchone() for path in extra_paths)
+        assert all(row is not None for row in rows)
+        records = [dict(zip(fields.split(", "), row)) for row in rows]
+        for row in records:
+            for family in ("symbol", "edge"):
+                row[family + "_count"] = con.execute("select count(*) from " + family + " where path=?", (row["path"],)).fetchone()[0]
+    write(name, {"parse_error_count": count, "rows": records})
+
+
+assert not git(corpus, "status", "--porcelain", "--ignored", "--untracked-files=all")
+assert not git(producer, "status", "--porcelain", "--untracked-files=normal")
+write(label + "-meta", {"schema": "hashmarks.cold-sync-receipt.v2", "implementation": git(producer, "rev-parse", "HEAD"),
+        "implementation_tree": git(producer, "rev-parse", "HEAD^{tree}"), "corpus": git(corpus, "rev-parse", "HEAD"),
+        "corpus_tree": git(corpus, "rev-parse", "HEAD^{tree}"), "python": sys.version.split()[0],
+        "packages": {name: package(name) for name in ("hashmarks", "mcp", "tree-sitter", "tree-sitter-language-pack")},
+        "harness_sha256": sha(Path(__file__)), "lock_sha256": sha(producer / "uv.lock"),
+        "baseline_receipt_sha256": sha(producer / "benchmarks/baseline_receipt.py"), "conditions": conditions(), "target": target})
+if mode in ("variants", "profile"):
+    cold, cache = label + "-cold-map", label + "-cache"
+    assert not (root / cold).exists() and not (root / cache).exists()
+    args = ["navigation-profile", target, "--diagnostics"]
+    native(label + "-cold", cold, cache, args)
+    prior = root / "no-provider-r1-inventory.json"
+    extra = [row["path"] for row in json.loads(prior.read_text())["rows"]] if mode == "profile" and prior.exists() else []
+    inventory(label + "-inventory", cold, extra)
+    native(label + "-map-warm", cold, cache, args)
+    if mode == "variants":
+        assert not list((root / cache).rglob("bases/*.json"))
+        native(label + "-artifact-warm", label + "-artifact-map", cache, args)
+        assert not list((root / cache).rglob("bases/*.json"))
+        native(label + "-map-sync", cold, cache, ["map", "sync"])
+        base_files = list((root / cache).rglob("bases/*.json"))
+        assert len(base_files) == 1, len(base_files)
+        native(label + "-artifact-base-warm", label + "-artifact-base-map", cache, ["map", "sync"])
+        base_only = root / (label + "-base-only-cache")
+        destination = base_only / base_files[0].relative_to(root / cache)
+        destination.parent.mkdir(parents=True)
+        shutil.copy2(base_files[0], destination)
+        assert not list(base_only.rglob("*.sqlite3"))
+        native(label + "-base-only", label + "-base-only-map", base_only.name, ["map", "sync"])
+elif mode == "parity":
+    observed = "candidate-provider-r1"
+    state, cache = observed + "-cold-map", observed + "-cache"
+    assert (root / state).exists()
+    args = ["navigation-profile", "--path", "hashmarks/codemap", "--limit", "2", "--overlap", "--overlap-file-limit", "24"]
+    diag = native(label + "-initial-diagnostic", state, cache, args + ["--diagnostics"])
+    ordinary = native(label + "-initial-ordinary", state, cache, args)
+    assert diag["profile"] == ordinary
+    overlap = ordinary["overlap"]
+    cursors = [(v.get("observed_groups", 0), k, v["next_cursor"]) for k,v in overlap.items() if isinstance(v,dict) and isinstance(v.get("next_cursor"),str)]
+    assert cursors
+    _, family, suffix = max(cursors)
+    cursor = overlap["cursor_prefix"] + suffix
+    page = args + ["--overlap-cursor", cursor]
+    ordinary_page = native(label + "-continuation-ordinary", state, cache, page)
+    diag_page = native(label + "-continuation-diagnostic", state, cache, page + ["--diagnostics"])
+    assert diag_page["profile"] == ordinary_page
+    write(label + "-result", {"initial_equal": True, "continuation_equal": True, "cursor_family": family})
+else:
+    raise ValueError(mode)
+assert not git(corpus, "status", "--porcelain", "--ignored", "--untracked-files=all")
