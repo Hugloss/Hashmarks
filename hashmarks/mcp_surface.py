@@ -38,8 +38,12 @@ from .mcp_contract import (
     MCP_ERROR_REASONS,
     MCP_ERROR_RECOVERY_AUTHORITY,
     MCP_ERROR_SCHEMA,
+    MCP_MAX_QUERY_CHARS,
+    MCP_TEST_NAVIGATION_MAX_DEPTH,
+    MCP_TEST_NAVIGATION_MAX_LIMIT,
 )
 from .operation_contract import (
+    TEST_NAVIGATION_DEFAULT_LIMIT,
     operation_default_mode,
     operation_modes,
     operation_schema,
@@ -49,7 +53,7 @@ from .repository_retry import retry_transient_repository_race
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
 
-_MAX_QUERY_CHARS = 8_192
+_MAX_QUERY_CHARS = MCP_MAX_QUERY_CHARS
 _MAX_TASK_CHARS = 16_384
 _MAX_CHANGED_PATHS = 256
 MCP_MAX_LIMIT = 50
@@ -137,6 +141,14 @@ def _bounded_text(
     if len(text) > maximum:
         raise McpSurfaceError(f"{name} exceeds {maximum} characters")
     return text
+
+
+def _test_navigation_query(query: str) -> str:
+    # The query may be a literal filename, including meaningful spaces.
+    value = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS, strip=False)
+    if not value.strip():
+        raise McpSurfaceError("query must not be blank")
+    return value
 
 
 def _bounded_int(value: object, *, name: str, minimum: int, maximum: int) -> int:
@@ -375,6 +387,49 @@ class HashmarksMcpSurface:
         query = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS)
         limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
         return self._read(lambda: self._map.search.packet(query, limit=limit))
+
+    def tests(
+        self,
+        query: str,
+        *,
+        max_depth: int = MCP_TEST_NAVIGATION_MAX_DEPTH,
+        limit: int | None = None,
+        result_mode: str = "default",
+    ) -> dict[str, object]:
+        """Expose the existing test navigation/legacy producers, never selection."""
+        query = _test_navigation_query(query)
+        max_depth = _bounded_int(
+            max_depth,
+            name="max_depth",
+            minimum=1,
+            maximum=MCP_TEST_NAVIGATION_MAX_DEPTH,
+        )
+        if not isinstance(result_mode, str) or result_mode not in operation_modes(
+            "tests"
+        ):
+            raise McpSurfaceError("unsupported tests result_mode")
+        if result_mode == "default" and limit is not None:
+            raise McpSurfaceError("limit requires navigation result mode")
+        if limit is not None:
+            limit = _bounded_int(
+                limit, name="limit", minimum=1, maximum=MCP_TEST_NAVIGATION_MAX_LIMIT
+            )
+
+        def observe() -> dict[str, object]:
+            try:
+                if result_mode == "default":
+                    return self._map.relationships.tests(query, max_depth=max_depth)
+                return self._map.relationships.test_navigation(
+                    query,
+                    max_depth=max_depth,
+                    limit=TEST_NAVIGATION_DEFAULT_LIMIT if limit is None else limit,
+                )
+            except ValueError as exc:
+                raise _surface_value_error(exc) from exc
+            except (KeyError, FileNotFoundError, PermissionError) as exc:
+                raise McpSurfaceError(str(exc)) from exc
+
+        return self._read(observe)
 
     @overload
     def task_evidence(

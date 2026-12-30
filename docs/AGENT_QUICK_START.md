@@ -54,6 +54,18 @@ relationship claims, not a complete caller inventory. Inspect dependency and
 caller evidence on both sides of a proposed move; Hashmarks does not choose
 or execute the move.
 
+## Which tests are structurally related before editing?
+
+```bash
+hashmarks tests prices.py --max-depth 2 --limit 8
+```
+
+This locates ordered test paths with qualified import/relationship witnesses,
+not execution choices or complete coverage. If an MCP host explicitly
+advertises the optional `tests` tool, call it with the same `query`,
+`max_depth=2`, `limit=8`; do not invent a changed path just to observe test
+relationships. See [explicit pre-edit test navigation](integration/MCP.md#explicit-pre-edit-test-navigation).
+
 ## What changed?
 
 Save the full unwrapped CLI packet **before** editing, outside the indexed

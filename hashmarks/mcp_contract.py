@@ -13,11 +13,14 @@ from .evidence_presentation import (
     validate_presentation,
 )
 from .operation_contract import (
+    FIND_QUERY_HELP,
+    MAX_DEPTH_HELP,
     PRESENTATION_HELP,
     TASK_BUDGET_HELP,
     TASK_LIMIT_HELP,
     TASK_MODE_HELP,
     TASK_ROLE_HELP,
+    TEST_NAVIGATION_DEFAULT_LIMIT,
     operation_contract_manifest,
     operation_default_mode,
     operation_description,
@@ -33,6 +36,15 @@ if TYPE_CHECKING:
 
 MCP_CONTRACT_SCHEMA = "hashmarks.mcp-contract.v1"
 MCP_PROJECTION_SCHEMA = "hashmarks.mcp-projection.v1"
+MCP_OPTIONAL_PROJECTION_SCHEMA = "hashmarks.mcp-projection.v2"
+MCP_TEST_NAVIGATION_MAX_DEPTH = 12
+MCP_TEST_NAVIGATION_MAX_LIMIT = 50
+MCP_MAX_QUERY_CHARS = 8_192
+MCP_TEST_NAVIGATION_LIMIT_HELP = (
+    f"maximum displayed test-path witnesses (navigation mode only, default "
+    f"{TEST_NAVIGATION_DEFAULT_LIMIT}, up to {MCP_TEST_NAVIGATION_MAX_LIMIT}); "
+    "use result_mode=default for the full observed path lists"
+)
 MCP_AGENT_VIEW_SCHEMA = "hashmarks.mcp-agent-view.v1"
 MCP_TASK_VIEWS = ("normal", "first_look", "source", "agent")
 MCP_POST_CHANGE_VIEWS = ("normal", "changes", "agent")
@@ -414,7 +426,23 @@ MCP_TOOL_CONTRACTS = (
     ),
 )
 
+# The frozen full catalog stays unchanged. These additional operations are
+# available only through an explicitly requested tool projection.
+MCP_OPTIONAL_TOOL_CONTRACTS = (
+    McpToolContract(
+        "tests",
+        "Observe related test paths for a known member or symbol before editing. "
+        "Navigation returns ordered import/relationship witnesses and omitted counts; "
+        "not test selection, coverage or proof of absence. Full v1 is explicit.",
+        "tests",
+        "navigation",
+    ),
+)
 MCP_TOOL_NAMES = tuple(contract.name for contract in MCP_TOOL_CONTRACTS)
+MCP_OPTIONAL_TOOL_NAMES = tuple(
+    contract.name for contract in MCP_OPTIONAL_TOOL_CONTRACTS
+)
+MCP_AVAILABLE_TOOL_NAMES = MCP_TOOL_NAMES + MCP_OPTIONAL_TOOL_NAMES
 MCP_BASIC_HOST_QUALIFICATION_TOOLS = ("repository_context", "find")
 MCP_WORKFLOW_HOST_QUALIFICATION_TOOLS = (
     "repository_context",
@@ -423,13 +451,16 @@ MCP_WORKFLOW_HOST_QUALIFICATION_TOOLS = (
     "change_impact",
     "post_change",
 )
-_TOOL_BY_NAME = {contract.name: contract for contract in MCP_TOOL_CONTRACTS}
+_TOOL_BY_NAME = {
+    contract.name: contract
+    for contract in (*MCP_TOOL_CONTRACTS, *MCP_OPTIONAL_TOOL_CONTRACTS)
+}
 
 
 def normalize_mcp_tool_names(
     names: tuple[str, ...] | list[str] | None,
 ) -> tuple[str, ...]:
-    """Return one canonical-order tool projection or the complete MCP surface."""
+    """Return a canonical-order explicit selection or the frozen default catalog."""
 
     if names is None:
         return MCP_TOOL_NAMES
@@ -438,13 +469,13 @@ def normalize_mcp_tool_names(
         raise ValueError("MCP tool projection must expose at least one tool")
     if len(set(requested)) != len(requested):
         raise ValueError("MCP tool projection contains duplicate tools")
-    unknown = sorted(set(requested) - set(MCP_TOOL_NAMES))
+    unknown = sorted(set(requested) - set(MCP_AVAILABLE_TOOL_NAMES))
     if unknown:
         raise ValueError(
             "unknown Hashmarks MCP projection tool(s): " + ", ".join(unknown)
         )
     selected = set(requested)
-    return tuple(name for name in MCP_TOOL_NAMES if name in selected)
+    return tuple(name for name in MCP_AVAILABLE_TOOL_NAMES if name in selected)
 
 
 def normalize_mcp_query_surfaces(
@@ -534,7 +565,7 @@ def _projection_instructions(
     selected_names = set(selected)
     intent_hints = " ".join(
         contract.name + ": " + contract.description.split(". ", 1)[0].rstrip(".") + "."
-        for contract in MCP_TOOL_CONTRACTS
+        for contract in (*MCP_TOOL_CONTRACTS, *MCP_OPTIONAL_TOOL_CONTRACTS)
         if contract.name in selected_names
     )
     return (
@@ -549,10 +580,83 @@ def _projection_instructions(
             else ""
         )
         + " Use only advertised tools and query surfaces; unavailable Hashmarks "
-        "capabilities are intentionally withheld by the caller's experiment. "
-        "Hashmarks remains descriptive repository intelligence and does not replace "
+        "capabilities are intentionally withheld "
+        + (
+            "by the explicit selection. "
+            if selected_names.intersection(MCP_OPTIONAL_TOOL_NAMES)
+            else "by the caller's experiment. "
+        )
+        + "Hashmarks remains descriptive repository intelligence and does not replace "
         "editing, shell, tests, or git."
     )
+
+
+def _test_navigation_projection_contract(
+    contract: McpToolContract,
+) -> dict[str, object]:
+    """The versioned, explicitly selected test-navigation tool contract.
+
+    Semantic schema is declared here from the shared operation selectors and
+    transport bounds. SDK registration derives its arguments from those same
+    owners, and installed catalog qualification compares the semantic schema
+    exactly. Only presentation titles are SDK-generated metadata.
+    """
+    return {
+        "name": contract.name,
+        "description": contract.description,
+        "operation": contract.operation,
+        "default_response_mode": contract.default_response_mode,
+        "response_modes": operation_modes(contract.operation),
+        "input_schema": {
+            "type": "object",
+            "required": ["query"],
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "description": FIND_QUERY_HELP,
+                    "minLength": 1,
+                    "maxLength": MCP_MAX_QUERY_CHARS,
+                },
+                "max_depth": {
+                    "type": "integer",
+                    "description": MAX_DEPTH_HELP,
+                    "minimum": 1,
+                    "maximum": MCP_TEST_NAVIGATION_MAX_DEPTH,
+                    "default": MCP_TEST_NAVIGATION_MAX_DEPTH,
+                },
+                "limit": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": MCP_TEST_NAVIGATION_MAX_LIMIT,
+                        },
+                        {"type": "null"},
+                    ],
+                    "description": MCP_TEST_NAVIGATION_LIMIT_HELP,
+                    "default": None,
+                },
+                "result_mode": {
+                    "type": "string",
+                    "enum": list(contract.response_modes),
+                    "default": contract.default_response_mode,
+                },
+                "presentation": {
+                    "type": "string",
+                    "enum": list(FORMATS),
+                    "description": PRESENTATION_HELP,
+                    "default": contract.default_presentation,
+                },
+            },
+        },
+        "output_schema": {"type": "object", "additionalProperties": True},
+        "annotations": dict(MCP_READ_ONLY_ANNOTATIONS),
+        "runtime_constraints": {
+            "blank_query_invalid": True,
+            "full_result_rejects_limit": True,
+            "navigation_limit_when_null": TEST_NAVIGATION_DEFAULT_LIMIT,
+        },
+    }
 
 
 def mcp_projection_summary(
@@ -568,9 +672,15 @@ def mcp_projection_summary(
     instructions = _projection_instructions(
         selected, None if query_surfaces is None else selected_surfaces
     )
+    optional = [
+        _test_navigation_projection_contract(contract)
+        for contract in MCP_OPTIONAL_TOOL_CONTRACTS
+        if contract.name in selected
+    ]
     payload = {
-        "schema": MCP_PROJECTION_SCHEMA,
+        "schema": MCP_OPTIONAL_PROJECTION_SCHEMA if optional else MCP_PROJECTION_SCHEMA,
         "source_contract_identity": contract_identity,
+        **({"optional_tool_contracts": optional} if optional else {}),
         "tools": list(selected),
         "instructions": instructions,
         **(
@@ -799,6 +909,77 @@ def _qualified_tool(
     }
 
 
+def _semantic_tool_schema(
+    value: object, *, label: str, depth: int = 0
+) -> dict[str, object]:
+    """Remove only cosmetic SDK titles at schema nodes, not property names.
+
+    No restriction or relaxation keyword is discarded. Descriptions remain
+    part of the tool contract; extra schema keywords and property names must
+    fail exact semantic comparison rather than silently narrowing a catalog.
+    """
+    if depth > 2:
+        raise ValueError(f"Hashmarks MCP {label} has unsupported schema nesting")
+    schema = dict(_canonical_schema(value, label=label))
+    if "title" in schema and not isinstance(schema.pop("title"), str):
+        raise ValueError(f"Hashmarks MCP {label} title is malformed")
+    if "properties" in schema:
+        properties = schema["properties"]
+        if not isinstance(properties, dict):
+            raise ValueError(f"Hashmarks MCP {label} properties are malformed")
+        schema["properties"] = {
+            name: _semantic_tool_schema(field, label=label, depth=depth + 1)
+            for name, field in properties.items()
+        }
+    if "anyOf" in schema:
+        choices = schema["anyOf"]
+        if not isinstance(choices, list):
+            raise ValueError(f"Hashmarks MCP {label} choices are malformed")
+        schema["anyOf"] = [
+            _semantic_tool_schema(choice, label=label, depth=depth + 1)
+            for choice in choices
+        ]
+    return schema
+
+
+def _semantic_schema_encoding(value: object) -> str:
+    # JSON comparison preserves the distinction between booleans and integers.
+    try:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False)
+    except (TypeError, ValueError) as exc:
+        raise ValueError(
+            "Hashmarks MCP optional tool semantic schema is malformed"
+        ) from exc
+
+
+def qualify_optional_mcp_tool(raw: dict[str, object | None]) -> dict[str, object]:
+    """Qualify an observed explicitly selected tool, not a default contract row."""
+    name = raw.get("name")
+    if not isinstance(name, str) or name not in MCP_OPTIONAL_TOOL_NAMES:
+        raise ValueError("Hashmarks optional MCP tool is unavailable")
+    contract = tool_contract(name)
+    qualified = _qualified_tool(contract, raw)
+    expected = _test_navigation_projection_contract(contract)
+    annotations = _canonical_schema(raw.get("annotations"), label=f"{name} annotations")
+    semantic_annotations = dict(annotations)
+    title = semantic_annotations.pop("title", None)
+    if (title is not None and not isinstance(title, str)) or _semantic_schema_encoding(
+        semantic_annotations
+    ) != _semantic_schema_encoding(expected["annotations"]):
+        raise ValueError(
+            f"Hashmarks MCP {name} annotations differ from the semantic contract"
+        )
+    for key in ("input_schema", "output_schema"):
+        actual = _semantic_tool_schema(qualified[key], label=f"{name} {key}")
+        if _semantic_schema_encoding(actual) != _semantic_schema_encoding(
+            expected[key]
+        ):
+            raise ValueError(
+                f"Hashmarks MCP {name} {key} differs from the semantic contract"
+            )
+    return qualified
+
+
 def _qualified_tools(observation: dict[str, Any]) -> list[dict[str, object]]:
     raw_tools = observation.get("tools")
     if not isinstance(raw_tools, list):
@@ -839,21 +1020,22 @@ def qualify_mcp_observation(observation: dict[str, Any]) -> dict[str, object]:
     return manifest
 
 
+def tool_model_observation(tool: object) -> dict[str, object | None]:
+    """Normalize an installed SDK tool model for existing catalog qualification."""
+    return {
+        "name": getattr(tool, "name", None),
+        "description": getattr(tool, "description", None),
+        "input_schema": getattr(tool, "input_schema", None),
+        "output_schema": getattr(tool, "output_schema", None),
+        "annotations": getattr(tool, "annotations", None),
+    }
+
+
 def contract_from_tool_models(
     version: str,
     tools: Sequence[object],
 ) -> dict[str, object]:
-    catalog: list[dict[str, object | None]] = []
-    for tool in tools:
-        catalog.append(
-            {
-                "name": getattr(tool, "name", None),
-                "description": getattr(tool, "description", None),
-                "input_schema": getattr(tool, "input_schema", None),
-                "output_schema": getattr(tool, "output_schema", None),
-                "annotations": getattr(tool, "annotations", None),
-            }
-        )
+    catalog = [tool_model_observation(tool) for tool in tools]
     return qualify_mcp_observation(
         {
             "server": {

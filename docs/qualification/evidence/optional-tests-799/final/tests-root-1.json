@@ -1,0 +1,28 @@
+{
+  "bounds": {
+    "limit": 8,
+    "max_depth": 2,
+    "symbol_candidates": 50
+  },
+  "completeness": "not-claimed",
+  "evidence": "One shortest observed reverse-file relationship per displayed test path. Import distance is limited to qualified indexed import hops, not runtime calls. Omitted, unresolved, dynamic or unobserved tests are not proven unaffected; this is not a test execution selection.",
+  "full_result_mode": "default",
+  "generation": 1,
+  "identity_generation": null,
+  "negative_evidence_admissible": false,
+  "observed_affected_file_count": 0,
+  "observed_test_count": 0,
+  "observed_test_count_scope": "within-observed-graph-and-depth",
+  "omitted_test_count": 0,
+  "query": "tests/test_codemap_watcher.py",
+  "root_scope": "exact-path-or-bounded-symbol-candidate-paths",
+  "root_test_paths": [
+    "tests/test_codemap_watcher.py"
+  ],
+  "roots": [
+    "tests/test_codemap_watcher.py"
+  ],
+  "schema": "hashmarks.codemap-test-navigation.v1",
+  "stale": null,
+  "tests": []
+}

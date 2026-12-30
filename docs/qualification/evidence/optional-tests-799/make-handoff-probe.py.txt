@@ -1,0 +1,30 @@
+import hashlib,json,os,subprocess,sys,time
+from pathlib import Path
+repo,workspace,output,executable,mode=map(Path,sys.argv[1:]); repo,workspace,output,executable=(p.resolve() for p in (repo,workspace,output,executable));mode=str(mode)
+workspace.mkdir(parents=True,exist_ok=True);output.mkdir(parents=True,exist_ok=True)
+(workspace/'owner.py').write_text('def owner(): return 1\n')
+prior=json.loads((repo/'docs/qualification/evidence/chatgpt-projection-798/after.json').read_text());full=prior['full']['observed']
+cases=[('full',[],[]),('selected',['post_change','structural_locality','find','task_evidence','change_impact'],[]),('query',['repository_intelligence_query','find'],['freshness']),('optional-only',['tests'],[]),('mixed',['tests','source_observation','find'],[])] if mode=='installed' else [('source-managed-mixed',['tests','source_observation','find'],[])]
+def sha(raw): return hashlib.sha256(raw).hexdigest()
+def obs_bytes(obj): return json.dumps(obj,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+rows={}
+for label,tools,surfaces in cases:
+ rawpath=output/f'{label}.private.json'
+ env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1','PYTHONDONTWRITEBYTECODE':'1'}
+ cmd=['make','mcp-chatgpt-handoff',f'CHATGPT_MCP_HASHMARKS={executable}',f'CHATGPT_MCP_WORKSPACE={workspace}',f'CHATGPT_MCP_SOURCE_ROOT={repo if mode=="source-managed" else ""}',f'CHATGPT_MCP_TOOLS={" ".join(tools)}',f'CHATGPT_MCP_QUERY_SURFACES={" ".join(surfaces)}',f'CHATGPT_MCP_HANDOFF_RECEIPT={rawpath}']
+ start=time.monotonic(); p=subprocess.run(cmd,cwd=repo,env=env,capture_output=True,timeout=300); dt=time.monotonic()-start
+ if p.returncode!=0: print('make failed', label, p.returncode, p.stderr.decode(),flush=True);raise SystemExit(p.returncode)
+ raw=rawpath.read_bytes();r=json.loads(raw); assert r['status']=='READY';optional='tests' in tools;assert r['schema']==('hashmarks.chatgpt-secure-mcp-tunnel-handoff.v2' if optional else 'hashmarks.chatgpt-secure-mcp-tunnel-handoff.v1')
+ assert r['mcp_contract']==prior['full']['handoff']['mcp_contract']
+ bound=r.get('source'); assert bool(bound)==(mode=='source-managed')
+ if label in prior:
+  old=prior[label]; assert r['mcp']==old['observed']; assert r.get('mcp_projection')==old['handoff']['mcp_projection'];assert sorted(r)==old['handoff']['keys'];assert r['authority']==old['handoff']['authority']; assert 'optional_mcp' not in r
+ elif optional:
+  assert r['canonical_mcp']==full; assert r['mcp_projection']['schema']=='hashmarks.mcp-projection.v2';assert [x['name'] for x in r['optional_mcp']['tools']]==['tests']; assert r['optional_mcp']['tools'][0]==next(x for x in r['mcp']['tools'] if x['name']=='tests');assert len(r['mcp']['tools'])==len(tools)
+ if tools: assert r['canonical_mcp']==full
+ selector_argv=r['mcp_command_argv'][r['mcp_command_argv'].index('mcp')+1:]
+ # Preserve actual semantic observations verbatim; source/executable/workspace paths and timestamps stay out of public evidence.
+ summary={key:r[key] for key in ('schema','status','authority','mcp_contract','mcp','canonical_mcp','mcp_projection','optional_mcp') if key in r}
+ rows[label]={'mode':mode,'elapsed_setup_seconds':round(dt,5),'exit_code':p.returncode,'raw_receipt_size':len(raw),'raw_receipt_sha256':sha(raw),'stdout_size':len(p.stdout),'stdout_sha256':sha(p.stdout),'stderr_size':len(p.stderr),'stderr_sha256':sha(p.stderr),'schema':r['schema'],'keys':sorted(r),'selector_argv_after_mcp':selector_argv,'requested_tools':tools,'requested_query_surfaces':surfaces,'source_managed':bool(bound),'source_content_identity':bound.get('repository_content_identity') if bound else None,'executable_sha256':r['hashmarks']['executable_sha256'],'observed_sha256':sha(obs_bytes(r['mcp'])),'observed_bytes':len(obs_bytes(r['mcp'])),'legacy_observation_exact':label in prior,'semantic_receipt':summary}
+ print({k:v for k,v in rows[label].items() if k not in ['semantic_receipt']},flush=True)
+(output/f'{mode}-handoff-summary.json').write_text(json.dumps(rows,sort_keys=True,indent=2)+'\n')

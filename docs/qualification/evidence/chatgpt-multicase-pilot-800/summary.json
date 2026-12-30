@@ -1,0 +1,121 @@
+{
+  "cases": [
+    {
+      "arm": "shell-low",
+      "calls": 7,
+      "case": "A",
+      "command_runtime_ms": 181.24,
+      "command_span_seconds": 24.358,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 0,
+      "stdout_bytes": 98126,
+      "timeouts": 0
+    },
+    {
+      "arm": "shell-low",
+      "calls": 7,
+      "case": "B",
+      "command_runtime_ms": 150.79,
+      "command_span_seconds": 27.169,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 161,
+      "stdout_bytes": 139737,
+      "timeouts": 0
+    },
+    {
+      "arm": "cli-low",
+      "calls": 7,
+      "case": "A",
+      "command_runtime_ms": 185.12,
+      "command_span_seconds": 27.708,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 48,
+      "stdout_bytes": 88297,
+      "timeouts": 0
+    },
+    {
+      "arm": "cli-low",
+      "calls": 8,
+      "case": "B",
+      "command_runtime_ms": 174.28,
+      "command_span_seconds": 33.337,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 0,
+      "stdout_bytes": 165201,
+      "timeouts": 0
+    },
+    {
+      "arm": "cli-high",
+      "calls": 8,
+      "case": "B",
+      "command_runtime_ms": 195.61,
+      "command_span_seconds": 33.158,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 82,
+      "stdout_bytes": 130769,
+      "timeouts": 0
+    },
+    {
+      "arm": "cli-high",
+      "calls": 7,
+      "case": "A",
+      "command_runtime_ms": 173.94,
+      "command_span_seconds": 29.851,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 0,
+      "stdout_bytes": 106489,
+      "timeouts": 0
+    },
+    {
+      "arm": "shell-high",
+      "calls": 8,
+      "case": "B",
+      "command_runtime_ms": 215.7,
+      "command_span_seconds": 32.87,
+      "exit_nonzero": 1,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 157,
+      "stdout_bytes": 141017,
+      "timeouts": 0
+    },
+    {
+      "arm": "shell-high",
+      "calls": 8,
+      "case": "A",
+      "command_runtime_ms": 227.96,
+      "command_span_seconds": 34.039,
+      "exit_nonzero": 0,
+      "native_calls": 0,
+      "score_out_of_4": 4,
+      "stderr_bytes": 77,
+      "stdout_bytes": 118435,
+      "timeouts": 0
+    }
+  ],
+  "measurement_hashes": {
+    "cli-high-A-calls.jsonl": "c42bbcea18726ef2e2c82c32d0ee86703aa873433f4b89eb5bd1ee41c9759150",
+    "cli-high-B-calls.jsonl": "84b6eb74d7a7ab90c3563789c9604ef2d52adfab5bfda4e8b5c8a38ab8d7196c",
+    "cli-low-A-calls.jsonl": "102e868453f41ddd88547009b2f51745fa6b8c3fdbf1d5165c13c56ff9182815",
+    "cli-low-B-calls.jsonl": "714d799a7e2f0166cd4d28f11ad99014956cea62cfec55cccb2a12bf2c42c638",
+    "shell-high-A-calls.jsonl": "da7abd6ffe9dea4a770d230fd6c68f4fcccf92062f64aba7a42b96e60b9d47b6",
+    "shell-high-B-calls.jsonl": "87ee1d5aa3b58bab72b5307bb9f3753a0c2ff980f3bf3b485c728df84dd71587",
+    "shell-low-A-calls.jsonl": "c9e113cdc59872a8e561a0da622c3c6d1b7a11122b10181972694684998bc94c",
+    "shell-low-B-calls.jsonl": "4baf78c9db8d29e2308c47a8a9d10342b69d05972d0c7a34289770fb7bad7e92",
+    "warm-cli-high-original.json": "2829b35d445f64cef2b6d8957ffb88006fcc807964d61b06db5f824dc9369fbc",
+    "warm-cli-low-original.json": "6456b6473995042d9a3665a25ae837abeb80b96d454082b571e2b63e99982ae7"
+  },
+  "schema": "hashmarks.chatgpt-dot-multicase-summary.v1"
+}

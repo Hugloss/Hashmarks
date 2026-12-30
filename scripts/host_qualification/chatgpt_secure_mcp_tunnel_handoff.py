@@ -14,12 +14,14 @@ from typing import Any
 
 from hashmarks._command_output import log_command_output
 from hashmarks.mcp_contract import (
+    MCP_OPTIONAL_TOOL_NAMES,
     MCP_TOOL_NAMES,
     _projection_selection,
     contract_summary,
     mcp_projection_summary,
     mcp_query_surface_description,
     qualify_mcp_observation,
+    qualify_optional_mcp_tool,
 )
 from hashmarks.mcp_launch import installed_mcp_command
 
@@ -175,7 +177,9 @@ async def _observe_mcp(
         command=command[0], args=command[1:], env=cache_environment
     )
     try:
-        async with stdio_client(params) as (read, write):
+        # The SDK default binds stderr when imported, which can retain an
+        # earlier capture stream without a live subprocess file descriptor.
+        async with stdio_client(params, errlog=sys.stderr) as (read, write):
             async with ClientSession(read, write) as session:
                 initialized = await session.initialize()
                 tools = await session.list_tools()
@@ -254,18 +258,13 @@ def _validate_query_projection(
         )
 
 
-def _validate_projected_observation(
+def _projected_rows(
     canonical: dict[str, Any],
     projected: dict[str, Any],
-    summary: dict[str, object],
-    *,
-    tool_names: tuple[str, ...] | list[str] | None,
-    query_surfaces: tuple[str, ...] | list[str] | None,
-) -> dict[str, object]:
-    selected, surfaces = _projection_selection(tool_names, query_surfaces)
-    projection = mcp_projection_summary(
-        summary, selected, query_surfaces=query_surfaces
-    )
+    projection: dict[str, object],
+    selected: tuple[str, ...],
+) -> list[dict[str, Any]]:
+    """Qualify identity and exact inventory before comparing any tool rows."""
     expected_server = {
         **canonical["server"],
         "instructions": projection["instructions"],
@@ -284,7 +283,53 @@ def _validate_projected_observation(
         raise HostGateError(
             "Hashmarks MCP projected tool catalog differs from selection"
         )
+    return tools
+
+
+def _optional_reference_rows(
+    canonical: dict[str, Any],
+    summary: dict[str, object],
+    selected: tuple[str, ...],
+    observation: dict[str, Any] | None,
+) -> dict[str, dict[str, Any]]:
+    optional = tuple(name for name in selected if name in MCP_OPTIONAL_TOOL_NAMES)
+    if not optional and observation is None:
+        return {}
+    if not optional or not isinstance(observation, dict):
+        raise HostGateError(
+            "Hashmarks MCP optional tool projection requires an independent optional-only observation"
+        )
+    projection = mcp_projection_summary(summary, optional)
+    rows = _projected_rows(canonical, observation, projection, optional)
+    for row in rows:
+        try:
+            qualify_optional_mcp_tool(row)
+        except ValueError as exc:
+            raise HostGateError(
+                f"Hashmarks MCP projected optional catalog: {exc}"
+            ) from exc
+    return {row["name"]: row for row in rows}
+
+
+def _validate_projected_observation(  # noqa: PLR0913 - explicit independent catalog references
+    canonical: dict[str, Any],
+    projected: dict[str, Any],
+    summary: dict[str, object],
+    *,
+    tool_names: tuple[str, ...] | list[str] | None,
+    query_surfaces: tuple[str, ...] | list[str] | None,
+    optional_observation: dict[str, Any] | None = None,
+) -> dict[str, object]:
+    selected, surfaces = _projection_selection(tool_names, query_surfaces)
+    projection = mcp_projection_summary(
+        summary, selected, query_surfaces=query_surfaces
+    )
+    tools = _projected_rows(canonical, projected, projection, selected)
+    optional_tools = _optional_reference_rows(
+        canonical, summary, selected, optional_observation
+    )
     canonical_tools = {row["name"]: row for row in canonical["tools"]}
+    canonical_tools.update(optional_tools)
     for row in tools:
         expected = canonical_tools[row["name"]]
         if (
@@ -307,6 +352,7 @@ def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
     implementation: dict[str, object],
     observation: dict[str, Any],
     projected_observation: dict[str, Any] | None = None,
+    optional_observation: dict[str, Any] | None = None,
     tool_names: tuple[str, ...] | list[str] | None = None,
     query_surfaces: tuple[str, ...] | list[str] | None = None,
 ) -> dict[str, Any]:
@@ -317,6 +363,10 @@ def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
         raise HostGateError(
             "Hashmarks MCP projection requires an independent projected observation"
         )
+    if optional_observation is not None and projected_observation is None:
+        raise HostGateError(
+            "Hashmarks MCP optional observation requires an explicit projection"
+        )
     projection = None
     if projected_observation is not None:
         projection = _validate_projected_observation(
@@ -325,6 +375,7 @@ def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
             summary,
             tool_names=tool_names,
             query_surfaces=query_surfaces,
+            optional_observation=optional_observation,
         )
     command = list(
         installed_mcp_command(
@@ -347,7 +398,11 @@ def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
             f"cli={expected_server_version!r} mcp={server_version!r}"
         )
     return {
-        "schema": "hashmarks.chatgpt-secure-mcp-tunnel-handoff.v1",
+        "schema": (
+            "hashmarks.chatgpt-secure-mcp-tunnel-handoff.v2"
+            if optional_observation is not None
+            else "hashmarks.chatgpt-secure-mcp-tunnel-handoff.v1"
+        ),
         "status": "READY",
         "completed_at": completed_at(),
         "authority": {
@@ -371,6 +426,11 @@ def build_handoff(  # noqa: PLR0913 - explicit handoff and projection authority
         **(
             {"mcp_projection": projection, "canonical_mcp": observation}
             if projection is not None
+            else {}
+        ),
+        **(
+            {"optional_mcp": optional_observation}
+            if optional_observation is not None
             else {}
         ),
     }
@@ -398,6 +458,15 @@ async def qualify_handoff(  # noqa: PLR0913 - explicit launch and selection auth
         workspace=workspace,
     )
     observation = await _observe_mcp(executable, workspace, state_dir)
+    optional = tuple(name for name in selected if name in MCP_OPTIONAL_TOOL_NAMES)
+    # The default catalog intentionally has no optional tool rows. Observe an
+    # independent optional-only installed catalog under the same implementation
+    # identity so mixed-projection validation can still compare exact rows.
+    optional_observation = (
+        await _observe_mcp(executable, workspace, state_dir, tool_names=optional)
+        if optional
+        else None
+    )
     projected_observation = (
         await _observe_mcp(
             executable,
@@ -425,6 +494,7 @@ async def qualify_handoff(  # noqa: PLR0913 - explicit launch and selection auth
         implementation=before,
         observation=observation,
         projected_observation=projected_observation,
+        optional_observation=optional_observation,
         tool_names=tool_names,
         query_surfaces=query_surfaces,
     )
@@ -443,7 +513,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--tool",
         action="append",
-        help="repeat to expose only caller-selected canonical MCP tools; omitted keeps the full catalog",
+        help="repeat to expose only caller-selected MCP tools; omitted keeps the default catalog, tests is explicit opt-in",
     )
     parser.add_argument(
         "--query-surface",

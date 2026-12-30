@@ -1,0 +1,224 @@
+[
+  {
+    "name": "tests-known-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.68325,
+    "bytes": 4976,
+    "sha256": "cc744d8de1b4df574e50a70d3cdfd0d484787ee5393409c218d584efc020c53d",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-root-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "tests/test_codemap_watcher.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.63621,
+    "bytes": 997,
+    "sha256": "dba6f7d63809be9bce0b720aec28bf5e86f33d938946934805b89992eb752ed1",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-full-0",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--result-mode",
+      "default"
+    ],
+    "elapsed_seconds": 0.59382,
+    "bytes": 9136,
+    "sha256": "2361b4f76f22889380dc6365ebddfb2a7ea4a063dc945c7c820a36810acdeee8",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-known-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.58242,
+    "bytes": 4976,
+    "sha256": "cc744d8de1b4df574e50a70d3cdfd0d484787ee5393409c218d584efc020c53d",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-root-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "tests/test_codemap_watcher.py",
+      "--max-depth",
+      "2",
+      "--limit",
+      "8"
+    ],
+    "elapsed_seconds": 0.59882,
+    "bytes": 997,
+    "sha256": "dba6f7d63809be9bce0b720aec28bf5e86f33d938946934805b89992eb752ed1",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "tests-full-1",
+    "mode": "CLI",
+    "args": [
+      "tests",
+      "hashmarks/codemap/watch_continuity.py",
+      "--max-depth",
+      "2",
+      "--result-mode",
+      "default"
+    ],
+    "elapsed_seconds": 0.54512,
+    "bytes": 9136,
+    "sha256": "2361b4f76f22889380dc6365ebddfb2a7ea4a063dc945c7c820a36810acdeee8",
+    "exit_code": 0,
+    "stderr_bytes": 0
+  },
+  {
+    "name": "default-catalog",
+    "mode": "SDK-stdio-setup",
+    "args": [],
+    "elapsed_seconds": 1.32176,
+    "bytes": 27142,
+    "sha256": "0032552478a276fa80b12d15db1fc5c7b974ed94a4633f45013f36e69518d5f0"
+  },
+  {
+    "name": "default-tests-known-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00312,
+    "bytes": 167,
+    "sha256": "640e9e9ce16088f7cfb53cc6e76f3c342411cafdce8f00af18afa3d907417e3d",
+    "error": true,
+    "text_bytes": 19,
+    "structured_bytes": 4
+  },
+  {
+    "name": "default-verification-explanation-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "repository_intelligence_query",
+      "arguments": {
+        "surface_name": "verification-explanation",
+        "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+        "member_path": "tests/test_codemap_watcher.py"
+      }
+    },
+    "elapsed_seconds": 1.85491,
+    "bytes": 9683,
+    "sha256": "79cdd9a2742783a0432354c2d292bb1c0c397837541bcc2bf3a72ff272ea337a",
+    "error": false,
+    "text_bytes": 4587,
+    "structured_bytes": 4587
+  },
+  {
+    "name": "default-report-changed-control-0",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "change_impact",
+      "arguments": {
+        "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+        "changed_paths": [
+          "hashmarks/codemap/watch_continuity.py"
+        ],
+        "max_depth": 2
+      }
+    },
+    "elapsed_seconds": 1.73001,
+    "bytes": 4551,
+    "sha256": "e4e791f375092e5c0a8c1039096e7ea7775e327de89f63bacc91a93803655d44",
+    "error": false,
+    "text_bytes": 2073,
+    "structured_bytes": 2073
+  },
+  {
+    "name": "default-tests-known-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "tests",
+      "arguments": {
+        "query": "hashmarks/codemap/watch_continuity.py",
+        "max_depth": 2,
+        "limit": 8
+      }
+    },
+    "elapsed_seconds": 0.00252,
+    "bytes": 167,
+    "sha256": "640e9e9ce16088f7cfb53cc6e76f3c342411cafdce8f00af18afa3d907417e3d",
+    "error": true,
+    "text_bytes": 19,
+    "structured_bytes": 4
+  },
+  {
+    "name": "default-verification-explanation-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "repository_intelligence_query",
+      "arguments": {
+        "surface_name": "verification-explanation",
+        "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+        "member_path": "tests/test_codemap_watcher.py"
+      }
+    },
+    "elapsed_seconds": 1.46063,
+    "bytes": 9683,
+    "sha256": "79cdd9a2742783a0432354c2d292bb1c0c397837541bcc2bf3a72ff272ea337a",
+    "error": false,
+    "text_bytes": 4587,
+    "structured_bytes": 4587
+  },
+  {
+    "name": "default-report-changed-control-1",
+    "mode": "SDK-stdio",
+    "args": {
+      "tool": "change_impact",
+      "arguments": {
+        "task": "background repository watcher missed an edit and deletion; incomplete event batch, expired continuity or changed index generation; what happens if watcher ownership replaced during publication?",
+        "changed_paths": [
+          "hashmarks/codemap/watch_continuity.py"
+        ],
+        "max_depth": 2
+      }
+    },
+    "elapsed_seconds": 1.50465,
+    "bytes": 4551,
+    "sha256": "e4e791f375092e5c0a8c1039096e7ea7775e327de89f63bacc91a93803655d44",
+    "error": false,
+    "text_bytes": 2073,
+    "structured_bytes": 2073
+  }
+]

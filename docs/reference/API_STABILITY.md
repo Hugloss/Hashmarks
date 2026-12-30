@@ -157,8 +157,11 @@ The CLI `hashmarks tests QUERY` now defaults to navigation; use
 `--result-mode default` for the unchanged full v1 machine response. To obtain
 all observed paths in navigation order, set `--limit` to `observed_test_count`.
 The navigation result observes the existing graph and depth and up to 50 symbol
-candidate roots, not all potentially affected tests. The MCP catalog has no
-standalone `tests` tool; its existing `change_impact` native result is unchanged.
+candidate roots, not all potentially affected tests. The default 15-tool MCP
+catalog still has no standalone `tests` tool. An explicitly selected
+`--tool tests` projection exposes those two same native schemas (navigation
+by default, maximum depth 12 and displayed limit 50); it does not change the
+existing `change_impact` native result or test selection authority.
 
 Independent construction derives redundant authority inputs from their owner:
 `DecisionScope(index)`, `RepositorySource(index, reads)`,

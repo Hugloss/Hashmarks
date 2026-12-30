@@ -1,0 +1,114 @@
+{
+  "cli-high": {
+    "A": {
+      "basis": "Exact root source adjudication: validates half-open bounds and distinguishes successful empty bytes/digest/identity from unavailable null; convergent CLI, MCP, service owner; actual core and consumer tests and assertions. No executed-test claim.",
+      "calls": 7,
+      "criteria": {
+        "A1": 1,
+        "A2": 1,
+        "A3": 1,
+        "A4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    },
+    "B": {
+      "basis": "Exact root source adjudication: grammar and exact text key, bounded LRU lifetime; generation-scoped decision guard; actual source/admission to parser and independent verifier qualification; same-size restored-mtime/replace and downstream verifier/generation assertions. No executed-test claim.",
+      "calls": 8,
+      "criteria": {
+        "B1": 1,
+        "B2": 1,
+        "B3": 1,
+        "B4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    }
+  },
+  "cli-low": {
+    "A": {
+      "basis": "Exact root source adjudication: validates half-open bounds and distinguishes successful empty bytes/digest/identity from unavailable null; convergent CLI, MCP, service owner; actual core and consumer tests and assertions. No executed-test claim.",
+      "calls": 7,
+      "criteria": {
+        "A1": 1,
+        "A2": 1,
+        "A3": 1,
+        "A4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    },
+    "B": {
+      "basis": "Exact root source adjudication: grammar and exact text key, bounded LRU lifetime; generation-scoped decision guard; actual source/admission to parser and independent verifier qualification; same-size restored-mtime/replace and downstream verifier/generation assertions. No executed-test claim.",
+      "calls": 8,
+      "criteria": {
+        "B1": 1,
+        "B2": 1,
+        "B3": 1,
+        "B4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    }
+  },
+  "shell-high": {
+    "A": {
+      "basis": "Exact root source adjudication: validates half-open bounds and distinguishes successful empty bytes/digest/identity from unavailable null; convergent CLI, MCP, service owner; actual core and consumer tests and assertions. No executed-test claim.",
+      "calls": 8,
+      "criteria": {
+        "A1": 1,
+        "A2": 1,
+        "A3": 1,
+        "A4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    },
+    "B": {
+      "basis": "Exact root source adjudication: grammar and exact text key, bounded LRU lifetime; generation-scoped decision guard; actual source/admission to parser and independent verifier qualification; same-size restored-mtime/replace and downstream verifier/generation assertions. No executed-test claim.",
+      "calls": 8,
+      "criteria": {
+        "B1": 1,
+        "B2": 1,
+        "B3": 1,
+        "B4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    }
+  },
+  "shell-low": {
+    "A": {
+      "basis": "Exact root source adjudication: validates half-open bounds and distinguishes successful empty bytes/digest/identity from unavailable null; convergent CLI, MCP, service owner; actual core and consumer tests and assertions. No executed-test claim.",
+      "calls": 7,
+      "criteria": {
+        "A1": 1,
+        "A2": 1,
+        "A3": 1,
+        "A4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    },
+    "B": {
+      "basis": "Exact root source adjudication: grammar and exact text key, bounded LRU lifetime; generation-scoped decision guard; actual source/admission to parser and independent verifier qualification; same-size restored-mtime/replace and downstream verifier/generation assertions. No executed-test claim.",
+      "calls": 7,
+      "criteria": {
+        "B1": 1,
+        "B2": 1,
+        "B3": 1,
+        "B4": 1
+      },
+      "native_calls": 0,
+      "source_edits": false,
+      "tests_executed": false
+    }
+  }
+}
