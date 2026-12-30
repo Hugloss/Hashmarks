@@ -19,6 +19,10 @@ from test_structural_locality import _codemap, _write
 
 from hashmarks.cli import main
 from hashmarks.codemap import CodeMap
+from hashmarks.codemap.reconciliation_costs import (
+    index_reconciliation_span,
+    observe_index_reconciliation,
+)
 from hashmarks.navigation_table import navigation_table
 
 
@@ -172,6 +176,31 @@ def test_index_reconciliation_subspans_preserve_evidence_and_parse_coverage(
         assert packet["profile"] == cm.structure.navigation_profile(
             targets=["good.py::owner"]
         )
+
+
+def test_index_reconciliation_costs_reset_after_failed_pass() -> None:
+    abandoned: dict[str, float] = {}
+    accepted: dict[str, float] = {}
+    with pytest.raises(RuntimeError, match="synthetic interrupted reconciliation"):
+        with (
+            observe_index_reconciliation(abandoned),
+            index_reconciliation_span("parse"),
+        ):
+            raise RuntimeError("synthetic interrupted reconciliation")
+    previous = abandoned.copy()
+    assert set(previous) == {"parse"}
+    # Single-member reconciliation outside a sync must not write into the
+    # failed sync's cost record.
+    with index_reconciliation_span("artifact_lookup"):
+        pass
+    assert abandoned == previous
+    with (
+        observe_index_reconciliation(accepted),
+        index_reconciliation_span("map_projection_write"),
+    ):
+        pass
+    assert set(accepted) == {"map_projection_write"}
+    assert abandoned == previous
 
 
 def test_each_qualified_source_is_parsed_once_per_read_scope(
