@@ -7,6 +7,7 @@ operation-local index does not parse, read files, or resolve repository imports.
 from __future__ import annotations
 
 import ast
+import re
 import sys
 from bisect import bisect_right
 from collections import defaultdict
@@ -152,6 +153,10 @@ class _EntryCosts:
 
 @dataclass(slots=True)
 class _ScopeCosts:
+    line_indexes: int = 0
+    line_bytes: int = 0
+    line_index_ns: int = 0
+    universal_indexes: int = 0
     builds: int = 0
     bounded: int = 0
     nodes: int = 0
@@ -235,6 +240,10 @@ class _ScopeCosts:
 
     def record(self) -> dict[str, object]:
         record: dict[str, object] = {
+            "line_indexes": self.line_indexes,
+            "line_bytes": self.line_bytes,
+            "line_index_seconds": self.line_index_ns / 1e9,
+            "universal_indexes": self.universal_indexes,
             "builds": self.builds,
             "bounded": self.bounded,
             "nodes": self.nodes,
@@ -329,6 +338,21 @@ class PythonBindingSource:
         if key is None:
             return None
         return cls(key, MAX_BINDING_NODES, ref(snapshot))
+
+
+def binding_line_offsets(raw: bytes) -> list[int]:
+    """Keep UTF-8 byte columns and count CRLF as one physical line ending."""
+    costs = _scope_costs.get()
+    started = perf_counter_ns() if costs is not None else 0
+    universal = b"\r" in raw
+    pattern = rb"\r\n?|\n" if universal else rb"\n"
+    offsets = [0, *(match.end() for match in re.finditer(pattern, raw))]
+    if costs is not None:
+        costs.line_indexes += 1
+        costs.line_bytes += len(raw)
+        costs.universal_indexes += int(universal)
+        costs.line_index_ns += perf_counter_ns() - started
+    return offsets
 
 
 def _record_scope_names(names: _ScopeNames, additions: Iterable[str]) -> set[str]:

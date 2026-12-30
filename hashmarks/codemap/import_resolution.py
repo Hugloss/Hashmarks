@@ -295,6 +295,7 @@ class _PythonCallInputs:
         default_factory=OrderedDict
     )
     snapshot_bytes: int = 0
+    overlap_paths: frozenset[str] | None = None
     reusable: bool = True
     active: bool = True
 
@@ -400,9 +401,13 @@ class RepositoryImports:
             if export_name is None:
                 return inputs.read(self.files, path)
             source = inputs.source(self.files, path)
-            if not source.may_spell_binding(
-                export_name
-            ) and self._indexed_python_source(path, source):
+            # Even an out-of-sample export may supply a complete tree to
+            # an identical sample input after its own byte and grammar checks.
+            if (
+                inputs.overlap_paths is None
+                and not source.may_spell_binding(export_name)
+                and self._indexed_python_source(path, source)
+            ):
                 return None
             return source.parsed
         except (OSError, UnicodeError, SyntaxError, ValueError):
@@ -451,12 +456,19 @@ class RepositoryImports:
         computed = target.startswith("<expression>.")
         if "parsed" in vars(source):
             return source.parsed, ""
-        if computed and self._computed_scope_proven(path, source, owner):
+        sampled = inputs.overlap_paths is not None and path in inputs.overlap_paths
+        if (
+            computed
+            and not sampled
+            and self._computed_scope_proven(path, source, owner)
+        ):
             note_computed_receiver_proof()
             return None, "outer"
         if group is not None and not computed:
             kind = None
-            if inputs.snapshots.get(path) is source:
+            if sampled:
+                group.reason = "overlap_sample"
+            elif inputs.snapshots.get(path) is source:
                 kind = local_receiver(self, path, source, (owner, target, line), group)
             else:
                 group.reason = "snapshot_unavailable"

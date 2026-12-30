@@ -76,6 +76,15 @@ class _Selection:
             "omitted_count": eligible - selected,
         }
 
+    def overlap_paths(
+        self, structure: RepositoryStructure, file_limit: int
+    ) -> list[str]:
+        """Select the sample and lookahead once in this read-only SQLite view."""
+        with structure.reads.diagnostic_phase("navigation.overlap_selection"):
+            if self.targets:
+                return sorted({target.split("::", 1)[0] for target in self.targets})
+            return structure.store.navigation_files(self.prefix, limit=file_limit + 1)
+
     def choose(self, structure: RepositoryStructure) -> tuple[int, tuple[str, ...]]:
         if self.targets:
             return len(self.targets), self.targets
@@ -284,7 +293,7 @@ def _target_measurements(
     paths: set[str] = set()
     with (
         structure.reads.diagnostic_phase("navigation.target_measurement"),
-        structure.store.reconciliation_snapshot(track_python=digest_hints is None),
+        structure.store.reconciliation_snapshot(track_python=True),
         observe_parse_phase("target_measurement"),
     ):
         reuse = LocalityReadReuse(
@@ -338,6 +347,26 @@ def _target_measurements(
     return rows, summary, line_bounds
 
 
+def _profile_coverage(
+    structure: RepositoryStructure,
+    selection: _Selection,
+    discovery: dict[str, object],
+    selected_count: int,
+) -> dict[str, object]:
+    with structure.reads.diagnostic_phase("navigation.coverage"):
+        coverage = navigation_coverage(
+            structure,
+            selection.prefix,
+            selection.targets,
+            selected_count=selected_count,
+            discovery=discovery,
+        )
+        ceiling = python_interpreter_ceiling(structure, selection.prefix, coverage)
+        if ceiling is not None:
+            coverage["python_interpreter_ceiling"] = ceiling
+        return coverage
+
+
 def _profile(
     structure: RepositoryStructure,
     selection: _Selection,
@@ -358,7 +387,11 @@ def _profile(
         )
     parser_provenance = locality_parser_provenance(structure.index.range_provider)
     digest_hints: dict[str, str] | None = {} if file_limit is not None else None
+    paths: list[str] = []
     with structure.imports._observe_call_inputs() as inputs:
+        if file_limit is not None:
+            paths = selection.overlap_paths(structure, file_limit)
+            inputs.overlap_paths = frozenset(paths[:file_limit])
         rows, summary, line_bounds = _target_measurements(
             structure,
             targets,
@@ -384,17 +417,7 @@ def _profile(
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
     freshness = structure.reads.freshness_fields()
-    with structure.reads.diagnostic_phase("navigation.coverage"):
-        coverage = navigation_coverage(
-            structure,
-            selection.prefix,
-            selection.targets,
-            selected_count=len(rows),
-            discovery=discovery,
-        )
-        ceiling = python_interpreter_ceiling(structure, selection.prefix, coverage)
-        if ceiling is not None:
-            coverage["python_interpreter_ceiling"] = ceiling
+    coverage = _profile_coverage(structure, selection, discovery, len(rows))
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
@@ -426,6 +449,7 @@ def _profile(
                 structure,
                 selection.prefix,
                 selection.targets,
+                paths=paths,
                 selection_limit=selection.limit,
                 admitted_files=cast("int", coverage["admitted_files"]),
                 repository_identity="sha256:" + fingerprint,
