@@ -129,8 +129,10 @@ Task evidence now supports an explicit `initial` result mode:
 hashmarks task-evidence 'Describe the repository question' --result-mode initial
 ```
 
-The API and MCP accept `result_mode="initial"` as well. The default remains the
-full `hashmarks.task-evidence.v5` packet. The initial mode returns
+The API and MCP accept `result_mode="initial"` as well. Omitted CLI and
+Python library modes remain full `hashmarks.task-evidence.v5`; the registered
+MCP tool defaults to initial, and `result_mode="default"` explicitly requests
+full v5. The initial mode returns
 `hashmarks.task-evidence-initial.v2`: the same admitted owner, selected verifier,
 provenance, freshness and uncertainty, canonical first-three locators and bounded
 declaration supplements, all already-bounded verification alternatives, and the
@@ -149,7 +151,100 @@ concatenated or trailing compressed data and identity mismatches fail closed. Us
 verified against the decoded view. Presentation references use the explicit
 `decoded-initial-data` namespace. Initial MCP responses deliver the native packet
 once in `structuredContent`, with the readable projection in text content.
-Default full MCP responses retain their JSON mirror.
+Explicit full MCP responses retain their JSON mirror.
+
+### Caller and mode compatibility checkpoint (#693)
+
+This is model-free compatibility evidence on producer `a289b32bcec266b513c337e922beda0b2fccf7d4`,
+not acceptance of a new default. The existing tool registration and operation
+contract still own each transport's mode, and no schema, default, owner
+selection, evidence identity, retention policy or query bounds changed.
+
+| Current call site/registration | Omitted input and native expectation |
+| --- | --- |
+| `hashmarks/repository_cli.py` `_add_task_evidence_cli` and `_task_evidence_code` | `--result-mode` omitted selects `default` (full v5), `--presentation` omitted selects native packet. Explicit `initial` requests initial v2. Common task limit/role/budget defaults are from `TASK_EVIDENCE_DEFAULT_OPTIONS`. `post-change --previous-evidence` consumes an unwrapped saved v5 file, not the presentation or initial envelope. |
+| `hashmarks.mcp_server` registered `task_evidence`, `McpToolContract` | Registered `result_mode` default is `initial`; `presentation=none` normally supplies readable text and native encoded v2. Explicit `default` supplies full v5 JSON mirror. `view=first_look` narrows text only; `view=source` forces full and narrows text. |
+| `CodeMap.tasks.evidence`, `HashmarksMcpSurface.task_evidence`, `CodeMapServiceClient.task_evidence` | Python/library/surface/service omitted mode yields full v5. The Python surface is not the registered MCP tool; the service client reads the v5 contract. |
+| `scripts/repository_evaluation/backend_transport.py` `_cli_arguments`, `_mcp_inputs`, `capture_cli`, `capture_mcp` | Preserve omitted mode, bounds and their transport-specific names (`token_budget` → CLI `--budget`). The CLI receives full v5 if omitted; real registered MCP receives initial v2. Capture verifies both channels according to the existing tool contract; the two omitted requests are not equivalent full packets. |
+| `scripts/repository_evaluation/backend_workflows.py` `_observe_task_profiles` | Explicitly sends full and initial to both transport captures; preserves their paired native observation/receipt. No omitted-mode dependency in that path. `fact_grading.py` and `backend_grading.py` distinguish initial schema and full native packets. |
+| `scripts/repository_evaluation/operations.py`, `benchmarks/diagnostic_correspondence.py`, `scripts/agent_evaluation/score_agent_start.py`, `score_agent_change_impact.py`, `score_large_agent_change_impact.py`, `score_agent_post_edit_delta.py` | Library calls omit mode and consume the full packet; post-edit scorer passes its prior native v5 to the delta owner. |
+| `scripts/mcp_concurrency_stress.py` | Direct Python surface call omits mode, receives full v5 (not SDK-registered initial). |
+| `benchmarks/mcp_default_response_sizes.py`, `benchmarks/receipt_scope_inventory.py` | Registered MCP omitted `result_mode` used intentionally for initial/default inventory and same-server reference; explicit `default` asks full. #714's scope/retention evidence is unchanged. |
+| `scripts/mcp_installed_artifact_smoke.py`, `scripts/host_qualification/opencode_mcp_host_gate.py` | Catalog/membership or host trace inspection, not a local no-flag task result consumer. |
+| `README.md`, `AGENTS.md`, `docs/AGENT_QUICK_START.md`, `docs/integration/MCP.md` | README lists CLI command; AGENTS and quick-start use explicit initial for exploratory CLI and explicit full for portable baseline. MCP examples/documentation retain registered default initial. External consumers outside this repository are not enumerated. |
+
+**Actual defect and bounded repair:** On the pristine parent, the backend capture
+implementation only recognized an explicitly written `result_mode=initial`.
+The real registered MCP omitted-mode invocation returned the encoded initial
+packet and readable non-JSON text; the harness attempted `json.loads(text)`
+and failed with `ValueError: Expecting value: line 1 column 1 (char 0)`. Both
+frozen resolved-owner and ambiguous-owner fixture regressions reproduced this.
+The repaired existing capture owner consults `tool_contract(...).default_response_mode`
+when the mode is omitted, and verifies the native initial codec/identity plus
+independently rendered text (including `presentation=none`); it still rejects
+malformed/mismatched channels and preserves full JSON mirrors. Explicit modes
+and legacy non-task mirror capture remain unchanged. No producer capability
+or compatibility alias was added.
+
+The reproducible model-free driver is
+[`benchmarks/task_mode_compatibility.py`](https://github.com/Hugloss/Hashmarks/blob/main/benchmarks/task_mode_compatibility.py),
+with [both measured runs and negative controls](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/task-mode-compatibility-693).
+These files are repository-only. The first run observed 25 rows; the extended
+run 28 rows, retaining both. Synthetic `owner.py` returns 1 then 9 (equal-size
+rewrite); `other.py` is unchanged. Same task, limit 8, role 3, budget 256 within
+each fixture. Linux, Python 3.14.11, locked SDK, affinity 0,1. The extended run
+observed 1-minute host load 0.88–1.06. CLI process times include startup, SDK
+stdio call times exclude server/session initialization (first call includes
+initial indexing). Sequential diagnostics, not paired latency or causal model
+comparisons. CLI measures raw stdout; MCP measures exact text channel, compact
+structured object bytes and serialized SDK result including both channels, not
+JSON-RPC overhead or host-delivered tokens. Model and host-token fields are null.
+
+| Actual extended-run call | Native schema / behavior | Response bytes (CLI stdout or MCP text / structured / SDK result) | Wall ms |
+| --- | --- | ---: | ---: |
+| CLI omitted / explicit full | Same v5 packet and identity | 8,468 / 8,468 | 588.51 / 457.11 |
+| CLI explicit initial | Initial v2, same source and owner authority | 2,931 | 451.50 |
+| CLI full / initial readable text wrapper | Same underlying native packet | 45,419 / 5,329 | 464.64 / 474.78 |
+| MCP omitted / explicit initial | Identical v2 packet and text | 1,268 / 2,894 / 4,303 each | 84.24 / 20.75 |
+| MCP explicit full | v5 JSON mirror, same source identity and authority | 6,260 / 6,260 / 13,222 | 13.60 |
+| MCP explicit full first-look | Same v5 native; narrower text | 945 / 6,260 / 7,403 | 14.18 |
+| MCP omitted / explicit initial first-look | Same v2 native; narrower text | 945 / 2,894 / 4,037 each | 15.20 / 15.11 |
+
+Within each same-revision fixture, source packet identity, ownership proof,
+file owner `owner.py` (no qualified symbol owner), freshness and false retrieval
+ownership-authority are identical across full and initial views. The observed
+first-look display is the exact current projection, `coverage=locators-only`
+and `negative_evidence_admissible=false`; it does not change the underlying
+packet. This is native evidence equality, not proof of agent comprehension.
+
+The actual CLI saved omitted-mode full v5 outside the indexed repository, made
+the equal-size edit, and first rejected the saved initial envelope before sync:
+`previous_evidence must be a hashmarks.task-evidence.v5 packet`. A new CLI
+process then accepted the original full v5 and produced the changed `owner.py`
+path delta. On actual MCP stdio, the same-server retained source reference
+accepted the edit; full v5 also accepted the same valid pre-edit cut in a new
+consumer process. Cross-session reference and initial-envelope inputs,
+foreign-repository full v5, and the original reference after four newer
+baselines all rejected as `stale-or-foreign-evidence`. Both successful edited
+path deltas report `scope=changed-paths-only`, `freshness=unknown`; independent
+source observation verifies the current exact `owner.py` member digest against
+its written bytes. No unreported file freshness is inferred. This complements,
+not replaces, the detailed #714 receipt inventory.
+
+Reproduce the two-core model-free transport run:
+
+```sh
+uv sync --python 3.14 --frozen --group typing --group lint --extra mcp
+HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 0,1 .venv/bin/python -m benchmarks.task_mode_compatibility
+```
+
+**Pending final decision:** #691 (paired baseline), #720 (fixed targets), and
+#711 (independent unprompted small-model discovery) remain open. No same-model
+accuracy, missing-evidence grading, actual tool-choice, total follow-up or host
+token observations were generated here. These are prerequisites for a reasoned
+keep decision or versioned migration; **#693 must remain open**. In the meantime
+keep the current defaults and explicit-mode contracts unchanged. Compatibility
+proven here is not a permanent default-selection decision.
 
 Initial compact/text rendering factors identical declaration qualifications and
 common source locators into scope tables. Compact uses structured rows; text
