@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Navigation keeps whole Python trees for sampled overlap files while allowing bounded receiver checks elsewhere. Python binding analysis builds line offsets on demand and reports their cost in diagnostics.
+
 - Navigation diagnostics measure SQLite execution and fetch time for symbol searches, including singleton receiver owners and batches. They also report how singleton lookups are distributed across caller searches.
 
 - Navigation batches bare call spellings alongside qualified calls while preserving live import resolution order. Diagnostics distinguish unchanged and redirected names, single queries and reuse.

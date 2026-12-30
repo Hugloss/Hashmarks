@@ -648,6 +648,15 @@ def _rescan_rows(costs: dict[str, object]) -> list[str]:
     return rows
 
 
+def _line_index_rows(costs: dict[str, object]) -> list[str]:
+    if not costs.get("line_indexes"):
+        return []
+    seconds = cast(float, costs["line_index_seconds"])
+    return [
+        f"Binding line indexes (outside scope time)  {costs['line_indexes']} built  {costs['line_bytes']} bytes  {costs['universal_indexes']} with CR  {seconds * 1000:.2f} ms"
+    ]
+
+
 def _scope_cost_rows(value: object) -> list[str]:
     costs = cast("dict[str, object]", value)
     if not costs or not costs["builds"]:
@@ -665,6 +674,7 @@ def _scope_cost_rows(value: object) -> list[str]:
         f"{costs['builds']} builds  {costs['bounded']} bounded  "
         f"{costs['nodes']} nodes  {costs['scopes']} scopes",
         *dispatch,
+        *_line_index_rows(costs),
         *_visitor_write_rows(costs),
         *_entry_rows("Class globals", costs.get("class_globals")),
         *_entry_rows("Exception handlers", costs.get("exception_handlers")),

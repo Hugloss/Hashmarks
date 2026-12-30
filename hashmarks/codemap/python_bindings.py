@@ -8,8 +8,8 @@ separate conditional observations; neither can resolve a parameter use.
 from __future__ import annotations
 
 import ast
-import re
 from dataclasses import dataclass, replace
+from functools import cached_property
 from typing import cast
 
 from .python_binding_scope import (
@@ -17,6 +17,7 @@ from .python_binding_scope import (
     PythonBinding,
     PythonScope,
     PythonScopes,
+    binding_line_offsets,
     function_defaults,
     function_parameters,
 )
@@ -161,11 +162,6 @@ def _argument_parts(node: ast.AST) -> tuple[str, str | None, ast.AST]:
     return "positional", None, node
 
 
-def _line_offsets(raw: bytes) -> list[int]:
-    """Python coordinates use UTF-8 columns and universal physical newlines."""
-    return [0, *(match.end() for match in re.finditer(rb"\r\n?|\n", raw))]
-
-
 def _import_key(target: dict[str, object] | None) -> _ImportKey | None:
     if target is None or target.get("kind") != "import":
         return None
@@ -185,7 +181,6 @@ class PythonBindings:
         self, tree: ast.Module, raw: bytes, *, collector: BodyWrites | None = None
     ) -> None:
         self.raw = raw
-        self.lines = _line_offsets(raw)
         self.syntax = PythonScopes(tree, collector=collector)
         self.rows: list[dict[str, object]] = []
         self._parameter_calls: dict[ast.AST, list[tuple[ast.Call, _Value]]] = {}
@@ -201,6 +196,10 @@ class PythonBindings:
         )
         self._observe_property_writes()
         self._observing_writes = False
+
+    @cached_property
+    def lines(self) -> list[int]:
+        return binding_line_offsets(self.raw)
 
     def range(self, node: ast.AST) -> dict[str, int]:
         if isinstance(node, ast.Module):
@@ -1320,7 +1319,7 @@ class PythonBindings:
     def _annotation_expressions(
         self, nodes: list[ast.AST], raw: bytes
     ) -> list[tuple[ast.Name | ast.Attribute, dict[str, object]]]:
-        lines = _line_offsets(raw)
+        lines = binding_line_offsets(raw)
         result: list[tuple[ast.Name | ast.Attribute, dict[str, object]]] = []
         for reference in nodes:
             if not isinstance(reference, (ast.Name, ast.Attribute)):

@@ -524,7 +524,15 @@ artifact and either module scope or a unique indexed function or method.
 A bounded lookup of at most two rows detects competing declarations.
 Missing proof, occurrence suffixes and changed inputs keep the AST path.
 The same input can need syntax later, so this counter does not measure
-the net reduction in misses. Wide overlap still parses its own inputs.
+the net reduction in misses. Overlap still qualifies every sampled input.
+
+When overlap is enabled, target measurement uses the same bounded path
+selection as overlap analysis. A sampled Python caller keeps its whole tree
+for possible reuse after a fresh source check. `overlap_sample` in the
+local binding fallback counts identifies this case. Callers outside the
+sample, including the first unscanned file, can use the normal indexed
+shortcuts. The sample is a performance hint only. Its membership cannot
+establish a current file, a binding or the absence of a caller.
 
 ### What caused named-call misses?
 
@@ -649,7 +657,9 @@ match a successful, source-visible Python artifact in the bounded reconciliation
 snapshot. Each probe still checks its own live source. Missing proof falls
 back to the parser. A filtered lookup leaves ownership unresolved.
 
-Overlap keeps the tree for body analysis. A complete binding index for the
+With overlap enabled, export lookups keep whole trees even for paths outside
+the sample. A sampled file with identical bytes can reuse that syntax after
+its own live check. A complete binding index for the
 second read can rule out a redundant import scan when it contains neither the
 requested name nor a wildcard. An overlap use below counts a tree, not
 another parse. Check `python_parsing.inputs.total.repeated` for repeated
@@ -697,6 +707,10 @@ build entirely. A zero count says nothing about repository contents.
 
 | Field | Unit |
 | --- | --- |
+| `line_indexes` | UTF-8 line offset tables built on demand for binding ranges, including decoded annotation inputs |
+| `line_bytes` | Input bytes processed across those tables |
+| `universal_indexes` | Tables whose input included a carriage return, requiring CR, CRLF and LF handling |
+| `line_index_seconds` | Time to build the tables in seconds, separate from lexical scope construction |
 | `builds` | Python scope constructions started, including bounded attempts |
 | `bounded` | Builds stopped at the binding syntax node limit |
 | `nodes` | Syntax visits charged to that limit, including leaves and expression contexts |

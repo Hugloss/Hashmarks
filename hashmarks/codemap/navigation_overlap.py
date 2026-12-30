@@ -402,7 +402,7 @@ def _sample_sources(
     candidates = {
         digest: snapshots[path]
         for path, digest in (hints or {}).items()
-        if path in snapshots and digest
+        if path in snapshots and digest and "parsed" in vars(snapshots[path])
     }
     for unused in snapshots.keys() - rows.keys():
         del snapshots[unused]
@@ -576,6 +576,7 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     prefix: str,
     targets: tuple[str, ...],
     *,
+    paths: list[str],
     selection_limit: int,
     admitted_files: int,
     repository_identity: str,
@@ -592,16 +593,10 @@ def navigation_overlap(  # noqa: PLR0913, PLR0914, PLR0915 - source-bound reuse
     group_limit, site_limit = (
         (_WIDE_GROUPS, _WIDE_SITES) if preview == "wide" else (_MAX_GROUPS, _MAX_SITES)
     )
-    with structure.reads.diagnostic_phase("navigation.overlap_selection"):
-        if targets:
-            paths = sorted({target.split("::", 1)[0] for target in targets})
-            eligible = len(paths)
-        else:
-            # Coverage counted this same visible, parsed scope before projection.
-            eligible = admitted_files
-            paths = structure.store.navigation_files(prefix, limit=file_limit + 1)
-        sample = paths[:file_limit]
-        first_unscanned = paths[file_limit] if len(paths) > file_limit else None
+    # Coverage counts the same visible, parsed scope before projection.
+    eligible = len(paths) if targets else admitted_files
+    sample = paths[:file_limit]
+    first_unscanned = paths[file_limit] if len(paths) > file_limit else None
     policy = structure.files.policy_fingerprint()
     provider = native_producer_implementation_identity()
     syntax = _provider_signatures(structure, sample)

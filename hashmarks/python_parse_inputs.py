@@ -25,6 +25,7 @@ ReceiverFallback = Literal[
     "large_group_source",
     "snapshot_unavailable",
     "indexed_source",
+    "overlap_sample",
     "unsupported_owner",
     "owner_lookup",
     "span_limit",

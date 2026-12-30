@@ -311,7 +311,7 @@ class WorkspaceMapQueryMixin:
             self = cast("WorkspaceMapStore", self)
         unique = sorted({str(path) for path in paths if path})
         result: dict[str, FileReuseRow] = {}
-        # Only navigation without overlap needs the parse outcome. Keep the
+        # Navigation can request the parse outcome for caller reuse. Keep the
         # five reuse conditions and the normal warm sync projection intact.
         parsed = (
             ", f.language='python' AND f.parse_error IS NULL"
