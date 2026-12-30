@@ -32,14 +32,19 @@ def install_probe(log):
  from hashmarks.codemap.evidence_packet import TaskEvidencePacketMixin
  from hashmarks.codemap.task_evidence_retrieval import TaskEvidenceRetrievalMixin
  from hashmarks.codemap.task_evidence_scoped_method import TaskEvidenceScopedMethodMixin
+ from hashmarks.codemap.task_evidence_fields import TaskEvidenceFieldsMixin
+ from hashmarks.codemap.task_evidence_source_context import TaskEvidenceSourceContextMixin
+ from hashmarks.codemap.ownership_candidate_resolution import OwnershipCandidateResolutionMixin
+ from hashmarks.file_store import FileDigestStore
+ from hashmarks.store import WorkspaceMapStore
  from hashmarks.codemap import task_evidence_initial
  from hashmarks import repository_cli,mcp_surface,mcp_server
  from hashmarks.mcp_surface import HashmarksMcpSurface
- local=threading.local(); records=[];decision_receipts=[]; counter=0; base=time.perf_counter_ns();lock=threading.Lock()
+ local=threading.local(); records=[];decision_receipts=[]; work={}; counter=0; base=time.perf_counter_ns();lock=threading.Lock()
  def emit():
   # Snapshot outside timed spans, only after returned native boundaries.
   with lock:
-   write(log,{'spans':list(records),'decision_sessions':list(decision_receipts)})
+   write(log,{'spans':list(records),'decision_sessions':list(decision_receipts),'work_observations':list(work.values())})
  def patch(obj,name,category,*,flush=False):
   nonlocal counter
   orig=getattr(obj,name);qualified=f'{getattr(obj,"__name__",type(obj).__name__)}.{name}'
@@ -87,6 +92,33 @@ def install_probe(log):
  for name in ('_task_find_sequences',):patch(TaskRetrievalMixin,name,'retrieval')
  for name in ('_find_evidence','_find_compose','_find_add_lexical_candidates','_find_add_caller_candidates','_find_add_semantic_candidates','_find_add_native_candidates','_find_add_path_candidates','_find_rank_candidates'):patch(RepositorySearch,name,'retrieval')
  for name in ('_task_evidence_natural_retrieval_supplements','_task_evidence_lexical_supplement','_task_evidence_context_supplement'):patch(TaskEvidenceRetrievalMixin,name,'retrieval')
+ if os.environ.get('HASHMARKS_775_DEEP_PROBE')=='1':
+  # Deep boundary attribution, still through the existing scope and actual native call.
+  for name in ('_task_evidence_attach_class_declarations','_task_evidence_attach_enclosing_functions','_task_evidence_attach_direct_call_declarations','_task_evidence_attach_candidate_verifiers','_task_evidence_candidate_verifier_groups','_task_evidence_candidate_verifiers','_task_evidence_attach_test_declarations'):
+   patch(TaskEvidenceScopedMethodMixin,name,'qualification' if 'verifier' in name or 'test_declarations' in name else 'retrieval')
+  patch(TaskEvidenceFieldsMixin,'_task_evidence_attach_field_declarations','retrieval');patch(TaskEvidenceSourceContextMixin,'_task_evidence_attach_source_context','retrieval')
+  for name in ('_task_action_resolve_owner','_task_action_observe_structural_starts','_task_action_observe_structural_start'):
+   patch(OwnershipCandidateResolutionMixin,name,'ownership')
+  def work_observer(obj,name):
+   orig=getattr(obj,name)
+   @functools.wraps(orig)
+   def observed(self,*args,**kwargs):
+    parent=getattr(local,'stack',[]);phase=parent[-1]['name'] if parent else 'outside-observed-boundary'
+    rel=str(args[0]) if args else str(kwargs.get('relpath','<unspecified>'));mode='normal'
+    if name=='reconciliation_row':
+     inputs=self._reconciliation_inputs;mode='point/no-scope' if inputs is None else ('reused/scoped-hit' if rel in inputs.files else 'point/scoped-miss')
+    elif name=='digest':
+     rel=str(kwargs.get('relative_path') or '<unspecified>');mode='forced' if kwargs.get('force',False) else 'metadata-permitted'
+    started=time.perf_counter_ns();result=orig(self,*args,**kwargs);elapsed=time.perf_counter_ns()-started
+    if name=='reconciliation_row':value=sha(repr(tuple(result) if result is not None else None).encode())
+    elif name=='digest':value=result.hash
+    else:value=str(result)
+    path_id=sha(rel.encode());key=(name,phase,mode,path_id,value)
+    with lock:
+     row=work.setdefault(key,{'operation':name,'phase':phase,'mode':mode,'path_sha256':path_id,'result_identity':value,'calls':0,'inclusive_ns':0});row['calls']+=1;row['inclusive_ns']+=elapsed
+    return result
+   setattr(obj,name,observed)
+  for obj,name in ((WorkspaceMapStore,'reconciliation_row'),(RepositoryIndex,'is_current'),(RepositoryIndex,'needs_reconcile'),(FileDigestStore,'digest')):work_observer(obj,name)
  patch(task_evidence_initial,'initial_response','encoding');patch(mcp_surface,'initial_response','encoding');patch(HashmarksMcpSurface,'_retain_baseline','encoding');patch(HashmarksMcpSurface,'task_evidence','unclassified',flush=True);patch(repository_cli,'_print_operation','projection',flush=True);patch(mcp_server,'_task_evidence_tool_result','projection',flush=True)
  return emit
 
