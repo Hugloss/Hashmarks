@@ -47,10 +47,19 @@ class _UseNative(Exception):
     """The entire body needs the runtime's default dump."""
 
 
-def _context(node: ast.expr_context) -> str:
-    if type(node) not in (ast.Load, ast.Store, ast.Del) or node._fields:
+# Exact spelling and positional shape for the three fieldless contexts.
+_CONTEXTS: dict[type[ast.expr_context], tuple[str, tuple[str]]] = {
+    ast.Load: ("Load()", ("Load",)),
+    ast.Store: ("Store()", ("Store",)),
+    ast.Del: ("Del()", ("Del",)),
+}
+
+
+def _context(node: ast.expr_context) -> tuple[str, tuple[str]]:
+    pair = _CONTEXTS.get(type(node))
+    if pair is None or node._fields:
         raise _UseNative
-    return type(node).__name__ + "()"
+    return pair
 
 
 _Field = Callable[[ast.AST, str, object], object]
@@ -136,8 +145,9 @@ def _render(node: object, depth: int, field: _Field, parts: list[str]) -> object
     if node._fields is not _LAYOUTS.get(type(node)):
         raise _UseNative
     if type(node) is ast.Name and type(node.id) is str:
-        parts.append(f"Name(id={node.id!r}, ctx={_context(node.ctx)})")
-        return "Name", field(node, "id", node.id), (type(node.ctx).__name__,)
+        text, context = _context(node.ctx)
+        parts.append(f"Name(id={node.id!r}, ctx={text})")
+        return "Name", field(node, "id", node.id), context
     if (
         type(node) is ast.Constant
         and node.kind is None
@@ -148,8 +158,9 @@ def _render(node: object, depth: int, field: _Field, parts: list[str]) -> object
     if type(node) is ast.Attribute and type(node.attr) is str:
         parts.append("Attribute(value=")
         receiver = _render(node.value, depth + 1, field, parts)
-        parts.append(f", attr={node.attr!r}, ctx={_context(node.ctx)})")
-        return "Attribute", receiver, node.attr, (type(node.ctx).__name__,)
+        text, context = _context(node.ctx)
+        parts.append(f", attr={node.attr!r}, ctx={text})")
+        return "Attribute", receiver, node.attr, context
     if type(node) is ast.Call:
         return _call(node, depth + 1, field, parts)
     return _fields(node, depth + 1, field, parts)
