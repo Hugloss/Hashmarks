@@ -239,7 +239,9 @@ def test_literal_path_precedes_same_named_methods_without_unique_ownership(
     )
 
 
-def _check_initial_transport(root: Path, transport: str, ambiguous: bool) -> None:
+def _check_initial_transport(
+    root: Path, transport: str, ambiguous: bool, *, omit_mode: bool = False
+) -> None:
     _repository(root)
     task = _TASK
     if ambiguous:
@@ -256,12 +258,15 @@ def _check_initial_transport(root: Path, transport: str, ambiguous: bool) -> Non
             )
         )
     capture = capture_cli if transport == "cli" else capture_mcp
+    inputs = {"task": task, "limit": 3}
+    if not omit_mode:
+        inputs["result_mode"] = "initial"
     for row in capture(
         root,
         state,
         {
             "operation": "task_evidence",
-            "inputs": {"task": task, "limit": 3, "result_mode": "initial"},
+            "inputs": inputs,
         },
     ):
         response = assert_object(row["response"])
@@ -294,3 +299,80 @@ def test_official_mcp_preserves_requested_locators_and_ownership_uncertainty(
     ambiguous: bool,
 ) -> None:
     _check_initial_transport(tmp_path, "mcp", ambiguous)
+
+
+@pytest.mark.host_mcp_sdk
+@pytest.mark.parametrize("ambiguous", [False, True])
+def test_official_mcp_omitted_mode_preserves_initial_evidence(
+    tmp_path: Path,
+    ambiguous: bool,
+) -> None:
+    _check_initial_transport(tmp_path, "mcp", ambiguous, omit_mode=True)
+
+
+@pytest.mark.parametrize("presentation", ["none", "text", "compact", "structured"])
+def test_initial_capture_rejects_mismatched_native_or_text_channel(
+    tmp_path: Path,
+    presentation: str,
+) -> None:
+    import json
+
+    from hashmarks.evidence_presentation import present_repository_evidence
+    from scripts.repository_evaluation.backend_transport import _initial_capture
+
+    _repository(tmp_path)
+    with CodeMap(tmp_path) as repository:
+        packet = repository.tasks.evidence(_TASK, result_mode="initial")
+    projection = present_repository_evidence(
+        packet,
+        format="text" if presentation == "none" else presentation,
+    )
+    text = (
+        projection["text"]
+        if presentation in {"none", "text"}
+        else json.dumps(projection)
+    )
+    assert isinstance(text, str)
+    capture = _initial_capture(dict(packet), text, presentation)
+    assert capture.get("result", capture) == packet
+    bad_text = "not the admitted view" if presentation in {"none", "text"} else "{}"
+    with pytest.raises(ValueError, match="projection differs"):
+        _initial_capture(dict(packet), bad_text, presentation)
+    malformed = {**packet, "schema": "bad-schema"}
+    with pytest.raises(ValueError, match="unsupported initial packet schema"):
+        _initial_capture(malformed, text, presentation)
+    tampered = {**packet, "source_evidence_identity": "sha256:" + "0" * 64}
+    with pytest.raises(ValueError, match="identity"):
+        _initial_capture(tampered, text, presentation)
+
+
+def _check_full_transport(root: Path, transport: str, *, explicit: bool) -> None:
+    _repository(root)
+    state = root / ".hashmarks"
+    with CodeMap(root, state_dir=state) as repository:
+        repository.index.sync()
+        expected = read_task_evidence(repository.tasks.evidence(_TASK, limit=3))
+    inputs = {"task": _TASK, "limit": 3}
+    if explicit:
+        inputs["result_mode"] = "default"
+    capture = capture_cli if transport == "cli" else capture_mcp
+    rows = capture(root, state, {"operation": "task_evidence", "inputs": inputs})
+    assert {row["format"] for row in rows} == {"none", "text", "compact", "structured"}
+    for row in rows:
+        result = assert_object(row["response"])
+        native = read_task_evidence(assert_object(result.get("result", result)))
+        assert (
+            native["evidence_packet_identity"] == expected["evidence_packet_identity"]
+        )
+        assert native["ownership"] == expected["ownership"]
+
+
+def test_cli_omitted_mode_preserves_full_native_evidence(tmp_path: Path) -> None:
+    _check_full_transport(tmp_path, "cli", explicit=False)
+
+
+@pytest.mark.host_mcp_sdk
+def test_official_mcp_explicit_default_preserves_full_native_evidence(
+    tmp_path: Path,
+) -> None:
+    _check_full_transport(tmp_path, "mcp", explicit=True)

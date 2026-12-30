@@ -1,0 +1,98 @@
+{
+  "empty-r1-defaults": {
+    "paired_calls": 9,
+    "total_frames": 23,
+    "request_bytes": 1739,
+    "response_bytes": 51614,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "large-r1-supplied": {
+    "paired_calls": 22,
+    "total_frames": 49,
+    "request_bytes": 110603,
+    "response_bytes": 1053682,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "large-r1-variants": {
+    "paired_calls": 100,
+    "total_frames": 205,
+    "request_bytes": 338448,
+    "response_bytes": 3696161,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "large-r2-defaults": {
+    "paired_calls": 16,
+    "total_frames": 37,
+    "request_bytes": 51413,
+    "response_bytes": 332974,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "large-r3-defaults": {
+    "paired_calls": 16,
+    "total_frames": 37,
+    "request_bytes": 51413,
+    "response_bytes": 332974,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "large-r4-variants": {
+    "paired_calls": 100,
+    "total_frames": 205,
+    "request_bytes": 338448,
+    "response_bytes": 3696124,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "small-r1-supplied": {
+    "paired_calls": 22,
+    "total_frames": 49,
+    "request_bytes": 25242,
+    "response_bytes": 190576,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "small-r1-variants": {
+    "paired_calls": 99,
+    "total_frames": 203,
+    "request_bytes": 95810,
+    "response_bytes": 1664663,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "small-r2-variants": {
+    "paired_calls": 100,
+    "total_frames": 205,
+    "request_bytes": 100310,
+    "response_bytes": 1683102,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "small-r3-defaults": {
+    "paired_calls": 16,
+    "total_frames": 37,
+    "request_bytes": 17453,
+    "response_bytes": 145018,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "complete": true
+  },
+  "inventory": {
+    "catalog_tools": 15,
+    "catalog_sha256": "78b930ed8803e11b2083fc839a0c68648dbeb8fa8780782bbb4721bcf627edad",
+    "mcp_cases": 500,
+    "mcp_success": 498,
+    "cli_cases": 155,
+    "cli_success": 155,
+    "full_selector_sweeps": [
+      "small-r2-variants",
+      "large-r1-variants",
+      "large-r4-variants"
+    ],
+    "all_registered_per_tool_modes_views_presentations_and_query_surfaces_profile_values": true,
+    "host_tokens": null,
+    "host_channel_visibility": null
+  }
+}
