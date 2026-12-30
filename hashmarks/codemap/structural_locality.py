@@ -55,11 +55,13 @@ from .structural_locality_model import (
     body_without_docstring,
     locality_coordinate,
     locality_dimensions,
+    locality_edge_record,
     locality_identity,
     locality_measurement_identity,
     locality_parser_provenance,
     locality_symbol_id,
     locality_target_parts,
+    plain_call_target,
 )
 from .structural_search import AstGrepSearchProvider
 
@@ -201,14 +203,14 @@ class RepositoryStructure(ReadScopeOwner):
         short: str,
         evidence: NamedSymbolCandidateEvidence,
         snapshot: PythonAstSnapshot,
-    ) -> tuple[dict[str, object] | None, list[str], bool]:
+    ) -> tuple[dict[str, object] | None, list[str], bool, str | None]:
         candidates = evidence.rows
         candidate_ids = sorted(locality_symbol_id(row) for row in candidates)
         source_path = str(edge["path"])
         source_qualname = str(edge.get("source") or "")
         line = locality_coordinate(edge.get("line") or 0)
         if not source_path.endswith(".py"):
-            return None, candidate_ids, False
+            return None, candidate_ids, False, None
         visible = (
             self.files.decide(source_path).evidence_visibility
             is EvidenceVisibility.SOURCE
@@ -216,8 +218,7 @@ class RepositoryStructure(ReadScopeOwner):
         observed = self._python_call_root_binding(
             source_path, source_qualname, short, line, snapshot
         )
-        kind, targets = observed.kind, observed.targets
-        if source_qualname and kind == "unknown":
+        if source_qualname and observed.kind == "unknown":
             site = (
                 python_nested_call_site(snapshot, source_qualname, short, line)
                 if visible
@@ -233,10 +234,15 @@ class RepositoryStructure(ReadScopeOwner):
                 if site is not None
                 else []
             )
-            return _binding_result(owned, candidates, unresolved=site is not None)
-        if kind in {"ambiguous", "star"} or (kind == "local" and not evidence.complete):
-            return None, candidate_ids, True
-        if kind == "local":
+            return (
+                *_binding_result(owned, candidates, unresolved=site is not None),
+                None,
+            )
+        if observed.kind in {"ambiguous", "star"} or (
+            observed.kind == "local" and not evidence.complete
+        ):
+            return None, candidate_ids, True, None
+        if observed.kind == "local":
             local = (
                 observed.declaration_rows(
                     short, [row for row in candidates if row.get("path") == source_path]
@@ -244,23 +250,38 @@ class RepositoryStructure(ReadScopeOwner):
                 if visible
                 else []
             )
-            return _binding_result(
-                local,
-                candidates,
-                unresolved=True,
-                direct_callable=self.imports.python_direct_callable(
-                    source_path, observed
-                ),
+            direct_callable = self.imports.python_direct_callable(source_path, observed)
+            # Keep the authored declaration navigable without strengthening the
+            # failed direct-call proof. A decorator can replace its class.
+            limitation = (
+                "decorated-class-identity-not-qualified"
+                if len(local) == 1
+                and not direct_callable
+                and isinstance(observed.declaration, ast.ClassDef)
+                and observed.declaration.decorator_list
+                else None
             )
-        if kind == "reexport" and len(targets) == 1:
+            return (
+                *_binding_result(
+                    local, candidates, unresolved=True, direct_callable=direct_callable
+                ),
+                limitation,
+            )
+        if observed.kind == "reexport" and len(observed.targets) == 1:
             witnesses = {(source_path, short)}
             symbols, unresolved = self.imports._python_from_call_evidence(
-                source_path, targets[0], caller=snapshot, supporting_bindings=witnesses
+                source_path,
+                observed.targets[0],
+                caller=snapshot,
+                supporting_bindings=witnesses,
             )
-            return self._python_imported_symbol_binding(
-                symbols, unresolved, candidates, witnesses
+            return (
+                *self._python_imported_symbol_binding(
+                    symbols, unresolved, candidates, witnesses
+                ),
+                None,
             )
-        return None, candidate_ids, False
+        return None, candidate_ids, False, None
 
     def _python_imported_symbol_binding(
         self,
@@ -691,13 +712,10 @@ class RepositoryStructure(ReadScopeOwner):
             )
             return resolved, ids, unresolved or search.truncated, search
         if snapshot is not None and scope == "outer":
-            resolved, ids, unresolved = self._python_plain_call_binding(
-                edge, short, evidence, snapshot
+            return plain_call_target(
+                self._python_plain_call_binding(edge, short, evidence, snapshot),
+                complete=evidence.complete,
             )
-            if resolved is not None:
-                return resolved, ids, False, LocalityCandidateSearch()
-            search = LocalityCandidateSearch(truncated=not evidence.complete)
-            return None, ids, unresolved or search.truncated, search
         # An unrelated class's same-named member cannot own a local receiver.
         ids = sorted(locality_symbol_id(row) for row in evidence.rows)
         dynamic = scope == "local" and target != short
@@ -734,6 +752,11 @@ class RepositoryStructure(ReadScopeOwner):
                             "target": ref.get("target"),
                             "candidate_symbol_ids": candidate_ids,
                             "candidate_search": search.contract(),
+                            **(
+                                {"binding_limitation": search.binding_limitation}
+                                if search.binding_limitation
+                                else {}
+                            ),
                         }
                     )
                 continue
@@ -882,7 +905,7 @@ class RepositoryStructure(ReadScopeOwner):
                 resolved, candidates, uncertain, search = self._resolve_call_target(
                     edge
                 )
-                record = _locality_edge_record(
+                record = locality_edge_record(
                     symbol_id, edge, resolved, candidates, search=search
                 )
                 edges.append(record)
@@ -1559,28 +1582,6 @@ class RepositoryStructure(ReadScopeOwner):
         callers = (str(row["path"]) for row in node["exact_callers"])
         direct = LocalityVerification.members(filter(is_test_path, callers))
         return LocalityVerification(impacts[path], direct)
-
-
-def _locality_edge_record(
-    source_symbol_id: str,
-    edge: Mapping[str, object],
-    resolved: Mapping[str, object] | None,
-    candidates: list[str],
-    *,
-    search: LocalityCandidateSearch,
-) -> dict[str, object]:
-    return {
-        "source_symbol_id": source_symbol_id,
-        "path": str(edge.get("path") or ""),
-        "line": edge.get("line"),
-        "target_text": str(edge.get("target") or ""),
-        "confidence": str(edge.get("confidence") or ""),
-        "resolved_symbol_id": None
-        if resolved is None
-        else locality_symbol_id(resolved),
-        "candidate_symbol_ids": candidates,
-        "candidate_search": search.contract(),
-    }
 
 
 def _locality_node_sort_key(item: LocalityNode) -> tuple[int, str, int, str]:

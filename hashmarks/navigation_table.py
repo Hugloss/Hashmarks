@@ -110,6 +110,35 @@ def _row(target: dict[str, object]) -> str:
     )
 
 
+def _unresolved_rows(target: dict[str, object]) -> list[str]:
+    """Display bounded navigation candidates without treating them as resolved."""
+    coverage = cast("dict[str, object]", target["coverage"])
+    sites = cast("list[dict[str, object]]", coverage.get("unresolved_call_sites", []))
+    rows = []
+    for site in sites:
+        candidates = cast("list[str]", site["candidate_symbol_ids"])
+        if not candidates:
+            continue
+        detail = (
+            "decorated class may be replaced; identity not qualified"
+            if site.get("binding_limitation")
+            == "decorated-class-identity-not-qualified"
+            else "identity not qualified"
+        )
+        names = ", ".join(_safe(candidate) for candidate in candidates[:3])
+        if len(candidates) > 3:
+            names += f" (+{len(candidates) - 3} more observed)"
+        rows.append(
+            f"  Unresolved {_safe(site['target_text'])} at "
+            f"{_safe(site['path'])}:{_safe(site['line'])}: {detail}; "
+            f"candidate only: {names}"
+        )
+    omitted = coverage.get("unresolved_call_sites_omitted", 0)
+    if omitted:
+        rows.append(f"  {omitted} further unresolved call sites omitted")
+    return rows
+
+
 def _site_name(site: dict[str, object]) -> str:
     if "qualname" in site:
         target = site.get("target")
@@ -909,7 +938,7 @@ def navigation_table(packet: dict[str, object]) -> str:
             f"({selection['basis']}, one hop, {freshness['state']})",
             *_scope_rows(packet),
             "FileLen   Span  Context  Files  Symbols Unresolved External  Tests Direct  Target",
-            *(_row(row) for row in rows),
+            *(line for row in rows for line in [_row(row), *_unresolved_rows(row)]),
             f"Selected targets span {summary['context_lines']} distinct {lines} "
             f"in {summary['file_count']} {files} including resolved direct calls.",
             "External includes unindexed calls. Tests = related files, Direct = exact test caller files. Test association is incomplete. ? = unknown.",

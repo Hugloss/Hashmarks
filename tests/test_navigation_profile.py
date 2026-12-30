@@ -278,6 +278,101 @@ def test_cli_native_and_table_views(
 
 
 @pytest.mark.parametrize(
+    ("header", "unresolved"),
+    [
+        ("from dataclasses import dataclass\n@dataclass(slots=True)", True),
+        (
+            "from dataclasses import dataclass\n@dataclass(frozen=True, slots=True)",
+            True,
+        ),
+        ("from dataclasses import dataclass\n@dataclass", False),
+        ("from dataclasses import dataclass\n@dataclass()", False),
+        ("from dataclasses import dataclass\n@dataclass(frozen=True)", False),
+        ("def dataclass(cls): return object\n@dataclass", True),
+    ],
+)
+def test_cli_dataclass_candidate_keeps_identity_uncertain(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], header: str, unresolved: bool
+) -> None:
+    _write(
+        tmp_path,
+        "example.py",
+        header + "\nclass Sample:\n    count: int\ndef read(): return Sample(1)\n",
+    )
+    target = "example.py::read"
+    candidate = "example.py::Sample"
+    workspace = ["--workspace", str(tmp_path)]
+    args = [*workspace, "navigation-profile", target]
+    assert main(args) == 0
+    row = json.loads(capsys.readouterr().out)["targets"][0]
+    assert main([*workspace, "structural-locality", target]) == 0
+    detail = json.loads(capsys.readouterr().out)
+    assert row["dimensions"] == detail["dimensions"]
+    assert row["dimensions"]["symbol_count"] == (1 if unresolved else 2)
+    assert row["dimensions"]["unresolved_call_count"] == int(unresolved)
+    assert main([*args, "--table"]) == 0
+    table = capsys.readouterr().out
+    edge = detail["edges"][0]
+    assert edge["resolved_symbol_id"] == (None if unresolved else candidate)
+    assert edge["candidate_symbol_ids"] == [candidate]
+    if unresolved:
+        assert row["coverage"]["unresolved_call_sites"] == [edge]
+        assert edge["binding_limitation"] == "decorated-class-identity-not-qualified"
+        assert candidate in table
+        assert f"example.py:{edge['line']}" in table
+    else:
+        assert row["coverage"]["unresolved_call_sites"] == []
+        assert "binding_limitation" not in edge
+        assert candidate not in table
+
+
+def test_ambiguous_names_stay_candidate_only_in_table(tmp_path: Path) -> None:
+    _write(tmp_path, "left.py", "class Sample: pass\n")
+    _write(tmp_path, "right.py", "class Sample: pass\n")
+    _write(
+        tmp_path,
+        "example.py",
+        "from left import Sample\nfrom right import Sample\ndef read(): return Sample()\n",
+    )
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile(["example.py::read"])
+    row = assert_records(profile["targets"])[0]
+    (site,) = assert_records(assert_object(row["coverage"])["unresolved_call_sites"])
+    assert site["resolved_symbol_id"] is None
+    assert "binding_limitation" not in site
+    ids = assert_array(site["candidate_symbol_ids"])
+    assert "left.py::Sample" in ids
+    assert "right.py::Sample" in ids
+    table = navigation_table(profile)
+    assert "left.py::Sample" in table
+    assert "right.py::Sample" in table
+
+
+def test_outgoing_unresolved_preview_keeps_site_bound_and_counts(
+    tmp_path: Path,
+) -> None:
+    declarations = "".join(f"@decorate\ndef call{i}(): pass\n" for i in range(10))
+    calls = "".join(f"    call{i}()\n" for i in range(10))
+    _write(tmp_path, "example.py", declarations + "def run():\n" + calls)
+    target = "example.py::run"
+    with _codemap(tmp_path) as cm:
+        profile = cm.structure.navigation_profile([target])
+        detail = cm.structure.locality(target, max_depth=1, refresh=False)
+    row = assert_records(profile["targets"])[0]
+    coverage = assert_object(row["coverage"])
+    sites = assert_records(coverage["unresolved_call_sites"])
+    assert len(sites) == 8
+    assert coverage["unresolved_call_sites_omitted"] == 2
+    assert assert_object(row["dimensions"])["unresolved_call_count"] == 10
+    assert row["dimensions"] == detail["dimensions"]
+    assert all(site["resolved_symbol_id"] is None for site in sites)
+    table = navigation_table(profile)
+    shown = [site["candidate_symbol_ids"] for site in sites]
+    assert all(len(assert_array(ids)) == 1 for ids in shown)
+    assert sum(f"example.py::call{i}" in table for i in range(10)) == 8
+
+
+@pytest.mark.parametrize(
     ("raw", "expected_lines"),
     [
         pytest.param(b"value = 1\nvalue = 2\n", 2, id="lf"),

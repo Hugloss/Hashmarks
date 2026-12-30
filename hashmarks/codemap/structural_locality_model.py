@@ -120,10 +120,11 @@ def locality_measurement_identity(
 
 @dataclass(frozen=True, slots=True)
 class LocalityCandidateSearch:
-    """A full name lookup can still lack a qualified imported receiver."""
+    """Name-search bounds and an optional independent binding limitation."""
 
     truncated: bool = False
     receiver_unresolved: bool = False
+    binding_limitation: str | None = None
 
     @property
     def complete(self) -> bool:
@@ -142,6 +143,47 @@ LocalityCallTarget = tuple[
     dict[str, object] | None, list[str], bool, LocalityCandidateSearch
 ]
 CallTargetResolver = Callable[[Mapping[str, object]], LocalityCallTarget]
+
+
+def plain_call_target(
+    binding: tuple[dict[str, object] | None, list[str], bool, str | None],
+    *,
+    complete: bool,
+) -> LocalityCallTarget:
+    resolved, ids, unresolved, limitation = binding
+    if resolved is not None:
+        return resolved, ids, False, LocalityCandidateSearch()
+    search = LocalityCandidateSearch(
+        truncated=not complete, binding_limitation=limitation
+    )
+    return None, ids, unresolved or search.truncated, search
+
+
+def locality_edge_record(
+    source_symbol_id: str,
+    edge: Mapping[str, object],
+    resolved: Mapping[str, object] | None,
+    candidates: list[str],
+    *,
+    search: LocalityCandidateSearch,
+) -> dict[str, object]:
+    return {
+        "source_symbol_id": source_symbol_id,
+        "path": str(edge.get("path") or ""),
+        "line": edge.get("line"),
+        "target_text": str(edge.get("target") or ""),
+        "confidence": str(edge.get("confidence") or ""),
+        "resolved_symbol_id": None
+        if resolved is None
+        else locality_symbol_id(resolved),
+        "candidate_symbol_ids": candidates,
+        "candidate_search": search.contract(),
+        **(
+            {"binding_limitation": search.binding_limitation}
+            if search.binding_limitation
+            else {}
+        ),
+    }
 
 
 def locality_node_span(row: Mapping[str, object]) -> tuple[int, int] | None:
