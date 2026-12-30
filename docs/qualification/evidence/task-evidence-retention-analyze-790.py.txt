@@ -42,6 +42,9 @@ for label in ("current","historical"):
   summary={"cold_reference":process_stats(cold),"warm_light":ss,"warm_light_median":{k:median([x[k] for x in ss]) for k in ss[0]},
            "warm_profile":profile(prof),"cli_initial":process_stats(initial),"mcp":{k:v["wall_seconds"] for k,v in sdk.items() if isinstance(v,dict) and "wall_seconds" in v},
            "mcp_session_child_cpu_seconds":sdk["session_child_cpu_seconds"],"full_and_decoded_initial_parity":True}
+  server=d/"mcp-server.stats.json"
+  if server.exists():
+   st=read(server);summary["mcp_server_actual_session_peak_rss_kib"]=st["process_peak_rss_kib"];summary["mcp_server_actual_session_cpu_seconds"]=st["process_user_seconds"]+st["process_system_seconds"]
   confirm=d/"warm-profile-repeat.receipt.json"
   if confirm.exists():
    x=read(confirm);summary["warm_profile_repeat"]=profile(x);summary["warm_profile_repeat_packet_equal"]=x["packet"]==expected
