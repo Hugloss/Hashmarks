@@ -37,8 +37,8 @@ MCP_AGENT_VIEW_SCHEMA = "hashmarks.mcp-agent-view.v1"
 MCP_TASK_VIEWS = ("normal", "first_look", "source", "agent")
 MCP_POST_CHANGE_VIEWS = ("normal", "changes", "agent")
 MCP_AGENT_VIEW_HELP = (
-    "agent exposes bounded qualified locators and exact next_reference (or null) "
-    "in structuredContent with the unchanged native result; pass next_reference "
+    f"agent wraps the unchanged native result in {MCP_AGENT_VIEW_SCHEMA}; bounded qualified locators "
+    "and exact next_reference (or null) are readable in structuredContent; pass next_reference "
     "unchanged as previous_evidence on the same server"
 )
 MCP_ERROR_SCHEMA = "hashmarks.mcp-error.v1"
@@ -173,13 +173,13 @@ class McpToolContract:
         presentation: str | None = None,
         view: str = "normal",
     ) -> dict[str, object]:
-        if view == "agent":
-            return _validate_agent_view(self, value, result_mode)
         selected = (
             self.default_presentation
             if presentation is None
             else validate_presentation(presentation)
         )
+        if view == "agent":
+            return _validate_agent_view(self, value, result_mode)
         mode = self.default_response_mode if result_mode is None else result_mode
         if selected == "none":
             result = validate_operation_response(self.operation, value, mode=mode)

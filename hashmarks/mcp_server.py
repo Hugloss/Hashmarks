@@ -214,7 +214,10 @@ def _agent_tool_result(
         retained_identity=receipt.retained_identity,
         result_mode=mode,
     )
-    display = {key: value for key, value in envelope.items() if key != "result"}
+    # Text is only a projection, not a second incomplete v1 envelope.
+    display = {
+        key: value for key, value in envelope.items() if key not in {"schema", "result"}
+    }
     return _compact_json_tool_result(envelope, display=display)
 
 
@@ -338,7 +341,7 @@ def _register_task_evidence_tool(
         view: Annotated[
             _TaskView,
             _SdkHelp(
-                "first_look narrows text only; source forces full default mode and narrows text to admitted source; focused views ignore presentation and retain native structured evidence. "
+                "first_look narrows text only; source forces full default mode and narrows text to admitted source. These legacy views leave structured evidence unchanged; focused views ignore presentation. "
                 + MCP_AGENT_VIEW_HELP
             ),
         ] = "normal",

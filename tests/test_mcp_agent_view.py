@@ -208,6 +208,10 @@ def test_agent_view_ambiguity_omissions_and_fail_closed_envelope(
             tampered[key] = value
             with pytest.raises((RuntimeError, ValueError)):
                 validate_tool_response("task_evidence", tampered, view="agent")
+        with pytest.raises(ValueError, match="presentation"):
+            validate_tool_response(
+                "task_evidence", result, view="agent", presentation="bogus"
+            )
         with pytest.raises(RuntimeError, match="response schema drift"):
             validate_tool_response("task_evidence", result)
 

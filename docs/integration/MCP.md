@@ -530,8 +530,12 @@ task observation; delta v2 for a comparison), and `view` (the existing
 is the canonical native task packet identity (the after-packet for a comparison).
 `next_reference` is `{"source_evidence_identity":"sha256:..."}` only when the
 same server retained that exact packet, otherwise `null`. A canonical identity
-alone does not assert availability; retention can also expire/evict. References
-remain subject to native task, workspace and generation checks. Never pass the
+alone does not assert availability; retention can also expire/evict. The delta
+itself does not carry the after-packet identity, so validating envelope shape
+and projection is not independent authentication of that identity. The server
+emits the exact after-packet identity and reference from the same observation
+and actual retention decision. References remain subject to native task,
+workspace and generation checks. Never pass the
 new envelope itself as `previous_evidence`; use `next_reference` or the original
 complete full v5 packet within the existing input bound. `view` is descriptive,
 not proof of absent repository facts or execution authority.
@@ -541,8 +545,47 @@ For a portable caller-owned full baseline, request `result_mode="default"`
 with ordinary `view="normal"`; `view="agent"` with explicit full mode wraps the
 same full packet under `result`. Agent view ignores the independent
 `presentation` selector, like the other focused views; its text mirrors the
-bounded envelope metadata/view, without the native result. This is native SDK
+bounded metadata/view, without the native result or envelope schema label. This is native SDK
 capability, not verified Claude Code model-visible delivery or token savings.
+
+**Installed native qualification (#788).** On a synthetic repository with two
+edits, Python 3.11.18/MCP SDK 2.2.0, two CPUs, the exact final SDK exchanges
+retained the same after-generation chain and delta observations in every arm.
+The normal omitted initial remains compressed; legacy focused text retains the
+same capability for consumers that receive text. The new view is deliberately
+slightly larger than legacy text plus structured output, but does not require
+the extra full observations for structured-only clients.
+
+| Workflow (two edits) | Tool calls | Native file reads | Request wire bytes | Response wire bytes | Structured bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Opt-in agent structured only | 3 | 1 | 807 | 23,601 | 19,256 |
+| Legacy focused text + structured | 3 | 1 | 816 | 19,130 | 15,477 |
+| Omitted initial + explicit full fallback | 5 | 1 | 70,309 | 166,449 | 84,840 |
+| Explicit full fallback | 4 | 1 | 70,161 | 161,524 | 81,796 |
+
+Byte counts come from the SDK and the existing benchmark's transparent
+line-delimited JSON-RPC frame capture, excluding initialization/catalog calls
+and separate negative/inspection controls. A consumer's one fixture file read
+is not an MCP call. These are exact observed bytes, not host-delivered tokens or
+model efficacy. The fixture's freshness remained unknown (filesystem continuity
+unproven); the view preserved that qualification rather than upgrading an
+available owner locator. In a separate six-owner fixture, three structural
+owners and three of six changed paths were omitted as reported; ambiguity was
+not selected away. Same-server reference generation stale, wrong task, modified
+initial, evicted, and foreign-server controls failed through the native SDK.
+A separate test-only forced 512-byte existing retention ceiling after the first
+retained observation verified that both post-change and fresh task responses
+still report the exact current canonical identity but `next_reference: null`.
+Guessing a reference from that identity was rejected. The ordinary full v5
+workflow and the native v2/v5 results remained unchanged.
+
+[Reproducer](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/mcp-agent-view-788/probe.py.txt),
+[fresh original-mode receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/mcp-agent-view-788/baseline.json),
+and [final 35-call SDK/wire receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/mcp-agent-view-788/candidate.json)
+are repository-only. The installed catalog advertises the same 15 tools and
+explicit agent-view schema; defaults remain unchanged. Actual authorized Claude
+Code qualification stays [#778](https://github.com/Hugloss/Hashmarks/issues/778),
+and mode/default decisions remain #693/#720.
 
 To qualify an existing authorized Claude Code installation for
 [#778](https://github.com/Hugloss/Hashmarks/issues/778):
