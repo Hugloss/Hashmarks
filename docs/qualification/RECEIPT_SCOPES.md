@@ -275,3 +275,7 @@ This bounded inventory is complete independently of implementing such a
 comparator. Keep #696 unestimated until the eligible scope, paired cost
 protocol and missing native observation are independently reviewed; the
 present data do not establish the proposed cost gate.
+
+The follow-up [receipt cost feasibility qualification](RECEIPT_COST_FEASIBILITY.md)
+measures the current native member and range routes, preserves the negative
+cost result, and keeps #696 open.

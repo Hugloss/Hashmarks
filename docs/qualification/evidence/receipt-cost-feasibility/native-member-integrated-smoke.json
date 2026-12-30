@@ -1,0 +1,512 @@
+{
+  "affinity": [
+    4,
+    5
+  ],
+  "campaign": "member-only",
+  "fixture": {
+    "other_bytes": 26,
+    "other_revision": "b29aa31e81fa406794a4c4d774707695bc26d7e96c91a4bec518a8be27c58c06",
+    "owner_bytes": 9242,
+    "owner_revision": "54679d77765dbbc8eff4a65a431b3985d0fc9775417b16ee92466d4e68cd5714",
+    "range": [
+      0,
+      12
+    ]
+  },
+  "host_tokens": null,
+  "load_end": [
+    0.7265625,
+    0.23291015625,
+    0.0830078125
+  ],
+  "load_start": [
+    0.64794921875,
+    0.19287109375,
+    0.06689453125
+  ],
+  "producer_ref": "193c4eee81e43232a7991494539ebac0fd274679",
+  "python": "3.11.18",
+  "retention_rows": [],
+  "rows": [
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-member",
+      "bytes_div_4_token_proxy": 411,
+      "case": "unchanged",
+      "elapsed_ms": 1.9057,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 45,
+      "response_bytes": 1597,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-member",
+      "bytes_div_4_token_proxy": 494,
+      "case": "unchanged",
+      "elapsed_ms": 25.199379,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 58,
+      "response_bytes": 1916,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-member",
+      "bytes_div_4_token_proxy": 888,
+      "case": "unchanged",
+      "elapsed_ms": 2.168642,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 87,
+      "response_bytes": 3462,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "unchanged",
+      "elapsed_ms": 2.568412,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "unchanged",
+      "elapsed_ms": 6.187341,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-member",
+      "bytes_div_4_token_proxy": 411,
+      "case": "rewrite",
+      "elapsed_ms": 2.319856,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 45,
+      "response_bytes": 1597,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-member",
+      "bytes_div_4_token_proxy": 494,
+      "case": "rewrite",
+      "elapsed_ms": 22.834649,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 58,
+      "response_bytes": 1916,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-member",
+      "bytes_div_4_token_proxy": 888,
+      "case": "rewrite",
+      "elapsed_ms": 3.364012,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 87,
+      "response_bytes": 3462,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "rewrite",
+      "elapsed_ms": 5.000396,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "rewrite",
+      "elapsed_ms": 7.790755,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-member",
+      "bytes_div_4_token_proxy": 411,
+      "case": "outside",
+      "elapsed_ms": 2.141352,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 45,
+      "response_bytes": 1597,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-member",
+      "bytes_div_4_token_proxy": 494,
+      "case": "outside",
+      "elapsed_ms": 22.740972,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 58,
+      "response_bytes": 1916,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-member",
+      "bytes_div_4_token_proxy": 888,
+      "case": "outside",
+      "elapsed_ms": 3.324859,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-member-source",
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 87,
+      "response_bytes": 3462,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "outside",
+      "elapsed_ms": 3.104506,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "outside",
+      "elapsed_ms": 9.318703,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 177,
+      "case": "bounded",
+      "elapsed_ms": 0.99318,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "unknown",
+        "truncation": "unknown"
+      },
+      "request_bytes": 103,
+      "response_bytes": 602,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 209,
+      "case": "bounded",
+      "elapsed_ms": 27.718828,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "unknown",
+        "truncation": "unknown"
+      },
+      "request_bytes": 113,
+      "response_bytes": 723,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 381,
+      "case": "bounded",
+      "elapsed_ms": 1.628481,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "unknown",
+        "truncation": "unknown"
+      },
+      "request_bytes": 145,
+      "response_bytes": 1378,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "arm": "library-native-binding",
+      "case": "foreign-range-identity",
+      "facts": {
+        "native_binding_delta_rejected": true,
+        "repository_identity_equal": false,
+        "source_range_identity_equal": true
+      },
+      "trial": 0
+    }
+  ],
+  "schema": "hashmarks.receipt-cost-feasibility.v1",
+  "source_tree": "96589607b408e3b7574546aa8d99e8c1d2233121",
+  "trials": 1
+}

@@ -1,0 +1,3805 @@
+{
+  "affinity": [
+    4,
+    5
+  ],
+  "campaign": "range-and-controls",
+  "fixture": {
+    "other_bytes": 26,
+    "other_revision": "b29aa31e81fa406794a4c4d774707695bc26d7e96c91a4bec518a8be27c58c06",
+    "owner_bytes": 9242,
+    "owner_revision": "54679d77765dbbc8eff4a65a431b3985d0fc9775417b16ee92466d4e68cd5714",
+    "range": [
+      0,
+      12
+    ]
+  },
+  "host_tokens": null,
+  "load_end": [
+    1.75244140625,
+    1.36474609375,
+    0.69677734375
+  ],
+  "load_start": [
+    1.85595703125,
+    1.2900390625,
+    0.60107421875
+  ],
+  "producer_ref": "8d46cfb5122a7444c254fa98455d7093d47e3640",
+  "python": "3.11.18",
+  "retention_rows": [
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 51.773339,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 1.047372,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 0.55994,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.334947,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 4.595573,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "initial/envelope",
+      "elapsed_ms": 17.815089,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 939,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 14.054122,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2855,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 785,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.414827,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2856,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 3.208995,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 0.415789,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.651271,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 16.826439,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "stale/baseline",
+      "elapsed_ms": 16.710251,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 3.575992,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 0
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 23.381184,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 0.500678,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 0.353603,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.439344,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 3.173248,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "initial/envelope",
+      "elapsed_ms": 14.227938,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 940,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 18.347882,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2860,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 786,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.443933,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2861,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 11.36952,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 0.512971,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.605084,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 20.392843,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 929,
+      "case": "stale/baseline",
+      "elapsed_ms": 15.087349,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3581,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2724,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 3.261433,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 1
+    },
+    {
+      "bytes_div_4_token_proxy": 2264,
+      "case": "controls/full-baseline",
+      "elapsed_ms": 20.342359,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 8918,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 8
+      },
+      "structured_bytes": 4215,
+      "text_bytes": 4215,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "unknown-ref",
+      "elapsed_ms": 0.417202,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 91,
+      "case": "malformed",
+      "elapsed_ms": 0.340298,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 156,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 175,
+      "case": "receipt-only",
+      "elapsed_ms": 0.382256,
+      "outcome": {
+        "error": "invalid-request"
+      },
+      "request_bytes": 492,
+      "sdk_result_or_exception_bytes": 208,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 208,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 112,
+      "case": "wrong-task",
+      "elapsed_ms": 2.823603,
+      "outcome": {
+        "error": "continuity-mismatch"
+      },
+      "request_bytes": 244,
+      "sdk_result_or_exception_bytes": 203,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 203,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "initial/envelope",
+      "elapsed_ms": 12.053973,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "owner.py": 9
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 939,
+      "case": "initial/envelope-retained",
+      "elapsed_ms": 12.700957,
+      "outcome": {
+        "freshness": "unknown",
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 2855,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 7
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 785,
+      "case": "initial/envelope-tampered",
+      "elapsed_ms": 0.436068,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 2856,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1142,
+      "case": "foreign-full",
+      "elapsed_ms": 4.168283,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 215,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 215,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "evicted",
+      "elapsed_ms": 13.521494,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 131,
+      "case": "cross-session-reference",
+      "elapsed_ms": 0.542386,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 283,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 283,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 1313,
+      "case": "cross-session-full",
+      "elapsed_ms": 18.713351,
+      "outcome": {
+        "freshness": "unknown",
+        "path_states": {
+          "owner.py": "unchanged"
+        },
+        "scope": "changed-paths-only"
+      },
+      "request_bytes": 4351,
+      "sdk_result_or_exception_bytes": 900,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 376,
+      "text_bytes": 376,
+      "tool": "post_change",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 928,
+      "case": "stale/baseline",
+      "elapsed_ms": 18.82909,
+      "outcome": {},
+      "request_bytes": 135,
+      "sdk_result_or_exception_bytes": 3576,
+      "source_open_attempts": {
+        "owner.py": 6
+      },
+      "structured_bytes": 2719,
+      "text_bytes": 739,
+      "tool": "task_evidence",
+      "trial": 2
+    },
+    {
+      "bytes_div_4_token_proxy": 116,
+      "case": "stale-generation",
+      "elapsed_ms": 3.193004,
+      "outcome": {
+        "error": "stale-or-foreign-evidence"
+      },
+      "request_bytes": 238,
+      "sdk_result_or_exception_bytes": 223,
+      "source_open_attempts": {},
+      "structured_bytes": null,
+      "text_bytes": 223,
+      "tool": "post_change",
+      "trial": 2
+    }
+  ],
+  "rows": [
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "unchanged",
+      "elapsed_ms": 1.36923,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "unchanged",
+      "elapsed_ms": 28.155671,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "unchanged",
+      "elapsed_ms": 2.266941,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "unchanged",
+      "elapsed_ms": 2.479805,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "unchanged",
+      "elapsed_ms": 5.557866,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "rewrite",
+      "elapsed_ms": 2.152736,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "rewrite",
+      "elapsed_ms": 23.176764,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "rewrite",
+      "elapsed_ms": 2.322892,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "rewrite",
+      "elapsed_ms": 4.268831,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "rewrite",
+      "elapsed_ms": 7.016546,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "outside",
+      "elapsed_ms": 1.380914,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "outside",
+      "elapsed_ms": 28.709713,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "outside",
+      "elapsed_ms": 1.913165,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "outside",
+      "elapsed_ms": 2.58097,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "outside",
+      "elapsed_ms": 6.41844,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "rename",
+      "elapsed_ms": 1.184586,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "rename",
+      "elapsed_ms": 24.99866,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "rename",
+      "elapsed_ms": 1.63032,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "rename",
+      "elapsed_ms": 2.679753,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "rename",
+      "elapsed_ms": 9.616015,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "delete",
+      "elapsed_ms": 1.21331,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "delete",
+      "elapsed_ms": 20.932638,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "delete",
+      "elapsed_ms": 1.809489,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "delete",
+      "elapsed_ms": 2.551845,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "delete",
+      "elapsed_ms": 5.920824,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "watcher-loss",
+      "elapsed_ms": 1.811723,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "watcher-loss",
+      "elapsed_ms": 23.526814,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "watcher-loss",
+      "elapsed_ms": 4.485117,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "watcher-loss",
+      "elapsed_ms": 3.105827,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "watcher-loss",
+      "elapsed_ms": 6.590206,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "reopen",
+      "elapsed_ms": 1.539839,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "reopen",
+      "elapsed_ms": 32.34293,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "reopen",
+      "elapsed_ms": 2.436647,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "reopen",
+      "elapsed_ms": 2.929593,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "reopen",
+      "elapsed_ms": 6.610186,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "indexed-member",
+      "bytes_div_4_token_proxy": 46,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.192421,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": null,
+        "state": "known-present"
+      },
+      "request_bytes": 0,
+      "response_bytes": 183,
+      "source_open_attempts": {},
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "verified-member",
+      "bytes_div_4_token_proxy": 54,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.647275,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": "member-revision-mismatch",
+        "state": "unknown"
+      },
+      "request_bytes": 0,
+      "response_bytes": 213,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range-unsynced",
+      "bytes_div_4_token_proxy": 211,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.357852,
+      "facts": {
+        "availability": "unavailable",
+        "freshness": "current",
+        "reason": "member-revision-mismatch"
+      },
+      "request_bytes": 88,
+      "response_bytes": 754,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 255,
+      "case": "mixed-generation",
+      "elapsed_ms": 11.21735,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 88,
+      "response_bytes": 932,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "mixed-generation",
+      "elapsed_ms": 37.101229,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 94,
+      "response_bytes": 1092,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 548,
+      "case": "mixed-generation",
+      "elapsed_ms": 13.746162,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "response_bytes": 2062,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 0
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "unchanged",
+      "elapsed_ms": 27.721151,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "unchanged",
+      "elapsed_ms": 1.86506,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "unchanged",
+      "elapsed_ms": 2.46768,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "unchanged",
+      "elapsed_ms": 6.096347,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "unchanged",
+      "elapsed_ms": 1.096979,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "rewrite",
+      "elapsed_ms": 103.819259,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "rewrite",
+      "elapsed_ms": 2.493092,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "rewrite",
+      "elapsed_ms": 4.677024,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "rewrite",
+      "elapsed_ms": 15.352029,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "rewrite",
+      "elapsed_ms": 2.126549,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "outside",
+      "elapsed_ms": 23.100089,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "outside",
+      "elapsed_ms": 2.2457,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "outside",
+      "elapsed_ms": 3.208698,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "outside",
+      "elapsed_ms": 7.495048,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "outside",
+      "elapsed_ms": 1.567804,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "rename",
+      "elapsed_ms": 23.390001,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "rename",
+      "elapsed_ms": 1.689372,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "rename",
+      "elapsed_ms": 3.487711,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "rename",
+      "elapsed_ms": 6.376774,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "rename",
+      "elapsed_ms": 1.195584,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "delete",
+      "elapsed_ms": 23.388438,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "delete",
+      "elapsed_ms": 2.400315,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "delete",
+      "elapsed_ms": 3.016462,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "delete",
+      "elapsed_ms": 6.81434,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "delete",
+      "elapsed_ms": 1.464849,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "watcher-loss",
+      "elapsed_ms": 24.172088,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "watcher-loss",
+      "elapsed_ms": 2.941841,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "watcher-loss",
+      "elapsed_ms": 3.818911,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "watcher-loss",
+      "elapsed_ms": 7.154298,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "watcher-loss",
+      "elapsed_ms": 4.935553,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "reopen",
+      "elapsed_ms": 20.829922,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "reopen",
+      "elapsed_ms": 2.232831,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "reopen",
+      "elapsed_ms": 2.895648,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "reopen",
+      "elapsed_ms": 7.073976,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "reopen",
+      "elapsed_ms": 1.994535,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "indexed-member",
+      "bytes_div_4_token_proxy": 46,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.183925,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": null,
+        "state": "known-present"
+      },
+      "request_bytes": 0,
+      "response_bytes": 183,
+      "source_open_attempts": {},
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "verified-member",
+      "bytes_div_4_token_proxy": 54,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.588736,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": "member-revision-mismatch",
+        "state": "unknown"
+      },
+      "request_bytes": 0,
+      "response_bytes": 213,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range-unsynced",
+      "bytes_div_4_token_proxy": 211,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.2822,
+      "facts": {
+        "availability": "unavailable",
+        "freshness": "current",
+        "reason": "member-revision-mismatch"
+      },
+      "request_bytes": 88,
+      "response_bytes": 754,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 255,
+      "case": "mixed-generation",
+      "elapsed_ms": 9.957565,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 88,
+      "response_bytes": 932,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "mixed-generation",
+      "elapsed_ms": 37.491758,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 94,
+      "response_bytes": 1092,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 548,
+      "case": "mixed-generation",
+      "elapsed_ms": 11.779786,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "response_bytes": 2062,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 1
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "unchanged",
+      "elapsed_ms": 1.947667,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "unchanged",
+      "elapsed_ms": 2.739564,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "unchanged",
+      "elapsed_ms": 6.545701,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "unchanged",
+      "elapsed_ms": 1.567223,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "unchanged",
+      "elapsed_ms": 25.719315,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "rewrite",
+      "elapsed_ms": 2.565869,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "rewrite",
+      "elapsed_ms": 5.489168,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "rewrite",
+      "elapsed_ms": 9.102853,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "rewrite",
+      "elapsed_ms": 4.02924,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 2
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "rewrite",
+      "elapsed_ms": 20.975611,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "outside",
+      "elapsed_ms": 2.80175,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "outside",
+      "elapsed_ms": 3.818118,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "outside",
+      "elapsed_ms": 6.498971,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {
+        "other.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "outside",
+      "elapsed_ms": 2.127534,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "outside",
+      "elapsed_ms": 20.372287,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "rename",
+      "elapsed_ms": 1.989144,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "rename",
+      "elapsed_ms": 3.493188,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "rename",
+      "elapsed_ms": 6.910614,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "rename",
+      "elapsed_ms": 1.116925,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "rename",
+      "elapsed_ms": 23.391246,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 383,
+      "case": "delete",
+      "elapsed_ms": 2.150514,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 130,
+      "response_bytes": 1400,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 395,
+      "case": "delete",
+      "elapsed_ms": 5.661563,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1461,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 834,
+      "case": "delete",
+      "elapsed_ms": 8.800171,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": false,
+        "scope": "member-revision-only",
+        "state": "known-absent"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3162,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 176,
+      "case": "delete",
+      "elapsed_ms": 1.131415,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 88,
+      "response_bytes": 613,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 207,
+      "case": "delete",
+      "elapsed_ms": 37.257686,
+      "facts": {
+        "availability": "unavailable",
+        "completeness": "unknown",
+        "freshness": "current",
+        "identity_equal": false,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "scope": "exact-range",
+        "state": "known-absent",
+        "truncation": "unknown"
+      },
+      "request_bytes": 94,
+      "response_bytes": 734,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "watcher-loss",
+      "elapsed_ms": 3.387669,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "watcher-loss",
+      "elapsed_ms": 4.103288,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "watcher-loss",
+      "elapsed_ms": 8.699062,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "unknown",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "watcher-loss",
+      "elapsed_ms": 1.807202,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "watcher-loss",
+      "elapsed_ms": 43.864583,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "unknown",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 549,
+      "case": "reopen",
+      "elapsed_ms": 2.914408,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 130,
+      "response_bytes": 2066,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-binding",
+      "bytes_div_4_token_proxy": 423,
+      "case": "reopen",
+      "elapsed_ms": 3.738308,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 117,
+      "response_bytes": 1573,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "mcp-binding",
+      "bytes_div_4_token_proxy": 892,
+      "case": "reopen",
+      "elapsed_ms": 8.563566,
+      "facts": {
+        "explicit_declared_completeness": "complete",
+        "freshness": "current",
+        "prior_current_and_observed": true,
+        "range_bytes_observed": false,
+        "revision_equal": true,
+        "scope": "member-revision-only",
+        "state": "known-present"
+      },
+      "request_bytes": 172,
+      "response_bytes": 3394,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 256,
+      "case": "reopen",
+      "elapsed_ms": 1.714668,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 88,
+      "response_bytes": 934,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "reopen",
+      "elapsed_ms": 22.70258,
+      "facts": {
+        "availability": "observed",
+        "completeness": "complete",
+        "freshness": "current",
+        "identity_equal": true,
+        "portable_repository_identity": false,
+        "prior_current_and_observed": true,
+        "range_bytes_observed": true,
+        "scope": "exact-range",
+        "selected_digest_equal": true,
+        "state": "known-present",
+        "truncation": "complete"
+      },
+      "request_bytes": 94,
+      "response_bytes": 1094,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [],
+      "arm": "indexed-member",
+      "bytes_div_4_token_proxy": 46,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.222116,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": null,
+        "state": "known-present"
+      },
+      "request_bytes": 0,
+      "response_bytes": 183,
+      "source_open_attempts": {},
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [],
+      "accepted_stable_hash_sizes": [
+        9242
+      ],
+      "arm": "verified-member",
+      "bytes_div_4_token_proxy": 54,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.557334,
+      "facts": {
+        "actual_revision_changed": true,
+        "freshness_flag_current": true,
+        "old_revision_returned": true,
+        "reason": "member-revision-mismatch",
+        "state": "unknown"
+      },
+      "request_bytes": 0,
+      "response_bytes": 213,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242
+      ],
+      "accepted_stable_hash_sizes": [],
+      "arm": "library-range-unsynced",
+      "bytes_div_4_token_proxy": 211,
+      "case": "paused-watch-rewrite",
+      "elapsed_ms": 0.292759,
+      "facts": {
+        "availability": "unavailable",
+        "freshness": "current",
+        "reason": "member-revision-mismatch"
+      },
+      "request_bytes": 88,
+      "response_bytes": 754,
+      "source_open_attempts": {
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "library-range",
+      "bytes_div_4_token_proxy": 255,
+      "case": "mixed-generation",
+      "elapsed_ms": 11.833199,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 88,
+      "response_bytes": 932,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "cli-range",
+      "bytes_div_4_token_proxy": 297,
+      "case": "mixed-generation",
+      "elapsed_ms": 33.635715,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 94,
+      "response_bytes": 1092,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 2
+    },
+    {
+      "accepted_byte_capture_sizes": [
+        9242,
+        26
+      ],
+      "accepted_stable_hash_sizes": [
+        26
+      ],
+      "arm": "mcp-range",
+      "bytes_div_4_token_proxy": 548,
+      "case": "mixed-generation",
+      "elapsed_ms": 11.798353,
+      "facts": {
+        "after_generation": 2,
+        "availability": "observed",
+        "before_generation": 1,
+        "current_unchanged_admissible": false,
+        "freshness": "stale",
+        "identity_equal": true
+      },
+      "request_bytes": 130,
+      "response_bytes": 2062,
+      "source_open_attempts": {
+        "other.py": 2,
+        "owner.py": 1
+      },
+      "trial": 2
+    }
+  ],
+  "schema": "hashmarks.receipt-cost-feasibility.v1",
+  "source_tree": "96589607b408e3b7574546aa8d99e8c1d2233121",
+  "trials": 3
+}

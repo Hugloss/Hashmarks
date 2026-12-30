@@ -65,6 +65,7 @@ This is the single catalog for the current maintained documentation in `docs/`.
 - [`qualification/PAIRED_AGENT_STUDY.md`](qualification/PAIRED_AGENT_STUDY.md) — frozen two-repository study, independent controls and the earlier model-free pilot.
 - [`qualification/INDEX_STORE_OWNER_DIAGNOSIS.md`](qualification/INDEX_STORE_OWNER_DIAGNOSIS.md) — where the pinned index-store owner answer loses its owner (#712).
 - [`qualification/RECEIPT_SCOPES.md`](qualification/RECEIPT_SCOPES.md) — which receipt scopes can support a current-evidence comparison (#714).
+- [`qualification/RECEIPT_COST_FEASIBILITY.md`](qualification/RECEIPT_COST_FEASIBILITY.md) — native receipt comparison cost feasibility and negative delivery decision (#696).
 - [`qualification/COLD_SYNC_COSTS.md`](qualification/COLD_SYNC_COSTS.md) — cold sync phase costs and parse-error cause classification (#697).
 - [`qualification/SYMBOL_PUBLICATION_SKIP.md`](qualification/SYMBOL_PUBLICATION_SKIP.md) — bounded symbol-row publication reuse, exact parity, measured SQLite work and rejected fallback controls (#689).
 - [`qualification/MCP_FIRST_RESPONSE_TARGETS.md`](qualification/MCP_FIRST_RESPONSE_TARGETS.md) — default MCP channel measurements and remaining target work (#713).
