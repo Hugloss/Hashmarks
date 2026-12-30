@@ -1,0 +1,179 @@
+{
+  "base_identity": "82e9427de4b796dc88d65a38e3529dc994f93563",
+  "base_snapshot_reused": 0,
+  "build_state": "COMPLETE",
+  "derived_surfaces_changed": 10150,
+  "derived_surfaces_preserved": 0,
+  "discovered": 2030,
+  "economics": {
+    "cache_state": "cold",
+    "deadline_policy": null,
+    "digest_batches": {
+      "attempted": 5,
+      "failed": 0,
+      "fallback_files": 0
+    },
+    "file_reconciliation_work_seconds": {
+      "artifact_lookup": 0.09920554700181583,
+      "artifact_write": 6.750529864999237,
+      "map_projection_write": 29.73173802899987,
+      "parse": 14.114782600000012,
+      "source_read": 0.19389992400007827,
+      "unattributed": 0.4256733109989739
+    },
+    "files": 2030,
+    "files_per_second": 39.132988188799125,
+    "lexical_occurrences": 3537619,
+    "parse_error_causes": {},
+    "parse_errors": 0,
+    "persisted_file_writes": 2030,
+    "persistence_batch_files": 32,
+    "phase_seconds": {
+      "digest_batches": 0.0834254860000101,
+      "discovery": 0.14979880399999956,
+      "file_reconciliation": 51.31582927599999,
+      "reuse_rows": 0.0018479930000125933
+    },
+    "retry_policy": null,
+    "schema": "hashmarks.codemap-index-economics.v1",
+    "seconds": 51.87439278100001,
+    "source_bytes": 47200538,
+    "source_bytes_per_second": 909900.5399305243,
+    "surfaces": {
+      "config": {
+        "files_with_lexical_evidence": 13,
+        "lexical_occurrences": 12791
+      },
+      "docs": {
+        "files_with_lexical_evidence": 517,
+        "lexical_occurrences": 1285562
+      },
+      "fixture": {
+        "files_with_lexical_evidence": 211,
+        "lexical_occurrences": 48711
+      },
+      "other": {
+        "files_with_lexical_evidence": 96,
+        "lexical_occurrences": 679538
+      },
+      "snapshot": {
+        "files_with_lexical_evidence": 4,
+        "lexical_occurrences": 2672
+      },
+      "source": {
+        "files_with_lexical_evidence": 485,
+        "lexical_occurrences": 672018
+      },
+      "test": {
+        "files_with_lexical_evidence": 704,
+        "lexical_occurrences": 836327
+      }
+    },
+    "workspace_map_bytes": 721337848,
+    "workspace_map_to_source_ratio": 15.282407331882531
+  },
+  "generation": 1,
+  "identity_generation": null,
+  "indexed": 2030,
+  "overlay_observation": "observed",
+  "overlay_paths": 0,
+  "parse_errors": 0,
+  "parsed_artifacts": 1954,
+  "preflight": {
+    "estimated_lexical_rows": null,
+    "estimated_lexical_rows_reason": "not guessed before parsing",
+    "indexable_files": 2030,
+    "languages": {
+      "python": {
+        "bytes": 13295998,
+        "files": 1204
+      },
+      "text": {
+        "bytes": 33901096,
+        "files": 802
+      },
+      "typescript": {
+        "bytes": 3444,
+        "files": 24
+      }
+    },
+    "measured_files": 2030,
+    "observation_coverage": {
+      "absence_outside_admitted_scope": "not-admissible",
+      "admitted_member_count": 2030,
+      "basis": "canonical-repository-file-discovery",
+      "known_pruned_directory_classes": [
+        ".coverage",
+        ".git",
+        ".hashmarks",
+        ".mypy_cache",
+        ".next",
+        ".nox",
+        ".pytest_cache",
+        ".ruff_cache",
+        ".tox",
+        ".venv",
+        "__pycache__",
+        "build",
+        "coverage",
+        "dist",
+        "node_modules",
+        "target",
+        "venv"
+      ],
+      "nested_checkout_bound_hit": false,
+      "nested_checkout_count": 0,
+      "pruned_member_count": null,
+      "repository_wide_completeness": "not-claimed",
+      "scope": "discovered-policy-admitted-indexable-members",
+      "unreadable_member_count": null
+    },
+    "schema": "hashmarks.codemap-index-preflight.v1",
+    "source_bytes": 47200538,
+    "surfaces": {
+      "config": {
+        "bytes": 114917,
+        "files": 13
+      },
+      "docs": {
+        "bytes": 25483834,
+        "files": 517
+      },
+      "fixture": {
+        "bytes": 627576,
+        "files": 211
+      },
+      "other": {
+        "bytes": 7680603,
+        "files": 96
+      },
+      "snapshot": {
+        "bytes": 23704,
+        "files": 4
+      },
+      "source": {
+        "bytes": 6091903,
+        "files": 485
+      },
+      "test": {
+        "bytes": 7178001,
+        "files": 704
+      }
+    },
+    "work_class": "large",
+    "work_class_basis": {
+      "large": "<=2500 files and <=128 MiB",
+      "medium": "<=1000 files and <=32 MiB",
+      "small": "<=250 files and <=8 MiB",
+      "very-large": "above the large threshold"
+    }
+  },
+  "removed": 0,
+  "reused_artifacts": 76,
+  "schema": "hashmarks.codemap.v1",
+  "seconds": 51.87439278100001,
+  "semantic_invalidation_shields": 0,
+  "skipped": 0,
+  "warnings": [],
+  "workspace_fingerprint": "a4a1102f9f5f2a889288f6a8382998f767c7ca42a95230122bced6eb57336783"
+}
