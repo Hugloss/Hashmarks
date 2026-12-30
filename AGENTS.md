@@ -442,7 +442,7 @@ The full-suite runtime profile is owned by `make test-profile` and reports the s
 
 ### Agent-corpus metrics defaults have one owner
 
-`scripts.agent_evaluation.metrics_agent_corpus` owns the normal repository-local corpus replay profile: workspace `.`, corpus `benchmarks/agent_tasks.json`, 1,200-token context budget, 20-result limit, and stdout-only output unless explicitly redirected. `make metrics-agent-corpus` is only the convenience entrypoint and must not restate those defaults.
+`scripts.agent_evaluation.metrics_agent_corpus` owns the normal repository-local corpus replay profile: workspace `.`, corpus `benchmarks/agent_tasks.json`, 1,200-token context budget, 20-result limit, and stdout-only output unless explicitly redirected. `make metrics-agent-corpus HASHMARKS_TARGET=/path/to/frozen/source` is the convenience entrypoint; it requires an explicitly selected external frozen source snapshot and transports that value as `--workspace` without restating the remaining defaults.
 
 ### Fresh multi-repository metrics defaults have one owner
 
