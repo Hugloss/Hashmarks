@@ -543,13 +543,14 @@ syntax reuse, not a new verification or graph cache.
 ### Decision and parity gate
 
 **Next bounded experiment [#790](https://github.com/Hugloss/Hashmarks/issues/790)**:
-after #720 target authorization, qualify existing read-session-local
-tree retention (entry pressure versus retained source bytes) against
+independently qualify existing read-session-local tree retention
+(entry pressure versus retained source bytes) against
 the repeated exact admitted parse misses, keeping the existing byte
 ceiling and safety/resource guards. No new cache, no live
 metadata/digest/visibility/parser check shortcut, no rank or evidence
 limit change; do not promote a larger retention default solely
-because it reduces parse counts. Independently compare actual
+because it reduces parse counts. The experiment is independently ready;
+product promotion still requires the applicable #720 target decision. Independently compare actual
 repeated two-core work counts and wall, actual peak resident memory
 and source-byte limits, full/decoded initial native CLI/MCP evidence
 on both pinned corpora, source edit/atomic-replace/race and grammar
