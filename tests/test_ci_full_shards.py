@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -203,6 +204,23 @@ def test_workflow_downloads_only_the_admitted_upload_identity() -> None:
         "digest-mismatch": "error",
     }
     assert not download.get("continue-on-error")
+
+
+@pytest.mark.skipif(
+    os.name != "posix" or shutil.which("bash") is None,
+    reason="actual GitHub Actions Bash guard requires a local POSIX Bash",
+)
+def test_admitted_artifact_id_guard_rejects_missing_or_multiple_ids() -> None:
+    """Exercise the Linux runner guard while keeping workflow wiring tested everywhere."""
+    root = Path(__file__).resolve().parents[1]
+    steps = yaml.safe_load((root / ".github/workflows/ci.yml").read_text())["jobs"][
+        "full-shards"
+    ]["steps"]
+    guard = next(
+        step for step in steps if "FULL_SHARD_ARTIFACT_ID" in step.get("env", {})
+    )
+    bash = shutil.which("bash")
+    assert bash is not None
     cases = (
         ("1", "18273458664", 0),
         ("2", "18273458664", 0),
@@ -214,7 +232,7 @@ def test_workflow_downloads_only_the_admitted_upload_identity() -> None:
     )
     for attempt, artifact_id, expected in cases:
         observed = subprocess.run(
-            ["bash", "-c", guard["run"]],
+            [bash, "-c", guard["run"]],
             env={
                 **os.environ,
                 "GITHUB_RUN_ATTEMPT": attempt,

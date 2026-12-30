@@ -278,6 +278,21 @@
         "tests/test_publication_docs.py"
       ]
     },
-    "limitations": "Synthetic selective retry verifies host proof transport, not production 11,326-member execution. Final production CI qualification separately required."
+    "limitations": "Synthetic selective retry verifies host proof transport, not production 11,326-member execution. Final production CI qualification separately required.",
+    "final_affected_ring": {
+      "passed": 82,
+      "failed": 0,
+      "skipped": 0,
+      "wall_seconds": 10.26,
+      "paths": [
+        "tests/test_ci_full_shards.py",
+        "tests/test_ci_verification.py",
+        "tests/test_workflow_supply_chain.py",
+        "tests/test_publication_docs.py",
+        "tests/test_documentation_links.py",
+        "tests/test_sdist_policy.py"
+      ],
+      "host_boundary": "YAML wiring and manifest-binding controls always remain enabled; only the actual shell guard subcase skips when a POSIX Bash is unavailable. Linux local run exercised it."
+    }
   }
 }
