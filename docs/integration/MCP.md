@@ -453,18 +453,108 @@ evidence delivery. Explicit `structured`, `compact`, and `text` presentations ke
 their existing text-content formats. Explicit `result_mode="default"` keeps the
 complete v5 response and its JSON text mirror.
 
+### Structured-only host compatibility (not qualified for Claude Code yet)
+
+The preceding channel contract describes what the server emits, not what a
+particular model host delivers. A client that forwards only `structuredContent`
+must decode an initial v2 envelope before interpreting it. If that client has
+no decoder, request `{"result_mode":"default","view":"normal"}` explicitly
+for `task_evidence`: the full v5 object has readable JSON and carries its
+native `evidence_packet_identity`. Alternatively, when CLI access is
+available, use `hashmarks task-evidence "..." --result-mode initial --presentation text`
+for readable bounded evidence; retain an unwrapped full v5 observation for a
+later CLI `post-change`. A focused MCP `view` or `presentation` cannot
+force a host to deliver the text channel.
+
+In a model-free installed SDK stdio probe at producer
+`cd0fc18eca26c691fba5d0fa708ac6d30b385b48`, all 15 registered default
+tools and the differing focused channels were exercised on a disposable
+synthetic repository. Fourteen default responses mirrored their native JSON.
+The default initial task response did not: its compressed envelope carried
+the reference but not the literal owner locator, which was present in the
+text and decoded native observation. The same was true of explicit initial
+presentations and first look. Sample UTF-8 bytes (not framed traffic or
+model tokens):
+
+| Native request | Text channel | Structured compact JSON |
+| --- | ---: | ---: |
+| `task_evidence` omitted mode | 1,689 | 3,044 |
+| Initial first look | 941 | 3,044 |
+| Explicit full v5 | 34,799 | 34,799 |
+| Source view (full v5) | 4,813 | 34,799 |
+| Structural locality calls view | 1,252 | 72,680 |
+| Post-change changes view | 1,030 | 6,210 |
+
+The source and calls views keep readable native facts but do not narrow
+`structuredContent`. The new retained reference from
+`post_change(view="changes")` was present only in focused text, not in
+the native v2 delta (neither as a key nor as the same literal identity).
+For a structured-only client, a fresh explicit full v5 task observation
+made **before the next edit** supplies a new usable baseline. The probe
+verified that this observation's identity equaled the focused-text reference
+and that a second edit using the full packet chained the generations. This
+requires another real observation; it is not replay of a lost reference
+and does not waive retention, repository, task or generation checks.
+
+[Reproducer](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/claude-structured-only-778.py.txt)
+and [raw per-case channel receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/claude-structured-only-778.json)
+are repository-only. The installed package's 318 tracked Python files
+matched the pinned production source tree. This tests the server/client
+channel difference, **not** Claude Code delivery. The actual Claude Code
+host was unavailable to this investigation. The canonical
+[upstream report](https://github.com/anthropics/claude-code/issues/79944)
+supersedes the original duplicate report. Historical local-stdio reports
+on Claude Code 2.1.222 (Linux) and 2.1.280 (macOS) distinguish mixed text
+and structured markers, with and without an output schema, from a text-only
+control. They are leads, not a Hashmarks-specific or current-host result.
+
+To qualify an existing authorized Claude Code installation for
+[#778](https://github.com/Hugloss/Hashmarks/issues/778):
+
+1. Record the host version, installed Hashmarks producer and actual exposed
+   tool list. Start a fresh headless stream JSON session with an exclusive
+   synthetic MCP configuration (`--strict-mcp-config --mcp-config` and
+   `--output-format stream-json --verbose`); see the
+   [Claude Code CLI reference](https://code.claude.com/docs/en/cli-reference).
+2. Exercise distinguishable text and structured markers in mixed responses
+   with and without an output schema, then a text-only control. Capture
+   source-side stdio responses and completed host `tool_result` records
+   separately from display/UI rendering and demonstrable model use. An
+   asynchronous transcript hook or paraphrased model answer alone does not
+   establish which channels reached the model.
+3. With the controls recorded, run actual Hashmarks omitted initial,
+   focused and full-v5 requests and the same-server two-edit continuity
+   case above. Preserve the observed channels and bounded negative results,
+   including unusable references or absent controls.
+
+The host gate remains open until versioned evidence establishes the
+model-visible channels and continuity behavior.
+
+If that host qualification confirms text loss, evaluate a versioned
+correction at the existing MCP presentation/retention boundary: expose
+the already-produced bounded readable projection and exact retained identity
+in the structured transport contract (including a null next reference for
+unretained baselines). Preserve the canonical native packet, its identity,
+authority, omissions and validation; do not make a new producer or
+retention store. Requalify all affected transport and independent consumer
+paths, including expired and foreign reference rejection, and measure native
+wire/host costs separately. Merely switching to full v5 or duplicating the
+text can increase bytes and does not prove a cost improvement. No exposed
+schema, default or host-token claim changes here.
+
 ### Focused Python inspection
 
-The optional `view` selector changes the text sent to the model. The host still
-receives the complete selected response in `structuredContent`. Keep that
-response available for inspection and avoid sending the same facts twice.
+The optional `view` selector changes the text content emitted by the server.
+The server also emits the complete selected response in `structuredContent`.
+A host that retains both can keep the native response available for inspection
+and avoid sending the same facts twice.
 The default `view="normal"` preserves the usual delivery. Focused views accept
 valid `presentation` choices and supply their own display without wrapping the
 structured response. The `source` and `calls` views select `result_mode="default"`
 even if a shorter mode was requested. Each request observes current evidence, so compare
 identities before combining facts from different requests.
 
-| Tool | Additional input | Model-visible observation |
+| Tool | Additional input | Text-content observation, if delivered |
 |---|---|---|
 | `task_evidence` | `{"view":"first_look"}` | Owner locator and proof scope, ambiguity, freshness, verifier relevance and retrieval bounds |
 | `task_evidence` | `{"result_mode":"default","view":"source","token_budget":512}` | The admitted source or its smaller representation, source budget, and any pending range |

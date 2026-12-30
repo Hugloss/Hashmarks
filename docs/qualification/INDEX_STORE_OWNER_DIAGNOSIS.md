@@ -259,7 +259,7 @@ reuse it instead of checking live bytes. Metadata-permitted digest
 calls do not establish physical reads either. The existing diagnostic
 source-member counters are not evidence of no other source I/O.
 
-**Bounded next measurement (after #720 target):** profile the actual
+**Bounded next measurement ([#782](https://github.com/Hugloss/Hashmarks/issues/782), after #720 target):** profile the actual
 subject reference collection and indirect-candidate construction in
 `TaskEvidenceScopedMethodMixin` / its verification owner, and
 `relations` expansion/import resolution under
@@ -279,3 +279,20 @@ negative authority and ambiguity. Compare same-task work counts and
 independent repeated timings on two cores before any improvement
 claim. No numeric first-response target or host/model claim is made
 here. This closes attribution, not target selection or optimization.
+
+### Integration verification (not a latency rerun)
+
+The retained measurements are exclusively from the historical pinned
+producer and observed corpora above. On the later integration base
+`421771ea7ec716593509f745053778fb156fb6f1`, the 28 JSON receipt blobs and
+benchmark driver were verified unchanged and the six affected native,
+decision, documentation-catalog and sdist test files passed (80 tests)
+with the locked Python 3.11.18 environment on two CPUs. Compile,
+portable repository hygiene, source hygiene, Ruff checks, formatting,
+debt guard, ty and canonical Pyright (0 errors, 0 warnings, 0
+informations) also passed. This is a separate correctness and
+distribution check; it is not a timing observation or a new producer
+performance comparison. Final integration base
+`010c9432b7965881f264ee888414eb696144787e` changes only documentation and
+retained evidence relative to that qualified base; the production
+and test source trees are unchanged.

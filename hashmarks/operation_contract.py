@@ -24,6 +24,16 @@ FIND_QUERY_HELP = "known path or symbol name, or indexed search terms"
 TARGET_HELP = "exact repository-relative path::qualname"
 CHANGED_PATHS_HELP = "repository-relative changed paths supplied by the caller"
 MAX_DEPTH_HELP = "maximum relationship hops to follow"
+TEST_NAVIGATION_DEFAULT_LIMIT = 12
+TEST_NAVIGATION_MODE_HELP = (
+    "navigation orders a bounded test-path view; default returns the exact full "
+    "v1 test and affected-file lists"
+)
+TEST_NAVIGATION_LIMIT_HELP = (
+    "maximum displayed test-path witnesses (navigation mode only); "
+    "use the observed test count to request every ordered witness"
+)
+
 PRESENTATION_HELP = (
     "add a structured, compact or text evidence projection; changes readability "
     "only and can increase total bytes"
@@ -78,12 +88,14 @@ AFTER_PACKET_HELP = "later comparison evidence packet"
 CLI_PRESENTATION_HELP = PRESENTATION_HELP + ". Projection is alongside native JSON."
 CLI_TASK_MODE_HELP = (
     f"{TASK_MODE_HELP} CLI uses default unless specified. "
-    "Save the default packet without a presentation for post-change."
+    "For readable initial evidence use --presentation text. "
+    "Save the default packet with --presentation none for post-change."
 )
 CLI_SUPPLIED_OBSERVATIONS_HELP = "JSON file of " + SUPPLIED_OBSERVATIONS_HELP
 
 TASK_SHORTER_REQUEST = (
-    "For a smaller packet use CLI --result-mode initial or MCP result_mode=initial. "
+    "For readable bounded evidence use CLI --result-mode initial --presentation text "
+    "or MCP result_mode=initial. "
     "MCP view=first_look shortens text only. For detail request default again. "
     "A new observation can differ."
 )
@@ -324,7 +336,14 @@ OPERATION_CONTRACTS = (
         "affected",
         (("default", "hashmarks.codemap-affected.v1"),),
     ),
-    OperationContract("tests", (("default", "hashmarks.codemap-tests.v1"),)),
+    OperationContract(
+        "tests",
+        (
+            ("default", "hashmarks.codemap-tests.v1"),
+            ("navigation", "hashmarks.codemap-test-navigation.v1"),
+        ),
+        description="Observe structurally related test paths, not tests to execute.",
+    ),
     OperationContract(
         "structural_locality",
         (

@@ -1,0 +1,349 @@
+{
+  "cases": [
+    {
+      "path": "broken.py",
+      "source": "def kept():\n    return 1\ndef broken(:\n",
+      "language": "python",
+      "parser": "hashmarks.python-ast.v29+hashmarks.python-source.v3:cpython:3.14.11+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:python",
+      "parse_error": "SyntaxError: invalid syntax (<unknown>, line 3)",
+      "symbol_names": [],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": "SyntaxError: invalid syntax (<unknown>, line 3)",
+      "outline_symbol_names": [],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.js",
+      "source": "export function kept() { return 1; }\nexport function broken( {\n",
+      "language": "javascript",
+      "parser": "hashmarks.ecmascript-syntax.v7+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:javascript:hashmarks.source-binding-interpreter.v9",
+      "parse_error": "native-syntax-parse-failed",
+      "symbol_names": [],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": "native-syntax-parse-failed",
+      "outline_symbol_names": [],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.ts",
+      "source": "export function kept(): number { return 1; }\nexport function broken( {\n",
+      "language": "typescript",
+      "parser": "hashmarks.ecmascript-syntax.v7+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:typescript:hashmarks.source-binding-interpreter.v9",
+      "parse_error": "native-syntax-parse-failed",
+      "symbol_names": [],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": "native-syntax-parse-failed",
+      "outline_symbol_names": [],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.tsx",
+      "source": "export function kept() { return <div/>; }\nexport function broken( {\n",
+      "language": "typescript",
+      "parser": "hashmarks.ecmascript-syntax.v7+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:tsx:hashmarks.source-binding-interpreter.v9",
+      "parse_error": "native-syntax-parse-failed",
+      "symbol_names": [],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": "native-syntax-parse-failed",
+      "outline_symbol_names": [],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.go",
+      "source": "package demo\nfunc Kept() {}\nfunc broken(\n",
+      "language": "go",
+      "parser": "hashmarks.go-outline.v4+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:go",
+      "parse_error": null,
+      "symbol_names": [
+        "Kept",
+        "broken"
+      ],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": null,
+      "outline_symbol_names": [
+        "Kept",
+        "broken"
+      ],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.rs",
+      "source": "fn kept() {}\nfn broken(\n",
+      "language": "rust",
+      "parser": "hashmarks.rust-outline.v4+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:rust",
+      "parse_error": null,
+      "symbol_names": [
+        "kept",
+        "broken"
+      ],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": null,
+      "outline_symbol_names": [
+        "kept",
+        "broken"
+      ],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.java",
+      "source": "class Kept {\n  public void ready() {}\n}\nclass Broken {\n",
+      "language": "java",
+      "parser": "hashmarks.java-outline.v2+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:java",
+      "parse_error": null,
+      "symbol_names": [
+        "Kept",
+        "ready",
+        "Broken"
+      ],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": null,
+      "outline_symbol_names": [
+        "Kept",
+        "ready",
+        "Broken"
+      ],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.sql",
+      "source": "CREATE TABLE kept (id INT);\nCREATE TABLE broken (\n",
+      "language": "sql",
+      "parser": "hashmarks.sql-outline.v2",
+      "parse_error": null,
+      "symbol_names": [
+        "kept",
+        "broken"
+      ],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": null,
+      "outline_symbol_names": [
+        "kept",
+        "broken"
+      ],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    },
+    {
+      "path": "broken.c",
+      "source": "int kept(void) { return 1; }\nint broken(\n",
+      "language": "c",
+      "parser": "hashmarks.path-only.v4+hashmarks.tree-sitter-ranges.v3:[\"0.13.0\",\"0.26.0\"]:c",
+      "parse_error": null,
+      "symbol_names": [],
+      "lexical_tokens_kept": true,
+      "outline_parse_error": null,
+      "outline_symbol_names": [],
+      "outline_keys": [
+        "evidence_visibility",
+        "file_digest",
+        "full_tokens",
+        "generation",
+        "identity_generation",
+        "language",
+        "outline",
+        "outline_tokens",
+        "parse_error",
+        "path",
+        "schema",
+        "stale",
+        "symbols"
+      ],
+      "cli_outline_agrees": true
+    }
+  ],
+  "navigation_coverage": [
+    {
+      "language": "c",
+      "declaration_basis": "path-only-with-optional-native-ranges",
+      "syntax_qualified_files": null,
+      "relationship_completeness": "not-established",
+      "excluded": {
+        "no-indexed-declarations": 1
+      },
+      "parse_error_files": 0
+    },
+    {
+      "language": "go",
+      "declaration_basis": "advisory-outline-with-optional-native-ranges",
+      "syntax_qualified_files": null,
+      "relationship_completeness": "not-established",
+      "excluded": null,
+      "parse_error_files": 0
+    },
+    {
+      "language": "java",
+      "declaration_basis": "advisory-outline-with-optional-native-ranges",
+      "syntax_qualified_files": null,
+      "relationship_completeness": "not-established",
+      "excluded": null,
+      "parse_error_files": 0
+    },
+    {
+      "language": "javascript",
+      "declaration_basis": "native-syntax",
+      "syntax_qualified_files": 0,
+      "relationship_completeness": "not-established",
+      "excluded": {
+        "native-syntax-parse-failed": 1
+      },
+      "parse_error_files": 1
+    },
+    {
+      "language": "python",
+      "declaration_basis": "python-ast",
+      "syntax_qualified_files": 0,
+      "relationship_completeness": "not-established",
+      "excluded": {
+        "parse-failed": 1
+      },
+      "parse_error_files": 1
+    },
+    {
+      "language": "rust",
+      "declaration_basis": "advisory-outline-with-optional-native-ranges",
+      "syntax_qualified_files": null,
+      "relationship_completeness": "not-established",
+      "excluded": null,
+      "parse_error_files": 0
+    },
+    {
+      "language": "sql",
+      "declaration_basis": "advisory-outline-with-optional-native-ranges",
+      "syntax_qualified_files": null,
+      "relationship_completeness": "not-established",
+      "excluded": null,
+      "parse_error_files": 0
+    },
+    {
+      "language": "typescript",
+      "declaration_basis": "native-syntax",
+      "syntax_qualified_files": 0,
+      "relationship_completeness": "not-established",
+      "excluded": {
+        "native-syntax-parse-failed": 2
+      },
+      "parse_error_files": 2
+    }
+  ],
+  "sync_parse_errors": 4,
+  "provider_available": true
+}

@@ -1,0 +1,111 @@
+{
+  "revision": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "tree": "692f8b69458d098e076e89a5b553af227e23a786",
+  "interpreter": "CPython 3.14.11",
+  "platform": "Linux",
+  "logical_cpu_affinity_count": 2,
+  "runner": "HASHMARKS_NO_UPDATE_CHECK=1 PYTHONDONTWRITEBYTECODE=1 PYTHONPATH=<pinned-checkout> taskset -c <two-cpus> python -m pytest -q -p no:cacheprovider <test paths>",
+  "rings": [
+    {
+      "paths": [
+        "tests/test_codemap_watcher.py",
+        "tests/test_index_watch_lifecycle.py",
+        "tests/test_native_watcher_events.py",
+        "tests/test_observer_dirty_path_reuse.py",
+        "tests/test_repository_observation_protocol.py",
+        "tests/test_component_architecture_contract.py",
+        "tests/test_cost_scope_and_cleanup_ownership.py",
+        "tests/test_parse_error_causes.py",
+        "tests/test_ecmascript_index_ssot.py",
+        "tests/test_polyglot_parser.py",
+        "tests/test_java_outline.py",
+        "tests/test_sql_outline.py",
+        "tests/test_qualification_units.py",
+        "tests/test_native_qualification_handoff.py",
+        "tests/test_qualification_economics.py",
+        "tests/test_documentation_links.py",
+        "tests/test_sdist_policy.py"
+      ],
+      "passed": 236,
+      "skipped": 0,
+      "failed": 0,
+      "wall_seconds": 48.55,
+      "exit": 0
+    },
+    {
+      "paths": [
+        "tests/test_native_watcher.py",
+        "tests/test_codemap_publication_authority.py",
+        "tests/test_codemap_derived_graph.py",
+        "tests/test_codemap_worktree_overlay.py",
+        "tests/test_codemap_cache_key_freeze.py",
+        "tests/test_records.py",
+        "tests/test_store_queries.py",
+        "tests/test_operation_behavior.py",
+        "tests/test_operation_owner_map.py"
+      ],
+      "passed": 138,
+      "skipped": 1,
+      "failed": 1,
+      "warnings": 1,
+      "wall_seconds": 15.33,
+      "exit": 1,
+      "failure": "tests/test_native_watcher.py::test_daemon_request_barrier_observes_immediate_write",
+      "reason": "Identity daemon cannot create AF_UNIX socket in host: PermissionError [Errno 1] Operation not permitted, same historical #766 host limitation. No bypass or pass claim.",
+      "skip": "Windows-specific cache root check on Linux"
+    }
+  ],
+  "existing_ci": {
+    "action_run": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515",
+    "source": "GitHub commits/<exact revision>/check-runs readback",
+    "checks": [
+      {
+        "name": "Qualification convergence",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163509081943"
+      },
+      {
+        "name": "Native full pytest shard 0 / 4",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506938337"
+      },
+      {
+        "name": "Native full pytest shard 1 / 4",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506938379"
+      },
+      {
+        "name": "Native full pytest shard 2 / 4",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506938362"
+      },
+      {
+        "name": "Native full pytest shard 3 / 4",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506938325"
+      },
+      {
+        "name": "Locked static checks and installed artifact smoke",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506531930"
+      },
+      {
+        "name": "Relevant pytest and full-suite admission",
+        "conclusion": "success",
+        "job": "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515/job/163506531749"
+      }
+    ]
+  },
+  "limitations": "No full local suite new run; tests read from exact pinned production/test tree. No hosted runs triggered. First ring had a harmless Python prefix warning due invoking environment using a relative path; second ring used resolved environment path. Native parser probe first final summary lookup failed; rerun from fresh state completed. No tests changed or runtime changes.",
+  "final_documentation_check": {
+    "paths": [
+      "tests/test_documentation_links.py",
+      "tests/test_sdist_policy.py"
+    ],
+    "passed": 6,
+    "skipped": 0,
+    "failed": 0,
+    "wall_seconds": 2.95,
+    "exit": 0
+  }
+}

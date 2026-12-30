@@ -63,6 +63,10 @@ _MODE_OWNERS = {
         "diagnostics": "diagnostic_observation:diagnostic_observation_delta",
         "relationships": "semantic_relationship_delta:semantic_relationship_delta",
     },
+    "tests": {
+        "default": "evidence_graph:tests",
+        "navigation": "evidence_graph:test_navigation",
+    },
     "structural_locality": {
         "default": "structural_locality:locality",
         "relationships": "semantic_relationship_observation:semantic_relationship_observation",
@@ -145,6 +149,10 @@ def test_decorated_producers_match_the_owner_table() -> None:
     }
     expected["structural_locality_delta"] = {
         routes["structural_locality_delta"]["default"].split(":")[0]
+    }
+    expected["tests"] = {
+        routes["tests"]["default"].split(":")[0],
+        routes["tests"]["navigation"].split(":")[0],
     }
     for op in ("verification_ownership", "verification_relevance"):
         expected[op].add("hashmarks.codemap.task_verification")

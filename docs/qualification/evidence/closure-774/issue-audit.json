@@ -1,0 +1,2776 @@
+{
+  "schema": "hashmarks-702-closure-evidence-v1",
+  "pinned_main": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48",
+  "scope": "All closed members of declared milestones 1–4, 46 distinct issues. #664 is a separately referenced merged PR, #663 separate performance issue addressed by #729. Attachment counts are not authoritative.",
+  "status_meanings": {
+    "proved": "Existing historical execution plus inspected relevant source or documented decision supports exact acceptance at stated scope; no wider model or platform claim.",
+    "partly-proved": "Some facts supported; do not tick whole conjunction; remaining gap owner needed.",
+    "unproved": "No sufficient applicable evidence; leave unchecked."
+  },
+  "parent_gate_recommendations": {
+    "688": {
+      "state": "leave_unchecked",
+      "reason": "Original #688 criterion 1 remains partially supported; dependency-direction improvement and current parity not comparable measured benefit for each structural move. Do not reopen historical issues solely to manufacture a pre-freeze timestamp. Clarify current owner of remaining aggregate gate (#688/#702)."
+    },
+    "689": {
+      "state": "keep_existing_checked",
+      "reason": "PR #769 actual work savings and #770 integrated parity."
+    },
+    "690": {
+      "state": "supported_at_pinned_main",
+      "reason": "#766 corrected-head completed, current affected ring 236 passed and exact pinned already-completed public full qualification (52821026515) succeeded. Other local daemon ring preserves prior AF_UNIX sandbox failure."
+    },
+    "701": {
+      "state": "leave_unchecked",
+      "reason": "Paired study incomplete and observed tokens higher."
+    },
+    "715": {
+      "state": "supported_at_d9485bd",
+      "reason": "#779 fixes the actual current opening handoff and readable discovery route. Exact current AGENTS lines 25–41 and canonical formatting section; PR-head convergence passed. Broad criterion line 14 remains partly-proved as distinct historical consolidation obligation; do not infer full generic audit.",
+      "evidence": [
+        "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L25-L41",
+        "https://github.com/Hugloss/Hashmarks/pull/779",
+        "https://github.com/Hugloss/Hashmarks/actions/runs/52825804639"
+      ]
+    },
+    "716": {
+      "state": "supported",
+      "reason": "Current owner guide and directly named tests L122–167, pinned #727 implementation and #712 independent native trace; historical spike path will be labeled in this branch."
+    }
+  },
+  "health": {
+    "duplicate_groups": {
+      "D1": "KEEP separate call/scope/reconciliation typed cost accumulators; #686 and owner map L449; nested token restoration",
+      "D3": "KEEP independent lifetime and closure; #686 owner map L451; successful/exceptional/repeated close",
+      "D6": "CONVERGED input owner _ownership_analysis_inputs, KEEP semantic analyzers independent; #706 owner map L454"
+    },
+    "large_files": {
+      "lines": {
+        "evidence_verification": 1600,
+        "python_bindings": 1597,
+        "store/_queries": 1595,
+        "structural_locality": 1593,
+        "python_exports": 1587,
+        "repository_source": 1579,
+        "ownership_candidates": 1571,
+        "indexing_lifecycle": 1571,
+        "import_resolution": 1556
+      },
+      "decision": "No speculative split; five #687 keep-cohesive decisions unchanged in kind, other near-cap modules are investigation signals not evidence of defect."
+    },
+    "developer_tools": {
+      "decision": "Intentionally package developer modules used by supported live qualification_units construction/rebinding; #704 and #705 demand installed membership. Pure handoff validation proves no imports of economics/selector/classification; ordinary observer not coupled."
+    },
+    "schema": {
+      "decision": "Keep separate _map_store workspace-map schema and _artifacts content-addressed shared-cache schema. Different databases and lifetimes; no repeated definition established."
+    },
+    "private_names": {
+      "decision": "No demonstrated binding/contract confusion from remaining imports; #703 strict storage-private guard and #673 import graph remain. Specific defects already fixed under #706 etc. No new public aliases or cleanup issue without measured caller defect."
+    },
+    "parsers": {
+      "decision": "Native Python and ECMAScript fail closed, keep lexical markers and report errors. Go/Rust/Java/SQL advisory outline fallback retains positive and unfinished headers, C path-only retains lexical only. Navigation profile correctly names declaration basis and unknown syntax qualification, standalone outline does not.",
+      "new_gap": "Standalone CodeMap.source.outline and actual installed CLI produce symbols or empty list and parse_error:null for invalid advisory/path-only sources, with no declaration_basis or syntax qualification field. This cannot tell the caller what is missing without a second profile or separate docs.",
+      "existing_owner": "#697 reports recorded parse errors and costs, does not own standalone disclosure. GitHub searches for open parser and outline issues both returned zero.",
+      "recommendation": "Bounded follow-up to disclose existing advisory/path-only versus qualified declaration and syntax availability at standalone outline surface; preserve lexical facts and current fail-closed native structure; no parser expansion or claim of complete syntax. Coordinate existing Source and presentation owners; verify direct library, CLI and applicable transport output with synthetic broken and valid inputs.",
+      "probe": "parser-probe.json",
+      "driver": "parser-probe.py.txt",
+      "followup": "https://github.com/Hugloss/Hashmarks/issues/780"
+    }
+  },
+  "issues": [
+    {
+      "issue": 665,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/665",
+      "title": "Freeze store behavior and direct tests before extraction",
+      "body_updated_at": "2026-12-28T12:50:44Z",
+      "closed_at": "2026-12-28T12:50:44Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/bace8d5e6736ada908fa1982860ff3b90a990213",
+        "https://github.com/Hugloss/Hashmarks/commit/8000bf6791a6c68e9f7d1a6218ee5e10090f3fc3"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_cache_key_freeze.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_derived_graph.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_publication_authority.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Pin source, interpreter, tooling, fixture bytes and the broader repository gate.",
+          "status": "partly-proved",
+          "rationale": "#722 identifies 80b1158/8000bf6, tooling, source/corpus trees and final selection plan, but no proof of original exact pre-extraction fixture freeze."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Identify direct owning tests, record their exact bytes and map retiring paths, private patches and signature changes.",
+          "status": "partly-proved",
+          "rationale": "Direct tests and migrations are visible in commits; PR reports retrospective 455/1 replay, not an original per-test-byte receipt."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Record expected schemas, repository identity, supported API, exception behavior and producer identity separately.",
+          "status": "proved",
+          "rationale": "#722 records preserved schemas, repository identity, API, artifact producer and implementation identity distinctions and negative controls."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Demonstrate the baseline tests and required broader checks pass for this scope. Disclose failed, skipped and unresolved cases.",
+          "status": "proved",
+          "rationale": "#722 reports 455+1 frozen replay, 16 development batches/64 shards 10,920 passes, four skips; original broken revisions and Windows limitation retained."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] If the Git defect is corrected later, refresh the affected controls on the corrected parent before extraction.",
+          "status": "partly-proved",
+          "rationale": "Git correction precedes cache vectors in commit order; retrospective replay on corrected revision confirmed but original control refresh chronology not independently proved."
+        }
+      ],
+      "issue_body_sha256": "0c2192c6353485fa5da7439fc8fb700672f76c2882b51955a6cffd41f42a06ab"
+    },
+    {
+      "issue": 666,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/666",
+      "title": "Compare incremental Python indexing with clean rebuilds after generated edits",
+      "body_updated_at": "2026-12-28T12:50:45Z",
+      "closed_at": "2026-12-28T12:50:45Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/13c91365dda689ba3e17899b080b56762e765d55",
+        "https://github.com/Hugloss/Hashmarks/commit/df82abd9c0c79cc1e59550051a601d2d67f6e943"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_derived_graph.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_publication_authority.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Generate bounded create, edit, delete, recreate and repeated-sync sequences.",
+          "status": "proved",
+          "rationale": "Generated seeded sequence test and clean-build comparison."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Compare admitted files, symbol spans, relationships and lexical rows after each sync.",
+          "status": "proved",
+          "rationale": "test_incremental_sync_matches_clean_rebuild_after_generated_edits; physical facts parity."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Compare derived identities and representative answers. Document exclusions such as timings and generation counters.",
+          "status": "proved",
+          "rationale": "Derived parity and independent representative seeded member checks in #722; full test includes normalized comparisons."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] A body edit can preserve symbol identity while changing content and positions.",
+          "status": "proved",
+          "rationale": "#722 reports body-only parity and changed positions; test checks symbol identity."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] A signature edit invalidates its surface and deletion leaves no stale facts.",
+          "status": "proved",
+          "rationale": "Signature/deletion/recreation/reopen comparison controls."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] A deliberately stale row or coordinate fails the comparison.",
+          "status": "proved",
+          "rationale": "test_parity_comparison_detects_stale_row_or_coordinate; #722 confirms negative failure."
+        }
+      ],
+      "issue_body_sha256": "b3d967a2deb86b9f94235886143d66a9fa80d0b68aa42d9a44910157d45c05df"
+    },
+    {
+      "issue": 667,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/667",
+      "title": "Treat incomplete Git status records as unknown overlay evidence",
+      "body_updated_at": "2026-12-28T12:50:45Z",
+      "closed_at": "2026-12-28T12:50:45Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/8000bf6791a6c68e9f7d1a6218ee5e10090f3fc3",
+        "https://github.com/Hugloss/Hashmarks/commit/1db057e99179956e98711df35c7f68cb3fabe87d"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/git_observation.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Reject empty interior records, malformed records and missing final NULs in nonempty output.",
+          "status": "proved",
+          "rationale": "test_parse_git_overlay_paths_rejects_incomplete_records."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Reject absent or empty rename and copy origins.",
+          "status": "proved",
+          "rationale": "Same parametrized missing origin controls."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Discard the whole set after any malformed record, even following a valid prefix.",
+          "status": "proved",
+          "rationale": "Malformed prefix/status controls, including state-path exclusion validation."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] A valid empty stream remains clean. Errors remain unknown.",
+          "status": "proved",
+          "rationale": "Complete/empty status and unknown probe controls."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Preserve both rename or copy paths, ordinary edits, untracked and non-ASCII names and state exclusions.",
+          "status": "proved",
+          "rationale": "test_parse_git_overlay_paths_accepts_complete_records and state path exclusions."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Unknown evidence prevents clean snapshot reads and writes. Hash current filesystem bytes instead.",
+          "status": "proved",
+          "rationale": "test_truncated_status_sync_uses_current_bytes_without_base_snapshot and both unknown snapshot controls."
+        }
+      ],
+      "issue_body_sha256": "c968ea23f557d2de407b1115127f9a00c1653fab9083279ae7ff56f53a7608a7"
+    },
+    {
+      "issue": 668,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/668",
+      "title": "Move Git tree, overlay and common-directory observation out of SQLite",
+      "body_updated_at": "2026-12-28T12:50:46Z",
+      "closed_at": "2026-12-28T12:50:46Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/471033cbf9c3bf54859fcae37dffb27ad83008cb",
+        "https://github.com/Hugloss/Hashmarks/commit/1db057e99179956e98711df35c7f68cb3fabe87d"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_cache_key_freeze.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/git_observation.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] `git_base_identity` returns opaque committed `HEAD^{tree}` or `None` within the existing 2 s timeout.",
+          "status": "proved",
+          "rationale": "git_base_identity and test_git_probes_time_out_as_unknown."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] `git_overlay_paths` preserves `status --porcelain=v1 -z --untracked-files=all`, the 5 s timeout and both sides of renames and copies.",
+          "status": "proved",
+          "rationale": "git_overlay_paths retains command, timeout and parsing controls from #667."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] `git_common_dir` canonicalizes relative and absolute results with the existing 2 s timeout.",
+          "status": "proved",
+          "rationale": "test_git_common_dir_resolves_relative_and_absolute, timeout control."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Unavailable evidence remains distinct from a clean set. Preserve exclusions, full hashing and snapshot read/write safeguards.",
+          "status": "proved",
+          "rationale": "Unknown overlay controls and frozen corrected replay."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Migrate lifecycle, decision session and direct Git test imports. Preserve named lifecycle patch points.",
+          "status": "proved",
+          "rationale": "Commit migrates imports and keeps lifecycle patch points."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Persistence invokes no subprocess. Leave manifest keys and Git mutation out of scope.",
+          "status": "proved",
+          "rationale": "#722 three Git process calls -> zero in persistence; storage guard negatives."
+        }
+      ],
+      "issue_body_sha256": "261ff2803974886de36dc9fcf82446f9af8e8ed02473f5c57ae682bc24e7ba6a"
+    },
+    {
+      "issue": 669,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/669",
+      "title": "Separate repository cache location selection without orphaning existing caches",
+      "body_updated_at": "2026-12-28T12:50:46Z",
+      "closed_at": "2026-12-28T12:50:46Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/52c6bd79ef0eabd5e98045da04a401c7317f6d9b",
+        "https://github.com/Hugloss/Hashmarks/commit/1db057e99179956e98711df35c7f68cb3fabe87d"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_cache_key_freeze.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/cache_locations.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Preserve anchor and workspace fallback, filesystem byte encoding and hash truncation.",
+          "status": "proved",
+          "rationale": "Independent 24-hex key vectors, workspace fallback and common anchor."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve platform roots, filenames, overrides and sibling-worktree sharing with local dirty state.",
+          "status": "proved",
+          "rationale": "Platform-root/default filename/override/vector tests and actual sibling reopen #722; native Windows simulated only."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Migrate engine, lifecycle, key vectors and overlay tests together.",
+          "status": "proved",
+          "rationale": "Diff migrates engine, lifecycle and direct cache tests."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep `lifecycle.default_base_snapshot` observable. Storage accepts resolved paths without importing Git.",
+          "status": "proved",
+          "rationale": "Lifecycle patchpoint retained; package storage boundary test plus linked worktree snapshot reuse."
+        }
+      ],
+      "issue_body_sha256": "e60e4564c4ac18c63ff5533dd444b31b543f3a43043852710034a3135bb073d8"
+    },
+    {
+      "issue": 670,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/670",
+      "title": "Move the shared persistence records below CodeMap and storage",
+      "body_updated_at": "2026-12-28T12:50:47Z",
+      "closed_at": "2026-12-28T12:50:47Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/ba69375e0782fc8760a4eb1da6af2493353bb26c",
+        "https://github.com/Hugloss/Hashmarks/commit/d8b2e16eaa7f09b49c52becfc3355d46446df079",
+        "https://github.com/Hugloss/Hashmarks/commit/df82abd9c0c79cc1e59550051a601d2d67f6e943"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/records.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_records.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Account for `ArtifactBinding`, `EdgeRecord`, `EvidenceVisibility`, `LexicalRecord`, `ParsedArtifact`, `SymbolRecord` and `qualified_symbol_span`.",
+          "status": "proved",
+          "rationale": "Sole defining record owner; direct test and moved definitions."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Keep `DerivedNode`, its producer and both artifact and node schema constants with their single defining owners.",
+          "status": "proved",
+          "rationale": "DerivedNode stable identity/producer test and schema import repair explicit."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Account for `ProjectNode`, `ProjectEdge`, `NativeFileEdge` and the separate structural `_NativeFileEdge` protocol.",
+          "status": "proved",
+          "rationale": "Graph constructors/defaults and NativeFileEdge protocol at consuming boundary."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Records import neither store nor CodeMap, including typing-only imports.",
+          "status": "proved",
+          "rationale": "Records forbid dependencies even typing-only, direct negative control."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Migrate producers, consumers and tests together. Preserve supported `hashmarks.codemap` exports and class identity.",
+          "status": "proved",
+          "rationale": "All 30 public CodeMap exports resolved after producer/test migration."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Constructors, slots, frozen behavior, ordering, serialization and stable IDs match the baseline.",
+          "status": "proved",
+          "rationale": "Artifact round-trip, slots/frozen, constructor and identity checks reported on final fixed #722."
+        }
+      ],
+      "issue_body_sha256": "41031b9a73fa2b9bef7d478cb1a6f90fab8db7ed9c3aebdfa27787692299d12f"
+    },
+    {
+      "issue": 671,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/671",
+      "title": "Derive file nodes in CodeMap and keep their publication atomic",
+      "body_updated_at": "2026-12-28T12:50:47Z",
+      "closed_at": "2026-12-28T12:50:47Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/7fcbe2cc7887e9ce79a6aafa115ad1d42567208c",
+        "https://github.com/Hugloss/Hashmarks/commit/df82abd9c0c79cc1e59550051a601d2d67f6e943"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_derived_graph.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_publication_authority.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/indexing_lifecycle.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/store/_map_store.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Both producers derive once. Storage has no semantic fallback.",
+          "status": "proved",
+          "rationale": "Both index paths derive once, artifact-bound storage rejects wrong member/artifact."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Old-node comparison and publication are protected together in bulk and standalone modes.",
+          "status": "proved",
+          "rationale": "Standalone/bulk writer reservation before comparison and publication #722."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Changed, preserved and shielded kinds, input identities and ordering match controls.",
+          "status": "proved",
+          "rationale": "Clean-build and derived identity parity across generated edits."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Line positions and lexical rows refresh even when the symbol identity is unchanged.",
+          "status": "proved",
+          "rationale": "Line-shift/lexical parity in generated sequence, including unchanged symbol identity."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Migrate direct fixtures in `test_codemap`, `test_codemap_source_revision_binding`, `test_lexical_persistence_order`, `test_navigation_index_coverage` and `test_navigation_profile_selection` with the signature. Preserve stale and malformed controls.",
+          "status": "proved",
+          "rationale": "Named fixture files migrated in 7fcbe2c and stale controls maintained."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Partial failures roll back. Concurrent observers see only complete generations.",
+          "status": "proved",
+          "rationale": "Failed standalone and bulk derived inserts preserved all prior state; competing writer blocked."
+        }
+      ],
+      "issue_body_sha256": "6a7f104561dea5f226004d9f5ac74076805c138737065aa43e630a1b646123f4"
+    },
+    {
+      "issue": 672,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/672",
+      "title": "Relocate persistence behind one storage facade and migrate its callers",
+      "body_updated_at": "2026-12-28T12:50:48Z",
+      "closed_at": "2026-12-28T12:50:48Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/f196d83b5761f6634ff5f4b6311b1886b974e76b",
+        "https://github.com/Hugloss/Hashmarks/commit/e57f488c914430fcf5d5e54d049e97575c7e35b2",
+        "https://github.com/Hugloss/Hashmarks/commit/9d01ddd8cee85f9d9f66c34d0ba2c4014eaad343"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/store/__init__.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_store_queries.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_evaluation_tools.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] The facade exports `WorkspaceMapStore`, `ArtifactStore`, `WorkspaceStateMismatchError`, `RepositoryIndexEconomics` and `MAX_REFERENCE_QUERY_ROWS`.",
+          "status": "proved",
+          "rationale": "Facade exports present in current source; #722 installed import smoke."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Resolve `ArtifactReads` and `FileReuseRow` through the facade without private production imports.",
+          "status": "proved",
+          "rationale": "Facade exports ArtifactReads/FileReuseRow; guard checks no private consumers."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Engine, lifecycle, decision session and semantic relationship source use the new owner. No CodeMap, Git or subprocess dependency inside storage.",
+          "status": "proved",
+          "rationale": "Direct caller and package import migration, guard tests."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Retarget isolation assertions and private patches for decode budgets, spans, query limits and exception boundaries. Preserve synthetic paths in fixtures where intentional.",
+          "status": "proved",
+          "rationale": "Patchpoint migration in f196d83, final 455+1 frozen replay."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Migrate `codemap_surface_calibration.py`, `navigation_profile_cpu.py` and actual case and grader paths. Version changed graders and establish comparable baselines.",
+          "status": "proved",
+          "rationale": "Versioned relocated questions and graders outside indexed tree; 14 cases retained classifications and selections, zero strict passes reported, no ranking claim."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Verify wheel and sdist imports and current usage docs. No internal shims or premature protocols.",
+          "status": "proved",
+          "rationale": "Wheel/sdist smoke and reopen, owner map documents API; boundary guard forbids shims."
+        }
+      ],
+      "issue_body_sha256": "cc1e048189d75361af7c0fc7f844a10ac2a9b5d8fc6884251505f12065797095"
+    },
+    {
+      "issue": 673,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/673",
+      "title": "Verify the existing runtime import guard and C1–C9 evidence in milestone 2",
+      "body_updated_at": "2026-12-28T15:54:57Z",
+      "closed_at": "2026-12-28T15:54:57Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/7426f712d92e44a1e17c2a637189412355b5522f",
+        "https://github.com/Hugloss/Hashmarks/commit/5e2c576b8cb959ae01550bd45ef9e82f5c52846e",
+        "https://github.com/Hugloss/Hashmarks/commit/4358cb385798e301553544c086516c5e7f675b0e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] Confirm the reviewed guard catches the rebound import below. With only the typing import, exclude the type-only edge. Retain runtime `else` branches.",
+          "status": "proved",
+          "rationale": "test_reimporting_a_typing_alias_makes_a_dependency_executable plus typing-only and runtime else controls; PR reports 46 tests."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Verify the C1–C9 table in `docs/reference/STATE_AND_SEMANTIC_OWNERS.md` matches the former paths, observed consequences and current owners. Mark unproved costs explicitly.",
+          "status": "proved",
+          "rationale": "Owner map C1–C9 lines 397–416 distinguishes observed dependency direction vs unproved crash/cost."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] Link the reviewed revision, table and focused result here or in the covering PR. Reuse the comparison below for unchanged work. If the graph or guard changed, recheck affected reductions or splits against the prior named edges. Keep the guard active with an empty inventory.",
+          "status": "proved",
+          "rationale": "PR pinned exact reviewed revision and 28 commit scans, nine reductions and 151→0 exact internal edges."
+        }
+      ],
+      "issue_body_sha256": "a07796eb93e71987244f9993bd05ef728cb337fe7f2342b4e9ef9891e8019d71"
+    },
+    {
+      "issue": 674,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/674",
+      "title": "Break the hover and relationship cycle at source coordinate validation",
+      "body_updated_at": "2026-12-28T15:55:00Z",
+      "closed_at": "2026-12-28T15:55:00Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/1a64c86b29561cd69f58512383a25e6b8e7a5f83"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/source_coordinates.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_source_coordinates.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] The model, hover capture and `lsp_relationship_adapter` use the shared validators.",
+          "status": "proved",
+          "rationale": "Shared validator extraction and current owner map."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Range order, units, accepted types, errors, payloads and producer identities are unchanged.",
+          "status": "partly-proved",
+          "rationale": "Direct well-formed/malformed coordinate controls and full replay; not every original producer identity separately enumerated (package identity intentionally changes)."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] `_validate_hover_context` still validates supplied hover packets and rejects relationship claims.",
+          "status": "proved",
+          "rationale": "Hover packet checks retained by former owner; focused and full qualification includes relationship/hover tests."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Remove C1 from the cycle guard in this PR.",
+          "status": "proved",
+          "rationale": "C1 inventory removed in commit and 151→0 guard scan."
+        }
+      ],
+      "issue_body_sha256": "e045f3bcd2f3d25ea83f11e64a9d049645b2846a11e9c0246dddbfb8c478b5e2"
+    },
+    {
+      "issue": 675,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/675",
+      "title": "Make navigation consume symbol and body facts without importing the locality orchestrator",
+      "body_updated_at": "2026-12-28T15:55:00Z",
+      "closed_at": "2026-12-28T15:55:00Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/729",
+          "merge_commit": "d66cef1899d37c10cad5530d8f721ea1b54c9ce2"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/1f904fc6f1eb29cc37bc17ec90903375dfdf3795"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/structural_locality_model.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_navigation_body_shape_reuse.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Prepare an independent docstring exclusion control before retiring `shape._body_without_docstring` in `test_navigation_body_shape_reuse.py`.",
+          "status": "partly-proved",
+          "rationale": "Retired patch replaced in 1f904fc; exact 'before retiring' freeze chronology unavailable; separate #729 verified independent generic/fallback observer."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve symbol IDs, trivial bodies, docstring detection and syntax limits.",
+          "status": "proved",
+          "rationale": "Preserved identifiers/exclusions and separate #729 tests of syntax bounds and body parity."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Exact and normalized keys, overlap order and cursor identity match.",
+          "status": "proved",
+          "rationale": "#729 full observer, profile parity and #724 frozen replay; warm/page controls preserved."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Remove C3 from the guard in this PR. Keep #663 performance qualification separate.",
+          "status": "proved",
+          "rationale": "C3 removed; #729 independently evaluated #663."
+        }
+      ],
+      "issue_body_sha256": "73180da044c4023d30d1063ddcd1833675c9d06a31c6b227a0c115fa8a93d22c"
+    },
+    {
+      "issue": 676,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/676",
+      "title": "Make the initial task collection decoder independent of disclosure",
+      "body_updated_at": "2026-12-28T15:55:01Z",
+      "closed_at": "2026-12-28T15:55:01Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/dd4ce6c7f4b16860f811f2c36ecba7df0d338a50",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/task_evidence_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_task_evidence_initial.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Remove the contract reader’s reverse import.",
+          "status": "proved",
+          "rationale": "Decoder now owned by contract; reverse edge removed."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Migrate `evidence_declaration_text`, `evidence_inspection`, both local imports in `evidence_presentation_task` and direct test readers.",
+          "status": "proved",
+          "rationale": "Diff updates declaration/inspection/presentation imports and direct readers."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Both `columns-rows.v1` and `columns-rows-with-extras.v1` retain field order and future fields.",
+          "status": "proved",
+          "rationale": "Initial codec direct round trips preserve columns and extras."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Duplicate columns, extras overwrites and malformed or oversized inputs are rejected as before.",
+          "status": "proved",
+          "rationale": "Direct malformed and bounds controls plus strengthened disclosure test."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Omissions, bounds and identities survive. The reader never builds or reprojects a packet.",
+          "status": "proved",
+          "rationale": "#724 native initial/full behavior and schema parity, pure reader separate builder."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Remove C5 from the guard in this PR.",
+          "status": "proved",
+          "rationale": "C5 removed; guard empty."
+        }
+      ],
+      "issue_body_sha256": "552efecee9d59a35b0f6ba1667d1385672f4e21f4a57098411908cc1f583f2d0"
+    },
+    {
+      "issue": 677,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/677",
+      "title": "Separate Make and shell word facts from static binding analysis",
+      "body_updated_at": "2026-12-28T15:55:01Z",
+      "closed_at": "2026-12-28T15:55:01Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3424655772b17c279cb96bdd99941e7ad69bf09a"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/make_shell_words.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_make_shell_declarations.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Move typing-only references and local imports including both word-limit reads.",
+          "status": "proved",
+          "rationale": "Diff migrates both read sites and typing references."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] The word model imports neither declarations nor binding analysis.",
+          "status": "proved",
+          "rationale": "New lower word owner does not import producers."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Quoting, spans, continuations and substitutions retain their interpretation.",
+          "status": "proved",
+          "rationale": "Direct shell declaration tests preserved; frozen replay."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Limits and unresolved cases preserve declaration ownership, provenance, coverage and ordering.",
+          "status": "proved",
+          "rationale": "Existing declaration and coverage tests replayed; no command evaluation."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Remove C4 from the guard in this PR.",
+          "status": "proved",
+          "rationale": "C4 removed."
+        }
+      ],
+      "issue_body_sha256": "fe01a1f5671dce65346d9964c38778c3ea49c5c0a498c8054be6c9ecf64bbbb6"
+    },
+    {
+      "issue": 678,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/678",
+      "title": "Share reacquisition descriptor rules below context and integrity checks",
+      "body_updated_at": "2026-12-28T15:55:02Z",
+      "closed_at": "2026-12-28T15:55:02Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/899671e9bf49ce961e239f6ec5230e33fe1c95a9"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/evidence_reacquisition_model.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_task_evidence_initial.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_evidence_source_integrity.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Context and integrity use named internal rules without expanding public API.",
+          "status": "proved",
+          "rationale": "Context and integrity both use lower internal rules."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Canonical order, descriptor identity and bounds match.",
+          "status": "proved",
+          "rationale": "#724 full installed/behavior replay and canonical descriptor invariants."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Malformed scopes or dependency selectors remain rejected.",
+          "status": "proved",
+          "rationale": "Malformed scope/dependency checked by retained receiver validation."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Equal descriptors alone cannot set `current_freshness_proven`.",
+          "status": "proved",
+          "rationale": "Owner map states descriptors cannot establish freshness; no authority expansion."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Remove C6 from the guard in this PR.",
+          "status": "proved",
+          "rationale": "C6 removed."
+        }
+      ],
+      "issue_body_sha256": "f515076851a66f8e591010f760764f1292961dd4d72e4d289becb14e7c0cb3c8"
+    },
+    {
+      "issue": 679,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/679",
+      "title": "Separate presentation response composition from intelligence query validation",
+      "body_updated_at": "2026-12-28T15:55:02Z",
+      "closed_at": "2026-12-28T15:55:02Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/c07fb99c83e5adf0f716f1527e029ca6edf11635"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/evidence_presentation_response.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_evidence_presentation_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_operation_behavior.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Keep `present_repository_evidence` and `validate_presentation` usable without importing composition.",
+          "status": "proved",
+          "rationale": "Composition extracted from presentation."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Migrate `repository_cli`, `mcp_server` and all direct callers in this PR.",
+          "status": "proved",
+          "rationale": "Diff migrates CLI, MCP and direct callers."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Preserve native data, projections, omissions, modes and the query-specific envelope.",
+          "status": "proved",
+          "rationale": "Direct contracts and operation parity across initial/full/invalid/diagnostic modes."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Retain validation and failures. Leave the validation-count change to #684.",
+          "status": "proved",
+          "rationale": "Retained constructor validation and separate later #684 change."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Remove C7 from the guard after confirming there is no replacement cycle.",
+          "status": "proved",
+          "rationale": "C7 removed and all cycles zero."
+        }
+      ],
+      "issue_body_sha256": "a76023fdeb244680664da4c2ef4ff035eb7a05fd636d9230f4dfa6d39b3d1594"
+    },
+    {
+      "issue": 680,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/680",
+      "title": "Keep MCP contracts declarative and build the installed summary at the launch layer",
+      "body_updated_at": "2026-12-28T15:54:58Z",
+      "closed_at": "2026-12-28T15:54:58Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/22e8b6034e8ba5c2be0f85f7dcdf64921e4a5788",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/mcp_launch.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/mcp_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_mcp_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_mcp_native_interop.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Contract declarations and validation no longer build a server. Optional SDK imports stay lazy.",
+          "status": "proved",
+          "rationale": "Lazy optional SDK and installed no-extra help/readiness checks."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Migrate `cli._mcp`, `mcp_readiness` and direct test imports.",
+          "status": "proved",
+          "rationale": "CLI/readiness caller migration; direct interop checks."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] SDK cleanup runs on success and listing or summarization failure.",
+          "status": "proved",
+          "rationale": "test_current_catalog_always_closes_server_on_failure plus installed success."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] For the same descriptions preserve identity, versions, JSON, projection restrictions and errors.",
+          "status": "proved",
+          "rationale": "#724 exact installed identity/projection/errors and behavior parity at same descriptions."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Keep `hashmarks mcp` and `hashmarks mcp --contract` on one CLI. Remove C8 in this PR.",
+          "status": "proved",
+          "rationale": "One CLI verified through #664 and #724; C8 removed."
+        }
+      ],
+      "issue_body_sha256": "3d5469f31dc733a7305829ea3ce18dc95bf3c4dc1ffa76aa5faaa303b38c2356"
+    },
+    {
+      "issue": 681,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/681",
+      "title": "Finish the diagnostic cycle repair by lowering endpoint validation",
+      "body_updated_at": "2026-12-28T15:55:03Z",
+      "closed_at": "2026-12-28T15:55:03Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/a33d0ba09de78502c3007115f02a50d5bd9280e8",
+        "https://github.com/Hugloss/Hashmarks/commit/7426f712d92e44a1e17c2a637189412355b5522f"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/diagnostic_endpoint.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_diagnostic_envelope_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Endpoint validation imports neither delta construction nor source reads.",
+          "status": "proved",
+          "rationale": "Endpoint validation moved below Source/delta."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Migrate `repository_intelligence_validation`, `repository_delta` and `mcp_surface`, including encoded-size limits.",
+          "status": "proved",
+          "rationale": "Diff migrates three consumers and later coordinate/bounds repair."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Preserve rejection, revision scope, provenance, completeness and uncertainty.",
+          "status": "proved",
+          "rationale": "Retained envelope contracts and full #724 parity."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Remove the C2 exception only after both cyclic paths disappear and no smaller cycle remains.",
+          "status": "proved",
+          "rationale": "C2 two paths removed; initial C2 repair and final 151→0 scan."
+        }
+      ],
+      "issue_body_sha256": "030c2a5b6445da137f5b03e555083134929800ea64946cac2858c35cc92613a5"
+    },
+    {
+      "issue": 682,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/682",
+      "title": "Break the classification and developer selector cycle without changing membership",
+      "body_updated_at": "2026-12-28T15:55:04Z",
+      "closed_at": "2026-12-28T15:55:03Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/d6f56984c60185e6bba8a509f990dc42ecc5a700",
+        "https://github.com/Hugloss/Hashmarks/commit/c2414a61c6fd9d68940ba0dcf619bfc1a2b61f6e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_qualification_units.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_native_qualification_handoff.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_ci_verification.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Keep one selector and one isolation override source. Preserve import identity for `hashmarks.test_shards` and `hashmarks._development.test_shards`.",
+          "status": "proved",
+          "rationale": "Both selector paths same identity, shared isolation inputs."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve the legacy v2 fingerprint, scope and exclusions used by `qualified_identity.py` and scripts. Keep it distinct from native repository identity.",
+          "status": "proved",
+          "rationale": "Legacy fingerprint kept separate; #724 equal selection and public identities."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Migrate classification, CI path inventories, `scripts/ci_verification.py`, `scripts/test_shards.py` and packaging together.",
+          "status": "proved",
+          "rationale": "Diff migrates classification, scripts and CI inventory."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Preserve selection, membership, isolation, ordering, envelopes, conservation and unavailable states.",
+          "status": "proved",
+          "rationale": "5,814 baseline definitions membership/order/economics and 10 consumer verdicts match."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Keep `qualification_units` live rebinding working. Execution remains external.",
+          "status": "proved",
+          "rationale": "Live binding rejects altered source; pure handoff validation no selector."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Remove C9 in this PR. Leave economics relocation to #705.",
+          "status": "proved",
+          "rationale": "C9 removed; economics separate commit."
+        }
+      ],
+      "issue_body_sha256": "0fff2bfab62f73b90c95719f0ab984f9b9f931b9e05e11d6edf7e47bc9e86048"
+    },
+    {
+      "issue": 683,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/683",
+      "title": "Map each CLI, MCP and library operation to one implementation owner",
+      "body_updated_at": "2026-12-28T15:54:59Z",
+      "closed_at": "2026-12-28T15:54:59Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/8ee40733e307dc295e47fbb1348a73694a605cac",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155",
+        "https://github.com/Hugloss/Hashmarks/commit/4358cb385798e301553544c086516c5e7f675b0e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_operation_owner_map.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_operation_behavior.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Account for every command, tool and library call, including aliases and intentional omissions.",
+          "status": "proved",
+          "rationale": "All 71 registered modes/52 ops, 39 CLI commands/15 tools checked; owner map intentional omissions."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Trace mode, validation boundary and implementing owner beyond transport conversion.",
+          "status": "proved",
+          "rationale": "2,113 passing traced native results; direct behavior parity."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Distinguish repeated decisions from intentional presentation differences. Map the known CLI duplication to #684.",
+          "status": "proved",
+          "rationale": "Owner map and #684 direct tests identify and fix duplicate validation."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Give each additional divergence a reproducer, owner, bounded correction and parity check linked to #688.",
+          "status": "proved",
+          "rationale": "Public parity direct tests for edit, replay, invalid mode, aliases; other measured divergences listed in PR."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Verify installed CLI, isolated `hashmarks.cli`, SDK-absent behavior, host contract helper and developer script.",
+          "status": "proved",
+          "rationale": "Installed wheel/sdist, SDK-absent help, optional SDK catalog and OpenCode search; no model adoption."
+        }
+      ],
+      "issue_body_sha256": "2a227603eb193af75245c4e54f0e8b8d1e7ef1dd98652b7f729defe00105d6a2"
+    },
+    {
+      "issue": 684,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/684",
+      "title": "Validate each native CLI response once at the presentation boundary",
+      "body_updated_at": "2026-12-28T15:55:04Z",
+      "closed_at": "2026-12-28T15:55:04Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/0bf8c8d3678ee4fb33479715d3f38807b54f6178",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_presentation_response_validation.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/evidence_presentation_response.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Native CLI results are checked once for strict dictionary type and mode-specific schema.",
+          "status": "proved",
+          "rationale": "test_presentation_response_validates_once_for_each_format."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] A non-dict mapping cannot bypass rejection through presentation coercion.",
+          "status": "proved",
+          "rationale": "test_non_dict_mapping_cannot_bypass_strict_dict_check."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Direct callers retain their checks. No skip-validation option is exposed.",
+          "status": "proved",
+          "rationale": "Producer/receiver tests remain separately checked; no skip option."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] `_python_source_output` still inspects the native packet. Preserve compact Unicode and ambiguity handling.",
+          "status": "proved",
+          "rationale": "test_cli_checks_python_unicode_on_the_native_packet and behavioral ambiguity controls."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Invalid input fails before output with the same error type.",
+          "status": "proved",
+          "rationale": "test_wrong_schema_fails_before_output and invalid result no output."
+        }
+      ],
+      "issue_body_sha256": "81f5ce05098acad581724f9e2102e2b94bebaecbe376813b9323aba00a42e1f6"
+    },
+    {
+      "issue": 685,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/685",
+      "title": "Decouple repository observation values from the identity client",
+      "body_updated_at": "2026-12-28T15:55:05Z",
+      "closed_at": "2026-12-28T15:55:05Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/a997ce2c4129e7126aff400fea23c60a08c34696",
+        "https://github.com/Hugloss/Hashmarks/commit/350549456587ab2f91aa115578cd3e8265cc7a17"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/observation.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_observation_protocol.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_observer_dirty_path_reuse.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Move runtime and typing consumers, including `watch_continuity`, `repository_evidence_coverage`, `decision_session` and lifecycle.",
+          "status": "proved",
+          "rationale": "Runtime/typing consumers moved to observation value."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve class identity, serialization, state, generation, reason and complete dirty-path accounting.",
+          "status": "proved",
+          "rationale": "Client export identity retained; direct dirty path negative control."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] `can_incrementally_reconcile` requires consistent, complete, nonempty dirty observations.",
+          "status": "proved",
+          "rationale": "Distinct canonical nonempty path accounting tests; duplicate paths cannot hide rename."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep client wiring at composition boundaries in engine, service, worktree overlay and repository observation.",
+          "status": "proved",
+          "rationale": "Composition-only wiring in diff and source architecture."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] No second observation or freshness owner is introduced.",
+          "status": "proved",
+          "rationale": "Observation owner stays canonical; no parallel freshness owner."
+        }
+      ],
+      "issue_body_sha256": "5d28805128c32c415e5d80764f2ea745f88dab615a65dd722a9b9d982e7a4320"
+    },
+    {
+      "issue": 686,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/686",
+      "title": "Review the ownership of diagnostic cost scopes and resource cleanup",
+      "body_updated_at": "2026-12-28T15:55:05Z",
+      "closed_at": "2026-12-28T15:55:05Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/66a2e014c47806d5dada1c5b675d7f13e4cffd1a",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cost_scope_and_cleanup_ownership.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] D1. Compare `observe_call_costs`, `observe_scope_costs` and `observe_reconciliation_costs` under nesting, exceptions and isolated callers.",
+          "status": "proved",
+          "rationale": "Three direct nesting/exception restoration tests."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Confirm exact context token restoration, separate typed totals and no retained source.",
+          "status": "proved",
+          "rationale": "Owner map D1 and three separate typed scopes direct tests."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] D3. Check `__exit__` in identity, engine and worktree overlay under successful, exceptional and repeated close.",
+          "status": "proved",
+          "rationale": "Identity releases own resources once on exception; CodeMap/overlay idempotent close."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Record the owner or concrete independent lifetime for each group. Avoid generic helpers and shared bases solely for `close()`.",
+          "status": "proved",
+          "rationale": "D1 and D3 documented concrete lifetimes; keep, no shared generic close helper."
+        }
+      ],
+      "issue_body_sha256": "d6699897e4cfcc0fc3476eb8f482a98fcdfc128cc7f52cd9aa297d3e48fa8c9f"
+    },
+    {
+      "issue": 687,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/687",
+      "title": "Classify five large CodeMap owners before further package moves",
+      "body_updated_at": "2026-12-28T15:55:06Z",
+      "closed_at": "2026-12-28T15:55:06Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/47ed4504a0d4a14bb72b64f0fc2ac1f9a0ba9c59"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_verification_component.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_structure_component.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_source_component.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_index_component.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_python_source_bindings.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Classify `evidence_verification.py`.",
+          "status": "proved",
+          "rationale": "KEEP COHESIVE, owner map direct verifier/callers/test."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Classify `structural_locality.py`.",
+          "status": "proved",
+          "rationale": "KEEP COHESIVE, bounded read."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Classify `repository_source.py`.",
+          "status": "proved",
+          "rationale": "KEEP COHESIVE, member revision/disclosure."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Classify `indexing_lifecycle.py`.",
+          "status": "proved",
+          "rationale": "KEEP COHESIVE, published generation vs SQL/Git/cache separation."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Classify `python_bindings.py`.",
+          "status": "proved",
+          "rationale": "KEEP COHESIVE, admitted syntax and local analysis lifetime."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Separate existing store and cycle commitments from newly justified work.",
+          "status": "proved",
+          "rationale": "Five distinct invariants documented; no speculative moves; current sizes reviewed separately."
+        }
+      ],
+      "issue_body_sha256": "e568065e3e2c0cdd546ef221d08e830723972925b4f0dd9d9a1fa97674faa76b"
+    },
+    {
+      "issue": 688,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/688",
+      "title": "Qualify the refactored package against the frozen behavior and cost baseline",
+      "body_updated_at": "2026-12-28T15:54:59Z",
+      "closed_at": "2026-12-28T15:54:59Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/766",
+          "merge_commit": "8b0fd786e7f8b49990ff369093d7e23adde8817a"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/770",
+          "merge_commit": "a289b32bcec266b513c337e922beda0b2fccf7d4"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/4358cb385798e301553544c086516c5e7f675b0e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_operation_behavior.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_operation_owner_map.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cost_scope_and_cleanup_ownership.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Each structural change has current evidence of a problem and a comparable improvement.",
+          "status": "partly-proved",
+          "rationale": "C1–C9 measured dependency direction and ownership defects; no proven crash/cost for all cycles and retrospective pre-freeze chronology not established. Cannot assert each original structural move met the before/after gate."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] The cycle inventory is empty. Negative controls still reject cycles and forbidden storage imports.",
+          "status": "proved",
+          "rationale": "Empty active inventory, negative runtime/storage controls, 151→0 scan."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] All five large-owner classifications and seven duplicate decisions have evidence.",
+          "status": "proved",
+          "rationale": "Owner map D1–D7 actual decisions and five direct classifications."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Every operation reaches one semantic owner and all identified divergences pass parity checks.",
+          "status": "proved",
+          "rationale": "#724 71 modes traced and direct divergence/parity tests."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Frozen tests, APIs, failures, deterministic ordering, schema, cache keys and repository identity match.",
+          "status": "proved",
+          "rationale": "#722/#724 final frozen/API/schema/cache/identity parity plus historical failed isolated revisions; producer hashes separate. Pre-freeze chronology separately remains unknown."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Reopen existing state and verify consumer binding, pure validation, developer selection and economics in one installed artifact.",
+          "status": "proved",
+          "rationale": "Installed reopen with zero writes plus live binding, pure validation, selection and economics with unchanged 5,814 definitions."
+        },
+        {
+          "line": 15,
+          "text": "- [ ] Compare cold, warm and incremental work against the original tolerances. Version changed graders separately.",
+          "status": "proved",
+          "rationale": "Four paired corpus trials, six native/direct metrics stayed under both 10%+5ms; 14 relocated graders versioned."
+        },
+        {
+          "line": 16,
+          "text": "- [ ] Recheck watcher fallback on the integrated revision where changes invalidate the earlier proof.",
+          "status": "proved",
+          "rationale": "#724 54 historical watcher/observation/freshness checks plus #766 corrected-head real operations. Fresh current ring 236 passes on exact cd0fc18 after #769/#770 lifecycle changes. Extra ring separately preserves local daemon AF_UNIX limitation; same pinned main existing native full CI 52821026515 all four shards and convergence succeeded."
+        }
+      ],
+      "issue_body_sha256": "d0ff0a015b445ec7398452bf3a145652b6fb788c454d1168d0dc0c733b382edc"
+    },
+    {
+      "issue": 689,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/689",
+      "title": "Assess and verify one safe skip for unchanged symbol evidence",
+      "body_updated_at": "2026-12-30T18:07:58Z",
+      "closed_at": "2026-12-30T18:07:58Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/769",
+          "merge_commit": "54e5b097169dc273989703aae2132d7954fc8930"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/770",
+          "merge_commit": "a289b32bcec266b513c337e922beda0b2fccf7d4"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/a1121e699dc4c2150e3d686affaddcfc3fd5e5d7",
+        "https://github.com/Hugloss/Hashmarks/commit/53666f8670ea5cf9041957042e6b1135276c87b7"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/SYMBOL_PUBLICATION_SKIP.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/evidence/symbol-publication-skip-689/controls.json",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/evidence/cold-sync-697/integrated-symbol-work-parity.json"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Name a consumer and its complete reuse conditions, or document why no candidate in the examined scope is safe.",
+          "status": "proved",
+          "rationale": "Exact existing WorkspaceMapStore.set_file symbol-row skip conditions."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] For a candidate, show skipped work on a body edit and recomputation on signature, dependency, visibility or configuration changes.",
+          "status": "proved",
+          "rationale": "4,096 fewer rows on qualifying body edits; rejection controls for changed identities."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Reject reuse on stale or incomplete evidence. Include an unchanged signature with changed outgoing calls.",
+          "status": "proved",
+          "rationale": "Unsafe identity-only negative control failed 17/31 frozen tests; outgoing-call and stale controls."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Compare live coordinates, bytes, relationships and lexical data against clean builds after line shifts, deletes, reopens and interrupted writes.",
+          "status": "proved",
+          "rationale": "Exact normalized row/rel/lexical/workspace fingerprint parity after shifts/deletes/reopen/interrupted write."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Report work counts, elapsed time and cold and warm controls. Preserve identity, freshness and query bounds.",
+          "status": "proved",
+          "rationale": "11 pairs plus separate work trace, negative variant, full affected checks and integrated smoke; no general gain claim."
+        }
+      ],
+      "issue_body_sha256": "a7b10e5374b0f9b3f0cc33995c3f3b846dc743d8f9ca3ed1948b68124ebe5e48"
+    },
+    {
+      "issue": 690,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/690",
+      "title": "Prove full reconciliation whenever watcher continuity is untrusted",
+      "body_updated_at": "2026-12-30T16:40:33Z",
+      "closed_at": "2026-12-30T16:40:33Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/766",
+          "merge_commit": "8b0fd786e7f8b49990ff369093d7e23adde8817a"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/770",
+          "merge_commit": "a289b32bcec266b513c337e922beda0b2fccf7d4"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/8b0fd786e7f8b49990ff369093d7e23adde8817a",
+        "https://github.com/Hugloss/Hashmarks/commit/621cd2b91d39c392de285417133b7127b7628272"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_watcher.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_index_watch_lifecycle.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_native_watcher_events.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/index_watch.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md",
+        "https://github.com/Hugloss/Hashmarks/actions/runs/52821026515"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Trusted complete observations still reconcile bounded dirty paths.",
+          "status": "proved",
+          "rationale": "Native bounded trusted dirty list control."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Unknown, malformed, missing, expired and superseded tracking forces full reconciliation before incremental reuse.",
+          "status": "proved",
+          "rationale": "Missing/expired/malformed/superseded fenced lease forces scan; physical gap remains unknown until restart."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Exercise lost fences, generation mismatch, interrupted tracking and incomplete or over-bound dirty lists.",
+          "status": "proved",
+          "rationale": "Actual index sync controls for lost fence, generation, over 1000 paths, interrupted and interleaving."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] An unsuccessful full sync cannot publish current evidence.",
+          "status": "proved",
+          "rationale": "Failed full scan rolls back prior generation and cannot renew freshness."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] A missed edit, deletion and restart converge with a clean build.",
+          "status": "proved",
+          "rationale": "Clean-build fingerprint/symbol parity after missed edit/delete/restart."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Distinguish watcher coverage from explicit caller-supplied paths.",
+          "status": "proved",
+          "rationale": "Explicit path sync remains independent of watcher confidence."
+        }
+      ],
+      "issue_body_sha256": "f6ea13d1c94ff400322cc647de48d6601d5f144ff32353617c03af414fa95058",
+      "current_validation": "236 focused current passes; separate 138-pass/1-skip/1-local-AF_UNIX failure ring; exact current existing native full CI success. See verification.json."
+    },
+    {
+      "issue": 692,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/692",
+      "title": "Explain CLI options, examples and result modes where agents see them",
+      "body_updated_at": "2026-12-28T23:19:05Z",
+      "closed_at": "2026-12-28T23:19:05Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/767",
+          "merge_commit": "3b4425543a6d2bb4e38631f0451280713e797d7e"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cli_help_meanings.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cli_mcp_description_parity.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/GETTING_STARTED.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Inventory installed commands and options. Each exposed option has meaningful help.",
+          "status": "proved",
+          "rationale": "#767 14 actual help outputs with SDK and without; current shared meanings."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Explain result modes, presentation, source-only budget, limit and per-role controls, with units and omissions.",
+          "status": "proved",
+          "rationale": "Shared help and default/limit descriptions, source-only budget and role controls."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Contrast explicit `initial` with the full `default` packet required for saved CLI `post-change` evidence.",
+          "status": "proved",
+          "rationale": "test_cli_saved_packet_workflow; #771 explicit full v5 vs initial qualification."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Distinguish readable output from reduced wire size. Show how to request more detail.",
+          "status": "proved",
+          "rationale": "CLI/MCP descriptions and explicit shorter result-mode guidance; host tokens not claimed."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Add working examples in help for owner, callers, move, change and cycle questions using existing commands and stating limits.",
+          "status": "proved",
+          "rationale": "Actual installed examples via #767 probes; move/cycle limits preserved, no conditional tool promise."
+        }
+      ],
+      "issue_body_sha256": "2628097bd481aa052238fe2de2cc749868bea491f525c8db991e4295ba6402d7"
+    },
+    {
+      "issue": 697,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/697",
+      "title": "Explain cold sync cost and qualify reported parse errors on first use",
+      "body_updated_at": "2026-12-30T18:16:44Z",
+      "closed_at": "2026-12-30T18:16:44Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/770",
+          "merge_commit": "a289b32bcec266b513c337e922beda0b2fccf7d4"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/99787c70aef6e4e33abbcfdfef7ef478fa03c8ee",
+        "https://github.com/Hugloss/Hashmarks/commit/332075a690207bac1519f89bae352ef306138e8f"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/COLD_SYNC_COSTS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_parse_error_causes.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/evidence/cold-sync-697/native-cli-parity.json"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Pin corpus, implementation, parser versions, file count, CPU conditions and harness identity.",
+          "status": "proved",
+          "rationale": "Fresh exact pins, parser/corpus files/count 1,780, two CPUs."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Isolate map, artifact and shared base snapshot caches. Separate cold, artifact-warm, map-warm and first navigation work.",
+          "status": "proved",
+          "rationale": "Separate cold, artifact-warm, map-warm and first navigation exact receipts."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Use `navigation-profile --diagnostics` to distinguish sync and index time, phase costs, digest batches, parsing, writes, reads and reuse.",
+          "status": "proved",
+          "rationale": "Existing diagnostic owner adds disjoint index/projection/digest/read/write spans."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Avoid summing overlapping timers. Preserve unexplained time.",
+          "status": "proved",
+          "rationale": "Unattributed residual preserved; no elapsed overlap summation."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Classify parse errors by cause and coverage effect, separating invalid fixtures, unavailable providers, unsupported inputs and confirmed defects.",
+          "status": "proved",
+          "rationale": "24 provider gaps reproduced and restored; encoding/syntax/unsupported error buckets and coverage documented."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Give synthetic cases for generic defects. Expose a confirmed missing cost measure through existing native diagnostics with units and bounds.",
+          "status": "proved",
+          "rationale": "Fresh synthetic error tests and disjoint missing cost measure; no parser defect inferred."
+        }
+      ],
+      "issue_body_sha256": "b0b6013643dcbc8e5a458f5cb01d64ef5f900fdfed11c27589a8f459075e6a14"
+    },
+    {
+      "issue": 698,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/698",
+      "title": "Explain unknown freshness and the missing observation in first-use results",
+      "body_updated_at": "2026-12-28T23:19:06Z",
+      "closed_at": "2026-12-28T23:19:06Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_task_evidence_v5.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/task_freshness.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Name each affected projection and its freshness scope.",
+          "status": "proved",
+          "rationale": "Documented task/profile freshness scope and exact affected routes."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Show actual state, reason and the evidence needed to establish freshness on short and detailed responses.",
+          "status": "proved",
+          "rationale": "test_task_evidence_v5_unknown_freshness_names_reason_and_evidence and text parity."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Distinguish unavailable, stale, interrupted and incomplete observations from proven freshness.",
+          "status": "proved",
+          "rationale": "Ambiguity independent of freshness and unknown witness tests."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep CLI, MCP and library semantics aligned without promoting unknown to unchanged or absent.",
+          "status": "proved",
+          "rationale": "Native/CLI/library behavior checks preserve unknown; #771 integrated transport."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Avoid raw process, host or path details and automatic rechecks.",
+          "status": "proved",
+          "rationale": "No auto rechecks or raw host/process/path disclosure in freshness reason."
+        }
+      ],
+      "issue_body_sha256": "0f010b732510c28fbf0cf6adaf4518b29a84dea2d290be7cf4196cf4b481e2fa"
+    },
+    {
+      "issue": 703,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/703",
+      "title": "Prove the storage import boundary and publish the owner map after relocation",
+      "body_updated_at": "2026-12-28T12:50:48Z",
+      "closed_at": "2026-12-28T12:50:48Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/5705d66776cc525edda0ac61bfc521d9115e9942",
+        "https://github.com/Hugloss/Hashmarks/commit/e57f488c914430fcf5d5e54d049e97575c7e35b2"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Outside production consumers cannot reach `store._*`, including `from ...store import _queries`.",
+          "status": "proved",
+          "rationale": "test_outside_private_store_access_is_rejected, store-prefix private member regression."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Storage rejects CodeMap, Git observation and subprocess dependencies.",
+          "status": "proved",
+          "rationale": "test_storage_cannot_import_codemap_git_or_subprocess."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Records reject imports from storage and CodeMap.",
+          "status": "proved",
+          "rationale": "test_records_cannot_import_storage_or_codemap_even_for_typing."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Each forbidden edge fails its own control. Facade and internal relative imports pass.",
+          "status": "proved",
+          "rationale": "Facade/control positive and each forbidden edge negative."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Update `STATE_AND_SEMANTIC_OWNERS.md` for persisted facts, Git reads and cache locations.",
+          "status": "proved",
+          "rationale": "State owner map persistence/Git/cache lines 94–98."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Update CodeMap diagrams, query ownership, lifecycle and stale-prefix examples. Defer protocols until justified.",
+          "status": "proved",
+          "rationale": "Guide ownership diagrams/routes updated; stale-prefix direct tests."
+        }
+      ],
+      "issue_body_sha256": "6b3f656fa95c3df1d1a5e9868ba86a533f5ff9ef12406da78952d6e1309b7486"
+    },
+    {
+      "issue": 704,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/704",
+      "title": "Keep native handoff validation independent of developer plan construction",
+      "body_updated_at": "2026-12-28T15:55:06Z",
+      "closed_at": "2026-12-28T15:55:06Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/52045a5706d2fe995c41ddb235c160987303b1ab",
+        "https://github.com/Hugloss/Hashmarks/commit/c2414a61c6fd9d68940ba0dcf619bfc1a2b61f6e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/qualification_units.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_native_qualification_handoff.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_qualification_units.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Classify functions and inputs, including `ALLOWED_KINDS`, `node_membership_identity`, `_nodeids` and `classify_nodeids`.",
+          "status": "proved",
+          "rationale": "Pure supplied-value vs developer snapshot domains separated; diff maintains shared constants."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve public `qualification_units` entrypoints and share each rule once.",
+          "status": "proved",
+          "rationale": "Public entrypoints and pure value checks retained."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Validate supplied envelopes and handoffs without collecting tests or loading developer selection or economics.",
+          "status": "proved",
+          "rationale": "test_pure_handoff_validation_loads_no_developer_plan_construction."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Retain rejection reasons, membership, producer/version checks and forbidden execution fields.",
+          "status": "proved",
+          "rationale": "Malformed unit/reason/schema/revision and forbidden execution controls."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Preserve `native_qualification_handoff`, `consumer_conformance_vectors` and live repository rebinding. No silent fallback when tooling is missing.",
+          "status": "proved",
+          "rationale": "#724 live rebinding and consumer conformance matched 10 verdicts; pure validation does not load selector."
+        }
+      ],
+      "issue_body_sha256": "3d1b47e43737a07f8f4f65e6930ae4e51914ca8413dba7ca11bead6843798c9c"
+    },
+    {
+      "issue": 705,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/705",
+      "title": "Keep qualification economics with developer tooling and preserve its callers",
+      "body_updated_at": "2026-12-28T15:55:07Z",
+      "closed_at": "2026-12-28T15:55:07Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/7884a564e866765db87b9bf6909723fd1153272b",
+        "https://github.com/Hugloss/Hashmarks/commit/c2414a61c6fd9d68940ba0dcf619bfc1a2b61f6e"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/_development/qualification_economics.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_qualification_economics.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_ci_verification.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Move developer-only economics without pulling it into ordinary observation or pure validation.",
+          "status": "proved",
+          "rationale": "Developer-only owner moved and pure path excludes imports."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve schemas, denominators, isolation accounting, order and unavailable cases.",
+          "status": "proved",
+          "rationale": "#724 exact economics/classification identities, order and invalid states preserved."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Reuse selection and classification owners without changing membership.",
+          "status": "proved",
+          "rationale": "test_economics_uses_one_membership_and_classification_snapshot; 5,814 baseline unchanged."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Update CI paths, artifact checks and ownership docs together. Preserve required installed files.",
+          "status": "proved",
+          "rationale": "CI tooling paths, source/installed artifacts retained; wheel/sdist success."
+        }
+      ],
+      "issue_body_sha256": "8273b27c154884306585c8cc4f036633af83462a0ca742344528cc0d655459ec"
+    },
+    {
+      "issue": 706,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/706",
+      "title": "Review dotted Python names and separate shared inputs from finding semantics",
+      "body_updated_at": "2026-12-28T15:55:07Z",
+      "closed_at": "2026-12-28T15:55:07Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/7e2d58a34fa7ba73b6973e88481e49f8c73eaa0c",
+        "https://github.com/Hugloss/Hashmarks/commit/e174b50ee840426739973fe7ef49a9d09490a4ee"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cache_invalidation_ownership.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/ownership_graph.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/ownership_analysis.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/dotted_name.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] D2. Compare `_call_name` in import and cache ownership with `_dotted` in cache invalidation.",
+          "status": "proved",
+          "rationale": "D2 same name-rooted spelling owner; analyzers retain independent binding rules."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Exercise nested attributes, call receivers, aliases, shadowing and unsupported expressions.",
+          "status": "proved",
+          "rationale": "Tests local import scopes, unqualified receivers and alias capture/shadowing."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] D6. Verify `import_findings` and `concurrency_findings` share path admission, refresh and row observation through `_ownership_analysis_inputs`.",
+          "status": "proved",
+          "rationale": "D6 shared admission/refresh/rows through _ownership_analysis_inputs."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep analyzers and operation schemas independent where their evidence differs.",
+          "status": "proved",
+          "rationale": "Independent analyzer and schemas maintain evidence distinction."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] No extra parse, traversal, mode flag or strengthened claim.",
+          "status": "proved",
+          "rationale": "Diff and #724 parity show one shared observation no extra authority; held separate role analyzers."
+        }
+      ],
+      "issue_body_sha256": "e139e31fccae0e56711d443a8910dbe1acabbf96ed6bba35ee1416187f444050"
+    },
+    {
+      "issue": 707,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/707",
+      "title": "Converge task role path extraction while preserving verification authority",
+      "body_updated_at": "2026-12-28T15:55:08Z",
+      "closed_at": "2026-12-28T15:55:08Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3fb0b3113644eca8bbaeddea9ad3b102fd70713b",
+        "https://github.com/Hugloss/Hashmarks/commit/77425b9ec54c2ea1339459c4b31f1d865e7ef155"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_diagnostics.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/evidence_verification.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] D4. Compare `_packet_role_paths` and `_action_role_paths` in `repository_diagnostics.py`.",
+          "status": "proved",
+          "rationale": "D4 common _role_paths helper documented and direct tests."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Preserve ordering and missing-path representation for absent, empty, non-mapping and malformed roles.",
+          "status": "proved",
+          "rationale": "test_packet_and_action_paths_keep_missing_and_divergent_roles."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] D5. Trace `_task_action_verification_plan` and `_task_decision_verification_plan` to `verification._task_selection_plan`.",
+          "status": "proved",
+          "rationale": "D5 delegates both projections to same verification planner."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep one decision owner and preserve selected and unavailable plan contracts.",
+          "status": "proved",
+          "rationale": "Prior selected/unavailable contract tests and #724 native parity."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Consolidate common rules or justify each retained boundary. Avoid mode flags and new forwarding layers.",
+          "status": "proved",
+          "rationale": "Owner map D4/D5 rationale; no new mode flags."
+        }
+      ],
+      "issue_body_sha256": "a2f051c437d1d194cdc123b32b8ec38ef0763f2bd2da42c140f4834a91546c79"
+    },
+    {
+      "issue": 708,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/708",
+      "title": "Unify diagnostic path normalization only where invalid-input behavior agrees",
+      "body_updated_at": "2026-12-28T15:55:08Z",
+      "closed_at": "2026-12-28T15:55:08Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/9097075d53f56ca908111b8d2b53443da8040bdf",
+        "https://github.com/Hugloss/Hashmarks/commit/7426f712d92e44a1e17c2a637189412355b5522f"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_diagnostic_envelope_contract.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/diagnostic_path.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Compare valid, invalid, root, non-string and equivalent spellings.",
+          "status": "proved",
+          "rationale": "D7 compared optional path normalization and strict caller boundary."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Give matching optional-path semantics one lower-level owner or document the difference.",
+          "status": "proved",
+          "rationale": "Common canonical_optional_path for diagnostics."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Keep `normalize_reported_changed_paths` strict about errors, limits and canonicalization.",
+          "status": "proved",
+          "rationale": "Caller-reported paths unchanged strict error/limit checks."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Preserve unknown path counts without implying causality, absence or verification authority.",
+          "status": "proved",
+          "rationale": "Unknown optional path remains unknown; direct diagnostic envelopes."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Coordinate with the diagnostic endpoint move without adding a cyclic edge.",
+          "status": "proved",
+          "rationale": "C2 endpoint and D7 separate lower owners; zero guard cycles."
+        }
+      ],
+      "issue_body_sha256": "ccb1791fbe78f44b41643c35003a7dee2b5cd830bae78570bb7cabb5f1b854ca"
+    },
+    {
+      "issue": 709,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/709",
+      "title": "Freeze independent repository questions, graders and the paired study design",
+      "body_updated_at": "2026-12-28T23:19:06Z",
+      "closed_at": "2026-12-28T23:19:06Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/1d81a8e33dd36bb92cc2e43454dc87dfa95f1c87",
+        "https://github.com/Hugloss/Hashmarks/commit/cced8a115a32d0e01882d75f8d8fc76b775d5f75"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/PAIRED_AGENT_STUDY.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_paired_study.py"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Freeze revisions, edits, prompts, case IDs, scoring and independent expected answers.",
+          "status": "proved",
+          "rationale": "Independent answer/control design 320 slots, eight suites, exact source and prompt pins."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Include `find git_base_identity`, plain-language owner discovery, callers, moves, cycles and changes since last read.",
+          "status": "proved",
+          "rationale": "Fixed cases cover exact lookup/owner/callers/move/cycles/change."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Include ambiguous, dynamic and incomplete cases where qualified uncertainty is correct.",
+          "status": "proved",
+          "rationale": "Ambiguous, dynamic, incomplete and unsupported-certain grader controls."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Keep grading paths, hidden answers and held-out tasks out of worker inputs.",
+          "status": "proved",
+          "rationale": "Live prompts exclude hidden answer and holdout files; negative controls."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Specify matched tools, model, order, repeats, fresh sessions, cold/warm states and failure accounting for each interface.",
+          "status": "proved",
+          "rationale": "Matched conditions, model, order, cache and fresh session design."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Pin host version, working directory and actual instruction, catalog and channel visibility. Keep repository guidance equal.",
+          "status": "proved",
+          "rationale": "Host build per cohort, exact catalogs and observed channel requirement specified; actual host visibility still incomplete in runtime #691, not claimed."
+        },
+        {
+          "line": 15,
+          "text": "- [ ] Define denominators, per-case cost and token accounting. Map applicable worker A/B, economics and trace tools to observed and missing metrics.",
+          "status": "proved",
+          "rationale": "Denominator and actual token accounting, unknowns not counted; economics mapping and failure controls."
+        }
+      ],
+      "issue_body_sha256": "81d76e5b972f51cf62afd229299358ae7fd9a87f79a380811198d47bd91660c0"
+    },
+    {
+      "issue": 710,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/710",
+      "title": "Show the supported shorter request alongside long evidence responses",
+      "body_updated_at": "2026-12-28T23:19:05Z",
+      "closed_at": "2026-12-28T23:19:05Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/767",
+          "merge_commit": "3b4425543a6d2bb4e38631f0451280713e797d7e"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cli_mcp_description_parity.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cli_help_meanings.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/GETTING_STARTED.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] List applicable command or view syntax and explain whether it changes text, structured data or both.",
+          "status": "proved",
+          "rationale": "Shorter mode syntax and explicit text vs structured channel semantics."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Show the hint where the long answer is read, through a supported human-facing presentation.",
+          "status": "proved",
+          "rationale": "Long answer contains human-facing supported shorter hint."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Keep JSON, schemas, identities, error output and omission accounting valid. Version any wire change explicitly.",
+          "status": "proved",
+          "rationale": "Native parity checks and raw structure schema unchanged."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Show how to obtain detail without promising a later observation is identical.",
+          "status": "proved",
+          "rationale": "Detail follow-up requires independent observation; no prior sameness guarantee."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] No recursive hints, unsupported suggestions or instructions about edits or execution.",
+          "status": "proved",
+          "rationale": "Direct shorter ambiguity test; no unsupported recursive guidance."
+        }
+      ],
+      "issue_body_sha256": "40fec0725b8758477befb691b2931ec726e2365d35837906fd8b91189a2fcb50"
+    },
+    {
+      "issue": 712,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/712",
+      "title": "Locate where the pinned index-store answer loses its owner",
+      "body_updated_at": "2026-12-30T16:29:02Z",
+      "closed_at": "2026-12-30T16:29:02Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/INDEX_STORE_OWNER_DIAGNOSIS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_repository_evaluation_tools.py",
+        "https://github.com/Hugloss/Hashmarks/issues/712#issuecomment-8227386735"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Follow admission, term generation, candidates, scoring and bounds to full selection.",
+          "status": "proved",
+          "rationale": "Pinned report and independent issue comment trace rank/RRF/bounds to full result."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Decode the initial envelope. Compare CLI output and the actual MCP text and structured channels separately.",
+          "status": "proved",
+          "rationale": "Actual native SDK initial decoded, full CLI and both MCP channels compared independently (see issue comment)."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Locate the first point `hashmarks/codemap/repository_index_store.py` disappears or becomes difficult to discover.",
+          "status": "proved",
+          "rationale": "Rank 5 survives full but falls outside four initial retrieval rows, in structured ambiguity only."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Classify the cause or demonstrate adequate behavior with evidence. A raw substring check cannot decide this.",
+          "status": "proved",
+          "rationale": "Independent grader reports WRONG_AMBIGUOUS / AMBIGUITY_ERROR, no substring-only conclusion."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Supply a minimal case and a discriminating check for the observed stage.",
+          "status": "proved",
+          "rationale": "Pinned minimal question and discriminating structured locator checks in report/issue comment; #694 owns correction."
+        }
+      ],
+      "issue_body_sha256": "bc6386aa44c8466e6bfb193707381f41e99244d0b5700bc07231658b59df43b7"
+    },
+    {
+      "issue": 714,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/714",
+      "title": "Define the receipt scopes that can support a current-evidence comparison",
+      "body_updated_at": "2026-12-30T17:47:35Z",
+      "closed_at": "2026-12-30T17:47:35Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/768",
+          "merge_commit": "cb01f11c3fe4c3b6f4fead7615ccec4c503550c7"
+        },
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/773",
+          "merge_commit": "cd0fc18eca26c691fba5d0fa708ac6d30b385b48"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/2622b00af8cb717d0c0552ca46bd580d41b374b5"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/RECEIPT_SCOPES.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/qualification/evidence/receipt-scope-inventory/native-sdk-trials.json"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Map each supported receiver, producer, scope, repository binding, generation, coverage, truncation and expiry.",
+          "status": "proved",
+          "rationale": "Mapped exact receivers/producer/repo/generation/coverage/truncation/expiry."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Distinguish malformed or misbound inputs from valid but unprovable comparisons.",
+          "status": "proved",
+          "rationale": "Malformed, stale, evicted, foreign and valid unknown cases distinguished."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Demonstrate the evidence required for a changed path and any incomplete remainder.",
+          "status": "proved",
+          "rationale": "Changed written bytes and incomplete outside scope explicitly observed."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Define unchanged only for complete, current observations. Equal descriptors cannot prove it.",
+          "status": "proved",
+          "rationale": "Complete current only; equal descriptor insufficient."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Name one end-to-end eligible scope and its smallest supported request or exact missing observation and owner.",
+          "status": "proved",
+          "rationale": "Exact byte range with watcher and no portable comparator; direct missing owner named."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Set request cost criteria against full reacquisition before sizing an extension.",
+          "status": "proved",
+          "rationale": "Measured request/SDK bytes/wall/read counts, cost threshold against reacquisition; model tokens unknown. #696 stays open."
+        }
+      ],
+      "issue_body_sha256": "a695b9840943b3b16ca9ce60520cfbc0f133583808261d25444e845cfdfd9169"
+    },
+    {
+      "issue": 715,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/715",
+      "title": "Make the first page of AGENTS.md a usable guide to the Hashmarks checkout",
+      "body_updated_at": "2026-12-28T23:19:04Z",
+      "closed_at": "2026-12-28T23:19:04Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42",
+        "https://github.com/Hugloss/Hashmarks/commit/9bcef9059130a57c84afcc15ca0228492b4776a5"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/AGENTS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/README.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/GETTING_STARTED.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md"
+      ],
+      "criteria": [
+        {
+          "line": 9,
+          "text": "- [ ] Link CodeMap, architecture, state owners, product boundary and the refactoring policy from the visible opening. Say which question each answers.",
+          "status": "proved",
+          "rationale": "Current AGENTS lines 25–30 links five relevant guides and meaning."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Link CodeMap directly from the root README. Preserve the [getting-started route](https://github.com/Hugloss/Hashmarks/blob/674f5e4cd879eb78ab26bd5c74bdcd35346557e8/docs/GETTING_STARTED.md#L202-L203).",
+          "status": "proved",
+          "rationale": "README lines 708–709 direct CodeMap and Getting Started."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Distinguish `hashmarks/cli.py` (process entry), `hashmarks/repository_cli.py` (repository commands) and `hashmarks/codemap/` (index and query behavior).",
+          "status": "proved",
+          "rationale": "AGENTS lines 32–33 separates process/command/behavior."
+        },
+        {
+          "line": 12,
+          "text": "- [ ] Show when to read a known path, use `find` for an exact symbol or use CLI `task-evidence` / MCP `task_evidence` for an unknown owner. Check short examples against [current tool guidance](https://github.com/Hugloss/Hashmarks/blob/674f5e4cd879eb78ab26bd5c74bdcd35346557e8/hashmarks/mcp_contract.py#L48-L68).",
+          "status": "proved",
+          "rationale": "AGENTS lines 35–36 three routes; #776 improves exact readable invocation, no agent token claim."
+        },
+        {
+          "line": 13,
+          "text": "- [ ] Make `make init`, measured reasons for structural changes, focused and bounded checks, `make agent-finish` and conditional `make agent-preflight` easy to find early.",
+          "status": "partly-proved",
+          "rationale": "Original #727 opening explicitly listed handoff commands, but #749 changed opening to unlinked 'formatting guidance' while commands sit at L495–497. First-page check no longer proves early handoff; #776 is current owner."
+        },
+        {
+          "line": 14,
+          "text": "- [ ] Review repeated Make defaults for consolidation. Preserve owners, overrides, exceptions and triggers in one maintained location. Keep essential instructions and pointers in the root.",
+          "status": "partly-proved",
+          "rationale": "#749 consolidates handoff semantics in canonical section, preflight includes finish, but no independent retained comparison of all repeating Make defaults/overrides for #715."
+        }
+      ],
+      "issue_body_sha256": "336168cbc31d3a8ec7f9d899c3f4fb61a2cdb3801c15b9a0547a703df66bcf1a",
+      "later_evidence": {
+        "revision": "d9485bded85833ac0c2e0a40a2d8f636672d1b22",
+        "tree": "6d515f359ae35f2051cca071310fbe823245e638",
+        "merged_pr": "https://github.com/Hugloss/Hashmarks/pull/779",
+        "qualified_pr_head": "d22c73c2b1442a415e31f4d6f5e6eb16ea227dc4",
+        "qualification_ci": "https://github.com/Hugloss/Hashmarks/actions/runs/52825804639",
+        "criteria_overrides": [
+          {
+            "line": 13,
+            "effective_status": "proved",
+            "rationale": "Current root opening explicitly lists make init, bounded development checks, conditional agent-preflight and agent-finish plus direct formatting fallback pointer. Measured-value guidance remains directly linked at lines 29–30. #779 found a stale opening and repaired it; 228 affected tests and final 6 documentation/sdist passed, exact PR-head qualification convergence green.",
+            "evidence": [
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L25-L41",
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L494-L505"
+            ]
+          },
+          {
+            "line": 14,
+            "effective_status": "partly-proved",
+            "rationale": "Separate bounded review compared Makefile 412–554 and per-producer default paragraphs. Exact stale corpus convenience entry was corrected: script retains its own default workspace, but make metrics-agent-corpus requires HASHMARKS_TARGET and passes it as --workspace. Dry-run verified transport without executing corpus. Broader all-defaults consolidation chronology remains unproved, do not tick full conjunction.",
+            "evidence": [
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/AGENTS.md#L439-L445",
+              "https://github.com/Hugloss/Hashmarks/blob/d9485bded85833ac0c2e0a40a2d8f636672d1b22/Makefile#L504-L507"
+            ]
+          }
+        ],
+        "limitations": "No additional model or token claim. The audit’s original pointed revision, body checksum, criterion text and previous statuses are immutable historical evidence; use effective_status for current tracker reconciliation only after matching the issue body."
+      }
+    },
+    {
+      "issue": 716,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/716",
+      "title": "Make common CodeMap questions traceable to their owners and direct tests",
+      "body_updated_at": "2026-12-28T23:19:04Z",
+      "closed_at": "2026-12-28T23:19:04Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42",
+        "https://github.com/Hugloss/Hashmarks/commit/d9d9cecf2f791faa03e27ad5a664d536b74164a9"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/maintainers/CODEMAP.md",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_store_queries.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_publication_authority.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_cache_key_freeze.py"
+      ],
+      "criteria": [
+        {
+          "line": 18,
+          "text": "- [ ] Add the two missing Git and cache routes. Point the storage row to the direct query and publication checks.",
+          "status": "proved",
+          "rationale": "Current CodeMap lines 135–138 links direct store/query/publication/Git/cache owners and tests."
+        },
+        {
+          "line": 19,
+          "text": "- [ ] Correct the [Git observation row](https://github.com/Hugloss/Hashmarks/blob/674f5e4cd879eb78ab26bd5c74bdcd35346557e8/docs/reference/STATE_AND_SEMANTIC_OWNERS.md#L95). An empty set means no Git-reported changes outside excluded state paths. It cannot prove unchanged bytes. Failed or incomplete observations return `None`. #723 owns reporting that distinction.",
+          "status": "proved",
+          "rationale": "Owner map current line 97 explains scoped emptiness, unknown/skipped semantics."
+        },
+        {
+          "line": 20,
+          "text": "- [ ] Distinguish public entry points from actual definitions, including `FileDigestStore.read_bytes_stable` and `DependencyConsumersMixin.consumers`.",
+          "status": "proved",
+          "rationale": "Guide lines 132,146 explicitly separates definitions/public consumers."
+        },
+        {
+          "line": 21,
+          "text": "- [ ] Trace one unknown-owner request through CLI and MCP registration, retrieval, owner qualification, encoding and the text versus structured result. Leave miss diagnosis to #712.",
+          "status": "proved",
+          "rationale": "Guide lines 150–164 traces CLI+MCP through retrieval, qualification, projection and both channels; #712 separate diagnosis."
+        },
+        {
+          "line": 22,
+          "text": "- [ ] Check the existing indexing, overlay, navigation, caller, syntax, diagnostic, dependency and unknown-freshness routes. Record misleading gaps and intentional exclusions.",
+          "status": "proved",
+          "rationale": "Direct table routes lines 132–148 cover all listed families, sdist test reference limits noted."
+        },
+        {
+          "line": 23,
+          "text": "- [ ] Treat [INDEX_DEFER_DESIGN.md](https://github.com/Hugloss/Hashmarks/blob/674f5e4cd879eb78ab26bd5c74bdcd35346557e8/docs/qualification/INDEX_DEFER_DESIGN.md#L1-L16) as a historical spike. If adding a current pointer, link the SQLite index definitions in `hashmarks/store/_map_store.py`. Preserve historical paths, versioned graders and synthetic fixtures.",
+          "status": "proved",
+          "rationale": "Guide lines 166–167 marks historical layout and links current _map_store; note itself old path needs inline clarification under #774."
+        }
+      ],
+      "issue_body_sha256": "c09f5ac57a6834124dd25ca83e1101ae92c16d65eaf89daf1bc4a31aa8a2dc77"
+    },
+    {
+      "issue": 717,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/717",
+      "title": "Pin cache keys and paths across checkouts, linked worktrees and non-Git directories",
+      "body_updated_at": "2026-12-28T12:50:49Z",
+      "closed_at": "2026-12-28T12:50:49Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/bace8d5e6736ada908fa1982860ff3b90a990213",
+        "https://github.com/Hugloss/Hashmarks/commit/1db057e99179956e98711df35c7f68cb3fabe87d"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_cache_key_freeze.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] An ordinary checkout matches the independently calculated key.",
+          "status": "proved",
+          "rationale": "test_cache_key_is_24_hex_over_common_dir_anchor independent calculation."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Linked worktrees share the common directory key and keep dirty state local.",
+          "status": "proved",
+          "rationale": "Linked sibling vector and actual reopen with local dirty state."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] Non-Git, unavailable Git and timeout cases use the workspace fallback.",
+          "status": "proved",
+          "rationale": "Workspace fallback, unavailable/timeout controls."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Relative and absolute common directories resolve identically.",
+          "status": "proved",
+          "rationale": "test_relative_and_absolute_common_dirs_agree and direct common-dir test."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Platform cache roots, artifact DB and base snapshot paths match existing behavior, including caller overrides.",
+          "status": "proved",
+          "rationale": "Platform root and overrides pinned; Windows root simulated, native Windows not qualified."
+        }
+      ],
+      "issue_body_sha256": "14aefd275b5ca4c34dfd7dc4b0892925f11bbf13a55b875d3642c488154ba4bb"
+    },
+    {
+      "issue": 718,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/718",
+      "title": "Measure cold, warm and incremental indexing before moving storage",
+      "body_updated_at": "2026-12-28T12:50:49Z",
+      "closed_at": "2026-12-28T12:50:49Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/722",
+          "merge_commit": "674f5e4cd879eb78ab26bd5c74bdcd35346557e8"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/bace8d5e6736ada908fa1982860ff3b90a990213",
+        "https://github.com/Hugloss/Hashmarks/commit/9d01ddd8cee85f9d9f66c34d0ba2c4014eaad343"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/benchmarks/baseline_receipt.py"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] Record implementation, corpus, tooling, CPU conditions and starting cache state without local identifiers.",
+          "status": "proved",
+          "rationale": "#722 exact corpus tree, implementation, Python, frozen dependencies and starting caches."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Measure repeated cold and warm syncs with phase costs and spread.",
+          "status": "proved",
+          "rationale": "Four rounds each main/overlay/repaired with phase totals/ranges, no claimed general gain."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] Measure explicit changed-path sync separately from full rechecks.",
+          "status": "proved",
+          "rationale": "Direct warm full and explicit one changed path separate."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Set a meaningful regression tolerance before comparing candidates.",
+          "status": "proved",
+          "rationale": "#722 states both >10% and 5ms threshold retained; chronology of original early freeze unproved."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Preserve a reproducible procedure and explain any later baseline refresh.",
+          "status": "proved",
+          "rationale": "Reproduction commands and corpus/separate cache procedure, baseline refreshed after Git correction."
+        }
+      ],
+      "issue_body_sha256": "8a578d4684f9b2c17f9ea66a536f383b433a435cf22858c424f07e3f83d4c451"
+    },
+    {
+      "issue": 719,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/719",
+      "title": "Move indexed line coordinates below source and binding consumers",
+      "body_updated_at": "2026-12-28T15:55:09Z",
+      "closed_at": "2026-12-28T15:55:09Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/724",
+          "merge_commit": "455f9981c13c6ebb55795b31bf1ce94123c921cd"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/a33d0ba09de78502c3007115f02a50d5bd9280e8",
+        "https://github.com/Hugloss/Hashmarks/commit/7426f712d92e44a1e17c2a637189412355b5522f"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_source_coordinates.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/source_coordinates.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_component_architecture_contract.py"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] `repository_evidence_bindings` can count lines without a runtime import of `repository_source`.",
+          "status": "proved",
+          "rationale": "test_binding_and_coordinate_reads_do_not_load_source_orchestration."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Source, change-line and decorator evidence use the shared rules.",
+          "status": "proved",
+          "rationale": "Shared line rules for source, change-line, decorator evidence."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] Navigation overlap and structural locality measurement use the same basis.",
+          "status": "proved",
+          "rationale": "Navigation and locality use coordinate owner (source imports diff)."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] Parsed Python retains universal-newline coordinates. Parse-error fallback retains physical LF behavior.",
+          "status": "proved",
+          "rationale": "test_indexed_rows_retain_their_parser_line_basis includes parsed/fallback coordinate controls."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] The coordinate layer stays independent of source orchestration.",
+          "status": "proved",
+          "rationale": "Direct no-source-orchestrator test; C2 complete guard."
+        }
+      ],
+      "issue_body_sha256": "63e99c850aef086790ca22fd40491b65fc187404d3019a3b94ec22091a39dada"
+    },
+    {
+      "issue": 721,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/721",
+      "title": "Share CLI and MCP descriptions and publish the short agent quick-start",
+      "body_updated_at": "2026-12-30T17:01:33Z",
+      "closed_at": "2026-12-30T17:01:33Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/767",
+          "merge_commit": "3b4425543a6d2bb4e38631f0451280713e797d7e"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/81159b0ed008175087b667f4c64f28d8ed791a35",
+        "https://github.com/Hugloss/Hashmarks/commit/717766a4ebc3779837599cb859deaeed3eeb00ac"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_cli_mcp_description_parity.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_mcp_readiness.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/GETTING_STARTED.md"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] The installed MCP catalog and CLI describe common inputs consistently.",
+          "status": "proved",
+          "rationale": "Actual SDK catalog and all 14 installed CLI outputs, shared prose owner."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Intentional differences in defaults, views, evidence limits and delivery are explicit.",
+          "status": "proved",
+          "rationale": "Explicit difference in limits/defaults/view/delivery documented."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] Each tool explains its question and when exact search or a known-path read suffices.",
+          "status": "proved",
+          "rationale": "Tool question/known-path/exact search in shared guidance."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] The quick-start covers owner discovery, callers, moves, change checks and cycle questions using supported commands and explicit limits.",
+          "status": "proved",
+          "rationale": "10 native installed CLI and 6 MCP guide probe calls, bounded meanings."
+        },
+        {
+          "line": 11,
+          "text": "- [ ] Document intentional catalog identity changes and preserve response schemas.",
+          "status": "proved",
+          "rationale": "Only tool/server descriptions and 75 field descriptions changed; exact other fields identical; named new MCP identity and operation identity stable."
+        }
+      ],
+      "issue_body_sha256": "185ad35208e6d0d4ee93c5b59c975d143d3ace686db2912c0193f2d7ace0841c"
+    },
+    {
+      "issue": 723,
+      "url": "https://github.com/Hugloss/Hashmarks/issues/723",
+      "title": "Keep unknown Git status distinct from zero changed paths in map sync",
+      "body_updated_at": "2026-12-28T23:19:03Z",
+      "closed_at": "2026-12-28T23:19:03Z",
+      "source_prs": [
+        {
+          "url": "https://github.com/Hugloss/Hashmarks/pull/727",
+          "merge_commit": "5f4015f560cbbeba0ded501aa277d5d45dab7d78"
+        }
+      ],
+      "source_commits": [
+        "https://github.com/Hugloss/Hashmarks/commit/3d814e09cff1522c859ee3d9a622615e99135e42"
+      ],
+      "evidence_paths": [
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/tests/test_codemap_worktree_overlay.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/hashmarks/codemap/model.py",
+        "https://github.com/Hugloss/Hashmarks/blob/cd0fc18eca26c691fba5d0fa708ac6d30b385b48/docs/reference/STATE_AND_SEMANTIC_OWNERS.md"
+      ],
+      "criteria": [
+        {
+          "line": 7,
+          "text": "- [ ] A successful observation reports the count after state-path exclusions. Zero describes that scope only.",
+          "status": "proved",
+          "rationale": "test_overlay_reporting_agrees_across_sync_consumers includes clean/edit/state-only."
+        },
+        {
+          "line": 8,
+          "text": "- [ ] Failed or malformed status is visibly unknown, including in serialized output.",
+          "status": "proved",
+          "rationale": "Failed/truncated unknown explicitly nullable count and unknown observation."
+        },
+        {
+          "line": 9,
+          "text": "- [ ] A sync that skipped Git observation is distinguishable from a successful zero count.",
+          "status": "proved",
+          "rationale": "test_skipped_base_snapshot_reports_skipped_not_zero."
+        },
+        {
+          "line": 10,
+          "text": "- [ ] The library, CLI JSON and service result agree from the same observation. No second Git probe.",
+          "status": "proved",
+          "rationale": "One observation / three consumers agrees in direct test, no redundant Git probe."
+        }
+      ],
+      "issue_body_sha256": "a61853b7cbc9e050dc65ca0c1c57814417df8f8bcbe8026271a263bb9bff4cfa"
+    }
+  ],
+  "criteria_summary": {
+    "partly-proved": 8,
+    "proved": 233
+  },
+  "related_closed_scope": {
+    "distinct_issues": 13,
+    "checkboxes": 36,
+    "prose_only_issue": 732,
+    "total_review_population": 59,
+    "audit": "related-closed-audit.json",
+    "criteria_counts": {
+      "proved": 29,
+      "conditional-not-run": 3,
+      "measured-rejection": 4
+    },
+    "note": "Separate related scope, not #702 milestone children."
+  },
+  "effective_criteria_summary": {
+    "revision": "d9485bded85833ac0c2e0a40a2d8f636672d1b22",
+    "proved": 234,
+    "partly-proved": 7,
+    "historical_counts_preserved": true
+  }
+}
