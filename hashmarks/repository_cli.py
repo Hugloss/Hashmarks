@@ -31,6 +31,10 @@ from .repository_retry import (
     is_transient_repository_race,
     retry_transient_repository_race,
 )
+from .repository_test_navigation_cli import (
+    add_test_navigation_cli,
+    test_navigation_response,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -599,12 +603,9 @@ def _affected_code(args: Namespace) -> int:
 
 def _tests_code(args: Namespace) -> int:
     value = _call_codemap(
-        args,
-        lambda codemap: codemap.relationships.tests(
-            args.query, max_depth=args.max_depth
-        ),
+        args, lambda cm: test_navigation_response(cm.relationships, args)
     )
-    _print_operation("tests", value)
+    _print_operation("tests", value, mode=args.result_mode)
     return 0
 
 
@@ -1162,15 +1163,7 @@ def _add_graph_cli(
     )
     affected_code.set_defaults(func=_affected_code, automatic_update_check=True)
 
-    tests_code = sub.add_parser(
-        "tests", help="show structurally related tests from reverse dependencies"
-    )
-    add_common_arguments(tests_code, inherited=True)
-    tests_code.add_argument("query")
-    tests_code.add_argument(
-        "--max-depth", type=int, default=12, help=_help.MAX_DEPTH_HELP
-    )
-    tests_code.set_defaults(func=_tests_code, automatic_update_check=True)
+    add_test_navigation_cli(sub, add_common_arguments, _tests_code)
 
     _add_structural_locality_cli(sub, add_common_arguments=add_common_arguments)
     _add_navigation_profile_cli(sub, add_common_arguments=add_common_arguments)

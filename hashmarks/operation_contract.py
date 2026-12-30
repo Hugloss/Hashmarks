@@ -24,6 +24,16 @@ FIND_QUERY_HELP = "known path or symbol name, or indexed search terms"
 TARGET_HELP = "exact repository-relative path::qualname"
 CHANGED_PATHS_HELP = "repository-relative changed paths supplied by the caller"
 MAX_DEPTH_HELP = "maximum relationship hops to follow"
+TEST_NAVIGATION_DEFAULT_LIMIT = 12
+TEST_NAVIGATION_MODE_HELP = (
+    "navigation orders a bounded test-path view; default returns the exact full "
+    "v1 test and affected-file lists"
+)
+TEST_NAVIGATION_LIMIT_HELP = (
+    "maximum displayed test-path witnesses (navigation mode only); "
+    "use the observed test count to request every ordered witness"
+)
+
 PRESENTATION_HELP = (
     "add a structured, compact or text evidence projection; changes readability "
     "only and can increase total bytes"
@@ -324,7 +334,14 @@ OPERATION_CONTRACTS = (
         "affected",
         (("default", "hashmarks.codemap-affected.v1"),),
     ),
-    OperationContract("tests", (("default", "hashmarks.codemap-tests.v1"),)),
+    OperationContract(
+        "tests",
+        (
+            ("default", "hashmarks.codemap-tests.v1"),
+            ("navigation", "hashmarks.codemap-test-navigation.v1"),
+        ),
+        description="Observe structurally related test paths, not tests to execute.",
+    ),
     OperationContract(
         "structural_locality",
         (
