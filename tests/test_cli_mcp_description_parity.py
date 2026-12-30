@@ -72,3 +72,128 @@ def test_shorter_requests_keep_the_original_ambiguity(
             close_sdk_server(server)
 
     asyncio.run(compare())
+
+
+@pytest.mark.host_mcp_sdk
+@pytest.mark.host_console_script
+def test_installed_help_and_native_catalog_share_operation_prose(
+    tmp_path: Path,
+) -> None:
+    """The actual registered catalog and CLI consume one owner, not parallel text."""
+    import os
+    import subprocess
+    import sys
+
+    from hashmarks import operation_contract as help_owner
+
+    pytest.importorskip("mcp")
+    from mcp.types import Tool
+
+    executable = Path(sys.executable).with_name(
+        "hashmarks.exe" if os.name == "nt" else "hashmarks"
+    )
+
+    async def catalog() -> dict[str, Tool]:
+        server = build_server(tmp_path)
+        try:
+            return {tool.name: tool for tool in await server.list_tools()}
+        finally:
+            close_sdk_server(server)
+
+    registered = asyncio.run(catalog())
+    commands = {
+        "repository_context": ("orient",),
+        "find": ("find",),
+        "task_evidence": ("task-evidence",),
+        "change_impact": ("change-impact",),
+        "correlate_evidence": ("correlate-evidence",),
+        "dependency_codemap": ("dependency-codemap",),
+        "repository_declarations": ("repository-declarations",),
+        "post_change": ("post-change",),
+        "repository_intelligence_query": ("repository-intelligence-query",),
+        "source_observation": ("source-observation",),
+        "repository_findings": ("map", "findings"),
+        "structural_locality": ("structural-locality",),
+        "navigation_profile": ("navigation-profile",),
+    }
+    fields = {
+        "find": {
+            "query": help_owner.FIND_QUERY_HELP,
+            "limit": help_owner.TASK_LIMIT_HELP,
+        },
+        "task_evidence": {
+            "task": help_owner.TASK_QUERY_HELP,
+            "limit": help_owner.TASK_LIMIT_HELP,
+            "per_role": help_owner.TASK_ROLE_HELP,
+            "token_budget": help_owner.TASK_BUDGET_HELP,
+            "presentation": help_owner.PRESENTATION_HELP,
+            "result_mode": help_owner.TASK_MODE_HELP,
+            "supplied_observations": help_owner.SUPPLIED_OBSERVATIONS_HELP,
+        },
+        "change_impact": {
+            "changed_paths": help_owner.CHANGED_PATHS_HELP,
+            "max_depth": help_owner.MAX_DEPTH_HELP,
+            "changed_line_spans": help_owner.CHANGED_LINES_HELP,
+        },
+        "correlate_evidence": {
+            "bundles": help_owner.CORRELATION_BUNDLES_HELP,
+            "path_mappings": help_owner.PATH_MAPPINGS_HELP,
+            "previous_correlation": help_owner.PREVIOUS_CORRELATION_HELP,
+            "include_relationships": help_owner.RELATIONSHIPS_HELP,
+            "relationship_limit_per_path": help_owner.RELATIONSHIP_LIMIT_HELP,
+        },
+        "dependency_codemap": {
+            "snapshot": help_owner.DEPENDENCY_SNAPSHOT_HELP,
+            "queries": help_owner.DEPENDENCY_QUERIES_HELP,
+            "previous_observation": help_owner.PREVIOUS_OBSERVATION_HELP,
+            "result_mode": help_owner.DEPENDENCY_MODE_HELP,
+        },
+        "repository_intelligence_query": {
+            "surface_name": help_owner.QUERY_SURFACE_HELP,
+            "task": help_owner.TASK_QUERY_HELP,
+            "changed_paths": help_owner.CHANGED_PATHS_HELP,
+            "profile": help_owner.QUERY_PROFILE_HELP,
+            "member_path": help_owner.MEMBER_PATH_HELP,
+            "previous_snapshot": help_owner.PREVIOUS_SNAPSHOT_HELP,
+        },
+        "post_change": {"previous_evidence": help_owner.PREVIOUS_V5_HELP},
+        "repository_declarations": {
+            "source_selection": help_owner.DECLARATION_SELECTION_HELP,
+            "previous_observation": help_owner.PREVIOUS_OBSERVATION_HELP,
+        },
+        "source_observation": {
+            "result_mode": help_owner.SOURCE_MODE_HELP,
+            "max_bytes": help_owner.SOURCE_BYTES_HELP,
+            "limit": help_owner.SOURCE_LIMIT_HELP,
+        },
+        "repository_findings": {"paths": help_owner.FINDINGS_SCOPE_HELP},
+        "structural_locality": {
+            "target": help_owner.TARGET_HELP,
+            "max_depth": help_owner.MAX_DEPTH_HELP,
+            "result_mode": help_owner.LOCALITY_MODE_HELP,
+        },
+        "navigation_profile": {
+            "targets": help_owner.NAV_TARGETS_HELP,
+            "path": help_owner.NAV_PATH_HELP,
+            "overlap_cursor": help_owner.NAV_CURSOR_HELP,
+            "overlap_file_limit": help_owner.NAV_FILE_LIMIT_HELP,
+            "overlap_preview": help_owner.NAV_PREVIEW_HELP,
+        },
+    }
+    for name, command in commands.items():
+        output = subprocess.run(
+            [str(executable), *command, "--help"],
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=30,
+        ).stdout
+        installed_help = "".join(output.split())
+        question = help_owner.operation_description(name)
+        assert question
+        tool = registered[name]
+        assert "".join(question.split()) in installed_help
+        assert question in (tool.description or "")
+        for field, phrase in fields.get(name, {}).items():
+            assert "".join(phrase.split()) in installed_help
+            assert phrase in tool.input_schema["properties"][field]["description"]

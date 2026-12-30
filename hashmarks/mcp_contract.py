@@ -12,12 +12,14 @@ from .evidence_presentation import (
     validate_presentation,
 )
 from .operation_contract import (
+    PRESENTATION_HELP,
     TASK_BUDGET_HELP,
     TASK_LIMIT_HELP,
     TASK_MODE_HELP,
     TASK_ROLE_HELP,
     operation_contract_manifest,
     operation_default_mode,
+    operation_description,
     operation_modes,
     operation_schema,
     require_registered_operation,
@@ -53,9 +55,9 @@ MCP_SERVER_INSTRUCTIONS = (
     "and the bounded lossless initial packet in structuredContent. "
     f"{TASK_MODE_HELP} Task inputs use token_budget for the {TASK_BUDGET_HELP}, "
     f"per_role for the {TASK_ROLE_HELP} and limit for the {TASK_LIMIT_HELP}. "
-    "view=first_look "
-    "shortens text to qualified locators. Use view=source with result_mode=default "
-    "for admitted source and structural_locality view=calls for direct calls. Request "
+    f"The presentation option can {PRESENTATION_HELP}. "
+    "view=first_look shortens text only to qualified locators. Use view=source (forces result_mode=default) "
+    "for admitted source and structural_locality view=calls (forces default) for direct calls. Request "
     "result_mode=default only when the complete v5 packet is needed. task_evidence can "
     "separate supporting retrieval from ownership "
     "authority, resolve a unique owner when admissible, preserve ambiguity when it cannot, "
@@ -212,134 +214,86 @@ def _validate_projection(
 MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "repository_context",
-        (
-            "Use for broad repository orientation only: freshness, languages, areas, "
-            "and topology. For where behavior lives, who owns it, or which tests are relevant, "
-            "use task_evidence."
-        ),
+        operation_description("repository_context") + " For that, use task_evidence.",
         "repository_context",
     ),
     McpToolContract(
         "find",
-        (
-            "Use when you already know an exact path or symbol name but need to locate it. "
-            "For behavior questions where the implementation is unknown, use task_evidence first."
-        ),
+        operation_description("find") + " For that, use task_evidence first.",
         "find",
     ),
     McpToolContract(
         "task_evidence",
-        (
-            "Use first when behavior is described but implementation path is unknown. "
-            "Find owning file/function, source/next-read, relevant tests, freshness. "
-            "Default initial. view=first_look. result_mode=default for full v5."
-        ),
+        operation_description("task_evidence")
+        + " Default initial. view=first_look. result_mode=default for full v5.",
         "task_evidence",
         "initial",
     ),
     McpToolContract(
         "change_impact",
-        (
-            "After reported changed paths, show structural and verifier evidence. "
-            "Optional changed_line_spans prove source-bound indexed symbol overlap, "
-            "not runtime impact. For pre-edit ownership use task_evidence."
-        ),
+        operation_description("change_impact")
+        + " For pre-edit ownership use task_evidence.",
         "change_impact",
     ),
     McpToolContract(
         "correlate_evidence",
-        (
-            "Correlate bounded external or derived observations to repository evidence "
-            "while preserving ambiguity, provenance, completeness, and source equivalence."
-        ),
+        operation_description("correlate_evidence"),
         "correlate_evidence",
     ),
     McpToolContract(
         "dependency_codemap",
-        (
-            "Project dependency evidence as observation, explanation, or explicit "
-            "endpoint comparison without executing a package manager."
-        ),
+        operation_description("dependency_codemap"),
         "dependency_codemap",
     ),
     McpToolContract(
         "repository_declarations",
-        (
-            "Project repository declarations as observation or explanation, or discover "
-            "source syntax from selected Python model or interface paths. Preserve "
-            "provenance, ambiguity, coverage, and freshness."
-        ),
+        operation_description("repository_declarations"),
         "repository_declarations",
     ),
     McpToolContract(
         "post_change",
-        (
-            "Compare changed paths with pre-edit v5 evidence. On this server previous_evidence "
-            "also accepts a retained initial packet or {source_evidence_identity}. "
-            "view=changes returns locators and a new reference if retained."
-        ),
+        operation_description("post_change")
+        + " Same server: retained initial packet or {source_evidence_identity}. view=changes shortens text.",
         "post_change",
     ),
     McpToolContract(
         "repository_intelligence_query",
-        (
-            "Read-only bounded repository-intelligence facets: change description, "
-            "profile, snapshot, delta, freshness, verification explanation, "
-            "cross-repository and evidence economics. Previous snapshots are caller-supplied."
-        ),
+        operation_description("repository_intelligence_query")
+        + " Previous snapshots are caller-supplied.",
         "repository_intelligence_query",
     ),
     McpToolContract(
         "source_observation",
-        (
-            "Observe literals (not regex) in up to 32 paths; never infer "
-            "repository-wide absence. One path also supports range bytes, "
-            "ecmascript syntax, or qualified Python/JS/TS bindings. "
-            "Runtime targets remain unknown."
-        ),
+        "Observe literals (not regex) in up to 32 paths; never infer repository-wide absence. "
+        + operation_description("source_observation")
+        + " One path supports range, syntax or bindings.",
         "source_observation",
     ),
     McpToolContract(
         "repository_evidence",
-        (
-            "Observe exact bindings, changed-path coverage, or supplied verification "
-            "membership. Preserve source revisions, scope, and caller claims; "
-            "collection and execution remain external."
-        ),
+        operation_description("repository_evidence"),
         "repository_evidence",
     ),
     McpToolContract(
         "repository_findings",
-        (
-            "Read repository import, cache-ownership, concurrency and qualified filesystem check/use "
-            "findings without starting analysis tools or choosing repairs."
-        ),
+        operation_description("repository_findings"),
         "repository_findings",
     ),
     McpToolContract(
         "structural_locality",
-        (
-            "Observe static calls, exact callers, unresolved targets, verifier paths "
-            "and direct SCIP or supplied LSP relationship claims for one exact symbol. "
-            "view=calls limits text to direct calls."
-        ),
+        operation_description("structural_locality")
+        + " view=calls limits text to direct calls.",
         "structural_locality",
     ),
     McpToolContract(
         "navigation_profile",
-        (
-            "Profile symbols or longest functions. overlap_file_limit 1–4096. "
-            "overlap_preview=wide shows 32 groups/8 sites (default 8/4). "
-            "Use overlap_cursor=cursor_prefix+suffix. result_mode=diagnostics adds costs."
-        ),
+        operation_description("navigation_profile")
+        + " overlap_cursor continues a page; result_mode=diagnostics adds costs.",
         "navigation_profile",
     ),
     McpToolContract(
         "evidence_comparison",
-        (
-            "Compare structural, binding, diagnostic, or qualified relationship endpoints. "
-            "Keep native incomparability and collection uncertainty; never infer fixes."
-        ),
+        operation_description("evidence_comparison"),
         "evidence_comparison",
     ),
 )

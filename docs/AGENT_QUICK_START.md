@@ -1,67 +1,92 @@
 # Agent quick-start
 
-Use a direct read when you know the file. To locate a known symbol, try
-`hashmarks find git_base_identity` or MCP `find` with that query. The examples
-below use a Hashmarks checkout. Substitute paths and symbols from your own workspace.
+Use a direct read when you know the file. If you know the symbol but not its
+path, use `hashmarks find total` or MCP `find` with `query="total"`.
+The examples below use illustrative public fixture paths; substitute your own
+repository's paths, symbols and questions. Run from that repository or select
+it with `--workspace`.
 
-## Who owns this behavior?
-
-```bash
-hashmarks task-evidence "fix the Git status failure in map sync" --result-mode initial
-```
-
-MCP `task_evidence` starts in `initial` mode. It sends a readable summary in
-text and the encoded initial projection in `structuredContent`. MCP
-`view=first_look` shortens text only. The CLI starts with the full v5 packet.
-Request `--result-mode default` or MCP `result_mode=default` for that detail.
-An initial result drops source bodies and can omit retrieval candidates.
-A later observation can differ. Check the ownership status, alternatives
-and freshness before interpreting a locator.
-
-## Who calls it, and what would a move affect?
+## Where is behavior implemented?
 
 ```bash
-hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths
-hashmarks deps hashmarks/codemap/git_observation.py
+hashmarks task-evidence 'where is order total calculated?' --result-mode initial --limit 8 --per-role 3 --budget 1200
 ```
 
-MCP `structural_locality` takes the same target. Use `view=calls` for direct
-calls in text. The default packet includes bounded static relationships.
-Dynamic callers can be unresolved. The `relationships` result mode is for
-explicit semantic relationship claims. It does not enumerate every caller.
+MCP `task_evidence` accepts the same question as `task`; the equivalent bounds
+are `limit=8`, `per_role=3` and `token_budget=1200`. It defaults to `initial`,
+while the CLI defaults to the full v5 packet. Normal MCP initial delivery is
+readable text plus its bounded encoded packet in `structuredContent`. Initial mode omits source bodies
+and bounds retrieval, not just display. Request `--result-mode default` or
+`result_mode=default` for full bounded evidence. Check ownership status,
+alternatives and freshness before interpreting a locator; ambiguity and
+omitted results are not proof of an owner or of absence.
+
+## Who calls it, and what could a move affect?
+
+```bash
+hashmarks structural-locality prices.py::total --max-depth 1 --call-limit 16 --ref-limit 32
+hashmarks deps checkout.py
+hashmarks deps prices.py
+```
+
+MCP `structural_locality` accepts the exact `target` and `max_depth` but uses
+its existing default per-symbol call/reference bounds. `view=calls` selects
+full default evidence and limits the text to direct calls. Dynamic callers can
+be unresolved and the `relationships` result mode is for explicit semantic
+relationship claims, not a complete caller inventory. Inspect dependency and
+caller evidence on both sides of a proposed move; Hashmarks does not choose
+or execute the move.
 
 ## What changed?
 
-Save the full CLI packet **before** editing, outside the indexed checkout.
-Use the same task and workspace for the comparison.
+Save the full unwrapped CLI packet **before** editing, outside the indexed
+checkout. Use the same task and workspace for comparison.
 
 ```bash
-hashmarks task-evidence "fix overlay reporting" > ../prior-packet.json
-# After editing the reported file, before another index refresh
-hashmarks post-change "fix overlay reporting" --changed hashmarks/codemap/model.py --previous-evidence ../prior-packet.json
+hashmarks task-evidence 'change total in prices.py' --result-mode default > ../prior-packet.json
+# After a caller-reported edit to prices.py, before another index refresh
+hashmarks post-change 'change total in prices.py' --changed prices.py --previous-evidence ../prior-packet.json
 ```
 
-An initial envelope or presentation wrapper cannot replace the saved v5
-packet on the CLI. On the same MCP server, `post_change` can accept a retained
-initial envelope or a reference containing only its `source_evidence_identity`.
-See [retention and expiry](integration/MCP.md#comparing-against-a-pre-edit-observation).
-For impact without a previous packet use
-`hashmarks change-impact "fix overlay reporting" --changed hashmarks/codemap/model.py`
-or MCP `change_impact`. Reported paths limit the comparison.
+CLI `post-change` requires that full v5 packet; a presentation wrapper or
+initial envelope does not replace it. On the same MCP server `post_change`
+uses `changed_paths` and `previous_evidence`, which can also be retained
+initial evidence or a reference containing only `source_evidence_identity`.
+Such a reference is not portable across servers or expiry. MCP reuses the
+baseline candidate limits. `view=changes`
+returns short text locators and a new reference if retained. See
+[retention and expiry](integration/MCP.md#comparing-against-a-pre-edit-observation).
+Without a prior packet, observe structural impact for reported changed paths:
+
+```bash
+hashmarks change-impact 'change total in prices.py' --changed prices.py --max-depth 2
+```
+
+MCP `change_impact` uses the same task, `changed_paths` and `max_depth`.
 
 ## Could these imports form a cycle?
 
-Inspect `hashmarks deps hashmarks/codemap/git_observation.py` and follow each
-relevant import into the other file. A single dependency list cannot establish
-acyclicity. `map import-ownership` reports Python loader hazards. It is not a
-cycle detector. Static imports alone cannot establish runtime failure.
+```bash
+hashmarks deps cycle_left.py
+hashmarks deps cycle_right.py
+```
 
-## How large is the answer?
+Follow relevant static dependency edges into their other members. A single
+list cannot establish acyclicity; static imports alone cannot establish
+runtime failure. `map import-ownership` reports Python loader hazards, not
+cycles. The current MCP catalog does not expose a dedicated cycle or move
+report. For a known source path, a native read often suffices.
 
-`--budget` bounds estimated source tokens for task evidence. The entire
-response can be larger. `--limit` and `--per-role` bound candidate counts.
-Omissions cannot prove absence. `--presentation text` or `compact` adds a
-projection alongside native CLI JSON and can increase total bytes.
+## What do result size and presentation mean?
 
-See [Getting Started](GETTING_STARTED.md) for setup and the
-[CodeMap guide](maintainers/CODEMAP.md) for contributor routes.
+`--budget` / `token_budget` bounds estimated source tokens, not the entire
+response. `--limit` and `--per-role` bound candidates, not proof completeness.
+CLI `--presentation text` or `compact` can add bytes alongside native JSON.
+MCP focused views retain native structured evidence: `first_look` narrows text
+only; `source` selects the full default packet automatically. Presentation and
+text views are not retrieval limits or guarantees of reduced wire size.
+
+Use installed `hashmarks <command> --help` and the advertised MCP catalog for
+supported selectors. See [Getting Started](GETTING_STARTED.md) for setup and
+[CLI/MCP differences](integration/MCP.md#cli-and-mcp-description-parity) for
+transport-specific defaults, bounds and delivery.

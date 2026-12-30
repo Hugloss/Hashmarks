@@ -196,6 +196,43 @@ The same applies to a `member_path` supplied for `verification-explanation`.
 For example, `" test_owner.py"` and `"test_owner.py"` identify different
 repository paths.
 
+### CLI and MCP description parity
+
+The installed CLI command help and MCP catalog derive common operation questions
+and option meanings from the shared operation metadata owner. Descriptions
+explain what a bounded observation can answer, not which edit to choose. The
+following differences are intentional; consult the installed help/catalog for
+all selectors and limits:
+
+| Observation | CLI | MCP |
+| --- | --- | --- |
+| Broad orientation / exact lookup | `orient`, `find`; no presentation selector or `max_areas` on `orient` | `repository_context` may set `max_areas`; both tools accept presentation |
+| Task evidence | `--result-mode default` is the full v5 default; `--budget`, `--limit`, `--per-role` | `result_mode=initial` default; `token_budget`, `limit`, `per_role`; `view=source` forces default, `first_look` only narrows text |
+| Structural locality | `--max-depth`, `--call-limit`, `--ref-limit`; default or relationships | `max_depth` (1–6); producer-default call/reference limits; `view=calls` forces default and narrows text |
+| Change impact / post-change | `--changed`, additional impact and candidate limits; `post-change` requires saved unwrapped full v5 JSON | `changed_paths`; impact exposes depth and optional changed-line spans; `post_change` reuses baseline candidate limits and accepts same-server retained evidence/reference as well as a full packet |
+| Explicit source facts | `source-observation` selects one path in member, range, ecmascript or bindings mode | `source_observation` supports literal scope/multi-literal modes for up to 32 explicit paths as well; one path in the other modes |
+| Navigation | `--table` is a short human view instead of JSON; overlap bounds are independent | Native structured result plus text, optional overlap has the same meanings and limits |
+| Declarations / comparison / membership | Discovery-only `repository-declarations`; structural `structural-locality-delta`; `verification-membership` accepts a supplied JSON report | `repository_declarations` also offers observation/explain; `evidence_comparison` also offers binding/diagnostic/relationship comparisons; `repository_evidence` includes membership, binding and coverage modes |
+| JSON requests | `correlate-evidence`, `dependency-codemap`, `repository-intelligence-query` read `--input-json` | Named request properties in the catalog; query presentation defaults to `compact` on MCP, `none` on CLI |
+
+CLI `--presentation` adds a projection alongside native evidence. MCP delivery
+may mirror the native object as compact text or render an initial summary;
+`structuredContent` retains the qualified native object directly or inside a
+presentation envelope. Focused views ignore
+the presentation option. A view or projection does not reduce collection
+bounds, and a shorter display does not automatically mean fewer wire bytes.
+
+**Identity compatibility:** shared tool descriptions, server discovery
+instructions and MCP field `description` metadata intentionally change the
+`hashmarks.mcp-contract.v1` catalog identity (and restricted projection
+identities). No operation names, modes, validation bounds, defaults, required
+fields, annotations or native response schemas change. The operation-contract
+manifest identity remains unchanged: the question/option prose is not part of
+its schema mapping. Re-observe the installed catalog when comparing qualified
+host-routing receipts; do not treat an older catalog identity as equivalent.
+These descriptions do not establish improved model adoption or benchmark
+scores.
+
 ### Backend changed-line correspondence (B01–B05)
 
 `change_impact` now optionally accepts `changed_line_spans` alongside the

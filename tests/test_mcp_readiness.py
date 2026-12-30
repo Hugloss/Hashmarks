@@ -14,6 +14,7 @@ from hashmarks.codemap.repository_intelligence_query import QUERY_SURFACES
 from hashmarks.mcp_contract import MCP_TOOL_NAMES, mcp_projection_instructions
 from hashmarks.mcp_readiness import MCP_READINESS_SCHEMA, mcp_readiness
 from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.operation_contract import QUERY_SURFACE_HELP
 
 
 def test_mutation_during_server_construction_cannot_change_advertised_selection(
@@ -63,6 +64,7 @@ def test_native_server_advertises_restricted_query_surface(
         assert "verification-explanation" in str(tools[0].description)
         assert tools[0].input_schema["properties"]["surface_name"] == {
             "const": "verification-explanation",
+            "description": QUERY_SURFACE_HELP,
             "title": "Surface Name",
             "type": "string",
         }
@@ -89,9 +91,12 @@ def test_native_server_advertises_full_query_surface_enum_by_default(
     )
     try:
         tools = asyncio.run(server.list_tools())
-        assert tools[0].input_schema["properties"]["surface_name"]["enum"] == list(
-            QUERY_SURFACES
-        )
+        assert tools[0].input_schema["properties"]["surface_name"] == {
+            "description": QUERY_SURFACE_HELP,
+            "enum": list(QUERY_SURFACES),
+            "title": "Surface Name",
+            "type": "string",
+        }
     finally:
         close_sdk_server(server)
 
@@ -109,10 +114,12 @@ def test_native_server_advertises_selected_query_surface_enum(
     )
     try:
         tools = asyncio.run(server.list_tools())
-        assert tools[0].input_schema["properties"]["surface_name"]["enum"] == [
-            "verification-explanation",
-            "freshness",
-        ]
+        assert tools[0].input_schema["properties"]["surface_name"] == {
+            "description": QUERY_SURFACE_HELP,
+            "enum": ["verification-explanation", "freshness"],
+            "title": "Surface Name",
+            "type": "string",
+        }
     finally:
         close_sdk_server(server)
 

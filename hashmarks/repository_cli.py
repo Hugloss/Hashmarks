@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, TypedDict, TypeVar, cast
 
 from hashmarks._command_output import log_command_output
 
+from . import operation_contract as _help
 from .codemap.change_impact import (
     CHANGE_IMPACT_DEFAULT_REQUEST,
     ChangeImpactOptions,
@@ -22,14 +23,10 @@ from .codemap.verification_defaults import VERIFICATION_RELEVANCE_DEFAULTS
 from .errors import RepositoryCliError
 from .evidence_presentation import FORMATS
 from .evidence_presentation_response import presentation_response
-from .operation_contract import TASK_BUDGET_HELP as _BUDGET_HELP
-from .operation_contract import TASK_LIMIT_HELP as _LIMIT_HELP
 from .operation_contract import (
-    TASK_MODE_HELP,
     operation_default_mode,
     validate_operation_response,
 )
-from .operation_contract import TASK_ROLE_HELP as _PER_ROLE_HELP
 from .repository_retry import (
     is_transient_repository_race,
     retry_transient_repository_race,
@@ -859,28 +856,12 @@ def _verification_membership_code(args: Namespace) -> int:
     return 0
 
 
-# Shared option meanings: one wording for each control across commands.
-_MAX_DEPTH_HELP = "maximum relationship hops to follow"
-_PRESENTATION_HELP = (
-    "add a structured, compact or text projection alongside native JSON. "
-    "This changes readability only and can increase total bytes"
-)
-_RESULT_MODE_TASK_HELP = (
-    f"{TASK_MODE_HELP} CLI uses default unless specified. "
-    "Save the default packet without a presentation for post-change."
-)
-_SUPPLIED_OBSERVATIONS_HELP = (
-    "JSON file of captured LSP observations used to qualify, never to "
-    "replace, repository evidence"
-)
-
-
 def _add_evidence_presentation_cli(parser: ArgumentParser) -> None:
     parser.add_argument(
         "--presentation",
         choices=FORMATS,
         default="none",
-        help=_PRESENTATION_HELP,
+        help=_help.CLI_PRESENTATION_HELP,
     )
 
 
@@ -890,28 +871,26 @@ def _add_source_observation_cli(
     source = sub.add_parser(
         "source-observation",
         help="observe one member, byte range, ECMAScript syntax, or source bindings",
+        description=_help.operation_description("source_observation"),
     )
     add_common_arguments(source, inherited=True)
     _add_evidence_presentation_cli(source)
-    source.add_argument("path")
+    source.add_argument("path", help="one explicit repository-relative member")
     source.add_argument(
         "--result-mode",
         choices=("member", "range", "ecmascript", "bindings"),
         default="member",
-        help="member: whole file; range: byte range; ecmascript: syntax facts; "
-        "bindings: qualified source-local bindings",
+        help=_help.SOURCE_MODE_HELP,
     )
     source.add_argument(
         "--start-byte", type=int, help="zero-based inclusive byte start"
     )
     source.add_argument("--end-byte", type=int, help="zero-based exclusive byte end")
-    source.add_argument(
-        "--max-bytes", type=int, help="maximum full source member bytes (member mode)"
-    )
+    source.add_argument("--max-bytes", type=int, help=_help.SOURCE_BYTES_HELP)
     source.add_argument(
         "--limit",
         type=int,
-        help="maximum source syntax or binding facts (omitted facts are not absence)",
+        help=_help.SOURCE_LIMIT_HELP + "; ecmascript and bindings modes only",
     )
     source.add_argument(
         "--line", type=int, action="append", help="1-based source line; repeatable"
@@ -949,7 +928,7 @@ def _add_map_ownership_cli(
         (
             "findings",
             "project static repository findings",
-            "path to inspect (default analyzer-nominated paths)",
+            _help.FINDINGS_SCOPE_HELP,
             _map_findings,
         ),
         (
@@ -983,7 +962,13 @@ def _add_map_ownership_cli(
             _map_concurrency_risk,
         ),
     ):
-        command = map_sub.add_parser(name, help=description)
+        command = map_sub.add_parser(
+            name,
+            help=description,
+            description=_help.operation_description("repository_findings")
+            if name == "findings"
+            else None,
+        )
         add_common_arguments(command, inherited=True)
         command.add_argument(
             "--path", action="append", help=f"workspace-relative {scope}, repeatable"
@@ -998,7 +983,7 @@ def _add_map_ownership_cli(
         "--limit",
         type=int,
         default=VERIFICATION_RELEVANCE_DEFAULTS.limit,
-        help=_LIMIT_HELP,
+        help=_help.TASK_LIMIT_HELP,
     )
     map_verification_ownership.add_argument(
         "--candidate-limit",
@@ -1079,7 +1064,12 @@ def _add_map_enrichment_cli(
 def _add_navigation_cli(
     sub: _SubParsersAction[ArgumentParser], *, add_common_arguments: Callable[..., None]
 ) -> None:
-    orient = sub.add_parser("orient", help="compact repository capsule")
+    orient = sub.add_parser(
+        "orient",
+        help="compact repository capsule",
+        description=_help.operation_description("repository_context")
+        + " For ownership questions use task-evidence.",
+    )
     add_common_arguments(orient, inherited=True)
     orient.set_defaults(func=_map_orient, automatic_update_check=True)
 
@@ -1093,12 +1083,17 @@ def _add_navigation_cli(
     find_code = sub.add_parser(
         "find",
         help="search the maintained path/symbol index",
+        description=_help.operation_description("find")
+        + " For that, use task-evidence first.",
         epilog="example:\n  hashmarks find git_base_identity",
     )
     add_common_arguments(find_code, inherited=True)
-    find_code.add_argument("query")
+    find_code.add_argument("query", help=_help.FIND_QUERY_HELP)
     find_code.add_argument(
-        "--limit", type=int, default=FIND_DEFAULT_OPTIONS.limit, help=_LIMIT_HELP
+        "--limit",
+        type=int,
+        default=FIND_DEFAULT_OPTIONS.limit,
+        help=_help.TASK_LIMIT_HELP,
     )
     find_code.set_defaults(func=_find_code, automatic_update_check=True)
 
@@ -1107,7 +1102,7 @@ def _add_navigation_cli(
     )
     add_common_arguments(grep_code, inherited=True)
     grep_code.add_argument("query")
-    grep_code.add_argument("--limit", type=int, default=50, help=_LIMIT_HELP)
+    grep_code.add_argument("--limit", type=int, default=50, help=_help.TASK_LIMIT_HELP)
     grep_code.add_argument(
         "--context", type=int, default=0, help="source context lines around each match"
     )
@@ -1123,7 +1118,9 @@ def _add_graph_cli(
     add_common_arguments(structural_code, inherited=True)
     structural_code.add_argument("pattern")
     structural_code.add_argument("--lang", help="language for the syntax pattern")
-    structural_code.add_argument("--limit", type=int, default=100, help=_LIMIT_HELP)
+    structural_code.add_argument(
+        "--limit", type=int, default=100, help=_help.TASK_LIMIT_HELP
+    )
     structural_code.set_defaults(func=_structural_code, automatic_update_check=True)
 
     for name, help_text, handler in (
@@ -1150,7 +1147,9 @@ def _add_graph_cli(
     )
     add_common_arguments(source_code, inherited=True)
     source_code.add_argument("query", help="symbol name or path::qualname")
-    source_code.add_argument("--budget", type=int, default=4000, help=_BUDGET_HELP)
+    source_code.add_argument(
+        "--budget", type=int, default=4000, help=_help.TASK_BUDGET_HELP
+    )
     source_code.set_defaults(func=_source_code, automatic_update_check=True)
 
     affected_code = sub.add_parser(
@@ -1159,7 +1158,7 @@ def _add_graph_cli(
     add_common_arguments(affected_code, inherited=True)
     affected_code.add_argument("query")
     affected_code.add_argument(
-        "--max-depth", type=int, default=12, help=_MAX_DEPTH_HELP
+        "--max-depth", type=int, default=12, help=_help.MAX_DEPTH_HELP
     )
     affected_code.set_defaults(func=_affected_code, automatic_update_check=True)
 
@@ -1168,7 +1167,9 @@ def _add_graph_cli(
     )
     add_common_arguments(tests_code, inherited=True)
     tests_code.add_argument("query")
-    tests_code.add_argument("--max-depth", type=int, default=12, help=_MAX_DEPTH_HELP)
+    tests_code.add_argument(
+        "--max-depth", type=int, default=12, help=_help.MAX_DEPTH_HELP
+    )
     tests_code.set_defaults(func=_tests_code, automatic_update_check=True)
 
     _add_structural_locality_cli(sub, add_common_arguments=add_common_arguments)
@@ -1181,38 +1182,35 @@ def _add_navigation_profile_cli(
     profile = sub.add_parser(
         "navigation-profile",
         help="measure one-hop navigation around the longest indexed functions or exact symbols",
+        description=_help.operation_description("navigation_profile"),
     )
     add_common_arguments(profile, inherited=True)
     profile.add_argument(
         "targets",
         nargs="*",
         metavar="PATH::QUALNAME",
-        help="exact targets instead of automatic selection",
+        help=_help.NAV_TARGETS_HELP,
     )
-    profile.add_argument(
-        "--path", help="scope automatic selection to a file or directory"
-    )
-    profile.add_argument(
-        "--limit", type=int, help="maximum automatic selections (default 5, up to 16)"
-    )
+    profile.add_argument("--path", help=_help.NAV_PATH_HELP)
+    profile.add_argument("--limit", type=int, help=_help.NAV_LIMIT_HELP)
     profile.add_argument(
         "--overlap",
         action="store_true",
-        help="also compare names, Python bodies and default settings across scoped files",
+        help=_help.NAV_OVERLAP_HELP,
     )
     profile.add_argument(
         "--overlap-cursor",
-        help="join cursor_prefix and next_cursor or next_sites_cursor from the same --overlap query",
+        help=_help.NAV_CURSOR_HELP,
     )
     profile.add_argument(
         "--overlap-file-limit",
         type=int,
-        help="maximum files compared by --overlap (default 256, up to 4096; source byte bound unchanged)",
+        help=_help.NAV_FILE_LIMIT_HELP,
     )
     profile.add_argument(
         "--overlap-preview",
         choices=("wide",),
-        help="return up to 32 groups per overlap family and 8 sites per group (default 8/4); repeat on continuations",
+        help=_help.NAV_PREVIEW_HELP,
     )
     mode = profile.add_mutually_exclusive_group()
     mode.add_argument(
@@ -1225,7 +1223,7 @@ def _add_navigation_profile_cli(
     mode.add_argument(
         "--result-mode",
         choices=("default", "diagnostics"),
-        help="return the profile alone or include measured navigation costs",
+        help=_help.NAV_MODE_HELP,
     )
     profile.set_defaults(result_mode="default")
     display = profile.add_mutually_exclusive_group()
@@ -1233,7 +1231,7 @@ def _add_navigation_profile_cli(
         "--presentation",
         choices=FORMATS,
         default="none",
-        help=_PRESENTATION_HELP,
+        help=_help.CLI_PRESENTATION_HELP,
     )
     display.add_argument(
         "--table",
@@ -1249,6 +1247,7 @@ def _add_structural_locality_cli(
     locality = sub.add_parser(
         "structural-locality",
         help="project bounded structural locality facts for one exact path::qualname",
+        description=_help.operation_description("structural_locality"),
         epilog=(
             "For callers before a move, inspect bounded static links. Dynamic callers can be missing.\n"
             "  hashmarks structural-locality hashmarks/codemap/git_observation.py::git_overlay_paths\n"
@@ -1257,8 +1256,8 @@ def _add_structural_locality_cli(
     )
     add_common_arguments(locality, inherited=True)
     _add_evidence_presentation_cli(locality)
-    locality.add_argument("target", help="exact repository-relative path::qualname")
-    locality.add_argument("--max-depth", type=int, default=2, help=_MAX_DEPTH_HELP)
+    locality.add_argument("target", help=_help.TARGET_HELP)
+    locality.add_argument("--max-depth", type=int, default=2, help=_help.MAX_DEPTH_HELP)
     locality.add_argument(
         "--call-limit", type=int, default=64, help="maximum call facts per symbol"
     )
@@ -1269,9 +1268,11 @@ def _add_structural_locality_cli(
         "--result-mode",
         choices=("default", "relationships"),
         default="default",
-        help="default includes bounded calls and references. relationships selects explicit semantic relationship claims",
+        help=_help.LOCALITY_MODE_HELP,
     )
-    locality.add_argument("--supplied-observations", help=_SUPPLIED_OBSERVATIONS_HELP)
+    locality.add_argument(
+        "--supplied-observations", help=_help.CLI_SUPPLIED_OBSERVATIONS_HELP
+    )
     locality.set_defaults(func=_structural_locality_code, automatic_update_check=True)
 
     locality_delta = sub.add_parser(
@@ -1283,10 +1284,10 @@ def _add_structural_locality_cli(
     locality_delta.add_argument(
         "--before",
         required=True,
-        help="JSON file containing the earlier locality packet",
+        help="JSON file of " + _help.BEFORE_PACKET_HELP,
     )
     locality_delta.add_argument(
-        "--after", required=True, help="JSON file containing the later locality packet"
+        "--after", required=True, help="JSON file of " + _help.AFTER_PACKET_HELP
     )
     locality_delta.add_argument(
         "--result-mode",
@@ -1311,13 +1312,13 @@ def _add_context_cli(
         "--budget",
         type=int,
         default=REPOSITORY_CONTEXT_DEFAULTS.token_budget,
-        help=_BUDGET_HELP,
+        help=_help.TASK_BUDGET_HELP,
     )
     context_code.add_argument(
         "--limit",
         type=int,
         default=REPOSITORY_CONTEXT_DEFAULTS.limit,
-        help=_LIMIT_HELP,
+        help=_help.TASK_LIMIT_HELP,
     )
     context_code.add_argument(
         "--level",
@@ -1338,19 +1339,19 @@ def _add_task_bounds(parser: ArgumentParser) -> None:
         "--budget",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.token_budget,
-        help=_BUDGET_HELP,
+        help=_help.TASK_BUDGET_HELP,
     )
     parser.add_argument(
         "--limit",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.limit,
-        help=_LIMIT_HELP,
+        help=_help.TASK_LIMIT_HELP,
     )
     parser.add_argument(
         "--per-role",
         type=int,
         default=TASK_EVIDENCE_DEFAULT_OPTIONS.per_role,
-        help=_PER_ROLE_HELP,
+        help=_help.TASK_ROLE_HELP,
     )
 
 
@@ -1360,6 +1361,7 @@ def _add_task_evidence_cli(
     task_evidence = sub.add_parser(
         "task-evidence",
         help="resolve one task into bounded edit/verify/source repository evidence",
+        description=_help.operation_description("task_evidence"),
         epilog=(
             "examples:\n"
             "  hashmarks task-evidence 'fix the Git status failure in map sync'\n"
@@ -1369,15 +1371,15 @@ def _add_task_evidence_cli(
     )
     add_common_arguments(task_evidence, inherited=True)
     _add_evidence_presentation_cli(task_evidence)
-    task_evidence.add_argument("task")
+    task_evidence.add_argument("task", help=_help.TASK_QUERY_HELP)
     task_evidence.add_argument(
         "--result-mode",
         choices=("default", "initial"),
         default="default",
-        help=_RESULT_MODE_TASK_HELP,
+        help=_help.CLI_TASK_MODE_HELP,
     )
     task_evidence.add_argument(
-        "--supplied-observations", help=_SUPPLIED_OBSERVATIONS_HELP
+        "--supplied-observations", help=_help.CLI_SUPPLIED_OBSERVATIONS_HELP
     )
     _add_task_bounds(task_evidence)
     task_evidence.set_defaults(func=_task_evidence_code, automatic_update_check=True)
@@ -1392,7 +1394,7 @@ def _add_task_evidence_cli(
         "--limit",
         type=int,
         default=VERIFICATION_RELEVANCE_DEFAULTS.limit,
-        help=_LIMIT_HELP,
+        help=_help.TASK_LIMIT_HELP,
     )
     verification_relevance.add_argument(
         "--candidate-limit",
@@ -1411,6 +1413,7 @@ def _add_change_cli(
     change_impact = sub.add_parser(
         "change-impact",
         help="expose bounded changed-code impact and verification relevance",
+        description=_help.operation_description("change_impact"),
         epilog=(
             "example:\n"
             "  hashmarks change-impact 'fix overlay reporting' --changed hashmarks/codemap/model.py"
@@ -1418,26 +1421,26 @@ def _add_change_cli(
     )
     add_common_arguments(change_impact, inherited=True)
     _add_evidence_presentation_cli(change_impact)
-    change_impact.add_argument("task")
+    change_impact.add_argument("task", help=_help.TASK_QUERY_HELP)
     change_impact.add_argument(
         "--changed",
         action="append",
         required=True,
-        help="repository-relative changed path; repeatable",
+        help=_help.CHANGED_PATHS_HELP + "; repeatable",
     )
     change_impact.add_argument(
         "--changed-line-span",
         action="append",
         metavar="PATH:START:END",
-        help="explicit 1-based inclusive source lines; repeatable, requires --changed",
+        help=_help.CHANGED_LINES_HELP + "; repeatable, requires --changed",
     )
     defaults = CHANGE_IMPACT_DEFAULT_REQUEST
     options = defaults.options
     change_impact.add_argument(
-        "--limit", type=int, default=defaults.limit, help=_LIMIT_HELP
+        "--limit", type=int, default=defaults.limit, help=_help.TASK_LIMIT_HELP
     )
     change_impact.add_argument(
-        "--per-role", type=int, default=defaults.per_role, help=_PER_ROLE_HELP
+        "--per-role", type=int, default=defaults.per_role, help=_help.TASK_ROLE_HELP
     )
     change_impact.add_argument(
         "--impact-limit",
@@ -1446,7 +1449,7 @@ def _add_change_cli(
         help="maximum affected paths per surface",
     )
     change_impact.add_argument(
-        "--max-depth", type=int, default=options.max_depth, help=_MAX_DEPTH_HELP
+        "--max-depth", type=int, default=options.max_depth, help=_help.MAX_DEPTH_HELP
     )
     change_impact.add_argument(
         "--project-impact-limit",
@@ -1464,20 +1467,21 @@ def _add_change_cli(
     post_change = sub.add_parser(
         "post-change",
         help="refresh reported changed paths and emit changed/reusable repository evidence",
+        description=_help.operation_description("post_change"),
     )
     add_common_arguments(post_change, inherited=True)
     _add_evidence_presentation_cli(post_change)
-    post_change.add_argument("task")
+    post_change.add_argument("task", help=_help.TASK_QUERY_HELP)
     post_change.add_argument(
         "--changed",
         action="append",
         required=True,
-        help="repository-relative changed path; repeatable",
+        help=_help.CHANGED_PATHS_HELP + "; repeatable",
     )
     post_change.add_argument(
         "--previous-evidence",
         required=True,
-        help="saved full default-mode packet from task-evidence with no presentation",
+        help="saved " + _help.PREVIOUS_V5_HELP,
     )
     _add_task_bounds(post_change)
     post_change.set_defaults(func=_post_change_code, automatic_update_check=True)
@@ -1498,6 +1502,8 @@ def add_repository_cli(
     declarations = sub.add_parser(
         "repository-declarations",
         help="observe declarations in explicitly selected repository source files",
+        description=_help.operation_description("repository_declarations")
+        + " CLI supplies discovery only.",
     )
     add_common_arguments(declarations, inherited=True)
     _add_evidence_presentation_cli(declarations)
@@ -1538,10 +1544,13 @@ def add_repository_cli(
     declarations.add_argument(
         "--source-selection-json",
         metavar="FILE",
-        help="JSON object selecting registered source providers; replaces selection flags",
+        help="JSON object of "
+        + _help.DECLARATION_SELECTION_HELP
+        + "; replaces selection flags",
     )
     declarations.add_argument(
-        "--previous-observation", help="JSON file containing the prior discovery packet"
+        "--previous-observation",
+        help="JSON file of " + _help.PREVIOUS_OBSERVATION_HELP + " (discovery)",
     )
     declarations.set_defaults(
         func=_repository_declarations_code, automatic_update_check=True
@@ -1573,13 +1582,19 @@ def _add_json_observation_cli(
             "observe a bounded repository-intelligence surface",
         ),
     ):
-        command = sub.add_parser(name, help=description)
+        command = sub.add_parser(
+            name,
+            help=description,
+            description=_help.operation_description(name.replace("-", "_"))
+            or description,
+        )
         add_common_arguments(command, inherited=True)
         _add_evidence_presentation_cli(command)
         command.add_argument(
             "--input-json",
             required=True,
             metavar="FILE",
-            help="JSON file containing the operation request",
+            help=_help.operation_contract(name.replace("-", "_")).json_request_help
+            or "JSON file containing the operation request",
         )
         command.set_defaults(func=handler, automatic_update_check=True)
