@@ -769,12 +769,18 @@ def _reuse_label(reused: object) -> str:
 def _symbol_query_rows(value: object) -> list[str]:
     reads = cast("dict[str,int]", value or {})
     batches = reads.get("store_visible_symbol_candidate_batches", 0)
-    if not batches:
-        return []
+    name_batches = reads.get("store_visible_symbol_name_batches", 0)
     singles = reads.get("store_visible_symbol_candidates", 0)
+    if not (batches or name_batches or singles):
+        return []
     owners = reads.get("store_visible_symbol_batched_owners", 0)
+    global_names = reads.get("store_visible_symbol_global", 0)
+    singleton = reads.get("store_visible_symbol_single_owner", 0)
+    other = reads.get("store_visible_symbol_scoped", 0) - singleton
     return [
-        f"Visible symbol candidates  {singles + batches} statements  Single {singles}  Batches {batches}  Owners {owners}"
+        f"Visible symbol candidates  {singles + batches + name_batches} statements  Single {singles}  Owner batches {batches}  Owners {owners}",
+        f"  Single searches  Repository-wide {global_names}  Receiver owners {singleton}  Other scoped {other}",
+        f"  Repository-wide batches  {name_batches} statements  {reads.get('store_visible_symbol_batched_names', 0)} names  {reads.get('store_visible_symbol_prefetched', 0)} consumed  {reads.get('store_visible_symbol_batch_bypass', 0)} bypassed",
     ]
 
 

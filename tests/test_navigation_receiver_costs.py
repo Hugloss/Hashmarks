@@ -373,7 +373,7 @@ def test_large_group_shares_two_slices_only_after_all_calls_qualify(
     inputs = assert_object(assert_object(read["python_parsing"])["inputs"])
     assert "Receiver groups above four calls" in navigation_table(result)
     owners = count - int(ambiguous)
-    assert f"Batches 1  Owners {owners}" in navigation_table(result)
+    assert f"Owner batches 1  Owners {owners}" in navigation_table(result)
     counts = assert_object(read["store_reads"])
     assert counts["store_visible_symbol_candidate_batches"] == 1
     assert counts["store_visible_symbol_batched_owners"] == owners
