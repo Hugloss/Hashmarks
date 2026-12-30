@@ -325,6 +325,7 @@ reported, not averaged or treated as a speedup.
 The [broad probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-work-782.py.txt),
 [native runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-run-782.py.txt),
 [targeted syntax leaf probe](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-leaf-782.py.txt),
+[leaf repeat runner](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-leaf-run-782.py.txt),
 [analysis](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-analyze-782.py.txt)
 and [raw receipts and manifest](https://github.com/Hugloss/Hashmarks/tree/main/docs/qualification/evidence/task-evidence-owner-work-782)
 are repository-only. The manifest binds both exact compressed and
@@ -377,7 +378,8 @@ The first leaf output/second leaf output are separately captured with
 native stdout hash, packet object, wall and child CPU. Run the analyzer
 against both frozen corpora:
 `python "$ANALYZER" "$RECEIPTS" "$CURRENT_CORPUS" "$HISTORICAL_CORPUS"`.
-The two probes were smoke-tested on a tiny authored synthetic public
+The leaf runner reproduces the original here-document invocation, with an explicit
+affinity assertion. The two probes were smoke-tested on a tiny authored synthetic public
 fixture before the real trials. Neither probe changes a product
 implementation, visibility, freshness check, parser, bounds or cache;
 it observes existing owners and actual input/result identities.
