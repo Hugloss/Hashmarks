@@ -1,0 +1,1699 @@
+{
+  "affinity": [
+    0,
+    1
+  ],
+  "ambiguity_control": {
+    "arm": "ambiguity-and-omissions",
+    "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+    "catalog_names": [
+      "repository_context",
+      "find",
+      "task_evidence",
+      "change_impact",
+      "correlate_evidence",
+      "dependency_codemap",
+      "repository_declarations",
+      "post_change",
+      "repository_intelligence_query",
+      "source_observation",
+      "repository_evidence",
+      "repository_findings",
+      "structural_locality",
+      "navigation_profile",
+      "evidence_comparison"
+    ],
+    "controls": [],
+    "native_file_reads": 0,
+    "rows": [
+      {
+        "arguments": {
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "ambiguous-owner",
+        "method": "tools/call",
+        "request_sha256": "4c593dda684ecb93518ac8090b61c09adbbffff15abb79c98aed5fb478eec082",
+        "request_wire_bytes": 163,
+        "response_sha256": "d0904f7070f912d22a89bd3b20a2b79a29ce49a9f8b0b2ed2968530f60f32975",
+        "response_wire_bytes": 7891,
+        "schema": "hashmarks.mcp-agent-view.v1",
+        "sdk_result_bytes": 7880,
+        "status": "ok",
+        "structured_bytes": 5985,
+        "structured_keys": [
+          "next_reference",
+          "operation",
+          "result",
+          "result_mode",
+          "schema",
+          "source_evidence_identity",
+          "view"
+        ],
+        "text_bytes": 1621
+      },
+      {
+        "arguments": {
+          "changed_paths": [
+            "src/added_0.py",
+            "src/added_1.py",
+            "src/added_2.py",
+            "src/added_3.py",
+            "src/added_4.py",
+            "src/added_5.py"
+          ],
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "changed-path-omissions",
+        "method": "tools/call",
+        "previous_schema": "reference",
+        "request_sha256": "01ccff18998888fa199b35df22437778002d216d4943e17edcb41d66cb205f15",
+        "request_wire_bytes": 404,
+        "response_sha256": "815463f25236fefc2a6727cdbba515028b369122f96b6930ca9e0a2bb3360d1a",
+        "response_wire_bytes": 3869,
+        "schema": "hashmarks.mcp-agent-view.v1",
+        "sdk_result_bytes": 3858,
+        "status": "ok",
+        "structured_bytes": 2440,
+        "structured_keys": [
+          "next_reference",
+          "operation",
+          "result",
+          "result_mode",
+          "schema",
+          "source_evidence_identity",
+          "view"
+        ],
+        "text_bytes": 1200
+      }
+    ],
+    "steps": [
+      {
+        "alternatives": {
+          "omitted": 0,
+          "shown": [
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting_1.py",
+              "symbol": "normalize_value"
+            },
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting_2.py",
+              "symbol": "normalize_value"
+            },
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting_3.py",
+              "symbol": "normalize_value"
+            }
+          ]
+        },
+        "candidates": {
+          "omitted": 0,
+          "shown": [
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting.py",
+              "symbol": "normalize_value"
+            },
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting_1.py",
+              "symbol": "normalize_value"
+            },
+            {
+              "lines": [
+                1,
+                1
+              ],
+              "path": "src/formatting_2.py",
+              "symbol": "normalize_value"
+            }
+          ]
+        },
+        "coverage": "locators-only",
+        "freshness": {
+          "evidence_needed": "complete generation-bound identity or live watcher observation",
+          "reason": "filesystem-continuity-unproven",
+          "state": "unknown"
+        },
+        "negative_evidence_admissible": false,
+        "ownership": {
+          "ambiguous": true,
+          "basis": null,
+          "display_qualified": false,
+          "owner": null,
+          "proof_scope": null,
+          "proof_scope_complete": false,
+          "reason": "multiple-task-local-structural-owners",
+          "status": "ambiguous"
+        },
+        "retrieval": {
+          "completeness": "incomplete",
+          "truncation": "unknown"
+        },
+        "source_evidence_identity": "sha256:833e4ff1831a26956f11675389dd3811dd4a8d11f0599422da55d7a478cf7731",
+        "structural_owners": {
+          "omitted": 3,
+          "shown": [
+            "src/formatting.py",
+            "src/formatting_1.py",
+            "src/formatting_2.py"
+          ]
+        },
+        "verification_relevance": {
+          "candidate_rows_omitted": 6,
+          "selected": {
+            "path": "tests/test_formatting.py"
+          },
+          "selection_reason": "no-edit-owner"
+        }
+      },
+      {
+        "change": "changed",
+        "consumer_owner": "external",
+        "coverage": "changed-role-locators-only",
+        "freshness": "unknown",
+        "generation_after": 2,
+        "generation_before": 1,
+        "invalidated": [
+          "previous-evidence-generation"
+        ],
+        "negative_evidence_admissible": false,
+        "omitted_path_states": {
+          "added": 3
+        },
+        "ownership_status": "ambiguous",
+        "path_changes": [
+          {
+            "path": "src/added_0.py",
+            "revision": "84c82fd73b1809e46cbd5a5b2e3ad262408f718315c7ab5f2306c4d8a9e0a99f",
+            "state": "added"
+          },
+          {
+            "path": "src/added_1.py",
+            "revision": "84c82fd73b1809e46cbd5a5b2e3ad262408f718315c7ab5f2306c4d8a9e0a99f",
+            "state": "added"
+          },
+          {
+            "path": "src/added_2.py",
+            "revision": "84c82fd73b1809e46cbd5a5b2e3ad262408f718315c7ab5f2306c4d8a9e0a99f",
+            "state": "added"
+          }
+        ],
+        "path_changes_omitted": 3,
+        "reused": [
+          "task-candidate",
+          "verification-surface",
+          "verification-plan",
+          "selection-provenance",
+          "candidate-source-revision"
+        ],
+        "scope": "changed-paths-only",
+        "semantic_invalidation": {
+          "changed": 30,
+          "preserved": 0,
+          "shields": 0
+        }
+      }
+    ],
+    "workflow_calls": 0,
+    "workflow_sizes": {
+      "request_wire_bytes": 0,
+      "response_wire_bytes": 0,
+      "sdk_result_bytes": 0,
+      "structured_bytes": 0,
+      "text_bytes": 0
+    }
+  },
+  "arms": [
+    {
+      "arm": "agent-structured",
+      "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+      "catalog_names": [
+        "repository_context",
+        "find",
+        "task_evidence",
+        "change_impact",
+        "correlate_evidence",
+        "dependency_codemap",
+        "repository_declarations",
+        "post_change",
+        "repository_intelligence_query",
+        "source_observation",
+        "repository_evidence",
+        "repository_findings",
+        "structural_locality",
+        "navigation_profile",
+        "evidence_comparison"
+      ],
+      "controls": [
+        "stale-reference",
+        "task-mismatch",
+        "mismatched-initial",
+        "evicted-reference"
+      ],
+      "native_file_reads": 1,
+      "rows": [
+        {
+          "arguments": {
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "agent-initial",
+          "method": "tools/call",
+          "request_sha256": "4c593dda684ecb93518ac8090b61c09adbbffff15abb79c98aed5fb478eec082",
+          "request_wire_bytes": 163,
+          "response_sha256": "e41d8fb56940cf3ffb8cbec01d227b6444fecfb63ca5d2d63d69d4eed2d6680b",
+          "response_wire_bytes": 5769,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 5758,
+          "status": "ok",
+          "structured_bytes": 4321,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 1223
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "edit-1",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "888443added5872b6d860fe299cb98f7b0b497df967d0e9450f683714865e1d5",
+          "request_wire_bytes": 322,
+          "response_sha256": "558f33147ce459d76d04a6e58f825f47afb987065a80ad03baad452eede504bb",
+          "response_wire_bytes": 8916,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 8905,
+          "status": "ok",
+          "structured_bytes": 7468,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 1209
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "edit-2",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "2a3760d62f73d4432a64fb37803cf951ab10e0720cedee054c545cef50cfa313",
+          "request_wire_bytes": 322,
+          "response_sha256": "6b09a2e54be82c93b7406d9330bbf26fc451a2db972c26ae0a659fd0a7ffda16",
+          "response_wire_bytes": 8921,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 8910,
+          "status": "ok",
+          "structured_bytes": 7472,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 1210
+        },
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "full-identity-control",
+          "method": "tools/call",
+          "request_sha256": "2af207f8600f3a8a58c245376f5b776d1539298c8c24ff78beff0c5499af374d",
+          "request_wire_bytes": 172,
+          "response_sha256": "7ac95903274263b81a19f2dd5822901e01e4c1b85682c4bbd952648e86586365",
+          "response_wire_bytes": 73522,
+          "schema": "hashmarks.task-evidence.v5",
+          "sdk_result_bytes": 73511,
+          "status": "ok",
+          "structured_bytes": 34799,
+          "structured_keys": [
+            "consumer_action",
+            "evidence_packet_identity",
+            "evidence_receipt",
+            "explicit_target",
+            "freshness",
+            "ownership",
+            "provenance",
+            "related",
+            "retrieval",
+            "schema",
+            "task",
+            "verification"
+          ],
+          "text_bytes": 34799
+        },
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "explicit-full-agent-control",
+          "method": "tools/call",
+          "request_sha256": "65031967690dc9dcf27af9f2199789709de933fa2b69528dcf7422d7c1190925",
+          "request_wire_bytes": 187,
+          "response_sha256": "af1a70c94c126812c08143fddb1e40a842057ad4c34c33e81bc107d0312f306b",
+          "response_wire_bytes": 37519,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 37508,
+          "status": "ok",
+          "structured_bytes": 36071,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 1223
+        },
+        {
+          "arguments": {
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "native-initial-control",
+          "method": "tools/call",
+          "request_sha256": "0feabeef6f0158ab01006a45e837a6d240838750be165fda17dc7d478fb17f86",
+          "request_wire_bytes": 148,
+          "response_sha256": "fd0536ca4fa46726085e88e48356a9ad6a9fd16598139c184d4a566c35e948b5",
+          "response_wire_bytes": 4925,
+          "schema": "hashmarks.task-evidence-initial.v2",
+          "sdk_result_bytes": 4914,
+          "status": "ok",
+          "structured_bytes": 3044,
+          "structured_keys": [
+            "data",
+            "encoding",
+            "evidence_packet_identity",
+            "schema",
+            "source_evidence_identity"
+          ],
+          "text_bytes": 1689
+        },
+        {
+          "arguments": {
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "agent-initial-control",
+          "method": "tools/call",
+          "request_sha256": "2b40fb79524535a7f3ad912dc253d20ae9dc23a1599d0d0dfd54ac718aad5659",
+          "request_wire_bytes": 163,
+          "response_sha256": "67c1c579f2786ad9e83d2aaf2f3f53b6aecfe48ae904fb432d79ecdc16d86050",
+          "response_wire_bytes": 5764,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 5753,
+          "status": "ok",
+          "structured_bytes": 4316,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 1223
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "stale-reference",
+          "error": "Error executing tool post_change: {\"message\":\"previous_evidence continuity mismatch: codemap-generation-mismatch\",\"reason\":\"stale-or-foreign-evidence\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "f1c7f0e85d8371ed9fd5f33508d461c36171f599488c802cfc2e91acbb2db787",
+          "request_wire_bytes": 323,
+          "response_sha256": "9105b3cf5ed6475ff5b4f3c6e94b1af412b4fc754e22b8954c20a312dd4f4273",
+          "response_wire_bytes": 329,
+          "schema": null,
+          "sdk_result_bytes": 317,
+          "status": "error",
+          "structured_bytes": 0,
+          "text_bytes": 223
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "other task",
+            "view": "agent"
+          },
+          "case": "task-mismatch",
+          "error": "Error executing tool post_change: {\"message\":\"previous_evidence continuity mismatch: task-mismatch\",\"reason\":\"continuity-mismatch\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "5292b5968af96f0a9946631db1cb086a1296822d39c900262f5a7e6425d8ae3e",
+          "request_wire_bytes": 301,
+          "response_sha256": "3e7e715d67e0e7516be6b704d08023bf8e49577e3c3512599ece12bce3a0f45f",
+          "response_wire_bytes": 309,
+          "schema": null,
+          "sdk_result_bytes": 297,
+          "status": "error",
+          "structured_bytes": 0,
+          "text_bytes": 203
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "mismatched-initial",
+          "error": "Error executing tool post_change: {\"message\":\"previous task baseline unavailable or mismatched on this server. Supply the original pre-change result_mode=default v5 packet.\",\"reason\":\"stale-or-foreign-evidence\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+          "method": "tools/call",
+          "previous_schema": "hashmarks.task-evidence-initial.v2",
+          "request_sha256": "697288ee9335c657171d9bf3edef11bda383c2c0c1be0da7bcb146649cbfcb57",
+          "request_wire_bytes": 3259,
+          "response_sha256": "58f2645b826547bd1080d0d387eb351210b487cb12b20d1f4c77b9cf36f2ad73",
+          "response_wire_bytes": 389,
+          "schema": null,
+          "sdk_result_bytes": 377,
+          "status": "error",
+          "structured_bytes": 0,
+          "text_bytes": 283
+        },
+        {
+          "arguments": {
+            "task": "other observation 0",
+            "view": "agent"
+          },
+          "case": "eviction-fill-0",
+          "method": "tools/call",
+          "request_sha256": "0713bc22412b6c8507b927e6b9fb89ec1dae2a36f6defcde1b26e3a32e2fdbb0",
+          "request_wire_bytes": 151,
+          "response_sha256": "ee95f7dfe8f5cfe86be24c32c919aae0759912613d1d5293efac163f0ebfb51d",
+          "response_wire_bytes": 4608,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 4596,
+          "status": "ok",
+          "structured_bytes": 3454,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 956
+        },
+        {
+          "arguments": {
+            "task": "other observation 1",
+            "view": "agent"
+          },
+          "case": "eviction-fill-1",
+          "method": "tools/call",
+          "request_sha256": "f00bdf4a867eabcdf4c6d69532479a8df958cf6a591617de0386ba0481013777",
+          "request_wire_bytes": 151,
+          "response_sha256": "e4ee30c4dada8079e05e132359251104fed802f64f444ebe74a421a7e885614a",
+          "response_wire_bytes": 4608,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 4596,
+          "status": "ok",
+          "structured_bytes": 3454,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 956
+        },
+        {
+          "arguments": {
+            "task": "other observation 2",
+            "view": "agent"
+          },
+          "case": "eviction-fill-2",
+          "method": "tools/call",
+          "request_sha256": "d8935457d6e927d92d597d8f6ab2c6021acf0f8799b5d752fe7574a173fe2a54",
+          "request_wire_bytes": 151,
+          "response_sha256": "7555282b45aac5baebadd7598d98a194989b1e9ed49857237e93aeeb6d71408e",
+          "response_wire_bytes": 4613,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 4601,
+          "status": "ok",
+          "structured_bytes": 3459,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 956
+        },
+        {
+          "arguments": {
+            "task": "other observation 3",
+            "view": "agent"
+          },
+          "case": "eviction-fill-3",
+          "method": "tools/call",
+          "request_sha256": "b05d86323c331f0eeb2adbb3ed0d80e319e7518cc643cbe102b51a79493b3aa6",
+          "request_wire_bytes": 151,
+          "response_sha256": "172168d9f02a2804bc79934a7e0036f252844a44dbc7a2060f78a01227a51133",
+          "response_wire_bytes": 4618,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 4606,
+          "status": "ok",
+          "structured_bytes": 3464,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 956
+        },
+        {
+          "arguments": {
+            "task": "other observation 4",
+            "view": "agent"
+          },
+          "case": "eviction-fill-4",
+          "method": "tools/call",
+          "request_sha256": "1a474cdf1169ebb442b69c5ff50ee46aba1e7ef861c5f9a2c111caa8f62b8f21",
+          "request_wire_bytes": 151,
+          "response_sha256": "f2c96b3842b88793d84bff80156c04983a51cbcb346b62232adbf293767a8520",
+          "response_wire_bytes": 4608,
+          "schema": "hashmarks.mcp-agent-view.v1",
+          "sdk_result_bytes": 4596,
+          "status": "ok",
+          "structured_bytes": 3454,
+          "structured_keys": [
+            "next_reference",
+            "operation",
+            "result",
+            "result_mode",
+            "schema",
+            "source_evidence_identity",
+            "view"
+          ],
+          "text_bytes": 956
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "agent"
+          },
+          "case": "evicted-reference",
+          "error": "Error executing tool post_change: {\"message\":\"previous task baseline unavailable or mismatched on this server. Supply the original pre-change result_mode=default v5 packet.\",\"reason\":\"stale-or-foreign-evidence\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "293a5af313c693607a2398c9ab3c0817334f5808b847abf8a98090e539629961",
+          "request_wire_bytes": 323,
+          "response_sha256": "0c82eff76b997e709cd57111e095c04b5efcd4f18dda52b5cbc5241c5fd531e0",
+          "response_wire_bytes": 389,
+          "schema": null,
+          "sdk_result_bytes": 377,
+          "status": "error",
+          "structured_bytes": 0,
+          "text_bytes": 283
+        }
+      ],
+      "steps": [
+        {
+          "freshness": {
+            "evidence_needed": "complete generation-bound identity or live watcher observation",
+            "reason": "filesystem-continuity-unproven",
+            "state": "unknown"
+          },
+          "owner": {
+            "lines": [
+              2,
+              143
+            ],
+            "path": "src/formatting.py",
+            "symbol": "Alpha.normalize_value"
+          }
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "acf965a5ca6ff49515e10022af6e0bc94bd5fd1b2778a7594bd877970a0845e7",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 2,
+          "generation_before": 1,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "4cdd0ecd1bedc3c122a5fe6972ba293ed68b78ada7bb9d135c2ad74d9548149d",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 3,
+          "generation_before": 2,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        }
+      ],
+      "workflow_calls": 3,
+      "workflow_sizes": {
+        "request_wire_bytes": 807,
+        "response_wire_bytes": 23606,
+        "sdk_result_bytes": 23573,
+        "structured_bytes": 19261,
+        "text_bytes": 3642
+      }
+    },
+    {
+      "arm": "text-and-structured",
+      "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+      "catalog_names": [
+        "repository_context",
+        "find",
+        "task_evidence",
+        "change_impact",
+        "correlate_evidence",
+        "dependency_codemap",
+        "repository_declarations",
+        "post_change",
+        "repository_intelligence_query",
+        "source_observation",
+        "repository_evidence",
+        "repository_findings",
+        "structural_locality",
+        "navigation_profile",
+        "evidence_comparison"
+      ],
+      "controls": [],
+      "native_file_reads": 1,
+      "rows": [
+        {
+          "arguments": {
+            "task": "Inspect normalize_value behavior",
+            "view": "first_look"
+          },
+          "case": "first-look",
+          "method": "tools/call",
+          "request_sha256": "128d8cf0e25c396bba94ddfaa4fadab238b6860738e4026e734b9aaf0c40325c",
+          "request_wire_bytes": 168,
+          "response_sha256": "ae84604e6116fce85d333e7c269838d213040ae546793cc11ff57fda0f942656",
+          "response_wire_bytes": 4190,
+          "schema": "hashmarks.task-evidence-initial.v2",
+          "sdk_result_bytes": 4179,
+          "status": "ok",
+          "structured_bytes": 3044,
+          "structured_keys": [
+            "data",
+            "encoding",
+            "evidence_packet_identity",
+            "schema",
+            "source_evidence_identity"
+          ],
+          "text_bytes": 941
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-1",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "a34ce2ea4a09833d2004ae36b1f408900fa5ff52f6061681991b4ca0ca948583",
+          "request_wire_bytes": 324,
+          "response_sha256": "d23620bb2e698252bd979229f55a661cea4cfb93b4200e49b670de746fc02bf8",
+          "response_wire_bytes": 7463,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7452,
+          "status": "ok",
+          "structured_bytes": 6210,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1030
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-2",
+          "method": "tools/call",
+          "previous_schema": "reference",
+          "request_sha256": "72de87a99443505f443bc0bfdfe7cca7a95d73eb23cf2560e6f26751ffd60518",
+          "request_wire_bytes": 324,
+          "response_sha256": "fa76a1b19c6bcb93c997488fba4d6d90d36295dbab931014ef455eb2a12507f2",
+          "response_wire_bytes": 7467,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7456,
+          "status": "ok",
+          "structured_bytes": 6213,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1031
+        }
+      ],
+      "steps": [
+        {
+          "freshness": {
+            "evidence_needed": "complete generation-bound identity or live watcher observation",
+            "reason": "filesystem-continuity-unproven",
+            "state": "unknown"
+          },
+          "owner": {
+            "lines": [
+              2,
+              143
+            ],
+            "path": "src/formatting.py",
+            "symbol": "Alpha.normalize_value"
+          }
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "acf965a5ca6ff49515e10022af6e0bc94bd5fd1b2778a7594bd877970a0845e7",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 2,
+          "generation_before": 1,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "4cdd0ecd1bedc3c122a5fe6972ba293ed68b78ada7bb9d135c2ad74d9548149d",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 3,
+          "generation_before": 2,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        }
+      ],
+      "workflow_calls": 3,
+      "workflow_sizes": {
+        "request_wire_bytes": 816,
+        "response_wire_bytes": 19120,
+        "sdk_result_bytes": 19087,
+        "structured_bytes": 15467,
+        "text_bytes": 3002
+      }
+    },
+    {
+      "arm": "initial-to-full-fallback",
+      "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+      "catalog_names": [
+        "repository_context",
+        "find",
+        "task_evidence",
+        "change_impact",
+        "correlate_evidence",
+        "dependency_codemap",
+        "repository_declarations",
+        "post_change",
+        "repository_intelligence_query",
+        "source_observation",
+        "repository_evidence",
+        "repository_findings",
+        "structural_locality",
+        "navigation_profile",
+        "evidence_comparison"
+      ],
+      "controls": [],
+      "native_file_reads": 1,
+      "rows": [
+        {
+          "arguments": {
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "old-initial",
+          "method": "tools/call",
+          "request_sha256": "4b1a80d5ebbd43b4e036ca29559b0d8a7fb9800514a34e6c418ace7a9dea7745",
+          "request_wire_bytes": 148,
+          "response_sha256": "249df0535a547e525be3a3c184c8654f844d64685708205c9df3e273a1fd475c",
+          "response_wire_bytes": 4930,
+          "schema": "hashmarks.task-evidence-initial.v2",
+          "sdk_result_bytes": 4919,
+          "status": "ok",
+          "structured_bytes": 3049,
+          "structured_keys": [
+            "data",
+            "encoding",
+            "evidence_packet_identity",
+            "schema",
+            "source_evidence_identity"
+          ],
+          "text_bytes": 1689
+        },
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "full-before-first-edit",
+          "method": "tools/call",
+          "request_sha256": "62083074aed20f3f9a50452fd120a1506eef95b47ecd57fcb3642544ebcf83ee",
+          "request_wire_bytes": 172,
+          "response_sha256": "d05050efb6d8e99ed49def13b4ea244d2d0130b055aadfee42e3ba8916af7ed5",
+          "response_wire_bytes": 73522,
+          "schema": "hashmarks.task-evidence.v5",
+          "sdk_result_bytes": 73511,
+          "status": "ok",
+          "structured_bytes": 34799,
+          "structured_keys": [
+            "consumer_action",
+            "evidence_packet_identity",
+            "evidence_receipt",
+            "explicit_target",
+            "freshness",
+            "ownership",
+            "provenance",
+            "related",
+            "retrieval",
+            "schema",
+            "task",
+            "verification"
+          ],
+          "text_bytes": 34799
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-1",
+          "method": "tools/call",
+          "previous_schema": "hashmarks.task-evidence.v5",
+          "request_sha256": "195494ddd0eb22ec451f336849c5c49187fbcd3a7939eec6285e9f9645d09c24",
+          "request_wire_bytes": 35021,
+          "response_sha256": "60fb85d553412db918a30c006ab4a6d607df1cab3e460752eb5aa790350938b8",
+          "response_wire_bytes": 7463,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7452,
+          "status": "ok",
+          "structured_bytes": 6210,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1030
+        },
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "full-before-second-edit",
+          "method": "tools/call",
+          "request_sha256": "2af207f8600f3a8a58c245376f5b776d1539298c8c24ff78beff0c5499af374d",
+          "request_wire_bytes": 172,
+          "response_sha256": "752e97d61198dcbe195604d23d96c64b3c53d3eca2824f87c0e8c5e8d3b6e6f2",
+          "response_wire_bytes": 73072,
+          "schema": "hashmarks.task-evidence.v5",
+          "sdk_result_bytes": 73061,
+          "status": "ok",
+          "structured_bytes": 34574,
+          "structured_keys": [
+            "consumer_action",
+            "evidence_packet_identity",
+            "evidence_receipt",
+            "explicit_target",
+            "freshness",
+            "ownership",
+            "provenance",
+            "related",
+            "retrieval",
+            "schema",
+            "task",
+            "verification"
+          ],
+          "text_bytes": 34574
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-2",
+          "method": "tools/call",
+          "previous_schema": "hashmarks.task-evidence.v5",
+          "request_sha256": "d41bb65ced0ac65ad0b1f9892b87b6e00fce073735c6505793765a1dddeef0eb",
+          "request_wire_bytes": 34796,
+          "response_sha256": "12ebe3a603b51ba88a64d60b6de353e955930838b204ace88907f9a65b231d31",
+          "response_wire_bytes": 7467,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7456,
+          "status": "ok",
+          "structured_bytes": 6213,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1031
+        }
+      ],
+      "steps": [
+        {
+          "freshness": {
+            "evidence_needed": "complete generation-bound identity or live watcher observation",
+            "reason": "filesystem-continuity-unproven",
+            "state": "unknown"
+          },
+          "owner": {
+            "canonical_rank": 1,
+            "canonical_score": 32.786885245901644,
+            "domains": [
+              "source"
+            ],
+            "end_line": 143,
+            "evidence_visibility": "source",
+            "exact_identifier_projection": true,
+            "name": "normalize_value",
+            "path": "src/formatting.py",
+            "qualname": "Alpha.normalize_value",
+            "roles": [
+              "edit"
+            ],
+            "signature": "def normalize_value(self, text)",
+            "start_line": 2
+          }
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "acf965a5ca6ff49515e10022af6e0bc94bd5fd1b2778a7594bd877970a0845e7",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 2,
+          "generation_before": 1,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "4cdd0ecd1bedc3c122a5fe6972ba293ed68b78ada7bb9d135c2ad74d9548149d",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 3,
+          "generation_before": 2,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        }
+      ],
+      "workflow_calls": 5,
+      "workflow_sizes": {
+        "request_wire_bytes": 70309,
+        "response_wire_bytes": 166454,
+        "sdk_result_bytes": 166399,
+        "structured_bytes": 84845,
+        "text_bytes": 73123
+      }
+    },
+    {
+      "arm": "explicit-full-fallback",
+      "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+      "catalog_names": [
+        "repository_context",
+        "find",
+        "task_evidence",
+        "change_impact",
+        "correlate_evidence",
+        "dependency_codemap",
+        "repository_declarations",
+        "post_change",
+        "repository_intelligence_query",
+        "source_observation",
+        "repository_evidence",
+        "repository_findings",
+        "structural_locality",
+        "navigation_profile",
+        "evidence_comparison"
+      ],
+      "controls": [],
+      "native_file_reads": 1,
+      "rows": [
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "explicit-full",
+          "method": "tools/call",
+          "request_sha256": "d4d54cce995920c0c0f299b67f186706056f1266ff793408e523684f4e145eaa",
+          "request_wire_bytes": 172,
+          "response_sha256": "2091120ad56c90fd867854c6b451972cbacca3ddf203305d28c8b5bf501eef00",
+          "response_wire_bytes": 73522,
+          "schema": "hashmarks.task-evidence.v5",
+          "sdk_result_bytes": 73511,
+          "status": "ok",
+          "structured_bytes": 34799,
+          "structured_keys": [
+            "consumer_action",
+            "evidence_packet_identity",
+            "evidence_receipt",
+            "explicit_target",
+            "freshness",
+            "ownership",
+            "provenance",
+            "related",
+            "retrieval",
+            "schema",
+            "task",
+            "verification"
+          ],
+          "text_bytes": 34799
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-1",
+          "method": "tools/call",
+          "previous_schema": "hashmarks.task-evidence.v5",
+          "request_sha256": "26dcd6e18e88da50d2a321e7fa38f74ae78b4fd027a1edac3a6deb11923ed7ae",
+          "request_wire_bytes": 35021,
+          "response_sha256": "129db9c8bbbd45bb323b24783e13c92ddd3dd5053efd4a8fbbebcbc2dea67303",
+          "response_wire_bytes": 7463,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7452,
+          "status": "ok",
+          "structured_bytes": 6210,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1030
+        },
+        {
+          "arguments": {
+            "result_mode": "default",
+            "task": "Inspect normalize_value behavior"
+          },
+          "case": "full-before-second-edit",
+          "method": "tools/call",
+          "request_sha256": "511ef5047114b5e8825bff963ecb32aaa01b263700781df1eb607b000ddc56f9",
+          "request_wire_bytes": 172,
+          "response_sha256": "0b414d6905d482fbc33feac2ac42ec987c9a1d3a28e5e6a4246422275c2a48a4",
+          "response_wire_bytes": 73072,
+          "schema": "hashmarks.task-evidence.v5",
+          "sdk_result_bytes": 73061,
+          "status": "ok",
+          "structured_bytes": 34574,
+          "structured_keys": [
+            "consumer_action",
+            "evidence_packet_identity",
+            "evidence_receipt",
+            "explicit_target",
+            "freshness",
+            "ownership",
+            "provenance",
+            "related",
+            "retrieval",
+            "schema",
+            "task",
+            "verification"
+          ],
+          "text_bytes": 34574
+        },
+        {
+          "arguments": {
+            "changed_paths": [
+              "src/formatting.py"
+            ],
+            "task": "Inspect normalize_value behavior",
+            "view": "changes"
+          },
+          "case": "edit-2",
+          "method": "tools/call",
+          "previous_schema": "hashmarks.task-evidence.v5",
+          "request_sha256": "3216b81c4a82a53ef140105b80aba7c1d26da8ce42b68e645d2faefdd18b1a4f",
+          "request_wire_bytes": 34796,
+          "response_sha256": "1ed93f5b0e2d247ee27ffa00860868628cfdf6110b157aa730a693b74989fd57",
+          "response_wire_bytes": 7467,
+          "schema": "hashmarks.task-post-change-delta.v2",
+          "sdk_result_bytes": 7456,
+          "status": "ok",
+          "structured_bytes": 6213,
+          "structured_keys": [
+            "change",
+            "consumer_owner",
+            "freshness",
+            "generation_after",
+            "generation_before",
+            "invalidated",
+            "ownership_status",
+            "path_changes",
+            "replacement",
+            "reused",
+            "schema",
+            "scope",
+            "semantic_invalidation"
+          ],
+          "text_bytes": 1031
+        }
+      ],
+      "steps": [
+        {
+          "freshness": {
+            "evidence_needed": "complete generation-bound identity or live watcher observation",
+            "reason": "filesystem-continuity-unproven",
+            "state": "unknown"
+          },
+          "owner": {
+            "canonical_rank": 1,
+            "canonical_score": 32.786885245901644,
+            "domains": [
+              "source"
+            ],
+            "end_line": 143,
+            "evidence_visibility": "source",
+            "exact_identifier_projection": true,
+            "name": "normalize_value",
+            "path": "src/formatting.py",
+            "qualname": "Alpha.normalize_value",
+            "roles": [
+              "edit"
+            ],
+            "signature": "def normalize_value(self, text)",
+            "start_line": 2
+          }
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "acf965a5ca6ff49515e10022af6e0bc94bd5fd1b2778a7594bd877970a0845e7",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 2,
+          "generation_before": 1,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        },
+        {
+          "change": "changed",
+          "changed_paths": [
+            {
+              "path": "src/formatting.py",
+              "revision": "4cdd0ecd1bedc3c122a5fe6972ba293ed68b78ada7bb9d135c2ad74d9548149d",
+              "state": "changed"
+            }
+          ],
+          "freshness": "unknown",
+          "generation_after": 3,
+          "generation_before": 2,
+          "invalidated": [
+            "previous-evidence-generation",
+            "task-candidate",
+            "owner",
+            "candidate-source-revision"
+          ],
+          "negative_evidence_admissible": false,
+          "ownership_status": "resolved",
+          "reused": [
+            "candidate-basis",
+            "owner-basis",
+            "selection-provenance"
+          ],
+          "view_coverage": "changed-role-locators-only"
+        }
+      ],
+      "workflow_calls": 4,
+      "workflow_sizes": {
+        "request_wire_bytes": 70161,
+        "response_wire_bytes": 161524,
+        "sdk_result_bytes": 161480,
+        "structured_bytes": 81796,
+        "text_bytes": 71434
+      }
+    }
+  ],
+  "forced_retention_control": {
+    "arm": "forced-retention-cap",
+    "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+    "catalog_names": [
+      "repository_context",
+      "find",
+      "task_evidence",
+      "change_impact",
+      "correlate_evidence",
+      "dependency_codemap",
+      "repository_declarations",
+      "post_change",
+      "repository_intelligence_query",
+      "source_observation",
+      "repository_evidence",
+      "repository_findings",
+      "structural_locality",
+      "navigation_profile",
+      "evidence_comparison"
+    ],
+    "controls": [
+      "unretained-reference"
+    ],
+    "native_file_reads": 0,
+    "rows": [
+      {
+        "arguments": {
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "retained-first",
+        "method": "tools/call",
+        "request_sha256": "4c593dda684ecb93518ac8090b61c09adbbffff15abb79c98aed5fb478eec082",
+        "request_wire_bytes": 163,
+        "response_sha256": "8fb3698b5aa80b53fac73583c121e4d42f7c3a8044dbcf19f896b1e143f37fac",
+        "response_wire_bytes": 5759,
+        "schema": "hashmarks.mcp-agent-view.v1",
+        "sdk_result_bytes": 5748,
+        "status": "ok",
+        "structured_bytes": 4311,
+        "structured_keys": [
+          "next_reference",
+          "operation",
+          "result",
+          "result_mode",
+          "schema",
+          "source_evidence_identity",
+          "view"
+        ],
+        "text_bytes": 1223
+      },
+      {
+        "arguments": {
+          "changed_paths": [
+            "src/formatting.py"
+          ],
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "unretained-after-edit",
+        "method": "tools/call",
+        "previous_schema": "reference",
+        "request_sha256": "58b2cfb8a17e499275a54c5a80b615de2a8b999477954eefbb182bdd5578368a",
+        "request_wire_bytes": 322,
+        "response_sha256": "22a77501309d2a40cdba0868eacad9534fb352534dc88b796b1b80a3dc4cf80f",
+        "response_wire_bytes": 8716,
+        "schema": "hashmarks.mcp-agent-view.v1",
+        "sdk_result_bytes": 8705,
+        "status": "ok",
+        "structured_bytes": 7370,
+        "structured_keys": [
+          "next_reference",
+          "operation",
+          "result",
+          "result_mode",
+          "schema",
+          "source_evidence_identity",
+          "view"
+        ],
+        "text_bytes": 1111
+      },
+      {
+        "arguments": {
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "unretained-task",
+        "method": "tools/call",
+        "request_sha256": "30814de44b586e4a794904c8dd76d16373468ac582a1d29c0e97ed917ee89048",
+        "request_wire_bytes": 163,
+        "response_sha256": "97fbe1c971edfabddceb62c872ed932cb2b109fa3f01106921c997db9393d6f4",
+        "response_wire_bytes": 5557,
+        "schema": "hashmarks.mcp-agent-view.v1",
+        "sdk_result_bytes": 5546,
+        "status": "ok",
+        "structured_bytes": 4212,
+        "structured_keys": [
+          "next_reference",
+          "operation",
+          "result",
+          "result_mode",
+          "schema",
+          "source_evidence_identity",
+          "view"
+        ],
+        "text_bytes": 1124
+      },
+      {
+        "arguments": {
+          "changed_paths": [
+            "src/formatting.py"
+          ],
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "unretained-reference",
+        "error": "Error executing tool post_change: {\"message\":\"previous task baseline unavailable or mismatched on this server. Supply the original pre-change result_mode=default v5 packet.\",\"reason\":\"stale-or-foreign-evidence\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+        "method": "tools/call",
+        "previous_schema": "reference",
+        "request_sha256": "86e08e470d274385687944bce98f7bcd6ef66257e615829ea77aeb93319526d3",
+        "request_wire_bytes": 322,
+        "response_sha256": "cd498fc9e026b55ad6859fe637ce9b5b07124944aec7c51429ebde41cc92322c",
+        "response_wire_bytes": 388,
+        "schema": null,
+        "sdk_result_bytes": 377,
+        "status": "error",
+        "structured_bytes": 0,
+        "text_bytes": 283
+      }
+    ],
+    "steps": [
+      {
+        "after_identity": "sha256:e5087f3e9450d9edcbd3d9230bf249b2a9c3c852f0180907b3a76a16428e30fe",
+        "delta_reference": null,
+        "task_identity": "sha256:e5087f3e9450d9edcbd3d9230bf249b2a9c3c852f0180907b3a76a16428e30fe",
+        "task_reference": null,
+        "test_only_cap_bytes": 512
+      }
+    ],
+    "workflow_calls": 0,
+    "workflow_sizes": {
+      "request_wire_bytes": 0,
+      "response_wire_bytes": 0,
+      "sdk_result_bytes": 0,
+      "structured_bytes": 0,
+      "text_bytes": 0
+    }
+  },
+  "foreign_control": {
+    "arm": "foreign-server",
+    "catalog_identity": "sha256:47378937dbcdf49fb4ddaea9d01217d0989d5dc2dfff2653f0dfaeece8590128",
+    "catalog_names": [
+      "repository_context",
+      "find",
+      "task_evidence",
+      "change_impact",
+      "correlate_evidence",
+      "dependency_codemap",
+      "repository_declarations",
+      "post_change",
+      "repository_intelligence_query",
+      "source_observation",
+      "repository_evidence",
+      "repository_findings",
+      "structural_locality",
+      "navigation_profile",
+      "evidence_comparison"
+    ],
+    "controls": [
+      "foreign-reference"
+    ],
+    "native_file_reads": 0,
+    "rows": [
+      {
+        "arguments": {
+          "changed_paths": [
+            "src/formatting.py"
+          ],
+          "task": "Inspect normalize_value behavior",
+          "view": "agent"
+        },
+        "case": "foreign-reference",
+        "error": "Error executing tool post_change: {\"message\":\"previous task baseline unavailable or mismatched on this server. Supply the original pre-change result_mode=default v5 packet.\",\"reason\":\"stale-or-foreign-evidence\",\"recovery_authority\":\"consumer-owned\",\"schema\":\"hashmarks.mcp-error.v1\"}",
+        "method": "tools/call",
+        "previous_schema": "reference",
+        "request_sha256": "eff43540a5fd165bc62261f2787f71a56bedb00b081ac1ff29047841faf71b3d",
+        "request_wire_bytes": 322,
+        "response_sha256": "da659fd4b47284e9a2c521bf6ee621bbaea036a3c26ae3d9e103b9192478ee58",
+        "response_wire_bytes": 388,
+        "schema": null,
+        "sdk_result_bytes": 377,
+        "status": "error",
+        "structured_bytes": 0,
+        "text_bytes": 283
+      }
+    ],
+    "steps": [],
+    "workflow_calls": 0,
+    "workflow_sizes": {
+      "request_wire_bytes": 0,
+      "response_wire_bytes": 0,
+      "sdk_result_bytes": 0,
+      "structured_bytes": 0,
+      "text_bytes": 0
+    }
+  },
+  "hashmarks": "0.39.1",
+  "host_delivery": "not-measured",
+  "mcp": "2.2.0",
+  "model_tokens": null,
+  "python": "3.11.18",
+  "schema": "hashmarks.mcp-agent-view-qualification.v1"
+}

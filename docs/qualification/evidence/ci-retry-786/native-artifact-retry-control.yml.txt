@@ -1,0 +1,108 @@
+name: Bounded native artifact retry control
+on:
+  push:
+    branches: [dot/issue-786-native-retry-control-20261230]
+permissions:
+  contents: read
+jobs:
+  fast-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      full_shard_artifact_id: ${{ steps.full_shard_artifact.outputs.artifact-id }}
+    steps:
+      - name: Admit one synthetic plan
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          packet = {"run_id": os.environ["GITHUB_RUN_ID"], "candidate_sha": os.environ["GITHUB_SHA"], "admission_attempt": os.environ["GITHUB_RUN_ATTEMPT"], "native_nodeids": ["tests/test_synthetic.py::test_kept"]}
+          packet["plan_identity"] = "sha256:" + hashlib.sha256(json.dumps(packet, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "hashmarks-full-shards.json"
+          path.write_text(json.dumps(packet) + "\n")
+          print("ADMITTED", json.dumps(packet, sort_keys=True))
+          PY
+      - name: Preserve native full-suite membership
+        id: full_shard_artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: hashmarks-full-shards-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/hashmarks-full-shards.json
+          if-no-files-found: error
+          retention-days: 14
+  consumer:
+    needs: [fast-gate]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require admitted full-suite artifact identity
+        shell: bash
+        env:
+          FULL_SHARD_ARTIFACT_ID: ${{ needs.fast-gate.outputs.full_shard_artifact_id }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$FULL_SHARD_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Missing or invalid admitted full-suite artifact ID" >&2
+            exit 2
+          fi
+      - name: Retrieve committed-sha-bound native collection
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          artifact-ids: ${{ needs.fast-gate.outputs.full_shard_artifact_id }}
+          path: ${{ runner.temp }}/full-shard-plan
+          digest-mismatch: error
+      - name: Reject artifact from different run
+        id: foreign
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          artifact-ids: '18273458664'
+          path: ${{ runner.temp }}/foreign
+          digest-mismatch: error
+      - name: Reject missing artifact
+        id: missing
+        continue-on-error: true
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c
+        with:
+          artifact-ids: '1'
+          path: ${{ runner.temp }}/missing
+          digest-mismatch: error
+      - name: Prove immutable original admitted plan and rejected lookups
+        shell: bash
+        env:
+          FOREIGN: ${{ steps.foreign.outcome }}
+          MISSING: ${{ steps.missing.outcome }}
+          FULL_SHARD_ARTIFACT_ID: ${{ needs.fast-gate.outputs.full_shard_artifact_id }}
+        run: |
+          set -euo pipefail
+          test "$FOREIGN" = failure
+          test "$MISSING" = failure
+          python3 - <<'PY'
+          import hashlib, json, os, pathlib
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "full-shard-plan" / "hashmarks-full-shards.json"
+          packet = json.loads(path.read_text())
+          identity = packet.pop("plan_identity")
+          assert identity == "sha256:" + hashlib.sha256(json.dumps(packet, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+          assert packet == {"run_id": os.environ["GITHUB_RUN_ID"], "candidate_sha": os.environ["GITHUB_SHA"], "admission_attempt": "1", "native_nodeids": ["tests/test_synthetic.py::test_kept"]}
+          print("VERIFIED", "artifact", os.environ["FULL_SHARD_ARTIFACT_ID"], "origin-attempt", packet["admission_attempt"], "consumer-attempt", os.environ["GITHUB_RUN_ATTEMPT"], "identity", identity)
+          PY
+      - name: Deliberate first-attempt control rejection
+        shell: bash
+        run: |
+          if [ "$GITHUB_RUN_ATTEMPT" = 1 ]; then
+            echo "::error::Expected synthetic first-attempt rejection; retry this failed job only" >&2
+            exit 42
+          fi
+  convergence:
+    if: always()
+    needs: [fast-gate, consumer]
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Require both proof stages
+        env:
+          FAST_GATE: ${{ needs.fast-gate.result }}
+          CONSUMER: ${{ needs.consumer.result }}
+        run: |
+          test "$FAST_GATE" = success
+          test "$CONSUMER" = success

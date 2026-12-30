@@ -572,3 +572,20 @@ provenance and native MCP interoperability. These qualify the
 unchanged baseline, not a future retention policy. The #790
 correction must repeat the discriminating controls against its actual
 candidate. No product files changed in #782.
+
+### Later integration control (not a timing rerun)
+
+The final serial integration base
+`7767389c7b7c74c2a203939bcb7f9fd3a7ce9324` introduces the independently
+qualified opt-in MCP agent view. No historical #782 measurement,
+producer pin, raw receipt or analyzed summary changes. The measured
+CodeMap and Python AST owner source is unchanged; the MCP transport
+now additionally wraps unchanged native results when explicitly
+asked. The independent [integration smoke](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-integration-782.py.txt)
+exercised actual installed CLI and official SDK stdio on an authored
+ambiguous fixture. All normal full, decoded initial, agent-envelope
+native full/initial, source identity and next-reference comparisons
+passed. [Receipt](https://github.com/Hugloss/Hashmarks/blob/main/docs/qualification/evidence/task-evidence-owner-work-782/integration-smoke.json)
+records this independent control and the 96 affected test passes.
+This is integration qualification only, not a latency or agent-token
+measurement and not an implementation of #790.

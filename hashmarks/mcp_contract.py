@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, cast
 
@@ -32,6 +33,14 @@ if TYPE_CHECKING:
 
 MCP_CONTRACT_SCHEMA = "hashmarks.mcp-contract.v1"
 MCP_PROJECTION_SCHEMA = "hashmarks.mcp-projection.v1"
+MCP_AGENT_VIEW_SCHEMA = "hashmarks.mcp-agent-view.v1"
+MCP_TASK_VIEWS = ("normal", "first_look", "source", "agent")
+MCP_POST_CHANGE_VIEWS = ("normal", "changes", "agent")
+MCP_AGENT_VIEW_HELP = (
+    f"agent wraps the unchanged native result in {MCP_AGENT_VIEW_SCHEMA}; bounded qualified locators "
+    "and exact next_reference (or null) are readable in structuredContent; pass next_reference "
+    "unchanged as previous_evidence on the same server"
+)
 MCP_ERROR_SCHEMA = "hashmarks.mcp-error.v1"
 MCP_ERROR_REASONS = (
     "invalid-request",
@@ -56,7 +65,9 @@ MCP_SERVER_INSTRUCTIONS = (
     f"{TASK_MODE_HELP} Task inputs use token_budget for the {TASK_BUDGET_HELP}, "
     f"per_role for the {TASK_ROLE_HELP} and limit for the {TASK_LIMIT_HELP}. "
     f"The presentation option can {PRESENTATION_HELP}. "
-    "view=first_look shortens text only to qualified locators. Use view=source (forces result_mode=default) "
+    "view=first_look shortens text only to qualified locators. "
+    f"For task_evidence and post_change, view={MCP_AGENT_VIEW_HELP}. "
+    "Use view=source (forces result_mode=default) "
     "for admitted source and structural_locality view=calls (forces default) for direct calls. Request "
     "result_mode=default only when the complete v5 packet is needed. task_evidence can "
     "separate supporting retrieval from ownership "
@@ -101,6 +112,14 @@ class McpToolContract:
             )
 
     @property
+    def views(self) -> tuple[str, ...]:
+        if self.operation == "task_evidence":
+            return MCP_TASK_VIEWS
+        if self.operation == "post_change":
+            return MCP_POST_CHANGE_VIEWS
+        return ()
+
+    @property
     def default_presentation(self) -> str:
         return (
             "compact" if self.operation == "repository_intelligence_query" else "none"
@@ -131,11 +150,19 @@ class McpToolContract:
         return operation_schema(self.operation, self.default_response_mode)
 
     def response_schema_for_mode(
-        self, result_mode: str | None = None, *, presentation: str = "none"
+        self,
+        result_mode: str | None = None,
+        *,
+        presentation: str = "none",
+        view: str = "normal",
     ) -> str:
         validate_presentation(presentation)
         mode = self.default_response_mode if result_mode is None else result_mode
         native = operation_schema(self.operation, mode)
+        if view == "agent":
+            if view not in self.views:
+                raise ValueError(f"agent view unavailable for {self.operation}")
+            return MCP_AGENT_VIEW_SCHEMA
         return native if presentation == "none" else self.presentation_response_schema
 
     def validate_response(
@@ -144,12 +171,15 @@ class McpToolContract:
         *,
         result_mode: str | None = None,
         presentation: str | None = None,
+        view: str = "normal",
     ) -> dict[str, object]:
         selected = (
             self.default_presentation
             if presentation is None
             else validate_presentation(presentation)
         )
+        if view == "agent":
+            return _validate_agent_view(self, value, result_mode)
         mode = self.default_response_mode if result_mode is None else result_mode
         if selected == "none":
             result = validate_operation_response(self.operation, value, mode=mode)
@@ -186,6 +216,92 @@ class McpToolContract:
         _validate_projection(result, native, selected)
 
         return result
+
+
+def _agent_projection(operation: str, native: dict[str, object]) -> dict[str, object]:
+    from .evidence_inspection import post_change_view, task_first_look
+
+    if operation == "task_evidence":
+        return task_first_look(native)
+    if operation == "post_change":
+        return post_change_view(native)
+    raise RuntimeError(f"agent view unavailable for {operation}")
+
+
+def _agent_reference(identity: str, retained: str | None) -> dict[str, str] | None:
+    if retained is None:
+        return None
+    if retained != identity:
+        raise RuntimeError("agent view retained identity drift")
+    return {"source_evidence_identity": retained}
+
+
+def agent_view_response(
+    contract: McpToolContract,
+    native: dict[str, object],
+    *,
+    identity: str,
+    retained_identity: str | None,
+    result_mode: str | None = None,
+) -> dict[str, object]:
+    """Opt-in transport envelope; the native result is not reinterpreted."""
+    mode = contract.default_response_mode if result_mode is None else result_mode
+    result = {
+        "schema": MCP_AGENT_VIEW_SCHEMA,
+        "operation": contract.operation,
+        "result_mode": mode,
+        "result": native,
+        "view": _agent_projection(contract.operation, native),
+        "source_evidence_identity": identity,
+        "next_reference": _agent_reference(identity, retained_identity),
+    }
+    return contract.validate_response(result, result_mode=mode, view="agent")
+
+
+def _validate_agent_view(
+    contract: McpToolContract, value: object, result_mode: str | None
+) -> dict[str, object]:
+    mode = contract.default_response_mode if result_mode is None else result_mode
+    if "agent" not in contract.views or not isinstance(value, dict):
+        raise RuntimeError("agent view envelope schema or operation drift")
+    if (
+        set(value)
+        != {
+            "schema",
+            "operation",
+            "result_mode",
+            "result",
+            "view",
+            "source_evidence_identity",
+            "next_reference",
+        }
+        or value["schema"] != MCP_AGENT_VIEW_SCHEMA
+        or value["operation"] != contract.operation
+        or value["result_mode"] != mode
+    ):
+        raise RuntimeError("agent view envelope schema or operation drift")
+    native = contract.validate_response(
+        value["result"], result_mode=mode, presentation="none"
+    )
+    projection = _agent_projection(contract.operation, native)
+    if value["view"] != projection:
+        raise RuntimeError("agent view projection drift")
+    identity = value["source_evidence_identity"]
+    if (
+        not isinstance(identity, str)
+        or re.fullmatch(r"sha256:[0-9a-f]{64}", identity) is None
+    ):
+        raise RuntimeError("agent view source identity invalid")
+    if (
+        contract.operation == "task_evidence"
+        and projection.get("source_evidence_identity") != identity
+    ):
+        raise RuntimeError("agent view source identity drift")
+    # The after-packet identity isn't a delta field. It comes from the same
+    # server observation as the delta and is usable only through retention.
+    if value["next_reference"] not in (None, {"source_evidence_identity": identity}):
+        raise RuntimeError("agent view next reference drift")
+    return value
 
 
 def _validate_projection(
@@ -225,7 +341,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "task_evidence",
         operation_description("task_evidence")
-        + " Default initial. view=first_look. result_mode=default for full v5.",
+        + " Default initial. view=agent locators/ref. result_mode=default full v5.",
         "task_evidence",
         "initial",
     ),
@@ -253,7 +369,7 @@ MCP_TOOL_CONTRACTS = (
     McpToolContract(
         "post_change",
         operation_description("post_change")
-        + " Same server: retained initial packet or {source_evidence_identity}. view=changes shortens text.",
+        + " Same server: retained initial or {source_evidence_identity}. view=agent locators/ref.",
         "post_change",
     ),
     McpToolContract(
@@ -481,10 +597,14 @@ def response_schemas(name: str) -> tuple[str, ...]:
 
 
 def response_schema_for_mode(
-    name: str, result_mode: str | None = None, *, presentation: str = "none"
+    name: str,
+    result_mode: str | None = None,
+    *,
+    presentation: str = "none",
+    view: str = "normal",
 ) -> str:
     return tool_contract(name).response_schema_for_mode(
-        result_mode, presentation=presentation
+        result_mode, presentation=presentation, view=view
     )
 
 
@@ -494,11 +614,13 @@ def validate_tool_response(
     *,
     result_mode: str | None = None,
     presentation: str | None = None,
+    view: str = "normal",
 ) -> dict[str, object]:
     return tool_contract(name).validate_response(
         value,
         result_mode=result_mode,
         presentation=presentation,
+        view=view,
     )
 
 
@@ -553,6 +675,8 @@ def _canonical_tool_input_schema(
     selectors: dict[str, tuple[tuple[str, ...], str | None]] = {
         "presentation": (FORMATS, expected.default_presentation)
     }
+    if expected.views:
+        selectors["view"] = (expected.views, "normal")
     if len(expected.response_modes) > 1:
         selectors["result_mode"] = (
             expected.response_modes,
@@ -641,6 +765,17 @@ def _qualified_tool(
         "operation": expected.operation,
         "response_schemas": list(expected.response_schemas),
         "response_modes": operation_modes(expected.operation),
+        **(
+            {
+                "views": {
+                    "choices": list(expected.views),
+                    "default": "normal",
+                    "agent_response_schema": MCP_AGENT_VIEW_SCHEMA,
+                }
+            }
+            if expected.views
+            else {}
+        ),
         "presentation": {
             "formats": list(FORMATS),
             "default": expected.default_presentation,

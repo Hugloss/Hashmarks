@@ -64,6 +64,7 @@ jobs:
     name: Relevant pytest and full-suite admission
     outputs:
       full_sharded: ${{ steps.admission.outputs.mode == 'full' && steps.full_membership.outcome == 'success' }}
+      full_shard_artifact_id: ${{ steps.full_shard_artifact.outputs.artifact-id }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -119,6 +120,7 @@ jobs:
           uv run --frozen --offline --no-sync --group test python scripts/ci_full_shards.py plan \
             --manifest "$RUNNER_TEMP/hashmarks-full-shards.json"
       - name: Preserve native full-suite membership
+        id: full_shard_artifact
         if: steps.full_membership.outcome == 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
@@ -163,11 +165,22 @@ jobs:
       - run: uv python install 3.11
       - name: Materialize exact locked native test environment
         run: uv sync --frozen --group test --extra mcp --python 3.11
+      - name: Require admitted full-suite artifact identity
+        shell: bash
+        env:
+          FULL_SHARD_ARTIFACT_ID: ${{ needs.fast-gate.outputs.full_shard_artifact_id }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$FULL_SHARD_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::Missing or invalid admitted full-suite artifact ID" >&2
+            exit 2
+          fi
       - name: Retrieve committed-sha-bound native collection
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
-          name: hashmarks-full-shards-${{ github.run_id }}-${{ github.run_attempt }}
+          artifact-ids: ${{ needs.fast-gate.outputs.full_shard_artifact_id }}
           path: ${{ runner.temp }}/full-shard-plan
+          digest-mismatch: error
       - name: Recheck all native collected tests and emit bounded shard members
         shell: bash
         env:

@@ -1,0 +1,39 @@
+{
+  "baseline_and_failed_head_fixture_sha256": "059f019c03ff3db2c2d29edd357c17481c10aa2e99522eb2a4f987c2fc19a989",
+  "baseline_commit": "551a3c9b2b6f1544b4074dad8c2fefbafe7edcce",
+  "ci_failed_head": "0582bddb1c5a553051c1862949796d8b0839f949",
+  "ci_failed_job": 163573466354,
+  "ci_failed_job_name": "Native full pytest shard 2 / 4",
+  "ci_other_jobs": "Both gates and other three shards passed; convergence failed. No rerun of stale head.",
+  "ci_run": 52840641787,
+  "corrected_fixture_sha256": "082cfba4b115db8ca14fcea083bfbf7a38be48a3ca9a0a8a67a5f7256469c879",
+  "correction": "Only current-contract synthetic test fixture updated to include shared contract.views enum and unchanged normal default. Actual host gate and product catalog validation untouched; old pinned observations and numerical receipts untouched. Eight negative controls deliberately omit selector, omit agent choice, change default and make view required, independently on task_evidence and post_change.",
+  "historical_receipts": "Current host qualification uses installed native catalog/contract summary; no requalification of old pinned receipt, and all old evidence bytes unchanged.",
+  "original_raw_evidence_subtree_before_addendum": "acd933ba66e660d8a1e787e688b506139e533e2c",
+  "production_and_existing_receipts_changed": false,
+  "production_subtree_unchanged": "d90321b4427c00fa8d0960489da0dbec1bca2e21",
+  "reproduction": {
+    "base_result": "2 passed in 0.48s",
+    "cause": "Current synthetic _input_schema fixture omitted view. The split-brain test failed too early on catalog schema validation rather than reaching its intentional version conflict.",
+    "exception": "HostGateError: Hashmarks MCP task_evidence view schema is unavailable",
+    "failed_head_result": "2 failed in 0.56s",
+    "same_fixture_tests": [
+      "test_handoff_receipt_preserves_external_tunnel_authority",
+      "test_handoff_rejects_cli_mcp_version_split_brain"
+    ]
+  },
+  "schema": "hashmarks.mcp-agent-view-host-fixture-correction.v1",
+  "verification": {
+    "affected_pyright": "0 errors, 0 warnings, 0 informations",
+    "all_host_catalog_native_transport_docs_sdist_ring": "263 passed in 57.08s; final typed assertion helper change also independently replayed full host handoff file",
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "exact_final_host_handoff_file": "18 passed in 3.33s (including actual installed stdio handoff)",
+    "full_ty": "pass",
+    "make_agent_preflight": "pass; 1318 clean; zero hygiene/complexity/debt",
+    "mcp": "2.2.0",
+    "python": "3.11.18"
+  }
+}

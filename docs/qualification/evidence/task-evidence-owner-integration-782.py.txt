@@ -1,0 +1,34 @@
+import os,sys,pathlib,subprocess,json,asyncio
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+from hashmarks.codemap.task_evidence_initial import decode_initial_packet
+p=pathlib.Path(sys.argv[1]).resolve();base=pathlib.Path(sys.argv[2]).resolve()
+root=base/"repo";state=base/"state";root.mkdir(parents=True,exist_ok=False)
+(root/"src").mkdir();(root/"tests").mkdir()
+for module in ("formatting","formatting_other"):
+ (root/"src"/f"{module}.py").write_text("def normalize_value(value):\n    return value.strip()\n")
+ (root/"tests"/f"test_{module}.py").write_text(f"from src.{module} import normalize_value\n\ndef test_normalize_value():\n    assert normalize_value(' a ')=='a'\n")
+subprocess.run(["git","-C",str(root),"init","-q"],check=True)
+subprocess.run(["git","-C",str(root),"add","."],check=True)
+subprocess.run(["git","-C",str(root),"-c","user.name=fixture","-c","user.email=fixture@example.invalid","commit","-qm","fixture"],check=True)
+env={**os.environ,"HOME":str(base),"USERPROFILE":str(base),"XDG_CACHE_HOME":str(base/"cache"),"LOCALAPPDATA":str(base/"cache"),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+exe=p/".venv/bin/hashmarks";native=["--workspace",str(root),"--state-dir",str(state),"--timeout","120"]
+task="normalize formatting value"
+def cli(mode):
+ q=subprocess.run([str(exe),*native,"task-evidence",task,"--limit","20","--per-role","3","--budget","1536","--result-mode",mode],env=env,capture_output=True,check=True)
+ return json.loads(q.stdout)
+full=cli("default");initial=cli("initial")
+async def run():
+ async with stdio_client(StdioServerParameters(command=str(exe),args=[*native,"mcp"],env=env)) as (read,write),ClientSession(read,write) as client:
+  await client.initialize();assert "task_evidence" in {x.name for x in (await client.list_tools()).tools}
+  opts={"task":task,"limit":20,"per_role":3,"token_budget":1536}
+  async def call(args):
+   reply=await client.call_tool("task_evidence",args);assert not reply.is_error and reply.structured_content is not None
+   return reply.structured_content
+  sdk_i=await call(opts);sdk_f=await call({**opts,"result_mode":"default"});agent_i=await call({**opts,"view":"agent"});agent_f=await call({**opts,"view":"agent","result_mode":"default"})
+  assert full==sdk_f==agent_f["result"]
+  assert decode_initial_packet(initial)==decode_initial_packet(sdk_i)==decode_initial_packet(agent_i["result"])
+  assert sdk_i==agent_i["result"]
+  assert agent_i["source_evidence_identity"]==full["evidence_packet_identity"]==agent_f["source_evidence_identity"]
+  print(json.dumps({"normal_full_exact":True,"decoded_initial_exact":True,"agent_wraps_native_full_and_initial":True,"source_identity_exact":True,"native_ownership":full["ownership"]["status"],"next_reference_equal":agent_i["next_reference"]==agent_f["next_reference"],"schemas":[sdk_i["schema"],sdk_f["schema"],agent_i["schema"]]}))
+asyncio.run(run())

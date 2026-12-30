@@ -1,0 +1,24 @@
+{
+  "affinity": [
+    6,
+    7
+  ],
+  "agent_wraps_native_full_and_initial": true,
+  "base": "7767389c7b7c74c2a203939bcb7f9fd3a7ce9324",
+  "base_tree": "6377a6687f7e1fe550bf72ead792499295874a16",
+  "decoded_initial_exact": true,
+  "driver_sha256": "2779c2ffa131f9a6eb6e09cbbc2aad8da737864c2b975530a235bd3f11aef6af",
+  "measurement_rerun": false,
+  "native_ownership": "ambiguous",
+  "next_reference_equal": true,
+  "normal_full_exact": true,
+  "python": "3.11.18",
+  "qualification_candidate_tree": "6eb67f948d52b47b4aec30326cc755b83f2c6407",
+  "schemas": [
+    "hashmarks.task-evidence-initial.v2",
+    "hashmarks.task-evidence.v5",
+    "hashmarks.mcp-agent-view.v1"
+  ],
+  "scoped_tests": 96,
+  "source_identity_exact": true
+}
