@@ -33,9 +33,12 @@ for the measurement required before a structural change.
 repository commands. `hashmarks/codemap/` implements indexing and queries.
 
 - Read a known path directly. To locate an exact symbol, try `hashmarks find git_overlay_paths`.
-- For an unknown owner, try `hashmarks task-evidence "why is Git status missing?" --result-mode initial` or MCP `task_evidence` with that question.
+- For an unknown owner, try `hashmarks task-evidence "why is Git status missing?" --result-mode initial --presentation text` or MCP `task_evidence` with that question.
 - Use `make init` for setup. Check the affected behavior with focused tests or
-  `make dev-check-batch DEV_BATCH=N`. See the formatting guidance for handoff.
+  `make dev-check-batch DEV_BATCH=N`.
+- At handoff run `make agent-preflight` once when lint tooling is available;
+  use `make agent-finish` only as needed for an earlier formatting pass. See
+  [Formatting and text hygiene](#formatting-and-text-hygiene) for the fallback.
 
 ## Protect private repositories when working in public
 

@@ -126,8 +126,11 @@ structured content when both are delivered.
 Task evidence now supports an explicit `initial` result mode:
 
 ```sh
-hashmarks task-evidence 'Describe the repository question' --result-mode initial
+hashmarks task-evidence 'Describe the repository question' --result-mode initial --presentation text
 ```
+
+Read the CLI text in `presentation.text`; the original encoded packet remains
+in `result`. For raw transport captures, omit the presentation.
 
 The API and MCP accept `result_mode="initial"` as well. Omitted CLI and
 Python library modes remain full `hashmarks.task-evidence.v5`; the registered
