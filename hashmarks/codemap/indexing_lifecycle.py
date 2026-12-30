@@ -6,7 +6,6 @@ import json
 import sqlite3
 import time
 from bisect import bisect_left
-from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -36,13 +35,17 @@ from .model import (
 )
 from .parsers import (
     artifact_key_for,
-    classify_parse_error,
     matches_artifact_key,
     parse_source,
     parser_configuration_identity,
 )
 from .python_import_roots import PythonImportRoots, observe_python_import_roots
-from .reconciliation_costs import current_reconciliation_costs
+from .reconciliation_costs import (
+    current_reconciliation_costs,
+    index_economics,
+    index_reconciliation_span,
+    observe_index_reconciliation,
+)
 from .repository_file_discovery import (
     DirectoryStamps,
     DiscoveryCounts,
@@ -402,30 +405,40 @@ class RepositoryIndex(IndexWatchMixin):
     def _parse_or_reuse(
         self, rel: str, path: Path, language: str, digest_hash: str
     ) -> tuple[ParsedArtifact, bool]:
-        key = artifact_key_for(
-            digest_hash, language, range_provider=self.range_provider, path=rel
-        )
-        cached = self.artifacts.get(key)
-        if cached is not None and matches_artifact_key(cached.binding(), key, path=rel):
-            return cached, True
-        raw, observed = self.file_store.read_bytes_stable(path)
-        if observed.hash != digest_hash:
+        with index_reconciliation_span("artifact_lookup"):
             key = artifact_key_for(
-                observed.hash, language, range_provider=self.range_provider, path=rel
+                digest_hash, language, range_provider=self.range_provider, path=rel
             )
             cached = self.artifacts.get(key)
             if cached is not None and matches_artifact_key(
                 cached.binding(), key, path=rel
             ):
                 return cached, True
-        artifact = parse_source(
-            raw,
-            file_digest=observed.hash,
-            language=language,
-            path=rel,
-            range_provider=self.range_provider,
-        )
-        self.artifacts.put(artifact)
+        with index_reconciliation_span("source_read"):
+            raw, observed = self.file_store.read_bytes_stable(path)
+        if observed.hash != digest_hash:
+            with index_reconciliation_span("artifact_lookup"):
+                key = artifact_key_for(
+                    observed.hash,
+                    language,
+                    range_provider=self.range_provider,
+                    path=rel,
+                )
+                cached = self.artifacts.get(key)
+                if cached is not None and matches_artifact_key(
+                    cached.binding(), key, path=rel
+                ):
+                    return cached, True
+        with index_reconciliation_span("parse"):
+            artifact = parse_source(
+                raw,
+                file_digest=observed.hash,
+                language=language,
+                path=rel,
+                range_provider=self.range_provider,
+            )
+        with index_reconciliation_span("artifact_write"):
+            self.artifacts.put(artifact)
         return artifact, False
 
     def _discover_subtree(self, rel: str) -> list[_DiscoveredFile]:
@@ -530,14 +543,6 @@ class RepositoryIndex(IndexWatchMixin):
             ),
         }
 
-    def _workspace_map_bytes(self) -> int:
-        total = 0
-        for suffix in ("", "-wal"):
-            path = Path(str(self.store.db_path) + suffix)
-            with contextlib.suppress(OSError):
-                total += int(path.stat().st_size)
-        return total
-
     def _sync_remove_stale_paths(
         self,
         *,
@@ -597,52 +602,14 @@ class RepositoryIndex(IndexWatchMixin):
         state: _SyncIndexState,
     ) -> dict[str, object]:
         """Describe measured indexing economics without choosing execution policy."""
-        store_stats = self.store.economics_counts_by_surface()
-        # The economics count covers the current map, including unchanged rows.
-        causes: Counter[str] = Counter()
-        if store_stats["parse_errors"]:
-            for error, count in self.store.parse_error_counts().items():
-                causes[classify_parse_error(error)] += count
-        workspace_map_bytes = self._workspace_map_bytes()
-        surface_economics = store_stats["surfaces"]
-        return {
-            "schema": "hashmarks.codemap-index-economics.v1",
-            "cache_state": cache_state,
-            "seconds": elapsed,
-            "phase_seconds": {
-                "discovery": discovery.seconds,
-                "digest_batches": state.digest_seconds,
-                "reuse_rows": state.reuse_row_seconds,
-                "file_reconciliation": state.reconciliation_seconds,
-            },
-            "digest_batches": {
-                "attempted": state.digest_batches,
-                "failed": state.failed_digest_batches,
-                "fallback_files": state.digest_fallback_files,
-            },
-            "files_per_second": (len(discovery.files) / elapsed)
-            if elapsed > 0
-            else None,
-            "source_bytes_per_second": (source_bytes / elapsed)
-            if elapsed > 0
-            else None,
-            "source_bytes": source_bytes,
-            "workspace_map_bytes": workspace_map_bytes,
-            "workspace_map_to_source_ratio": (workspace_map_bytes / source_bytes)
-            if source_bytes
-            else None,
-            "lexical_occurrences": store_stats["lexical_occurrences"],
-            "files": store_stats["files"],
-            "parse_errors": store_stats["parse_errors"],
-            "parse_error_causes": dict(sorted(causes.items())),
-            "persistence_batch_files": 32,
-            "persisted_file_writes": state.persisted_file_writes,
-            "surfaces": {
-                key: surface_economics[key] for key in sorted(surface_economics)
-            },
-            "deadline_policy": None,
-            "retry_policy": None,
-        }
+        return index_economics(
+            self.store,
+            cache_state=cache_state,
+            elapsed=elapsed,
+            discovery=discovery,
+            source_bytes=source_bytes,
+            state=state,
+        )
 
     def _sync_discovery(
         self,
@@ -877,20 +844,21 @@ class RepositoryIndex(IndexWatchMixin):
             warnings.append(f"cannot read {item.rel}: {exc}")
             state.skipped += 1
             return
-        derived_update = self.store.set_file(
-            item.rel,
-            artifact,
-            nodes=derive_file_nodes(
+        with index_reconciliation_span("map_projection_write"):
+            derived_update = self.store.set_file(
                 item.rel,
                 artifact,
-                symbol_basis=self._symbol_publication_basis(
-                    item.rel, artifact, existing
+                nodes=derive_file_nodes(
+                    item.rel,
+                    artifact,
+                    symbol_basis=self._symbol_publication_basis(
+                        item.rel, artifact, existing
+                    ),
                 ),
-            ),
-            module_name=module_name,
-            visibility=item.visibility,
-            index_surface=self._index_surface_for_path(item.rel),
-        )
+                module_name=module_name,
+                visibility=item.visibility,
+                index_surface=self._index_surface_for_path(item.rel),
+            )
         # Publication always requires a full artifact, including sibling maps.
         # As before, a parse error carried by a base hit is not a new error.
         from_base = (
@@ -947,7 +915,10 @@ class RepositoryIndex(IndexWatchMixin):
         digested = time.perf_counter()
         reuse_rows = self.store.file_reuse_rows(state.present)
         loaded = time.perf_counter()
-        with self.store.bulk_file_writes(batch_size=32, on_commit=publish_persisted):
+        with (
+            observe_index_reconciliation(state.reconciliation_work_seconds),
+            self.store.bulk_file_writes(batch_size=32, on_commit=publish_persisted),
+        ):
             for item in discovered:
                 self._sync_index_file(
                     item=item,

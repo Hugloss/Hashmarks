@@ -56,6 +56,7 @@ def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
             for key in (
                 "cache_state",
                 "phase_seconds",
+                "file_reconciliation_work_seconds",
                 "digest_batches",
                 "persisted_file_writes",
                 "files_per_second",
@@ -66,6 +67,7 @@ def _index_costs(publication: SyncResult, seconds: float) -> dict[str, object]:
                 "lexical_occurrences",
                 "files",
                 "parse_errors",
+                "parse_error_causes",
                 "surfaces",
                 "persistence_batch_files",
             )
