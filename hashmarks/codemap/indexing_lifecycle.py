@@ -58,7 +58,7 @@ from .watch_continuity import (
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Sequence
+    from collections.abc import Iterable, Iterator, Sequence
 
     from hashmarks.observation import RepositoryObservation
     from hashmarks.store import FileReuseRow
@@ -225,8 +225,6 @@ class RepositoryIndex(IndexWatchMixin):
         self.store = store
         self.file_store = file_store
         self.artifacts = artifacts
-        # A state-local store (including CodeMap.ephemeral) has a private lifetime.
-        self._share_bases = not artifacts.db_path.is_relative_to(self.state_dir)
         self.range_provider = range_provider
         self._observation_source = observation_source
         self._max_index_bytes = int(max_index_bytes)
@@ -402,10 +400,21 @@ class RepositoryIndex(IndexWatchMixin):
                 result.append(item)
         return result, warnings
 
+    @staticmethod
+    @contextlib.contextmanager
+    def _artifact_io() -> Iterator[None]:
+        """Artifact failures are not unreadable source and cannot finish a build."""
+        try:
+            yield
+        except OSError as exc:
+            raise RuntimeError(
+                "CodeMap artifact cache I/O failed; index incomplete"
+            ) from exc
+
     def _parse_or_reuse(
         self, rel: str, path: Path, language: str, digest_hash: str
     ) -> tuple[ParsedArtifact, bool]:
-        with index_reconciliation_span("artifact_lookup"):
+        with index_reconciliation_span("artifact_lookup"), self._artifact_io():
             key = artifact_key_for(
                 digest_hash, language, range_provider=self.range_provider, path=rel
             )
@@ -417,7 +426,7 @@ class RepositoryIndex(IndexWatchMixin):
         with index_reconciliation_span("source_read"):
             raw, observed = self.file_store.read_bytes_stable(path)
         if observed.hash != digest_hash:
-            with index_reconciliation_span("artifact_lookup"):
+            with index_reconciliation_span("artifact_lookup"), self._artifact_io():
                 key = artifact_key_for(
                     observed.hash,
                     language,
@@ -437,7 +446,7 @@ class RepositoryIndex(IndexWatchMixin):
                 path=rel,
                 range_provider=self.range_provider,
             )
-        with index_reconciliation_span("artifact_write"):
+        with index_reconciliation_span("artifact_write"), self._artifact_io():
             self.artifacts.put(artifact)
         return artifact, False
 
@@ -566,6 +575,11 @@ class RepositoryIndex(IndexWatchMixin):
             current_under = _sorted_paths_under(discovered_paths, rel)
             stale_rows.update(self.store.paths_under(rel) - current_under)
         return self.store.delete_paths(stale_rows)
+
+    @property
+    def _share_bases(self) -> bool:
+        # A state-local store (including a permission fallback) is private.
+        return not self.artifacts.db_path.is_relative_to(self.state_dir)
 
     def _sync_write_base_snapshot(
         self,

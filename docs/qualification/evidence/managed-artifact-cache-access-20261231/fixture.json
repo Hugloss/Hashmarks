@@ -1,0 +1,28 @@
+{
+  "files": {
+    "pricing.py": "def live_price(value):\n    return value + 1\n",
+    "tests/test_pricing.py": "from pricing import live_price\n\ndef test_price():\n    assert live_price(1) == 2\n"
+  },
+  "sha256": {
+    "pricing.py": "5430b01fff5aa238f57cb462df5c3e2e396844d617bf4daeac78697d719a1a52",
+    "tests/test_pricing.py": "10f01c823f5e39bde6a0980e0c4462894cd436aa792f8bb840f4b0165d8e825e"
+  },
+  "mutation": "value + 1 -> value + 2",
+  "test_argv": [
+    "python",
+    "-m",
+    "pytest",
+    "-q",
+    "-p",
+    "no:cacheprovider",
+    "tests/test_pricing.py"
+  ],
+  "results": {
+    "original": {
+      "exit": 0
+    },
+    "mutated": {
+      "exit": 1
+    }
+  }
+}
