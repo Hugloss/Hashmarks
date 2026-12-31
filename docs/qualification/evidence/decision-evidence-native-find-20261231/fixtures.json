@@ -1,0 +1,434 @@
+{
+  "same-line": {
+    "captures": [
+      {
+        "documents": [
+          {
+            "occurrences": [
+              {
+                "range": [
+                  1,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Pricing#total().",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  1,
+                  42,
+                  47
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Pricing#total(+1).",
+                "symbolRoles": 1
+              }
+            ],
+            "relativePath": "Pricing.kt"
+          }
+        ],
+        "metadata": {
+          "toolInfo": {
+            "name": "scip-kotlin",
+            "version": "synthetic"
+          }
+        }
+      }
+    ],
+    "files": {
+      "Pricing.kt": "class Pricing {\n    fun total(base: Int): Int = base; fun total(base: Int, shipping: Int): Int = base + shipping\n}\n"
+    }
+  },
+  "separate": {
+    "captures": [
+      {
+        "documents": [
+          {
+            "occurrences": [
+              {
+                "range": [
+                  1,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Pricing#total().",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  2,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Pricing#total(+1).",
+                "symbolRoles": 1
+              }
+            ],
+            "relativePath": "Pricing.kt"
+          }
+        ],
+        "metadata": {
+          "toolInfo": {
+            "name": "scip-kotlin",
+            "version": "synthetic"
+          }
+        }
+      }
+    ],
+    "files": {
+      "Pricing.kt": "class Pricing {\n    fun total(base: Int): Int = base\n    fun total(base: Int, shipping: Int): Int = base + shipping\n}\n"
+    }
+  },
+  "single": {
+    "captures": [
+      {
+        "documents": [
+          {
+            "occurrences": [
+              {
+                "range": [
+                  1,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Pricing#total().",
+                "symbolRoles": 1
+              }
+            ],
+            "relativePath": "Pricing.kt"
+          }
+        ],
+        "metadata": {
+          "toolInfo": {
+            "name": "scip-kotlin",
+            "version": "synthetic"
+          }
+        }
+      }
+    ],
+    "files": {
+      "Pricing.kt": "class Pricing {\n    fun total(base: Int): Int = base\n}\n"
+    }
+  },
+  "stale": {
+    "captures": [
+      {
+        "documents": [
+          {
+            "occurrences": [
+              {
+                "range": [
+                  1,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+0).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  2,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+1).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  3,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+2).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  4,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+3).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  5,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+4).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  6,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+5).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  7,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+6).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  8,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+7).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  9,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+8).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  10,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+9).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  11,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+10).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  12,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+11).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  13,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+12).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  14,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+13).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  15,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+14).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  16,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+15).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  17,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+16).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  18,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+17).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  19,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+18).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  20,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+19).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  21,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+20).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  22,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+21).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  23,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+22).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  24,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+23).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  25,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+24).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  26,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+25).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  27,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+26).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  28,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+27).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  29,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+28).",
+                "symbolRoles": 1
+              },
+              {
+                "range": [
+                  30,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 Old#total(+29).",
+                "symbolRoles": 1
+              }
+            ],
+            "relativePath": "a_stale.kt"
+          }
+        ],
+        "metadata": {
+          "toolInfo": {
+            "name": "scip-kotlin",
+            "version": "old"
+          }
+        }
+      },
+      {
+        "documents": [
+          {
+            "occurrences": [
+              {
+                "range": [
+                  1,
+                  8,
+                  13
+                ],
+                "symbol": "scip-kotlin maven demo 1.0 New#total().",
+                "symbolRoles": 1
+              }
+            ],
+            "relativePath": "z_fresh.kt"
+          }
+        ],
+        "metadata": {
+          "toolInfo": {
+            "name": "scip-kotlin",
+            "version": "fresh"
+          }
+        }
+      }
+    ],
+    "files_after": {
+      "a_stale.kt": "class Old {\n    fun total(p0: Int): Int = 0\n    fun total(p0: Int, p1: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int, p28: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int, p28: Int, p29: Int): Int = 0\n}\n// changed\n",
+      "z_fresh.kt": "class New {\n    fun total(base: Int): Int = base\n}\n"
+    },
+    "files_before": {
+      "a_stale.kt": "class Old {\n    fun total(p0: Int): Int = 0\n    fun total(p0: Int, p1: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int, p28: Int): Int = 0\n    fun total(p0: Int, p1: Int, p2: Int, p3: Int, p4: Int, p5: Int, p6: Int, p7: Int, p8: Int, p9: Int, p10: Int, p11: Int, p12: Int, p13: Int, p14: Int, p15: Int, p16: Int, p17: Int, p18: Int, p19: Int, p20: Int, p21: Int, p22: Int, p23: Int, p24: Int, p25: Int, p26: Int, p27: Int, p28: Int, p29: Int): Int = 0\n}\n",
+      "z_fresh.kt": "class New {\n    fun total(base: Int): Int = base\n}\n"
+    }
+  }
+}

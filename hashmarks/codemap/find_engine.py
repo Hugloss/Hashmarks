@@ -34,6 +34,10 @@ class FindOptions:
 
 FIND_DEFAULT_OPTIONS = FindOptions()
 
+# Indexed symbols already carry occurrence-qualified names. Native definitions
+# have only a display name, so their candidate identity also needs the line.
+_FindCandidateKey = tuple[str, str, str] | tuple[str, str, str, int]
+
 
 @dataclass(frozen=True)
 class _FindContext:
@@ -276,7 +280,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         )
 
     def _find_add_exact_candidates(
-        self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
     ) -> None:
         bound = max(100, ctx.limit * 8)
         exact_bound = min(bound, 1024)
@@ -302,7 +306,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
             candidates[key] = row
 
     def _find_add_lexical_candidates(
-        self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
     ) -> list[dict[str, object]]:
         bound = max(80, ctx.limit * 6)
         if len(ctx.terms) > 16:
@@ -329,7 +333,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
     def _find_lexical_symbol_candidates(
         self,
         ctx: _FindContext,
-        candidates: dict[tuple[str, str, str], dict],
+        candidates: dict[_FindCandidateKey, dict],
         lexical_files: Sequence[dict],
         match_by_path: Mapping[str, int],
     ) -> list[dict[str, object]]:
@@ -380,7 +384,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         return False
 
     def _find_add_path_candidates(  # noqa: C901
-        self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
     ) -> None:
         if ctx.route.path_lookup:
             bound = max(50, ctx.limit * 4)
@@ -410,20 +414,29 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         for term in (ctx.query, *ctx.raw_words):
             if term.strip():
                 bound = max(30, ctx.limit * 3)
-                selected = self.native._fresh_native_definitions(term, limit=bound)
-                if len(selected) >= bound:
+                selected, reached_bound = self.native._fresh_native_definitions(
+                    term, limit=bound
+                )
+                if reached_bound:
                     ctx.bound_reasons.add("find-native-definition-limit")
                 rows.extend(selected)
-        return list(
-            {
-                (
-                    str(row.get("path") or ""),
-                    str(row.get("display_name") or ""),
-                    int(row.get("line") or 0),
-                ): row
-                for row in rows
-            }.values()
-        )
+        by_locator: dict[tuple[str, str, int], dict] = {}
+        for row in rows:
+            key = (
+                str(row.get("path") or ""),
+                str(row.get("display_name") or ""),
+                int(row.get("line") or 0),
+            )
+            previous = by_locator.get(key)
+            if previous is not None and (
+                previous.get("symbol"),
+                previous.get("end_line"),
+            ) != (row.get("symbol"), row.get("end_line")):
+                # The public find locator is line-based. Distinct producer
+                # definitions at that locator cannot support a unique claim.
+                ctx.bound_reasons.add("find-native-definition-locator-collision")
+            by_locator[key] = row
+        return list(by_locator.values())
 
     @staticmethod
     def _find_native_candidate(
@@ -443,7 +456,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         }
 
     def _find_add_native_candidates(
-        self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
     ) -> None:
         if not ctx.route.native_definitions:
             return
@@ -454,13 +467,13 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
             if mapped is None:
                 continue
             display = str(row["display_name"])
-            candidates[(str(row["path"]), display, "native-definition")] = (
-                self._find_native_candidate(row, mapped)
-            )
+            candidates[
+                (str(row["path"]), display, "native-definition", int(row["line"]))
+            ] = self._find_native_candidate(row, mapped)
 
     @staticmethod
     def _find_symbol_seed_rows(
-        candidates: Mapping[tuple[str, str, str], dict],
+        candidates: Mapping[_FindCandidateKey, dict],
         bridge_rows: Sequence[dict[str, object]],
     ) -> list[dict]:
         seed_by_identity: dict[tuple[str, str], dict] = {}
@@ -485,7 +498,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
     def _find_caller_seed_names(
         self,
         ctx: _FindContext,
-        candidates: Mapping[tuple[str, str, str], dict],
+        candidates: Mapping[_FindCandidateKey, dict],
         bridge_rows: Sequence[dict[str, object]],
     ) -> list[str]:
         seed_rows = self._find_symbol_seed_rows(candidates, bridge_rows)
@@ -513,7 +526,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
     def _find_add_caller_candidates(
         self,
         ctx: _FindContext,
-        candidates: dict[tuple[str, str, str], dict],
+        candidates: dict[_FindCandidateKey, dict],
         bridge_rows: Sequence[dict[str, object]],
     ) -> None:
         if not ctx.route.caller_expansion:
@@ -530,7 +543,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
 
     @staticmethod
     def _find_merge_caller_seed(
-        candidates: dict[tuple[str, str, str], dict],
+        candidates: dict[_FindCandidateKey, dict],
         refs: Sequence[Mapping[str, object]],
         caller_files: Mapping[str, Mapping[str, object]],
     ) -> None:
@@ -551,7 +564,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
 
     @staticmethod
     def _find_exact_semantic_seeds(
-        candidates: Mapping[tuple[str, str, str], dict], term_set: set[str]
+        candidates: Mapping[_FindCandidateKey, dict], term_set: set[str]
     ) -> list[dict]:
         seeds: list[dict] = []
         for row in candidates.values():
@@ -574,7 +587,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         return keys
 
     def _find_semantic_seed_keys(
-        self, ctx: _FindContext, candidates: Mapping[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: Mapping[_FindCandidateKey, dict]
     ) -> list[tuple[str, str]]:
         seeds = self._find_exact_semantic_seeds(candidates, set(ctx.terms))
         seeds.sort(
@@ -590,7 +603,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         return self._find_seed_keys(seeds, seed_limit)
 
     def _find_add_semantic_candidates(
-        self, ctx: _FindContext, candidates: dict[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: dict[_FindCandidateKey, dict]
     ) -> set[tuple[str, str]]:
         type_kinds = {"return-type", "parameter-type", "inherits", "attribute-type"}
         seed_keys = self._find_semantic_seed_keys(ctx, candidates)
@@ -618,7 +631,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
 
     def _find_merge_semantic_targets(
         self,
-        candidates: dict[tuple[str, str, str], dict],
+        candidates: dict[_FindCandidateKey, dict],
         targets: set[str],
         bound_reasons: set[str],
     ) -> set[tuple[str, str]]:
@@ -676,7 +689,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         )
 
     def _find_rank_candidates(
-        self, ctx: _FindContext, candidates: Mapping[tuple[str, str, str], dict]
+        self, ctx: _FindContext, candidates: Mapping[_FindCandidateKey, dict]
     ) -> list[SearchHit]:
         domain_rows = self._apply_repository_domain_hints(
             tuple(candidates.values()), ctx.route
@@ -839,7 +852,7 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         if not query.strip():
             raise ValueError("query must not be empty")
         ctx = self._find_context(query, limit)
-        candidates: dict[tuple[str, str, str], dict] = {}
+        candidates: dict[_FindCandidateKey, dict] = {}
         self._find_add_exact_candidates(ctx, candidates)
         bridge_rows = self._find_add_lexical_candidates(ctx, candidates)
         self._find_add_path_candidates(ctx, candidates)
