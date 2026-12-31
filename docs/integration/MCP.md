@@ -843,7 +843,12 @@ test sufficiency. The readable initial text (including CLI `task-evidence --plai
 and the structured/compact initial presentations use the same bounded source
 witnesses inside their existing verification candidate rows. Rows without a
 sample are not negative evidence; all remaining native details can be inspected
-through the packet. No new tool or repository read is involved.
+through the packet. No new tool or repository read is involved. For unresolved
+ownership, the readable initial text also labels the existing selected verifier
+separately before candidate rows, with its supplied authority and bounded
+reference locators. A null selected `test_symbol` does not select a test node,
+even if a candidate in that same file names a test. Neither line proves test
+sufficiency or executes the test.
 
 An unresolved first look can show the producer's provisional candidate and
 other declarations with the same name in that file. These locators are lexical

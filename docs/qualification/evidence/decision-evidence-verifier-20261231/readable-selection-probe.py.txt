@@ -1,0 +1,18 @@
+import asyncio,json,os,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+async def main():
+  task=json.loads(Path(sys.argv[1]).read_text())['task']; root=Path(sys.argv[2]); output=Path(sys.argv[3]); exe=sys.argv[4]
+  receipts={}
+  for layout in ('separate','shared'):
+    state=Path(sys.argv[5])/layout
+    params=StdioServerParameters(command=exe,args=['mcp','--workspace',str(root/layout),'--state-dir',str(state),'--tool','task_evidence'],env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'})
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+      async with ClientSession(read,write) as s:
+        await s.initialize(); args={'task':task,'limit':8,'per_role':3,'token_budget':1200}; receipts[layout]={}
+        for view in ('normal','agent'):
+          r=await s.call_tool('task_evidence',{**args,'view':view}); assert not r.is_error,r
+          receipts[layout][view]={'text':r.content[0].text,'structured':r.structured_content}
+  output.write_text(json.dumps(receipts,indent=2)+'\n')
+asyncio.run(main())

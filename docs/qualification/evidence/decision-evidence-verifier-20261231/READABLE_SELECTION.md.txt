@@ -1,0 +1,56 @@
+# Retain the selected verification observation in readable initial text
+
+Replayed the same frozen separate/shared fixtures and task in fixtures.json
+and oracle.json after #809, #810 and #811. The #809 full native result correctly
+retains the file-wide verifier, with test_symbol=null, false selection
+authority and unestablished edit relationship. The independently executed
+mutation in plan-mutation-results.json proves that the unrelated currency
+node does not detect the given shipping bug but the retained test file does.
+No need to rerun that still-valid mutation or reinterpret its coverage.
+
+The actual native readable initial response nevertheless displayed only
+verification candidates. In the shared-file fixture, the only outer exact
+node in that file was `test_currency`, while the retained selected
+verification observation (whole file) was completely hidden. In the
+separate-file fixture both candidate paths were visible, but the selected
+file and its null node were not distinguished. A consumer needed to
+request the full packet or the explicit agent view to see the corrected
+selection and its qualifications. This is a presentation omission, not a
+new verifier selection defect and not a model-use trial.
+
+For unresolved ownership, the existing initial text owner now displays the
+native selected verification observation separately before the candidate
+rows. Preserve the native path, nullable test symbol, supplied selection
+reason and authority/relationship flags, plus up to three existing names or
+via paths per reference list and exact omission counts. Bound inline text
+and escape source-derived strings. No new selection, ranking, observation,
+execution authority or command. The displayed `currency` reference still
+has unestablished edit relationship. The native initial/full packets and
+structured agent view remain unchanged. Resolved-owner text remains unchanged.
+
+| Actual native response | Separate before/after | Shared before/after |
+|---|---:|---:|
+| CLI --plain UTF-8 bytes | 3,215 / 3,653 | 3,154 / 3,636 |
+| CLI full v5 UTF-8 bytes | 19,011 | 16,869 |
+| Native SDK default initial text bytes | 2,504 / 2,942 | 2,443 / 2,925 |
+| Native SDK agent text bytes | 1,742 / 1,742 | 1,692 / 1,692 |
+
+When a consumer otherwise needs the full CLI packet solely to distinguish
+the retained selected file from the exact candidate node, the corrected
+plain response is 83.6% / 81.8% smaller than the prior plain plus full
+response. This is conditional bytes, not actual session tokens or proof of
+consumer behavior. The first message grows by 438 / 482 bytes. The actual
+native agent views match in every field except source evidence identity
+from separately initialized state. Their text size is unchanged. The more
+compact readable agent view remains available on supporting hosts.
+
+Each initial text record has an exact native source pointer; omitted detail
+cannot establish absence. Both new separate/shared regression tests fail
+on unchanged product text and pass after the correction; the three existing
+verifier controls still pass. The final bounded-reference/control-character
+and over-budget record tests pass; 158 affected tests, full ty/Pyright zero
+diagnostics and agent-preflight zero debt. Replay with exact fixtures,
+installed locked producer, and `readable-selection-probe.py.txt ORACLE
+FIXTURE_ROOT OUTPUT EXECUTABLE STATE_ROOT`. Recorded native receipts are
+reversible base64/zlib with exact sizes and SHA-256. No new model call,
+release, issue closure or frozen target change.
