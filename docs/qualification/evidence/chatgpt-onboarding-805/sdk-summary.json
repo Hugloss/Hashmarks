@@ -1,0 +1,67 @@
+[
+  {
+    "name": "find-ambiguous",
+    "tool": "find",
+    "arguments": {
+      "query": "total",
+      "limit": 8
+    },
+    "seconds": 0.11365183400005208,
+    "bytes": 4001,
+    "sha256": "f3fd8b1fcc1d0d751fd30012aeac46865e8a179d43728783b9f855aefb4d7921",
+    "schema": "hashmarks.find.v2"
+  },
+  {
+    "name": "source-alias",
+    "tool": "source_observation",
+    "arguments": {
+      "paths": [
+        "src/api.py"
+      ],
+      "literal": "from src.prices import total as calculate"
+    },
+    "seconds": 0.006342453000002024,
+    "bytes": 4423,
+    "sha256": "4652a0d26d67d00a413fcf060b17b33b3b5c8fd30f0ac6a5d15227314fa4d991",
+    "schema": "hashmarks.source-observation.v1"
+  },
+  {
+    "name": "tests-real",
+    "tool": "tests",
+    "arguments": {
+      "query": "src/prices.py",
+      "max_depth": 2,
+      "limit": 8
+    },
+    "seconds": 0.0040350799999941955,
+    "bytes": 2885,
+    "sha256": "17f6a163ef3b62bd7efab001f9e47e0d621198dff7b04e0547a8d2ab78fdc8c3",
+    "schema": "hashmarks.codemap-test-navigation.v1"
+  },
+  {
+    "name": "tests-decoy",
+    "tool": "tests",
+    "arguments": {
+      "query": "src/legacy.py",
+      "max_depth": 2,
+      "limit": 8
+    },
+    "seconds": 0.0025562200000877056,
+    "bytes": 2283,
+    "sha256": "6380edc14034be7cea27f9f3d43cb348d3351f9a56777b62c0f4f9d13143edff",
+    "schema": "hashmarks.codemap-test-navigation.v1"
+  },
+  {
+    "name": "tests-real-repeat",
+    "tool": "tests",
+    "arguments": {
+      "query": "src/prices.py",
+      "max_depth": 2,
+      "limit": 8
+    },
+    "seconds": 0.0026940309999190504,
+    "bytes": 2885,
+    "sha256": "17f6a163ef3b62bd7efab001f9e47e0d621198dff7b04e0547a8d2ab78fdc8c3",
+    "schema": "hashmarks.codemap-test-navigation.v1"
+  }
+]

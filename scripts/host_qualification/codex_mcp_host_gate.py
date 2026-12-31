@@ -196,6 +196,15 @@ def _gate(args: argparse.Namespace, project_root: Path) -> dict[str, Any]:
         event_log.write_text(result.stdout, encoding="utf-8")
         if result.returncode != 0:
             detail = f"stdout:\n{result.stdout}\nstderr:\n{result.stderr}"
+            if not result.stdout.strip() and (
+                "Error: failed to initialize in-process app-server client: "
+                "Read-only file system (os error 30)" in result.stderr.splitlines()
+            ):
+                raise HostGateEnvironmentBlocked(
+                    "Codex could not initialize its host before emitting any events. "
+                    "Run the unchanged gate in a writable native Codex environment.\n"
+                    f"{detail}"
+                )
             if not args.dangerous_bypass and _looks_like_headless_mcp_approval_block(
                 detail
             ):
@@ -254,7 +263,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = REPOSITORY_ROOT
     receipt_path = Path(args.receipt).resolve()
     try:
         receipt = _gate(args, project_root)

@@ -94,6 +94,24 @@ make mcp-chatgpt-handoff \
   CHATGPT_MCP_WORKSPACE=/absolute/path/to/repository
 ```
 
+The `make` commands run from the Hashmarks source checkout, while
+`CHATGPT_MCP_WORKSPACE` identifies the separate repository to observe.
+A checkout can contain features that have not reached a published release,
+even if the executable reports the same package version. Before choosing
+an optional tool, ask the **exact executable** what it supports:
+
+```bash
+hashmarks --workspace /absolute/path/to/repository doctor --mcp --mcp-tool find --mcp-tool source_observation --mcp-tool tests
+```
+
+For a source-managed installation use `.venv/bin/hashmarks` (on Windows,
+`.venv/Scripts/hashmarks.exe`) from the initialized source checkout.
+The published Linux v0.39.1 binary rejects the optional `tests` choice;
+the source checkout after #802 supports it. A version match alone is not
+capability proof. If a desired tool is not supported, use a qualified source
+checkout, wait for a supporting release, or choose supported tools; do not
+assume the tool was exposed or silently substitute another catalog.
+
 For a standalone Hashmarks binary rather than this source checkout, override the executable and disable source-root binding explicitly:
 
 ```bash
@@ -152,6 +170,24 @@ full/default and legacy selected handoff receipts remain v1. The extra
 catalog qualification occurs once at handoff, not on normal model requests.
 No external tunnel or ChatGPT app is created by this command.
 
+For a task with a known symbol or path, this three-tool selection provides
+bounded lookup, exact source observation and structurally related test paths.
+For behavior whose location is unknown, explicitly include `task_evidence`
+in the selection instead of asking the agent to guess a path. For example:
+
+```bash
+make mcp-chatgpt-handoff \
+  CHATGPT_MCP_WORKSPACE=/absolute/path/to/repository \
+  CHATGPT_MCP_TOOLS='find task_evidence source_observation tests'
+```
+
+These are illustrative caller choices, not a new default or measured host
+preference. When an exact file is already known and its body matters, a
+native read remains appropriate. Test witnesses are evidence, not an
+execution list or test-sufficiency claim. For a qualified before/after
+comparison, also select `post_change` and retain the prior evidence on the
+same server as described below.
+
 The default receipt is `dist/chatgpt-secure-mcp-tunnel-handoff.json`. It binds:
 
 - the canonical workspace;
@@ -184,7 +220,26 @@ tunnel-client run --profile hashmarks-chatgpt
 
 Use the latest OpenAI `tunnel-client` release and the current Secure MCP Tunnel documentation rather than pinning tunnel-client behavior in Hashmarks. Hashmarks never receives or stores the control-plane API key or tunnel ID.
 
-When the target ChatGPT workspace has developer-mode custom-app access, create the app using **Tunnel** and select the OpenAI-managed tunnel. Review the discovered Hashmarks tools before model calls. The tunnel/app/workspace permissions remain OpenAI/organization authority; a successful local Hashmarks handoff does not imply that ChatGPT access has been granted.
+Follow the current [OpenAI custom MCP server instructions](https://help.openai.com/en/articles/12584461-connecting-custom-mcp-servers-in-chatgpt)
+and [Secure MCP Tunnel guide](https://developers.openai.com/api/docs/guides/secure-mcp-tunnels).
+Custom MCP creation is subject to workspace plan and permissions (Business or
+Enterprise/Edu web at the time of this qualification). In the current Plugins
+experience, an authorized creator adds a custom MCP server, chooses **Tunnel**,
+selects the associated tunnel, configures authentication, reviews the risk
+warning, and reviews the discovered tools. A legacy workspace interface may
+differ; follow its current documentation rather than assuming Developer Mode
+is required. Tunnel permissions and workspace app permissions are separate.
+
+Install/select the verified connection in the target chat. Record the actual
+available tool snapshot and select the app for the message being tested;
+a prior message's selection or an installed-but-unseen app is not evidence of
+current model visibility. When changing the local selection, refresh the
+host's tool catalog if supported and qualify the new projection. The tunnel
+does not make the MCP server publicly reachable and is for private
+integration, not public plugin submission. No new HTTP server is implied.
+A live host test remains distinct from the local handoff; neither
+registration nor a successful local call establishes voluntary adoption,
+model preference or improved coding decisions.
 
 For routing benchmarking, do not count a missing Hashmarks app as a tool-selection loss. First capture the host-visible catalog and qualify it with the EvalShot host-neutral gate:
 

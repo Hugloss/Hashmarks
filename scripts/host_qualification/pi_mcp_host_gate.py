@@ -253,7 +253,7 @@ def _parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     args = _parser().parse_args(argv)
-    project_root = Path(__file__).resolve().parents[1]
+    project_root = REPOSITORY_ROOT
     receipt_path = Path(args.receipt).resolve()
     try:
         receipt = _gate(args, project_root)

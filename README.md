@@ -13,6 +13,8 @@ Use Hashmarks with **Claude Code, Codex, OpenCode, Pi**, other stdio MCP clients
 **Works with:** Claude Code · Codex · OpenCode · Pi · stdio MCP clients
 **Use it as:** CLI · Python library · local MCP server
 
+For authorized ChatGPT workspaces, see the [private Secure MCP Tunnel setup](docs/integration/MCP.md#chatgpt-through-secure-mcp-tunnel). The local handoff is qualified; actual ChatGPT host use and preference are not yet established.
+
 Install the standalone CLI + MCP server on Linux x86_64 (including WSL2):
 
 ```bash
@@ -643,6 +645,16 @@ Yes. The standalone Hashmarks executable from GitHub Releases includes the local
 ### Does Hashmarks work with Claude Code, Codex, OpenCode, and Pi?
 
 Yes. Hashmarks provides project-local configuration examples for Claude Code, Codex, OpenCode, and Pi through `pi-mcp-adapter`. Any compatible stdio MCP client can launch `hashmarks --workspace . mcp`.
+
+### Can I develop with Hashmarks in ChatGPT?
+
+Yes, where the workspace authorizes private custom MCP connections, using the
+[existing Secure MCP Tunnel handoff](docs/integration/MCP.md#chatgpt-through-secure-mcp-tunnel).
+This is a read-only evidence tool alongside the coding agent's own reads,
+edits and tests. Verify the exact installed tool catalog before connecting:
+source-checkout features may not yet be included in the published binary even
+when their version strings match. Local SDK qualification is not proof of
+ChatGPT model-visible delivery or improved coding outcomes.
 
 ### Does Hashmarks send my source code to a cloud service?
 
