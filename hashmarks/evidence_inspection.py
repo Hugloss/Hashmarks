@@ -17,6 +17,7 @@ from .codemap.task_evidence_initial import decode_initial_packet, initial_field_
 from .codemap.verification_ownership import verification_qualification
 from .evidence_presentation_task import (
     _task_owner_display_qualified,
+    candidate_reference_samples,
     factor_record_qualifiers,
 )
 from .evidence_presentation_text import encode_record
@@ -117,50 +118,13 @@ def _candidate_reference_view(relevance: Mapping[str, Any]) -> dict[str, object]
     if "candidates_encoding" in relevance:
         rows = decode_initial_collection(rows, relevance["candidates_encoding"])
     shown: list[dict[str, object]] = []
-    for row in rows:
-        bases = row.get("source_candidate_basis", [])
-        if not isinstance(bases, list):
-            continue
-        # Only disclose positive producer-bound reference witnesses here. The
-        # omitted count includes unresolved and other source candidates too.
-        references = [
-            basis
-            for basis in bases
-            if isinstance(basis, Mapping)
-            and (
-                basis.get("direct_reference") is True
-                or basis.get("indirect_reference") is True
-            )
-        ]
-        if not references:
-            continue
+    for index, sample in candidate_reference_samples(rows).items():
+        row = rows[index]
         locator = _locator(row)
         assert locator is not None
         _retain_verification_qualification(row, locator, include_reference_names=False)
-        locator["source_candidate_basis"] = {
-            "shown": [
-                {
-                    key: basis[key]
-                    for key in (
-                        "path",
-                        "symbol",
-                        "scope",
-                        "start_line",
-                        "end_line",
-                        "ownership_authority",
-                        "reference_strength",
-                        "direct_reference",
-                        "indirect_reference",
-                    )
-                    if key in basis
-                }
-                for basis in references[:_DISPLAY_ROWS]
-            ],
-            "omitted": len(bases) - min(len(references), _DISPLAY_ROWS),
-        }
+        locator["source_candidate_basis"] = sample
         shown.append(locator)
-        if len(shown) == _DISPLAY_ROWS:
-            break
     return (
         {
             "candidate_reference_witnesses": shown,

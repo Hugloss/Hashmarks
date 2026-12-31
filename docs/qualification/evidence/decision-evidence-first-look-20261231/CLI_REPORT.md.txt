@@ -1,0 +1,44 @@
+# Readable initial CLI and presentation parity
+
+The same fixture, source and external mutation oracle in REPORT.md.txt were
+replayed after the focused MCP correction. The actual CLI `task-evidence
+'Inspect update_metadata behavior' --plain` still rendered the two candidate
+paths without the source-candidate reference witnesses. This meant a shell
+consumer asking which test refers to which implementation had to request
+full evidence despite the producer already having the facts.
+
+Move the bounded witness projection into the existing initial presentation
+owner and reuse it for first look, text, structured and compact initial
+presentation. Each sample remains attached to its original candidate index;
+source owner, test selection, negative evidence and existing packet identity
+are untouched. No new repository observation, result mode or graph is used.
+All existing candidate rows remain in text, but source-candidate witnesses
+are displayed in at most three candidate rows and up to three positive bases
+per row. A missing sample is not absence. The native packet is unchanged.
+
+Actual installed-source CLI on two cores with the same fixture and state:
+
+| Observation | UTF-8 bytes |
+|---|---:|
+| Prior --plain | 4,057 |
+| Corrected --plain | 4,615 |
+| Native full v5 CLI | 20,889 |
+
+If full detail was needed specifically to find these witnesses, the single
+corrected plain response has 81.5% fewer bytes than the previous plain + full
+responses (4,615 vs 24,946). The first response costs 558 extra bytes; this
+is conditional byte accounting, not an observed model token or adoption
+result. The exact prior and new plain text are retained. The full CLI JSON
+receipt is reversible zlib/base64 with SHA-256. Non-candidate text matched
+except distinct native packet identities across successive observations.
+Existing result identity accounting is unchanged.
+
+The native MCP focused first-look and agent objects from separate fresh
+state matched the preceding correction in every field except the expected
+source evidence identity. Regression tests exercise actual CLI, all three
+initial presentation formats and full/initial first-look parity with both
+2- and 5-source fixtures, ensuring exactly the same per-candidate witness
+samples, exact omission accounting, and unchanged native input. The focused
+suite of 132 tests passed before wider verification. Reproduce with the
+fixture in this directory and the ordinary installed command; do not treat
+plain display as a portable post-change comparison packet.

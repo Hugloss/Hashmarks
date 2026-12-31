@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from copy import deepcopy
 from pathlib import Path
 
@@ -9,7 +10,9 @@ import pytest
 from contract_assertions import assert_object, assert_records
 
 from hashmarks import CodeMap
+from hashmarks.cli import main
 from hashmarks.evidence_inspection import task_first_look
+from hashmarks.evidence_presentation_response import presentation_response
 
 _TASK = "Inspect update_metadata behavior"
 
@@ -109,3 +112,78 @@ def test_first_look_resolved_owner_does_not_add_candidate_details(
     assert relevance["candidate_rows_omitted"] == len(
         full["verification"]["relevance"]["candidates"]
     )
+
+
+@pytest.mark.parametrize("names", [["live", "legacy"], ["a", "b", "c", "d", "e"]])
+def test_readable_initial_surfaces_share_the_first_look_witnesses(
+    tmp_path: Path, names: list[str], capsys: pytest.CaptureFixture[str]
+) -> None:
+    root = tmp_path / "repo"
+    root.mkdir()
+    _fixture(root, names)
+    state = tmp_path / "state"
+    with CodeMap(root, state_dir=state) as cm:
+        cm.index.sync()
+        initial = cm.tasks.evidence(_TASK, result_mode="initial")
+    previous = deepcopy(initial)
+    view = assert_object(task_first_look(initial)["verification_relevance"])
+    expected = {
+        row["path"]: row["source_candidate_basis"]
+        for row in assert_records(view["candidate_reference_witnesses"])
+    }
+    for format_name in ("text", "structured", "compact"):
+        response = presentation_response(
+            "task_evidence", initial, result_mode="initial", format=format_name
+        )
+        assert response["result"] == previous
+        projected = assert_object(response["presentation"])
+        if format_name == "text":
+            lines = str(projected["text"]).splitlines()
+            rows = _text_candidates(lines)
+        else:
+            group = next(
+                row
+                for row in assert_records(projected["groups"])
+                if row["family"] == "verification"
+            )
+            rows = [
+                assert_object(row["details"])
+                for row in assert_records(group["findings"])
+            ]
+        assert _sampled_by_path(rows) == expected
+    assert initial == previous
+    assert (
+        main(
+            [
+                "--workspace",
+                str(root),
+                "--state-dir",
+                str(state),
+                "task-evidence",
+                _TASK,
+                "--plain",
+            ]
+        )
+        == 0
+    )
+    assert (
+        _sampled_by_path(_text_candidates(capsys.readouterr().out.splitlines()))
+        == expected
+    )
+
+
+def _text_candidates(lines: list[str]) -> list[dict[str, object]]:
+    prefix = "Verification candidate: "
+    return [
+        assert_object(json.JSONDecoder().raw_decode(line.removeprefix(prefix))[0])
+        for line in lines
+        if line.startswith(prefix)
+    ]
+
+
+def _sampled_by_path(rows: list[dict[str, object]]) -> dict[object, object]:
+    return {
+        row["path"]: row["source_candidate_basis"]
+        for row in rows
+        if "source_candidate_basis" in row
+    }
