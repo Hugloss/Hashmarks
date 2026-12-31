@@ -220,6 +220,12 @@ The registration launches the exact installed Hashmarks executable as `hashmarks
 
 Claude Code and Pi with `pi-mcp-adapter` can use a project-local `.mcp.json`; Codex uses `.codex/config.toml`. See [`integration/MCP.md`](integration/MCP.md) for the complete read-only tool contract and host configuration. MCP is a repository-intelligence transport; the external agent retains editing, execution, git, reasoning, and orchestration.
 
+For ChatGPT, use the [private custom MCP handoff](integration/MCP.md#chatgpt-through-secure-mcp-tunnel)
+only in an authorized workspace. An exact installed-catalog check distinguishes
+source-checkout features from the current published binary. Known-path reading
+remains native; Hashmarks supplies bounded structural and verification evidence
+when that evidence helps. Local readiness does not establish model-visible use.
+
 To inspect the server manually, run:
 
 ```bash

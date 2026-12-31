@@ -102,3 +102,60 @@ def test_codex_headless_approval_block_detection_is_narrow() -> None:
     assert not codex_gate._looks_like_headless_mcp_approval_block(
         "model authentication failed"
     )
+
+
+@pytest.mark.parametrize(
+    ("stdout", "stderr", "exit_code"),
+    [
+        (
+            "",
+            "Error: failed to initialize in-process app-server client: "
+            "Read-only file system (os error 30)\n",
+            2,
+        ),
+        (
+            '{"type":"thread.started"}\n',
+            "Error: failed to initialize in-process app-server client: "
+            "Read-only file system (os error 30)\n",
+            1,
+        ),
+        ("", "Hashmarks MCP failed: Read-only file system (os error 30)\n", 1),
+    ],
+)
+def test_codex_main_distinguishes_pre_event_host_bootstrap_failure(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    stdout: str,
+    stderr: str,
+    exit_code: int,
+) -> None:
+    monkeypatch.setattr(codex_gate.shutil, "which", lambda _: "synthetic-codex")
+    monkeypatch.setattr(
+        codex_gate,
+        "run",
+        lambda argv, **_: codex_gate.subprocess.CompletedProcess(
+            argv, 0, "codex-version\n", ""
+        ),
+    )
+    monkeypatch.setattr(
+        codex_gate,
+        "build_installed_wheel",
+        lambda **_: (
+            tmp_path / "hashmarks.whl",
+            tmp_path / "python",
+            tmp_path / "hashmarks",
+            {},
+        ),
+    )
+    monkeypatch.setattr(
+        codex_gate.subprocess,
+        "run",
+        lambda argv, **_: codex_gate.subprocess.CompletedProcess(
+            argv, 1, stdout, stderr
+        ),
+    )
+    receipt = tmp_path / "receipt.json"
+    assert codex_gate.main(["--receipt", str(receipt)]) == exit_code
+    result = codex_gate.json.loads(receipt.read_text(encoding="utf-8"))
+    assert result["status"] == ("ENVIRONMENT_BLOCKED" if exit_code == 2 else "FAIL")
+    assert stderr.strip() in result["error"]

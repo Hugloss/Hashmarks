@@ -1,0 +1,78 @@
+# ChatGPT onboarding and real host entry-point repair (#804, #805)
+
+## Qualified local path, not host preference
+
+Base `8e24158899211728df4a30c16b3820b3f963cff0`, source-managed
+Hashmarks 0.39.1, Python 3.13.5, MCP SDK 2.2.0, CPU affinity 0–1.
+The local source was modified; product MCP files were unchanged from base.
+The exact source content identity observed by the handoff, selected native
+catalog and projection, SHA-256 of the full private local receipt, and
+synthetic fixture bytes are retained in `observation.json`. Local absolute
+paths were excluded from that metadata. Five native SDK response bytes are
+retained unchanged with SHA-256 and elapsed seconds in `sdk-summary.json`.
+None is a model-visible response or provider token count.
+
+The actual checksum-verified public Linux standalone v0.39.1 binary,
+release commit `c3e2f4fde2453b376229a483ecf86ed079d407eb`, reported that
+same package version but rejected the optional `tests` tool with exit 2.
+The current source executable's readiness admitted the three-tool
+`find, source_observation, tests` projection, and
+`make mcp-chatgpt-handoff CHATGPT_MCP_TOOLS='find task_evidence source_observation tests'`
+qualified the exact four-tool SDK catalog with the optional-only control.
+The actual same-server follow-up independently initialized and listed the
+same four names. The full catalog still has 15 tools.
+
+## A bounded coding question with an ambiguous name and hidden test relationship
+
+The independently authored synthetic fixture contains two definitions of
+`total`, a production-facing alias `calculate` in `src/api.py`, an alias
+consumer test that never spells `total`, a direct test, and a legacy
+same-name decoy with its own test. Native lookup returned both definitions
+with equal scores, not a unique owner. Native source observation then
+returned the exact alias import at `src/api.py:1`. For the known source
+member `src/prices.py`, native `tests` returned:
+- `tests/test_prices.py` (distance 1).
+- `tests/test_alias.py` (distance 2 through `src/api.py`, both hops qualified
+  indexed unique static imports).
+
+The separately queried `src/legacy.py` returned `tests/test_legacy.py`.
+The literal text of the alias consumer cannot by itself match the word
+`total`; direct reading or ordinary search following the alias can still
+recover the relationship. This is a reason to consider structural evidence
+for navigation, not a proof of agent adoption, superiority, test coverage,
+execution sufficiency, or owner selection. Freshness remained unknown,
+and negative evidence was inadmissible. Repeat test-navigation payload
+remained identical. All measured requests were successful; no model,
+external registration, or test command was used.
+
+Run the fixture with the exact source-managed executable and native
+selected handoff described in `docs/integration/MCP.md`. The requests in
+`sdk-summary.json` are the actual arguments in order. Set the same
+two-core affinity, keep state and process startup separate, use MCP SDK
+stdio initialization and call the listed tools. The captured SDK payload
+sizes and times are individual observations, not comparative performance
+targets.
+
+## Host compatibility gate regression
+
+Actual native Codex CLI 0.172.0-alpha.2 was available, but before the
+correction installed-wheel qualification never reached the host:
+`uv build` ran in `scripts/` rather than the repository root.
+With the existing root declaration used in the three moved host scripts,
+the actual Codex gate built and installed the wheel and reached host
+launch. The process emitted no JSON events: the native in-process
+app-server initialization explicitly reported a read-only filesystem
+(OS error 30). The corrected narrow classifier records this exact
+pre-event failure as ENVIRONMENT_BLOCKED (exit 2); it does not classify
+the error after emitted events or a Hashmarks tool's read-only failure
+as an environment block. No sandbox bypass or auth copy was attempted.
+Claude and Pi were not installed in the qualification environment.
+
+Frozen regression controls through the actual main/build boundary failed
+three times before the root repair; the fixed root passes all three
+including invocation from an unrelated directory. The Codex bootstrap
+classification control failed before its fix, while the two negative
+controls already passed. The focused host/transport/publication check
+passed 39 tests after both changes. Full integration CI is independent.
+Actual live model-visible host use and preference remain open in #803
+(ChatGPT), #778 (Claude), and the independent frozen agent study.
