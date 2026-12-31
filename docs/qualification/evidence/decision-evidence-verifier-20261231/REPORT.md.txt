@@ -114,3 +114,14 @@ qualification are separate. No model calls, held-out evaluation,
 registration, new issue, release, tool-default or ranking-weight change.
 This is direct product and decision-evidence qualification, not evidence
 that ChatGPT voluntarily chooses Hashmarks.
+
+### Initial CI correction
+
+The initial exact PR head had all four full pytest shards green but the
+static gate rejected one new assertion's direct access to an optional
+TypedDict field. Replaced that access with `.get(... ) is False`; absence
+still fails the assertion. This test-only correction does not change the
+product or the native receipts. With the locked Python 3.11.18 environment,
+14 focused tests passed, full ty passed and full Pyright reported zero
+errors, warnings and informations. The initial and final test identities
+and original CI run are retained in qualification.json.

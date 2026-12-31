@@ -486,5 +486,21 @@
         }
       }
     }
+  },
+  "ci_test_typing_correction": {
+    "initial_ci_run": 53010079131,
+    "initial_head": "2d427d21c722061e0f546de03e4d6098558343e6",
+    "failure": "Pyright reportTypedDictNotRequiredAccess on one new regression assertion; all four initial full pytest shards passed.",
+    "change": "Use .get() and retain is False; a missing field still fails the test.",
+    "final_test_sha256": "14410bd9cf64780c39d1f3fe6bfac2442c18db4b96be2b5e4898a39c1c0807a6",
+    "python": "3.11.18",
+    "focused_tests_passed": 14,
+    "ty": "PASS",
+    "pyright": {
+      "errors": 0,
+      "warnings": 0,
+      "informations": 0
+    },
+    "producer_code_unchanged": true
   }
 }

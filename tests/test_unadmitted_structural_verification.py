@@ -69,7 +69,7 @@ def test_unqualified_structural_file_cannot_replace_canonical_test(
     relevance = packet["verification"]["relevance"]
     assert relevance["selection_reason"] == "canonical-verification-without-edit-owner"
     assert relevance["selection_changed"] is False
-    assert relevance["negative_evidence_admissible"] is False
+    assert relevance.get("negative_evidence_admissible") is False
     assert (
         assert_object(relevance["selected"])["path"] == "tests/test_checkout_amount.py"
     )
