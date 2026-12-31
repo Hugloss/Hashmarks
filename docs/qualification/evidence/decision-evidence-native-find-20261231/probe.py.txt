@@ -1,0 +1,149 @@
+"""Model-free native find/source qualification; synthetic repository only."""
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+producer, out = (Path(arg).resolve() for arg in sys.argv[1:3])
+out.mkdir(parents=True, exist_ok=True)
+hm = producer / ".venv/bin/hashmarks"
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1"}
+records = []
+fixture_receipts = {}
+FIRST = "    fun total(base: Int): Int = base"
+SECOND = "    fun total(base: Int, shipping: Int): Int = base + shipping"
+
+
+def write(path, source):
+    path.write_text(source, encoding="utf-8")
+
+
+def capture(path, member, names, version, owner="Pricing"):
+    content = {
+        "metadata": {"toolInfo": {"name": "scip-kotlin", "version": version}},
+        "documents": [{
+            "relativePath": member,
+            "occurrences": [
+                {"range": [line, col, col + 5], "symbol": f"scip-kotlin maven demo 1.0 {owner}#total({suffix}).", "symbolRoles": 1}
+                for line, col, suffix in names
+            ],
+        }],
+    }
+    write(path, json.dumps(content, sort_keys=True))
+    return content
+
+
+def record(name, raw, secs, args, kind):
+    (out / f"{name}.json").write_bytes(raw)
+    records.append({
+        "name": name, "kind": kind, "arguments": args, "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(), "seconds": secs,
+    })
+
+
+def run_cli(repo, state, args, *, label=None):
+    cmd = [str(hm), "--workspace", str(repo), "--state-dir", str(state), *args]
+    start = time.monotonic()
+    p = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, timeout=120)
+    if p.returncode:
+        raise RuntimeError(p.stderr.decode())
+    result = json.loads(p.stdout)
+    if label:
+        safe_args = args if args[:2] != ["map", "import-scip"] else [*args[:2], Path(args[2]).name]
+        record(label, p.stdout, time.monotonic() - start, safe_args, "cli")
+    return result
+
+
+async def sdk(repo, state, case, requests):
+    argv = ["--workspace", str(repo), "--state-dir", str(state), "mcp",
+            "--tool", "find", "--tool", "source_observation"]
+    params = StdioServerParameters(command=str(hm), args=argv, cwd=repo, env=env)
+    with (out / f"{case}-stderr.txt").open("w") as err:
+        async with stdio_client(params, errlog=err) as (read, write_stream):
+            async with ClientSession(read, write_stream, read_timeout_seconds=120) as client:
+                await client.initialize()
+                listing = await client.list_tools()
+                assert [tool.name for tool in listing.tools] == ["find", "source_observation"]
+                for label, tool, args in requests:
+                    start = time.monotonic()
+                    result = await client.call_tool(tool, args, read_timeout_seconds=120)
+                    assert not result.is_error, result
+                    record(f"{case}-{label}-sdk", result.model_dump_json(by_alias=True).encode(),
+                           time.monotonic() - start, {"tool": tool, "arguments": args}, "sdk")
+                    if tool == "find":
+                        cli = json.loads((out / f"{case}-{label}-cli.json").read_bytes())
+                        assert result.structured_content == cli
+                        assert json.loads(result.content[0].text) == cli
+
+
+def fixture_case(root, case):
+    repo = root / "repo"
+    repo.mkdir()
+    state = root / "state"
+    if case == "separate":
+        lines = [FIRST, SECOND]
+    elif case == "same-line":
+        lines = [f"{FIRST}; {SECOND.strip()}"]
+    else:
+        lines = [FIRST]
+    text = "\n".join(["class Pricing {", *lines, "}"]) + "\n"
+    write(repo / "Pricing.kt", text)
+    names = [(1, FIRST.index("total"), "")]
+    if case != "single":
+        names.append((1 if case == "same-line" else 2, lines[-1].rindex("total"), "+1"))
+    meta = capture(root / "index.json", "Pricing.kt", names, "synthetic")
+    run_cli(repo, state, ["map", "sync"])
+    imported = run_cli(repo, state, ["map", "import-scip", str(root / "index.json")], label=f"{case}-import")
+    assert imported["definitions"] == len(names)
+    fixture_receipts[case] = {"files": {"Pricing.kt": text}, "captures": [meta]}
+    requests = []
+    for label, limit in [("wide", 20), ("one", 1)]:
+        run_cli(repo, state, ["find", "total", "--limit", str(limit)], label=f"{case}-{label}-cli")
+        requests.append((label, "find", {"query": "total", "limit": limit}))
+    requests.append(("source", "source_observation", {"paths": ["Pricing.kt"], "literal": "fun total"}))
+    asyncio.run(sdk(repo, state, case, requests))
+
+
+def stale_case(root):
+    repo = root / "repo"
+    repo.mkdir()
+    state = root / "state"
+    stale_lines = [f"    fun total({', '.join(f'p{i}: Int' for i in range(n + 1))}): Int = 0" for n in range(30)]
+    stale = "\n".join(["class Old {", *stale_lines, "}"]) + "\n"
+    fresh = "\n".join(["class New {", FIRST, "}"]) + "\n"
+    write(repo / "a_stale.kt", stale)
+    write(repo / "z_fresh.kt", fresh)
+    old_meta = capture(root / "old.json", "a_stale.kt", [(n+1, 8, f"+{n}") for n in range(30)], "old", "Old")
+    new_meta = capture(root / "fresh.json", "z_fresh.kt", [(1, 8, "")], "fresh", "New")
+    run_cli(repo, state, ["map", "sync"])
+    assert run_cli(repo, state, ["map", "import-scip", str(root / "old.json")], label="stale-import-old")["definitions"] == 30
+    write(repo / "a_stale.kt", stale + "// changed\n")
+    run_cli(repo, state, ["map", "sync", "--path", "a_stale.kt"])
+    assert run_cli(repo, state, ["map", "import-scip", str(root / "fresh.json")], label="stale-import-new")["definitions"] == 1
+    fixture_receipts["stale"] = {"files_before": {"a_stale.kt": stale, "z_fresh.kt": fresh}, "files_after": {"a_stale.kt": stale + "// changed\n", "z_fresh.kt": fresh}, "captures": [old_meta, new_meta]}
+    requests = []
+    for label, limit in [("bounded", 10), ("wide", 20)]:
+        run_cli(repo, state, ["find", "total", "--limit", str(limit)], label=f"stale-{label}-cli")
+        requests.append((label, "find", {"query": "total", "limit": limit}))
+    asyncio.run(sdk(repo, state, "stale", requests))
+
+
+with tempfile.TemporaryDirectory(prefix="native-find-locations-") as tmp:
+    for case in ["separate", "same-line", "single", "stale"]:
+        root = Path(tmp) / case
+        root.mkdir()
+        if case == "stale":
+            stale_case(root)
+        else:
+            fixture_case(root, case)
+write(out / "fixtures.json", json.dumps(fixture_receipts, indent=2, sort_keys=True) + "\n")
+write(out / "measurements.json", json.dumps(records, indent=2) + "\n")
+print(f"{len(records)} actual CLI/SDK receipts")

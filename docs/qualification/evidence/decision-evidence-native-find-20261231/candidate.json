@@ -1,0 +1,350 @@
+[
+  {
+    "name": "separate-import",
+    "kind": "cli",
+    "arguments": [
+      "map",
+      "import-scip",
+      "index.json"
+    ],
+    "bytes": 232,
+    "sha256": "0f17bdfc7c63edde8c25a0833a3432d9c31e7b76cc9dbb5c164545aec55e314f",
+    "seconds": 0.3822186329999795,
+    "utf8": "{\n  \"definitions\": 2,\n  \"producer\": \"scip-kotlin:synthetic\",\n  \"references\": 0,\n  \"schema\": \"hashmarks.scip-import.v1\",\n  \"skipped\": 0,\n  \"unlocated_relationship_claims\": 0,\n  \"unlocated_relationship_omitted\": 0,\n  \"warnings\": []\n}\n"
+  },
+  {
+    "name": "separate-wide-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "20"
+    ],
+    "bytes": 1221,
+    "sha256": "b5e700170446a0c9c190e4c2d11d3f46cb4f0a984e4c68a68e88fdc27df12593",
+    "seconds": 0.3809662070000286,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"complete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 2,\n  \"omissions\": [],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        3,\n        3\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"Pricing.kt\",\n      \"qualname\": null,\n      \"score\": 36.0,\n      \"signature\": null\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": false,\n  \"uniqueness_evidence\": \"not-applicable\"\n}\n"
+  },
+  {
+    "name": "separate-one-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "1"
+    ],
+    "bytes": 807,
+    "sha256": "277d09f22d8bf9fdcec141884ca5e08ec364c049705b43a742a9e3db5c1fd35b",
+    "seconds": 0.38882226400005493,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"bounded-search-omission\",\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"incomplete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [\n    \"find-result-limit\"\n  ],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": true,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "separate-wide-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 20
+      }
+    },
+    "bytes": 2023,
+    "sha256": "bf9ac08e2ebfa8058b5b7f0bc17d607067ba90fee2cb4213bb68d83fb11d3bbe",
+    "seconds": 0.044937979999986055,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[3,3],\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":36.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":false,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"complete\\\",\\\"observed_exact_match_count\\\":2,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-applicable\\\",\\\"omissions\\\":[],\\\"admissibility_reasons\\\":[\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"},{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[3,3],\"evidence_visibility\":\"source\"},{\"path\":\"Pricing.kt\",\"score\":36.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"}],\"truncated\":false,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"complete\",\"observed_exact_match_count\":2,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-applicable\",\"omissions\":[],\"admissibility_reasons\":[\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "separate-one-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 1
+      }
+    },
+    "bytes": 1469,
+    "sha256": "e539e443e44af6611d3bb2923d094663dfb7a5438f9fd301d527d29026e50cbb",
+    "seconds": 0.0051315709999926185,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":true,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"incomplete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[\\\"find-result-limit\\\"],\\\"admissibility_reasons\\\":[\\\"bounded-search-omission\\\",\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"}],\"truncated\":true,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"incomplete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[\"find-result-limit\"],\"admissibility_reasons\":[\"bounded-search-omission\",\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "separate-source-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "source_observation",
+      "arguments": {
+        "paths": [
+          "Pricing.kt"
+        ],
+        "literal": "fun total"
+      }
+    },
+    "bytes": 5183,
+    "sha256": "e68296abcef9b9120fa58a4bdbeec87f830acc787f7ee2286106c8cd4d103cbe",
+    "seconds": 0.00831111700006204,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.source-observation.v1\\\",\\\"member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"observation_scope\\\":\\\"exact-admitted-repository-member\\\",\\\"limits\\\":{\\\"max_bytes\\\":1048576,\\\"results\\\":50},\\\"long_line_threshold\\\":2000,\\\"availability\\\":\\\"observed\\\",\\\"completeness\\\":\\\"complete\\\",\\\"source_shape\\\":{\\\"bytes\\\":118,\\\"physical_lines\\\":4,\\\"lf_terminators\\\":4,\\\"crlf_terminators\\\":0,\\\"final_lf\\\":true,\\\"utf8_bom\\\":false,\\\"maximum_physical_line_bytes\\\":62,\\\"long_line_threshold_bytes\\\":2000,\\\"long_line_count\\\":0,\\\"basis\\\":\\\"stable-canonical-member-bytes\\\"},\\\"literal_query\\\":\\\"fun total\\\",\\\"requested_lines\\\":[],\\\"line_anchors\\\":[],\\\"line_coverage\\\":\\\"not-requested\\\",\\\"occurrences\\\":[{\\\"occurrence_kind\\\":\\\"unknown\\\",\\\"kind_basis\\\":\\\"unknown\\\",\\\"path\\\":\\\"Pricing.kt\\\",\\\"member_revision\\\":\\\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\\\",\\\"line\\\":2,\\\"column\\\":5,\\\"column_unit\\\":\\\"unicode-codepoint\\\",\\\"literal\\\":\\\"fun total\\\",\\\"enclosing_symbol\\\":\\\"Pricing\\\",\\\"symbol_basis\\\":\\\"indexed-containing-range\\\",\\\"evidence_identity\\\":\\\"sha256:16e09285e409f27ed2c822d093c5b5ba05ec9a1d45a185bed674227c63a25a89\\\"},{\\\"occurrence_kind\\\":\\\"unknown\\\",\\\"kind_basis\\\":\\\"unknown\\\",\\\"path\\\":\\\"Pricing.kt\\\",\\\"member_revision\\\":\\\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\\\",\\\"line\\\":3,\\\"column\\\":5,\\\"column_unit\\\":\\\"unicode-codepoint\\\",\\\"literal\\\":\\\"fun total\\\",\\\"enclosing_symbol\\\":\\\"Pricing\\\",\\\"symbol_basis\\\":\\\"indexed-containing-range\\\",\\\"evidence_identity\\\":\\\"sha256:107e99de74eb9b761f60829dd1c2ef38566c2720359fed69a6695624f163e60b\\\"}],\\\"observed_match_count\\\":2,\\\"truncation\\\":\\\"complete\\\",\\\"negative_evidence\\\":\\\"not-admissible\\\",\\\"authority\\\":\\\"repository-evidence-only\\\",\\\"execution_effect\\\":\\\"none\\\",\\\"content\\\":{\\\"schema\\\":\\\"hashmarks.source-content.v1\\\",\\\"source_member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"state\\\":\\\"observed\\\",\\\"kind\\\":\\\"text\\\",\\\"byte_count\\\":118,\\\"media_type\\\":null,\\\"media_type_basis\\\":\\\"not-established\\\",\\\"integrity\\\":\\\"not-validated\\\",\\\"lfs\\\":null,\\\"reason\\\":null,\\\"evidence_identity\\\":\\\"sha256:6f9bfeccb5286877870ce38c3654aef0b15400f986f6b3b2e4a11dace3603b27\\\"},\\\"observation_identity\\\":\\\"sha256:cdf7dbf74f8fe54543c84144f167ad7309326ccd0623b019ed7f43f2ed0059de\\\"}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.source-observation.v1\",\"member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"observation_scope\":\"exact-admitted-repository-member\",\"limits\":{\"max_bytes\":1048576,\"results\":50},\"long_line_threshold\":2000,\"availability\":\"observed\",\"completeness\":\"complete\",\"source_shape\":{\"bytes\":118,\"physical_lines\":4,\"lf_terminators\":4,\"crlf_terminators\":0,\"final_lf\":true,\"utf8_bom\":false,\"maximum_physical_line_bytes\":62,\"long_line_threshold_bytes\":2000,\"long_line_count\":0,\"basis\":\"stable-canonical-member-bytes\"},\"literal_query\":\"fun total\",\"requested_lines\":[],\"line_anchors\":[],\"line_coverage\":\"not-requested\",\"occurrences\":[{\"occurrence_kind\":\"unknown\",\"kind_basis\":\"unknown\",\"path\":\"Pricing.kt\",\"member_revision\":\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\",\"line\":2,\"column\":5,\"column_unit\":\"unicode-codepoint\",\"literal\":\"fun total\",\"enclosing_symbol\":\"Pricing\",\"symbol_basis\":\"indexed-containing-range\",\"evidence_identity\":\"sha256:16e09285e409f27ed2c822d093c5b5ba05ec9a1d45a185bed674227c63a25a89\"},{\"occurrence_kind\":\"unknown\",\"kind_basis\":\"unknown\",\"path\":\"Pricing.kt\",\"member_revision\":\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\",\"line\":3,\"column\":5,\"column_unit\":\"unicode-codepoint\",\"literal\":\"fun total\",\"enclosing_symbol\":\"Pricing\",\"symbol_basis\":\"indexed-containing-range\",\"evidence_identity\":\"sha256:107e99de74eb9b761f60829dd1c2ef38566c2720359fed69a6695624f163e60b\"}],\"observed_match_count\":2,\"truncation\":\"complete\",\"negative_evidence\":\"not-admissible\",\"authority\":\"repository-evidence-only\",\"execution_effect\":\"none\",\"content\":{\"schema\":\"hashmarks.source-content.v1\",\"source_member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"861f8b7b9101aeea3464cc255f3dbbe2295f94e34686f80998dc8129282ee0f7\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"state\":\"observed\",\"kind\":\"text\",\"byte_count\":118,\"media_type\":null,\"media_type_basis\":\"not-established\",\"integrity\":\"not-validated\",\"lfs\":null,\"reason\":null,\"evidence_identity\":\"sha256:6f9bfeccb5286877870ce38c3654aef0b15400f986f6b3b2e4a11dace3603b27\"},\"observation_identity\":\"sha256:cdf7dbf74f8fe54543c84144f167ad7309326ccd0623b019ed7f43f2ed0059de\"},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "same-line-import",
+    "kind": "cli",
+    "arguments": [
+      "map",
+      "import-scip",
+      "index.json"
+    ],
+    "bytes": 232,
+    "sha256": "0f17bdfc7c63edde8c25a0833a3432d9c31e7b76cc9dbb5c164545aec55e314f",
+    "seconds": 0.4184801909999578,
+    "utf8": "{\n  \"definitions\": 2,\n  \"producer\": \"scip-kotlin:synthetic\",\n  \"references\": 0,\n  \"schema\": \"hashmarks.scip-import.v1\",\n  \"skipped\": 0,\n  \"unlocated_relationship_claims\": 0,\n  \"unlocated_relationship_omitted\": 0,\n  \"warnings\": []\n}\n"
+  },
+  {
+    "name": "same-line-wide-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "20"
+    ],
+    "bytes": 1043,
+    "sha256": "20fc0e92bbd0f744a19b866b20859210342ea230ab4da5fc1404fd965cf62338",
+    "seconds": 0.4138258670000141,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"bounded-search-omission\",\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"incomplete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [\n    \"find-native-definition-locator-collision\"\n  ],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"Pricing.kt\",\n      \"qualname\": null,\n      \"score\": 36.0,\n      \"signature\": null\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": false,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "same-line-one-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "1"
+    ],
+    "bytes": 855,
+    "sha256": "ca1abfeaf797dd1c064bb1bf60cbf56e439862bdd3b92eaadd5de6f031899eab",
+    "seconds": 0.4641256050000493,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"bounded-search-omission\",\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"incomplete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [\n    \"find-native-definition-locator-collision\",\n    \"find-result-limit\"\n  ],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": true,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "same-line-wide-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 20
+      }
+    },
+    "bytes": 1815,
+    "sha256": "811fb0d06dbe0b165b89267e978bc10da700ec8627090a193ee7b56650871e4d",
+    "seconds": 0.005384453000033318,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":36.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":false,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"incomplete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[\\\"find-native-definition-locator-collision\\\"],\\\"admissibility_reasons\\\":[\\\"bounded-search-omission\\\",\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"},{\"path\":\"Pricing.kt\",\"score\":36.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"}],\"truncated\":false,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"incomplete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[\"find-native-definition-locator-collision\"],\"admissibility_reasons\":[\"bounded-search-omission\",\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "same-line-one-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 1
+      }
+    },
+    "bytes": 1557,
+    "sha256": "c1d4d54ac0586d60790f93a9bbf25c40bf4ea77bfb7ad6d7bc35d45f90653fad",
+    "seconds": 0.003566645999967477,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":true,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"incomplete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[\\\"find-native-definition-locator-collision\\\",\\\"find-result-limit\\\"],\\\"admissibility_reasons\\\":[\\\"bounded-search-omission\\\",\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"}],\"truncated\":true,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"incomplete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[\"find-native-definition-locator-collision\",\"find-result-limit\"],\"admissibility_reasons\":[\"bounded-search-omission\",\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "same-line-source-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "source_observation",
+      "arguments": {
+        "paths": [
+          "Pricing.kt"
+        ],
+        "literal": "fun total"
+      }
+    },
+    "bytes": 5185,
+    "sha256": "fea3959436d2687f5d3a75dc015407bab64e69ac5cd3b8dbc793023341ea667e",
+    "seconds": 0.004584234000049037,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.source-observation.v1\\\",\\\"member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"observation_scope\\\":\\\"exact-admitted-repository-member\\\",\\\"limits\\\":{\\\"max_bytes\\\":1048576,\\\"results\\\":50},\\\"long_line_threshold\\\":2000,\\\"availability\\\":\\\"observed\\\",\\\"completeness\\\":\\\"complete\\\",\\\"source_shape\\\":{\\\"bytes\\\":115,\\\"physical_lines\\\":3,\\\"lf_terminators\\\":3,\\\"crlf_terminators\\\":0,\\\"final_lf\\\":true,\\\"utf8_bom\\\":false,\\\"maximum_physical_line_bytes\\\":96,\\\"long_line_threshold_bytes\\\":2000,\\\"long_line_count\\\":0,\\\"basis\\\":\\\"stable-canonical-member-bytes\\\"},\\\"literal_query\\\":\\\"fun total\\\",\\\"requested_lines\\\":[],\\\"line_anchors\\\":[],\\\"line_coverage\\\":\\\"not-requested\\\",\\\"occurrences\\\":[{\\\"occurrence_kind\\\":\\\"unknown\\\",\\\"kind_basis\\\":\\\"unknown\\\",\\\"path\\\":\\\"Pricing.kt\\\",\\\"member_revision\\\":\\\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\\\",\\\"line\\\":2,\\\"column\\\":5,\\\"column_unit\\\":\\\"unicode-codepoint\\\",\\\"literal\\\":\\\"fun total\\\",\\\"enclosing_symbol\\\":\\\"Pricing\\\",\\\"symbol_basis\\\":\\\"indexed-containing-range\\\",\\\"evidence_identity\\\":\\\"sha256:82a4e1c8806a2699bb15778f4c522d4a4ddfead543614ce1f8657605868f19b0\\\"},{\\\"occurrence_kind\\\":\\\"unknown\\\",\\\"kind_basis\\\":\\\"unknown\\\",\\\"path\\\":\\\"Pricing.kt\\\",\\\"member_revision\\\":\\\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\\\",\\\"line\\\":2,\\\"column\\\":39,\\\"column_unit\\\":\\\"unicode-codepoint\\\",\\\"literal\\\":\\\"fun total\\\",\\\"enclosing_symbol\\\":\\\"Pricing\\\",\\\"symbol_basis\\\":\\\"indexed-containing-range\\\",\\\"evidence_identity\\\":\\\"sha256:e3389c802f0da4c34098c986346644586d8f1bc9fcef03f2b899321b518c7400\\\"}],\\\"observed_match_count\\\":2,\\\"truncation\\\":\\\"complete\\\",\\\"negative_evidence\\\":\\\"not-admissible\\\",\\\"authority\\\":\\\"repository-evidence-only\\\",\\\"execution_effect\\\":\\\"none\\\",\\\"content\\\":{\\\"schema\\\":\\\"hashmarks.source-content.v1\\\",\\\"source_member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"state\\\":\\\"observed\\\",\\\"kind\\\":\\\"text\\\",\\\"byte_count\\\":115,\\\"media_type\\\":null,\\\"media_type_basis\\\":\\\"not-established\\\",\\\"integrity\\\":\\\"not-validated\\\",\\\"lfs\\\":null,\\\"reason\\\":null,\\\"evidence_identity\\\":\\\"sha256:b11ba3baaa4bb92055b6b2d10f362b4fb4c5f97b84d05aa0894cd8f6496445ec\\\"},\\\"observation_identity\\\":\\\"sha256:8958e34edf3e38930e625ee7ae19e677321b72c9cdfc5c1bfd48de2a91f54a77\\\"}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.source-observation.v1\",\"member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"observation_scope\":\"exact-admitted-repository-member\",\"limits\":{\"max_bytes\":1048576,\"results\":50},\"long_line_threshold\":2000,\"availability\":\"observed\",\"completeness\":\"complete\",\"source_shape\":{\"bytes\":115,\"physical_lines\":3,\"lf_terminators\":3,\"crlf_terminators\":0,\"final_lf\":true,\"utf8_bom\":false,\"maximum_physical_line_bytes\":96,\"long_line_threshold_bytes\":2000,\"long_line_count\":0,\"basis\":\"stable-canonical-member-bytes\"},\"literal_query\":\"fun total\",\"requested_lines\":[],\"line_anchors\":[],\"line_coverage\":\"not-requested\",\"occurrences\":[{\"occurrence_kind\":\"unknown\",\"kind_basis\":\"unknown\",\"path\":\"Pricing.kt\",\"member_revision\":\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\",\"line\":2,\"column\":5,\"column_unit\":\"unicode-codepoint\",\"literal\":\"fun total\",\"enclosing_symbol\":\"Pricing\",\"symbol_basis\":\"indexed-containing-range\",\"evidence_identity\":\"sha256:82a4e1c8806a2699bb15778f4c522d4a4ddfead543614ce1f8657605868f19b0\"},{\"occurrence_kind\":\"unknown\",\"kind_basis\":\"unknown\",\"path\":\"Pricing.kt\",\"member_revision\":\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\",\"line\":2,\"column\":39,\"column_unit\":\"unicode-codepoint\",\"literal\":\"fun total\",\"enclosing_symbol\":\"Pricing\",\"symbol_basis\":\"indexed-containing-range\",\"evidence_identity\":\"sha256:e3389c802f0da4c34098c986346644586d8f1bc9fcef03f2b899321b518c7400\"}],\"observed_match_count\":2,\"truncation\":\"complete\",\"negative_evidence\":\"not-admissible\",\"authority\":\"repository-evidence-only\",\"execution_effect\":\"none\",\"content\":{\"schema\":\"hashmarks.source-content.v1\",\"source_member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"f03831a4f1bc68eb63171dbd5f7621d909d726d4bfe01363f5cb54b5ec652b9f\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"state\":\"observed\",\"kind\":\"text\",\"byte_count\":115,\"media_type\":null,\"media_type_basis\":\"not-established\",\"integrity\":\"not-validated\",\"lfs\":null,\"reason\":null,\"evidence_identity\":\"sha256:b11ba3baaa4bb92055b6b2d10f362b4fb4c5f97b84d05aa0894cd8f6496445ec\"},\"observation_identity\":\"sha256:8958e34edf3e38930e625ee7ae19e677321b72c9cdfc5c1bfd48de2a91f54a77\"},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "single-import",
+    "kind": "cli",
+    "arguments": [
+      "map",
+      "import-scip",
+      "index.json"
+    ],
+    "bytes": 232,
+    "sha256": "41a69008a43fcda6e27216f11ffec73740825e95149b390bcb389ee2e0ccc280",
+    "seconds": 0.4529964089999794,
+    "utf8": "{\n  \"definitions\": 1,\n  \"producer\": \"scip-kotlin:synthetic\",\n  \"references\": 0,\n  \"schema\": \"hashmarks.scip-import.v1\",\n  \"skipped\": 0,\n  \"unlocated_relationship_claims\": 0,\n  \"unlocated_relationship_omitted\": 0,\n  \"warnings\": []\n}\n"
+  },
+  {
+    "name": "single-wide-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "20"
+    ],
+    "bytes": 960,
+    "sha256": "97a625f9c2fe2d8e53c88afe774f51cef1e9814cae79aa633ed6555ed697c0b7",
+    "seconds": 0.3989394190000439,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"complete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"Pricing.kt\",\n      \"qualname\": null,\n      \"score\": 36.0,\n      \"signature\": null\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": false,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "single-one-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "1"
+    ],
+    "bytes": 807,
+    "sha256": "277d09f22d8bf9fdcec141884ca5e08ec364c049705b43a742a9e3db5c1fd35b",
+    "seconds": 0.3904461430000765,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"bounded-search-omission\",\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"incomplete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 2,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [\n    \"find-result-limit\"\n  ],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"Pricing.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": true,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "single-wide-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 20
+      }
+    },
+    "bytes": 1671,
+    "sha256": "f724a7334c9a603a3890d4c21570d6c2667ac0350c2d171440140dd4048181a4",
+    "seconds": 0.006208008000044174,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":36.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":false,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"complete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[],\\\"admissibility_reasons\\\":[\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"},{\"path\":\"Pricing.kt\",\"score\":36.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"}],\"truncated\":false,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"complete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[],\"admissibility_reasons\":[\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "single-one-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 1
+      }
+    },
+    "bytes": 1469,
+    "sha256": "e539e443e44af6611d3bb2923d094663dfb7a5438f9fd301d527d29026e50cbb",
+    "seconds": 0.0036091360000227724,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"Pricing.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":true,\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"incomplete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[\\\"find-result-limit\\\"],\\\"admissibility_reasons\\\":[\\\"bounded-search-omission\\\",\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"Pricing.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"}],\"truncated\":true,\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"incomplete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[\"find-result-limit\"],\"admissibility_reasons\":[\"bounded-search-omission\",\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "single-source-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "source_observation",
+      "arguments": {
+        "paths": [
+          "Pricing.kt"
+        ],
+        "literal": "fun total"
+      }
+    },
+    "bytes": 4341,
+    "sha256": "ac220cf2dad955f8747c10ece70b7cbf64037a1cf0d4918e82078bf2289d064a",
+    "seconds": 0.004889466000008724,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.source-observation.v1\\\",\\\"member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"generation\\\":2,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"observation_scope\\\":\\\"exact-admitted-repository-member\\\",\\\"limits\\\":{\\\"max_bytes\\\":1048576,\\\"results\\\":50},\\\"long_line_threshold\\\":2000,\\\"availability\\\":\\\"observed\\\",\\\"completeness\\\":\\\"complete\\\",\\\"source_shape\\\":{\\\"bytes\\\":55,\\\"physical_lines\\\":3,\\\"lf_terminators\\\":3,\\\"crlf_terminators\\\":0,\\\"final_lf\\\":true,\\\"utf8_bom\\\":false,\\\"maximum_physical_line_bytes\\\":36,\\\"long_line_threshold_bytes\\\":2000,\\\"long_line_count\\\":0,\\\"basis\\\":\\\"stable-canonical-member-bytes\\\"},\\\"literal_query\\\":\\\"fun total\\\",\\\"requested_lines\\\":[],\\\"line_anchors\\\":[],\\\"line_coverage\\\":\\\"not-requested\\\",\\\"occurrences\\\":[{\\\"occurrence_kind\\\":\\\"unknown\\\",\\\"kind_basis\\\":\\\"unknown\\\",\\\"path\\\":\\\"Pricing.kt\\\",\\\"member_revision\\\":\\\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\\\",\\\"line\\\":2,\\\"column\\\":5,\\\"column_unit\\\":\\\"unicode-codepoint\\\",\\\"literal\\\":\\\"fun total\\\",\\\"enclosing_symbol\\\":\\\"Pricing\\\",\\\"symbol_basis\\\":\\\"indexed-containing-range\\\",\\\"evidence_identity\\\":\\\"sha256:f1aff1d5b5584b7eb11a022ce157da473439691efb8a9f6b968afd712034078e\\\"}],\\\"observed_match_count\\\":1,\\\"truncation\\\":\\\"complete\\\",\\\"negative_evidence\\\":\\\"not-admissible\\\",\\\"authority\\\":\\\"repository-evidence-only\\\",\\\"execution_effect\\\":\\\"none\\\",\\\"content\\\":{\\\"schema\\\":\\\"hashmarks.source-content.v1\\\",\\\"source_member\\\":{\\\"path\\\":\\\"Pricing.kt\\\",\\\"state\\\":\\\"known-present\\\",\\\"member_revision\\\":\\\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\\\",\\\"evidence_visibility\\\":\\\"source\\\",\\\"index_state\\\":\\\"indexed\\\"},\\\"state\\\":\\\"observed\\\",\\\"kind\\\":\\\"text\\\",\\\"byte_count\\\":55,\\\"media_type\\\":null,\\\"media_type_basis\\\":\\\"not-established\\\",\\\"integrity\\\":\\\"not-validated\\\",\\\"lfs\\\":null,\\\"reason\\\":null,\\\"evidence_identity\\\":\\\"sha256:60a81c3ddd98ed09762b78a2d1d7f60c2f0ed176fb01440030ff5a51689b4615\\\"},\\\"observation_identity\\\":\\\"sha256:5aa1163e26f6464643df2f6d656e6c9e33ebf4ce6594aa57bda1a9991d77e46f\\\"}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.source-observation.v1\",\"member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"generation\":2,\"identity_generation\":null,\"freshness\":\"unknown\",\"observation_scope\":\"exact-admitted-repository-member\",\"limits\":{\"max_bytes\":1048576,\"results\":50},\"long_line_threshold\":2000,\"availability\":\"observed\",\"completeness\":\"complete\",\"source_shape\":{\"bytes\":55,\"physical_lines\":3,\"lf_terminators\":3,\"crlf_terminators\":0,\"final_lf\":true,\"utf8_bom\":false,\"maximum_physical_line_bytes\":36,\"long_line_threshold_bytes\":2000,\"long_line_count\":0,\"basis\":\"stable-canonical-member-bytes\"},\"literal_query\":\"fun total\",\"requested_lines\":[],\"line_anchors\":[],\"line_coverage\":\"not-requested\",\"occurrences\":[{\"occurrence_kind\":\"unknown\",\"kind_basis\":\"unknown\",\"path\":\"Pricing.kt\",\"member_revision\":\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\",\"line\":2,\"column\":5,\"column_unit\":\"unicode-codepoint\",\"literal\":\"fun total\",\"enclosing_symbol\":\"Pricing\",\"symbol_basis\":\"indexed-containing-range\",\"evidence_identity\":\"sha256:f1aff1d5b5584b7eb11a022ce157da473439691efb8a9f6b968afd712034078e\"}],\"observed_match_count\":1,\"truncation\":\"complete\",\"negative_evidence\":\"not-admissible\",\"authority\":\"repository-evidence-only\",\"execution_effect\":\"none\",\"content\":{\"schema\":\"hashmarks.source-content.v1\",\"source_member\":{\"path\":\"Pricing.kt\",\"state\":\"known-present\",\"member_revision\":\"f59e41f1648b911d4c33ed0d6ed7e8662aa4e7677cc9fb59dfdf8cf4f20ea141\",\"evidence_visibility\":\"source\",\"index_state\":\"indexed\"},\"state\":\"observed\",\"kind\":\"text\",\"byte_count\":55,\"media_type\":null,\"media_type_basis\":\"not-established\",\"integrity\":\"not-validated\",\"lfs\":null,\"reason\":null,\"evidence_identity\":\"sha256:60a81c3ddd98ed09762b78a2d1d7f60c2f0ed176fb01440030ff5a51689b4615\"},\"observation_identity\":\"sha256:5aa1163e26f6464643df2f6d656e6c9e33ebf4ce6594aa57bda1a9991d77e46f\"},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "stale-import-old",
+    "kind": "cli",
+    "arguments": [
+      "map",
+      "import-scip",
+      "old.json"
+    ],
+    "bytes": 227,
+    "sha256": "91ed7675a16cccb9db8666205c1c2a24e8aab8e4ba6b4c12a1259dc4ae3ff493",
+    "seconds": 0.4216290870000421,
+    "utf8": "{\n  \"definitions\": 30,\n  \"producer\": \"scip-kotlin:old\",\n  \"references\": 0,\n  \"schema\": \"hashmarks.scip-import.v1\",\n  \"skipped\": 0,\n  \"unlocated_relationship_claims\": 0,\n  \"unlocated_relationship_omitted\": 0,\n  \"warnings\": []\n}\n"
+  },
+  {
+    "name": "stale-import-new",
+    "kind": "cli",
+    "arguments": [
+      "map",
+      "import-scip",
+      "fresh.json"
+    ],
+    "bytes": 228,
+    "sha256": "78d73b3445b484dd27c27723cf05c91885bea3232178ce41d01c384ffc14650e",
+    "seconds": 0.4229367849999335,
+    "utf8": "{\n  \"definitions\": 1,\n  \"producer\": \"scip-kotlin:fresh\",\n  \"references\": 0,\n  \"schema\": \"hashmarks.scip-import.v1\",\n  \"skipped\": 0,\n  \"unlocated_relationship_claims\": 0,\n  \"unlocated_relationship_omitted\": 0,\n  \"warnings\": []\n}\n"
+  },
+  {
+    "name": "stale-bounded-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "10"
+    ],
+    "bytes": 982,
+    "sha256": "9349ff01d62198d0405b6739f1f45b80c96d2bd382e4d48cf19732c39ec566a9",
+    "seconds": 0.4244388519999802,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"bounded-search-omission\",\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"incomplete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 4,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-admissible\",\n  \"observed_exact_match_count\": 0,\n  \"omissions\": [\n    \"find-native-definition-limit\"\n  ],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"a_stale.kt\",\n      \"qualname\": null,\n      \"score\": 60.0,\n      \"signature\": null\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"z_fresh.kt\",\n      \"qualname\": null,\n      \"score\": 36.0,\n      \"signature\": null\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": false,\n  \"uniqueness_evidence\": \"not-applicable\"\n}\n"
+  },
+  {
+    "name": "stale-wide-cli",
+    "kind": "cli",
+    "arguments": [
+      "find",
+      "total",
+      "--limit",
+      "20"
+    ],
+    "bytes": 1172,
+    "sha256": "b380c96c500db766a627418807657c7d47b9c4916d502a545bebf3e9dbe11c76",
+    "seconds": 0.3801885809999703,
+    "utf8": "{\n  \"admissibility_reasons\": [\n    \"repository-freshness-unknown\"\n  ],\n  \"completeness\": \"complete\",\n  \"freshness\": \"unknown\",\n  \"generation\": 4,\n  \"identity_generation\": null,\n  \"negative_evidence\": \"not-applicable\",\n  \"observed_exact_match_count\": 1,\n  \"omissions\": [],\n  \"query\": \"total\",\n  \"query_intent\": \"identifier\",\n  \"results\": [\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"native-definition\",\n      \"lines\": [\n        2,\n        2\n      ],\n      \"name\": \"total\",\n      \"path\": \"z_fresh.kt\",\n      \"qualname\": \"total\",\n      \"score\": 412.0,\n      \"signature\": \"total\"\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"a_stale.kt\",\n      \"qualname\": null,\n      \"score\": 60.0,\n      \"signature\": null\n    },\n    {\n      \"evidence_visibility\": \"source\",\n      \"kind\": \"file\",\n      \"lines\": null,\n      \"name\": null,\n      \"path\": \"z_fresh.kt\",\n      \"qualname\": null,\n      \"score\": 36.0,\n      \"signature\": null\n    }\n  ],\n  \"schema\": \"hashmarks.find.v2\",\n  \"scope\": \"indexed-visible-symbol-surface\",\n  \"truncated\": false,\n  \"uniqueness_evidence\": \"not-admissible\"\n}\n"
+  },
+  {
+    "name": "stale-bounded-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 10
+      }
+    },
+    "bytes": 1737,
+    "sha256": "9de18e9525fc565db2952e7ae10f056d8094f4a818260cafc646fa29e8820c17",
+    "seconds": 0.006793920999939473,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"a_stale.kt\\\",\\\"score\\\":60.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"z_fresh.kt\\\",\\\"score\\\":36.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":false,\\\"generation\\\":4,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"incomplete\\\",\\\"observed_exact_match_count\\\":0,\\\"negative_evidence\\\":\\\"not-admissible\\\",\\\"uniqueness_evidence\\\":\\\"not-applicable\\\",\\\"omissions\\\":[\\\"find-native-definition-limit\\\"],\\\"admissibility_reasons\\\":[\\\"bounded-search-omission\\\",\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"a_stale.kt\",\"score\":60.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"},{\"path\":\"z_fresh.kt\",\"score\":36.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"}],\"truncated\":false,\"generation\":4,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"incomplete\",\"observed_exact_match_count\":0,\"negative_evidence\":\"not-admissible\",\"uniqueness_evidence\":\"not-applicable\",\"omissions\":[\"find-native-definition-limit\"],\"admissibility_reasons\":[\"bounded-search-omission\",\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  },
+  {
+    "name": "stale-wide-sdk",
+    "kind": "sdk",
+    "arguments": {
+      "tool": "find",
+      "arguments": {
+        "query": "total",
+        "limit": 20
+      }
+    },
+    "bytes": 1969,
+    "sha256": "2812b15ea958196792d80dce4b5f762982ebb9c3f8a303a7def41ba886f639da",
+    "seconds": 0.004619971000010992,
+    "utf8": "{\"_meta\":null,\"content\":[{\"type\":\"text\",\"text\":\"{\\\"schema\\\":\\\"hashmarks.find.v2\\\",\\\"query\\\":\\\"total\\\",\\\"query_intent\\\":\\\"identifier\\\",\\\"results\\\":[{\\\"path\\\":\\\"z_fresh.kt\\\",\\\"score\\\":412.0,\\\"kind\\\":\\\"native-definition\\\",\\\"name\\\":\\\"total\\\",\\\"qualname\\\":\\\"total\\\",\\\"signature\\\":\\\"total\\\",\\\"lines\\\":[2,2],\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"a_stale.kt\\\",\\\"score\\\":60.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"},{\\\"path\\\":\\\"z_fresh.kt\\\",\\\"score\\\":36.0,\\\"kind\\\":\\\"file\\\",\\\"name\\\":null,\\\"qualname\\\":null,\\\"signature\\\":null,\\\"lines\\\":null,\\\"evidence_visibility\\\":\\\"source\\\"}],\\\"truncated\\\":false,\\\"generation\\\":4,\\\"identity_generation\\\":null,\\\"freshness\\\":\\\"unknown\\\",\\\"scope\\\":\\\"indexed-visible-symbol-surface\\\",\\\"completeness\\\":\\\"complete\\\",\\\"observed_exact_match_count\\\":1,\\\"negative_evidence\\\":\\\"not-applicable\\\",\\\"uniqueness_evidence\\\":\\\"not-admissible\\\",\\\"omissions\\\":[],\\\"admissibility_reasons\\\":[\\\"repository-freshness-unknown\\\"]}\",\"annotations\":null,\"_meta\":null}],\"structuredContent\":{\"schema\":\"hashmarks.find.v2\",\"query\":\"total\",\"query_intent\":\"identifier\",\"results\":[{\"path\":\"z_fresh.kt\",\"score\":412.0,\"kind\":\"native-definition\",\"name\":\"total\",\"qualname\":\"total\",\"signature\":\"total\",\"lines\":[2,2],\"evidence_visibility\":\"source\"},{\"path\":\"a_stale.kt\",\"score\":60.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"},{\"path\":\"z_fresh.kt\",\"score\":36.0,\"kind\":\"file\",\"name\":null,\"qualname\":null,\"signature\":null,\"lines\":null,\"evidence_visibility\":\"source\"}],\"truncated\":false,\"generation\":4,\"identity_generation\":null,\"freshness\":\"unknown\",\"scope\":\"indexed-visible-symbol-surface\",\"completeness\":\"complete\",\"observed_exact_match_count\":1,\"negative_evidence\":\"not-applicable\",\"uniqueness_evidence\":\"not-admissible\",\"omissions\":[],\"admissibility_reasons\":[\"repository-freshness-unknown\"]},\"isError\":false,\"resultType\":\"complete\"}"
+  }
+]

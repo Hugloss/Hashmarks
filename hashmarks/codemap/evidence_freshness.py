@@ -294,14 +294,22 @@ class EvidenceFreshnessMixin:
             if self._evidence_fresh("native-file", str(row.get("producer") or ""))[0]
         ]
 
-    def _fresh_native_definitions(self, query: str, *, limit: int = 100) -> list[dict]:
+    def _fresh_native_definitions(
+        self, query: str, *, limit: int = 100
+    ) -> tuple[list[dict], bool]:
         if TYPE_CHECKING:
             self = cast("RepositoryNativeEvidence", self)
-        return [
-            row
-            for row in self.store.native_definitions(query, limit=limit)
-            if self._evidence_fresh("scip", str(row.get("producer") or ""))[0]
-        ]
+        # A stale prefix must not hide a potentially fresh suffix beyond the
+        # storage window. Count the raw cut before filtering freshness.
+        rows = self.store.native_definitions(query, limit=limit)
+        return (
+            [
+                row
+                for row in rows
+                if self._evidence_fresh("scip", str(row.get("producer") or ""))[0]
+            ],
+            len(rows) >= limit,
+        )
 
     def _fresh_native_definitions_for_path(
         self, path: str, *, name: str, line: int, limit: int = 129

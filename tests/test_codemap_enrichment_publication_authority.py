@@ -144,10 +144,12 @@ def test_enrichment_commit_invalidates_inflight_generation_session(
             RuntimeError, match="generation changed during decision session"
         ):
             with reader.reads.session():
-                assert reader.native._fresh_native_definitions("BeforeOwner")
+                rows, bounded = reader.native._fresh_native_definitions("BeforeOwner")
+                assert rows and not bounded
                 writer.native.import_scip(scip)
                 assert writer.store.generation() == before_generation + 1
-                assert reader.native._fresh_native_definitions("AfterOwner")
+                rows, bounded = reader.native._fresh_native_definitions("AfterOwner")
+                assert rows and not bounded
 
 
 def test_enrichment_only_generation_carries_unrelated_scip_binding(

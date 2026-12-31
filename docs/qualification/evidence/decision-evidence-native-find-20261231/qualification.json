@@ -1,0 +1,27 @@
+{
+  "base": "4ebf2ed6960f1dc8711f449bd00f235dc35bfd9a",
+  "python": "3.13.5",
+  "mcp_sdk": "2.2.0",
+  "cpu_cores": [
+    0,
+    1
+  ],
+  "fixture_kind": "independently authored source, synthetic supplied SCIP observations; no external producer executed",
+  "candidate_local_source_files": {
+    "hashmarks/codemap/find_engine.py": "5df2feb8d04cc5c44f893806fb11099846288090b51e406d291fc1cf35b3db78",
+    "hashmarks/codemap/evidence_freshness.py": "77ab723ea72bd0a441cd6089f6b7da6bd8863f5727812d5c6272a92b1dceae59",
+    "tests/test_find_native_definition_locations.py": "a9beb754a6fd37b9d9e90ea0e1051f094b448ff37bcfb33b7b3d54fc5bd89c42"
+  },
+  "frozen_regression_before": {
+    "failed": 4,
+    "passed": 1
+  },
+  "frozen_regression_after": {
+    "failed": 0,
+    "passed": 5
+  },
+  "focused_candidate": {
+    "passed": 220,
+    "environment": "Python 3.13.5; two-core"
+  }
+}

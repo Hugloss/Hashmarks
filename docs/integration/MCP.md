@@ -955,6 +955,16 @@ Tool selection is intentionally phase-specific rather than interchangeable: use 
 
 `find` uses the core-owned `hashmarks.find.v2` packet for every transport. CLI and MCP consume the same packet rather than minting transport-specific schemas. It does not let an empty or single bounded result silently become absence or uniqueness authority; the core packet carries bound reasons together with CodeMap generation/freshness and observed exact-match cardinality. Exact path claims are scoped to the admitted visible repository path index; exact identifier claims are scoped to the indexed visible symbol surface. Only a current, unbounded exact-query cut can make `negative_evidence` or `uniqueness_evidence` admissible. Natural-language/conceptual retrieval remains bounded retrieval only and cannot prove absence.
 
+Find retains native declarations with the same display name on separate
+lines, for example overloaded methods supplied by an admitted SCIP producer.
+The result count describes indexed locators, not an independently proven
+runtime overload count or semantic equivalence between producer and syntax
+records. If distinct native declarations share the same line-based locator,
+the existing response reports an omission and cannot claim uniqueness.
+A bounded native lookup is measured before stale producer rows are filtered;
+if stale rows fill that window, an empty visible result cannot establish
+absence of a fresh definition beyond the window.
+
 Exact identifier queries accept Unicode names and dotted class/member names in
 their indexed spelling. This does not establish Unicode normalization equivalence
 or complete retrieval of Unicode literals that are absent from the lexical index.

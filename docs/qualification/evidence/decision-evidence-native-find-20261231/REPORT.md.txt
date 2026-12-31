@@ -1,0 +1,99 @@
+# Decision-evidence qualification: native declaration occurrences and bounded absence
+
+## Actual issue, not a model score
+
+An agent looking for an exact method by name must not mistake a single
+returned locator for a unique implementation or an empty bounded result
+for absence. This is especially important when an external semantic
+index supplies declarations not otherwise exposed by a language's local
+syntax provider. Ordinary code search can still reveal the raw text; the
+observer must not conceal evidence it has already admitted.
+
+At base `4ebf2ed6960f1dc8711f449bd00f235dc35bfd9a`, a synthetic Kotlin
+repository and supplied SCIP observations reproduced two independent
+faults in the existing find/evidence-freshness owners:
+
+1. Two native definitions with the same display name and file but
+   different lines were retained by the store. The find candidate
+   dictionary discarded the earlier definition by using only
+   file/display-name/kind. In a line-based response, distinct native
+   symbols sharing one line could also be silently merged, as if the
+   resulting locator established unique exact-match evidence.
+2. The native definition query applied a bounded storage cut, then
+   filtered stale producers. The caller measured the bound on the
+   filtered rows. A stale prefix therefore hid a fresh definition in
+   the later rows while a bounded empty result reported complete scope.
+
+The repair retains the native definition's line in the existing
+candidate identity; if distinct native producer symbols or end lines
+collide at a public line locator, it emits a specific omission and
+withholds any uniqueness claim. It records the existing storage
+bound before filtering stale producers. The raw window, ranking
+weights, operation, JSON schemas, default limit and ownership of
+freshness/retrieval remain unchanged. No extra storage read, cache,
+new parser, model routing or runtime binding claim is added.
+
+## Native local transport evidence
+
+Two separately installed source checkout environments (Python 3.13.5,
+MCP SDK 2.2.0, affinity CPU 0–1) consumed byte-identical public synthetic
+fixtures and supplied SCIP metadata. The metadata is authored for the
+test, not captured from a real Kotlin compiler. Each environment used
+separate durable state. The candidate code was locally modified; exact
+producer file hashes and frozen test identity are in qualification.json.
+
+The same installed CLI and official SDK stdio projected `find` and
+`source_observation`. All 16 matched CLI/SDK find calls across both
+environments had identical native structured content and decoded JSON
+text. The 48 receipts, bytes, original exact UTF-8 payloads, and SHA-256
+are retained in baseline.json and candidate.json; fourteen of the
+twenty-four paired payloads are byte-identical, including all source
+observations, single-definition controls and widened stale-prefix lookup.
+
+| Case | Baseline observed | Corrected observed |
+| --- | --- | --- |
+| Two overloads, separate lines | one locator, line 3; complete | two locators, lines 2 and 3; complete |
+| Two overloads, same line | one locator, line 2; complete | one line locator; incomplete, locator collision |
+| True singleton | one locator, line 2; complete | byte-identical |
+| Stale 30-row prefix, limit 10 | zero fresh locators; complete | zero; incomplete, native-definition limit |
+| Same stale prefix, limit 20 | fresh locator at z_fresh.kt:2 | byte-identical |
+
+In the same-line case, native source observation independently finds
+two exact `fun total` occurrences on line 2 at distinct columns, while
+the existing find response only has line granularity. In the separate
+line case it identifies both lines. These source receipts are unchanged;
+they provide the next source read rather than supporting an invented
+runtime/overload resolution. A distinct syntax or producer representation
+at one location is not inferred to be an equivalent semantic symbol.
+The bounded one-row result still discloses truncation.
+
+No watcher authority was admitted in the actual native calls:
+freshness is unknown in both arms. With the existing controlled-current
+test seam, the unchanged base falsely allowed unique exact evidence for
+both overload cases, and falsely allowed negative evidence for the
+stale-prefix bounded query. These are controlled authority regressions,
+not claims about the always-current status of a real filesystem. The same
+frozen five test cases failed 4/5 against the unchanged base (true singleton
+passed); candidate passed all five, including native library/CLI/transport
+parity and unchanged valid singleton. The wider observation shows the
+actual fresh contributor. In the broad focused test selection 220 passed.
+
+## Reproduction and limits
+
+Use the exact base and candidate checkouts, initialize their locked
+`uv sync --frozen --extra mcp --group test` environments, and copy
+`probe.py.txt` outside the target tree as a Python file. Run separately
+with each producer's Python:
+
+```sh
+taskset -c 0,1 "$PRODUCER/.venv/bin/python" -I "$PROBE" "$PRODUCER" "$OUT"
+```
+
+The script generates the fixture, imports retained native observations,
+performs the source edit/reconciliation to create genuinely stale
+producer rows, and makes the actual installed CLI and native SDK calls.
+The retained receipts are local transport evidence, not ChatGPT
+model-visible input or token measurement. No external model, holdout
+oracle, hosted app, release or default/ranking change was used.
+This work targets wrong decisions, not voluntary tool adoption; it
+does not establish that agents choose Hashmarks over ordinary code search.
