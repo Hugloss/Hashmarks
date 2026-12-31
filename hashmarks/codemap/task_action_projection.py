@@ -142,6 +142,9 @@ class TaskActionProjectionMixin(ReadScopeOwner):
                 )
             )
         )
+        _, proof_complete = self.ownership._task_action_authority_proof_scope(
+            selection.owner_basis, selection.structural_owner
+        )
         if self.ownership._task_action_verification_edit_is_admitted(
             selection
         ) and not (
@@ -165,6 +168,9 @@ class TaskActionProjectionMixin(ReadScopeOwner):
                     selection.verify,
                     tuple(context.rows),
                     inputs=inputs,
+                    replacement_admissible=(
+                        selection.owner_basis != "structural-owner" or proof_complete
+                    ),
                 ),
                 limit=VERIFICATION_RELEVANCE_DEFAULTS.candidate_limit,
             )

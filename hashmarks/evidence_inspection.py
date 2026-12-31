@@ -90,6 +90,24 @@ def _ownership_view(
     return result
 
 
+def _retain_verification_qualification(
+    selected: Mapping[str, Any] | None, locator: dict[str, object] | None
+) -> None:
+    if selected is None or locator is None:
+        return
+    for key in (
+        "edit_relationship",
+        "verification_selection_authority",
+        "negative_evidence_admissible",
+    ):
+        if key in selected:
+            locator[key] = selected[key]
+    if selected.get("edit_relationship") == "unestablished":
+        for key in ("reference_symbols", "indirect_reference_symbols"):
+            if key in selected:
+                locator[key] = _sample(selected[key])
+
+
 def _relevance_view(
     relevance: Mapping[str, Any],
     *,
@@ -98,6 +116,7 @@ def _relevance_view(
 ) -> dict[str, object]:
     selected = relevance["selected"]
     locator = _locator(selected)
+    _retain_verification_qualification(selected, locator)
     if include_reference_flags and locator is not None:
         for key in ("direct_reference", "indirect_reference"):
             if key in selected:

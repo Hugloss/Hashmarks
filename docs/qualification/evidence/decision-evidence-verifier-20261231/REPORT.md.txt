@@ -1,0 +1,127 @@
+# Decision evidence: wrong verifier through an unadmitted structural owner
+
+## Independent source and mutation oracle
+
+Base `1112ecbcefbcd91818e8983df1dcf1f442471cf6`. The two authored Python
+fixtures share a checkout alias, two typing-only overload stubs plus one
+runtime body, an unrelated currency member, and a legacy same-name
+implementation. They differ only in whether the checkout tests occupy
+separate test files or two nodes of the same file. Freeze the source and
+task before the first separate-file observation; the shared-file follow-up
+was introduced to distinguish path selection from node narrowing.
+
+Independent Python runtime observation established
+`checkout.calculate_amount is pricing.total`, the runtime body at line 9,
+and overload decorators at lines 3 and 6. Direct source identifies the
+body at lines 9–10. Both fixtures initially passed all three tests. A
+one-line mutation, `return base + shipping` to `return base`, makes only
+`test_shipping_is_included` fail. The unrelated currency test and legacy
+test still pass. Restoring the original source verified all original
+fixture file hashes. This is proof of detection of **this mutation**, not
+exhaustive test coverage.
+
+## Reproduced misleading native decision
+
+The original direct `find total` correctly retained all four definitions
+(legacy, two overload signatures with ellipsis, runtime implementation).
+The native exact source observation and file relationship witnesses were
+also correct. `tests shop/pricing.py` observes both alias-consumer files
+(or the shared file) and qualifies them as import-related navigation,
+not test sufficiency.
+
+The stronger native `task_evidence` response was misleading. It reported
+the edit owner unresolved and proof incomplete; `shop/pricing.py` was only
+a bounded structural candidate. Even so, the generic file-level
+verification search promoted the unrelated reachable `currency` member
+into an exact selected test node. When tests were separate it even replaced
+the initial canonical checkout-amount test with the currency-only file.
+When the two tests shared a file the path remained correct, but the
+node narrowed to `test_currency`. Both suggestions miss the specified
+mutation.
+
+The correction consumes the existing ownership proof scope when passing
+the structural nomination to its existing verification observer.
+Unadmitted structural nominations retain candidate-local reference facts,
+but cannot replace the canonical verifier. An unrelated observed member
+name cannot narrow the retained file to a test node. A task-named
+reference can preserve an existing canonical node without proving the
+owner or coverage. The selected observation preserves unestablished edit
+relationship, false selection authority and false negative-evidence
+admissibility. The focused native agent view now retains those supplied
+qualifiers and bounded reference names; it does not rerank or invent
+evidence. The proof owner and selection algorithm remain existing owners.
+
+An earlier blanket attempt to suppress verification observation for all
+unadmitted structural nominations failed two existing regressions (direct
+verification graph link and tied canonical selection scope). A later
+blanket suppression of canonical test nodes failed the existing same-file
+test-rename continuity regression. Those negative outcomes motivated
+preserving actual candidate observations and qualifying only unsupported
+promotion/narrowing. No existing regression was weakened.
+
+## Actual execution of the advisory plans
+
+The test executor is external to Hashmarks; the local probe used the
+producer's Python interpreter and disabled pytest cache creation. It
+executed each observed baseline/candidate argv against the original and
+the specified mutated source, then restored and rehashed all fixture files.
+
+| Fixture | Baseline plan | Candidate plan | Original exit | Mutant exit |
+| --- | --- | --- | --- | --- |
+| Separate test files | test_checkout_currency.py::test_currency | test_checkout_amount.py (file) | 0 / 0 | 0 / 1 |
+| Shared test file | test_checkout.py::test_currency | test_checkout.py (file) | 0 / 0 | 0 / 1 |
+
+The corrected results do not prove the right runtime owner, nor do they
+claim a uniquely selected test or the sufficiency of the file. They
+avoid replacing/narrowing an advisory path with an unrelated reference.
+The actual mutation exits now distinguish changed behavior from the
+unrelated successful test. A positive control explicitly asking about
+`shop.pricing.currency` preserves its existing qualified ownership and
+exact test-node selection in both fixtures.
+
+## Native receipt qualification and limits
+
+Two separately installed source checkout environments (Python 3.13.5,
+MCP SDK 2.2.0, affinity cores 0–1) replayed identical frozen fixture bytes.
+Each environment used separate durable state and explicit native selected
+`find task_evidence source_observation tests` SDK catalog. All 16 matched
+CLI/SDK find, tests and full task responses across both producers were
+object-identical; find/tests JSON text also matched. The actual
+`view=agent` initial structured result in the baseline named the wrong
+test node in both cases. The candidate no longer narrows to that node,
+and exposes the existing unestablished relationship and reference
+qualification in the focused view. Repository freshness remained unknown
+(no watcher authority admitted). All ten paired find, tests and source
+receipts were byte-identical; explicit qualified-control ownership and
+verification sections were object-identical (other related/provenance
+fields differed after the preceding query, so no whole-packet parity
+claim). The full 44 original local CLI/SDK receipts are preserved with
+exact byte count, SHA-256 and reversible zlib/base64 encoding.
+
+Reproduction: materialize each repository in fixtures.json into separate
+directories; install each exact producer with the committed lock then
+copy probe.py.txt outside the target tree and invoke it with paths to
+producer, separate fixture, shared fixture and output directory. For each
+receipt, base64-decode raw_zlib_base64 then zlib-decompress and verify both
+the size and SHA-256 before interpreting it. The exact test argv and
+mutation outcomes are in plan-mutation-results.json.
+
+The same three frozen regression tests fail two, pass one on unchanged
+base and pass all three on the candidate. Affected suite 216 passed,
+one deselected local service test for AF_UNIX permission denial separately
+reproduced on unchanged base. Native installed artifact and full CI
+qualification are separate. No model calls, held-out evaluation,
+registration, new issue, release, tool-default or ranking-weight change.
+This is direct product and decision-evidence qualification, not evidence
+that ChatGPT voluntarily chooses Hashmarks.
+
+### Initial CI correction
+
+The initial exact PR head had all four full pytest shards green but the
+static gate rejected one new assertion's direct access to an optional
+TypedDict field. Replaced that access with `.get(... ) is False`; absence
+still fails the assertion. This test-only correction does not change the
+product or the native receipts. With the locked Python 3.11.18 environment,
+14 focused tests passed, full ty passed and full Pyright reported zero
+errors, warnings and informations. The initial and final test identities
+and original CI run are retained in qualification.json.

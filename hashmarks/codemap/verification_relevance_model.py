@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable, Mapping
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal, cast
 
 from hashmarks.operation_contract import operation_schema
 
+from .query_primitives import _query_terms
 from .repository_domains import RepositoryDomain, classify_repository_path
 
 if TYPE_CHECKING:
@@ -118,6 +119,7 @@ class _TaskVerificationRequest(VerificationRequest):
     """Keep undisclosed contributors private to task composition."""
 
     inputs: _VerificationInputs | None = field(repr=False, compare=False)
+    replacement_admissible: bool = True
 
 
 @dataclass
@@ -241,3 +243,61 @@ class _VerificationRelevanceState:
         if self.unresolved_import_identity_paths:
             sources.add("import")
         return sorted(sources)
+
+
+def _replacement_admissible(request: VerificationRequest) -> bool:
+    return not isinstance(request, _TaskVerificationRequest) or (
+        request.replacement_admissible
+    )
+
+
+def qualify_verifier_selection(
+    request: VerificationRequest,
+    state: _VerificationRelevanceState,
+    candidates: Sequence[dict[str, object]],
+    select: Callable[..., tuple[dict[str, object] | None, str]],
+) -> tuple[dict[str, object] | None, str]:
+    """Qualify the existing selection against its nominated owner scope."""
+    selected, reason = select(
+        candidates,
+        state.current_path,
+        uniqueness_admissible=not state.search_bound_reasons
+        and not state.identity_ambiguous,
+    )
+    if _replacement_admissible(request):
+        return selected, reason
+    # Retain candidate reference observations but do not replace the canonical
+    # verifier on the authority of an unadmitted structural nomination.
+    if selected is None or selected.get("path") != state.current_path:
+        selected = next(
+            (row for row in candidates if row.get("path") == state.current_path),
+            None,
+        )
+        reason = "canonical-verification-without-edit-owner"
+    if selected is not None:
+        selected = {
+            **selected,
+            "verification_selection_authority": False,
+            "edit_relationship": "unestablished",
+            "negative_evidence_admissible": False,
+        }
+        symbols = (
+            *cast("Sequence[str]", selected.get("reference_symbols") or ()),
+            *cast("Sequence[str]", selected.get("indirect_reference_symbols") or ()),
+        )
+        # A reference to an unrelated member cannot narrow its test node.
+        # Matching names preserve an existing canonical node, not proof.
+        if not symbols or not all(
+            bool(terms := set(_query_terms(symbol))) and terms <= state.task_terms
+            for symbol in symbols
+        ):
+            selected["test_symbol"] = None
+    return selected, reason
+
+
+def qualify_verifier_relevance(
+    request: VerificationRequest, result: VerificationRelevance
+) -> VerificationRelevance:
+    if not _replacement_admissible(request):
+        result["negative_evidence_admissible"] = False
+    return result

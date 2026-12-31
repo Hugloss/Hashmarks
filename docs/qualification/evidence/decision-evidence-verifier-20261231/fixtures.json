@@ -1,0 +1,19 @@
+{
+  "separate": {
+    "shop/__init__.py": "",
+    "shop/checkout.py": "from shop.pricing import total as calculate_amount\nfrom shop.pricing import currency\n",
+    "shop/legacy.py": "def total(base, shipping):\n    return base\n",
+    "shop/pricing.py": "from typing import overload\n\n@overload\ndef total(base: int, shipping: int) -> int: ...\n\n@overload\ndef total(base: float, shipping: float) -> float: ...\n\ndef total(base, shipping):\n    return base + shipping\n\ndef currency() -> str:\n    return \"SEK\"\n",
+    "tests/test_checkout_amount.py": "from shop.checkout import calculate_amount\n\ndef test_shipping_is_included():\n    assert calculate_amount(10, 3) == 13\n",
+    "tests/test_checkout_currency.py": "from shop.checkout import calculate_amount, currency\n\ndef test_currency():\n    assert currency() == \"SEK\"\n",
+    "tests/test_legacy.py": "from shop.legacy import total\n\ndef test_old_amount():\n    assert total(10, 3) == 10\n"
+  },
+  "shared": {
+    "shop/__init__.py": "",
+    "shop/checkout.py": "from shop.pricing import total as calculate_amount\nfrom shop.pricing import currency\n",
+    "shop/legacy.py": "def total(base, shipping):\n    return base\n",
+    "shop/pricing.py": "from typing import overload\n\n@overload\ndef total(base: int, shipping: int) -> int: ...\n\n@overload\ndef total(base: float, shipping: float) -> float: ...\n\ndef total(base, shipping):\n    return base + shipping\n\ndef currency() -> str:\n    return \"SEK\"\n",
+    "tests/test_checkout.py": "from shop.checkout import calculate_amount, currency\n\ndef test_currency():\n    assert currency() == \"SEK\"\n\ndef test_shipping_is_included():\n    assert calculate_amount(10, 3) == 13\n",
+    "tests/test_legacy.py": "from shop.legacy import total\n\ndef test_old_amount():\n    assert total(10, 3) == 10\n"
+  }
+}
