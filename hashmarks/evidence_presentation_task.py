@@ -947,6 +947,40 @@ def _verification_declaration_source_lines(details: list[dict[str, Any]]) -> lis
     return _shorter_text_lines(original, shared)
 
 
+def _initial_selected_verification_text(relevance: Mapping[str, Any]) -> list[str]:
+    """Keep the producer's selection distinct from observed alternative tests."""
+    selected = relevance.get("selected")
+    if not isinstance(selected, Mapping):
+        return []
+    details = {
+        key: selected[key]
+        for key in (
+            "path",
+            "test_symbol",
+            "selection_reason",
+            *_INITIAL_VERIFICATION_QUALIFIERS,
+        )
+        if key in selected
+    }
+    for key in (
+        "reference_symbols",
+        "indirect_reference_symbols",
+        "indirect_via_paths",
+    ):
+        names = selected.get(key)
+        if isinstance(names, list) and names:
+            shown = names[:_REFERENCE_DISPLAY_ROWS]
+            details[key] = {"shown": shown, "omitted": len(names) - len(shown)}
+    payload = _initial_json_record(details)
+    if len(payload.encode("utf-8")) > _MAX_INITIAL_INLINE_TEXT_BYTES:
+        payload = '{"display":"native-details-only;inline-budget-exceeded"}'
+    return [
+        "Selected verification observation: "
+        + payload
+        + " (@ /verification/relevance/selected; distinct from candidates; not test sufficiency)."
+    ]
+
+
 def _initial_verification_text(
     rows: list[dict[str, Any]], *, unresolved_owner: bool
 ) -> list[str]:
@@ -969,9 +1003,25 @@ def _initial_verification_text(
     return _shorter_text_lines(original, shared)
 
 
+def _initial_relevance_text(
+    relevance: Mapping[str, Any], *, unresolved_owner: bool
+) -> list[str]:
+    from hashmarks.codemap.task_evidence_contract import decode_initial_collection
+
+    rows = relevance.get("candidates", [])
+    if isinstance(relevance.get("candidates_encoding"), dict):
+        rows = decode_initial_collection(rows, relevance["candidates_encoding"])
+    selected = (
+        _initial_selected_verification_text(relevance) if unresolved_owner else []
+    )
+    return [
+        *selected,
+        *_initial_verification_text(rows, unresolved_owner=unresolved_owner),
+    ]
+
+
 def initial_evidence_text(packet: Mapping[str, object]) -> str:
     """Describe admitted initial locators; their native qualifications still govern."""
-    from hashmarks.codemap.task_evidence_contract import decode_initial_collection
     from hashmarks.evidence_declaration_text import declaration_scopes_text
     from hashmarks.evidence_presentation_text import initial_semantic_relationship_text
 
@@ -1030,10 +1080,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
     lines.extend(initial_semantic_relationship_text(packet))
     relevance = verification.get("relevance")
     if isinstance(relevance, Mapping):
-        rows = relevance.get("candidates", [])
-        if isinstance(relevance.get("candidates_encoding"), dict):
-            rows = decode_initial_collection(rows, relevance["candidates_encoding"])
-        lines.extend(_initial_verification_text(rows, unresolved_owner=owner is None))
+        lines.extend(_initial_relevance_text(relevance, unresolved_owner=owner is None))
     lines.append(
         "Qualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed."
     )
