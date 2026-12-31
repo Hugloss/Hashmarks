@@ -7,7 +7,7 @@ bounds, reference escaping, counting and omission accounting.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterator, Mapping
+from collections.abc import Iterator, Mapping, Sequence
 from copy import deepcopy
 from typing import TYPE_CHECKING, Any
 
@@ -17,6 +17,7 @@ if TYPE_CHECKING:
     from .evidence_presentation import _Projection
 
 _MAX_INITIAL_INLINE_TEXT_BYTES = 2048
+_REFERENCE_DISPLAY_ROWS = 3
 _NEXT_READ_TEXT_FIELDS = frozenset(
     {
         "reason",
@@ -502,6 +503,64 @@ def compact_initial_verification_qualifiers(groups: list[dict[str, Any]]) -> Non
                 row.pop(key)
 
 
+def candidate_reference_samples(
+    rows: Sequence[Mapping[str, Any]],
+) -> dict[int, dict[str, object]]:
+    """Share the bounded source-candidate witness projection across readable views."""
+    shown: dict[int, dict[str, object]] = {}
+    for index, row in enumerate(rows):
+        bases = row.get("source_candidate_basis", [])
+        if not isinstance(bases, list):
+            continue
+        # Only disclose positive producer-bound reference witnesses here. The
+        # omitted count includes unresolved and other source candidates too.
+        references = [
+            basis
+            for basis in bases
+            if isinstance(basis, Mapping)
+            and (
+                basis.get("direct_reference") is True
+                or basis.get("indirect_reference") is True
+            )
+        ]
+        if not references:
+            continue
+        shown[index] = {
+            "shown": [
+                {
+                    key: basis[key]
+                    for key in (
+                        "path",
+                        "symbol",
+                        "scope",
+                        "start_line",
+                        "end_line",
+                        "ownership_authority",
+                        "reference_strength",
+                        "direct_reference",
+                        "indirect_reference",
+                    )
+                    if key in basis
+                }
+                for basis in references[:_REFERENCE_DISPLAY_ROWS]
+            ],
+            "omitted": len(bases) - min(len(references), _REFERENCE_DISPLAY_ROWS),
+        }
+        if len(shown) == _REFERENCE_DISPLAY_ROWS:
+            break
+    return shown
+
+
+def _initial_verification_details(
+    rows: list[dict[str, Any]], *, unresolved_owner: bool
+) -> list[dict[str, Any]]:
+    details = [_initial_verification_locator(row) for row in rows]
+    if unresolved_owner:
+        for index, sample in candidate_reference_samples(rows).items():
+            details[index]["source_candidate_basis"] = sample
+    return details
+
+
 def _initial_verification_locator(row: Mapping[str, Any]) -> dict[str, Any]:
     """Retain supplied test identity and qualifiers without resolving uncertainty."""
     return {
@@ -631,11 +690,12 @@ def project_initial_task(
         rows = relevance.get("candidates", [])
         if isinstance(relevance.get("candidates_encoding"), dict):
             rows = decode_initial_collection(rows, relevance["candidates_encoding"])
-        for index, row in enumerate(rows):
+        details = _initial_verification_details(rows, unresolved_owner=owner is None)
+        for index, row in enumerate(details):
             p.add(
                 "verification",
                 "initial_verification_locator",
-                _initial_verification_locator(row),
+                row,
                 (*ref, "verification", "relevance", "candidates", index),
                 {},
                 assertion="producer_claim",
@@ -887,8 +947,10 @@ def _verification_declaration_source_lines(details: list[dict[str, Any]]) -> lis
     return _shorter_text_lines(original, shared)
 
 
-def _initial_verification_text(rows: list[dict[str, Any]]) -> list[str]:
-    details = [_initial_verification_locator(row) for row in rows]
+def _initial_verification_text(
+    rows: list[dict[str, Any]], *, unresolved_owner: bool
+) -> list[str]:
+    details = _initial_verification_details(rows, unresolved_owner=unresolved_owner)
     original = _verification_declaration_source_lines(details)
     if len(details) <= 2:
         return original
@@ -971,7 +1033,7 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
         rows = relevance.get("candidates", [])
         if isinstance(relevance.get("candidates_encoding"), dict):
             rows = decode_initial_collection(rows, relevance["candidates_encoding"])
-        lines.extend(_initial_verification_text(rows))
+        lines.extend(_initial_verification_text(rows, unresolved_owner=owner is None))
     lines.append(
         "Qualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed."
     )

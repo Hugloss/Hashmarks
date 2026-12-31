@@ -1,0 +1,24 @@
+Owner unresolved (@ /ownership/owner).
+Ownership: ambiguous; freshness: {"evidence_needed": "complete generation-bound identity or live watcher observation", "reason": "filesystem-continuity-unproven", "state": "unknown"} (@ /ownership, /freshness).
+Ambiguity: True (@ /ownership/ambiguity).
+Owner proof scope: None; complete: False; authority: repository-ownership-only (@ /ownership).
+Ambiguity reason: multiple-exact-identifier-edit-owners (@ /ownership/ambiguity/reason).
+Discrimination question: Which worker-visible path actually owns the requested behavior, and what repository evidence distinguishes ownership from verification or compatibility surfaces? (@ /ownership/ambiguity/discrimination_question).
+Owner alternative: {"path":"tests/test_archive.py","qualname":null,"start_line":null,"end_line":null} (@ /ownership/ambiguity/alternatives/0).
+Owner alternative: {"path":"tests/test_frontend.py","qualname":null,"start_line":null,"end_line":null} (@ /ownership/ambiguity/alternatives/1).
+Owner alternative: {"path":"src/live.py","qualname":"Worker.update_metadata","start_line":2,"end_line":3} (@ /ownership/ambiguity/alternatives/2).
+Source candidate: tests/test_archive.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/0).
+Source candidate: tests/test_frontend.py:: (unknown:unknown; basis: canonical-retrieval; @ /retrieval/results/1).
+Source candidate: src/legacy.py::Worker.update_metadata (2:3; basis: canonical-retrieval; @ /retrieval/results/2).
+Declaration common qualifiers: {"authority":"indexed-lexical-declarations-only","scope":"direct-declared-methods-of-indexed-parent-class","ownership_authority":false,"runtime_members":"not-established","negative_evidence_admissible":false,"source_revision":"79bfbb097c6ffaff43d230d67bd18606cc8a8a00fbd4afd1e15d60aed3ff8113","index_generation":1,"observed":1,"returned":1,"omitted":0,"bound":16,"class_scope":{"path":"src/legacy.py","symbol":"Worker","start_line":1,"end_line":3}}
+Table rows preserve declaration order; references use <scope>/declarations/<row>; prefix applies only to symbol; extras preserve missing fields.
+Declarations @ /retrieval/results/2/class_declarations: {}
+Common={"path":"src/legacy.py"}; prefix="Worker."; columns=["symbol","start_line","end_line"]; extras=false
+["update_metadata",2,3]
+Verification candidate: {"direct_reference":false,"edit_relationship":"unestablished","indirect_reference":false,"negative_evidence_admissible":false,"path":"tests/test_frontend.py","reference_strength":"unresolved-reference-identity","source_candidate_basis":{"omitted":3,"shown":[{"direct_reference":true,"end_line":3,"indirect_reference":false,"ownership_authority":false,"path":"src/live.py","reference_strength":"reachable-symbol-use","scope":"indexed-source-declaration","start_line":1,"symbol":"Worker"}]},"test_revision":"fc6226a50fd8c78f916a49776b534dcaeaa03803c345cc1b0f633371a4be7c27","test_symbol":"test_response","verification_selection_authority":false} (@ /verification/relevance/candidates/0).
+Verification candidate: {"direct_reference":false,"edit_relationship":"unestablished","indirect_reference":false,"negative_evidence_admissible":false,"path":"tests/test_archive.py","reference_strength":"unresolved-reference-identity","source_candidate_basis":{"omitted":3,"shown":[{"direct_reference":true,"end_line":3,"indirect_reference":false,"ownership_authority":false,"path":"src/legacy.py","reference_strength":"reachable-symbol-use","scope":"indexed-source-declaration","start_line":1,"symbol":"Worker"}]},"test_revision":"0c0ab12d25d39db3b4d43d8cd2b47e298ae92f6a07c69ba554a75a9e16afd1e2","test_symbol":null,"verification_selection_authority":false} (@ /verification/relevance/candidates/1).
+Qualification details remain in the native packet. Omissions: /initial_projection/omissions; omissions do not establish absence. Verification is relevance evidence; tests were not executed.
+Source schema: hashmarks.task-evidence-initial.v2; initial evidence identity: sha256:1e95421f4bd266d059808f2633a86a75ca2816e1bea30140d97f6efd6ecf7f04; source evidence identity: sha256:dcf02100164cf66bc1d5974dca1e111acd5a35562f58dc765aa72031c6ecba47.
+Coverage: projection-only; authority: descriptive-only; execution effect: none.
+Projection disclosure: [{"source_ref":"","reason":"native-packet-details-not-displayed","native_item_count":13},{"source_ref":"","reason":"initial-locators-rendered-in-text","native_item_count":6}].
+Navigation only; not a saved comparison packet. For a portable full v5 baseline before editing: hashmarks task-evidence TASK --result-mode default --presentation none > prior.json.

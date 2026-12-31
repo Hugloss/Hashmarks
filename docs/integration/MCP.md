@@ -839,7 +839,11 @@ not a proven reference to a particular method. The witness does not change
 the selected verifier or resolve the edit owner. `display_qualified` requires
 current freshness and the producer's completed ownership proof. An unresolved
 call keeps a null target. These displays confer neither repository absence nor
-test sufficiency.
+test sufficiency. The readable initial text (including CLI `task-evidence --plain`)
+and the structured/compact initial presentations use the same bounded source
+witnesses inside their existing verification candidate rows. Rows without a
+sample are not negative evidence; all remaining native details can be inspected
+through the packet. No new tool or repository read is involved.
 
 An unresolved first look can show the producer's provisional candidate and
 other declarations with the same name in that file. These locators are lexical
