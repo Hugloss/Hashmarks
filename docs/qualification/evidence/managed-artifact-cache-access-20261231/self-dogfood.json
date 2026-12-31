@@ -1,0 +1,275 @@
+{
+  "before": {
+    "discovered": 2159,
+    "indexed": 0,
+    "build_state": "COMPLETE",
+    "exact_match_count": 0,
+    "observed_test_count": 0
+  },
+  "after": {
+    "discovered": 2159,
+    "indexed": 2159,
+    "symbols": 17746,
+    "edges": 195463,
+    "artifacts": 2034,
+    "build_state": "COMPLETE",
+    "exact_match_count": 1,
+    "observed_test_count": 68,
+    "omitted_test_count": 60,
+    "find": {
+      "admissibility_reasons": [
+        "bounded-search-omission",
+        "repository-freshness-unknown"
+      ],
+      "completeness": "incomplete",
+      "freshness": "unknown",
+      "generation": 2,
+      "identity_generation": null,
+      "negative_evidence": "not-applicable",
+      "observed_exact_match_count": 1,
+      "omissions": [
+        "find-caller-seed-limit",
+        "find-lexical-file-limit",
+        "find-path-candidate-limit",
+        "find-result-limit"
+      ],
+      "query": "candidate_reference_samples",
+      "query_intent": "identifier",
+      "results": [
+        {
+          "evidence_visibility": "source",
+          "kind": "function",
+          "lines": [
+            506,
+            551
+          ],
+          "name": "candidate_reference_samples",
+          "path": "hashmarks/evidence_presentation_task.py",
+          "qualname": "candidate_reference_samples",
+          "score": 525.0,
+          "signature": "def candidate_reference_samples(rows: Sequence[Mapping[str, Any]]) -> dict[int, dict[str, object]]"
+        },
+        {
+          "evidence_visibility": "source",
+          "kind": "function",
+          "lines": [
+            115,
+            135
+          ],
+          "name": "_candidate_reference_view",
+          "path": "hashmarks/evidence_inspection.py",
+          "qualname": "_candidate_reference_view",
+          "score": 94.0,
+          "signature": "def _candidate_reference_view(relevance: Mapping[str, Any]) -> dict[str, object]"
+        },
+        {
+          "evidence_visibility": "source",
+          "kind": "class",
+          "lines": [
+            43,
+            48
+          ],
+          "name": "_Samples",
+          "path": "tests/test_task_evidence_contract.py",
+          "qualname": "_Samples",
+          "score": 69.0,
+          "signature": "class _Samples"
+        },
+        {
+          "evidence_visibility": "source",
+          "kind": "file",
+          "lines": null,
+          "name": null,
+          "path": "hashmarks/evidence_inspection.py",
+          "qualname": null,
+          "score": 54.0,
+          "signature": null
+        },
+        {
+          "evidence_visibility": "source",
+          "kind": "function",
+          "lines": [
+            50,
+            53
+          ],
+          "name": "mapping",
+          "path": "hashmarks/codemap/repository_declaration_contract.py",
+          "qualname": "mapping",
+          "score": 42.0,
+          "signature": "def mapping(value: object, *, name: str) -> Mapping[str, object]"
+        }
+      ],
+      "schema": "hashmarks.find.v2",
+      "scope": "indexed-visible-symbol-surface",
+      "truncated": true,
+      "uniqueness_evidence": "not-admissible"
+    },
+    "tests": {
+      "bounds": {
+        "limit": 8,
+        "max_depth": 2,
+        "symbol_candidates": 50
+      },
+      "completeness": "not-claimed",
+      "evidence": "One shortest observed reverse-file relationship per displayed test path. Import distance is limited to qualified indexed import hops, not runtime calls. Omitted, unresolved, dynamic or unobserved tests are not proven unaffected; this is not a test execution selection.",
+      "full_result_mode": "default",
+      "generation": 2,
+      "identity_generation": null,
+      "negative_evidence_admissible": false,
+      "observed_affected_file_count": 86,
+      "observed_test_count": 68,
+      "observed_test_count_scope": "within-observed-graph-and-depth",
+      "omitted_test_count": 60,
+      "query": "hashmarks/evidence_presentation_task.py",
+      "root_scope": "exact-path-or-bounded-symbol-candidate-paths",
+      "root_test_paths": [],
+      "roots": [
+        "hashmarks/evidence_presentation_task.py"
+      ],
+      "schema": "hashmarks.codemap-test-navigation.v1",
+      "stale": null,
+      "tests": [
+        {
+          "import_distance": 1,
+          "path": "tests/test_initial_owner_readable_qualification.py",
+          "relationship_distance": 1,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_initial_owner_readable_qualification.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/native_evidence_support.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/native_evidence_support.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_agent_native_evidence.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_agent_native_evidence.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_backend_changed_line_evidence.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_backend_changed_line_evidence.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_backend_consumer_pair_evidence.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_backend_consumer_pair_evidence.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_backend_env_direction_initializer.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_backend_env_direction_initializer.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_backend_evaluation_workflows.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_backend_evaluation_workflows.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        },
+        {
+          "import_distance": 2,
+          "path": "tests/test_backend_evidence_navigation.py",
+          "relationship_distance": 2,
+          "root": "hashmarks/evidence_presentation_task.py",
+          "witness": [
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "tests/test_backend_evidence_navigation.py",
+              "to": "hashmarks/evidence_presentation.py"
+            },
+            {
+              "basis": "indexed-unique-static-import",
+              "from": "hashmarks/evidence_presentation.py",
+              "to": "hashmarks/evidence_presentation_task.py"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "qualification": "same working checkout, intervening edits while developing the correction; not a frozen equal-byte or timing benchmark"
+}

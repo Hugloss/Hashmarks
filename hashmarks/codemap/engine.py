@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
 
+from hashmarks.cache_retention import safe_database
 from hashmarks.client import (
     IdentityClient,
     prepare_default_state_dir,
@@ -16,7 +17,7 @@ from hashmarks.paths import canonical_host_path
 from hashmarks.state_prune import maintain_caches
 from hashmarks.store import ArtifactStore, WorkspaceMapStore
 
-from .cache_locations import default_artifact_db
+from .cache_locations import LOCAL_ARTIFACT_DB, default_artifact_db
 from .context_cache import ContextCache
 from .cross_repository_evidence import RepositoryCrossRepository
 from .decision_session import (
@@ -119,7 +120,7 @@ class CodeMap:
             # Only maintain the cache selected for this bound workspace.
             maintain_caches(
                 self.state_dir,
-                artifact_db=paths.artifact_db if paths.managed_artifacts else None,
+                artifact_db=self.artifacts.db_path if paths.managed_artifacts else None,
                 include_context=False,
             )
             self._compose_components(range_provider, max_index_bytes)
@@ -143,8 +144,24 @@ class CodeMap:
             IdentityClient(self.workspace, state_dir=self.state_dir, timeout=0.1)
         )
         # An explicit database keeps its caller-requested open and validation.
+        local = paths.state_dir / LOCAL_ARTIFACT_DB
+        selected = paths.artifact_db
+        # Reopen the state-local store successfully published by a prior sync.
+        # Do not silently switch a caller-supplied explicit database.
+        if (
+            paths.managed_artifacts
+            and self.store.meta("artifact_db") == str(local)
+            and local.exists()
+        ):
+            if not safe_database(local):
+                raise ValueError("unsafe artifact store path")
+            selected = local
         self.artifacts = ArtifactStore(
-            paths.artifact_db, defer_creation=paths.managed_artifacts
+            selected,
+            defer_creation=paths.managed_artifacts,
+            local_fallback=(
+                local if paths.managed_artifacts and selected != local else None
+            ),
         )
         resources.callback(self.artifacts.close)
         self._files = RepositoryFiles(

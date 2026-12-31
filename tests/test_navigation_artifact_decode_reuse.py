@@ -4,12 +4,19 @@ from __future__ import annotations
 
 import json
 import sqlite3
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 
-from hashmarks.records import EdgeRecord, LexicalRecord, ParsedArtifact, SymbolRecord
+from hashmarks.records import (
+    ArtifactBinding,
+    EdgeRecord,
+    LexicalRecord,
+    ParsedArtifact,
+    SymbolRecord,
+)
 from hashmarks.store import ArtifactStore, _artifacts, _decode_reuse
 
 
@@ -416,3 +423,65 @@ def test_read_totals_survive_cache_invalidation_without_crossing_stores(
         assert costs.full.upgrades == 0
         assert store.get(key) is not None
         assert costs.full.hits == 0
+
+
+def test_fallback_does_not_retain_a_decode_from_the_old_connection(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local = tmp_path / "local" / "artifact.sqlite3"
+    with closing(
+        ArtifactStore(tmp_path / "shared" / "artifact.sqlite3", local_fallback=local)
+    ) as store:
+        frozen = _artifact()
+        new = replace(frozen, artifact_key="sha256:local-only")
+        store.put(frozen)
+        decode = _artifacts._decode_artifact
+
+        def switch_during_decode(
+            payload: str, *, binding_only: bool
+        ) -> ParsedArtifact | ArtifactBinding:
+            store._db.execute("PRAGMA query_only=ON")
+            store.put(new)
+            return decode(payload, binding_only=binding_only)
+
+        with monkeypatch.context() as scoped:
+            scoped.setattr(_artifacts, "_decode_artifact", switch_during_decode)
+            assert store.get(frozen.artifact_key) == frozen
+        assert store.db_path == local
+        assert store.get(frozen.artifact_key) is None
+        assert store.get(new.artifact_key) == new
+
+
+def test_locked_artifact_store_never_falls_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    local = tmp_path / "local" / "artifact.sqlite3"
+    with closing(
+        ArtifactStore(tmp_path / "shared" / "artifact.sqlite3", local_fallback=local)
+    ) as store:
+
+        def locked(key: str, payload: str) -> None:
+            raise sqlite3.OperationalError("database is locked")
+
+        monkeypatch.setattr(store, "_put_payload", locked)
+        with pytest.raises(sqlite3.OperationalError, match="locked"):
+            store.put(_artifact())
+        assert store.db_path != local and not local.exists()
+
+
+def test_unsafe_local_fallback_does_not_follow_database_symlink(tmp_path: Path) -> None:
+    local = tmp_path / "local" / "artifact.sqlite3"
+    local.parent.mkdir()
+    target = tmp_path / "target.sqlite3"
+    target.write_bytes(b"not an artifact database")
+    try:
+        local.symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks are unavailable on this host")
+    with closing(
+        ArtifactStore(tmp_path / "shared" / "artifact.sqlite3", local_fallback=local)
+    ) as store:
+        store._db.execute("PRAGMA query_only=ON")
+        with pytest.raises(ValueError, match="unsafe artifact store path"):
+            store.put(_artifact())
+    assert target.read_bytes() == b"not an artifact database"

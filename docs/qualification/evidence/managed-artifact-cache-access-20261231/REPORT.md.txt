@@ -1,0 +1,100 @@
+# Managed shared artifact cache unavailable in agent sandbox
+
+## Actual failure and independent source witness
+
+While using the native installed Hashmarks CLI on its own working checkout,
+the managed default shared cache was located under a read-only home cache
+root. CodeMap discovered 2,159 admissible files, parsed them, failed to
+persist each artifact, classified the errors as unreadable source, and
+reported COMPLETE with zero indexed files. `find candidate_reference_samples`
+returned zero exact matches and `tests hashmarks/evidence_presentation_task.py`
+returned no related tests. Freshness remained unknown, so the empty result
+was not an admissible absence claim, but it gave the agent no usable evidence.
+The baseline had no permission to write that shared location; no permission
+was changed or elevated.
+
+Freeze an independently written two-file Git repository (`fixture.json`).
+The source defines `live_price` and a test directly imports it. Actual pytest
+returns success before a one-line mutation, failure after, and all source
+bytes are restored. With the locked Python 3.11.18 installed CLI, two cores,
+normal default cache path and explicit writable workspace-state directory,
+`map sync` reproduced COMPLETE, discovered 2, indexed 0, skipped 2; native
+`find` returned zero exact matches. The same fixture with the existing
+explicit `XDG_CACHE_HOME` set to a writable cache root indexed both files
+and returned one exact definition, proving the missing evidence is due to
+the shared cache location, not the parser or test graph.
+
+## Correction and native qualification
+
+The existing CodeMap resource owner supplies the already-bound state-local
+artifact location for managed shared stores only. The existing ArtifactStore
+may switch once on a filesystem access/read-only error or SQLite READONLY or
+plain CANTOPEN, closing the failing connection before using the authorized
+local store. No access to the denied location is retried or elevated. No
+artifact is copied from that path. Unsafe paths, busy/locked or corrupt stores,
+and explicit caller-selected artifact databases are not silently replaced.
+A successfully published state-local selection is reopened by subsequent
+CodeMap instances; it uses the existing local artifact lifetime and disables
+shared base snapshot publication. The store's decoded-object retention checks
+connection identity as well as existing SQLite tokens, so a decode begun on
+an earlier shared connection cannot populate the new cache.
+
+Artifact cache I/O failures are no longer caught as source-read errors by the
+indexer. If both authorized cache locations fail, the normal publication
+transaction fails rather than committing a false COMPLETE empty index. A
+prior published generation is retained by the existing transaction boundary;
+no new negative or freshness authority is introduced. Genuine independently
+unreadable source is outside the correction. Missing default cache creation
+remains deferred until first artifact use; successful ordinary sharing remains
+unchanged when available.
+
+| Actual native observation | Read-only shared before | Writable shared control | Managed local fallback |
+|---|---:|---:|---:|
+| Discovered files | 2 | 2 | 2 |
+| Indexed files | 0 | 2 | 2 |
+| Skipped files | 2 | 0 | 0 |
+| Exact live_price matches | 0 | 1 | 1 |
+| SDK find exact matches | 0 | not run | 1 |
+| SDK test paths | 0 | not run | 1 |
+
+The corrected native CLI find packet exactly equals the writable-cache
+control and the actual native selected stdio SDK find packet. SDK `tests`
+returns the direct import witness `tests/test_pricing.py` → `pricing.py`,
+not a claim of test sufficiency. A subsequent process sees two local artifacts
+and reuses both without reparsing. In the actual read-only-home environment,
+with the previous broken self-index state, Hashmarks now indexed all 2,159
+discovered files, observed 17,746 symbols and 195,463 edges, returned one exact
+locator and 68 bounded related test paths (8 displayed, 60 omitted). This
+self-dogfood check used the ongoing working checkout, not a byte-identical
+frozen corpus or performance comparison. The tiny fixture is the matched
+correctness witness. No actual hosted model, registration, token or adoption
+claim is made.
+
+The retained native receipts preserve exact raw UTF-8 bytes except explicitly
+identified local paths in two responses, which are redacted before hashing.
+For replay, reconstruct fixture.json in a disposable Git repository, commit
+both files, install the exact producer with the repository lock, run `map sync`,
+`find live_price`, `map status`, and repeat `map sync` with explicit bound
+state. Use `mcp-probe.py.txt` as `python probe.py EXECUTABLE REPO STATE OUTPUT`.
+The environment must genuinely deny the managed default shared cache while
+allowing the bound state; do not make a user's real cache unreadable for the
+experiment. The controlled regression uses a scoped failing cache open and
+actual SQLite query-only write, and verifies positive normal sharing, explicit
+path rejection, unsafe fallback symlink rejection, both-cache failure and
+in-flight decode isolation. Three of four frozen CodeMap regressions fail on
+base; the explicit configuration control passes. Candidate passes all four
+and additional connection/lock/safety controls. No issue closure or release.
+
+A subsequent bounded native `task-evidence --plain` self-dogfood request
+(8 retrieval rows, 3 per role, budget 1,200) names the exact new helper
+`hashmarks/evidence_presentation_task.py::candidate_reference_samples` and
+includes the relevant `tests/test_first_look_verification_witnesses.py` among
+its verification candidates. The owner display remains unqualified because
+freshness is unknown, and the test candidates are not a sufficiency claim.
+The 7,816-byte actual plain response is retained separately; the query does
+not prove an agent would prefer Hashmarks or that this is the only test path.
+
+Final affected suite 201 passed, one platform-only skip. Full ty and Pyright
+pass (zero diagnostics), full agent preflight and zero lint/file-size debt.
+The local parent tree is the exact tested #811 presentation tree; this
+cache correction does not change those product responses or ranking.

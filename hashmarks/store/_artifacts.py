@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import json
 import os
 import shutil
@@ -148,13 +149,30 @@ def _require_stable_database(path: Path) -> None:
             raise ValueError("artifact store has an outstanding journal")
 
 
+def _cache_access_unavailable(exc: OSError | sqlite3.OperationalError) -> bool:
+    if isinstance(exc, OSError):
+        return exc.errno in {errno.EACCES, errno.EPERM, errno.EROFS}
+    # Do not reinterpret a locked or corrupted database as an access failure.
+    code = getattr(exc, "sqlite_errorcode", 0)
+    return code == sqlite3.SQLITE_CANTOPEN or code & 0xFF == sqlite3.SQLITE_READONLY
+
+
 class ArtifactStore:
     """Content-addressed parsed artifacts shared by worktrees of one repository."""
 
-    def __init__(self, db_path: Path, *, defer_creation: bool = False) -> None:
+    def __init__(
+        self,
+        db_path: Path,
+        *,
+        defer_creation: bool = False,
+        local_fallback: Path | None = None,
+    ) -> None:
         # Validate cache configuration before creating a persistent SQLite file.
         self._decoded_reuse = ParsedArtifactReadReuse()
         self.db_path = canonical_host_path(db_path)
+        # The engine supplies the canonical, already-admitted state parent.
+        # Do not resolve the database filename through a possible symlink.
+        self._local_fallback = local_fallback
         self._lock = threading.RLock()
         self._lifetime = ExitStack()
         self._connection: sqlite3.Connection | None = None
@@ -163,6 +181,25 @@ class ArtifactStore:
             self._open()
 
     def _open(self) -> sqlite3.Connection:
+        try:
+            return self._open_selected()
+        except (OSError, sqlite3.OperationalError) as exc:
+            if not self._switch_to_local(exc):
+                raise
+            return self._open_selected()
+
+    def _switch_to_local(self, exc: OSError | sqlite3.OperationalError) -> bool:
+        if self._local_fallback is None or not _cache_access_unavailable(exc):
+            return False
+        # The caller supplied an already-admitted state-local cache. Close the
+        # shared store (including any uncommitted write) before switching.
+        self._lifetime.close()
+        self._connection = None
+        self._decoded_reuse.clear()
+        self.db_path, self._local_fallback = self._local_fallback, None
+        return True
+
+    def _open_selected(self) -> sqlite3.Connection:
         with ExitStack() as lifetime:
             lifetime.enter_context(
                 cache_directory_lock(self.db_path.parent, exclusive=False, create=True)
@@ -214,25 +251,37 @@ class ArtifactStore:
         with self._lock:
             if self._missing():
                 return None
+            db = self._db
             cached, token, row = self._decoded_reuse.lookup(
-                self._db, key, binding_only=binding_only
+                db, key, binding_only=binding_only
             )
         if row is None:
             return cached
         artifact = _decode_artifact(row[0], binding_only=binding_only)
         with self._lock:
-            self._decoded_reuse.retain(self._db, token, key, artifact, len(row[0]))
+            # A fallback may replace the SQLite connection during decoding.
+            # Its data_version/total_changes can coincide with the old store.
+            if self._connection is db:
+                self._decoded_reuse.retain(db, token, key, artifact, len(row[0]))
         return artifact
 
     def put(self, artifact: ParsedArtifact) -> None:
         payload = json.dumps(artifact.as_dict(), separators=(",", ":"), sort_keys=True)
         with self._lock:
-            self._db.execute(
-                "INSERT OR IGNORE INTO artifact (artifact_key,payload,created) VALUES (?,?,?)",
-                (artifact.artifact_key, payload, time.time()),
-            )
-            self._db.commit()
+            try:
+                self._put_payload(artifact.artifact_key, payload)
+            except (OSError, sqlite3.OperationalError) as exc:
+                if not self._switch_to_local(exc):
+                    raise
+                self._put_payload(artifact.artifact_key, payload)
             self._decoded_reuse.clear()
+
+    def _put_payload(self, key: str, payload: str) -> None:
+        self._db.execute(
+            "INSERT OR IGNORE INTO artifact (artifact_key,payload,created) VALUES (?,?,?)",
+            (key, payload, time.time()),
+        )
+        self._db.commit()
 
     def delete(self, key: str) -> None:
         with self._lock:

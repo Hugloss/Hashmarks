@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import errno
 import hashlib
 import os
 import subprocess
+from contextlib import AbstractContextManager
 from pathlib import Path
+from typing import Never
 
 import pytest
 
@@ -243,3 +246,115 @@ def test_ephemeral_clean_git_sync_leaves_no_shared_cache(
     assert not state.exists()
     assert not cache.exists()
     assert not (repo / ".hashmarks").exists()
+
+
+def test_readonly_shared_cache_uses_existing_bound_state(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap.cache_locations import LOCAL_ARTIFACT_DB
+    from hashmarks.store import _artifacts
+
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    repo = _repo(tmp_path)
+    state = tmp_path / "state"
+    shared = default_artifact_db(repo)
+    original_lock = _artifacts.cache_directory_lock
+
+    def readonly(
+        folder: Path, *, exclusive: bool, create: bool = False
+    ) -> AbstractContextManager[int | None]:
+        if folder == shared.parent:
+            raise OSError(errno.EROFS, "shared cache is read-only")
+        return original_lock(folder, exclusive=exclusive, create=create)
+
+    monkeypatch.setattr(_artifacts, "cache_directory_lock", readonly)
+    with CodeMap(repo, state_dir=state) as cm:
+        assert cm.index.status()["artifact_count"] == 0
+        assert not cache.exists() and not (state / LOCAL_ARTIFACT_DB).exists()
+        first = cm.index.sync()
+        assert first.discovered == first.indexed == first.parsed_artifacts == 1
+        assert first.skipped == 0 and not first.warnings
+        assert cm.artifacts.db_path == state / LOCAL_ARTIFACT_DB
+        assert cm.search.packet("alpha")["observed_exact_match_count"] == 1
+    assert not cache.exists()
+    with CodeMap(repo, state_dir=state) as cm:
+        assert cm.artifacts.db_path == state / LOCAL_ARTIFACT_DB
+        assert cm.index.status()["artifact_count"] == 1
+        assert cm.index.sync().reused_artifacts == 1
+        assert cm.search.packet("alpha")["observed_exact_match_count"] == 1
+
+
+def test_unwritable_cache_does_not_publish_empty_complete_index(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.store import _artifacts
+
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    repo = _repo(tmp_path)
+
+    def readonly(*args: object, **kwargs: object) -> Never:
+        raise OSError(errno.EROFS, "no artifact cache writes admitted")
+
+    monkeypatch.setattr(_artifacts, "cache_directory_lock", readonly)
+    with CodeMap(repo, state_dir=tmp_path / "state") as cm:
+        with pytest.raises(RuntimeError, match="artifact cache I/O failed"):
+            cm.index.sync()
+        assert cm.store.meta("sync.build_state") != "COMPLETE"
+        assert not cm.store.has_files()
+        with pytest.raises(RuntimeError, match="artifact cache I/O failed"):
+            cm.search.packet("alpha")
+
+
+def test_explicit_artifact_path_never_falls_back(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap.cache_locations import LOCAL_ARTIFACT_DB
+    from hashmarks.store import _artifacts
+
+    repo = _repo(tmp_path)
+    state = tmp_path / "state"
+    artifact_db = tmp_path / "explicit" / "cache.sqlite3"
+    original_lock = _artifacts.cache_directory_lock
+
+    def readonly(
+        folder: Path, *, exclusive: bool, create: bool = False
+    ) -> AbstractContextManager[int | None]:
+        if folder == artifact_db.parent:
+            raise OSError(errno.EROFS, "explicit cache is read-only")
+        return original_lock(folder, exclusive=exclusive, create=create)
+
+    monkeypatch.setattr(_artifacts, "cache_directory_lock", readonly)
+    with pytest.raises(OSError, match="explicit cache is read-only"):
+        CodeMap(repo, state_dir=state, artifact_db=artifact_db)
+    assert not (state / LOCAL_ARTIFACT_DB).exists()
+
+
+def test_readonly_open_shared_store_falls_back_on_first_failed_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from hashmarks.codemap.cache_locations import LOCAL_ARTIFACT_DB
+
+    cache = tmp_path / "cache"
+    monkeypatch.setenv("XDG_CACHE_HOME", str(cache))
+    monkeypatch.setenv("LOCALAPPDATA", str(cache))
+    repo = _repo(tmp_path)
+    state = tmp_path / "state"
+    shared = default_artifact_db(repo)
+    with CodeMap(repo, state_dir=state) as cm:
+        assert cm.index.sync().indexed == 1
+        assert cm.artifacts.db_path == shared
+        # Actual SQLite READONLY on an already-open store, not a mocked put.
+        cm.artifacts._db.execute("PRAGMA query_only=ON")
+        (repo / "a.py").write_text("def beta(): return 2\n")
+        assert cm.index.sync().indexed == 1
+        assert cm.artifacts.db_path == state / LOCAL_ARTIFACT_DB
+        assert cm.search.packet("beta")["observed_exact_match_count"] == 1
+    with CodeMap(repo, state_dir=state) as cm:
+        assert cm.artifacts.db_path == state / LOCAL_ARTIFACT_DB
+        assert cm.artifacts.count() == 1
+        assert cm.index.sync().reused_artifacts == 1
+        assert cm.search.packet("beta")["observed_exact_match_count"] == 1

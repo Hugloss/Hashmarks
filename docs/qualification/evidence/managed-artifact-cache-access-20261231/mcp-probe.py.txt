@@ -1,0 +1,17 @@
+import asyncio, json, os, sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+async def main():
+  env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'};env.pop('XDG_CACHE_HOME',None)
+  params=StdioServerParameters(command=sys.argv[1],args=['mcp','--workspace',sys.argv[2],'--state-dir',sys.argv[3],'--tool','find','--tool','tests'],env=env)
+  out={}
+  async with stdio_client(params,errlog=sys.stderr) as (read,write):
+    async with ClientSession(read,write) as s:
+      await s.initialize()
+      for name,args in [('find',{'query':'live_price'}),('tests',{'query':'pricing.py'})]:
+        reply=await s.call_tool(name,args);assert not reply.is_error,reply
+        text=reply.content[0].text
+        out[name]={'request':args,'structured':reply.structured_content,'text':text}
+  Path(sys.argv[4]).write_text(json.dumps(out,indent=2)+'\n')
+asyncio.run(main())
