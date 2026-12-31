@@ -1,0 +1,213 @@
+{
+  "tiktoken": "0.12.0",
+  "description": "Conditional accounting if full follow-up is required solely for the newly visible facts; excludes message/host wrapper, inference, and other calls.",
+  "cases": [
+    {
+      "case": "MCP agent structured source witnesses",
+      "receipts": {
+        "before_first": {
+          "bytes": 5481,
+          "sha256": "96b0dbfffed98ab4d60982ae9b9f0648f02c5611e2b1ec1e5f0712e27996c6b6"
+        },
+        "after_first": {
+          "bytes": 6504,
+          "sha256": "fad5fdf781b7edbdf1a88b45daa7e0c5ef8cc87d063a4f877bb00ebac9e3b9cd"
+        },
+        "before_full": {
+          "bytes": 13810,
+          "sha256": "e651674d35f668a3ef7775b5be89e59ee5a2854abc7cf083358653897dacc414"
+        }
+      },
+      "encodings": {
+        "o200k_base": {
+          "before_first": 3325,
+          "after_first": 3546,
+          "before_full": 3601,
+          "before_two_calls": 6926,
+          "conditional_saved_tokens": 3380,
+          "conditional_reduction_percent": 48.802,
+          "first_response_extra_tokens": 221
+        },
+        "cl100k_base": {
+          "before_first": 3365,
+          "after_first": 3580,
+          "before_full": 3533,
+          "before_two_calls": 6898,
+          "conditional_saved_tokens": 3318,
+          "conditional_reduction_percent": 48.101,
+          "first_response_extra_tokens": 215
+        }
+      }
+    },
+    {
+      "case": "MCP first look text source witnesses",
+      "receipts": {
+        "before_first": {
+          "bytes": 1075,
+          "sha256": "9b4b2a45bc81911a1e5a015485862fbe9979a3264700454e71d926c743c492cd"
+        },
+        "after_first": {
+          "bytes": 2098,
+          "sha256": "f984b8ca574526f7c44c8be2ee7489c3480c2581a653bc2f8ef6c8d501c6bf50"
+        },
+        "before_full": {
+          "bytes": 13810,
+          "sha256": "e651674d35f668a3ef7775b5be89e59ee5a2854abc7cf083358653897dacc414"
+        }
+      },
+      "encodings": {
+        "o200k_base": {
+          "before_first": 281,
+          "after_first": 503,
+          "before_full": 3601,
+          "before_two_calls": 3882,
+          "conditional_saved_tokens": 3379,
+          "conditional_reduction_percent": 87.043,
+          "first_response_extra_tokens": 222
+        },
+        "cl100k_base": {
+          "before_first": 270,
+          "after_first": 486,
+          "before_full": 3533,
+          "before_two_calls": 3803,
+          "conditional_saved_tokens": 3317,
+          "conditional_reduction_percent": 87.221,
+          "first_response_extra_tokens": 216
+        }
+      }
+    },
+    {
+      "case": "CLI plain source witnesses",
+      "receipts": {
+        "before_first": {
+          "bytes": 4057,
+          "sha256": "6fe17e151d82a880ce50b2f2c0262079471aa06eb513f4439d7463cce470e4d0"
+        },
+        "after_first": {
+          "bytes": 4615,
+          "sha256": "c19764a99507db2bdf20a67a134c68b389c59a6e4c88490d17ee33c4c6c20c90"
+        },
+        "before_full": {
+          "bytes": 20889,
+          "sha256": "4169d902ce96c5b85fb5080d40c19a2a1a586209ef3f4c0caa866063feaf19b0"
+        }
+      },
+      "encodings": {
+        "o200k_base": {
+          "before_first": 1022,
+          "after_first": 1148,
+          "before_full": 5079,
+          "before_two_calls": 6101,
+          "conditional_saved_tokens": 4953,
+          "conditional_reduction_percent": 81.183,
+          "first_response_extra_tokens": 126
+        },
+        "cl100k_base": {
+          "before_first": 1027,
+          "after_first": 1153,
+          "before_full": 5051,
+          "before_two_calls": 6078,
+          "conditional_saved_tokens": 4925,
+          "conditional_reduction_percent": 81.03,
+          "first_response_extra_tokens": 126
+        }
+      }
+    },
+    {
+      "case": "CLI plain selected verifier (separate)",
+      "receipts": {
+        "before_first": {
+          "bytes": 3215,
+          "sha256": "dd59cbc58a201e43647b6f192ab004d95cc090ddb390bb963323a90007045d4b"
+        },
+        "after_first": {
+          "bytes": 3653,
+          "sha256": "25333bcba38c678c71b8228808e35a805665467d08e7ae722efadbb61f45ceb9"
+        },
+        "before_full": {
+          "bytes": 19011,
+          "sha256": "ae272ef8788576a280e8cb9a847c9fa9c2e8bdb75b37962a118a0d043ffb1498"
+        }
+      },
+      "encodings": {
+        "o200k_base": {
+          "before_first": 820,
+          "after_first": 909,
+          "before_full": 4764,
+          "before_two_calls": 5584,
+          "conditional_saved_tokens": 4675,
+          "conditional_reduction_percent": 83.721,
+          "first_response_extra_tokens": 89
+        },
+        "cl100k_base": {
+          "before_first": 827,
+          "after_first": 914,
+          "before_full": 4739,
+          "before_two_calls": 5566,
+          "conditional_saved_tokens": 4652,
+          "conditional_reduction_percent": 83.579,
+          "first_response_extra_tokens": 87
+        }
+      }
+    },
+    {
+      "case": "CLI plain selected verifier (shared)",
+      "receipts": {
+        "before_first": {
+          "bytes": 3154,
+          "sha256": "f99789af986d7e157b750f50235fe9ea9956de274ccf1409c06bcf54f8c9b985"
+        },
+        "after_first": {
+          "bytes": 3636,
+          "sha256": "a9287bd4efd0240c56ce2693bed2a3e49a1bf590fd1975780922a9050acbe787"
+        },
+        "before_full": {
+          "bytes": 16869,
+          "sha256": "b2b719a2d55924cdda33f51f29a18e86e88cc3d46928299af5df5158d6e040da"
+        }
+      },
+      "encodings": {
+        "o200k_base": {
+          "before_first": 817,
+          "after_first": 909,
+          "before_full": 4285,
+          "before_two_calls": 5102,
+          "conditional_saved_tokens": 4193,
+          "conditional_reduction_percent": 82.183,
+          "first_response_extra_tokens": 92
+        },
+        "cl100k_base": {
+          "before_first": 818,
+          "after_first": 910,
+          "before_full": 4263,
+          "before_two_calls": 5081,
+          "conditional_saved_tokens": 4171,
+          "conditional_reduction_percent": 82.09,
+          "first_response_extra_tokens": 92
+        }
+      }
+    }
+  ],
+  "counterfactual_retained_view": {
+    "description": "Remove opaque native result locally; not a product mode, not actual delivered tokens. Existing text channel measured separately.",
+    "bytes": {
+      "actual_structured": 6504,
+      "without_result": 2419,
+      "actual_text": 2380
+    },
+    "encodings": {
+      "o200k_base": {
+        "actual_structured": 3546,
+        "without_result": 622,
+        "actual_text": 611,
+        "potential_reduction_percent": 82.459
+      },
+      "cl100k_base": {
+        "actual_structured": 3580,
+        "without_result": 605,
+        "actual_text": 594,
+        "potential_reduction_percent": 83.101
+      }
+    }
+  }
+}

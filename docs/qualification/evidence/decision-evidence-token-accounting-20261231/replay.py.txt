@@ -1,0 +1,80 @@
+"""Local tokenizer accounting on retained product receipts, not host session usage."""
+import base64
+import hashlib
+import importlib.metadata
+import json
+from pathlib import Path
+import sys
+import zlib
+
+import tiktoken
+
+root = Path(sys.argv[1]) / 'docs/qualification/evidence'
+first = root / 'decision-evidence-first-look-20261231'
+selected = root / 'decision-evidence-verifier-20261231'
+
+
+def unpack(record):
+    value = zlib.decompress(base64.b64decode(record['raw_zlib_base64']))
+    assert len(value) == record['bytes']
+    assert hashlib.sha256(value).hexdigest() == record['sha256']
+    return value
+
+
+first_receipts = json.loads((first / 'receipts.json').read_text())
+sel = json.loads((selected / 'readable-selection-receipts.json').read_text())
+cases = {
+    'MCP agent structured source witnesses': (
+        unpack(first_receipts['base']['initial_agent']['structured_compact']),
+        unpack(first_receipts['candidate']['initial_agent']['structured_compact']),
+        unpack(first_receipts['base']['default_full']['structured_compact']),
+    ),
+    'MCP first look text source witnesses': (
+        unpack(first_receipts['base']['initial_first_look']['text']),
+        unpack(first_receipts['candidate']['initial_first_look']['text']),
+        unpack(first_receipts['base']['default_full']['text']),
+    ),
+    'CLI plain source witnesses': (
+        (first / 'cli-base.txt').read_bytes(),
+        (first / 'cli-candidate.txt').read_bytes(),
+        unpack(json.loads((first / 'cli-full.json').read_text())),
+    ),
+    **{
+        f'CLI plain selected verifier ({layout})': (
+            unpack(sel[layout]['base_plain']),
+            unpack(sel[layout]['candidate_plain']),
+            unpack(sel[layout]['full_cli']),
+        )
+        for layout in ('separate', 'shared')
+    },
+}
+
+result = {
+    'tiktoken': importlib.metadata.version('tiktoken'),
+    'description': 'Conditional accounting if full follow-up is required solely for the newly visible facts; excludes message/host wrapper, inference, and other calls.',
+    'cases': [],
+}
+assert result['tiktoken'] == '0.12.0'
+for name, packets in cases.items():
+    case = {'case': name, 'receipts': {key: {'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()} for key, raw in zip(('before_first', 'after_first', 'before_full'), packets, strict=True)}, 'encodings': {}}
+    for encoding in ('o200k_base', 'cl100k_base'):
+        enc = tiktoken.get_encoding(encoding)
+        before, after, full = [len(enc.encode_ordinary(raw.decode('utf-8'))) for raw in packets]
+        case['encodings'][encoding] = {'before_first': before, 'after_first': after, 'before_full': full, 'before_two_calls': before + full, 'conditional_saved_tokens': before + full - after, 'conditional_reduction_percent': round(100 * (1 - after / (before + full)), 3), 'first_response_extra_tokens': after - before}
+    result['cases'].append(case)
+# Counterfactual representation only. The native agent envelope actually
+# includes result; deleting it here does not create a qualified transport.
+agent = unpack(first_receipts['candidate']['initial_agent']['structured_compact'])
+record = json.loads(agent)
+without_result = json.dumps({k: v for k, v in record.items() if k != 'result'}, ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+actual_text = unpack(first_receipts['candidate']['initial_agent']['text'])
+result['counterfactual_retained_view'] = {
+    'description': 'Remove opaque native result locally; not a product mode, not actual delivered tokens. Existing text channel measured separately.',
+    'bytes': {'actual_structured': len(agent), 'without_result': len(without_result), 'actual_text': len(actual_text)},
+    'encodings': {},
+}
+for encoding in ('o200k_base', 'cl100k_base'):
+    enc = tiktoken.get_encoding(encoding)
+    observed, projected, text = [len(enc.encode_ordinary(raw.decode('utf-8'))) for raw in (agent, without_result, actual_text)]
+    result['counterfactual_retained_view']['encodings'][encoding] = {'actual_structured': observed, 'without_result': projected, 'actual_text': text, 'potential_reduction_percent': round(100 * (1 - projected / observed), 3)}
+print(json.dumps(result, indent=2))

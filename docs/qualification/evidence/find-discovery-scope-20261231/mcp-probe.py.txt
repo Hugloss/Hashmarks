@@ -1,0 +1,14 @@
+import asyncio,json,os,sys
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+async def main():
+  p=StdioServerParameters(command=sys.argv[1],args=['mcp','--workspace',sys.argv[2],'--state-dir',sys.argv[3],'--tool','find','--tool','source_observation'],env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'})
+  out={}
+  async with stdio_client(p,errlog=sys.stderr) as (read,write):
+    async with ClientSession(read,write) as s:
+      await s.initialize()
+      for label,name,args in [('source','source_observation',{'paths':['a.py'],'literal':'calculate_total'}),('find','find',{'query':'calculate_total'}),('missing','find',{'query':'not_present'})]:
+        r=await s.call_tool(name,args);assert not r.is_error,r;out[label]={'request':args,'structured':r.structured_content,'text':r.content[0].text}
+  Path(sys.argv[4]).write_text(json.dumps(out,indent=2)+'\n')
+asyncio.run(main())

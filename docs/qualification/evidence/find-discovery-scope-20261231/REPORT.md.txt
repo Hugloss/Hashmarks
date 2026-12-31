@@ -1,0 +1,70 @@
+# Discovery coverage must precede exact find authority
+
+The existing native source observation can populate a member-only index.
+Freeze two independent Python source files each defining calculate_total.
+Actual `map sync --path a.py` discovers and indexes only a.py. Native find
+observed one exact definition and marked the search complete, although b.py
+contains a second. A fresh installed stdio SDK session reproduces the same
+naturally: call source_observation(paths=["a.py"],literal="calculate_total"),
+then find("calculate_total") and find("not_present"). Both old queries
+reported complete. Actual freshness was unknown so repository absence and
+uniqueness were not admissible. In a separate controlled-current freshness
+seam, the old one-result lookup did authorize uniqueness and the missing
+lookup authorized absence, despite the unobserved member. This is a scope
+qualification defect, not actual runtime freshness or agent preference.
+
+## Correction in existing owners
+
+Find keeps the same candidates and ranking, but records the existing index
+owner's missing full discovery proof as `find-discovery-scope-incomplete`.
+No automatic full repository walk is added to find: the caller may use the
+partial positive locator immediately, without promoting it into uniqueness
+or absence. A full synchronization re-establishes the baseline.
+
+The existing `sync.discovery_scope` marker now encodes a completed full
+observation with zero skipped discovered inputs. A successful scoped sync
+may retain but cannot establish it; any skipped discovered input invalidates
+it. A scope-qualification change advances the existing publication generation.
+Earlier raw markers did not record this proof and are not accepted as such;
+existing rows remain available and a successful full sync can requalify them.
+No new database or duplicated coverage authority is introduced. Existing
+index admission (including deliberate visibility/size limits) stays distinct
+from skipped inputs. This does not claim complete parser/runtime semantics.
+
+The same skipped-input result cannot bind the daemon identity generation or
+mark the existing index watcher clean. A real controlled read failure after a
+previous successful full walk or scoped update leaves scope unqualified; the
+watch session retains UNKNOWN and its existing recovery logic performs a
+full reconciliation once the source becomes readable. No new watcher,
+retry schedule, execution or cache is introduced.
+
+## Native and regression evidence
+
+| Case | Base | Candidate |
+|---|---|---|
+| Actual CLI scoped find | 1 exact, complete | 1 exact, incomplete |
+| Actual SDK source → find | 1 exact, complete | 1 exact, incomplete |
+| Actual SDK source → missing | 0 exact, complete | 0 exact, incomplete |
+| Full successful sync | not needed for defect | 2 exact, complete |
+
+The actual native source-observation packet is object-identical; the two
+native SDK find packets differ only in completeness, omissions and
+admissibility_reasons. CLI positive locator rows are identical. In the
+controlled-current seam, the candidate cannot authorize either premise until
+full coverage; full success restores the two-definition and true singleton/
+absence controls. The controlled source-failure and watcher tests operate on
+actual repository files and real CodeMap sync, not on simulated result rows.
+All five new frozen regressions fail on the base and pass on the candidate.
+No model host, provider token, runtime identity or adoption claim.
+
+Replay the exact two-file fixture in a disposable directory with the locked
+installed producer: `map sync --path a.py`, `find calculate_total`,
+`map sync`, `find calculate_total`; use a fresh state outside the target.
+For natural native SDK order, use `mcp-probe.py.txt EXECUTABLE REPO STATE OUTPUT`.
+The retained native CLI and SDK receipts are exact reversible zlib/base64,
+with byte size and SHA-256. No hidden oracle, issue closure or release.
+
+Final native MCP replay after the watcher/identity qualification changes is
+object-identical to the earlier corrected receipt. Final affected suite:
+155 passed, one platform-only skip; full ty, Pyright zero diagnostics and
+agent-preflight zero lint/file-size debt.

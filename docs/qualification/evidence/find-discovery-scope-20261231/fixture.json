@@ -1,0 +1,13 @@
+{
+  "files": {
+    "b.py": "def calculate_total(x): return x + 2\n",
+    "a.py": "def calculate_total(x): return x + 1\n"
+  },
+  "sha256": {
+    "b.py": "2fcd70f2ecd77fefab35c981f916425757915e36d3fe73f940ebadc79c7291ba",
+    "a.py": "3b20964d99688e2e8e24f19014a0780c834dcb0041780822484b545404219b80"
+  },
+  "exact_symbol": "calculate_total",
+  "known_absent": "not_present",
+  "scope_first": "a.py"
+}
