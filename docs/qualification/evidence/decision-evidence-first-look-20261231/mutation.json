@@ -1,0 +1,59 @@
+{
+  "file_sha256": {
+    "tests/test_archive.py": "090caf0f16825d9f596841768f5a4f6f90b649161b0373106842074f8cae32f8",
+    "tests/test_frontend.py": "d13ac6a63f1c279545bbbf4f8588affa560357bad5698755aede1d450dbc81b9",
+    "src/legacy.py": "200b6d788f8654abb27db6698806cb018b219881508aa6a7781525aed6a6df48",
+    "src/live.py": "91f079ff9ba04f50c8e86804ada0218ba187cf131a050d55e5db1ce49c30f1cf"
+  },
+  "mutation": "'canonical': True -> 'canonical': False in src/live.py",
+  "results": {
+    "original:tests/test_archive.py": {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_archive.py"
+      ],
+      "exit": 0
+    },
+    "original:tests/test_frontend.py": {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_frontend.py"
+      ],
+      "exit": 0
+    },
+    "mutant:tests/test_archive.py": {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_archive.py"
+      ],
+      "exit": 0
+    },
+    "mutant:tests/test_frontend.py": {
+      "argv": [
+        "python",
+        "-m",
+        "pytest",
+        "-q",
+        "-p",
+        "no:cacheprovider",
+        "tests/test_frontend.py"
+      ],
+      "exit": 1
+    }
+  }
+}

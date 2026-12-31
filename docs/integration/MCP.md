@@ -826,10 +826,20 @@ or default record exceeding 512 encoded UTF-8 bytes retains its syntax
 state and `details_omitted=true`. Inspect the native packet for that detail.
 
 Repeated locator collections display up to three rows with omitted counts.
-The selected relevance locator is separate from the candidate rows omitted
-from the first look. `display_qualified` requires current freshness and the
-producer's completed ownership proof. An unresolved call keeps a null target.
-These displays confer neither repository absence nor test sufficiency.
+The selected relevance locator is separate from candidate observations.
+When ownership is unresolved, `candidate_reference_witnesses` can expose up to
+three already-observed verification candidates with positive source-candidate
+reference witnesses, in producer order. Each candidate shows up to three
+reference-bearing bases (including their exact declaration scope and authority);
+`source_candidate_basis.omitted` counts every other native basis, including
+unresolved or non-reference bases. `candidate_rows_omitted` counts native
+candidate rows not shown. These are locators, not complete revision records;
+inspect the native packet for full basis evidence. A reference to a class is
+not a proven reference to a particular method. The witness does not change
+the selected verifier or resolve the edit owner. `display_qualified` requires
+current freshness and the producer's completed ownership proof. An unresolved
+call keeps a null target. These displays confer neither repository absence nor
+test sufficiency.
 
 An unresolved first look can show the producer's provisional candidate and
 other declarations with the same name in that file. These locators are lexical

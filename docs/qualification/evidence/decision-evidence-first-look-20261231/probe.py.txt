@@ -1,0 +1,22 @@
+import asyncio, json, os, sys, pathlib, hashlib, subprocess, time
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+root=pathlib.Path(sys.argv[1]).resolve()
+state=pathlib.Path(sys.argv[2]).resolve()
+exe=pathlib.Path(sys.argv[3]).resolve()
+args={'task':'Inspect update_metadata behavior'}
+async def main():
+  out={}
+  params=StdioServerParameters(command=str(exe),args=['mcp','--workspace',str(root),'--state-dir',str(state),'--tool','task_evidence'],env={**os.environ,'HASHMARKS_NO_UPDATE_CHECK':'1'})
+  async with stdio_client(params,errlog=sys.stderr) as (read,write):
+    async with ClientSession(read,write) as s:
+      await s.initialize()
+      for label,request in [('default_full',{**args,'result_mode':'default'}),('initial_agent',{**args,'view':'agent'}),('initial_first_look',{**args,'view':'first_look'}),('exact_control',{'task':'Inspect src.live.Worker.update_metadata behavior','view':'agent'})]:
+        start=time.monotonic(); reply=await s.call_tool('task_evidence',request); assert not reply.is_error,reply
+        text=reply.content[0].text
+        structured=reply.structured_content
+        compact=json.dumps(structured,ensure_ascii=False,separators=(',',':'))
+        out[label]={'request':request,'text':text,'structured':structured,'text_utf8_bytes':len(text.encode()),'structured_compact_utf8_bytes':len(compact.encode()),'elapsed_seconds':time.monotonic()-start}
+  pathlib.Path(sys.argv[4]).write_text(json.dumps(out,ensure_ascii=False,indent=2))
+  for k,o in out.items(): print(k,o['text_utf8_bytes'],o['structured_compact_utf8_bytes'],round(o['elapsed_seconds'],3))
+asyncio.run(main())

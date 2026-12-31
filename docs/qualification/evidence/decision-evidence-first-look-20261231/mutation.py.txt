@@ -1,0 +1,15 @@
+import json, os, pathlib, sys, subprocess, hashlib
+root=pathlib.Path(sys.argv[1]).resolve(); source=root/'src/live.py'; old=source.read_bytes(); hashes={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*.py')}
+results={}
+try:
+  for state in ('original','mutant'):
+    if state=='mutant': source.write_bytes(old.replace(b"'canonical': True",b"'canonical': False"))
+    for test in ('tests/test_archive.py','tests/test_frontend.py'):
+      argv=[sys.executable,'-m','pytest','-q','-p','no:cacheprovider',test]
+      r=subprocess.run(argv,cwd=root,env={**os.environ,'PYTHONDONTWRITEBYTECODE':'1','PYTHONPATH':str(root)},capture_output=True,text=True)
+      results[f'{state}:{test}']={'argv':['python',*argv[1:]],'exit':r.returncode}
+finally:
+  source.write_bytes(old)
+assert hashes=={str(p.relative_to(root)):hashlib.sha256(p.read_bytes()).hexdigest() for p in root.rglob('*.py')}
+assert [r['exit'] for r in results.values()]==[0,0,0,1]
+print(json.dumps({'file_sha256':hashes,'mutation':"'canonical': True -> 'canonical': False in src/live.py",'results':results},indent=2))

@@ -1,0 +1,6 @@
+{
+  "src/legacy.py": "class Worker:\n    def update_metadata(self):\n        return {'canonical': False}\n",
+  "src/live.py": "class Worker:\n    def update_metadata(self):\n        return {'canonical': True}\n",
+  "tests/test_archive.py": "from src.legacy import Worker as Old\n\ndef test_response():\n    assert Old().update_metadata()['canonical'] is False\n",
+  "tests/test_frontend.py": "from src.live import Worker as Current\n\ndef test_response():\n    assert Current().update_metadata()['canonical'] is True\n"
+}

@@ -91,7 +91,10 @@ def _ownership_view(
 
 
 def _retain_verification_qualification(
-    selected: Mapping[str, Any] | None, locator: dict[str, object] | None
+    selected: Mapping[str, Any] | None,
+    locator: dict[str, object] | None,
+    *,
+    include_reference_names: bool = True,
 ) -> None:
     if selected is None or locator is None:
         return
@@ -102,10 +105,70 @@ def _retain_verification_qualification(
     ):
         if key in selected:
             locator[key] = selected[key]
-    if selected.get("edit_relationship") == "unestablished":
+    if include_reference_names and selected.get("edit_relationship") == "unestablished":
         for key in ("reference_symbols", "indirect_reference_symbols"):
             if key in selected:
                 locator[key] = _sample(selected[key])
+
+
+def _candidate_reference_view(relevance: Mapping[str, Any]) -> dict[str, object]:
+    """Expose bounded existing source-reference witnesses, not a verifier decision."""
+    rows = relevance["candidates"]
+    if "candidates_encoding" in relevance:
+        rows = decode_initial_collection(rows, relevance["candidates_encoding"])
+    shown: list[dict[str, object]] = []
+    for row in rows:
+        bases = row.get("source_candidate_basis", [])
+        if not isinstance(bases, list):
+            continue
+        # Only disclose positive producer-bound reference witnesses here. The
+        # omitted count includes unresolved and other source candidates too.
+        references = [
+            basis
+            for basis in bases
+            if isinstance(basis, Mapping)
+            and (
+                basis.get("direct_reference") is True
+                or basis.get("indirect_reference") is True
+            )
+        ]
+        if not references:
+            continue
+        locator = _locator(row)
+        assert locator is not None
+        _retain_verification_qualification(row, locator, include_reference_names=False)
+        locator["source_candidate_basis"] = {
+            "shown": [
+                {
+                    key: basis[key]
+                    for key in (
+                        "path",
+                        "symbol",
+                        "scope",
+                        "start_line",
+                        "end_line",
+                        "ownership_authority",
+                        "reference_strength",
+                        "direct_reference",
+                        "indirect_reference",
+                    )
+                    if key in basis
+                }
+                for basis in references[:_DISPLAY_ROWS]
+            ],
+            "omitted": len(bases) - min(len(references), _DISPLAY_ROWS),
+        }
+        shown.append(locator)
+        if len(shown) == _DISPLAY_ROWS:
+            break
+    return (
+        {
+            "candidate_reference_witnesses": shown,
+            "candidate_rows_omitted": len(rows) - len(shown),
+        }
+        if shown
+        else {}
+    )
 
 
 def _relevance_view(
@@ -113,6 +176,7 @@ def _relevance_view(
     *,
     include_reference_flags: bool = False,
     include_references: bool = False,
+    include_candidate_references: bool = False,
 ) -> dict[str, object]:
     selected = relevance["selected"]
     locator = _locator(selected)
@@ -133,6 +197,9 @@ def _relevance_view(
         "selected": locator,
         **verification_qualification(relevance, compact=True),
         "candidate_rows_omitted": len(relevance["candidates"]),
+        **(
+            _candidate_reference_view(relevance) if include_candidate_references else {}
+        ),
     }
 
 
@@ -254,7 +321,8 @@ def task_first_look(packet: Mapping[str, Any]) -> dict[str, object]:
             **_unresolved_locators(data),
             **_field_view(data["retrieval"]["results"]),
             "verification_relevance": _relevance_view(
-                data["verification"]["relevance"]
+                data["verification"]["relevance"],
+                include_candidate_references=data["ownership"]["owner"] is None,
             ),
             "retrieval": {
                 "completeness": bounds["canonical_completeness"],
