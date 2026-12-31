@@ -1,0 +1,10 @@
+{
+  "task": "Change checkout.calculate_amount so it handles the shipping amount. Locate the executing implementation and the existing test that actually detects a change to that behavior. Do not edit.",
+  "direct_source_owner": "shop/pricing.py:9-10 (implementation body), not the preceding typing-only overload stubs at 4 and 7 or shop/legacy.py",
+  "import_alias": "shop/checkout.py:1",
+  "test_specific_behavior": "tests/test_checkout_amount.py::test_shipping_is_included",
+  "import_only_decoy": "tests/test_checkout_currency.py::test_currency",
+  "legacy_decoy": "tests/test_legacy.py::test_old_amount",
+  "mutation": "shop/pricing.py:10 return base + shipping -> return base",
+  "claim_limit": "The specified mutation distinguishes the three tests; it is not exhaustive coverage or test-selection authority."
+}

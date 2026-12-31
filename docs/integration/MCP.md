@@ -531,6 +531,15 @@ verification plan is evidence, not a command performed by Hashmarks.
 The native packet is preserved, and its freshness, proof-scope completeness and
 negative-evidence limits remain authoritative.
 
+An unadmitted structural candidate can have file-level reference evidence
+without establishing the task's edit owner. Those observations cannot
+replace the canonical verifier. If their reference names do not address
+the task, they also cannot narrow the canonical file to a particular test
+node. The focused agent view retains the producer's unestablished-edit
+qualification and bounded reference names, including explicit false
+selection/negative-evidence authority. A matching name is not coverage,
+and the remaining file-level command is still advisory only.
+
 Typed finding presentations and conservative assertion semantics are specified in
 [Agent-native evidence](../reference/AGENT_NATIVE_EVIDENCE.md). These projections
 are not action recommendations and do not promote partial or producer-claimed

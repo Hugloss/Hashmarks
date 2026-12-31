@@ -1,0 +1,490 @@
+{
+  "base": "1112ecbcefbcd91818e8983df1dcf1f442471cf6",
+  "python": "3.13.5",
+  "mcp_sdk": "2.2.0",
+  "cpu_cores": [
+    0,
+    1
+  ],
+  "frozen_regression": {
+    "base": {
+      "failed": 2,
+      "passed": 1
+    },
+    "candidate": {
+      "failed": 0,
+      "passed": 3
+    }
+  },
+  "affected_tests": {
+    "passed": 216,
+    "deselected": 1,
+    "deselection": "AF_UNIX service permission failure also reproduced on unchanged base"
+  },
+  "candidate_source_sha256": {
+    "hashmarks/codemap/evidence_verification.py": "ab275c385b6f3a5332a2ba6a23187435eaafe55182a7f3bcb05196b8a9423622",
+    "hashmarks/codemap/task_action_projection.py": "f485f6e01a10833dd8767a7247762c105f5ae1a91a938f43e7f7e89b1218eb1c",
+    "hashmarks/codemap/verification_relevance_model.py": "9bee86ab64845c6b278791ddf81d7761953615ef3ae923f378f1cb0e8a371823",
+    "hashmarks/evidence_inspection.py": "11f1ac87c1176f23d11ccfe01d84704f1d5af4a45cc515c1662f24db15e76b17",
+    "tests/test_unadmitted_structural_verification.py": "671df41e9a3c452f9ee1a5c5b2139db41fb2f6097a6c24780030fdd13566f0d8"
+  },
+  "native_outcomes": {
+    "separate": {
+      "baseline": {
+        "owner_status": "unresolved",
+        "owner_candidate": {
+          "canonical_rank": 10,
+          "canonical_score": 0.0,
+          "domains": [
+            "source"
+          ],
+          "end_line": null,
+          "evidence_visibility": "source",
+          "name": null,
+          "path": "shop/pricing.py",
+          "qualname": null,
+          "roles": [
+            "edit",
+            "related"
+          ],
+          "signature": null,
+          "start_line": null,
+          "structural_projection": true
+        },
+        "selected": {
+          "canonical_rank": 2,
+          "direct_reference": true,
+          "indirect_reference": false,
+          "indirect_reference_symbols": [],
+          "indirect_via_paths": [],
+          "namespace_overlap": 0,
+          "namespace_terms": [],
+          "path": "tests/test_checkout_currency.py",
+          "reachable_import": true,
+          "reachable_symbol_use": true,
+          "reference_strength": "reachable-symbol-use",
+          "reference_symbols": [
+            "currency"
+          ],
+          "runner_available": true,
+          "selection_reason": "unique-exact-reference-plus-namespace-locality",
+          "supporting_source_members": [
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "7a7235b3d12cb569112a8931204df2766be8275281fe995fbee514e545862d47",
+              "path": "shop/checkout.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "c83459af94d6fd2c60b332b7e5a9e0acc504c2f38d2ce765f92727c131636b63",
+              "path": "shop/pricing.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "650d36b0bee846bbff4eec2e20cfd46eb3b5c3c23037aebbd596fdbe0f7511c4",
+              "path": "tests/test_checkout_currency.py",
+              "state": "known-present"
+            }
+          ],
+          "syntactic_reference": true,
+          "task_anchor_count": 2,
+          "task_anchor_terms": [
+            "checkout",
+            "test"
+          ],
+          "test_symbol": "test_currency"
+        },
+        "plan": {
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_checkout_currency.py::test_currency"
+          ],
+          "available": true,
+          "command_intent_authority": "advisory-only",
+          "confidence": "medium",
+          "evidence": "python-test-domain",
+          "execution_authority": "external",
+          "path": "tests/test_checkout_currency.py",
+          "runner": "pytest",
+          "schema": "hashmarks.verification-plan.v1",
+          "scope": "test-node",
+          "test_symbol": "test_currency",
+          "verification_target": {
+            "path": "tests/test_checkout_currency.py",
+            "test_symbol": "test_currency"
+          },
+          "working_directory": "."
+        },
+        "agent_view": {
+          "selected": {
+            "path": "tests/test_checkout_currency.py",
+            "test_symbol": "test_currency",
+            "reference_strength": "reachable-symbol-use"
+          },
+          "completeness": "complete",
+          "truncation": "complete",
+          "qualified_identity_ambiguous": false,
+          "verifier_identity_ambiguous": false,
+          "candidate_count": 3,
+          "selection_reason": "unique-exact-reference-plus-namespace-locality",
+          "candidate_rows_omitted": 3
+        }
+      },
+      "candidate": {
+        "owner_status": "unresolved",
+        "owner_candidate": {
+          "canonical_rank": 10,
+          "canonical_score": 0.0,
+          "domains": [
+            "source"
+          ],
+          "end_line": null,
+          "evidence_visibility": "source",
+          "name": null,
+          "path": "shop/pricing.py",
+          "qualname": null,
+          "roles": [
+            "edit",
+            "related"
+          ],
+          "signature": null,
+          "start_line": null,
+          "structural_projection": true
+        },
+        "selected": {
+          "canonical_rank": 1,
+          "direct_reference": false,
+          "edit_relationship": "unestablished",
+          "indirect_reference": false,
+          "indirect_reference_symbols": [],
+          "indirect_via_paths": [],
+          "namespace_overlap": 0,
+          "namespace_terms": [],
+          "negative_evidence_admissible": false,
+          "path": "tests/test_checkout_amount.py",
+          "reference_strength": "none",
+          "reference_symbols": [],
+          "runner_available": true,
+          "selection_reason": "canonical-verification-without-edit-owner",
+          "supporting_source_members": [
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "c83459af94d6fd2c60b332b7e5a9e0acc504c2f38d2ce765f92727c131636b63",
+              "path": "shop/pricing.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "7d0a110007ddd635f2e2437e5526380ab82887a71a7125968f635b9a9c0a4a90",
+              "path": "tests/test_checkout_amount.py",
+              "state": "known-present"
+            }
+          ],
+          "syntactic_reference": false,
+          "task_anchor_count": 4,
+          "task_anchor_terms": [
+            "amount",
+            "checkout",
+            "shipping",
+            "test"
+          ],
+          "test_symbol": null,
+          "verification_selection_authority": false
+        },
+        "plan": {
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_checkout_amount.py"
+          ],
+          "available": true,
+          "command_intent_authority": "advisory-only",
+          "confidence": "medium",
+          "evidence": "python-test-domain",
+          "execution_authority": "external",
+          "path": "tests/test_checkout_amount.py",
+          "runner": "pytest",
+          "schema": "hashmarks.verification-plan.v1",
+          "scope": "test-file",
+          "test_symbol": null,
+          "verification_target": {
+            "path": "tests/test_checkout_amount.py",
+            "test_symbol": null
+          },
+          "working_directory": "."
+        },
+        "agent_view": {
+          "selected": {
+            "path": "tests/test_checkout_amount.py",
+            "reference_strength": "none",
+            "edit_relationship": "unestablished",
+            "verification_selection_authority": false,
+            "negative_evidence_admissible": false,
+            "reference_symbols": {
+              "shown": [],
+              "omitted": 0
+            },
+            "indirect_reference_symbols": {
+              "shown": [],
+              "omitted": 0
+            }
+          },
+          "completeness": "complete",
+          "truncation": "complete",
+          "qualified_identity_ambiguous": false,
+          "verifier_identity_ambiguous": false,
+          "candidate_count": 3,
+          "selection_reason": "canonical-verification-without-edit-owner",
+          "candidate_rows_omitted": 3
+        }
+      }
+    },
+    "shared": {
+      "baseline": {
+        "owner_status": "unresolved",
+        "owner_candidate": {
+          "canonical_rank": 10,
+          "canonical_score": 0.0,
+          "domains": [
+            "source"
+          ],
+          "end_line": null,
+          "evidence_visibility": "source",
+          "name": null,
+          "path": "shop/pricing.py",
+          "qualname": null,
+          "roles": [
+            "edit",
+            "related"
+          ],
+          "signature": null,
+          "start_line": null,
+          "structural_projection": true
+        },
+        "selected": {
+          "canonical_rank": 1,
+          "direct_reference": true,
+          "indirect_reference": false,
+          "indirect_reference_symbols": [],
+          "indirect_via_paths": [],
+          "namespace_overlap": 0,
+          "namespace_terms": [],
+          "path": "tests/test_checkout.py",
+          "reachable_import": true,
+          "reachable_symbol_use": true,
+          "reference_strength": "reachable-symbol-use",
+          "reference_symbols": [
+            "currency"
+          ],
+          "runner_available": true,
+          "selection_reason": "canonical-verification",
+          "supporting_source_members": [
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "7a7235b3d12cb569112a8931204df2766be8275281fe995fbee514e545862d47",
+              "path": "shop/checkout.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "c83459af94d6fd2c60b332b7e5a9e0acc504c2f38d2ce765f92727c131636b63",
+              "path": "shop/pricing.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "11289a7a7a7213517ade4cec8fd04092ee5a7d8abee9e4da21a22770923094ab",
+              "path": "tests/test_checkout.py",
+              "state": "known-present"
+            }
+          ],
+          "syntactic_reference": true,
+          "task_anchor_count": 3,
+          "task_anchor_terms": [
+            "checkout",
+            "shipping",
+            "test"
+          ],
+          "test_symbol": "test_currency"
+        },
+        "plan": {
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_checkout.py::test_currency"
+          ],
+          "available": true,
+          "command_intent_authority": "advisory-only",
+          "confidence": "medium",
+          "evidence": "python-test-domain",
+          "execution_authority": "external",
+          "path": "tests/test_checkout.py",
+          "runner": "pytest",
+          "schema": "hashmarks.verification-plan.v1",
+          "scope": "test-node",
+          "test_symbol": "test_currency",
+          "verification_target": {
+            "path": "tests/test_checkout.py",
+            "test_symbol": "test_currency"
+          },
+          "working_directory": "."
+        },
+        "agent_view": {
+          "selected": {
+            "path": "tests/test_checkout.py",
+            "test_symbol": "test_currency",
+            "reference_strength": "reachable-symbol-use"
+          },
+          "completeness": "complete",
+          "truncation": "complete",
+          "qualified_identity_ambiguous": false,
+          "verifier_identity_ambiguous": false,
+          "candidate_count": 2,
+          "selection_reason": "canonical-verification",
+          "candidate_rows_omitted": 2
+        }
+      },
+      "candidate": {
+        "owner_status": "unresolved",
+        "owner_candidate": {
+          "canonical_rank": 10,
+          "canonical_score": 0.0,
+          "domains": [
+            "source"
+          ],
+          "end_line": null,
+          "evidence_visibility": "source",
+          "name": null,
+          "path": "shop/pricing.py",
+          "qualname": null,
+          "roles": [
+            "edit",
+            "related"
+          ],
+          "signature": null,
+          "start_line": null,
+          "structural_projection": true
+        },
+        "selected": {
+          "canonical_rank": 1,
+          "direct_reference": true,
+          "edit_relationship": "unestablished",
+          "indirect_reference": false,
+          "indirect_reference_symbols": [],
+          "indirect_via_paths": [],
+          "namespace_overlap": 0,
+          "namespace_terms": [],
+          "negative_evidence_admissible": false,
+          "path": "tests/test_checkout.py",
+          "reachable_import": true,
+          "reachable_symbol_use": true,
+          "reference_strength": "reachable-symbol-use",
+          "reference_symbols": [
+            "currency"
+          ],
+          "runner_available": true,
+          "selection_reason": "canonical-verification",
+          "supporting_source_members": [
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "7a7235b3d12cb569112a8931204df2766be8275281fe995fbee514e545862d47",
+              "path": "shop/checkout.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "c83459af94d6fd2c60b332b7e5a9e0acc504c2f38d2ce765f92727c131636b63",
+              "path": "shop/pricing.py",
+              "state": "known-present"
+            },
+            {
+              "evidence_visibility": "source",
+              "index_state": "indexed",
+              "member_revision": "11289a7a7a7213517ade4cec8fd04092ee5a7d8abee9e4da21a22770923094ab",
+              "path": "tests/test_checkout.py",
+              "state": "known-present"
+            }
+          ],
+          "syntactic_reference": true,
+          "task_anchor_count": 3,
+          "task_anchor_terms": [
+            "checkout",
+            "shipping",
+            "test"
+          ],
+          "test_symbol": null,
+          "verification_selection_authority": false
+        },
+        "plan": {
+          "argv": [
+            "python",
+            "-m",
+            "pytest",
+            "-q",
+            "tests/test_checkout.py"
+          ],
+          "available": true,
+          "command_intent_authority": "advisory-only",
+          "confidence": "medium",
+          "evidence": "python-test-domain",
+          "execution_authority": "external",
+          "path": "tests/test_checkout.py",
+          "runner": "pytest",
+          "schema": "hashmarks.verification-plan.v1",
+          "scope": "test-file",
+          "test_symbol": null,
+          "verification_target": {
+            "path": "tests/test_checkout.py",
+            "test_symbol": null
+          },
+          "working_directory": "."
+        },
+        "agent_view": {
+          "selected": {
+            "path": "tests/test_checkout.py",
+            "reference_strength": "reachable-symbol-use",
+            "edit_relationship": "unestablished",
+            "verification_selection_authority": false,
+            "negative_evidence_admissible": false,
+            "reference_symbols": {
+              "shown": [
+                "currency"
+              ],
+              "omitted": 0
+            },
+            "indirect_reference_symbols": {
+              "shown": [],
+              "omitted": 0
+            }
+          },
+          "completeness": "complete",
+          "truncation": "complete",
+          "qualified_identity_ambiguous": false,
+          "verifier_identity_ambiguous": false,
+          "candidate_count": 2,
+          "selection_reason": "canonical-verification",
+          "candidate_rows_omitted": 2
+        }
+      }
+    }
+  }
+}

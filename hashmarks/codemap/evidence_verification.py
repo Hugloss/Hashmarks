@@ -47,6 +47,8 @@ from .verification_relevance_model import (
     VerificationRequest,
     _TaskVerificationRequest,
     _VerificationRelevanceState,
+    qualify_verifier_relevance,
+    qualify_verifier_selection,
     verification_without_edit_owner,
 )
 from .verification_support import VerificationSupportMixin
@@ -1580,21 +1582,19 @@ class RepositoryVerification(
         self._verification_collect_ecmascript_references(state)
         self._verification_collect_indirect_references(state)
         candidates = self._verification_candidates(state)
-        identity_ambiguous = state.identity_ambiguous
-        selected, reason = self._verification_select_candidate(
-            candidates,
-            current_path,
-            uniqueness_admissible=not state.search_bound_reasons
-            and not identity_ambiguous,
+        selected, reason = qualify_verifier_selection(
+            request, state, candidates, self._verification_select_candidate
         )
-        # Projection can reveal useful weak candidates without changing the
-        # already selected verification surface or any exact reference claim.
+        # Disclose weak candidates without changing selection or exact references.
         candidates.extend(self._verification_lexical_candidates(state))
         candidates.sort(key=self._verification_candidate_score, reverse=True)
         candidates = self._verification_disclosure_order(candidates)
-        return {
-            **self._verification_relevance_result(
-                state, candidates, selected, reason, limit
-            ),
-            "task_matches": task_matches,
-        }
+        return qualify_verifier_relevance(
+            request,
+            {
+                **self._verification_relevance_result(
+                    state, candidates, selected, reason, limit
+                ),
+                "task_matches": task_matches,
+            },
+        )

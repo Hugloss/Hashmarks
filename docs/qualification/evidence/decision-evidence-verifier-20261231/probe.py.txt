@@ -1,0 +1,85 @@
+"""Model-free read-only native evidence qualification against frozen fixtures."""
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+producer, separate, shared, out = (Path(arg).resolve() for arg in sys.argv[1:5])
+out.mkdir(parents=True, exist_ok=True)
+hm = producer / ".venv/bin/hashmarks"
+env = {**os.environ, "HASHMARKS_NO_UPDATE_CHECK": "1", "PYTHONDONTWRITEBYTECODE": "1"}
+task = (
+    "Change checkout.calculate_amount so it handles the shipping amount. "
+    "Locate the executing implementation and the existing test that actually "
+    "detects a change to that behavior. Do not edit."
+)
+positive = "Change shop.pricing.currency behavior and verify"
+rows = []
+
+
+def record(name, raw, secs, args, kind):
+    (out / f"{name}.json").write_bytes(raw)
+    rows.append({"name": name, "kind": kind, "arguments": args, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(), "seconds": secs})
+
+
+def cli(repo, state, args, label=None):
+    cmd = [str(hm), "--workspace", str(repo), "--state-dir", str(state), *args]
+    start = time.monotonic()
+    p = subprocess.run(cmd, cwd=repo, env=env, capture_output=True, timeout=120)
+    assert p.returncode == 0, p.stderr
+    if label:
+        record(label, p.stdout, time.monotonic() - start, args, "cli")
+    return p.stdout
+
+
+async def sdk(repo, state, case, requests):
+    argv = ["--workspace", str(repo), "--state-dir", str(state), "mcp",
+            "--tool", "find", "--tool", "task_evidence", "--tool", "source_observation", "--tool", "tests"]
+    params = StdioServerParameters(command=str(hm), args=argv, cwd=repo, env=env)
+    with (out / f"{case}-stderr.txt").open("w") as err:
+        async with stdio_client(params, errlog=err) as (read, write):
+            async with ClientSession(read, write, read_timeout_seconds=120) as client:
+                await client.initialize()
+                listing = await client.list_tools()
+                assert [tool.name for tool in listing.tools] == ["find", "task_evidence", "source_observation", "tests"]
+                for label, tool, args, compare_cli in requests:
+                    start = time.monotonic()
+                    result = await client.call_tool(tool, args, read_timeout_seconds=120)
+                    elapsed = time.monotonic() - start
+                    assert not result.is_error, result
+                    record(f"{case}-{label}-sdk", result.model_dump_json(by_alias=True).encode(), elapsed,
+                           {"tool": tool, "arguments": args}, "sdk")
+                    if compare_cli:
+                        native = json.loads((out / f"{case}-{label}-cli.json").read_bytes())
+                        assert result.structured_content == native
+                        if tool in {"find", "tests"}:
+                            assert json.loads(result.content[0].text) == native
+
+
+with tempfile.TemporaryDirectory(prefix="decision-verifier-state-") as tmp:
+    for case, repo in [("separate", separate), ("shared", shared)]:
+        state = Path(tmp) / case
+        cli(repo, state, ["map", "sync"])
+        requests = []
+        for label, query in [("task", task), ("positive", positive)]:
+            cli(repo, state, ["task-evidence", query, "--result-mode", "default", "--presentation", "none", "--limit", "8", "--per-role", "3", "--budget", "1200"], f"{case}-{label}-cli")
+            requests.append((label, "task_evidence", {"task": query, "result_mode": "default", "limit": 8, "per_role": 3, "token_budget": 1200}, True))
+        cli(repo, state, ["find", "total", "--limit", "20"], f"{case}-find-cli")
+        cli(repo, state, ["tests", "shop/pricing.py", "--max-depth", "2", "--limit", "8"], f"{case}-tests-cli")
+        cli(repo, state, ["task-evidence", task, "--plain", "--limit", "8", "--per-role", "3", "--budget", "1200"], f"{case}-plain-cli")
+        requests.extend([
+            ("find", "find", {"query": "total", "limit": 20}, True),
+            ("tests", "tests", {"query": "shop/pricing.py", "max_depth": 2, "limit": 8}, True),
+            ("alias", "source_observation", {"paths": ["shop/checkout.py"], "literal": "from shop.pricing import total as calculate_amount"}, False),
+            ("agent", "task_evidence", {"task": task, "view": "agent", "limit": 8, "per_role": 3, "token_budget": 1200}, False),
+        ])
+        asyncio.run(sdk(repo, state, case, requests))
+(out / "measurements.json").write_text(json.dumps(rows, indent=2) + "\n", encoding="utf-8")
+print(f"{len(rows)} native receipts")
