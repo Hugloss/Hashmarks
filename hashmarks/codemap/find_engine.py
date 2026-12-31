@@ -852,6 +852,8 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         if not query.strip():
             raise ValueError("query must not be empty")
         ctx = self._find_context(query, limit)
+        if not self.index.has_discovery_baseline():
+            ctx.bound_reasons.add("find-discovery-scope-incomplete")
         candidates: dict[_FindCandidateKey, dict] = {}
         self._find_add_exact_candidates(ctx, candidates)
         bridge_rows = self._find_add_lexical_candidates(ctx, candidates)

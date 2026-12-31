@@ -1,0 +1,42 @@
+# Local token accounting on exact decision-evidence receipts
+
+Use the unchanged retained receipts from #810, #811 and the readable selection
+correction, verify byte lengths and SHA-256, then encode their exact UTF-8
+strings locally with tiktoken 0.12.0 (`o200k_base`, `cl100k_base`). No inference
+provider, repository text upload, new project dependency, model-specific
+host assumption or session usage observation. `replay.py.txt` reproduces
+results.json with the repository root as its argument and the pinned public
+encoder vocabulary. The two-call comparison applies only if the consumer
+would otherwise request the full packet specifically for the newly visible
+facts; unrelated follow-ups, prompt/wrapper tokens and host channel policy
+are outside this accounting.
+
+| Actual response channels | o200k before first + full → after first | Conditional savings | cl100k savings |
+|---|---:|---:|---:|
+| MCP agent structured source witnesses | 6,926 → 3,546 | 48.8% | 48.1% |
+| MCP first-look text source witnesses | 3,882 → 503 | 87.0% | 87.2% |
+| CLI plain source witnesses | 6,101 → 1,148 | 81.2% | 81.0% |
+| CLI selected file, separate layout | 5,584 → 909 | 83.7% | 83.6% |
+| CLI selected file, shared layout | 5,102 → 909 | 82.2% | 82.1% |
+
+Every changed initial response itself costs extra tokens, and that overhead
+is retained in results.json. There is no measured voluntary adoption or
+net model-session economy until a matched host trial observes which channels
+are actually delivered and whether the extra full request is avoided.
+
+## Next diagnostic: opaque result overhead
+
+The actual #810 candidate structured agent response is 6,504 bytes / 3,546
+(o200k) or 3,580 (cl100k) tokens. Its native text channel is 2,380 bytes /
+611 or 594 tokens. A local counterfactual removal of the opaque `result`
+from the structured envelope, preserving the existing view/next reference,
+would be 2,419 bytes / 622 or 605 tokens (82–83% reduction). This validates
+that compressed transport bytes are not a reliable model-context proxy.
+It does NOT qualify a new structured response mode: the actual existing
+v1 agent contract retains and validates the native result. Before removing
+it in any opt-in format, qualify exact same-server retained references,
+eviction/foreign/stale failures, explicit portable full fallback, host-visible
+channel delivery and selected catalog compatibility. An ordinary text-only
+consumer already gets the shorter projection. Do not silently change the
+existing v1 or default catalog, and do not infer provider token use from
+these local encodings.

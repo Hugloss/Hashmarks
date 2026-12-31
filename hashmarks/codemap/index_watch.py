@@ -190,9 +190,14 @@ class _IndexWatchSession:
             result = self.index.sync(
                 paths if incremental else None, _expected_watch=record
             )
-            self.covered_generation = result.generation
-            self.tracker.mark_reconciled(expected_generation=snapshot.generation)
-            self._publish_after_barrier(reconciled=True)
+            if result.skipped:
+                self.covered_generation = None
+                self.tracker.mark_unknown("CodeMap reconciliation skipped inputs")
+                self._publish_after_barrier()
+            else:
+                self.covered_generation = result.generation
+                self.tracker.mark_reconciled(expected_generation=snapshot.generation)
+                self._publish_after_barrier(reconciled=True)
             if self.on_update is not None:
                 self.on_update(result, paths)
 
