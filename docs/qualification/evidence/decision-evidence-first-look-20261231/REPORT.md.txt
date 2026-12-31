@@ -1,0 +1,72 @@
+# First-look evidence: verification candidates without another full request
+
+Base `e2b80e61c112530905077886c281e45ab165e91c`. The independently
+written Python fixture has two same-name class/method definitions and
+separate alias-import consumer tests. Both originally pass. The external
+mutation oracle changes only the live implementation from True to False;
+the frontend test fails while the archive test passes. The source is then
+restored and every fixture source hash verified. The change is not a
+coverage claim and Hashmarks itself executes no tests.
+
+The native base first look identifies the owner as ambiguous, and exposes
+an advisory archive test path, but hides both source-candidate reference
+witnesses. The full packet contains a positive direct class reference from
+the frontend test to src/live.py::Worker and from the archive test to
+src/legacy.py::Worker. It also retains unresolved method references. The
+first look cannot answer which test references which source without asking
+for detail again. A class reference alone does not establish a method call,
+unique ownership, verification sufficiency or negative evidence.
+
+The correction is a pure projection over the same packet: for unresolved
+ownership, expose the first three native candidates with positive
+source-candidate reference witnesses, up to three positive bases each, in
+producer order and with exact omissions. Preserve authority, relationship,
+source scope, source span and reference strength. Do not select or rerank a
+verifier and do not read the repository again. Full packet fields and native
+initial result remain unchanged by the projection. Separate fresh index
+state produced differing provenance context identities and therefore
+packet identities; all other observed full packet fields matched. The
+explicit qualified easy control in regression tests preserves the previous
+shape; the attempted fully dotted query in the native ambiguous fixture
+remained unresolved on both sides, so is not claimed as a resolved control.
+
+## Native transport observation
+
+Actual selected stdio SDK `task_evidence` calls with Python 3.11.18,
+CPU affinity 0–1, frozen source, separate state. The compact structured
+JSON and actual returned text channels are counted separately.
+
+| Request | Base text bytes | New text bytes | Base structured bytes | New structured bytes |
+|---|---:|---:|---:|---:|
+| full default | 13,810 | 13,810 | 13,810 | 13,810 |
+| initial agent | 1,357 | 2,380 | 5,481 | 6,504 |
+| initial first look | 1,075 | 2,098 | 4,075 | 4,075 |
+
+When a consumer otherwise needs a subsequent full request specifically
+for these witnesses, the structured agent route is 6,504 versus
+5,481 + 13,810 = 19,291 bytes (66.3% less), or 2,098 versus
+1,075 + 13,810 = 14,885 text bytes for first look (85.9% less). This is a
+conditional two-request accounting, not observed agent behavior or actual
+model tokens. The initial focused message itself grows by 1,023 bytes on
+this case. For consumers not needing the witnesses, it costs more. A draft
+projection repeated empty reference-name lists, adding another 198 bytes;
+the final projection omits these redundant row-local lists while retaining
+all explicit source-basis qualifiers. Full/initial parity, a five-source
+bounded fixture and a resolved easy control are covered by regression tests.
+The candidate has no new tool, mode, graph, cache, ranking, model, quota or
+release change. No inference provider was called.
+
+To reproduce, materialize fixture.json into a clean directory, install the
+exact base or candidate using the repository lock, and copy probe.py.txt
+outside the target. Invoke `python probe.py FIXTURE STATE HASHMARKS OUTPUT`
+using a fresh STATE directory; `python mutation.py FIXTURE` runs the external
+mutation witness and restores all bytes. Use receipts.json to replay each
+raw text and compact structured JSON field: base64 then zlib decompress,
+check byte length and SHA-256. The recorded elapsed seconds distinguish
+single observations, not a statistically qualified performance comparison.
+
+Frozen regression suite: two expected baseline failures (missing witnesses),
+one resolved control passes. Candidate: all three pass; 205 affected tests
+pass, full ty and Pyright pass (zero diagnostics), and agent-preflight passes
+with zero complexity/file-size debt. The external mutation probes return
+0/0 originally and 0/1 after the mutation (archive/frontend respectively).
