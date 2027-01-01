@@ -1,0 +1,74 @@
+{
+  "hm-toc-section-before.json": {
+    "bytes": 3365,
+    "sha256": "8fad5145ffb18d307d916144d01f984dcfcbe49eccdddbf70e1823026fc112af",
+    "original_sha256": "a1564a6134703fa76621d0d64a5e6d5b9e6483612a140381e9f4d5ccc9349024",
+    "parts": [
+      "hm-toc-section-before.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-after.json": {
+    "bytes": 5246,
+    "sha256": "a2cd6eef5c2a45af1410d9d6c6f021f9632e6683fdf6ba6ed80bceace9c6678d",
+    "original_sha256": "b7287ac056017a0ca66e7064422e4891105379981d5c488ce64579583d56abf2",
+    "parts": [
+      "hm-toc-section-after.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-cli.json": {
+    "bytes": 50181,
+    "sha256": "160d8a84a6e9ec0feefb2a0fcbd16c5a9bd5adda528b5790c3c8c467575b49ea",
+    "original_sha256": "1e80c9957d2e6376dac98ba8c5722a6d8dac16ca7f96430dddb67677b2c4dbb3",
+    "parts": [
+      "hm-toc-section-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-mcp.json": {
+    "bytes": 86504,
+    "sha256": "ef6ec6a64a5303aae640ed97fa07dcb2919732cd0f64d88f167ec3fef0d7febe",
+    "original_sha256": "c729634b4910fa8ee10c0d92a11efdd96c1f9da36c859aff02e1fe548d9e09a2",
+    "parts": [
+      "hm-toc-section-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-final-cli.json": {
+    "bytes": 50181,
+    "sha256": "826bb87558b18501e887e956b47a54cae1093565009a112b5efb02250d820789",
+    "original_sha256": "39fbb75593cf048eea15ba650bdb618d21880f854c3923115afe4a513b251b63",
+    "parts": [
+      "hm-toc-section-final-cli.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-final-mcp.json": {
+    "bytes": 86504,
+    "sha256": "89ef9b88857a9b82ab9ccc4f07c007f524fc173cc53f144ca9a446bb9ec122b6",
+    "original_sha256": "81d59337aa845857400d03edfcc62bc70f41c652ebca5181e0713b7ce1f66316",
+    "parts": [
+      "hm-toc-section-final-mcp.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-control-old.json": {
+    "bytes": 2757,
+    "sha256": "1babf14c735ddc15e6bb1e9f639908baae19f55ab85679aade0aaa661d485629",
+    "original_sha256": "1f24939d1df0d4f8caed5654771e9459d06ffb65a1039150727c8b388e5c01b7",
+    "parts": [
+      "hm-toc-section-control-old.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-control-new.json": {
+    "bytes": 3838,
+    "sha256": "31f779362ecb36d6788518472f6f13df9cc18be2ecc3663665d89a4b9e919f5b",
+    "original_sha256": "92a0b4ecc198e076033d34f16886e81c2ec8d68dd9908e2eac4e99575da71443",
+    "parts": [
+      "hm-toc-section-control-new.json.00.zlib.b64"
+    ]
+  },
+  "hm-toc-section-baseline-tests.log": {
+    "bytes": 4469,
+    "sha256": "cc8a3c22d99ffe8d274b60901c9899c5b3a72492b4b65bab42b653da70b3f1c8",
+    "original_sha256": "cc8a3c22d99ffe8d274b60901c9899c5b3a72492b4b65bab42b653da70b3f1c8",
+    "parts": [
+      "hm-toc-section-baseline-tests.log.00.zlib.b64"
+    ]
+  }
+}

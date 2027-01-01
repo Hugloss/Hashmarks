@@ -316,7 +316,11 @@ def test_documentation_toc_native_cli_and_sdk_match(
         "docs/README.md",
         "# Topics\n- [Freshness](freshness.md) — generation proof\n",
     )
-    _write(root, "docs/freshness.md", "# Freshness\n")
+    _write(
+        root,
+        "docs/freshness.md",
+        "# Freshness\nBoundary follows the current member revision.\n",
+    )
     state = tmp_path / "state"
     args = [
         "--workspace",
@@ -367,6 +371,58 @@ def test_documentation_toc_native_cli_and_sdk_match(
         close_sdk_server(server)
 
 
+def test_toc_partial_native_cli_sdk_parity(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import asyncio
+    import json
+
+    from mcp.types import CallToolResult, TextContent
+
+    from hashmarks.cli import main
+    from hashmarks.mcp_sdk_server import close_sdk_server
+    from hashmarks.mcp_server import build_server
+
+    root = tmp_path / "repo"
+    _write(root, "docs/README.md", "# Topics\n- [Freshness](freshness.md)\n")
+    _write(
+        root,
+        "docs/freshness.md",
+        "# Freshness\nBoundary follows the current member revision.\n",
+    )
+    state = tmp_path / "state"
+    args = ["--workspace", str(root), "--state-dir", str(state), "orient"]
+    server = build_server(root, state_dir=state)
+
+    async def run() -> None:
+        partial_args = [*args, "--toc", "freshness boundary"]
+        assert main(partial_args) == 0
+        partial_cli = json.loads(capsys.readouterr().out)
+        partial = await server.call_tool(
+            "repository_context",
+            {"result_mode": "toc", "toc_query": "freshness boundary"},
+        )
+        assert isinstance(partial, CallToolResult) and not partial.is_error
+        assert isinstance(partial.content[0], TextContent)
+        assert json.loads(partial.content[0].text) == partial.structured_content
+        partial_toc = assert_object(
+            assert_object(partial.structured_content)["documentation_toc"]
+        )
+        assert partial_toc == partial_cli["documentation_toc"]
+        excerpt = assert_records(
+            assert_object(partial_toc["section_followthrough"])["entries"]
+        )[0]
+        assert (
+            excerpt["authored_excerpt"]
+            == "# Freshness\nBoundary follows the current member revision."
+        )
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)
+
+
 def test_toc_topic_count_is_bounded() -> None:
     from hashmarks.codemap.documentation_toc import toc_topics
 
@@ -408,3 +464,123 @@ def test_toc_prefers_complete_literal_matches_and_shares_group_reads(
     assert topics[0]["omitted_matching_entries"] == 1
     assert len(assert_records(topics[0]["entries"])) == 1
     assert assert_records(topics[1]["entries"])[0]["target"] == "docs/receipts.md"
+
+
+def test_toc_partial_topics_include_exact_one_hop_line_context(tmp_path: Path) -> None:
+    from unittest.mock import patch
+
+    _write(
+        tmp_path, "docs/README.md", "# Topics\n- [Receipts](receipt.md) — byte ranges\n"
+    )
+    body = "# Receipts\n## Contract\n\nCoordinates use zero-based half-open offsets.\n"
+    _write(tmp_path, "docs/receipt.md", body)
+    with CodeMap(tmp_path) as cm:
+        cm.index.sync()
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            result = cm.context.orient(
+                toc_query=["receipts zero based", "receipts half open"]
+            )
+        assert [
+            c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes")
+        ] == ["docs/README.md", "docs/receipt.md"]
+        toc = assert_object(result["documentation_toc"])
+        for topic in assert_records(toc["topics"]):
+            follow = assert_object(topic["section_followthrough"])
+            evidence = assert_records(follow["entries"])[0]
+            assert evidence["heading_line"] == 2
+            assert evidence["start_line"] == evidence["end_line"] == 4
+            assert evidence["authored_excerpt"] == body.splitlines()[3]
+            assert evidence["via_document"] == "docs/README.md"
+            assert evidence["via_line"] == 2
+            assert follow["negative_evidence_admissible"] is False
+            member, _ = cm.source.member("docs/receipt.md", include_bytes=True)
+            assert evidence["member_revision"] == member["member_revision"]
+        _write(tmp_path, "docs/receipt.md", "# Changed\n## Contract\nzero based\n")
+        stale = assert_object(
+            cm.context.orient(toc_query="receipts zero based")["documentation_toc"]
+        )
+        assert (
+            assert_records(stale["section_documents"])[0]["reason"]
+            == "member-revision-mismatch"
+        )
+        assert assert_object(stale["section_followthrough"])["entries"] == []
+
+
+def test_toc_section_followthrough_respects_visibility_and_syntax(
+    tmp_path: Path,
+) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Receipts](receipt.md)\n- [Receipts](hidden.md)\n",
+    )
+    _write(
+        tmp_path,
+        "docs/receipt.md",
+        "# Receipts\n- [contract](third.md)\n```\n## secret contract\nsecret magic\n```\n<!--\nsecret magic\n-->\n",
+    )
+    _write(tmp_path, "docs/hidden.md", "# Secret magic\nsecret magic\n")
+    _write(tmp_path, "docs/third.md", "# Secret magic\nsecret magic\n")
+    _write(
+        tmp_path,
+        ".hashmarks-context.toml",
+        '[[rule]]\npattern = "docs/hidden.md"\nvisibility = "outline"\n',
+    )
+    with CodeMap(tmp_path) as cm:
+        result = assert_object(
+            cm.context.orient(toc_query="receipts secret magic")["documentation_toc"]
+        )
+        assert assert_object(result["section_followthrough"])["entries"] == []
+        docs = assert_records(result["section_documents"])
+        assert [d["path"] for d in docs] == ["docs/receipt.md", "docs/hidden.md"]
+        assert docs[1]["reason"] == "source-evidence-not-visible"
+
+
+def test_toc_section_read_budget_is_shared_by_topics(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n" + "".join(f"- [Topic{i}](doc{i}.md)\n" for i in range(6)),
+    )
+    for i in range(6):
+        _write(tmp_path, f"docs/doc{i}.md", f"# Topic{i}\nNothing more.\n")
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(
+            cm.context.orient(
+                toc_query=[
+                    "topic0 topic1 absent",
+                    "topic2 topic3 absent",
+                    "topic4 topic5 absent",
+                ]
+            )["documentation_toc"]
+        )
+    assert [row["path"] for row in assert_records(toc["section_documents"])] == [
+        "docs/doc0.md",
+        "docs/doc1.md",
+        "docs/doc2.md",
+    ]
+    assert [
+        assert_object(row["section_followthrough"])["examined_link_targets"]
+        for row in assert_records(toc["topics"])
+    ] == [2, 1, 0]
+
+
+def test_toc_section_ranking_counts_link_and_excerpt_coverage(tmp_path: Path) -> None:
+    _write(
+        tmp_path,
+        "docs/README.md",
+        "# Topics\n- [Source range receipts](receipt.md)\n- [Source](other.md)\n",
+    )
+    _write(
+        tmp_path, "docs/receipt.md", "# Contract\nCoordinates use half-open offsets.\n"
+    )
+    _write(tmp_path, "docs/other.md", "# Other\nRange receipts are elsewhere.\n")
+    with CodeMap(tmp_path) as cm:
+        toc = assert_object(
+            cm.context.orient(toc_query="source range receipts coordinates unknown")[
+                "documentation_toc"
+            ]
+        )
+    evidence = assert_records(assert_object(toc["section_followthrough"])["entries"])[0]
+    assert evidence["path"] == "docs/receipt.md"
+    assert evidence["additional_literal_terms"] == ["coordinates"]

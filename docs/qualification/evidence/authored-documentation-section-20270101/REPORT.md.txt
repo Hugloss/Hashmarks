@@ -1,0 +1,58 @@
+Bounded one-hop authored documentation context — 2027-01-01
+
+Baseline: local P828 commit 5e3e687034f82803085fa7edee28449ac6d4bf8f,
+tree bd201bcffb5d187d6a2a583eb0fc9e50df5a1494.
+Frozen public Hashmarks source: 26cc62199827ce0f8e05ce75cd7037260a1bab50,
+tree 854faaf47c631620f8f614e07b24034cdf1f480a. Two CPU cores, warmed
+indexed state, same interpreter Python 3.11.18 and MCP SDK 2.2.0.
+The previous TOC locators nominate docs but do not expose their clauses.
+This followthrough measures the exact requested source lines, not LLM
+answer accuracy; no new registered ChatGPT or Claude host qualification.
+
+Exact source-grounded questions:
+- Source range receipt coordinate convention: source line 47, zero-based
+  half-open byte offsets, docs/reference/SOURCE_RANGE_RECEIPTS.md.
+- Whether state words are interchangeable: source line 475, no; consumers
+  must know the state axis, docs/reference/STATE_AND_SEMANTIC_OWNERS.md.
+First two query pairs do not supply the answers; third pair is an explicit
+literal-match control using answer terms. Probe checks exact target, quote
+and physical line span against frozen source; CLI and native MCP JSON mirror.
+Baseline is optimistic: one grouped TOC then two native Source queries with
+the correct line numbers supplied by the oracle, no locator search charged.
+Candidate: one grouped TOC. All six candidate observations contain both facts
+and exact source spans (12/12), no follow-up calls.
+
+Final measured text channel, local tiktoken o200k_base proxy (not host usage):
+transport | old calls | new calls | old median output | new median output | old median wall ms | new median wall ms
+CLI       | 3         | 1         | 2902              | 1420              | 1859.16            | 601.01
+MCP       | 3         | 1         | 2362              | 1408              | 54.50              | 41.90
+Conditional reductions: ~51.1% CLI and ~40.4% MCP output tokens if both
+subsequent native reads are replaced. The first TOC alone is smaller
+(885/872 median CLI/MCP tokens vs 1420/1408): no unconditional saving.
+A rough two-follow-up break-even from these medians is 26.5% CLI, 36.0% MCP;
+narrow shell reads of already-known locations may be much cheaper.
+
+Rejected ranking observations: a missing-word-only scorer returned a
+coordinate type-rejection sentence for "source range receipts coordinates";
+ranking the entire query's overlap with the actual excerpt recovered the
+coordinate convention. Comparing only the count of words missing from each
+link let a second, less relevant target displace the correct source on the
+synthetic unknown-word ("flumbox") control. Comparing total link+excerpt
+literal coverage recovered the source. It still cannot answer the unknown
+word; partial match and negative evidence inadmissible remain explicit.
+The extra context costs tokens on this control and is not semantic retrieval.
+Old/new control receipts and early/final measurement receipts are preserved.
+Complete literal topics never follow links (existing source-read-count test).
+
+Boundaries: same current canonical member read; no more than two selected
+Markdown links per partial topic and three new reads per request; one result
+per topic, 3 contiguous physical lines, 512 UTF-8 bytes. No recursive links,
+generated summaries, semantic authority, rendered anchor proof or negative
+evidence. Outline and stale target controls withhold excerpts; opaque
+Markdown syntax excluded. New regressions enforce shared budget and
+coverage ranking. Existing default broad orientation unchanged.
+
+Receipt manifest gives the SHA-256 of both the original and path-normalized
+public evidence; concatenate listed base64 parts in order, decode and
+zlib-decompress to reproduce the normalized SHA-256. Timing noise,
+including concurrent verification, is retained rather than censored.

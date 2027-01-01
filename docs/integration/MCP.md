@@ -1121,8 +1121,14 @@ instruction and map documents, using canonical member reads. Positive
 locators include their source document, line, authored label/description,
 indexed target path and any declared (unverified) fragment. Full literal
 matches take priority over partial matches, with explicit omissions; no
-target freshness, rendered anchor, semantic ownership or negative authority
-is inferred. Grouped topics share the source observations in one response.
+target freshness is inferred from a link alone, and no rendered anchor,
+semantic ownership or negative authority is inferred. Grouped topics share the source observations in one response. For
+partial literal queries only, at most two returned Markdown targets per topic
+and three new member reads across the request may contribute one exact
+excerpt per topic (up to three physical lines, 512 UTF-8 bytes). Excerpts
+identify the source revision, nearest observed ATX heading, physical lines
+and originating local link. Only literal matching is scored; no completeness,
+semantic authority, recursive links or negative evidence is inferred.
 
 Tool selection is intentionally phase-specific rather than interchangeable: use `repository_context` for broad orientation, `find` when an exact path/symbol/name is already known, `task_evidence` when a behavior/task needs semantic localization or ownership evidence, and `change_impact` after explicit changed paths exist. `task_evidence` is deliberately stronger than raw text search for that semantic case: one bounded packet separates supporting retrieval from ownership authority, preserves ambiguity, carries source evidence or an exact next-read, selects verification evidence/plan, and reports freshness. These descriptions are exposed through the native MCP catalog so hosts can choose the existing semantic owner without a Hashmarks-owned planner or workflow layer.
 
