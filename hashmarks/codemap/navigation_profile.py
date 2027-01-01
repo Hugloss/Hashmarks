@@ -22,6 +22,7 @@ from .navigation_coverage import navigation_coverage, target_capability
 from .navigation_overlap_projection import OverlapCursor, parse_overlap_cursor
 from .python_interpreter_ceiling import python_interpreter_ceiling
 from .source_member_reuse import source_member_once
+from .structural_caller_preview import caller_preview
 from .structural_locality_measurement import LocalityReadReuse
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
@@ -47,6 +48,7 @@ MAX_NAVIGATION_TARGETS = 16
 _DEFAULT_LIMIT = 5
 _VERIFIER_PREVIEW = 3
 _UNRESOLVED_CANDIDATE_PREVIEW = 8
+_EXACT_CALLER_PREVIEW = 8
 _MAX_CACHED_TARGET_FILES = 64
 
 
@@ -67,6 +69,7 @@ class _Selection:
     targets: tuple[str, ...]
     prefix: str
     limit: int
+    callers: bool
 
     def record(self, eligible: int, selected: int) -> dict[str, object]:
         return {
@@ -97,7 +100,11 @@ class _Selection:
 
 
 def navigation_selection(
-    targets: Sequence[str] | None, path: str | None, limit: int | None
+    targets: Sequence[str] | None,
+    path: str | None,
+    limit: int | None,
+    *,
+    callers: bool = False,
 ) -> _Selection:
     if targets is None:
         count = _DEFAULT_LIMIT if limit is None else limit
@@ -105,7 +112,7 @@ def navigation_selection(
             raise ValueError(f"limit must be between 1 and {MAX_NAVIGATION_TARGETS}")
         if path is not None and (not isinstance(path, str) or not path.strip()):
             raise ValueError("path must be a non-empty repository-relative path")
-        return _Selection((), normalize_relative_path(path or "."), count)
+        return _Selection((), normalize_relative_path(path or "."), count, callers)
     if path is not None or limit is not None:
         raise ValueError("explicit targets cannot be combined with path or limit")
     if (
@@ -119,7 +126,7 @@ def navigation_selection(
     canonical = tuple("::".join(locality_target_parts(item)) for item in targets)
     if len(set(canonical)) != len(canonical):
         raise ValueError("duplicate navigation target")
-    return _Selection(canonical, "", len(canonical))
+    return _Selection(canonical, "", len(canonical), callers)
 
 
 def _qualified_graph(
@@ -243,6 +250,7 @@ def _target_cache_key(
         selection.prefix,
         selection.targets,
         selection.limit,
+        selection.callers,
         eligible,
         targets,
     )
@@ -296,6 +304,8 @@ def _target_measurements(
     key: tuple[object, ...],
     inputs: _PythonCallInputs,
     digest_hints: dict[str, str] | None,
+    *,
+    callers: bool,
 ) -> tuple[list[dict[str, object]], dict[str, object], dict[str, int]]:
     """Reuse only derived rows, never evidence authority or a final packet."""
     cached = _validated_target_snapshot(structure, key)
@@ -322,6 +332,11 @@ def _target_measurements(
         for target in targets:
             row, nodes, verifiers = _measure(structure, target, reuse)
             path = nodes[0]["path"]
+            if callers:
+                row["exact_callers"] = caller_preview(
+                    nodes[0]["exact_callers"], path, limit=_EXACT_CALLER_PREVIEW
+                )
+                row["negative_evidence_admissible"] = False
             row["file"] = {
                 name: value
                 for name, value in reuse.files[path].items()
@@ -415,6 +430,7 @@ def _profile(
             ),
             inputs,
             digest_hints,
+            callers=selection.callers,
         )
         caller_sources = inputs.take_snapshots() if file_limit is not None else {}
     bounds: dict[str, object] = {
@@ -425,6 +441,9 @@ def _profile(
         "verification_preview_per_target": _VERIFIER_PREVIEW,
         "overlap": file_limit is not None,
     }
+    if selection.callers:
+        bounds["exact_caller_preview_per_target"] = _EXACT_CALLER_PREVIEW
+        bounds["possible_references"] = "not-observed-use-dependents"
     if file_limit is not None:
         bounds["overlap_file_limit"] = file_limit
         if overlap_preview is not None:
@@ -498,6 +517,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     path: str | None,
     limit: int | None,
     overlap: bool,
+    callers: bool = False,
     overlap_cursor: str | None = None,
     overlap_file_limit: int | None = None,
     overlap_preview: str | None = None,
@@ -509,6 +529,8 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     )
 
     diagnostics = _diagnostics_requested(structure, result_mode)
+    if type(callers) is not bool:
+        raise ValueError("callers must be a boolean")
     if not isinstance(overlap, bool):
         raise ValueError("overlap must be a boolean")
     if overlap_file_limit is not None and not overlap:
@@ -517,7 +539,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
     if overlap_preview is not None and not overlap:
         raise ValueError("overlap_preview requires overlap=True")
     preview = validate_overlap_preview(overlap_preview)
-    selection = navigation_selection(targets, path, limit)
+    selection = navigation_selection(targets, path, limit, callers=callers)
     cursor = parse_overlap_cursor(overlap_cursor)
     if cursor is not None and not overlap:
         raise ValueError("overlap_cursor requires overlap=True")

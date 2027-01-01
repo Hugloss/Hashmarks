@@ -1,0 +1,44 @@
+# Run from the pinned observer checkout using bash and taskset -c 0,1.
+set -euo pipefail
+rev=$(realpath "$1")
+r=$(realpath -m "$2")
+test "$(git rev-parse HEAD)" = 1afcecf62ea11e561963e93c83856a0001f023bd
+test "$(git -C "$rev" rev-parse HEAD)" = 662009ca7b5fe98d25b05fe7af08d8af7b8720fa
+test -z "$(git -C "$rev" status --porcelain)"
+mkdir "$r"
+here=$(dirname "$(realpath "$0")")
+export PYTHONPYCACHEPREFIX="$r/pycache"
+export PYTHONPATH=$PWD
+: "${PYTHON:=python}"
+targets=()
+for sym in _render _call _fields _scalar _sequence try_body_dump; do
+  targets+=("hashmarks/codemap/navigation_body_dump.py::$sym")
+done
+capture_caller_query() {
+  path="$1"
+  state="$2"
+  shift 2
+  start=$(date +%s%N)
+  "$PYTHON" -m hashmarks.cli --workspace "$rev" --state-dir "$r/$state" "$@" > "$r/$path.json"
+  end=$(date +%s%N)
+  echo "$path $((end-start))" >>"$r/timings.txt"
+}
+"$PYTHON" -m hashmarks.cli --version >&2
+for method in profile dependents detail; do
+ for heat in cold warm; do
+  if [[ $method == profile ]]; then
+   capture_caller_query "$method-$heat" "$method" navigation-profile "${targets[@]}"
+  else
+   if [[ $method == detail ]]; then args=(--max-depth 0);else args=(--result-mode dependents);fi
+   for target in "${targets[@]}"; do
+    capture_caller_query "$method-$heat-${target##*:}" "$method" structural-locality "$target" "${args[@]}"
+   done
+  fi
+ done
+ if [[ $method == profile ]]; then
+   capture_caller_query "diagnostic" "$method" navigation-profile "${targets[@]}" --diagnostics
+ fi
+done
+
+"$PYTHON" "$here/controls.py.txt" "$r" "$rev" >&2
+"$PYTHON" "$here/check.py.txt" "$r" "$rev"

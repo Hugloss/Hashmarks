@@ -1,0 +1,649 @@
+{
+  "observer": "1afcecf62ea11e561963e93c83856a0001f023bd",
+  "reviewed": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+  "witness_sha256": {
+    "hashmarks/codemap/navigation_body_dump.py": "11fbc9f3f85eb52f343a502ecf034d0e6fcf33d9d3b69b2b795ce85a06463c9b",
+    "hashmarks/codemap/navigation_body_shape.py": "54f8b6aced991645c25bb4575ce6be3352d64b4d12c4c1909f807f11a52e21ef",
+    "hashmarks/codemap/navigation_overlap.py": "13460041b554cefca3bbf48a0e08567abf3ece9c09e16b1896cfca5c722d9c03",
+    "tests/test_navigation_body_shape_reuse.py": "184fba355410258dc3e9a18178dd527bca8e5f3548d6ed5ff1d937e493125e58"
+  },
+  "shared_profile": {
+    "bounds": {
+      "call_limit_per_symbol": 64,
+      "max_depth": 1,
+      "overlap": false,
+      "ref_limit_per_symbol": 256,
+      "verification_max_depth": 3,
+      "verification_preview_per_target": 3
+    },
+    "selection": {
+      "basis": "explicit",
+      "eligible_count": 6,
+      "limit": 6,
+      "omitted_count": 0,
+      "path": null,
+      "selected_count": 6
+    },
+    "freshness": {
+      "basis": "explicit-sync",
+      "generation": 1,
+      "identity_generation": null,
+      "reason": "generation-bound-full-sync",
+      "stale": null,
+      "state": "current"
+    },
+    "repository_identity": "sha256:d45e68c48776e3051a1a77ac608a8e11ffbfaf7a71d6651a3f0eeb15df05f2e6",
+    "provider_implementation_identity": "sha256:964bdd8cd4863860b81ad609ccb9a1df428a09ba0d9ad9fe751d872c8cb3294c",
+    "evidence_identity": "sha256:c3dbe5dfa5a15a89e8b921b28b0bb0c6c9a65e82bf0b650272d3e539150296a9",
+    "negative_evidence_admissible": false
+  },
+  "target_module": "hashmarks/codemap/navigation_body_dump.py",
+  "targets": [
+    {
+      "target": "_render",
+      "target_source_identity": "sha256:b3ac6f61dc5027a404f8aeda2ceaeb9762ab75684b48e34dabea32cdf60df4f4",
+      "target_lines": [
+        131,
+        155
+      ],
+      "detail_identity": "sha256:0ea6925096ed5d62a8b5029daf3854d45a0b131365efa487c4b36160eb327994",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_call",
+          "line": 77,
+          "confidence": "static-name"
+        },
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_fields",
+          "line": 116,
+          "confidence": "static-name"
+        },
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_render",
+          "line": 150,
+          "confidence": "static-name"
+        },
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_sequence",
+          "line": 70,
+          "confidence": "static-name"
+        },
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "try_body_dump",
+          "line": 172,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "local",
+      "unresolved": [],
+      "dependents": {
+        "identity": "sha256:116b868cbbbba94534cc9fbdc151f802db4d166386d90aef1c7231e39ba8837d",
+        "omitted_exact_groups": 1,
+        "omitted_unresolved": 0,
+        "shown_unresolved_lines": [],
+        "possible": {
+          "candidate_bound_reached": false,
+          "omitted": 2,
+          "source_occurrences_not_examined": 0,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:ddd979a3d7e55e8a6070855f84737c0b54be63b3fa694a1ee3d4d75c37ae790c"
+        },
+        "possible_locations": [
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            70,
+            23
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            77,
+            14
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            116,
+            21
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            131,
+            5
+          ]
+        ]
+      }
+    },
+    {
+      "target": "_call",
+      "target_source_identity": "sha256:9f789975426f6627f8a8e52bc205e705a2e20c9582b0b2f28f1ca58b0211c0ab",
+      "target_lines": [
+        75,
+        89
+      ],
+      "detail_identity": "sha256:965419c3d7b97ef97c29854339531e7d6d8913b701830af4f79a970d5978f5db",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_render",
+          "line": 154,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "local",
+      "unresolved": [],
+      "dependents": {
+        "identity": "sha256:309e981c5aaffeb7e673eba9243b30e07b4465843696742b3573f7443d776128",
+        "omitted_exact_groups": 0,
+        "omitted_unresolved": 0,
+        "shown_unresolved_lines": [],
+        "possible": {
+          "candidate_bound_reached": true,
+          "omitted": 60,
+          "source_occurrences_not_examined": 395,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:f585bb843f62eab6f96ea1d3e07082eb342abca069565b9a2e2bf5653bb801ca"
+        },
+        "possible_locations": [
+          [
+            "hashmarks/codemap/ecmascript_bindings.py",
+            702,
+            9
+          ],
+          [
+            "docs/qualification/evidence/navigation-profile-0.37.0/codemap.json",
+            129,
+            30
+          ],
+          [
+            "hashmarks/codemap/ecmascript_syntax.py",
+            378,
+            9
+          ],
+          [
+            "hashmarks/codemap/filesystem_lifecycle.py",
+            151,
+            14
+          ]
+        ]
+      }
+    },
+    {
+      "target": "_fields",
+      "target_source_identity": "sha256:6f68d300bc96e1f325098c65fe311e56ddef30fc8434ea05063e2044a74b5eea",
+      "target_lines": [
+        92,
+        121
+      ],
+      "detail_identity": "sha256:137ebe2a50355ecfba877d958498a8416cf74a34dd4a8f0ea36474e2d201e935",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_render",
+          "line": 155,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "local",
+      "unresolved": [
+        {
+          "path": "hashmarks/codemap/navigation_overlap.py",
+          "line": 247,
+          "target": "self._fields",
+          "source": "_Observations.python"
+        }
+      ],
+      "dependents": {
+        "identity": "sha256:7749b2c92036aa6a06805f1671b64e500e07728ab47b5fed8114c30be19cae2a",
+        "omitted_exact_groups": 0,
+        "omitted_unresolved": 0,
+        "shown_unresolved_lines": [
+          247
+        ],
+        "possible": {
+          "candidate_bound_reached": true,
+          "omitted": 4,
+          "source_occurrences_not_examined": 0,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:8b4a36ce2203cd0144876bfc9a287c9b3da45b33328da87c176293a3a3918c90"
+        },
+        "possible_locations": [
+          [
+            "docs/qualification/evidence/navigation-profile-0.37.0/codemap.json",
+            304,
+            19
+          ],
+          [
+            "docs/qualification/evidence/navigation-profile-0.37.0/production.json",
+            353,
+            19
+          ],
+          [
+            "docs/qualification/evidence/navigation-profile-0.37.0/root-cold.json",
+            373,
+            19
+          ],
+          [
+            "docs/qualification/evidence/navigation-profile-0.37.0/root-warm.json",
+            373,
+            19
+          ]
+        ]
+      }
+    },
+    {
+      "target": "_scalar",
+      "target_source_identity": "sha256:af90696332c26ada7417e3f6a817ac2dc417cb527fddad271b1371793a7a7259",
+      "target_lines": [
+        124,
+        128
+      ],
+      "detail_identity": "sha256:9e4e569da261f909d15e0919ddcb9594c74bfeca36f56ca2360e24831fa32d5d",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_render",
+          "line": 135,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "local",
+      "unresolved": [],
+      "dependents": {
+        "identity": "sha256:1735562b5d1cfd46beffd2ae2ceb4adc2ba2bc1a18fe1a5112faa475f2d38c20",
+        "omitted_exact_groups": 0,
+        "omitted_unresolved": 0,
+        "shown_unresolved_lines": [],
+        "possible": {
+          "candidate_bound_reached": false,
+          "omitted": 0,
+          "source_occurrences_not_examined": 0,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:3f4cb6c4d82ec0cd3271cc6d5045a71e2bec159c55572cfd44171fbf1cb7abac"
+        },
+        "possible_locations": [
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            124,
+            5
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            135,
+            16
+          ]
+        ]
+      }
+    },
+    {
+      "target": "_sequence",
+      "target_source_identity": "sha256:eb64ae2c44d18de818da84f2679e94366ee96c0df0f907c44df635bdfbffd352",
+      "target_lines": [
+        60,
+        72
+      ],
+      "detail_identity": "sha256:cab57a3a4000d0b87c28693a83580bd780589a410fc0bb5c9aef9bd32b22eb28",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_call",
+          "line": 87,
+          "confidence": "static-name",
+          "observed_call_lines": [
+            84,
+            87
+          ],
+          "observed_call_line_count": 2,
+          "omitted_call_lines": 0
+        },
+        {
+          "path": "hashmarks/codemap/navigation_body_dump.py",
+          "source": "_fields",
+          "line": 114,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "local",
+      "unresolved": [],
+      "dependents": {
+        "identity": "sha256:858a0e3aa2f0db55dff351528310e9c069e3e86c4b65e3a3828a30cf4be77797",
+        "omitted_exact_groups": 0,
+        "omitted_unresolved": 0,
+        "shown_unresolved_lines": [],
+        "possible": {
+          "candidate_bound_reached": false,
+          "omitted": 0,
+          "source_occurrences_not_examined": 0,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:adbf89b91a706a4f89379399511fb366ddde309e97d2aa6f13be3dda8f266939"
+        },
+        "possible_locations": [
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            60,
+            5
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            84,
+            22
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            87,
+            17
+          ],
+          [
+            "hashmarks/codemap/navigation_body_dump.py",
+            114,
+            21
+          ]
+        ]
+      }
+    },
+    {
+      "target": "try_body_dump",
+      "target_source_identity": "sha256:36ac727ffc2a9e64fcd737b2fdbe5eec387b4a8bbf8dc826132bc358ca3f9703",
+      "target_lines": [
+        158,
+        175
+      ],
+      "detail_identity": "sha256:801b1a1ce41fc7e76a95d1891c41f6d609f2dab8ee141169a9273e1853e281eb",
+      "exact": [
+        {
+          "path": "hashmarks/codemap/navigation_body_shape.py",
+          "source": "observe_python_body",
+          "line": 394,
+          "confidence": "static-name"
+        }
+      ],
+      "exact_scope": "external",
+      "unresolved": [
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 466,
+          "target": "shape.try_body_dump",
+          "source": "test_complete_native_body_text_is_exact"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 498,
+          "target": "shape.try_body_dump",
+          "source": "test_uncertain_syntax_declines_the_entire_block"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 524,
+          "target": "shape.try_body_dump",
+          "source": "test_qualified_shape_walk_avoids_field_iterators"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 580,
+          "target": "shape.try_body_dump",
+          "source": "test_deep_fallback_preserves_generic_recursion_budget"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 644,
+          "target": "shape.try_body_dump",
+          "source": "test_combined_output_preserves_omissions_and_order"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 738,
+          "target": "renderer.try_body_dump",
+          "source": "test_late_decline_discards_fragments_and_restarts_at_observer"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 749,
+          "target": "renderer.try_body_dump",
+          "source": "test_late_decline_discards_fragments_and_restarts_at_observer"
+        },
+        {
+          "path": "tests/test_navigation_body_shape_reuse.py",
+          "line": 751,
+          "target": "renderer.try_body_dump",
+          "source": "test_late_decline_discards_fragments_and_restarts_at_observer"
+        }
+      ],
+      "dependents": {
+        "identity": "sha256:ac20bba0114b432076483e9d22af90049058f53ad83a01db0f597b3665a6ba3f",
+        "omitted_exact_groups": 0,
+        "omitted_unresolved": 4,
+        "shown_unresolved_lines": [
+          466,
+          498,
+          524,
+          580
+        ],
+        "possible": {
+          "candidate_bound_reached": false,
+          "omitted": 15,
+          "source_occurrences_not_examined": 0,
+          "source_freshness": "unknown",
+          "source_coverage": "complete",
+          "source_observation_identity": "sha256:38dffecf1c5e3094174202c12d5fde8d7e4c434a35e279bcf4cf8a30f95a41ac"
+        },
+        "possible_locations": [
+          [
+            "tests/test_navigation_body_shape_reuse.py",
+            200,
+            30
+          ],
+          [
+            "tests/test_navigation_body_shape_reuse.py",
+            200,
+            58
+          ],
+          [
+            "docs/qualification/OPTIMIZATION_PREP.md",
+            49,
+            4
+          ],
+          [
+            "hashmarks/codemap/navigation_body_shape.py",
+            26,
+            51
+          ]
+        ]
+      }
+    }
+  ],
+  "dependents_limits": {
+    "indexed_call_candidates": 256,
+    "lexical_candidate_lines": 256,
+    "lexical_candidate_paths": 12,
+    "literal_occurrences": 64,
+    "direct_alias_spellings": 7,
+    "source_bytes": 524288,
+    "member_bytes": 131072,
+    "per_group": 4
+  },
+  "source_search": {
+    "first": [
+      {
+        "ns": 7473085,
+        "bytes": 7416,
+        "lines": 175
+      },
+      {
+        "ns": 274136422,
+        "bytes": 23216,
+        "lines": 239
+      }
+    ],
+    "repeat": [
+      {
+        "ns": 5572833,
+        "bytes": 7416,
+        "lines": 175
+      },
+      {
+        "ns": 275232022,
+        "bytes": 23216,
+        "lines": 239
+      }
+    ],
+    "tracked_py": 1189,
+    "tracked_py_bytes": 13024744,
+    "matching_py": 24
+  },
+  "methods": {
+    "profile": {
+      "cli": {
+        "cold": [
+          {
+            "ns": 97099033780,
+            "bytes": 13617
+          }
+        ],
+        "warm": [
+          {
+            "ns": 3776472026,
+            "bytes": 13617
+          }
+        ]
+      },
+      "warm_library_source_reuse": {
+        "hits": 0,
+        "misses": 1,
+        "retained_source_bytes": 6191,
+        "admission_rejections": 0
+      }
+    },
+    "dependents": {
+      "cli": {
+        "cold": [
+          {
+            "ns": 97471076444,
+            "bytes": 3127
+          },
+          {
+            "ns": 9970232026,
+            "bytes": 2642
+          },
+          {
+            "ns": 8029906981,
+            "bytes": 2900
+          },
+          {
+            "ns": 14672329716,
+            "bytes": 2424
+          },
+          {
+            "ns": 10872379318,
+            "bytes": 2956
+          },
+          {
+            "ns": 5469262987,
+            "bytes": 3867
+          }
+        ],
+        "warm": [
+          {
+            "ns": 6942017652,
+            "bytes": 3127
+          },
+          {
+            "ns": 8854065910,
+            "bytes": 2642
+          },
+          {
+            "ns": 7363151418,
+            "bytes": 2900
+          },
+          {
+            "ns": 6027570074,
+            "bytes": 2424
+          },
+          {
+            "ns": 7813989904,
+            "bytes": 2956
+          },
+          {
+            "ns": 6551645465,
+            "bytes": 3867
+          }
+        ]
+      },
+      "warm_library_source_reuse": {
+        "hits": 0,
+        "misses": 6,
+        "retained_source_bytes": 37146,
+        "admission_rejections": 0
+      }
+    },
+    "detail": {
+      "cli": {
+        "cold": [
+          {
+            "ns": 159010536931,
+            "bytes": 8745
+          },
+          {
+            "ns": 11117541771,
+            "bytes": 6987
+          },
+          {
+            "ns": 9764083549,
+            "bytes": 8862
+          },
+          {
+            "ns": 6408957618,
+            "bytes": 6221
+          },
+          {
+            "ns": 7754096803,
+            "bytes": 7253
+          },
+          {
+            "ns": 5628982501,
+            "bytes": 9913
+          }
+        ],
+        "warm": [
+          {
+            "ns": 5619710546,
+            "bytes": 8745
+          },
+          {
+            "ns": 5383826795,
+            "bytes": 6987
+          },
+          {
+            "ns": 6188507183,
+            "bytes": 8862
+          },
+          {
+            "ns": 6571074765,
+            "bytes": 6221
+          },
+          {
+            "ns": 5483738748,
+            "bytes": 7253
+          },
+          {
+            "ns": 6216755111,
+            "bytes": 9913
+          }
+        ]
+      },
+      "warm_library_source_reuse": {
+        "hits": 0,
+        "misses": 6,
+        "retained_source_bytes": 37146,
+        "admission_rejections": 0
+      }
+    }
+  }
+}

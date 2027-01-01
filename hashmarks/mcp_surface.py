@@ -25,6 +25,7 @@ from .codemap.repository_declaration_contract import (
 from .codemap.repository_declaration_provider import MAX_DISCOVERY_PACKET_BYTES
 from .codemap.repository_declaration_selection import source_declaration_providers
 from .codemap.repository_intelligence_query import RepositoryIntelligenceQueryOptions
+from .codemap.repository_source import SourceSymbolNotFound
 from .codemap.source_range_receipt import validate_source_range
 from .codemap.structural_locality_model import DEFAULT_REF_LIMIT
 from .codemap.task_evidence_initial import initial_response
@@ -56,6 +57,9 @@ if TYPE_CHECKING:
 
 _MAX_QUERY_CHARS = MCP_MAX_QUERY_CHARS
 _MAX_TASK_CHARS = 16_384
+_UNAVAILABLE_LOCALITY_TARGET = (
+    "Target unavailable. Check the workspace and visible path::qualname with find."
+)
 _MAX_CHANGED_PATHS = 256
 MCP_MAX_LIMIT = 50
 MCP_MAX_PER_ROLE = 8
@@ -1159,6 +1163,8 @@ class HashmarksMcpSurface:
                     result_mode=result_mode,
                     supplied_observations=supplied_observations,
                 )
+            except (SourceSymbolNotFound, PermissionError) as exc:
+                raise McpSurfaceError(_UNAVAILABLE_LOCALITY_TARGET) from exc
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
 
@@ -1170,6 +1176,7 @@ class HashmarksMcpSurface:
         *,
         path: str | None = None,
         limit: int | None = None,
+        callers: bool = False,
         overlap: bool = False,
         overlap_cursor: str | None = None,
         overlap_file_limit: int | None = None,
@@ -1203,16 +1210,17 @@ class HashmarksMcpSurface:
                     targets,
                     path=path,
                     limit=limit,
+                    callers=callers,
                     overlap=overlap,
                     overlap_cursor=overlap_cursor,
                     overlap_file_limit=overlap_file_limit,
                     overlap_preview=overlap_preview,
                     result_mode=result_mode,
                 )
+            except (KeyError, FileNotFoundError, PermissionError) as exc:
+                raise McpSurfaceError(_UNAVAILABLE_LOCALITY_TARGET) from exc
             except ValueError as exc:
                 raise _surface_value_error(exc) from exc
-            except (KeyError, FileNotFoundError, PermissionError) as exc:
-                raise McpSurfaceError(str(exc)) from exc
 
         return self._read(project)
 

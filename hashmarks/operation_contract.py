@@ -51,6 +51,10 @@ LOCALITY_MODE_HELP = (
 NAV_TARGETS_HELP = "exact symbol targets instead of automatic selection"
 NAV_PATH_HELP = "scope automatic selection to a file or directory"
 NAV_LIMIT_HELP = "maximum automatic selections (default 5, up to 16)"
+NAV_CALLERS_HELP = (
+    "include bounded exact caller locations per target in JSON. "
+    "Use structural locality in dependents mode for possible name mentions."
+)
 NAV_OVERLAP_HELP = (
     "also compare names, Python bodies and default settings across scoped files"
 )

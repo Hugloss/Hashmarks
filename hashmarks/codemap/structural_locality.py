@@ -35,6 +35,7 @@ from .python_exports import (
 )
 from .python_receiver import ReceiverGroup, note_module_receiver, receiver_groups
 from .repository_domains import is_test_path
+from .repository_source import RepositorySource, SourceSymbolNotFound
 from .signature_preview import signature_disclosure
 from .structural_caller_preview import ObservedCallerRows
 from .structural_dependents import structural_dependents
@@ -78,7 +79,6 @@ if TYPE_CHECKING:
     from .import_resolution import RepositoryImports
     from .model import SyncResult
     from .native_evidence import RepositoryNativeEvidence
-    from .repository_source import RepositorySource
 
 STRUCTURAL_LOCALITY_SCHEMA = LOCALITY_SCHEMA
 _LOCALITY_SYMBOL_CANDIDATE_LIMIT = 64
@@ -153,7 +153,7 @@ class RepositoryStructure(ReadScopeOwner):
         self.source.ensure_current(path)
         row = self.store.symbol_at(path, qualname)
         if row is None:
-            raise KeyError(f"symbol not found: {target}")
+            raise SourceSymbolNotFound(f"symbol not found: {target}")
         if (
             EvidenceVisibility(str(row["evidence_visibility"]))
             is EvidenceVisibility.DENY
@@ -914,6 +914,7 @@ class RepositoryStructure(ReadScopeOwner):
         path: str | None = None,
         limit: int | None = None,
         overlap: bool = False,
+        callers: bool = False,
         overlap_cursor: str | None = None,
         overlap_file_limit: int | None = None,
         overlap_preview: str | None = None,
@@ -928,6 +929,7 @@ class RepositoryStructure(ReadScopeOwner):
             path=path,
             limit=limit,
             overlap=overlap,
+            callers=callers,
             overlap_cursor=overlap_cursor,
             overlap_file_limit=overlap_file_limit,
             overlap_preview=overlap_preview,

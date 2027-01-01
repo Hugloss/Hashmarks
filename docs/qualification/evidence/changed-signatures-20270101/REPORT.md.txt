@@ -1,0 +1,185 @@
+# Where the changed helpers are called
+
+This replays the [#751 review](https://github.com/Hugloss/Hashmarks/pull/751#pullrequestreview-6557579305)
+for [#848](https://github.com/Hugloss/Hashmarks/issues/848) using the supplied
+targets and [#834](https://github.com/Hugloss/Hashmarks/pull/834) control.
+The reviewer could not confirm outside-file callers. Their search tool is unknown.
+
+The original ordered profile recovered all six counts and all nine
+unresolved candidates. It exposed no exact incoming caller locations.
+The six depth-zero requests recovered every expected exact site. The gap
+is in the multi-target response. This sample gives no reason to widen the
+search or change how targets are resolved.
+
+## Source check
+
+All six declarations are in `hashmarks/codemap/navigation_body_dump.py`.
+Local means in that file. Lines are one-based. Exact rows group by target,
+path and enclosing caller, so a group may contain several locations.
+
+| Target in request order | Exact groups | Observed static locations | Unresolved candidates |
+| --- | ---: | --- | --- |
+| `_render` | 5 local | `_sequence` 70, `_call` 77, `_fields` 116, `_render` 150, `try_body_dump` 172 | 0 |
+| `_call` | 1 local | `_render` 154 | 0 |
+| `_fields` | 1 local | `_render` 155 | 1 same-name method call |
+| `_scalar` | 1 local | `_render` 135 | 0 |
+| `_sequence` | 2 local | `_call` 84 and 87, `_fields` 114 | 0 |
+| `try_body_dump`, unchanged control | 1 external | `navigation_body_shape.py`, `observe_python_body` 394 | 8 dotted calls in one test file |
+
+The production control is imported at `navigation_body_shape.py` line 26.
+The call to `self._fields` in `navigation_overlap.py` line 247 has a same-class
+method at line 262. The observer retains this as an unresolved candidate.
+Do not count it as evidence that the module-level helper has an external
+caller. The control candidates in `tests/test_navigation_body_shape_reuse.py`
+are at 466, 498, 524, 580, 644, 738, 749 and 751. A source spelling does
+not establish which implementation runs. The test file also contains
+patches and non-call mentions.
+
+The independent source check uses syntax from the four pinned files.
+It compares direct name-call locations in the relevant modules and
+attribute calls in the two candidate files. It does not import the
+reviewed code or qualify arbitrary Python bindings. These positive
+controls cannot prove absence of additional runtime callers.
+
+## What the reviewer receives
+
+| Operation | Requests | Exact groups | Exact lines | Unresolved shown | Response bytes | Cold s | Warm s |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Ordered `navigation-profile` | 1 | counts only | 0/12 | 9/9 | 13,617 | 97.099 | 3.776 |
+| Per-target `dependents` | 6 | 10/11 | 11/12 | 5/9 | 17,916 | 146.485 | 43.552 |
+| Per-target depth zero | 6 | 11/11 | 12/12 | 9/9 | 47,981 | 199.684 | 35.464 |
+| Numbered file and tracked Python search | 2 | unclassified | 12 matches | 9 matches | 30,632 | 0.282 | 0.281 |
+
+The four-row `dependents` preview omits the local `_render` call at 172.
+It shows the first four test candidates and omits the last four.
+Both `_sequence` calls from `_call` survive on a single row. The three
+Hashmarks views keep their normal 256-reference limit. One-hop profile
+coverage and depth-zero incoming evidence are comparable for these roots.
+Outgoing calls and verifier previews answer different questions.
+
+Only `dependents` supplies separate possible literal references here.
+It shows 22, omits 81 within its selected sample and reports 395 further
+unexamined occurrences for `_call`. Candidate bounds were reached for `_call`
+and `_fields`. Source freshness for the literal evidence is unknown.
+The possible locations in `measurements.json` are native path, line and
+column triples. Some coincide with declarations or calls, others are
+documentation. Do not add them to either caller count.
+
+The numbered read returns 175 lines. A single whole-word search of
+1,189 tracked Python files (13,024,744 bytes in scope) returns 239 lines
+across 24 files. This pair returned its output fastest in this pass.
+The search supplies neither binding decisions nor index
+coverage. The two shell timings mean first and repeated invocation.
+They do not represent cold storage. The source check and human
+classification are outside all measured response times.
+
+## Work and limits
+
+Each CLI method starts with its own empty state directory and repeats
+against that same directory. Cold includes the first index build once,
+then the five remaining commands for each per-target method. Warm uses
+fresh CLI processes and the existing index. Wall times sum command
+intervals. Bytes count CLI stdout including newlines. One fixed-order
+pass ran on two shared CPUs with CPython 3.12.16 and Git 2.56.1.
+Uncontrolled host load and filesystem caches preclude a speedup claim.
+
+A separate warm library pass sampled the existing source-member reuse
+counters before disposal. The profile acquired the 6,191-byte target file
+once. Each six-call method acquired it six times, retaining 37,146 bytes
+summed over requests. No admission rejections occurred. These counters
+exclude sync, parsing, independent lexical scans and unrelated I/O. They
+are not total bytes read. No agent, token or human-time savings were tested.
+
+The ordinary profile matched Python, CLI and the in-process MCP SDK,
+including the decoded text mirror. Each CLI detail and `dependents` packet
+matched its independent library observation. The checks compare source
+identities, profile and detail repository identities, bounds and freshness.
+They do not establish atomicity across separate commands. Only the single
+profile offers a shared generation. The unchanged public tree is required.
+
+The library accepted one and 16 distinct targets in order and rejected
+duplicates, a malformed selector and 17 targets before sync. The two
+`navigation-profile` test modules passed 50 tests. This is a baseline,
+with no product or transport change.
+
+## Candidate replay with --callers
+
+The opt-in JSON view in this change reuses each selected root at the
+same generation. The original profile remains available without the flag.
+The candidate recovered the 11 local call lines and the external production
+control in one request. It matched every grouped row in the six depth-zero
+controls and retained all nine unresolved sites separately. The result was
+identical across CLI, CodeMap and both representations in the MCP SDK.
+
+| Candidate operation | Exact lines | Unresolved | CLI bytes | Cold s | Warm s |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Six targets with --callers | 12/12 | 9/9 | 15,473 | 63.288 | 3.388 |
+| Same build, ordinary profile | 0/12 | 9/9 | 13,617 | unmeasured | 5.606 |
+
+The table uses the implementation in this change on parent
+173feb503ea8e7e38a2fc555196cfee5b7efca35 (callers.json).
+An initial pass on parent 1afcecf6, before the missing-target error
+handling changed, returned the same locations and bytes. It measured
+84.708 s cold and 2.789 s warm (initial-callers.json).
+
+The new view added 1,856 bytes over the ordinary view. The warm library
+counter recorded one 6,191-byte acquisition. The CLI ran once cold, once
+warm and then without the option. These are separate runs under variable
+load. Timings do not establish an improvement. The numbered read and
+tracked search were still much faster in the baseline pass.
+
+The view previews eight exact groups per target. Each caller retains
+up to eight observed lines. Compare each path with its target file and
+check omissions, including the independent unresolved preview limit.
+The profile marks literal references unobserved. Use a separate bounded
+dependents lookup for possible mentions. This gap remains under #848.
+No callback is inferred from a missing row.
+
+Run the following from the candidate checkout with a clean reviewed tree
+and a new scratch path. Existing captures at that path are checked again.
+The script checks the four source digests and compares the candidate
+against the source-verified depth-zero rows in measurements.json.
+
+    PYTHONPATH=. HASHMARKS_NO_UPDATE_CHECK=1 taskset -c 0,1 "$PYTHON" "$EVIDENCE/callers.py.txt" "$REVIEWED" "$SCRATCH.callers"
+
+## Failed target lookup
+
+The initial #847 control for a missing symbol produced an unclassified
+MCP execution error. The new interface test first reproduced this failure.
+For the five structural-locality modes and the caller profile, a missing
+name and an explicitly restricted target now produce the same invalid-request
+message with a visible path::qualname hint. These 12 SDK failure checks
+verify that neither file name appears. A failed lookup provides no count
+of observed callers. The native missing-symbol exception remains a KeyError
+subclass. This does not change the default CLI error transport.
+
+## Original recommendation
+
+Keep the ordinary profile compact. For an explicit caller view, reuse
+the exact incoming groups already available on each measured root in
+the same read. Retain all lines per group within a declared bound,
+separate local and other-file omissions, keep target order, and expose
+source and repository identities. Preserve unresolved candidates and
+keep any literal samples separate with their own freshness and clipping.
+Never infer absence from an empty group. Test the six roots above and
+a moved caller with unchanged counts. Recheck costs against this baseline.
+No change to move detection or dependency policy is needed for this test.
+
+## Reproduce the baseline
+
+Use the public Hashmarks source at 1afcecf62ea11e561963e93c83856a0001f023bd
+as observer and a separate clean checkout at
+662009ca7b5fe98d25b05fe7af08d8af7b8720fa as REVIEWED. Use a matching frozen
+development environment with MCP installed. Run from the observer root.
+Export EVIDENCE as this directory, PYTHON as the interpreter and SCRATCH
+as a new external directory. Allow space for three independent indexes.
+
+    taskset -c 0,1 bash "$EVIDENCE/capture.sh.txt" "$REVIEWED" "$SCRATCH" > "$SCRATCH.report.json"
+    taskset -c 0,1 "$PYTHON" -m pytest -q tests/test_navigation_profile.py tests/test_navigation_profile_interfaces.py
+
+Keep raw working files local. The replay compares captures within a run.
+Expect timings and installation-specific identities to vary. The receipt
+contains only selected public evidence and counters. Values in the CLI
+arrays follow target order. The first and repeated search arrays contain
+the read then the search. This comparison uses the supplied targets
+and does not reproduce the reviewer’s unknown search command.
