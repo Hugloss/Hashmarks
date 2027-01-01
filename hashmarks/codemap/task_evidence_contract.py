@@ -18,6 +18,7 @@ from hashmarks.ownership_decision import (
     OwnershipTraceCandidate,
 )
 
+from .option_literals import validate_option_witnesses
 from .ownership_relation_types import (
     OwnershipCandidate,
     OwnershipNode,
@@ -469,6 +470,8 @@ def _retrieval(value: object, path: str) -> None:
         _record(
             row["exact_identifier_supplements"], f"{path}.exact_identifier_supplements"
         )
+    if "option_witnesses" in row:
+        validate_option_witnesses(row["option_witnesses"])
 
 
 def _packet_roles(row: dict[str, object], path: str) -> None:

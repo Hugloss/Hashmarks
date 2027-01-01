@@ -164,9 +164,8 @@ OPERATION_CONTRACTS = (
         "find",
         (("default", "hashmarks.find.v2"),),
         description=(
-            "Use when you already know an exact path or symbol name but need to "
-            "locate it. For behavior questions where the implementation is unknown, "
-            "prefer ownership evidence."
+            "Use when you already know an exact path or symbol name, or a Python long option (--flag). "
+            "For behavior questions where the implementation is unknown, prefer ownership evidence."
         ),
     ),
     OperationContract(

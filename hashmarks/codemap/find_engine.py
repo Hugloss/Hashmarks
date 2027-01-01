@@ -10,6 +10,8 @@ from hashmarks.records import EvidenceVisibility
 
 from .decision_session import search_scoped
 from .model import SearchHit
+from .option_literals import option_query_anchors
+from .python_option_occurrences import option_find_packet
 from .query_primitives import _WORD_RE, _query_terms
 from .query_router import QueryRoute, route_query
 from .repository_domains import RepositoryDomain, classify_repository_path
@@ -246,6 +248,8 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
         limit: int = FIND_DEFAULT_OPTIONS.limit,
     ) -> dict[str, object]:
         """Return exact identifiers or bounded search for every public transport."""
+        if anchors := option_query_anchors(query):
+            return option_find_packet(self.source, query, anchors, limit=limit)
         evidence = self._find_evidence(query, limit=limit, exact_identifiers=True)
         route = evidence.route
         generation, identity_generation, stale = self.reads.generation_status()

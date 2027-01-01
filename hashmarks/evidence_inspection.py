@@ -7,6 +7,7 @@ from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from typing import Any
 
+from .codemap.option_literals import validate_option_witnesses
 from .codemap.task_evidence_contract import (
     decode_initial_collection,
     read_initial_projection,
@@ -310,6 +311,7 @@ def _task_first_look_data(data: Mapping[str, Any], identity: str) -> dict[str, o
 
 _BRIEF_DETAIL_BYTES = 768
 _BRIEF_SOURCE_BYTES = 2048
+_BRIEF_OPTION_BYTES = 3072
 
 
 def _brief_bounded_detail(
@@ -328,13 +330,15 @@ def validate_brief_details(value: object) -> None:
         "source_observation": _validate_brief_source,
         "verification_candidates": _validate_brief_candidates,
         "retrieval_candidates": _validate_brief_retrieval_candidates,
+        "option_witnesses": validate_option_witnesses,
     }
     if not isinstance(value, dict) or not value.keys() <= validators.keys():
         raise RuntimeError("agent brief details shape drift")
     for key, detail in value.items():
-        byte_limit = (
-            _BRIEF_SOURCE_BYTES if key == "source_observation" else _BRIEF_DETAIL_BYTES
-        )
+        byte_limit = {
+            "source_observation": _BRIEF_SOURCE_BYTES,
+            "option_witnesses": _BRIEF_OPTION_BYTES,
+        }.get(key, _BRIEF_DETAIL_BYTES)
         if (
             not isinstance(detail, dict)
             or len(encode_record(detail).encode("utf-8")) > byte_limit
@@ -520,6 +524,45 @@ def _brief_retrieval_candidates(
     raise RuntimeError("agent brief empty retrieval group exceeds its bound")
 
 
+def _option_witness_without_excerpt(row: Mapping[str, Any]) -> dict[str, object]:
+    return {
+        **row,
+        "context_rows_omitted": row["context_rows_omitted"]
+        + len(row["context_excerpt"]),
+        "context_excerpt": [],
+    }
+
+
+def _brief_option_witnesses(group: Mapping[str, Any]) -> dict[str, object]:
+    shown = group["shown"]
+    # Preserve the first source/test locators together before sacrificing a
+    # whole witness to display size. Excerpt omission remains explicit.
+    primary = min(len(shown), 2 * len(group["anchors"]))
+    byte_limit = (
+        _BRIEF_SOURCE_BYTES if len(group["anchors"]) == 1 else _BRIEF_OPTION_BYTES
+    )
+    candidates = [shown[:primary]]
+    for retained_excerpts in range(primary - 1, -1, -1):
+        candidates.append(
+            [
+                row
+                if index < retained_excerpts
+                else _option_witness_without_excerpt(row)
+                for index, row in enumerate(shown[:primary])
+            ]
+        )
+    candidates.extend(shown[:count] for count in range(primary - 1, -1, -1))
+    for rows in candidates:
+        projected = {
+            **group,
+            "shown": rows,
+            "omitted_observed_matches": group["observed_boundary_matches"] - len(rows),
+        }
+        if len(encode_record(projected).encode("utf-8")) <= byte_limit:
+            return deepcopy(projected)
+    return {"details_omitted": True, "byte_limit": _BRIEF_OPTION_BYTES}
+
+
 def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
     """Reuse already-produced source and advisory verification plan facts."""
     task = read_task_evidence(packet)
@@ -535,6 +578,8 @@ def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
         alternatives = _brief_alternate_verifiers(task["verification"])
         if alternatives is not None:
             result["verification_candidates"] = alternatives
+    if group := task["retrieval"].get("option_witnesses"):
+        result["option_witnesses"] = _brief_option_witnesses(group)
     return result
 
 

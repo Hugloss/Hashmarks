@@ -732,6 +732,14 @@ observation, not a second retrieval:
 - When no owner resolves, up to three positive retrieval locators, in original
   producer order, with roles, basis, visibility and omitted count (768-byte
   group bound). Retrieval has neither ownership nor negative authority.
+- For explicit Python CLI long-option spellings, independently observed
+  exact source/quote/line witnesses and test-path occurrences, even if an
+  owner resolves. Up to two anchors; the brief uses a 2,048-byte group for
+  one anchor and 3,072 bytes for two, omitting whole context excerpts or
+  witnesses as needed. This is not a runtime argument declaration or test
+  relevance decision. The direct `find` query `"--plain"` returns
+  `query_intent="option-literal"` with the same bounded source observer
+  evidence; no negative or uniqueness claim is admissible.
 
 Oversized detail groups are explicitly omitted, never silently clipped into
 different source or command facts. If the task requires evidence not shown,

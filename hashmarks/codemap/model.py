@@ -9,7 +9,7 @@ from hashmarks.operation_contract import operation_response, operation_schema
 from hashmarks.records import CODEMAP_SCHEMA, EvidenceVisibility
 
 PYTHON_SIGNATURE_PREVIEW_BYTES = 512
-PYTHON_PARSER = "hashmarks.python-ast.v29"
+PYTHON_PARSER = "hashmarks.python-ast.v30"
 _OCCURRENCE_MARKER = "@L"
 
 

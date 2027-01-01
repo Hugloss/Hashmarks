@@ -6,6 +6,36 @@ The examples below use illustrative public fixture paths; substitute your own
 repository's paths, symbols and questions. Run from that repository or select
 it with `--workspace`.
 
+## Where does a known Python command option appear?
+
+```bash
+hashmarks find --limit 2 -- --plain
+```
+
+MCP: `find({"query":"--plain","limit":2})`. An explicit long-option
+spelling takes the bounded Python lexical/source route: actual exact
+case-sensitive option boundaries, path/line/column, enclosing indexed
+symbol when available, source revision, nearby source excerpt and source
+or test path role. It preserves positive spelling witnesses, not unique
+runtime argument binding, verification sufficiency or repository absence.
+The `--` separator is argparse syntax, not part of the query.
+
+For two known options, one bounded request can share the source observations:
+
+```bash
+hashmarks find --limit 4 -- "--result-mode --per-role"
+```
+
+The two anchors remain distinct; each can have source and test-path witnesses.
+More candidate results are omitted explicitly. Request a larger bound if
+alternatives are important; zero results never prove an option absent.
+
+Natural-language task evidence with explicit long options also includes
+these bounded witnesses independently of ownership, and does not change
+the existing ownership/verification selection. Use the direct find route
+when the literal itself is sufficient; plain text search is still useful
+and usually cheaper for a straightforward literal lookup.
+
 ## Where is behavior implemented?
 
 For direct readable navigation without extracting JSON:

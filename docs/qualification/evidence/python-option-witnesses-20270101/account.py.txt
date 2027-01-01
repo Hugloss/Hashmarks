@@ -1,0 +1,43 @@
+"""Reopen hashed native receipts and score independent AST declaration/test locators."""
+import base64,hashlib,json,statistics,sys,zlib
+from pathlib import Path
+import tiktoken
+archive={}
+for path in sys.argv[1:]:archive.update(json.loads(Path(path).read_text()))
+raws={}
+for name,entry in archive.items():
+    raw=zlib.decompress(base64.b64decode(entry["zlib_base64"]))
+    assert len(raw)==entry["bytes"] and hashlib.sha256(raw).hexdigest()==entry["sha256"]
+    raws[name]=raw
+gold=json.loads(raws["oracle"])
+enc=tiktoken.get_encoding("o200k_base")
+def tokens(text):return len(enc.encode(text,disallowed_special=()))
+def observe(row):
+    return row.get("structured") or json.loads(row["text"])
+def match(row,key):
+    expected={tuple(x) for x in gold[row["flag"]][key]}
+    return any(h.get("path")==p and (h.get("line")==l or (isinstance(h.get("lines"),list) and h["lines"][0]<=l<=h["lines"][-1])) for h in observe(row)["results"] for p,l in expected)
+for name in ("cli-wide","mcp-wide","cli-limit2","mcp-limit2"):
+    rows=json.loads(raws[name])
+    for label in sorted({r["label"] for r in rows}):
+        group=[r for r in rows if r["label"]==label and gold[r["flag"]]["declarations"]]
+        timing=statistics.median(r["ns"]/1e6 for r in group)
+        size=statistics.median(tokens(r["text"]) for r in group)
+        if label=="rg":
+            coverage={}
+            for n in (2,4,99999):
+                count=0
+                for r in group:
+                    locators={(line.split(":",2)[0],int(line.split(":",2)[1])) for line in r["text"].splitlines()[:n]}
+                    count+=bool(locators&{tuple(x) for x in gold[r["flag"]]["declarations"]} and locators&{tuple(x) for x in gold[r["flag"]]["test_literals"]})
+                coverage[n]=count
+            print(name,label,len(group),timing,size,coverage)
+        else:
+            print(name,label,len(group),timing,size,sum(match(r,"declarations") and match(r,"test_literals") for r in group))
+rows=json.loads(raws["multi-final"])
+for mode in ("single","pair"):
+    rounds={}
+    for r in rows:
+        if r["label"]==mode:rounds.setdefault(r["round"],[]).append(r)
+    print("multi",mode,statistics.median(sum(r["ns"] for r in group)/1e6 for group in rounds.values()),statistics.median(sum(tokens(r["text"]) for r in group) for group in rounds.values()))
+print("index parity",json.loads(raws["index-parity"]))
