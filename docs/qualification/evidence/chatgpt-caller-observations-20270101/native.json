@@ -1,0 +1,149 @@
+{
+  "observer": "640f54cd070f32d3217b0db8cd9b44ff57db5ceb",
+  "source": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+  "launcher_sha256": "3d017ec5363d23638ec9a77b8aabc1f80efb51e0a33ba6d05787ae715988a3b9",
+  "paths": [
+    "hashmarks/codemap/navigation_body_dump.py",
+    "hashmarks/codemap/navigation_body_shape.py",
+    "hashmarks/codemap/navigation_overlap.py"
+  ],
+  "limit": 50,
+  "observations": [
+    {
+      "selector": "calls",
+      "literals": [
+        "_call(",
+        "_fields(",
+        "_render(",
+        "_scalar(",
+        "_sequence(",
+        "try_body_dump("
+      ],
+      "context_lines": 0,
+      "matches": 21,
+      "match_excerpts_clipped": null,
+      "decoded_sha256": "727fbc053f2a5b2d272f752f7fb64d12ceec9a999e6c6eb8823d1f708f89b13d",
+      "rg": {
+        "bytes": 2231,
+        "process_ms": 8.245,
+        "sha256": "ab9c293855c386c3b0c2e891d3e0d9f479867e2a098b27ccd8fb2ce196f35c41"
+      },
+      "cli": {
+        "bytes": 11974,
+        "process_ms": 2715.429,
+        "sha256": "015f92b946d6cc04aa2d37a378e5dfd035fabda3762452d3ee395a39202fd531"
+      },
+      "mcp": {
+        "bytes": 11973,
+        "process_ms": 5461.097,
+        "sha256": "c0d40767a2a705e5009c85628483e9ec9e43b893a5e3f60796a30547c274f393"
+      }
+    },
+    {
+      "selector": "calls",
+      "literals": [
+        "_call(",
+        "_fields(",
+        "_render(",
+        "_scalar(",
+        "_sequence(",
+        "try_body_dump("
+      ],
+      "context_lines": 1,
+      "matches": 21,
+      "match_excerpts_clipped": [
+        [
+          "hashmarks/codemap/navigation_body_shape.py",
+          296
+        ]
+      ],
+      "decoded_sha256": "1422c65d1de6b77797bdc1a4ed1a95e4fcd939c06ccb94192463a6237311c423",
+      "rg": {
+        "bytes": 5259,
+        "process_ms": 18.578,
+        "sha256": "dc299a20acb43e56457f9af605fc3d68ca938fb4add02a8d961fc7939f8a596a"
+      },
+      "cli": {
+        "bytes": 21386,
+        "process_ms": 3399.88,
+        "sha256": "9f74125c6212cc22319d0f3de893e954abc19d051b47df8f6cf7710fe4f392a5"
+      },
+      "mcp": {
+        "bytes": 21385,
+        "process_ms": 7501.936,
+        "sha256": "d88e6c703a2bbe05c5e57a914b711ca55d40ae2efd76fd08180da19af6e490f4"
+      }
+    },
+    {
+      "selector": "expanded",
+      "literals": [
+        "_call(",
+        "_fields(",
+        "_render(",
+        "_scalar(",
+        "_sequence(",
+        "class ",
+        "try_body_dump"
+      ],
+      "context_lines": 0,
+      "matches": 29,
+      "match_excerpts_clipped": null,
+      "decoded_sha256": "486805af50f5ac8a32d3f14de9deec5487cc0411cb3dc5c5172e89914be33848",
+      "rg": {
+        "bytes": 2837,
+        "process_ms": 6.811,
+        "sha256": "88d53276cf2fbd65c386c952ba17215ccd4c78ef72d43d63855647c85796df99"
+      },
+      "cli": {
+        "bytes": 15640,
+        "process_ms": 2420.619,
+        "sha256": "20e2d6e1d35f0a4d5459523353b283398a857c7bef7c5591697c7323c7008823"
+      },
+      "mcp": {
+        "bytes": 15639,
+        "process_ms": 5816.827,
+        "sha256": "d3105c5032f2168c579aecea8609eb831077c47816fb66cfee848b982b402d81"
+      }
+    },
+    {
+      "selector": "expanded",
+      "literals": [
+        "_call(",
+        "_fields(",
+        "_render(",
+        "_scalar(",
+        "_sequence(",
+        "class ",
+        "try_body_dump"
+      ],
+      "context_lines": 1,
+      "matches": 29,
+      "match_excerpts_clipped": [
+        [
+          "hashmarks/codemap/navigation_body_shape.py",
+          26
+        ],
+        [
+          "hashmarks/codemap/navigation_body_shape.py",
+          296
+        ]
+      ],
+      "decoded_sha256": "35a01bb0a1dc5b46483e2d72bab2489a0fe2ba886a549fa006cfc4c1ea30de76",
+      "rg": {
+        "bytes": 7380,
+        "process_ms": 11.545,
+        "sha256": "ca5f0ebcac5c9faace423a4e9de1024875151498e694b46e64e7ff35dd51eb38"
+      },
+      "cli": {
+        "bytes": 28631,
+        "process_ms": 2087.91,
+        "sha256": "b68d9d6a37edeb924f89c14c0d2750271aaea6161e8aa7f591b9c6064ed9ccbe"
+      },
+      "mcp": {
+        "bytes": 28630,
+        "process_ms": 3982.551,
+        "sha256": "a08194c84dcdbda442d9194ab3f341e0c9da4c16bb41d0fe99e500f6be6feaa3"
+      }
+    }
+  ]
+}

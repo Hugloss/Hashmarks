@@ -1,0 +1,272 @@
+"""Replay only the four public Source probes. No model or worker execution."""
+
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+
+def check(ok, label):
+    if not ok:
+        raise ValueError(label)
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+def compact(obj):
+    return json.dumps(
+        obj, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+    ).encode()
+
+
+def git(root, *args):
+    return subprocess.check_output(["git", "-C", str(root), *args], text=True).strip()
+
+
+def clean(root, rev):
+    check(git(root, "rev-parse", "HEAD") == rev, str(root.name) + " revision")
+    check(not git(root, "status", "--porcelain"), "dirty checkout")
+
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("evalshot", type=Path)
+parser.add_argument("observer", type=Path)
+parser.add_argument("source", type=Path)
+args = parser.parse_args()
+check(os.sched_getaffinity(0) == {0, 1}, "use CPUs 0,1")
+es, observer, source = (
+    p.resolve() for p in (args.evalshot, args.observer, args.source)
+)
+record = json.loads(Path(__file__).with_name("native.json").read_bytes())
+clean(es, "ead76c8ec0787a31c2826a07e06615507c385012")
+clean(observer, "640f54cd070f32d3217b0db8cd9b44ff57db5ceb")
+clean(source, "662009ca7b5fe98d25b05fe7af08d8af7b8720fa")
+check(record["source"] == git(source, "rev-parse", "HEAD"), "historical source")
+check(record["observer"] == git(observer, "rev-parse", "HEAD"), "observer")
+check(sys.prefix == str(observer / ".venv"), "use the observer virtual environment")
+sys.path.insert(0, str(es))
+from benchmarks.harness import mcp_catalog as mcp
+from scripts.agent_economics.bounded_process import ProcessLimits, run_bounded
+from scripts.agent_economics.hashmarks_cli import hashmarks_base, read_packet
+from hashmarks.digest import hash_file
+
+rg = shutil.which("rg")
+check(rg is not None, "ripgrep missing")
+launcher = observer / ".venv/bin/hashmarks"
+paths = [
+    "hashmarks/codemap/navigation_" + n + ".py"
+    for n in ("body_dump", "overlap", "body_shape")
+]
+check(sorted(paths) == record["paths"] and record["limit"] == 50, "scope")
+check(len(record["observations"]) == 4, "four probes")
+
+
+def complete(raw):
+    return any(
+        json.loads(line).get("id") == 3
+        for line in raw.splitlines(keepends=True)
+        if line.endswith(b"\n") and line.strip()
+    )
+
+
+def capture(channel, terms, radius):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        ws, home = root / "source", root / "home"
+        ws.mkdir()
+        home.mkdir()
+        git(source, "checkout-index", "--all", "--prefix=" + str(ws) + "/")
+        env = {
+            "PATH": os.defpath,
+            "HOME": str(home),
+            "HASHMARKS_NO_UPDATE_CHECK": "1",
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "LC_ALL": "C.UTF-8",
+        }
+        base = hashmarks_base(str(launcher), root / "state")
+        opts = {}
+        if channel == "rg":
+            argv = [
+                rg,
+                "--no-config",
+                "--no-ignore",
+                "--hidden",
+                "--threads",
+                "2",
+                "--color",
+                "never",
+                "--sort",
+                "path",
+                "-n",
+                "--no-heading",
+                "-g",
+                "hashmarks/codemap/navigation_{body_dump,overlap,body_shape}.py",
+                "-F",
+            ]
+            if radius:
+                argv += ["-C", "1"]
+            for term in terms:
+                argv += ["-e", term]
+            argv.append(".")
+        elif channel == "cli":
+            argv = [*base, "source-observation", *paths, "--result-mode", "literals"]
+            for term in terms:
+                argv += ["--literal", term]
+            argv += ["--limit", "50"]
+            if radius:
+                argv += ["--context-lines", "1"]
+        else:
+            argv = [*base, "mcp"]
+            inputs = {
+                "paths": paths,
+                "literal": terms,
+                "result_mode": "literals",
+                "limit": 50,
+            }
+            if radius:
+                inputs["context_lines"] = 1
+            request = mcp._message_bytes(
+                {
+                    "jsonrpc": "2.0",
+                    "id": 3,
+                    "method": "tools/call",
+                    "params": {"name": "source_observation", "arguments": inputs},
+                }
+            )
+            opts["stdin_stages"] = (
+                (mcp._initialize_request_bytes(), mcp._initialize_response_ready),
+                (mcp._catalog_request_bytes(), mcp._catalog_responses_ready),
+                (request, complete),
+            )
+        p = run_bounded(
+            repository_root=ws,
+            argv=tuple(argv),
+            environment=env,
+            inherit_environment=False,
+            limits=ProcessLimits(
+                timeout_seconds=90, max_stdout_bytes=2000000, max_stderr_bytes=2000000
+            ),
+            **opts,
+        )
+        check(
+            p.return_code == 0
+            and not p.timed_out
+            and not p.stdout_truncated
+            and not p.stderr_truncated
+            and not p.executable_missing,
+            channel,
+        )
+        for path in paths:
+            check(
+                (ws / path).read_bytes() == (source / path).read_bytes(),
+                "changed source",
+            )
+        if channel == "mcp":
+            replies = [json.loads(line) for line in p.stdout.splitlines()]
+            (call,) = [v["result"] for v in replies if v.get("id") == 3]
+            check(not call.get("isError"), "MCP error")
+            (text,) = [c["text"] for c in call["content"] if c["type"] == "text"]
+            check(
+                compact(json.loads(text)) == compact(call["structuredContent"]),
+                "text mirror",
+            )
+            return text.encode()
+        if channel == "cli":
+            read_packet(p)
+        return p.stdout
+
+
+def verify(row, terms, radius):
+    check(sorted(terms) == row["literals"], "literal set")
+    blobs = {name: capture(name, terms, radius) for name in ("rg", "cli", "mcp")}
+    for name, blob in blobs.items():
+        check(
+            len(blob) == row[name]["bytes"] and sha(blob) == row[name]["sha256"], name
+        )
+    packet = json.loads(blobs["cli"])
+    check(compact(packet) == compact(json.loads(blobs["mcp"])), "CLI/MCP parity")
+    check(sha(compact(packet)) == row["decoded_sha256"], "decoded packet")
+    check(
+        packet["freshness"] == "unknown"
+        and packet["negative_evidence"] == "not-admissible",
+        "scope",
+    )
+    check(
+        all(
+            packet[k] == "complete"
+            for k in ("source_coverage", "completeness", "truncation")
+        ),
+        "coverage",
+    )
+    expected = set()
+    for path in paths:
+        (member,) = [m for m in packet["member_observations"] if m["path"] == path]
+        check(
+            member["member_revision"] == hash_file(source / path).hash,
+            "member revision",
+        )
+        for line, text in enumerate(
+            (source / path).read_text(encoding="utf-8").splitlines(), 1
+        ):
+            for term in terms:
+                for hit in re.finditer(re.escape(term), text):
+                    expected.add((path, line, hit.start() + 1, term))
+    occurrences = packet["occurrences"]
+    check(
+        expected
+        == {(o["path"], o["line"], o["column"], o["literal"]) for o in occurrences},
+        "sites",
+    )
+    check(
+        len(expected)
+        == len(occurrences)
+        == packet["exact_match_count"]
+        == row["matches"],
+        "count",
+    )
+    hits = re.findall(r"^\./(.+\.py):(\d+):", blobs["rg"].decode(), flags=re.MULTILINE)
+    check(
+        {(p, int(n)) for p, n in hits} == {(p, n) for p, n, _, _ in expected},
+        "rg lines",
+    )
+    clipped = []
+    for item in occurrences:
+        if not radius:
+            check("context_excerpt" not in item, "unexpected excerpt")
+            continue
+        (match,) = [x for x in item["context_excerpt"] if x["role"] == "match"]
+        text = (
+            (source / item["path"])
+            .read_text(encoding="utf-8")
+            .splitlines()[item["line"] - 1]
+        )
+        begin = match["start_column"] - 1
+        check(text[begin : begin + len(match["text"])] == match["text"], "excerpt")
+        if match["truncated_left"] or match["truncated_right"]:
+            clipped.append([item["path"], item["line"]])
+    check(
+        (sorted(clipped) if radius else None) == row["match_excerpts_clipped"],
+        "clipping",
+    )
+    print(row["selector"], radius, len(expected), "matched and verified")
+
+
+for selector in ("calls", "expanded"):
+    terms = ["_render(", "_call(", "_fields(", "_scalar(", "_sequence("]
+    terms += ["try_body_dump("] if selector == "calls" else ["try_body_dump", "class "]
+    for radius in (0, 1):
+        (row,) = [
+            x
+            for x in record["observations"]
+            if x["selector"] == selector and x["context_lines"] == radius
+        ]
+        verify(row, terms, radius)
