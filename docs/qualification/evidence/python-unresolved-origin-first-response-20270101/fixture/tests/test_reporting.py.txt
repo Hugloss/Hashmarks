@@ -1,0 +1,3 @@
+from retail.reporting import report_total
+def test_report_total():
+    assert report_total([(1, 99)]) == "99 cents"

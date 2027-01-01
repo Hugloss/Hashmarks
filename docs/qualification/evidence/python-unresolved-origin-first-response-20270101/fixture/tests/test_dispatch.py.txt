@@ -1,0 +1,3 @@
+from retail.dispatch import quote_named
+def test_quote_named():
+    assert quote_named(3, 70) == 210

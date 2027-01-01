@@ -809,7 +809,60 @@ def _initial_json_record(value: Mapping[str, object], *, sort_keys: bool = True)
     return encode_record(value, sort_keys=sort_keys)
 
 
-def _initial_ambiguity_text(ambiguity: Mapping[str, Any]) -> list[str]:
+def _bounded_ambiguity_sample(rows: list[Any]) -> dict[str, object]:
+    """Bound complete path records, preserving producer order and omissions."""
+    for count in range(min(3, len(rows)), -1, -1):
+        sample = {"shown": rows[:count], "omitted": len(rows) - count}
+        if len(encode_record(sample).encode("utf-8")) <= 768:
+            return sample
+    raise RuntimeError("empty ambiguity path sample exceeds display bound")
+
+
+def task_local_ambiguity_witnesses(
+    ambiguity: Mapping[str, Any],
+) -> dict[str, object]:
+    """Expose already-produced path leads, never choose an edit/test owner."""
+    result: dict[str, object] = {}
+    if paths := ambiguity.get("task_local_structural_owners"):
+        result["structural_owners"] = _bounded_ambiguity_sample(list(paths))
+    if origins := ambiguity.get("task_local_verification_origins"):
+        result["verification_origins"] = _bounded_ambiguity_sample(
+            [
+                {key: row[key] for key in ("path", "owner_path") if key in row}
+                for row in origins
+            ]
+        )
+    return result
+
+
+def _initial_ambiguity_witness_text(
+    ambiguity: Mapping[str, Any], *, unresolved_owner: bool = False
+) -> list[str]:
+    if ambiguity.get("ambiguous") is not True and not unresolved_owner:
+        return []
+    witnesses = task_local_ambiguity_witnesses(ambiguity)
+    return [
+        f"{label}: {encode_record(witnesses[key])} "
+        f"(@ /ownership/ambiguity/{native_field}; navigation only, not edit or test selection authority)."
+        for key, label, native_field in (
+            (
+                "structural_owners",
+                "Task-local structural path candidates",
+                "task_local_structural_owners",
+            ),
+            (
+                "verification_origins",
+                "Task-local verification-origin candidates",
+                "task_local_verification_origins",
+            ),
+        )
+        if key in witnesses
+    ]
+
+
+def _initial_ambiguity_text(
+    ambiguity: Mapping[str, Any], *, unresolved_owner: bool = False
+) -> list[str]:
     """Display retained producer alternatives without expanding their scope."""
     lines = []
     for key, label in (
@@ -836,7 +889,41 @@ def _initial_ambiguity_text(ambiguity: Mapping[str, Any]) -> list[str]:
             + _initial_json_record(locator, sort_keys=False)
             + f" (@ /ownership/ambiguity/alternatives/{index})."
         )
+    lines.extend(
+        _initial_ambiguity_witness_text(ambiguity, unresolved_owner=unresolved_owner)
+    )
     return lines
+
+
+def unresolved_edit_candidate(
+    ownership: Mapping[str, Any],
+) -> dict[str, object] | None:
+    candidate = ownership.get("candidate")
+    if ownership.get("owner") is not None or not isinstance(candidate, Mapping):
+        return None
+    locator = {
+        key: candidate[key]
+        for key in ("path", "qualname", "symbol", "start_line", "end_line")
+        if key in candidate
+    }
+    locator.update(basis=ownership.get("candidate_basis"), ownership_authority=False)
+    if len(encode_record(locator).encode("utf-8")) > 768:
+        return {
+            "details_omitted": True,
+            "byte_limit": 768,
+            "ownership_authority": False,
+        }
+    return locator
+
+
+def _initial_candidate_text(ownership: Mapping[str, Any]) -> list[str]:
+    candidate = unresolved_edit_candidate(ownership)
+    if candidate is None:
+        return []
+    return [
+        f"Producer unresolved edit candidate: {encode_record(candidate)} "
+        "(@ /ownership/candidate, /ownership/candidate_basis; navigation only, not a resolved owner)."
+    ]
 
 
 def _initial_next_read_text(ownership: Mapping[str, object]) -> list[str]:
@@ -1064,7 +1151,11 @@ def initial_evidence_text(packet: Mapping[str, object]) -> str:
         )
     )
     lines.extend(
-        (*_initial_ambiguity_text(ambiguity), *_initial_next_read_text(ownership))
+        (
+            *_initial_ambiguity_text(ambiguity, unresolved_owner=owner is None),
+            *_initial_candidate_text(ownership),
+            *_initial_next_read_text(ownership),
+        )
     )
     lines.extend(_initial_option_witnesses_text(retrieval))
     for index, row in enumerate(retrieval.get("results", [])):

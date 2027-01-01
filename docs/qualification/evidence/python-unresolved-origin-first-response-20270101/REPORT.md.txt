@@ -1,0 +1,148 @@
+# Actual Python edit trial and unresolved-owner first-response repair
+
+2027-01-01. Six independent low/high agents performed a real code edit
+in disposable copies of a synthetic Python invoice repository. Frozen
+baseline commit 023b6d8aa1b97bbff017f089cf8cf4c66187f60f,
+tree 3941a2a87728b33132196956c73c645aa10e7563. The full baseline
+sources, six candidate diffs and tests, independent hidden controls,
+frozen rubric and command receipts are retained. Nothing from these
+synthetic edit workspaces was published as production source.
+
+## Before repair: neutral actual coding choice
+
+Each agent had the same task and two-core command affinity, ordinary
+shell/pytest and a neutral statement that Hashmarks may be available.
+No instruction required a Hashmarks call or named a preferred command.
+The four initial arms had shell-only or native CLI availability.
+They all independently identified retail/pricing.py::amount and added
+the exact same two-line negative quantity guard. Each wrote its own
+behavioral test cases, all existing tests remained unchanged. Root
+independent hidden controls passed for all six final candidates:
+negative values at every direct, alias, aggregate, callback, dynamic
+and reporting route; exact exception message; zero, positive and
+negative signed unit prices; signed inventory and historical refunds.
+All full synthetic suites and diff checks independently passed.
+
+| Arm | Chosen | Correct gates | Calls | Command wall s | Output bytes | Estimated output tokens | Final pytest |
+|---|---|---:|---:|---:|---:|---:|---:|
+| low shell | shell | 5/5 | 4 | 0.767 | 9,904 | 2,705 | 16 |
+| high shell | shell | 5/5 | 4 | 0.627 | 11,435 | 2,914 | 16 |
+| low native before | Hashmarks + shell | 5/5 | 7 | 2.335 | 23,215 | 5,386 | 16 |
+| high native before | Hashmarks + shell | 5/5 | 7 | 3.547 | 32,044 | 7,222 | 18 |
+| low native partial repair | Hashmarks + shell | 5/5 | 5 | 2.062 | 19,536 | 4,850 | 15 |
+| high native partial repair | Hashmarks + shell | 5/5 | 8 | 4.061 | 42,679 | 10,370 | 17 |
+
+All four native-available agents voluntarily tried the native CLI.
+This is meaningful direct usage in this execution environment, not
+a registered ChatGPT MCP or Claude Code host trial, and the negative
+economics are retained: both original native arms used more commands
+and output than shell. Actual agent commands included deliberate red
+pytest runs, one nonzero diff/read compound command, and full green
+final qualification. Both shell and native achieved accuracy ceiling.
+Output token estimates: local tiktoken 0.14 o200k_base, stdout+stderr
+per command, not reasoning or provider charges. Command wall is not
+end-to-end agent time. Initial native arms used the default .hashmarks
+path instead of the separately prewarmed state, so their first command
+may include setup; the two later arms prewarmed the actual default.
+Do not compare these wall times as warm product latency. The later
+low agent chose find + dependents and did not exercise the repaired
+plain rendering; the later high agent used a longer natural-language
+query whose full producer had only the API candidate. It still
+needed source reads. No causal agent preference or carbon/token quota
+claim is justified.
+
+## Actual product evidence defect
+
+Both initial native agents asked natural-language task-evidence --plain.
+The producer correctly retained unresolved ownership, but the readable
+first answer showed shallow owner alternatives and retrieval rows while
+hiding task_local_structural_owners. For their two exact queries, the
+full native packet contained legacy/pricing.py, retail/api.py and the
+actual retail/pricing.py among its structural path leads. It also
+contained test-origin path pairs. These are navigation candidates, not
+an edit-owner decision. The old brief structured view already exposed
+the structural path list but not origin pairs or the distinct preliminary
+edit candidate. The repair reuses the already computed facts, with no
+new repository search, owner qualification or test selection.
+
+For the longer query submitted by the later high agent, native full
+ownership is unresolved despite ambiguous=false (reason resolved-by-role).
+Its producer has retail/api.py::line_total as the candidate and only
+retail/api.py in task-local structural paths; the real pricing owner is
+not available in that group. The final correction therefore also shows
+the bounded unresolved candidate and structural paths in this case
+without falsely adding the missing canonical path. Both text and
+structured views use the same path/candidate projection owner;
+at most three complete rows and 768 bytes per group, explicit omitted
+counts/details, no path clipping or control-character evidence injection.
+
+## Warm native first-response qualification (final correction)
+
+Three exact actual agent question spellings, three alternating repeats
+per spelling (nine per arm/mode), Python 3.11.18, native SDK MCP 2.2.0,
+two CPU cores, shared prewarmed synthetic corpus. CLI and MCP ran partly
+concurrently on separate core pairs; timing is descriptive.
+
+| Native route | Old median ms | New median ms | Old output tokens | New output tokens | Actual retail/pricing path old → new |
+|---|---:|---:|---:|---:|---:|
+| CLI plain | 588.15 | 588.41 | 1,369 | 1,551 | 0/9 → 6/9 |
+| CLI brief | 559.19 | 584.43 | 1,013 | 1,110 | 6/9 → 6/9 |
+| MCP brief | 96.04 | 91.93 | 1,052 | 1,150 | 6/9 → 6/9 |
+
+The final text displays the unresolved producer candidate in 9/9 of
+nine requests, compared with zero earlier; structured brief also
+includes it and the origin pairs. The long query remains without the
+actual retail/pricing candidate in all six arms, preserving the real
+producer limit. Extra output is the cost of showing previously hidden
+positive facts; avoiding an entire subsequent full packet is conditional,
+not proven for those two later agents. Source facts, ownership decision,
+retrieval and verification remain unchanged; independent native packet
+comparison differed in provenance context_identity and outer
+evidence_packet_identity across producer checkout/repeated requests.
+No false byte-identical full-packet claim is made; pure projection
+tests preserve the same input unchanged.
+
+Receipt manifest records exact normalized command/tool receipts with
+SHA256 and byte counts; original hashes are retained when only local
+environment path names are normalized. Ordered base64 parts can be
+joined and zlib decompressed. All six production patches, test files,
+baseline fixture and independent acceptance probe are inspectable text.
+
+## Root command discovery follow-up
+
+Actual agents repeatedly read the root and multiple subcommand help
+pages before choosing a first evidence command. The root now gives
+a short native coding recipe before the command catalog (direct read
+for known file, find for distinctive symbol, member-brief for exact
+member, task-evidence --brief for unknown owner, tests for test paths).
+The repeated command list in usage is removed, complete choices
+remain in positional help. Native subcommand usage stays correct;
+root --help does no indexing. Actual native root help 4,496→4,412
+bytes, 792→774 local estimated tokens, despite the added guidance.
+No command alias, parser selection/default, source or execution
+authority changed. All recipe commands executed in a real test fixture.
+
+Two further fresh low/high agents, same neutral coding prompt and
+actual default prewarmed native state, were allowed to choose tools.
+Both chose root help then task-evidence --brief rather than the older
+plain route, without separate native subcommand help calls. Both
+also chose dependents and corroborated source (neither chose
+member-brief in this task, which primarily concerns incoming callers).
+All five frozen gates and full hidden controls passed; only the
+canonical two-line source guard and separate regression tests changed.
+
+| New arm | Chosen | Calls | Command wall s | Output bytes | Estimated output tokens | Final pytest |
+|---|---|---:|---:|---:|---:|---:|
+| low native + guide | Hashmarks + shell | 7 | 2.110 | 18,705 | 4,418 | 16 |
+| high native + guide | Hashmarks + shell | 7 | 2.104 | 21,091 | 5,092 | 17 |
+
+This is eight actual edits overall, all correct; six native-available
+agents chose Hashmarks across the three iterations. The latest
+native arms consumed fewer observed output tokens than the original
+native arms but still more than the shell-only arms, both still seven
+calls. Native availability and a useful first answer do not prove
+a universal economic win or a host-level recommendation. Guidance
+changed the observed route selection in two fresh samples, not a
+causal preference proof. Retained actual command logs, patches,
+root help before/after, full negative outcomes, and independent
+tests. No external publication of trial checkout edits.

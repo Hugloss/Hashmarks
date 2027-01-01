@@ -1,0 +1,4 @@
+from functools import partial
+from .pricing import amount as calculate
+def batch_totals(quantities: list[int], unit_cents: int) -> list[int]:
+    return list(map(partial(calculate, unit_cents=unit_cents), quantities))

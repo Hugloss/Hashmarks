@@ -1,0 +1,29 @@
+import pytest
+from retail.api import line_total
+from retail.batch import batch_totals
+from retail.checkout import invoice_total
+from retail.dispatch import quote_named
+from retail.pricing import amount
+from retail.reporting import report_total
+
+
+@pytest.mark.parametrize("calculate", [amount, line_total, quote_named])
+def test_negative_retail_quantity(calculate):
+    with pytest.raises(ValueError, match="^quantity must be non-negative$"):
+        calculate(-1, 50)
+
+
+@pytest.mark.parametrize("calculate", [invoice_total, report_total])
+def test_negative_invoice_line(calculate):
+    with pytest.raises(ValueError, match="^quantity must be non-negative$"):
+        calculate([(2, 50), (-1, 50)])
+
+
+def test_negative_batch_quantity():
+    with pytest.raises(ValueError, match="^quantity must be non-negative$"):
+        batch_totals([2, -1, 0], 50)
+
+
+@pytest.mark.parametrize("quantity, expected", [(0, 0), (2, 100)])
+def test_valid_retail_quantity(quantity, expected):
+    assert amount(quantity, 50) == expected

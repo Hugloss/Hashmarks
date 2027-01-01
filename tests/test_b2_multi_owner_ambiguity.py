@@ -1,6 +1,6 @@
 from pathlib import Path
 
-from contract_assertions import assert_object
+from contract_assertions import assert_array, assert_object, assert_records, assert_text
 
 from hashmarks.codemap import CodeMap
 
@@ -51,6 +51,9 @@ def test_dual_live_task_local_owners_require_discrimination(tmp_path: Path) -> N
         packet = codemap.tasks.decision_packet(
             "Fix quartz_dual transform behavior across both active product paths"
         )
+        task = "Fix quartz_dual transform behavior across both active product paths"
+        full = codemap.tasks.evidence(task)
+        initial = codemap.tasks.evidence(task, result_mode="initial")
 
     assert action["ambiguity"]["ambiguous"] is True
     assert action["ambiguity"]["reason"] == "multiple-task-local-structural-owners"
@@ -58,6 +61,36 @@ def test_dual_live_task_local_owners_require_discrimination(tmp_path: Path) -> N
     assert action["ownership_authority"]["owner_resolved"] is False
     assert assert_object(packet["discrimination"])["needed"] is True
     assert assert_object(packet["discrimination"])["reason"] == "competing-action-roles"
+
+    from hashmarks.evidence_inspection import task_brief_projection
+    from hashmarks.evidence_presentation_response import presentation_response
+
+    view = assert_object(task_brief_projection(full)["view"])
+    assert assert_object(view["ownership"])["owner"] is None
+    assert view["structural_path_authority"] == (
+        "navigation-only; not edit or test selection"
+    )
+    paths = assert_object(view["structural_owners"])
+    assert paths["shown"] == action["ambiguity"]["task_local_structural_owners"]
+    origins = assert_object(view["verification_origins"])
+    assert origins["shown"] == [
+        {"path": row["path"], "owner_path": row["owner_path"]}
+        for row in assert_records(
+            action["ambiguity"]["task_local_verification_origins"]
+        )
+    ]
+    text = str(
+        assert_object(
+            presentation_response(
+                "task_evidence", initial, result_mode="initial", format="text"
+            )["presentation"]
+        )["text"]
+    )
+    assert "Task-local structural path candidates:" in text
+    assert "Task-local verification-origin candidates:" in text
+    assert "navigation only, not edit or test selection authority" in text
+    assert "Owner unresolved" in text
+    assert all(assert_text(path) in text for path in assert_array(paths["shown"]))
 
 
 def test_multiple_task_local_tests_for_same_candidate_remain_unproven(

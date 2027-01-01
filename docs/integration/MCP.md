@@ -768,6 +768,13 @@ observation, not a second retrieval:
 - When no owner resolves, up to three positive retrieval locators, in original
   producer order, with roles, basis, visibility and omitted count (768-byte
   group bound). Retrieval has neither ownership nor negative authority.
+- Already-computed task-local structural path candidates and verification
+  origin path pairs are bounded separately (three rows and 768 bytes each,
+  explicit omitted counts). An unresolved preliminary edit candidate
+  keeps its producer basis and path/symbol locator (768-byte bound).
+  These remain navigation only, not a resolved edit or test selection.
+  The readable initial text mirrors these path leads in unresolved
+  or ambiguous cases.
 - For explicit Python CLI long-option spellings, independently observed
   exact source/quote/line witnesses and test-path occurrences, even if an
   owner resolves. Up to two anchors; the brief uses a 2,048-byte group for

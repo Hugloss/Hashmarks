@@ -1,0 +1,3 @@
+from retail.batch import batch_totals
+def test_batch_totals():
+    assert batch_totals([1, 2, 0], 50) == [50, 100, 0]

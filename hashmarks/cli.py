@@ -735,7 +735,22 @@ class _RootCommandParser(argparse.ArgumentParser):
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = _RootCommandParser(prog="hashmarks")
+    parser = _RootCommandParser(
+        prog="hashmarks",
+        usage=(
+            "%(prog)s [-h] [--version] [--workspace DIR] [--state-dir DIR] "
+            "[--timeout SECONDS] COMMAND [args]"
+        ),
+        description=(
+            "Coding quick-start (choose the smallest evidence request):\n"
+            "  Known file: read it directly. Known symbol: hashmarks find SYMBOL --limit 4\n"
+            "  Exact symbol: hashmarks structural-locality PATH::SYMBOL --result-mode member-brief\n"
+            "  Unknown edit owner: hashmarks task-evidence 'QUESTION' --brief\n"
+            "  Related tests: hashmarks tests PATH --limit 8\n"
+            "Bounded navigation is not runtime proof or test sufficiency."
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
     parser.add_argument(
         "--version",
         action="version",
@@ -744,7 +759,10 @@ def main(argv: list[str] | None = None) -> int:
     _add_common_arguments(parser)
     parser.set_defaults(automatic_update_check=False)
     sub = parser.add_subparsers(
-        dest="command", required=True, parser_class=argparse.ArgumentParser
+        prog="hashmarks",
+        dest="command",
+        required=True,
+        parser_class=argparse.ArgumentParser,
     )
     _add_daemon_cli(sub)
     _add_identity_cli(sub)
