@@ -1,0 +1,188 @@
+"""Synthetic source only. Run with PYTHONPATH set to the Hashmarks checkout."""
+
+import asyncio
+import io
+import json
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_server import build_server
+
+HERE = Path(__file__).parent
+CASES = json.loads((HERE / "fixtures.json").read_text())
+TARGET = "core.py::render"
+TOOL = "structural_locality"
+PATH = "use.py"
+MODES = ("dependents", "dependents-context")
+PREFIX = "".join(f'item{i} = "render"\n' for i in range(300))
+GROUPS = ("exact_callers", "unresolved_caller_candidates", "possible_references")
+
+
+def size(obj):
+    return len(json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode())
+
+
+def write_case(root, case):
+    source, number, _ = CASES[case]
+    if case == "crowded_member":
+        source = PREFIX + source
+    if case == "crowded_alias":
+        aliases = "".join(f"item{i} = draw\n" for i in range(300))
+        source = source.replace("def demo", aliases + "def demo")
+    if case == "crowded_paths":
+        (root / "a.py").write_text(PREFIX)
+    else:
+        (root / "a.py").unlink(missing_ok=True)
+    (root / PATH).write_text(source)
+    return number, source.splitlines()[number - 1]
+
+
+def verify(packet, case, number, line):
+    assert packet["negative_evidence_admissible"] is False
+    exact, unresolved, mentions = (packet[key] for key in GROUPS)
+    assert exact["omitted"] == 0
+    assert [(r["path"], r["line"]) for r in exact["shown"]] == (
+        [(PATH, number)] if case == "direct" else []
+    ), (case, exact)
+    if case in {"deny", "outline"}:
+        assert "secret_sink" not in json.dumps(packet)
+        assert not any(row["path"] == PATH for row in mentions["shown"])
+    hits = []
+    excerpts = []
+    clipped = False
+    texts = set()
+    for key in GROUPS:
+        for row in packet[key]["shown"]:
+            if (row["path"], row["line"]) != (PATH, number):
+                continue
+            hits.append(row.get("kind", key))
+            context = row.get("line_context", {})
+            for item in context.get("lines", []):
+                if item["line"] == number:
+                    start = item.get("start_column", 1) - 1
+                    assert line[start:].startswith(item["text"]), (case, item)
+                    texts.add(item["text"])
+                    clipped |= item["text"] != line
+                    excerpts.append(context["member_revision"])
+    return {
+        "hits": sorted(set(hits)),
+        "excerpt": sorted(texts),
+        "clipped": clipped,
+        "other_mention_lines": sorted(
+            {
+                r["line"]
+                for r in mentions["shown"]
+                if r["path"] == PATH and r["line"] != number
+            }
+        ),
+        "omitted_mentions": mentions["omitted"],
+        "candidate_bound": mentions["candidate_bound_reached"],
+        "unexamined_occurrences": mentions["source_occurrences_not_examined"],
+        "unresolved_rows": len(unresolved["shown"]) + unresolved["omitted"],
+        "source_freshness": mentions["source_freshness"],
+    }, excerpts
+
+
+async def run_case(root, cm, server, case, previous):
+    number, line = write_case(root, case)
+    record = {"case": case, "line": number}
+    revisions = []
+    if case == "edited":
+        assert len(CASES[case][0]) == len(CASES["direct"][0])
+    for mode in MODES:
+        with patch.object(cm.source, "member", wraps=cm.source.member) as reads:
+            lib = cm.structure.locality(TARGET, result_mode=mode)
+        calls = sum(
+            c.args == (PATH,) and bool(c.kwargs.get("include_bytes"))
+            for c in reads.call_args_list
+        )
+        output = io.StringIO()
+        with redirect_stdout(output):
+            status = main(
+                [
+                    "--workspace",
+                    str(root),
+                    "--state-dir",
+                    str(root.parent / "cli"),
+                    "structural-locality",
+                    TARGET,
+                    "--result-mode",
+                    mode,
+                ]
+            )
+        assert status == 0
+        cli = json.loads(output.getvalue())
+        reply = await server.call_tool(TOOL, {"target": TARGET, "result_mode": mode})
+        assert not reply.is_error
+        text = reply.content[0].text
+        mcp = reply.structured_content
+        assert json.loads(text) == mcp
+        packets = (lib, cli, mcp)
+        checks = [verify(p, case, number, line) for p in packets]
+        assert checks[0] == checks[1] == checks[2], (case, checks)
+        evidence, seen = checks[0]
+        revisions.extend(seen)
+        ids = [p["evidence_identity"] for p in packets]
+        if case == "edited":
+            assert all(old != new for old, new in zip(previous[mode], ids))
+            assert all("return draw(x)" not in json.dumps(p) for p in packets)
+        previous[mode] = ids
+        record[mode] = {
+            **evidence,
+            "member_byte_requests": calls,
+            "bytes": [size(lib), len(output.getvalue().encode()), len(text.encode())],
+        }
+    source = cm.source.observe(PATH, lines=[number], anchor_context_lines=1)
+    if case in {"deny", "outline"}:
+        assert source["availability"] == "unavailable"
+        assert not source["line_anchors"] and "secret_sink" not in json.dumps(source)
+    else:
+        (anchor,) = source["line_anchors"]
+        assert any(
+            z["role"] == "anchor" and z["text"] == line
+            for z in anchor["context_excerpt"]
+        )
+        revision = source["member"]["member_revision"]
+        assert all(r == revision for r in revisions)
+        if case == "edited":
+            assert previous["revision"] != revision
+        previous["revision"] = revision
+    record["targeted_read"] = {
+        "bytes": size(source),
+        "availability": source["availability"],
+        "freshness": source["freshness"],
+    }
+    print(json.dumps(record, separators=(",", ":")), flush=True)
+
+
+async def exercise():
+    for visibility in ("source", "deny", "outline"):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            root = folder / "repo"
+            root.mkdir()
+            (root / "core.py").write_text("def render(x): return x\n")
+            if visibility != "source":
+                (root / ".hashmarks-context.toml").write_text(
+                    f'[[rule]]\npattern="{PATH}"\nvisibility="{visibility}"\n'
+                )
+            server = build_server(root, state_dir=folder / "sdk", tool_names=(TOOL,))
+            try:
+                with CodeMap(root, state_dir=folder / "lib") as cm:
+                    previous = {}
+                    for case in CASES:
+                        if visibility == (
+                            case if case in {"deny", "outline"} else "source"
+                        ):
+                            await run_case(root, cm, server, case, previous)
+            finally:
+                close_sdk_server(server)
+
+
+if __name__ == "__main__":
+    asyncio.run(exercise())

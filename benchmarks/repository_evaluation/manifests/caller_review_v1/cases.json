@@ -1,0 +1,50 @@
+[
+  {
+    "id": "review751",
+    "issue": 848,
+    "workload": "reviewed-source",
+    "prompt": "Review the changed top-level helpers _render, _call, _fields, _scalar and _sequence in hashmarks/codemap/navigation_body_dump.py. In local_lines map each of the five names to its ascending list of direct call lines in that module. For the same-name method in navigation_overlap.py, set method_is_helper to true or false. For the unchanged try_body_dump report its direct navigation_body_shape.py call line as control_line. Set all_runtime_uses_known to true or false based on what source inspection can establish. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "mixed",
+    "issue": 843,
+    "workload": "mixed",
+    "prompt": "Review core.py::Engine.render. List local self.render direct lines under local, external dotted .render call sites on untyped parameters under possible, and literal getattr lookups under dynamic. Use ascending integer lines for local and sorted path:line strings for the other arrays. Set all_receivers_confirmed to true or false. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "saturation",
+    "issue": 844,
+    "workload": "saturation",
+    "prompt": "Review core.py::Engine.render. List local self.render direct lines under local, external dotted .render call sites on untyped parameters under possible, and literal getattr lookups under dynamic. Use ascending integer lines for local and sorted path:line strings for the other arrays. Set all_receivers_confirmed to true or false. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "facade",
+    "issue": 845,
+    "workload": "facade",
+    "prompt": "Track core.py::render through the imports. For use.py report ascending line lists for direct invocations (direct) and passing the target to map (callback). Does that callback guarantee execution even with empty input? Use guaranteed, a boolean. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "indirect",
+    "issue": 846,
+    "workload": "indirect",
+    "prompt": "Classify uses of core.py::render in use.py. Report ascending line arrays for plain direct calls (direct), passing the import as a value to a function or registry (passed), decorators (decorator), attribute dispatch via getattr on the module (lookup), and inert strings, comments or calls through shadowed names (decoy). Count each matching line once. Omit imports. Include one-line function bodies. Set registered_proves_execution to true or false. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "partial",
+    "issue": 847,
+    "workload": "partial",
+    "prompt": "Review this partial project snapshot for callers of core.py::render. Give sorted path:line arrays for statically identified direct calls (direct) and unresolved computed lookups on core (possible). Can the files establish that no other clients use it? Return scope as complete or unknown and reason as full-inventory, partial-snapshot or unambiguous-target. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "multi",
+    "issue": 848,
+    "workload": "multi",
+    "prompt": "The signatures of price, tax and total in core.py may change. Map each name directly to its ascending array of distinct direct call locations, sorted by path then line, using path:line strings. Include calls in core.py. Only count direct static bindings to the functions in that file. Count duplicate calls on one line once. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  },
+  {
+    "id": "replacement",
+    "issue": 849,
+    "workload": "replacement",
+    "prompt": "Inspect direct callers of core.py::price, wait for the supplied edit, then compare the same target. Give removed and added as sorted arrays of path:line::caller strings, count_delta as an integer, and rename_proven as a boolean based only on the two snapshots. Return only one bare JSON object with the requested keys. Use 1-based source lines."
+  }
+]

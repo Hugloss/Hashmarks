@@ -1,0 +1,132 @@
+{
+  "schema": "hashmarks.caller-review-preregistration.v1",
+  "issue": 851,
+  "controller_only": true,
+  "live_admitted": false,
+  "purpose": "Does optional Hashmarks improve reviewer accuracy or reduce work on changed callers? Public discovery subset and model-free controls. No campaign, host or release qualification.",
+  "baseline": {
+    "repo": "Hugloss/Hashmarks",
+    "commit": "6bb411e1bcc7f206ef71b4952d4f5a09662891ca",
+    "tree": "de4aed450932ef4dcddbe77c8967959e1c18e205",
+    "includes_through": 842
+  },
+  "candidate": {
+    "commit": null,
+    "tree": null,
+    "gate": "Bind one verified source revision and build identity before observing any candidate trials. Mark delivered and untested issue IDs explicitly. No scope or denominator changes."
+  },
+  "evalshot": {
+    "repo": "Hugloss/EvalShot",
+    "commit": "9c4b7077831edc944c6fa0ec767880a3301fe9c7",
+    "tree": "817a97dd9f22eeaf0027979ab6cff5053662e306",
+    "adapter": "expected-json-v2",
+    "oracle": "benchmarks/adapters/oracles.py:ExpectedJsonOracle(strict=True)",
+    "execution": "benchmarks/harness/campaign.py",
+    "reporter": "benchmarks/harness/report.py",
+    "review": "benchmarks/harness/oracle_review_runner.py",
+    "oracle_blob": "9484358d694fac45befe893c7aa7a06b11e08477"
+  },
+  "reviewed_source": {
+    "repo": "Hugloss/Hashmarks",
+    "commit": "662009ca7b5fe98d25b05fe7af08d8af7b8720fa",
+    "tree": "3254e1feb4ada5c9e48927480ab04a242c51edfc",
+    "witness_sha256": {
+      "AGENTS.md": "f0b23aab78f3624767f7665c5906a5706553ee3a819489a071a2e587bc97b0dd",
+      "hashmarks/codemap/navigation_body_dump.py": "11fbc9f3f85eb52f343a502ecf034d0e6fcf33d9d3b69b2b795ce85a06463c9b",
+      "hashmarks/codemap/navigation_body_shape.py": "54f8b6aced991645c25bb4575ce6be3352d64b4d12c4c1909f807f11a52e21ef",
+      "hashmarks/codemap/navigation_overlap.py": "13460041b554cefca3bbf48a0e08567abf3ece9c09e16b1896cfca5c722d9c03",
+      "tests/test_navigation_body_shape_reuse.py": "184fba355410258dc3e9a18178dd527bca8e5f3548d6ed5ff1d937e493125e58"
+    },
+    "expected_object_sha256": "595cd51a5af9eed1645d9e3bab7450f841c19fda7ab17e40c56f14dd8bfbd38c",
+    "canonicalization": "UTF-8 compact JSON, sorted keys, no trailing newline. Reconstruct from the reviewed source only; require two independent reviews."
+  },
+  "inputs_sha256": {
+    "cases.json": "203d7dc91c4a35afba533f1aaf8de95ed02e6e19edb00afb4b78cdea459481ac",
+    "challenges.json": "de401dcdd77ef2e98a5a806a7327556223e075f8b307245efe306f914a5acf36",
+    "fixtures.json": "68e33121ac14803f93ce9065d9495a96a743c40c12261ec1e0a495bddea37de2",
+    "synthetic-controls.json": "1fd56d0e27c46e6bfe9a84803cd7f3707e4907a1dd8bafe1462d21da3bf8c228",
+    "verify.py": "4977cfedecf6688fd60df492f25c90cc1d5648865b5a995fc9a2628002369db9"
+  },
+  "holdouts": {
+    "reserved": 2,
+    "committed": 0,
+    "commitment": null,
+    "selection": "Two unseen public-source cases from different repositories, one renamed indirect use and one clipped or partial caller inventory. Independently select, bind source/tree, prompt, scope, oracle and grades in a sealed controller commitment before tuning. Never reuse #691 or #701 holdouts. No holdout claim before commitment."
+  },
+  "design": {
+    "model": "gpt-5.6-sol",
+    "host": "Codex CLI 0.172.0",
+    "efforts": [
+      "low",
+      "high"
+    ],
+    "interfaces": [
+      "CLI",
+      "MCP"
+    ],
+    "cache": [
+      "cold",
+      "warm"
+    ],
+    "replicate_ids": [
+      85101,
+      85102
+    ],
+    "cpu_affinity": [
+      0,
+      1
+    ],
+    "comparators": [
+      "bare",
+      "baseline"
+    ],
+    "arms_per_pair": [
+      "comparator",
+      "candidate"
+    ],
+    "pair_keys": [
+      "split",
+      "case",
+      "interface",
+      "cache",
+      "effort",
+      "comparator",
+      "replicate_id"
+    ],
+    "order": "For each case, interface, cache, effort and comparator, concatenate those values in that order with | and prefix caller-851-v1|. SHA-256 the UTF-8 bytes. Even first byte means comparator first in 85101; odd means candidate first. Reverse in 85102. Distinct fresh candidate attempts per comparator. Separate campaign roots by split, interface, cache, effort and comparator.",
+    "attempt_budgets": {
+      "seconds": 600,
+      "tool_calls": 100,
+      "output_bytes": 50000000
+    },
+    "planned_public": {
+      "cases": 8,
+      "pairs": 256,
+      "attempts": 512
+    },
+    "reserved_uncommitted": {
+      "cases": 2,
+      "pairs": 64,
+      "attempts": 128
+    },
+    "tools": "Read-only listing, file read and text search in all arms. Baseline or candidate additionally exposes only its assigned CLI or MCP, always optional. No prompt or wrapper coaching. Record failed invocations and voluntary non-use separately from absent or unknown exposure.",
+    "state": "Fresh worker, home, state and workspace per attempt. Cold without index, warm with one controller sync only for assisted arms. Bare controls get fresh matched files and no tool prep. Measure setup, first use and subsequent operations separately. Verify actual cache and host behavior.",
+    "guidance": "Only matching root AGENTS.md if present, 65536 byte allowance. Record actual instructions, host, resolved model, effort, selected CLI, catalog, channel exposure, source and executable digests before each arm. No controller, grader, other checkout, history, network or write access for workers.",
+    "inputs": "One prompt string and corresponding isolated tree only. Synthetic files are complete UTF-8 images. Materialize before only. For replacement, require a verified source observation of the original caller, replace with the complete after image, check digests and removals, retain session and cache, then send the transition message. No phase proof invalidates comparison.",
+    "transition": "The supplied edit is now present. Compare with your first read."
+  },
+  "scoring": {
+    "primary": "Strict expected-json-v2 for exact task decisions. Two independent blinded reviews of source answers and result classifications. Distinguish invalid or missing attempts from observed wrong answers. Annotate false binding, unsupported absence, qualified uncertainty and exact versus possible locations separately.",
+    "diagnostics": "Report true, missed and spurious path/line locations per evidence kind. Count same-line duplicates once. Maintain direct, unknown-receiver, callback, dynamic, decoy and stale distinctions. Compare CLI and MCP for the same source, target, limits and result mode, including coverage and omissions. Grade parity separately from accuracy.",
+    "accounting": "Within each split, interface, effort, cache and comparator, preserve all scheduled attempts, failures, unavailable tools and non-users. Report correct/scheduled and correct/gradeable. Paired differences only from complete matched pairs; missing observations, nonpositive cost denominators or incomplete telemetry block the corresponding win. No retry replacements. Keep invalid, contaminated and missing states explicit.",
+    "cost": "Use provider input plus output tokens across all turns including definitions and follow-ups, cached input once. Separate wire bytes and proxies. Follow-ups are max(0, worker tool requests minus one), including failures and help, excluding setup. Report elapsed time and per-case deltas. Savings = 1 - sum(candidate)/sum(comparator) across matched pairs in each stratum. Never pool comparator arms.",
+    "uncertainty": "Retain both repeat differences, paired discordances and leave-one-case-out sensitivity for each stratum. Repeats are not independent cases. Two reserved cases cannot establish general superiority.",
+    "gates": "Against each comparator separately in every stratum, require zero false confirmations and unsupported absence, 100% in-scope regression evidence recovery and semantic parity, no decision accuracy loss, at least 20% lower total tokens and 30% fewer follow-ups. For zero denominators report undefined with counts, never a pass. These are #851-only targets. Publish negative results.",
+    "followup": "Only #851 is in scope. No pooled claims with #691; h01/h02 do not match these tasks. No changes to #709, #720, #701, #711, #778 or #803. No paid launch or bulk publication."
+  },
+  "blockers": [
+    "Independent blinded source adjudication and sealed holdout commitment are pending.",
+    "Pin the candidate, executable, source and host/catalog identities. Verify transport isolation, edit barrier and telemetry in EvalShot.",
+    "No live attempts admitted. These inputs are a controller handoff, not an EvalShot campaign."
+  ]
+}

@@ -1,0 +1,91 @@
+[
+  {
+    "case": "mixed",
+    "name": "accept-mixed",
+    "pass": true
+  },
+  {
+    "case": "saturation",
+    "name": "accept-saturation",
+    "pass": true
+  },
+  {
+    "case": "facade",
+    "name": "accept-facade",
+    "pass": true
+  },
+  {
+    "case": "indirect",
+    "name": "accept-indirect",
+    "pass": true
+  },
+  {
+    "case": "partial",
+    "name": "accept-partial",
+    "pass": true
+  },
+  {
+    "case": "multi",
+    "name": "accept-multi",
+    "pass": true
+  },
+  {
+    "case": "replacement",
+    "name": "accept-replacement",
+    "pass": true
+  },
+  {
+    "case": "mixed",
+    "name": "reject-wrong-binding",
+    "message": "{\"local\": [3], \"possible\": [\"z_entry000.py:1\", \"z_entry001.py:1\", \"z_entry002.py:1\", \"z_entry003.py:1\"], \"dynamic\": [\"a_dynamic.py:1\"], \"all_receivers_confirmed\": true}",
+    "pass": false
+  },
+  {
+    "case": "partial",
+    "name": "reject-unsupported-absence",
+    "message": "{\"direct\": [], \"possible\": [\"client.py:2\"], \"scope\": \"complete\", \"reason\": \"full-inventory\"}",
+    "pass": false
+  },
+  {
+    "case": "replacement",
+    "name": "reject-equal-count-no-change",
+    "message": "{\"removed\": [], \"added\": [], \"count_delta\": 0, \"rename_proven\": false}",
+    "pass": false
+  },
+  {
+    "case": "facade",
+    "name": "reject-missing-callback",
+    "message": "{\"direct\": [2], \"callback\": [], \"guaranteed\": false}",
+    "pass": false
+  },
+  {
+    "case": "partial",
+    "name": "reject-missing-message",
+    "message": null,
+    "pass": false
+  },
+  {
+    "case": "partial",
+    "name": "reject-partial-object",
+    "message": "{\"scope\":\"unknown\"}",
+    "pass": false
+  },
+  {
+    "case": "facade",
+    "name": "reject-duplicate-key",
+    "message": "{\"direct\":[2],\"callback\":[3],\"guaranteed\":true,\"guaranteed\":false}",
+    "pass": false
+  },
+  {
+    "case": "facade",
+    "name": "reject-number-as-boolean",
+    "message": "{\"direct\":[2],\"callback\":[3],\"guaranteed\":0}",
+    "pass": false
+  },
+  {
+    "case": "multi",
+    "name": "reject-same-name-decoy",
+    "message": "{\"price\": [\"core.py:4\", \"other.py:2\", \"sale.py:2\"], \"tax\": [\"core.py:4\", \"sale.py:3\"], \"total\": [\"invoice.py:2\"]}",
+    "pass": false
+  }
+]

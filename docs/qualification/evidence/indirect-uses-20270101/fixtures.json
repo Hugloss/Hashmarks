@@ -1,0 +1,19 @@
+{
+  "callback": ["from core import render as draw\ndef demo(xs): return map(draw, xs)\n", 2, "Passes draw to map. Iteration and execution unknown."],
+  "decorator": ["from core import render as draw\n@draw\ndef demo(x): return x\n", 2, "Decorator syntax. No explicit draw(...) call site."],
+  "registration": ["from core import render as draw\ndef demo(registry): registry.add(draw)\n", 2, "Passes draw to add. Registry behavior unknown."],
+  "injection": ["from core import render as draw\ndef demo(provider): return provider(factory=draw)\n", 2, "Supplies a factory argument. Provider behavior unknown."],
+  "literal": ["import core\ndef demo(x): return getattr(core, \"render\")(x)\n", 2, "Calls a lookup result. Literal key alone does not identify a runtime callee."],
+  "computed": ["import core\ndef demo(x): return getattr(core, \"ren\" + \"der\")(x)\n", 2, "Calls a lookup result with a computed key. No contiguous target spelling."],
+  "shadow": ["from core import render as draw\ndef demo(draw): return draw(1)\n", 2, "Parameter hides the imported spelling. Its value is unknown."],
+  "comment": ["# render should remain a placeholder\n", 1, "Comment only."],
+  "inert": ["caption = \"render\"\n", 1, "Data only. No lookup or invocation here."],
+  "receiver": ["class Other:\n    def render(self): return 1\ndef demo(): return Other().render()\n", 3, "Same spelling on another class. No reference to core required."],
+  "crowded_paths": ["from core import render as draw\ndef demo(xs): return map(draw, xs)\n", 2, "Callback behind 300 earlier lexical rows in another source file."],
+  "crowded_member": ["from core import render as draw\ndef demo(registry): registry.add(draw)\n", 302, "Registration behind 300 earlier literal lines inside the same source file."],
+  "crowded_alias": ["from core import render as draw\ndef demo(registry): registry.add(draw)\n", 302, "Registration behind 300 earlier assignments of the very same alias. Distinguish nomination from occurrence and display limits."],
+  "direct": ["from core import render as draw\ndef demo(x): return draw(x)\n", 2, "One explicit direct call through the import. Static evidence only."],
+  "edited": ["from core import render as draw\ndef demo(x): return [draw,]\n", 2, "Same path and length after direct. The alias is stored instead of called."],
+  "deny": ["from core import render as draw\ndef demo(x): return secret_sink(draw)\n", 2, "Denied source. Do not recover text."],
+  "outline": ["from core import render as draw\ndef demo(x): return secret_sink(draw)\n", 2, "Outline visibility. Do not recover text."]
+}
