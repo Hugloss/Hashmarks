@@ -812,7 +812,7 @@ class RepositoryIndex(IndexWatchMixin):
         warnings: list[str],
         state: _SyncIndexState,
         digest: Digest | None = None,
-        row: FileReuseRow | None = None,
+        existing: FileReuseRow | None,
     ) -> None:
         """Reuse or parse one already-discovered repository file and persist its evidence."""
         if digest is None:
@@ -820,7 +820,6 @@ class RepositoryIndex(IndexWatchMixin):
             digest = self._sync_file_digest(item=item, warnings=warnings, state=state)
             if digest is None:
                 return
-        existing = self.store.file_row(item.rel) if row is None else row
         expected_artifact = artifact_key_for(
             digest.hash,
             item.language,
@@ -941,7 +940,9 @@ class RepositoryIndex(IndexWatchMixin):
                     warnings=warnings,
                     state=state,
                     digest=digests.get(item.rel),
-                    row=reuse_rows.get(item.rel),
+                    # The complete batch and these writes share one
+                    # publication transaction. A missing row is a new path.
+                    existing=reuse_rows.get(item.rel),
                 )
         state.digest_seconds = digested - started
         state.reuse_row_seconds = loaded - digested

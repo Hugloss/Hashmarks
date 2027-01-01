@@ -958,30 +958,23 @@ class RepositoryStructure(ReadScopeOwner):
         )
 
         captures = normalize_lsp_captures(supplied_observations)
-        if result_mode not in (
-            "default",
-            "relationships",
-            *DEPENDENTS_MODES,
-            "member",
-            "member-brief",
-            "source-tests",
-        ):
+        compact_modes = (*DEPENDENTS_MODES, "member", "member-brief", "source-tests")
+        if result_mode not in ("default", "relationships", *compact_modes):
             raise ValueError("unsupported structural locality result_mode")
-        if (
-            result_mode
-            in {
-                *DEPENDENTS_MODES,
-                "member",
-                "member-brief",
-                "source-tests",
-            }
-            and captures
-        ):
+        if result_mode in compact_modes and captures:
             raise ValueError(f"{result_mode} does not accept supplied observations")
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
         )
-        sync = self.index.sync() if refresh else _prepared_sync
+        # Compact views consume the workspace generation, never Git base
+        # accounting. Keep discovery and live source reconciliation intact.
+        sync = _prepared_sync
+        if refresh:
+            sync = (
+                self.index.sync(include_base_snapshot=False)
+                if result_mode in compact_modes
+                else self.index.sync()
+            )
         with self.reads.session() as scope, self.imports._observe_call_inputs():
             scope._source_member_reads.discard_members()
             if result_mode in DEPENDENTS_MODES:

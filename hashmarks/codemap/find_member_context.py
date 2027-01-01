@@ -117,7 +117,7 @@ def find_member_context(
     # A full explicit sync is the same cut used by ordinary structural
     # locality. Re-run Find under the new read scope before observing a member:
     # newly discovered alternatives must prevent speculative selection.
-    sync = context.source.index.sync()
+    sync = context.source.index.sync(include_base_snapshot=False)
     return context.reads.observe(
         lambda _scope: _member_projection(context, query, limit, sync, result_mode),
         expected_generation=sync.generation,

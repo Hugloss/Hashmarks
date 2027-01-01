@@ -629,3 +629,63 @@ def test_overlay_reporting_agrees_across_sync_consumers(
     for result in (api.as_dict(), wire, cli):
         assert result["overlay_paths"] == count
         assert result["overlay_observation"] == state
+
+
+def test_compact_locality_keeps_a_full_sync_without_git_snapshot_work(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import os
+    from unittest.mock import patch
+
+    from hashmarks.codemap import indexing_lifecycle as lifecycle
+
+    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cache"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "cache"))
+    repo = _repo(tmp_path)
+    base = git_base_identity(repo)
+    assert base is not None
+    snapshot = default_base_snapshot(repo, base)
+    target = "a.py::alpha"
+    with CodeMap(repo, state_dir=tmp_path / "state") as cm:
+        with (
+            patch.object(lifecycle, "git_base_identity", side_effect=AssertionError),
+            patch.object(lifecycle, "git_overlay_paths", side_effect=AssertionError),
+            patch.object(
+                lifecycle, "default_base_snapshot", side_effect=AssertionError
+            ),
+        ):
+            first = cm.structure.locality(target, result_mode="source-tests")
+            for mode in (
+                "member",
+                "member-brief",
+                "dependents",
+                "dependents-context",
+                "dependents-witnesses",
+            ):
+                packet = cm.structure.locality(target, result_mode=mode)
+                assert packet["freshness"] == first["freshness"]
+            assert (
+                cm.context.find_member_brief(
+                    "alpha", limit=20, result_mode="source-tests"
+                )["source_tests"]
+                == first
+            )
+            assert not snapshot.exists()
+        explicit = cm.index.sync()
+        assert explicit.base_identity == base and snapshot.is_file()
+        assert cm.structure.locality(target, result_mode="source-tests") == first
+        path = repo / "a.py"
+        before = path.stat()
+        path.write_text("def alpha():\n    return 3\n")
+        os.utime(path, ns=(before.st_atime_ns, before.st_mtime_ns))
+        (repo / "b.py").unlink()
+        (repo / "c.py").write_text("def gamma(): pass\n")
+        with patch.object(lifecycle, "git_base_identity", side_effect=AssertionError):
+            changed = cm.structure.locality(target, result_mode="source-tests")
+        assert changed["target_source_identity"] != first["target_source_identity"]
+        assert "return 3" in str(changed["definition"])
+        assert cm.store.paths() == {"a.py", "c.py"}
+        observed = cm.index.publication_binding()
+        dirty = cm.index.sync()
+        assert (dirty.generation, dirty.workspace_fingerprint) == observed
+        assert dirty.overlay_paths == 3
