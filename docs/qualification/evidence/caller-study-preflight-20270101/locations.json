@@ -1,0 +1,410 @@
+{
+  "catalogs": {
+    "baseline": {
+      "catalog_bytes": 26157,
+      "catalog_sha256": "86e8efa75ee13bed3d63e477eebea1b62e98059664f8433b9814b367bb93092b",
+      "catalog_tools": 15
+    },
+    "candidate": {
+      "catalog_bytes": 26366,
+      "catalog_sha256": "cf2f63d2922f589f7962f2cc0ed200bcca883432bb4798cb347bafadb072e290",
+      "catalog_tools": 15
+    }
+  },
+  "cold_cli_totals": {
+    "baseline": {
+      "exact": {
+        "expected": 20,
+        "seen": 3
+      },
+      "other_uses": {
+        "expected": 19,
+        "located": 7,
+        "shown": 6
+      },
+      "unexpected_exact": 0
+    },
+    "candidate": {
+      "exact": {
+        "expected": 20,
+        "seen": 20
+      },
+      "other_uses": {
+        "expected": 19,
+        "located": 13,
+        "shown": 9
+      },
+      "unexpected_exact": 0
+    }
+  },
+  "differences_from_cold_cli": [],
+  "observations": {
+    "facade": {
+      "baseline": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 1,
+          "located": 0,
+          "locator_only": [],
+          "missing": [
+            "use.py:3"
+          ],
+          "other_mentions": [
+            "core.py:1",
+            "facade.py:1"
+          ],
+          "shown": 0
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 1,
+          "located": 1,
+          "locator_only": [],
+          "missing": [],
+          "other_mentions": [
+            "facade.py:1",
+            "use.py:1"
+          ],
+          "shown": 1
+        },
+        "unresolved": []
+      }
+    },
+    "indirect": {
+      "baseline": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 6,
+          "located": 2,
+          "locator_only": [],
+          "missing": [
+            "use.py:10",
+            "use.py:5",
+            "use.py:6",
+            "use.py:7"
+          ],
+          "other_mentions": [
+            "use.py:12",
+            "use.py:2"
+          ],
+          "shown": 2
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 6,
+          "located": 2,
+          "locator_only": [],
+          "missing": [
+            "use.py:10",
+            "use.py:5",
+            "use.py:6",
+            "use.py:7"
+          ],
+          "other_mentions": [
+            "use.py:12",
+            "use.py:2"
+          ],
+          "shown": 2
+        },
+        "unresolved": []
+      }
+    },
+    "mixed": {
+      "baseline": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 5,
+          "located": 0,
+          "locator_only": [],
+          "missing": [
+            "a_dynamic.py:1",
+            "z_entry000.py:1",
+            "z_entry001.py:1",
+            "z_entry002.py:1",
+            "z_entry003.py:1"
+          ],
+          "other_mentions": [],
+          "shown": 0
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 1,
+          "missing": [],
+          "seen": 1,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 5,
+          "located": 4,
+          "locator_only": [
+            "z_entry002.py:1",
+            "z_entry003.py:1"
+          ],
+          "missing": [
+            "a_dynamic.py:1"
+          ],
+          "other_mentions": [],
+          "shown": 2
+        },
+        "unresolved": []
+      }
+    },
+    "multi": {
+      "baseline": {
+        "exact": {
+          "expected": 5,
+          "missing": [
+            "price@core.py:4",
+            "price@sale.py:2",
+            "tax@core.py:4",
+            "tax@sale.py:3",
+            "total@invoice.py:2"
+          ],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 0,
+          "located": 0,
+          "locator_only": [],
+          "missing": [],
+          "other_mentions": [],
+          "shown": 0
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 5,
+          "missing": [],
+          "seen": 5,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 0,
+          "located": 0,
+          "locator_only": [],
+          "missing": [],
+          "other_mentions": [],
+          "shown": 0
+        },
+        "unresolved": []
+      }
+    },
+    "partial": {
+      "baseline": {
+        "exact": {
+          "expected": 0,
+          "missing": [],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 1,
+          "located": 0,
+          "locator_only": [],
+          "missing": [
+            "client.py:2"
+          ],
+          "other_mentions": [
+            "core.py:1"
+          ],
+          "shown": 0
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 0,
+          "missing": [],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 1,
+          "located": 0,
+          "locator_only": [],
+          "missing": [
+            "client.py:2"
+          ],
+          "other_mentions": [
+            "core.py:1"
+          ],
+          "shown": 0
+        },
+        "unresolved": []
+      }
+    },
+    "replacement": {
+      "baseline": {
+        "added": null,
+        "changed_dimensions": 0,
+        "removed": null,
+        "total_dimensions": 11
+      },
+      "candidate": {
+        "added": [
+          "b.py:2::new"
+        ],
+        "changed_dimensions": 0,
+        "removed": [
+          "a.py:2::old"
+        ],
+        "total_dimensions": 11
+      }
+    },
+    "review751": {
+      "baseline": {
+        "exact": {
+          "expected": 12,
+          "missing": [
+            "_call@hashmarks/codemap/navigation_body_dump.py:154",
+            "_fields@hashmarks/codemap/navigation_body_dump.py:155",
+            "_render@hashmarks/codemap/navigation_body_dump.py:116",
+            "_render@hashmarks/codemap/navigation_body_dump.py:150",
+            "_render@hashmarks/codemap/navigation_body_dump.py:172",
+            "_render@hashmarks/codemap/navigation_body_dump.py:70",
+            "_render@hashmarks/codemap/navigation_body_dump.py:77",
+            "_scalar@hashmarks/codemap/navigation_body_dump.py:135",
+            "_sequence@hashmarks/codemap/navigation_body_dump.py:114",
+            "_sequence@hashmarks/codemap/navigation_body_dump.py:84",
+            "_sequence@hashmarks/codemap/navigation_body_dump.py:87",
+            "try_body_dump@hashmarks/codemap/navigation_body_shape.py:394"
+          ],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 0,
+          "located": 0,
+          "locator_only": [],
+          "missing": [],
+          "other_mentions": [],
+          "shown": 0
+        },
+        "unresolved": [
+          "_fields@hashmarks/codemap/navigation_overlap.py:247",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:466",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:498",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:524",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:580",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:644",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:738",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:749",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:751"
+        ]
+      },
+      "candidate": {
+        "exact": {
+          "expected": 12,
+          "missing": [],
+          "seen": 12,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 0,
+          "located": 0,
+          "locator_only": [],
+          "missing": [],
+          "other_mentions": [],
+          "shown": 0
+        },
+        "unresolved": [
+          "_fields@hashmarks/codemap/navigation_overlap.py:247",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:466",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:498",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:524",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:580",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:644",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:738",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:749",
+          "try_body_dump@tests/test_navigation_body_shape_reuse.py:751"
+        ]
+      }
+    },
+    "saturation": {
+      "baseline": {
+        "exact": {
+          "expected": 0,
+          "missing": [],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 6,
+          "located": 5,
+          "locator_only": [
+            "z_entry003.py:1"
+          ],
+          "missing": [
+            "z_entry004.py:1"
+          ],
+          "other_mentions": [],
+          "shown": 4
+        },
+        "unresolved": []
+      },
+      "candidate": {
+        "exact": {
+          "expected": 0,
+          "missing": [],
+          "seen": 0,
+          "unexpected": []
+        },
+        "other_uses": {
+          "expected": 6,
+          "located": 6,
+          "locator_only": [
+            "z_entry003.py:1",
+            "z_entry004.py:1"
+          ],
+          "missing": [],
+          "other_mentions": [],
+          "shown": 4
+        },
+        "unresolved": []
+      }
+    }
+  },
+  "pairwise_cli_mcp_packet_equality": {
+    "matched": 40,
+    "total": 40
+  },
+  "probe_sessions": 64,
+  "requests": 80,
+  "scope": "observed public locations in specified packets only",
+  "worker_attempts": 0
+}

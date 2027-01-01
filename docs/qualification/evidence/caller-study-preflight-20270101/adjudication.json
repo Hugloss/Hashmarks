@@ -1,0 +1,16 @@
+{
+  "admission": false,
+  "independent_private_review_checks": 4,
+  "kind": "controller-source-review",
+  "prior_paired_corpora_excluded": true,
+  "private_cases": 2,
+  "private_review_sha256": "01584e4ff286e66c81e4797a032b0d25b23dfb067c40f4ab4b87e16980a0ad26",
+  "private_selection_sha256": "192bdcff89507b0ed29921207d4475e82e89817e2a178e29e93d4da9e201f21d",
+  "private_source_review_state": "both reviews matched original commitments",
+  "public_answers_sha256": "cd41400fe24ebf5ebd993665cca29e9015202978ac6d5a6bd353c3b890cc4605",
+  "public_cases": 8,
+  "public_review_checks": 16,
+  "reviewed_source_expected_sha256": "595cd51a5af9eed1645d9e3bab7450f841c19fda7ab17e40c56f14dd8bfbd38c",
+  "scored_worker_attempts": 0,
+  "strict_empty_object_rejections": 20
+}

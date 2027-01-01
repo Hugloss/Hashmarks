@@ -1,0 +1,260 @@
+"""Reconcile observer packets from observe.py.txt. No worker verdicts."""
+
+import hashlib
+import itertools
+import json
+import os
+import sys
+from pathlib import Path
+
+if not __debug__ or os.sched_getaffinity(0) != {0, 1}:
+    raise RuntimeError("Enable assertions on CPUs 0,1")
+
+src, artifacts, output = (Path(arg).resolve() for arg in sys.argv[1:])
+manifest = src / "benchmarks/repository_evaluation/manifests/caller_review_v1"
+plan_file = (manifest / "preregistration.json").read_bytes()
+assert (
+    hashlib.sha256(plan_file).hexdigest()
+    == "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586"
+)
+plan = json.loads(plan_file)
+for name, commitment in plan["inputs_sha256"].items():
+    assert hashlib.sha256((manifest / name).read_bytes()).hexdigest() == commitment
+workloads = [row["id"] for row in json.loads((manifest / "cases.json").read_bytes())]
+controls = json.loads((manifest / "synthetic-controls.json").read_bytes())
+fixtures = json.loads((manifest / "fixtures.json").read_bytes())
+history = (
+    src / "docs/qualification/evidence/changed-signatures-20270101/measurements.json"
+).read_bytes()
+assert (
+    hashlib.sha256(history).hexdigest()
+    == "7c4a9c4ed7e078241d591c90ac38c88441e190633ac3c345c59cf3c0f7e3b72d"
+)
+historical = json.loads(history)
+assert historical["reviewed"] == plan["reviewed_source"]["commit"]
+arms = ["baseline", "candidate"]
+heats = ["cold", "warm"]
+channels = ["CLI", "MCP"]
+baseline = plan["baseline"]
+pins = {
+    "baseline": (baseline["commit"], baseline["tree"]),
+    "candidate": (
+        "ea5a2d7a16c44b6074ccb29301eccdc52f4e1274",
+        "b5c6e683147aa76362059e85e9e888acef229bc0",
+    ),
+}
+output.mkdir(parents=True, exist_ok=True)
+
+
+def canonical(x):
+    return json.dumps(
+        x, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+
+
+def locations(rows):
+    return {
+        f"{r['path']}:{line}"
+        for r in rows
+        for line in r.get("observed_call_lines", [r["line"]])
+    }
+
+
+def expected(case):
+    if case == "review751":
+        return {
+            r["target"] + "@" + loc
+            for r in historical["targets"]
+            for loc in locations(r["exact"])
+        }, set()
+    oracle = controls[case]
+    if case == "multi":
+        return {
+            name + "@" + loc for name, rows in oracle.items() for loc in rows
+        }, set()
+    if case in ("saturation", "mixed"):
+        return {f"core.py:{k}" for k in oracle["local"]}, set(
+            oracle["possible"] + oracle["dynamic"]
+        )
+    if case == "partial":
+        return set(oracle["direct"]), set(oracle["possible"])
+    keys = ("callback",) if case == "facade" else ("passed", "decorator", "lookup")
+    return {f"use.py:{k}" for k in oracle["direct"]}, {
+        f"use.py:{k}" for field in keys for k in oracle[field]
+    }
+
+
+def classify(case, packets):
+    packet = packets[0]
+    if case == "replacement":
+        original, new, delta = packets
+        assert original["repository_identity"] != new["repository_identity"]
+        for side, source in [("before", original), ("after", new)]:
+            for field in ("repository_identity", "evidence_identity"):
+                assert delta[side + "_" + field] == source[field]
+        assert len(delta["dimension_delta"]) == 11
+        assert delta["comparable"] and not any(delta["dimension_delta"].values())
+        result = {
+            "changed_dimensions": 0,
+            "total_dimensions": len(delta["dimension_delta"]),
+        }
+        for field in ("added", "removed"):
+            scope = delta.get("caller_delta")
+            if scope is None:
+                result[field] = None
+                continue
+            assert (
+                scope["comparable"] and scope["negative_evidence_admissible"] is False
+            )
+            changes = sorted(
+                f"{r['path']}:{n}::{r['source']}"
+                for r in scope[field]
+                for n in r["exact_lines"]
+            )
+            assert changes == controls[case][field]
+            result[field] = changes
+        return result
+    assert packet["negative_evidence_admissible"] is False
+    actual = set()
+    shown = set()
+    mentioned = set()
+    unresolved = []
+    if "targets" in packet:
+        for row in packet["targets"]:
+            target = row["target"].split("::")[-1]
+            actual.update(
+                target + "@" + loc
+                for loc in locations(row.get("exact_callers", {}).get("shown", []))
+            )
+            unresolved.extend(
+                target + "@" + loc
+                for loc in locations(
+                    row["coverage"]["unresolved_caller_candidate_sites"]
+                )
+            )
+    else:
+        actual = locations(packet["exact_callers"]["shown"])
+        group = packet.get("possible_references", {})
+        shown = locations(group.get("shown", []))
+        mentioned = shown | locations(group.get("unshown_call_candidate_locations", []))
+        unresolved = sorted(locations(packet["unresolved_caller_candidates"]["shown"]))
+    calls, uses = expected(case)
+    return {
+        "exact": {
+            "expected": len(calls),
+            "seen": len(actual & calls),
+            "missing": sorted(calls - actual),
+            "unexpected": sorted(actual - calls),
+        },
+        "other_uses": {
+            "expected": len(uses),
+            "located": len(mentioned & uses),
+            "shown": len(shown & uses),
+            "locator_only": sorted((mentioned - shown) & uses),
+            "missing": sorted(uses - mentioned),
+            "other_mentions": sorted(mentioned - uses),
+        },
+        "unresolved": sorted(unresolved),
+    }
+
+
+def read(case, arm, heat, channel):
+    folder = artifacts / "-".join((case, arm, channel, heat))
+    record = json.loads((folder / "record.json").read_bytes())
+    assert (record["case"], record["arm"], record["cache"], record["interface"]) == (
+        case,
+        arm,
+        heat,
+        channel,
+    )
+    assert (record["source"], record["tree"]) == pins[arm]
+    assert (record["sync_ms"] is None) == (heat == "cold")
+    assert len(record["requests"]) == (3 if case == "replacement" else 1)
+    for key, phase in [
+        ("input_sha256", "before_sha256"),
+        ("after_sha256", "after_sha256"),
+    ]:
+        if case in fixtures and phase in fixtures[case]:
+            assert (
+                record[key]
+                == hashlib.sha256(canonical(fixtures[case][phase])).hexdigest()
+            )
+    assert {p.name for p in folder.iterdir()} == {
+        "record.json",
+        *(str(i + 1) + ".json" for i in range(len(record["requests"]))),
+    }
+    packets = []
+    for i, request in enumerate(record["requests"], 1):
+        content = (folder / (str(i) + ".json")).read_bytes()
+        assert hashlib.sha256(content).hexdigest() == request["packet_sha256"]
+        packets.append(json.loads(content))
+    if case == "replacement":
+        assert ("caller_delta" in packets[2]) == (arm == "candidate")
+    return record, packets
+
+
+def summarize():
+    expected_folders = {
+        "-".join(v) for v in itertools.product(workloads, arms, channels, heats)
+    }
+    assert {p.name for p in artifacts.iterdir()} == expected_folders
+    rows = []
+    summary = {}
+    parity = {"total": 0, "matched": 0}
+    differences = []
+    image_ids = {}
+    labels = {}
+    catalogs = {}
+    for case, arm, heat in itertools.product(workloads, arms, heats):
+        group = []
+        for channel in channels:
+            r, packets = read(case, arm, heat, channel)
+            rows.append(r)
+            group.append(packets)
+            image = (r["input_sha256"], r.get("after_sha256"))
+            assert image_ids.setdefault(case, image) == image
+            assert labels.setdefault(arm, r["launcher_sha256"]) == r["launcher_sha256"]
+            if channel == "MCP":
+                catalog = {
+                    k: r[k]
+                    for k in ("catalog_tools", "catalog_bytes", "catalog_sha256")
+                }
+                assert catalogs.setdefault(arm, catalog) == catalog
+            profile = classify(case, packets)
+            initial = summary.setdefault(case, {}).setdefault(arm, profile)
+            if initial != profile:
+                differences.append([case, arm, heat, channel, profile])
+        for a, b in zip(*group, strict=True):
+            parity["total"] += 1
+            parity["matched"] += canonical(a) == canonical(b)
+    report = {
+        "catalogs": catalogs,
+        "scope": "observed public locations in specified packets only",
+        "worker_attempts": 0,
+        "pairwise_cli_mcp_packet_equality": parity,
+        "probe_sessions": len(rows),
+        "requests": sum(len(r["requests"]) for r in rows),
+        "differences_from_cold_cli": differences,
+        "observations": summary,
+    }
+    for arm in arms:
+        records = [case[arm] for case in summary.values() if "exact" in case[arm]]
+        counts = {
+            group: {key: sum(value[group][key] for value in records) for key in fields}
+            for group, fields in [
+                ("exact", ["expected", "seen"]),
+                ("other_uses", ["expected", "shown", "located"]),
+            ]
+        }
+        counts["unexpected_exact"] = sum(
+            len(value["exact"]["unexpected"]) for value in records
+        )
+        report.setdefault("cold_cli_totals", {})[arm] = counts
+    (output / "packets.jsonl").write_bytes(b"".join(canonical(r) + b"\n" for r in rows))
+    (output / "locations.json").write_text(
+        json.dumps(report, indent=2, sort_keys=True) + "\n"
+    )
+    print(report["probe_sessions"], report["requests"], parity, len(differences))
+
+
+summarize()

@@ -1,0 +1,323 @@
+"""Public observer probe only. No workers, live suite admission, or model scoring."""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+from mcp import ClientSession, StdioServerParameters
+from mcp.client.stdio import stdio_client
+
+if not __debug__ or os.sched_getaffinity(0) != {0, 1}:
+    raise RuntimeError("Run with assertions enabled on CPUs 0,1")
+
+ap = argparse.ArgumentParser(description=__doc__)
+for name in ("evalshot", "baseline", "candidate", "reviewed", "out"):
+    ap.add_argument(name, type=Path)
+ap.add_argument("--case", required=True)
+args = ap.parse_args()
+es, base, candidate, reviewed, out = (
+    p.resolve()
+    for p in (args.evalshot, args.baseline, args.candidate, args.reviewed, args.out)
+)
+manifest = candidate / "benchmarks/repository_evaluation/manifests/caller_review_v1"
+plan = json.loads((manifest / "preregistration.json").read_bytes())
+cases = json.loads((manifest / "fixtures.json").read_bytes())
+key = args.case
+assert key in cases or key == "review751"
+pin = "ea5a2d7a16c44b6074ccb29301eccdc52f4e1274"
+tree = "b5c6e683147aa76362059e85e9e888acef229bc0"
+
+
+def git(root, *params):
+    return subprocess.check_output(["git", "-C", str(root), *params]).decode().strip()
+
+
+def sha(raw):
+    return hashlib.sha256(raw).hexdigest()
+
+
+def compact(obj):
+    return json.dumps(
+        obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode()
+
+
+def check(root, lock):
+    assert git(root, "rev-parse", "HEAD") == lock["commit"]
+    assert git(root, "rev-parse", "HEAD^{tree}") == lock["tree"]
+    assert not git(root, "status", "--porcelain")
+
+
+for name, digest in plan["inputs_sha256"].items():
+    assert sha((manifest / name).read_bytes()) == digest
+check(es, plan["evalshot"])
+check(reviewed, plan["reviewed_source"])
+check(base, plan["baseline"])
+check(candidate, dict(commit=pin, tree=tree))
+sys.path.insert(0, str(es))
+from benchmarks.adapters.hashmarks import HashmarksSubject
+from benchmarks.harness.model import TrialContext
+from scripts.agent_economics.bounded_process import ProcessLimits, run_bounded
+from scripts.agent_economics.hashmarks_cli import (
+    hashmarks_argv,
+    hashmarks_base,
+    read_packet,
+)
+
+assert "benchmarks" in sys.modules and Path(
+    sys.modules["benchmarks"].__file__
+).resolve().is_relative_to(es)
+
+
+def image(ws):
+    return {
+        f.relative_to(ws).as_posix(): sha(f.read_bytes())
+        for f in sorted(ws.rglob("*"))
+        if f.is_file()
+    }
+
+
+def materialize(ws, phase):
+    if key == "review751":
+        assert phase == "before"
+        git(reviewed, "checkout-index", "--all", "--prefix=" + str(ws) + "/")
+        got = image(ws)
+        assert all(
+            got[k] == v for k, v in plan["reviewed_source"]["witness_sha256"].items()
+        )
+        return got
+    files = cases[key][phase]
+    if phase == "after":
+        for name in set(cases[key]["before"]) - files.keys():
+            (ws / name).unlink()
+    for name, value in files.items():
+        dest = (ws / name).resolve()
+        assert dest.is_relative_to(ws)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(value.encode())
+    got = image(ws)
+    assert got == cases[key][phase + "_sha256"]
+    return got
+
+
+def operation(arm):
+    if key in ("review751", "multi"):
+        names = (
+            "_render _call _fields _scalar _sequence try_body_dump"
+            if key == "review751"
+            else "price tax total"
+        ).split()
+        path = (
+            "hashmarks/codemap/navigation_body_dump.py"
+            if key == "review751"
+            else "core.py"
+        )
+        targets = [path + "::" + n for n in names]
+        flags = ["--callers"] if arm == "candidate" else []
+        return (
+            "navigation_profile",
+            [*targets, *flags],
+            {"targets": targets, **({"callers": True} if flags else {})},
+        )
+    modes = {
+        "mixed": "member-brief",
+        "saturation": "dependents-context",
+        "facade": "dependents",
+        "indirect": "dependents-context",
+        "partial": "dependents",
+        "replacement": "default",
+    }
+    symbol = {
+        "mixed": "Engine.render",
+        "saturation": "Engine.render",
+        "replacement": "price",
+    }.get(key, "render")
+    target = "core.py::" + symbol
+    mode = modes[key]
+    return (
+        "structural_locality",
+        [target, "--result-mode", mode, "--max-depth", "0"],
+        dict(target=target, result_mode=mode, max_depth=0),
+    )
+
+
+async def observe(arm, source, interface, heat, folder):
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        ws, home, control = (root / n for n in ("workspace", "home", "control"))
+        for path in (ws, home, control):
+            path.mkdir()
+        original = materialize(ws, "before")
+        env = {
+            "PATH": os.environ["PATH"],
+            "HOME": str(home),
+            "HASHMARKS_NO_UPDATE_CHECK": "1",
+            "HASHMARKS_BENCH_SOURCE": str(source),
+            "PYTHONNOUSERSITE": "1",
+            "PYTHONDONTWRITEBYTECODE": "1",
+            "LC_ALL": "C.UTF-8",
+        }
+        ctx = TrialContext(workspace=ws, control_root=control, environment=env)
+        subject = HashmarksSubject(timeout_seconds=500)
+        ident, error = subject.source_identity(ctx)
+        assert ident and not error and ident["working_copy_clean"]
+        exposure = subject.mcp_exposure(ctx)
+        cmd = exposure.command
+        state = control / "hashmarks-state"
+        assert not any(state.iterdir())
+        record = {
+            "case": key,
+            "arm": arm,
+            "interface": interface,
+            "cache": heat,
+            "source": ident["commit"],
+            "tree": ident["tree"],
+            "launcher_sha256": sha(Path(cmd).read_bytes()),
+            "input_sha256": sha(compact(original)),
+            "sync_ms": None,
+            "requests": [],
+        }
+        if heat == "warm":
+            prep = subject.prepare(ctx)
+            if not prep.payload["available"]:
+                raise RuntimeError(str(prep.payload.get("reason")))
+            assert (
+                prep.payload["observed_identity"]["executable_sha256"]
+                == record["launcher_sha256"]
+            )
+            record["sync_ms"] = prep.measurements["duration_ms"]
+
+        async def exercise(session=None):
+            async def fetch(tool, options, arguments):
+                start = time.monotonic_ns()
+                if session is None:
+                    argv = hashmarks_argv(
+                        hashmarks_base(cmd, state), tool.replace("_", "-"), *options
+                    )
+                    result = run_bounded(
+                        repository_root=ws,
+                        argv=argv,
+                        environment=env,
+                        inherit_environment=False,
+                        limits=ProcessLimits(
+                            timeout_seconds=500,
+                            max_stdout_bytes=50000000,
+                            max_stderr_bytes=2000000,
+                        ),
+                    )
+                    if result.return_code != 0:
+                        raise RuntimeError(result.stderr.decode()[-350:])
+                    msg = read_packet(result)
+                    size = len(result.stdout)
+                else:
+                    reply = await session.call_tool(tool, arguments)
+                    if reply.is_error:
+                        raise RuntimeError(str(reply.content)[:350])
+                    (text,) = [
+                        part.text for part in reply.content if part.type == "text"
+                    ]
+                    msg = reply.structured_content
+                    assert isinstance(msg, dict) and json.loads(text) == msg
+                    size = len(text.encode())
+                ms = round((time.monotonic_ns() - start) / 1000000, 2)
+                record["requests"].append(
+                    dict(tool=tool, ms=ms, bytes=size, packet_sha256=sha(compact(msg)))
+                )
+                (folder / (str(len(record["requests"])) + ".json")).write_bytes(
+                    compact(msg)
+                )
+                return msg
+
+            op = operation(arm)
+            before = await fetch(*op)
+            assert image(ws) == original
+            if key == "replacement":
+                assert before["nodes"][0]["exact_callers"][0]["path"] == "a.py"
+                changed = materialize(ws, "after")
+                record["after_sha256"] = sha(compact(changed))
+                after = await fetch(*op)
+                assert (
+                    after["nodes"][0]["exact_callers"][0]["path"] == "b.py"
+                    and image(ws) == changed
+                )
+                if session is None:
+                    await fetch(
+                        "structural_locality_delta",
+                        [
+                            "--before",
+                            str(folder / "1.json"),
+                            "--after",
+                            str(folder / "2.json"),
+                        ],
+                        {},
+                    )
+                else:
+                    await fetch(
+                        "evidence_comparison",
+                        [],
+                        {"before": before, "after": after, "result_mode": "structural"},
+                    )
+                assert image(ws) == changed
+
+        if interface == "CLI":
+            await exercise()
+        else:
+            params = StdioServerParameters(
+                command=cmd, args=list(exposure.args), cwd=ws, env=env
+            )
+            start = time.monotonic_ns()
+            async with (
+                asyncio.timeout(580),
+                stdio_client(params) as (read, write),
+                ClientSession(read, write) as session,
+            ):
+                await session.initialize()
+                tools = await session.list_tools()
+                catalog = [
+                    tool.model_dump(mode="json", by_alias=True, exclude_none=True)
+                    for tool in tools.tools
+                ]
+                assert tools.next_cursor is None and operation(arm)[0] in {
+                    tool["name"] for tool in catalog
+                }
+                record["catalog_sha256"] = sha(compact(catalog))
+                record["catalog_bytes"] = len(compact(catalog))
+                record["catalog_tools"] = len(catalog)
+                record["open_catalog_ms"] = round(
+                    (time.monotonic_ns() - start) / 1000000, 2
+                )
+                await exercise(session)
+        assert subject.source_identity(ctx) == (ident, None)
+        assert sha(Path(cmd).read_bytes()) == record["launcher_sha256"]
+        return record
+
+
+async def run():
+    out.mkdir(parents=True, exist_ok=True)
+    for heat in ("cold", "warm"):
+        for channel in ("CLI", "MCP"):
+            sources = [("baseline", base), ("candidate", candidate)]
+            if (channel == "MCP") != (heat == "warm"):
+                sources.reverse()
+            for arm, source in sources:
+                label = "-".join((key, arm, channel, heat))
+                folder = out / label
+                folder.mkdir()
+                record = await observe(arm, source, channel, heat, folder)
+                (folder / "record.json").write_bytes(compact(record))
+                print(
+                    label,
+                    record["sync_ms"],
+                    [(r["ms"], r["bytes"]) for r in record["requests"]],
+                    flush=True,
+                )
+
+
+asyncio.run(run())

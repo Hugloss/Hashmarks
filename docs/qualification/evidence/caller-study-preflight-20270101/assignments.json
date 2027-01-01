@@ -1,0 +1,38 @@
+{
+  "private": {
+    "assignments_per_suite": 8,
+    "attempts_run": 0,
+    "case_count": 2,
+    "evalshot_commit": "9c4b7077831edc944c6fa0ec767880a3301fe9c7",
+    "exposure_verified": false,
+    "kind": "offline-private-plan-preview",
+    "live_admitted": false,
+    "pairs": 64,
+    "plan_map_sha256": "2b716580b2d2bf1ae35cc5549e94b73d09f8e4b026dad32da93b245458e37e7e",
+    "preregistration_sha256": "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586",
+    "preview_suites": 16,
+    "reviewed_tree_materialized": false,
+    "strict_oracle_objects": 2,
+    "synthetic_before_images_per_suite": 0,
+    "transition_verified": false,
+    "unique_definition_ids": 128
+  },
+  "public": {
+    "assignments_per_suite": 32,
+    "attempts_run": 0,
+    "case_count": 8,
+    "evalshot_commit": "9c4b7077831edc944c6fa0ec767880a3301fe9c7",
+    "exposure_verified": false,
+    "kind": "offline-public-plan-preview",
+    "live_admitted": false,
+    "pairs": 256,
+    "plan_map_sha256": "125d9597425d9b6eb7ffb44e4e4d20675ca1c03f3835806ad7a00b8e2cc37d33",
+    "preregistration_sha256": "414314908d843f7eee204c22f12ab12c620190fcdd0b8e84ce55736ce6aee586",
+    "preview_suites": 16,
+    "reviewed_tree_materialized": false,
+    "strict_oracle_objects": 8,
+    "synthetic_before_images_per_suite": 7,
+    "transition_verified": false,
+    "unique_definition_ids": 512
+  }
+}
