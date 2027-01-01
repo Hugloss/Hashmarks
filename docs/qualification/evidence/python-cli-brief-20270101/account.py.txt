@@ -1,0 +1,25 @@
+"""Verify retained raw receipt bytes and calculate local tokenizer estimates."""
+import base64,hashlib,json,statistics,sys,zlib
+from pathlib import Path
+import tiktoken
+archive=json.loads(Path(sys.argv[1]).read_text())
+raws={}
+for name,entry in archive.items():
+    raw=zlib.decompress(base64.b64decode(entry["zlib_base64"]))
+    assert len(raw)==entry["bytes"] and hashlib.sha256(raw).hexdigest()==entry["sha256"]
+    raws[name]=raw
+rows=json.loads(raws["cli-pairs"])
+for enc_name in ("o200k_base","cl100k_base"):
+    enc=tiktoken.get_encoding(enc_name)
+    tokens=lambda text:len(enc.encode(text,disallowed_special=()))
+    for label in sorted({row["label"] for row in rows}):
+        group=[row for row in rows if row["label"]==label]
+        print(enc_name,label,len(group),statistics.median(row["ns"]/1e6 for row in group),statistics.median(tokens(row["text"]) for row in group))
+    pairs={}
+    for row in rows:
+        if row["round"]<8:pairs.setdefault(row["round"],{})[row["label"]]=row
+    print(enc_name,"old two-call workflow",statistics.median((p["old-plain"]["ns"]+p["old-full"]["ns"])/1e6 for p in pairs.values()),statistics.median(tokens(p["old-plain"]["text"])+tokens(p["old-full"]["text"]) for p in pairs.values()))
+for name in ("pinned-old-sdk","pinned-new-sdk"):
+    if name not in raws:continue
+    for row in json.loads(raws[name]):
+        print(name,row["view"],len(row["text"].encode("utf-8")),row["ns"]/1e6)

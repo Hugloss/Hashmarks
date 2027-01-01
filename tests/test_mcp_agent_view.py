@@ -417,3 +417,62 @@ def test_brief_initial_does_not_encode_unused_native_wire_packet(
         asyncio.run(run())
     finally:
         close_sdk_server(server)
+
+
+def test_brief_retains_positive_retrieval_locators_when_owner_is_unresolved(
+    tmp_path: Path,
+) -> None:
+    root = tmp_path / "repo"
+    (root / "src").mkdir(parents=True)
+    (root / "tests").mkdir()
+    for path in ("src/new.py", "src/legacy.py"):
+        (root / path).write_text("def calculate_total(value):\n    return value + 1\n")
+    for name in ("new", "legacy"):
+        (root / "tests" / f"test_{name}.py").write_text(
+            f"from src.{name} import calculate_total\n"
+            "def test_totals():\n    assert calculate_total(1) == 2\n"
+        )
+    server = build_server(root, state_dir=tmp_path / "state")
+    task = "Inspect calculate_total behavior"
+
+    async def run() -> None:
+        full = await _call(
+            server, "task_evidence", {"task": task, "result_mode": "default"}
+        )
+        brief = await _call(server, "task_evidence", {"task": task, "view": "brief"})
+        assert assert_object(full["ownership"])["owner"] is None
+        details = assert_object(brief["details"])
+        candidates = assert_object(details["retrieval_candidates"])
+        assert candidates["ownership_authority"] is False
+        assert candidates["negative_evidence_admissible"] is False
+        from contract_assertions import assert_records
+
+        rows = assert_records(assert_object(full["retrieval"])["results"])
+        shown = assert_records(candidates["shown"])
+        assert shown and len(shown) <= 3
+        assert candidates["observed_candidate_rows"] == len(rows)
+        assert candidates["omitted_candidate_rows"] == len(rows) - len(shown)
+        for actual, expected in zip(shown, rows, strict=False):
+            assert actual["path"] == expected["path"]
+            assert actual.get("symbol") == expected.get("symbol")
+            assert actual.get("roles") == expected.get("roles")
+            assert actual["basis"] == expected.get("supplement", "canonical-retrieval")
+        for key, value in (
+            ("ownership_authority", True),
+            ("negative_evidence_admissible", True),
+            ("omitted_candidate_rows", -1),
+        ):
+            modified = {
+                **brief,
+                "details": {
+                    **details,
+                    "retrieval_candidates": {**candidates, key: value},
+                },
+            }
+            with pytest.raises(RuntimeError, match="retrieval"):
+                validate_tool_response("task_evidence", modified, view="brief")
+
+    try:
+        asyncio.run(run())
+    finally:
+        close_sdk_server(server)

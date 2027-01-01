@@ -1,0 +1,93 @@
+# Python coding dogfood: preserve unresolved locators and export once
+
+Base public Hashmarks source: d7501b22631c301da5ceac225cf24d37c7b497ac,
+tree b8532ea3778d146c2ab04987be80cc78a1f71a7a. Executed directly in the
+ChatGPT Dot coding environment using the installed CLI and official SDK
+stdio, Python 3.11.18, SDK 2.2.0, two-core affinity per measured arm.
+No actual registered ChatGPT or Claude MCP host was available. This is
+consumer/workflow evidence, not a model-usage or provider-billing claim.
+
+## Actual coding obstacle
+
+The working agent asked the public repository, before opening implementation
+files: "Where does task-evidence --plain render readable native CLI evidence,
+and which tests protect its output?" with the documented limit 8/per-role 3/
+source budget 1200. The installed CLI plain response contained three test
+locators (none the actual renderer). The full follow-up contained eight
+test-only retrieval candidates; ownership was explicitly unresolved. Limit 12
+cost 10.112 s vs 4.185 s at limit 8 and added MCP source candidates, not the
+CLI renderer. Ordinary source inspection independently located:
+- hashmarks/repository_cli.py _task_evidence_code, _add_task_evidence_cli;
+- hashmarks/repository_cli_output.py _print_plain_task_evidence;
+- tests/test_cli_plain_evidence.py.
+
+The exact-symbol find _print_plain_task_evidence works (actual 0.478 s
+process), but the user asking about a flag did not know that identifier.
+The uncorrected natural retrieval result is retained; this patch does **not**
+claim to repair its ranking. It repairs a narrower demonstrated response
+loss: old MCP brief discarded all retrieval locators in this unresolved
+packet, even though its producer and the human-readable initial CLI already
+observed them. New brief carries up to 3 native retrieval candidates with
+their role, basis, visibility and omission count, no negative or ownership
+authority. When the owner is already resolved these extra rows are not sent.
+
+A second replay over an exact git archive of the base tree, with the old
+producer loaded from that archive and candidate from the working source,
+returned the same eight native retrieval rows. The old brief had no
+retrieval-candidate group; new brief showed two complete verify-role locators
+under the 768-byte cap, six omitted. Old/new brief SDK text 1,822/2,407
+bytes; one observation 5.169/5.357 s (negative time result, not a speed
+claim). Both separately matched their own full native packet identity;
+the two fresh processes differed only in provenance.context_identity and
+derived packet identity, not ownership, retrieval, verification or other
+facts. No cross-process identity equivalence is asserted. The native
+legacy grep query for --plain was also measured: 12 returned records,
+only four included the exact substring and none was a Python source
+locator. This is a distinct follow-up retrieval gap, not fixed here.
+
+## One CLI observation rather than repeated full acquisition
+
+Add explicit task-evidence --brief [--save-full PATH], reusing the exact
+native brief projection shared with MCP. Neither CLI default nor old
+--plain changed. Without export the brief is a non-portable display-only
+packet, with no same-server MCP reference claim. With export the CLI writes
+the exact same validated full v5 observation once to a new caller-owned
+file; existing paths are rejected, and a new POSIX file has 0600 permissions.
+The full file remains subject to native generation/task/freshness checks.
+Prefer an output path outside the indexed workspace.
+
+Eight alternating matched CLI pairs, same preindexed four-file authored
+fixture, unrelated warmup, current installed CLI startup included as native
+per-call work; initial sync excluded. Known exact Python owner, direct test,
+alias-backed alternate test. Every pair had exact full native object parity;
+brief had exact source bytes, advisory plan and positive alternate witness.
+The actual post-change command accepted the exported file after editing and
+reported changed.
+
+| Workflow | Queries | Median ms | Local o200k stdout tokens |
+|---|---:|---:|---:|
+| Old plain alone | 1 | 613.43 | 740 |
+| Old full alone | 1 | 627.89 | 4620 |
+| Old plain + full | 2 | 1297.74 | 5360 |
+| Brief + saved full | 1 | 632.41 | 719 |
+
+Actual measured per-round combined time rather than adding medians. When both
+old outputs are consumed to obtain the stipulated facts, 86.6% fewer observed
+stdout tokens and 51.3% lower query time. If old full is redirected to disk,
+its tokens are not necessarily model-visible (old first 740 vs brief 719);
+the extra native acquisition still occurs, and the old text still lacks the
+admitted body and plan. A caller could use one old full-only call instead,
+but that exposes 4620 stdout tokens if read in full. No actual agent adoption
+or universal speed/quality claim. Measurement used two cores (2,3) during
+other work on different affinity pairs; no broad host-time conclusion.
+The real natural-language case remains a decision-quality gap.
+
+Exact raw fixture and public-source receipts with byte counts/SHA-256 in
+receipts.json (zlib/base64). Reproduce with the included installed CLI/SDK
+drivers and account.py.txt (optional local tiktoken, not a runtime dependency).
+No private repository inputs or absolute machine paths in the retained
+packets. Initial unit development had two failed fixture assumptions:
+one single-test exact name selected a file outline rather than complete
+admitted source; another asymmetrical same-name fixture selected the
+source backed by the only test import. Corrected fixtures test the intended
+facts, not promotion of unqualified evidence.

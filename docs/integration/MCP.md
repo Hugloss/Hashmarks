@@ -729,11 +729,14 @@ observation, not a second retrieval:
   command or proof that the suggested test is sufficient.
 - Bounded positive alternate verification witnesses for a resolved owner
   (768-byte group bound), with explicit omissions and no negative authority.
+- When no owner resolves, up to three positive retrieval locators, in original
+  producer order, with roles, basis, visibility and omitted count (768-byte
+  group bound). Retrieval has neither ownership nor negative authority.
 
 Oversized detail groups are explicitly omitted, never silently clipped into
 different source or command facts. If the task requires evidence not shown,
 read the relevant source or request ordinary full v5 (`result_mode="default"`,
-`view="normal"`). The brief is not a portable baseline and cannot authenticate
+`view="normal"`). The native CLI also offers `task-evidence --brief` and an explicit `--save-full PATH` export from the same observation; it does not pretend to retain an MCP reference. The brief is not a portable baseline and cannot authenticate
 the omitted packet. It does not change any existing result mode or default.
 For structured-only consumers it avoids transporting the unused native
 payload; text-only consumers receive more context than the older agent view.

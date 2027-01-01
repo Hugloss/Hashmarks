@@ -327,6 +327,7 @@ def validate_brief_details(value: object) -> None:
         "verification_plan": _validate_brief_plan,
         "source_observation": _validate_brief_source,
         "verification_candidates": _validate_brief_candidates,
+        "retrieval_candidates": _validate_brief_retrieval_candidates,
     }
     if not isinstance(value, dict) or not value.keys() <= validators.keys():
         raise RuntimeError("agent brief details shape drift")
@@ -363,6 +364,37 @@ def _validate_brief_candidates(detail: Mapping[str, object]) -> None:
         or omitted < 0
     ):
         raise RuntimeError("agent brief candidate qualification drift")
+
+
+def _validate_brief_retrieval_candidates(detail: Mapping[str, object]) -> None:
+    shown, observed, omitted = (
+        detail.get("shown"),
+        detail.get("observed_candidate_rows"),
+        detail.get("omitted_candidate_rows"),
+    )
+    if (
+        detail.get("coverage") != "bounded-positive-retrieval-locators"
+        or detail.get("ownership_authority") is not False
+        or detail.get("negative_evidence_admissible") is not False
+    ):
+        raise RuntimeError("agent brief retrieval qualification drift")
+    if (
+        not isinstance(shown, list)
+        or len(shown) > _DISPLAY_ROWS
+        or type(observed) is not int
+        or type(omitted) is not int
+    ):
+        raise RuntimeError("agent brief retrieval locator bound drift")
+    if omitted < 0 or observed != len(shown) + omitted:
+        raise RuntimeError("agent brief retrieval count drift")
+    for row in shown:
+        if (
+            not isinstance(row, dict)
+            or not isinstance(row.get("path"), str)
+            or not row["path"]
+            or not isinstance(row.get("basis"), str)
+        ):
+            raise RuntimeError("agent brief retrieval locator drift")
 
 
 def _validate_brief_plan(detail: Mapping[str, object]) -> None:
@@ -459,6 +491,35 @@ def _brief_alternate_verifiers(
     return {"details_omitted": True, "byte_limit": _BRIEF_DETAIL_BYTES}
 
 
+def _brief_retrieval_candidates(
+    retrieval: Mapping[str, Any],
+) -> dict[str, object]:
+    """Retain the producer's positive locator order when no owner resolved."""
+    rows = retrieval["results"]
+    locators = []
+    for row in rows[:_DISPLAY_ROWS]:
+        locator = _locator(row)
+        assert locator is not None
+        locator["basis"] = row.get("supplement", "canonical-retrieval")
+        for key in ("roles", "evidence_visibility"):
+            if key in row:
+                locator[key] = row[key]
+        locators.append(locator)
+    # Omit whole locators rather than clip paths, symbols or qualification.
+    for count in range(len(locators), -1, -1):
+        group = {
+            "coverage": "bounded-positive-retrieval-locators",
+            "ownership_authority": False,
+            "negative_evidence_admissible": False,
+            "shown": locators[:count],
+            "observed_candidate_rows": len(rows),
+            "omitted_candidate_rows": len(rows) - count,
+        }
+        if len(encode_record(group).encode("utf-8")) <= _BRIEF_DETAIL_BYTES:
+            return deepcopy(group)
+    raise RuntimeError("agent brief empty retrieval group exceeds its bound")
+
+
 def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
     """Reuse already-produced source and advisory verification plan facts."""
     task = read_task_evidence(packet)
@@ -468,11 +529,34 @@ def task_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
     source = _brief_ownership_source(task["ownership"], task["freshness"])
     if source is not None:
         result["source_observation"] = source
-    if task["ownership"]["owner"] is not None:
+    if task["ownership"]["owner"] is None:
+        result["retrieval_candidates"] = _brief_retrieval_candidates(task["retrieval"])
+    else:
         alternatives = _brief_alternate_verifiers(task["verification"])
         if alternatives is not None:
             result["verification_candidates"] = alternatives
     return result
+
+
+def task_brief_projection(
+    packet: Mapping[str, Any], *, result_mode: str = "initial"
+) -> dict[str, object]:
+    """The same brief facts for native CLI and MCP, without transport retention."""
+    if result_mode == "initial":
+        from .codemap.task_evidence_initial import initial_task_evidence
+
+        view = task_first_look_initial_projection(initial_task_evidence(packet))
+    elif result_mode == "default":
+        view = task_first_look(packet)
+    else:
+        raise ValueError(f"unsupported task brief mode: {result_mode}")
+    details = task_brief_details(packet)
+    validate_brief_details(details)
+    return {
+        "source_schema": operation_schema("task_evidence", result_mode),
+        "view": view,
+        "details": details,
+    }
 
 
 def post_change_brief_details(packet: Mapping[str, Any]) -> dict[str, object]:
