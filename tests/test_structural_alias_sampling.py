@@ -155,3 +155,29 @@ def test_keyword_alias_survives_assignments_without_binding(
     assert group["source_occurrences_not_examined"] == 540
     assert assert_object(packet["exact_callers"])["shown"] == []
     assert packet["negative_evidence_admissible"] is False
+
+
+@pytest.mark.parametrize(
+    ("head", "argument"),
+    [
+        ("registry.add(", "draw"),
+        ("registry.bind(event,  # callback follows", "draw"),
+        ("registry.bind(", "handler=draw"),
+        ("registry.bind(handler=", "draw"),
+    ],
+)
+def test_split_alias_context_includes_the_previous_line_from_the_same_read(
+    tmp_path: Path, head: str, argument: str
+) -> None:
+    _write(tmp_path, f"def demo(registry):\n    {head}\n        {argument}\n    )\n")
+    with CodeMap(tmp_path) as cm:
+        packet = cm.structure.locality(_TARGET, result_mode="dependents-context")
+    group = assert_object(packet["possible_references"])
+    (use,) = [row for row in assert_records(group["shown"]) if row["line"] == 304]
+    context = assert_object(use["line_context"])
+    assert context["member_revision"]
+    assert [(r["line"], r["text"]) for r in assert_records(context["lines"])] == [
+        (303, f"    {head}"),
+        (304, f"        {argument}"),
+    ]
+    assert packet["negative_evidence_admissible"] is False

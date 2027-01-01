@@ -28,28 +28,30 @@ class _AliasSample:
     Ignore comments and non-terminating newlines between delimiter and name.
     """
 
-    lines: dict[str, set[int]]
-    after_delimiter: bool = False
-    keyword_name: bool = False
-    keyword_value: bool = False
+    # True when the argument starts across a physical line break.
+    lines: dict[str, dict[int, bool]]
+    delimiter_line: int = 0
+    keyword_start: int = 0
+    keyword_value: int = 0
 
     def observe(self, token: tokenize.TokenInfo, kind: str | None) -> None:
         if token.type in (tokenize.NL, tokenize.COMMENT):
             return
-        if (
-            (self.after_delimiter or self.keyword_value)
-            and kind == "identifier"
-            and token.string in self.lines
-        ):
+        start = self.delimiter_line or self.keyword_value
+        line = token.start[0]
+        if start and kind == "identifier" and token.string in self.lines:
             selected = self.lines[token.string]
-            if len(selected) == 3:
-                selected.remove(max(selected))
-            selected.add(token.start[0])
+            if line not in selected:
+                if len(selected) == 3:
+                    del selected[max(selected)]
+                selected[line] = start + 1 == line
         # Only a delimited NAME followed by a single '=' introduces a
         # keyword-shaped value. Ordinary assignments must not fill the sample.
-        self.keyword_value = self.keyword_name and token.string == "="
-        self.keyword_name = self.after_delimiter and kind == "identifier"
-        self.after_delimiter = token.type == tokenize.OP and token.string in ("(", ",")
+        self.keyword_value = self.keyword_start if token.string == "=" else 0
+        self.keyword_start = self.delimiter_line if kind == "identifier" else 0
+        self.delimiter_line = (
+            line if token.type == tokenize.OP and token.string in ("(", ",") else 0
+        )
 
 
 @dataclass(slots=True)
@@ -193,9 +195,9 @@ class ScopedSourceLiteralsMixin:
         ranges = self._literal_symbol_ranges(member, raw)
         # Do not let the spelling from one import change the sample in
         # another member. A tokenizer failure discards partial nominations.
-        samples: dict[str, set[int]] = (
+        samples: dict[str, dict[int, bool]] = (
             {
-                name: set()
+                name: {}
                 for name in state.literals
                 if path in state.alias_paths.get(name, ())
             }

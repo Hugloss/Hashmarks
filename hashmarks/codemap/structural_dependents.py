@@ -47,7 +47,14 @@ def _mention_context(
         for item in raw
         if isinstance(item, Mapping) and item.get("role") == "match"
     ]
-    if adjacent_call_line and any(
+    if bind_revision and row.get("split_alias_line"):
+        shown = [
+            item
+            for item in raw
+            if isinstance(item, Mapping)
+            and item.get("line") in (cast("int", row["line"]) - 1, row["line"])
+        ]
+    elif adjacent_call_line and any(
         not item["truncated_right"] and str(item["text"]).rstrip().endswith("(")
         for item in shown
     ):

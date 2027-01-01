@@ -612,7 +612,7 @@ class RepositorySource(
         ranges: Sequence[_SourceSymbolRange],
         token_kinds: Mapping[int, Sequence[tuple[int, int, str]]],
         preferred_lines: frozenset[int] = frozenset(),
-        sampled_lines: set[int] | None = None,
+        sampled_lines: Mapping[int, bool] | None = None,
     ) -> tuple[list[dict[str, object]], int]:
         """Bound returned locations, not the count over the admitted member."""
         hits: list[dict[str, object]] = []
@@ -667,6 +667,8 @@ class RepositorySource(
                 }
                 if sampled_lines and syntax_line in sampled_lines:
                     fact["sampled_alias_line"] = True
+                    if sampled_lines[syntax_line] and not offset:
+                        fact["split_alias_line"] = True
                 if (
                     line_number in preferred_lines
                     and occurrence_kind == "identifier"
