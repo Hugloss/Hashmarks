@@ -406,9 +406,16 @@ class HashmarksMcpSurface:
         query: str,
         *,
         limit: int = FIND_DEFAULT_OPTIONS.limit,
+        result_mode: str = "default",
     ) -> dict[str, object]:
         query = _bounded_text(query, name="query", maximum=_MAX_QUERY_CHARS)
         limit = _bounded_int(limit, name="limit", minimum=1, maximum=MCP_MAX_LIMIT)
+        if result_mode not in operation_modes("find"):
+            raise McpSurfaceError("unsupported find result_mode")
+        if result_mode == "member-brief":
+            return self._read(
+                lambda: self._map.context.find_member_brief(query, limit=limit)
+            )
         return self._read(lambda: self._map.search.packet(query, limit=limit))
 
     def tests(

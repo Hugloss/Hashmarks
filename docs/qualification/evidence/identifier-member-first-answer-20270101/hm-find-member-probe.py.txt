@@ -1,0 +1,51 @@
+"""One exact identifier request versus native Find followed by exact member detail."""
+import asyncio,json,os,subprocess,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+old,new,corpus,state,out=map(Path,sys.argv[1:6]);transport=sys.argv[6]
+queries=["_find_claim_fields","operation_schema","locality_target_parts"]
+records=[];cmd=[str(new/".venv/bin/hashmarks"),"--workspace",str(corpus),"--state-dir",str(state)]
+def env(arm):return {**os.environ,"PYTHONPATH":str(old if arm=="old" else new),"HASHMARKS_NO_UPDATE_CHECK":"1"}
+def record(arm,label,i,start,text,structured=None):
+ row={"arm":arm,"label":label,"round":i,"ns":time.perf_counter_ns()-start,"text":text}
+ if structured is not None:row["structured"]=structured
+ records.append(row);out.write_text(json.dumps(records,separators=(",",":"))+"\n");return json.loads(text)
+def target(p):
+ assert p["observed_exact_match_count"]==1 and p["completeness"]=="complete"
+ return p["results"][0]["path"]+"::"+p["results"][0]["qualname"]
+def check(lookup,member):
+ assert member["target"]==target(lookup)
+ assert member["definition"]["content_complete"] is True
+ assert member["ownership_authority"] is False
+def cli(i,arm):
+ def call(label,args):
+  start=time.perf_counter_ns();r=subprocess.run([*cmd,*args],cwd=corpus,env=env(arm),capture_output=True,check=True)
+  return record(arm,label,i,start,r.stdout.decode())
+ q=queries[i]
+ if arm=="old":
+  p=call("find",["find",q]);m=call("member",["structural-locality",target(p),"--result-mode","member-brief"])
+ else:
+  p=call("compound",["find",q,"--result-mode","member-brief"]);m=p["member_brief"]
+ check(p,m)
+async def mcp(i,arm):
+ p=StdioServerParameters(command=cmd[0],args=[*cmd[1:],"mcp","--tool","find","--tool","structural_locality"],cwd=str(corpus),env=env(arm))
+ async with stdio_client(p,errlog=sys.stderr) as (r,w):
+  async with ClientSession(r,w,read_timeout_seconds=120) as c:
+   await c.initialize()
+   async def call(label,tool,args):
+    start=time.perf_counter_ns();result=await c.call_tool(tool,args)
+    assert not result.is_error,result
+    body=record(arm,label,i,start,result.content[0].text,result.structured_content)
+    assert body==result.structured_content
+    return body
+   q=queries[i]
+   if arm=="old":
+    p=await call("find","find",{"query":q});m=await call("member","structural_locality",{"target":target(p),"result_mode":"member-brief"})
+   else:
+    p=await call("compound","find",{"query":q,"result_mode":"member-brief"});m=p["member_brief"]
+   check(p,m)
+for i in range(3):
+ for arm in (("old","new") if i%2==0 else ("new","old")):
+  if transport=="cli":cli(i,arm)
+  else:asyncio.run(mcp(i,arm))

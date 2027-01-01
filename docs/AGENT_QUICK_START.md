@@ -6,6 +6,24 @@ The examples below use illustrative public fixture paths; substitute your own
 repository's paths, symbols and questions. Run from that repository or select
 it with `--workspace`.
 
+## I know a Python symbol name, but not its path, and need coding evidence
+
+```bash
+hashmarks find locality_target_parts --result-mode member-brief
+```
+
+MCP: `find({"query":"locality_target_parts","result_mode":"member-brief"})`.
+If the bounded exact lookup has one source-visible indexed Python declaration
+and no omissions, the same request refreshes the repository, rechecks Find,
+and includes the existing structural member brief: source, direct calls,
+possible registrations and related tests. Unlike plain Find, it avoids a
+separate exact-member request. Ambiguous, incomplete, missing and non-Python
+lookups return their original locators and no member. One observed locator
+is not global uniqueness; inspect the native scope and freshness. A member
+brief is not an edit decision or test selection. When all you need is a
+locator, plain Find remains smaller. For portable task evidence, use
+task-evidence instead.
+
 ## Where does a known Python command option appear?
 
 ```bash

@@ -199,6 +199,11 @@ def native_packets(
             ("repository_context", "default", codemap.context.orient()),
             ("repository_context", "toc", codemap.context.orient(toc_query="")),
             ("find", "default", codemap.search.packet("widget")),
+            (
+                "find",
+                "member-brief",
+                codemap.context.find_member_brief("widget", limit=20),
+            ),
             ("task_evidence", "default", previous),
             (
                 "task_evidence",

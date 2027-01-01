@@ -1042,6 +1042,8 @@ def _find(
     ctx: Mapping[str, object],
 ) -> None:
     p.field(packet, "results", "retrieval_evidence", ref, ctx)
+    p.field(packet, "member_lookup", "qualification", ref, ctx, shape="record")
+    p.nested(packet, "member_brief", ref, ctx)
 
 
 def _impact(
@@ -1321,6 +1323,7 @@ def _projectors() -> dict[str, Any]:
         operation_schema("repository_context"): project_repository_context,
         operation_schema("repository_context", "toc"): project_repository_context,
         operation_schema("find"): _find,
+        operation_schema("find", "member-brief"): _find,
         operation_schema("task_evidence"): project_task,
         operation_schema("change_impact"): _impact,
         operation_schema("post_change"): _impact,
@@ -1372,6 +1375,7 @@ def _require_fields(packet: Mapping[str, object], schema: str) -> None:
             "evidence_identity",
         ),
         operation_schema("find"): ("results",),
+        operation_schema("find", "member-brief"): ("results", "member_lookup"),
         operation_schema("repository_context"): ("areas",),
         operation_schema("repository_context", "toc"): ("documentation_toc",),
         operation_schema("task_evidence"): ("retrieval", "ownership", "verification"),

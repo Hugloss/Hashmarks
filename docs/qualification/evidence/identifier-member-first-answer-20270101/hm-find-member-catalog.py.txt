@@ -1,0 +1,11 @@
+import asyncio,json,sys
+from pathlib import Path
+from hashmarks.mcp_server import build_server
+from hashmarks.mcp_sdk_server import close_sdk_server
+from hashmarks.mcp_contract import MCP_SERVER_INSTRUCTIONS
+s=build_server(Path(sys.argv[1]),state_dir=Path(sys.argv[2]))
+async def run():
+ tools=await s.list_tools()
+ print(json.dumps({"instructions":MCP_SERVER_INSTRUCTIONS,"tools":[t.model_dump(mode="json",exclude_none=True) for t in tools]},separators=(",",":"),sort_keys=True))
+try:asyncio.run(run())
+finally:close_sdk_server(s)
