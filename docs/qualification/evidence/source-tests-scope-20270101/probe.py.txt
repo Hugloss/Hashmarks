@@ -1,0 +1,154 @@
+"""One arm of a two-core source-tests comparison. Use the same interpreter for both."""
+import asyncio
+import hashlib
+import io
+import json
+import sys
+import time
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.codemap.repository_source import RepositorySource
+from hashmarks.mcp_server import build_server
+from hashmarks.mcp_sdk_server import close_sdk_server
+
+TARGET = "core.py::Engine.render"
+FOCUS = "source-tests"
+MODES = ("member", "member-brief", "dependents")
+TOOLS = ("library", "cli", "sdk")
+
+
+def fixture(root, case):
+    root.mkdir()
+    if case == "option":
+        (root / "core.py").write_text('def parse(value): return value == "--target"\n')
+        (root / "tests").mkdir()
+        (root / "tests/test_cli.py").write_text('def test_cli(): assert "--target"\n')
+        return "core.py::parse"
+    source = "class Engine:\n    def render(self, x): return x\n"
+    if case in ("mixed", "small"):
+        source += "    def show(self, x): return self.render(x)\n"
+    (root / "core.py").write_text(source)
+    if case != "small":
+        for i in range(16):
+            (root / f"a_note{i:02d}.md").write_text("render\n")
+        (root / "a_dynamic.py").write_text('def dynamic(engine, x): return getattr(engine, "render")(x)\n')
+        for i in range(4):
+            (root / f"z_entry{i}.py").write_text("def public(engine, value): return engine.render(value)\n")
+    return TARGET
+
+
+def compact(data):
+    return json.dumps(data, separators=(",", ":"), sort_keys=True)
+
+
+def digest(data):
+    return hashlib.sha256(compact(data).encode()).hexdigest()
+
+
+def locations(packet):
+    group = packet.get("possible_references", {})
+    paths = {r["path"] for r in group.get("shown", [])
+             if r.get("location_relation") == "shares-indexed-call-candidate-line"}
+    return sorted(paths | {r["path"] for r in group.get("unshown_call_candidate_locations", [])})
+
+
+async def exercise(case, interface):
+    with TemporaryDirectory() as folder:
+        root, state = Path(folder)/"repo", Path(folder)/"state"
+        target = fixture(root, case)
+        server = build_server(root, state_dir=state, tool_names=("structural_locality",)) if interface == "sdk" else None
+        cm = CodeMap(root, state_dir=state) if interface == "library" else None
+
+        async def request(mode):
+            out = io.StringIO()
+            args = ["--workspace", str(root), "--state-dir", str(state), "structural-locality", target,
+                    "--result-mode", mode]
+            start = time.perf_counter_ns()
+            if cm is not None:
+                packet = cm.structure.locality(target, result_mode=mode)
+                elapsed = time.perf_counter_ns() - start
+                size = len(compact(packet).encode())
+            elif server is not None:
+                reply = await server.call_tool("structural_locality", {"target":target, "result_mode":mode})
+                elapsed = time.perf_counter_ns() - start
+                assert not reply.is_error
+                packet = reply.structured_content
+                text = reply.content[0].text
+                assert packet == json.loads(text)
+                size = len(text.encode())
+            else:
+                with redirect_stdout(out):
+                    status = main(args)
+                elapsed = time.perf_counter_ns() - start
+                assert status == 0
+                packet = json.loads(out.getvalue())
+                size = len(out.getvalue().encode())
+            assert packet["negative_evidence_admissible"] is False
+            return elapsed, size, packet
+
+        async def work(mode):
+            reads, scans = [], []
+            member, literals = RepositorySource.member, RepositorySource.scoped_literals
+
+            def observe(self, path, **kwargs):
+                meta, raw = member(self, path, **kwargs)
+                if kwargs.get("include_bytes"):
+                    reads.append([path, len(raw or b"")])
+                return meta, raw
+
+            def scoped(self, *args, **kwargs):
+                result = literals(self, *args, **kwargs)
+                scans.append(result["literals"])
+                return result
+
+            with patch.object(RepositorySource, "member", observe), patch.object(RepositorySource, "scoped_literals", scoped):
+                _, size, packet = await request(mode)
+            return packet, {"mode":mode, "bytes":size, "reads":reads, "scans":scans,
+                            "locations":locations(packet), "digest":digest(packet)}
+
+        try:
+            timings = [await request(FOCUS) for _ in range(4)]
+            focus, details = await work(FOCUS)
+            assert all(p == focus for _, _, p in timings)
+            assert "possible_references" not in focus
+            if case == "option":
+                related = focus["related_tests"]
+                mention, = related["definition_option_test_mentions"]["shown_test_mentions"]
+                assert (mention["literal"], mention["path"]) == ("--target", "tests/test_cli.py")
+                assert related["test_definition"]["basis"] == "definition-option-spelling"
+            controls = []
+            for other in MODES:
+                packet, record = await work(other)
+                if case in ("no-exact", "mixed"):
+                    assert record["locations"] == [f"z_entry{i}.py" for i in range(4)]
+                if other == "member-brief":
+                    assert packet["target_source_identity"] == focus["target_source_identity"]
+                    assert packet["definition"]["member_revision"] == focus["definition"]["member_revision"]
+                    record["same_receipt"] = packet["source_evidence_identity"] == focus["source_evidence_identity"]
+                controls.append(record)
+            row = {"case":case,"interface":interface,"round":int(sys.argv[1]),
+                   "cold_ns":timings[0][0],"warm_ns":[t[0] for t in timings[1:]],"focus":details,
+                   "visible":digest({k:v for k,v in focus.items() if k != "source_evidence_identity"}),
+                   "controls":controls}
+            print(compact(row), flush=True)
+            return [details["digest"], *[c["digest"] for c in controls]]
+        finally:
+            if cm is not None:
+                cm.close()
+            if server is not None:
+                close_sdk_server(server)
+
+
+async def run():
+    for case in ("no-exact", "mixed", "small", "option"):
+        checks = [await exercise(case, interface) for interface in TOOLS]
+        assert checks[0] == checks[1] == checks[2], (case, checks)
+
+
+if __name__ == "__main__":
+    asyncio.run(run())
