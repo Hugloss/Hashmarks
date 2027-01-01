@@ -15,6 +15,8 @@ from hashmarks.operation_contract import operation_schema
 
 from .diagnostic_source_revision import diagnostic_revision_claim_reason
 
+_EXCERPT_WIDTH = 320
+
 
 def validated_source_lines(lines: Sequence[int]) -> list[int]:
     """Fail before source reads on invalid explicit line requests."""
@@ -64,19 +66,21 @@ def source_context_excerpt(
         source = lines[number - 1]
         if source.endswith("\r"):
             source = source[:-1]
-        # Reserve room for the entire <=256-character literal and nearby
-        # source even when the match is deep in a very long physical line.
-        start = max(0, column - 1 - 32) if number == line else 0
-        if number == line and start + 320 < column - 1 + literal_length:
-            start = column - 1 + literal_length - 320
+        # Keep the entire line when it fits. Only slide the window for
+        # long lines, retaining the match and up to 32 leading characters.
+        start = 0
+        if number == line and len(source) > _EXCERPT_WIDTH:
+            offset = column - 1
+            start = max(0, offset - 32, offset + literal_length - _EXCERPT_WIDTH)
+        end = start + _EXCERPT_WIDTH
         excerpt.append(
             {
                 "line": number,
                 "role": anchor_role if number == line else "context",
                 "start_column": start + 1,
-                "text": source[start : start + 320],
+                "text": source[start:end],
                 "truncated_left": start > 0,
-                "truncated_right": start + 320 < len(source),
+                "truncated_right": end < len(source),
             }
         )
     return excerpt

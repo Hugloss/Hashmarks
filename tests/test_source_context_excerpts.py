@@ -74,6 +74,33 @@ def test_context_is_opt_in_and_does_not_change_location_identity(
     )
 
 
+@pytest.mark.parametrize(
+    "source",
+    [
+        "from .navigation_body_dump import fallback_shape, try_body_dump",
+        "# " + "ö" * 305 + "try_body_dump",
+    ],
+    ids=["late-import", "unicode-at-limit"],
+)
+def test_late_match_keeps_the_whole_line_when_it_fits(
+    tmp_path: Path, source: str
+) -> None:
+    literal = "try_body_dump"
+    (tmp_path / "example.py").write_bytes((source + "\r\n").encode())
+    with CodeMap(tmp_path) as codemap:
+        codemap.index.sync()
+        packet = codemap.source.scoped_literals(
+            ["example.py"], [literal], context_lines=1
+        )
+    (hit,) = assert_records(packet["occurrences"])
+    (match,) = assert_records(hit["context_excerpt"])
+    assert hit["column"] == source.index(literal) + 1
+    assert match["text"] == source
+    assert match["start_column"] == 1
+    assert match["truncated_left"] is False
+    assert match["truncated_right"] is False
+
+
 def test_long_physical_lines_clip_without_losing_match_or_unicode_columns(
     tmp_path: Path,
 ) -> None:
