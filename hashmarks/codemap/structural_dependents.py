@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING, Literal, cast
 from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED
 from hashmarks.operation_contract import operation_schema
 
+from .python_attribute_keys import PythonAttributeKeys, attribute_key_candidates
 from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .structural_caller_context import attach_external_caller_context
 from .structural_caller_preview import caller_preview, displayed_caller_lines
@@ -471,6 +472,20 @@ def _preferred_candidate_lines(
     return {path: frozenset(values) for path, values in lines.items()}
 
 
+def _include_key_paths(keys: PythonAttributeKeys | None, paths: list[str]) -> bool:
+    """Only unused lexical slots may nominate more source-visible paths."""
+    if keys is None:
+        return False
+    for path in keys.sites:
+        if path not in paths:
+            if len(paths) == _PATH_LIMIT:
+                keys.bounded = True
+                break
+            paths.append(path)
+            keys.additional.add(path)
+    return keys.bounded
+
+
 def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source observation limits
     structure: RepositoryStructure,
     node: LocalityNode,
@@ -480,6 +495,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     context_mode: Literal["none", "match", "call-line", "witnesses"] = "none",
     require_call_sites: bool = False,
     reexports: Sequence[tuple[str, str]] = (),
+    attribute_keys: PythonAttributeKeys | None = None,
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
     name = node["name"]
@@ -537,6 +553,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     ):
         bounded = True
         alias_gaps.append("alias-path-limit")
+    bounded = _include_key_paths(attribute_keys, selected) or bounded
     observed = structure.source.scoped_literals(
         selected,
         [name, *aliases],
@@ -550,6 +567,7 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
         # The alias sample is purely lexical. Keep indexed method line
         # priority intact and never add alias mentions to caller sites.
         alias_paths=aliases if not sites else None,
+        attribute_keys=attribute_keys,
     )
     occurrences = cast("list[dict[str, object]]", observed["occurrences"])
     rows, sampled = _mention_rows(
@@ -561,7 +579,9 @@ def bounded_possible_references(  # noqa: PLR0913 - explicit caller and source o
     ):
         return {}
     return {
-        "scope": "source-visible-indexed-name-candidates",
+        "scope": "source-visible-indexed-name-and-getattr-candidates"
+        if attribute_keys is not None and attribute_keys.additional
+        else "source-visible-indexed-name-candidates",
         **(
             {"line_context_basis": "bounded literal context; not binding proof"}
             if context_mode == "call-line"
@@ -657,11 +677,23 @@ def structural_dependents(
         )
     ]
     tests.sort(key=lambda row: ("exact-caller" not in row["basis"], row["path"]))
+    keys = (
+        attribute_key_candidates(
+            structure,
+            node,
+            ref_limit,
+            context=result_mode == "dependents-context",
+            limit=_DISPLAY_LIMIT,
+        )
+        if result_mode != "dependents-witnesses"
+        else None
+    )
     mentions = bounded_possible_references(
         structure,
         node,
         ref_limit,
         reexports=reexports,
+        attribute_keys=keys,
         display_limit=_OCCURRENCE_LIMIT
         if result_mode == "dependents-witnesses"
         else _DISPLAY_LIMIT,
@@ -715,6 +747,7 @@ def structural_dependents(
             _unresolved_rows(node), node["path"], limit=_DISPLAY_LIMIT
         ),
         "possible_references": mentions,
+        **({"possible_attribute_keys": keys.group()} if keys and keys.shown else {}),
         "related_tests": _sample(tests),
         "test_basis": "exact-caller-or-file-impact; not sufficient test selection",
         "reference_basis": "literal matches (name or qualified import spelling), possibly substrings or unrelated uses; not calls or binding proof",

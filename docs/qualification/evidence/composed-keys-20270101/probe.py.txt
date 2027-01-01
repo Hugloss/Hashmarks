@@ -1,0 +1,47 @@
+"""Replay the dense suite and exercise independent key edits and controls."""
+import asyncio
+from pathlib import Path
+import runpy
+
+prior = Path(__file__).resolve().parents[1] / "dense-interior-20270101/probe.py.txt"
+probe = runpy.run_path(str(prior))
+cases = probe["cases"]
+groups = {k:"original" if k in probe["original"] else "dense" for k in cases}
+lookup = 'getattr(core, "ren" + "der")'
+extra = {
+    "positive": {
+        "nested_key": 'getattr(core, "r" + ("en" + "der"))',
+        "adjacent": 'getattr(core, "re" "nder")',
+        "split_key": 'getattr(\n core, "ren" +\n "der")',
+        "alias_key": 'getattr(unit, ("re" + "nd") + "er")',
+        "non_ascii": 'title = "smör"; ' + lookup,
+        "default": 'getattr(core, "ren" + "der", None)',
+        "multiline_adjacent": 'getattr(core, ("ren"  # part one\n "der"))',
+        "many": (lookup+"\n")*7,
+    },
+    "control": {
+        "wrong_key": lookup.replace('"der"', '"dex"'),
+        "shadow_getattr": 'def f(getattr): return ' + lookup,
+        "shadow_module": 'def f(core): return ' + lookup,
+        "wrong_module": lookup.replace("core","other"),
+        "inert_key": 'name = "ren" + "der"',
+        "wrong_default": 'getattr(core, "other", "ren" + "der")',
+        "mutation": 'core.render = None\n' + lookup,
+        "single_escaped": 'getattr(core, "re\\x6eder")',
+    },
+    "unresolved": {
+        "variable": 'suffix = "der"\ngetattr(core, "ren" + suffix)',
+        "join": 'getattr(core, "".join(["ren", "der"]))',
+        "formatted": 'getattr(core, f"ren{suffix}")',
+        "bare_cr": lookup + '\rpass',
+    }
+}
+for cohort, rows in extra.items():
+    for key, body in rows.items():
+        first = {"alias_key":"import core as unit","wrong_module":"import core, other"}.get(key,"import core")
+        cases[key] = (first+"\n"+body+"\n",2,"")
+        groups[key] = cohort
+asyncio.run(probe["run"](groups))
+for visibility in ("deny","outline"):
+    cases[visibility] = ("import core\nsecret_sink("+lookup+")\n",2,"")
+asyncio.run(probe["run"]({"deny":"restricted","outline":"restricted"}))

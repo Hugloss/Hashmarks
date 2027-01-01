@@ -17,6 +17,7 @@ from .scoped_source_anchors import MAX_SCOPED_ANCHORS
 from .source_member_reuse import source_member_once
 
 if TYPE_CHECKING:
+    from .python_attribute_keys import PythonAttributeKeys
     from .repository_source import RepositorySource
 
 
@@ -140,12 +141,15 @@ class _LiteralSetState:
     balance_paths: bool = False
     preferred_lines: Mapping[str, frozenset[int]] = field(default_factory=dict)
     alias_paths: Mapping[str, set[str]] = field(default_factory=dict)
+    attribute_keys: PythonAttributeKeys | None = None
     members: list[dict[str, object]] = field(default_factory=list)
     observed_bytes: int = 0
     complete: bool = True
     counts: dict[str, int] = field(init=False)
     hits: dict[str, list[dict[str, object]]] = field(init=False)
     path_hits: list[list[dict[str, object]]] = field(default_factory=list)
+    additional_hits: list[list[dict[str, object]]] = field(default_factory=list)
+    additional_count: int = 0
 
     def __post_init__(self) -> None:
         self.counts = dict.fromkeys(self.literals, 0)
@@ -163,10 +167,17 @@ class _LiteralSetState:
         if not isinstance(counts, dict):
             self.complete = False
             return
+        for literal in self.literals:
+            self.counts[literal] += cast("int", counts[literal])
+        # Include every observed match in the counts. Extra lookup files
+        # may fill unused slots only after the original sample is complete.
+        if self.attribute_keys and record["path"] in self.attribute_keys.additional:
+            self.additional_hits.append(self._round_robin(list(hits.values())))
+            self.additional_count += sum(counts.values())
+            return
         if self.balance_paths:
             self.path_hits.append(self._round_robin(list(hits.values())))
         for literal in self.literals:
-            self.counts[literal] += cast("int", counts[literal])
             selected = self.hits[literal]
             selected.extend(hits[literal][: max(0, self.limit - len(selected))])
 
@@ -184,14 +195,17 @@ class _LiteralSetState:
         return (
             self.balance_paths
             and len(self.path_hits) > 1
-            and sum(self.counts.values()) > self.limit
+            and sum(self.counts.values()) - self.additional_count > self.limit
         )
 
     def selected_hits(self) -> list[dict[str, object]]:
         """Balance capped rows across literals and optionally across observed paths."""
-        if self.path_balanced():
-            return self._round_robin(self.path_hits)
-        return self._round_robin(list(self.hits.values()))
+        groups = self.path_hits if self.path_balanced() else list(self.hits.values())
+        selected = self._round_robin(groups)
+        if self.additional_count and len(selected) < self.limit:
+            more = self._round_robin(self.additional_hits)
+            selected.extend(more[: self.limit - len(selected)])
+        return selected
 
 
 class ScopedSourceLiteralsMixin:
@@ -277,6 +291,8 @@ class ScopedSourceLiteralsMixin:
         token_kinds = self._python_source_token_kinds(
             text, path, sample=_AliasSample(samples) if samples else None
         )
+        if state.attribute_keys is not None:
+            state.attribute_keys.observe(member, raw, text, token_kinds)
         counts: dict[str, int] = {}
         for literal in state.literals:
             sample = samples.get(literal) if token_kinds else None
@@ -425,7 +441,9 @@ class ScopedSourceLiteralsMixin:
             "observed_match_count": count,
             "occurrences": selected,
             "selection_order": (
-                "indexed-line-priority-then-round-robin"
+                "lexical-sample-then-additional-lookup-paths"
+                if state.additional_count
+                else "indexed-line-priority-then-round-robin"
                 if state.preferred_lines
                 else "delimited-identifier-sample-then-round-robin"
                 if state.alias_paths
@@ -473,6 +491,7 @@ class ScopedSourceLiteralsMixin:
         balance_paths: bool = False,
         preferred_lines: Mapping[str, frozenset[int]] | None = None,
         alias_paths: Mapping[str, set[str]] | None = None,
+        attribute_keys: PythonAttributeKeys | None = None,
     ) -> dict[str, object]:
         """One stable source read per member, with qualified per-literal counts."""
         if type(balance_paths) is not bool:
@@ -511,7 +530,11 @@ class ScopedSourceLiteralsMixin:
             balance_paths=balance_paths,
             preferred_lines=preferred_lines or {},
             alias_paths=alias_paths or {},
+            attribute_keys=attribute_keys,
         )
+        if attribute_keys is not None:
+            # Existing lexical candidates keep first use of the shared byte budget.
+            state.paths.sort(key=attribute_keys.additional.__contains__)
         for path in state.paths:
             record, hits, consumed = self._scoped_literal_set_member(path, state)
             state.add(record, hits, consumed)

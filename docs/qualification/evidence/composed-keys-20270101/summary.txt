@@ -1,0 +1,24 @@
+dependents
+base original without/with distinct key rows 24 24 out of 25
+base computed bytes [1765, 1766, 1765] source bytes and occurrences [24, 1]
+candidate original without/with distinct key rows 24 25 out of 25
+candidate computed bytes [2053, 2054, 2053] source bytes and occurrences [88, 1]
+positive key hits 8 of 8 extra use.py reads 8
+control key hits 0 of 8 extra use.py reads 6
+restricted key hits 0 of 2 extra use.py reads 0
+unresolved key hits 0 of 4 extra use.py reads 4
+library byte changes 0 497 total 2915 larger 19
+CLI byte changes 0 497 total 2915 larger 19
+MCP byte changes 0 497 total 2915 larger 19
+dependents-context
+base original without/with distinct key rows 24 24 out of 25
+base computed bytes [1773, 1774, 1773] source bytes and occurrences [24, 1]
+candidate original without/with distinct key rows 24 25 out of 25
+candidate computed bytes [2249, 2250, 2249] source bytes and occurrences [88, 1]
+positive key hits 8 of 8 extra use.py reads 8
+control key hits 0 of 8 extra use.py reads 6
+restricted key hits 0 of 2 extra use.py reads 0
+unresolved key hits 0 of 4 extra use.py reads 4
+library byte changes 0 1157 total 5035 larger 19
+CLI byte changes 0 1157 total 5039 larger 19
+MCP byte changes 0 1157 total 5035 larger 19

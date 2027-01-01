@@ -1,0 +1,98 @@
+# CALLER-014 | Composed Python attribute keys
+
+Hashmarks #883, #855 and #702. Base 3d8c73a583a35e474f1b701950e39055682c499f (#885).
+Two CPU cores, Python 3.12.16, 1 January 2027. Synthetic checks only.
+
+## Discovery
+
+For core.py::render the expression getattr(core, "ren" + "der") now
+produces a separate possible_attribute_keys row at use.py line 2 column
+21. The compact view gives a locator. The context view also shows the
+authored lookup and the member revision. No literal match was added and
+the lookup did not become an exact caller. The syntax cannot establish
+the value returned by getattr or whether a call happened.
+
+The three interfaces agreed on these counts in each dependents mode.
+
+| Cases | Before | After |
+| --- | ---: | ---: |
+| Original labelled sites, any supported group | 24/25 | 25/25 |
+| Same original sites without the new group | 24/25 | 24/25 |
+| Additional composed-key positives | 0/8 | 8/8 |
+| Wrong, shadowed, mutated or inert key controls with a key row | 0/8 | 0/8 |
+| Restricted sources with a key row | 0/2 | 0/2 |
+| Explicitly unresolved controls with a key row | 0/4 | 0/4 |
+
+The 25 include possible mentions, even incidental ones. They measure
+location discovery on known examples. They do not measure correct decisions,
+binding accuracy or exhaustive coverage. The 38 other replayed cases from
+CALLER-013 kept the same recorded observations and sizes, including the
+remaining 15/31 unseen lines after anchors on both crowded controls.
+
+## Scope and costs
+
+Bounded import and getattr reference sets nominate possible Python paths.
+Previously selected paths get the byte budget first. Each admitted member
+is examined in the existing scoped literal pass. The binding observer
+checks the imported module and lookup spelling. Only authored literal
+addition and adjacent strings are admitted. A third positional default
+does not determine the key. It initially missed in development. Context
+shows at most the lookup, first and last key lines, with gaps explicit.
+Seven observed matching calls give four rows and three known omissions.
+A tighter index cap, path overflow or size cap can hide further matches.
+Unseen matches are unknown. Variables, join, interpolation and bare CR
+remain unresolved here. Relative and arbitrary dynamic imports, instance
+attributes and runtime assignments are outside this result.
+
+The original lookup needed one extra use.py byte request per mode. Total
+observed source grew from 24 to 88 bytes. The library compact reply grew
+from 1,765 to 2,053 bytes and context from 1,773 to 2,249. The SDK text
+matched those sizes. CLI stdout was one byte larger on this case. Six of
+eight negative controls and all four unresolved cases also needed an
+extra use.py request. Neither restricted file was read. A total of 19/61
+replies grew in each mode. Largest increases were 497 and 1,157 bytes.
+Existing requests can also incur index lookups and syntax work. This
+replay makes no speed claim.
+
+## Reproduce
+
+Each arm has 61 fixtures x two modes x three interfaces = 366 first
+responses. Probe reuses the CALLER-013 harness with fresh state per
+visibility and arm. Its hits field retains the old exact, unresolved and
+possible-literal groups. The optional keys field records the new group.
+Work is [observed source bytes, literal occurrences]. Sizes are [compact
+library JSON, CLI stdout, native MCP text]. Reads list library member
+requests for bytes. The retained controls include both the original and
+the composed-key visibility cases, separated by cohort.
+
+With locked test and MCP dependencies, set BASE to an import root containing
+the hashmarks package at the base revision. Run from this candidate tree.
+
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    d=docs/qualification/evidence/composed-keys-20270101
+    python "$d/verify.py.txt" | diff -u "$d/summary.txt" -
+    PYTHONPATH="$BASE" taskset -c 0,1 python "$d/probe.py.txt" > base.jsonl
+    PYTHONPATH="$PWD" taskset -c 0,1 python "$d/probe.py.txt" > candidate.jsonl
+    taskset -c 0,1 python -m pytest -q tests/test_structural_attribute_keys.py tests/test_structural_alias_sampling.py tests/test_structural_dependents.py
+
+Use a separate copy of the receipt tree to verify newly generated JSON
+lines. Keep the sibling dense-interior-20270101 results for comparison.
+
+## Preserving alias locations under additional key nominations
+
+At f53231cfd9ff72a9992e4215dde36107a48fff89, ten extra files importing
+core and looking up an unrelated name could displace three of four
+previously returned anchors. Each file contained six unrelated draw
+assignments. The eight sink(draw) lines in use.py had yielded anchors
+[4, 5, 6, 8]. Both modes retained only [4] once the extra files competed
+in the 64-occurrence sample. No additional key matched.
+
+Extra paths now use only the remaining occurrence budget after the
+original paths, as they do for source bytes. The four anchors survive.
+Of 71 observed matches, 53 other-path alias occurrences were examined
+but filtered out, and seven stayed outside the 64-row sample. Both
+regression checks passed. Run test_extra_lookup_candidates_cannot_displace_alias_anchors
+in tests/test_structural_attribute_keys.py. The replay above uses the
+earlier #885 base. Its 39 rows were unchanged by the subsequent
+single-line saturation correction integrated here from #885.
+All 61 rows also matched byte for byte with both review corrections.

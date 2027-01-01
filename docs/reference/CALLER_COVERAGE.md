@@ -60,6 +60,21 @@ For example, four rows shown, 60 omitted and 240 occurrences outside the
 sample account for 304 matches in the [dense alias example](https://github.com/Hugloss/Hashmarks/blob/2c93858c1c646d843a0034f719431403ae0e64f1/docs/qualification/evidence/alias-sampling-20270101/REPORT.md.txt).
 The path nomination limit was never reached in that example.
 
+## Find a composed attribute key
+
+For `core.py::render`, both dependents modes can show
+`getattr(core, "ren" + "der")` under `possible_attribute_keys`.
+The group counts observed compositions separately from literal matches
+and exact callers. Adjacent strings also qualify. Use `dependents-context`
+for the authored lookup and key lines from the same source revision.
+
+The search intersects bounded Python module imports with indexed
+`getattr` calls. Additional paths use only the remaining path, byte and
+occurrence budgets after the original candidates. Only direct literal
+arguments on a qualified module spelling are considered. A third positional
+default does not change the key. Variables, arbitrary expressions and
+shadowed names may leave no row. Runtime binding remains unknown.
+
 ## Find the missing evidence
 
 | What the result says | What to check next |
