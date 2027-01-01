@@ -111,6 +111,7 @@ _EXPECTED = {
     "structural_locality": {
         "default": "hashmarks.structural-locality.v1",
         "relationships": "hashmarks.semantic-relationship-observation.v1",
+        "dependents": "hashmarks.structural-dependents.v1",
     },
     "navigation_profile": {
         "default": "hashmarks.navigation-profile.v1",

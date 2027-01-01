@@ -8,6 +8,45 @@ hashmarks --workspace . structural-locality path/to/file.py::qualified_symbol
 
 The projection is repository evidence, not refactor policy. It is intended for external coding agents, review systems, and tools that need to compare the cost of understanding a structural edit without allowing Hashmarks to decide whether the edit is desirable.
 
+## Incoming dependencies before an edit
+
+For a known exact symbol, one compact native observation can show confirmed
+static callers, unresolved caller candidates, possible textual name mentions
+and related tests without expanding the outgoing call graph:
+
+```bash
+hashmarks structural-locality src/orders.py::total --result-mode dependents
+```
+
+MCP accepts `structural_locality(target="src/orders.py::total",
+result_mode="dependents")`. Both its text and structured content carry the
+same `hashmarks.structural-dependents.v1` object. The legacy default result and
+`view=calls` remain unchanged; `view=calls` forces the legacy default.
+
+The incoming mode is deliberately bounded: the existing caller reference
+limit, at most 256 indexed lexical candidate lines and 12 source-visible
+candidate paths, seven direct Python import spellings, 64 observed literal
+occurrences, 128 KiB per member and 512 KiB total source bytes for the literal
+scan. It previews four rows per group, counts omitted observed rows, and
+discloses nomination/scan bounds and unknown coverage separately. Its incoming
+observation does not traverse the outgoing graph (`max_depth` and
+`call_limit_per_symbol` do not enlarge this scope). Supplied LSP observations
+belong to the existing relationship modes.
+
+`indexed_call_candidate_bound_complete` qualifies the existing bounded
+static caller-candidate search only. It is not a claim that all uses or runtime
+callers have been found. The possible name mentions are source-revalidated
+literal occurrences, including identifier, string and other lexical witnesses;
+even a qualified import spelling does not prove binding at each use. A
+callback or dynamic attribute spelling is not promoted to a call. A same-name
+decoy or an overlapping call line can still be a textual mention. Related
+tests retain their exact-caller/file-impact basis and are not sufficient test
+selection. Negative evidence is never admissible in this combined view.
+
+Use the legacy `result_mode=default` for full bounded structural-call details,
+or `source_observation` over explicit member paths for detailed text occurrences.
+No output decides an edit, test execution or safe deletion.
+
 ## Navigation profiles
 
 Use one read to compare the code around several entry points. The CLI

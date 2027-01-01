@@ -17,7 +17,7 @@ from hashmarks.codemap.source_member_reuse import source_member_once
 from hashmarks.mcp_surface import HashmarksMcpSurface, McpSurfaceError
 
 
-@pytest.mark.parametrize("mode", ["default", "relationships"])
+@pytest.mark.parametrize("mode", ["default", "relationships", "dependents"])
 @pytest.mark.parametrize("visibility", ["source", "outline", "deny"])
 def test_locality_cannot_trim_a_selector_into_a_different_member(
     tmp_path: Path, mode: str, visibility: str
@@ -45,7 +45,7 @@ def test_locality_cannot_trim_a_selector_into_a_different_member(
                 cm.structure.locality(selector, result_mode=mode, refresh=False)
 
 
-@pytest.mark.parametrize("mode", ["default", "relationships"])
+@pytest.mark.parametrize("mode", ["default", "relationships", "dependents"])
 def test_cli_and_mcp_preserve_exact_locality_target_inputs(
     tmp_path: Path, mode: str
 ) -> None:

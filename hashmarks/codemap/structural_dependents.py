@@ -1,0 +1,243 @@
+"""Bounded incoming structural evidence and independent lexical witnesses."""
+
+from __future__ import annotations
+
+from collections.abc import Mapping, Sequence
+from typing import TYPE_CHECKING, cast
+
+from hashmarks.operation_contract import operation_schema
+
+from .structural_locality_measurement import LocalityReadReuse
+from .structural_locality_model import locality_identity
+
+if TYPE_CHECKING:
+    from .structural_locality import RepositoryStructure
+    from .structural_locality_model import LocalityNode
+
+_PATH_LIMIT = 12
+_CANDIDATE_LIMIT = 256
+_MEMBER_BYTES = 131_072
+_TOTAL_BYTES = 524_288
+_OCCURRENCE_LIMIT = 64
+_DISPLAY_LIMIT = 4
+_ALIAS_LIMIT = 7
+
+
+def _sample(rows: Sequence[object], limit: int = _DISPLAY_LIMIT) -> dict[str, object]:
+    return {"shown": list(rows[:limit]), "omitted": max(0, len(rows) - limit)}
+
+
+def _mention_rows(
+    occurrences: Sequence[Mapping[str, object]],
+    node: LocalityNode,
+    aliases: Mapping[str, set[str]],
+) -> list[dict[str, object]]:
+    confirmed = {(row["path"], row["line"]) for row in node["exact_callers"]}
+    declaration = (node["path"], node["lines"][0])
+    rows = []
+    for row in occurrences:
+        literal = str(row["literal"])
+        if literal != node["name"] and str(row["path"]) not in aliases.get(
+            literal, set()
+        ):
+            continue
+        site = (row["path"], row["line"])
+        # A confirmed caller and a separate literal may share a line. Keep
+        # the lexical witness, with the overlap disclosed rather than filtered.
+        relation = (
+            "shares-confirmed-call-line"
+            if site in confirmed
+            else "shares-target-declaration-line"
+            if site == declaration
+            else "other-name-mention"
+        )
+        rows.append(
+            {
+                "path": row["path"],
+                "line": row["line"],
+                "column": row["column"],
+                "kind": row["occurrence_kind"],
+                "enclosing_symbol": row["enclosing_symbol"],
+                **(
+                    {"location_relation": relation}
+                    if relation != "other-name-mention"
+                    else {}
+                ),
+                **({"import_spelling": literal} if literal != node["name"] else {}),
+            }
+        )
+    # A witness per observed lexical kind before filling the bounded display.
+    # This is presentation order, not a binding or confidence ranking.
+    rows.sort(
+        key=lambda row: ("location_relation" in row, row["enclosing_symbol"] is None)
+    )
+    first: dict[object, int] = {}
+    kinds: dict[object, int] = {}
+    for index, row in enumerate(rows):
+        kinds.setdefault(row["kind"], index)
+        first.setdefault((row["kind"], row.get("import_spelling")), index)
+    return [
+        rows[index]
+        for index in dict.fromkeys(
+            [*kinds.values(), *first.values(), *range(len(rows))]
+        )
+    ]
+
+
+def _direct_alias_spellings(
+    structure: RepositoryStructure,
+    node: LocalityNode,
+    paths: Sequence[str],
+    ref_limit: int,
+) -> tuple[dict[str, set[str]], list[str]]:
+    """Reuse the existing import-identity owner; no inference about each use."""
+    name = node["name"]
+    if not node["path"].endswith(".py"):
+        return {}, []
+    refs = structure.reads.refs_many([name], limit_per_target=ref_limit + 1)[name]
+    reasons = {"alias-reference-limit"} if len(refs) > ref_limit else set()
+    imports: dict[str, bool] = {}
+    for ref in refs[:ref_limit]:
+        path = str(ref["path"])
+        if ref["kind"] == "import" and path in paths:
+            imports[path] = imports.get(path, False) or bool(ref.get("source"))
+    aliases: dict[str, set[str]] = {}
+    for path, local in imports.items():
+        names, gaps = structure.imports._python_reverse_import_aliases(
+            path, name, (node["path"], node["qualname"]), include_local=local
+        )
+        reasons.update(gaps)
+        for alias in names:
+            if alias == name or not alias.isidentifier() or len(alias) > 256:
+                continue
+            if alias not in aliases and len(aliases) >= _ALIAS_LIMIT:
+                reasons.add("alias-spelling-limit")
+                continue
+            aliases.setdefault(alias, set()).add(path)
+    return aliases, sorted(reasons)
+
+
+def _possible_references(
+    structure: RepositoryStructure, node: LocalityNode, ref_limit: int
+) -> dict[str, object]:
+    """Nominate bounded indexed paths, then reuse the existing source observer."""
+    name = node["name"]
+    # The lexical index skips short tokens. Do not turn unsupported nomination
+    # or unobserved files into a negative claim.
+    if len(name) < 2 or len(name) > 256 or not name.isidentifier():
+        return {"scope": "unsupported-name-nomination", "shown": [], "omitted": 0}
+    candidates = structure.store.lexical_candidates(
+        [name], limit=_CANDIDATE_LIMIT + 1, source_only=True
+    )
+    paths = list(
+        dict.fromkeys(str(row["path"]) for row in candidates[:_CANDIDATE_LIMIT])
+    )
+    selected = paths[:_PATH_LIMIT]
+    if not selected:
+        return {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
+    aliases, alias_gaps = _direct_alias_spellings(structure, node, selected, ref_limit)
+    observed = structure.source.scoped_literals(
+        selected,
+        [name, *aliases],
+        limit=_OCCURRENCE_LIMIT,
+        max_total_bytes=_TOTAL_BYTES,
+        max_member_bytes=_MEMBER_BYTES,
+    )
+    occurrences = cast("list[dict[str, object]]", observed["occurrences"])
+    rows = _mention_rows(occurrences, node, aliases)
+    return {
+        "scope": "source-visible-indexed-name-candidates",
+        "candidate_bound_reached": len(candidates) > _CANDIDATE_LIMIT
+        or len(paths) > _PATH_LIMIT,
+        "candidate_path_count": len(selected),
+        "source_observation_identity": observed["observation_identity"],
+        "source_coverage": observed["source_coverage"],
+        **({"alias_gaps": alias_gaps} if alias_gaps else {}),
+        **(
+            {"other_path_alias_occurrences": len(occurrences) - len(rows)}
+            if len(occurrences) != len(rows)
+            else {}
+        ),
+        "source_freshness": observed["freshness"],
+        "source_occurrences_not_examined": (
+            cast("int", observed["observed_match_count"]) - len(occurrences)
+        ),
+        **_sample(rows),
+    }
+
+
+def _unresolved_rows(node: LocalityNode) -> list[dict[str, object]]:
+    return [
+        {
+            **{key: row[key] for key in ("path", "line", "source", "target")},
+            "candidate_search": row["candidate_search"],
+            **(
+                {"binding_limitation": row["binding_limitation"]}
+                if "binding_limitation" in row
+                else {}
+            ),
+        }
+        for row in node["unresolved_caller_candidates"]
+    ]
+
+
+def structural_dependents(
+    structure: RepositoryStructure, target: str, *, ref_limit: int
+) -> dict[str, object]:
+    """One exact declaration, bounded incoming calls, name mentions and test paths."""
+    structure.reads.ready()
+    target_row = structure._exact_locality_target(target)
+    node = structure._locality_node(
+        target_row, navigation_depth=0, ref_limit=ref_limit, reuse=LocalityReadReuse()
+    )
+    verification = structure._locality_verification(node)
+    paths = verification.paths()
+    tests = [
+        {"path": path, "basis": basis}
+        for path, basis in zip(
+            verification.paths(),
+            verification.reasons(verification.paths()),
+            strict=True,
+        )
+    ]
+    tests.sort(key=lambda row: ("exact-caller" not in row["basis"], row["path"]))
+    mentions = _possible_references(structure, node, ref_limit)
+    result: dict[str, object] = {
+        "schema": operation_schema("structural_locality", "dependents"),
+        "target": node["symbol_id"],
+        "target_source_identity": node["symbol_source_identity"],
+        "lines": node["lines"],
+        "limits": {
+            "indexed_call_candidates": ref_limit,
+            "lexical_candidate_lines": _CANDIDATE_LIMIT,
+            "lexical_candidate_paths": _PATH_LIMIT,
+            "literal_occurrences": _OCCURRENCE_LIMIT,
+            "direct_alias_spellings": _ALIAS_LIMIT,
+            "source_bytes": _TOTAL_BYTES,
+            "member_bytes": _MEMBER_BYTES,
+            "per_group": _DISPLAY_LIMIT,
+        },
+        "coverage": "bounded-static-calls-and-literal-mentions-not-all-uses",
+        "negative_evidence_admissible": False,
+        "freshness": structure.reads.freshness_fields(),
+        "indexed_call_candidate_bound_complete": node[
+            "caller_reference_bound_complete"
+        ],
+        **(
+            {
+                "caller_bound_reasons": node.get(
+                    "caller_reference_incomplete_reasons", []
+                )
+            }
+            if node.get("caller_reference_incomplete_reasons")
+            else {}
+        ),
+        "exact_callers": _sample(node["exact_callers"]),
+        "unresolved_caller_candidates": _sample(_unresolved_rows(node)),
+        "possible_references": mentions,
+        "related_tests": _sample(tests),
+        "test_basis": "exact-caller-or-file-impact; not sufficient test selection",
+        "reference_basis": "literal matches (name or direct qualified import spelling), possibly substrings or unrelated uses; not calls or binding proof",
+        "full_call_result_mode": "default",
+    }
+    return {**result, "evidence_identity": locality_identity(result)}
