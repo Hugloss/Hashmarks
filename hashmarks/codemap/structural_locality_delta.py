@@ -9,6 +9,7 @@ from typing import TypeGuard
 from hashmarks.operation_contract import operation_response
 from hashmarks.paths import is_canonical_member_path
 
+from .structural_caller_delta import caller_delta
 from .structural_locality_model import (
     EXPLICIT_SYNC_REASON,
     LOCALITY_DELTA_SCHEMA,
@@ -363,6 +364,7 @@ def structural_locality_delta(
         "dimension_delta": dimension_delta,
         "verification_paths_added": verifiers_added,
         "verification_paths_removed": verifiers_removed,
+        "caller_delta": caller_delta(before, after, issues),
         **native_delta,
         "claims": {
             "architectural_improvement": False,
