@@ -240,8 +240,11 @@ def _alias_preview(
             for row in preview
         )
     ):
+        # The sampler puts diverse examples first. Keep both ends even if
+        # several syntax lines collapsed onto the same physical locator.
         choices = sorted(sites)
-        preview = [sites[key] for key in [*choices[: limit - 1], choices[-1]]]
+        interior = next(key for key in sites if key in choices[2:-1])
+        preview = [sites[key] for key in (*choices[:2], interior, choices[-1])]
     for row in preview:
         sites.pop((str(row["path"]), cast("int", row["line"])), None)
     anchors: dict[str, list[int]] = {}

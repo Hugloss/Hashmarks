@@ -20,20 +20,61 @@ if TYPE_CHECKING:
     from .repository_source import RepositorySource
 
 
+@dataclass(frozen=True, slots=True)
+class _AliasArgument:
+    """Nearby tokens for comparing syntax, never a resolved call or binding."""
+
+    head: tuple[str, ...]
+    keyword: str
+    after_comma: bool
+    split: bool
+    column: int = field(compare=False)
+
+    @property
+    def shape(self) -> tuple[bool, ...]:
+        return len(self.head) > 1, bool(self.keyword), self.after_comma, self.split
+
+
+def _thin_alias_lines(lines: dict[int, _AliasArgument]) -> None:
+    """Keep the first two and last, discarding crowded, repeated examples first."""
+    positions = list(lines)
+    counts = Counter(lines.values())
+    shapes = Counter(item.shape for item in lines.values())
+
+    def redundancy(index: int) -> tuple[int, int, int]:
+        argument = lines[positions[index]]
+        gap = positions[index + 1] - positions[index - 1]
+        return counts[argument], shapes[argument.shape], -gap
+
+    drop = max(range(2, len(positions) - 1), key=redundancy)
+    del lines[positions[drop]]
+
+
 @dataclass(slots=True)
 class _AliasSample:
-    """Sample syntax lines during tokenization, without inferring a call.
+    """Bounded per-spelling sample from the existing Python token stream."""
 
-    Keep a bounded prefix plus the last distinct line per spelling.
-    A single spelling's sample fits one scoped anchor request.
-    Ignore comments and non-terminating newlines between delimiter and name.
-    """
-
-    # True when the argument starts across a physical line break.
-    lines: dict[str, dict[int, bool]]
+    lines: dict[str, dict[int, _AliasArgument]]
     delimiter_line: int = 0
     keyword_start: int = 0
     keyword_value: int = 0
+    recent: tuple[str, ...] = ()
+    heads: list[tuple[str, ...]] = field(default_factory=list)
+
+    def _record(self, token: tokenize.TokenInfo, start: int) -> None:
+        line, column = token.start
+        selected = self.lines[token.string]
+        if line in selected:
+            return
+        selected[line] = _AliasArgument(
+            self.heads[-1] if self.heads else (),
+            self.recent[-2] if self.keyword_value else "",
+            self.recent[0 if self.keyword_value else -1] == ",",
+            start + 1 == line,
+            column,
+        )
+        if len(selected) > MAX_SCOPED_ANCHORS:
+            _thin_alias_lines(selected)
 
     def observe(self, token: tokenize.TokenInfo, kind: str | None) -> None:
         if token.type in (tokenize.NL, tokenize.COMMENT):
@@ -41,11 +82,17 @@ class _AliasSample:
         start = self.delimiter_line or self.keyword_value
         line = token.start[0]
         if start and kind == "identifier" and token.string in self.lines:
-            selected = self.lines[token.string]
-            if line not in selected:
-                if len(selected) == MAX_SCOPED_ANCHORS:
-                    del selected[max(selected)]
-                selected[line] = start + 1 == line
+            self._record(token, start)
+        # Keep the name or dotted spelling before the opener across nested
+        # expressions, keyword arguments, comments and physical line breaks.
+        if token.type == tokenize.OP:
+            if token.string in ("(", "[", "{"):
+                self.heads.append(
+                    self.recent if self.recent[-2:-1] == (".",) else self.recent[-1:]
+                )
+            elif self.heads and token.string in (")", "]", "}"):
+                self.heads.pop()
+        self.recent = (*self.recent[-2:], token.string)
         # Only a delimited NAME followed by a single '=' introduces a
         # keyword-shaped value. Ordinary assignments must not fill the sample.
         self.keyword_value = self.keyword_start if token.string == "=" else 0
@@ -53,6 +100,28 @@ class _AliasSample:
         self.delimiter_line = (
             line if token.type == tokenize.OP and token.string in ("(", ",") else 0
         )
+
+
+def _prioritize_alias_lines(
+    hits: list[dict[str, object]], sample: dict[int, _AliasArgument]
+) -> None:
+    """Give the first four nominations syntactic variety before path balancing."""
+    if len(sample) <= 4:
+        return
+    # Match the syntax lines in order to the physical LF locators. Bare CR
+    # can collapse several nominations onto one line. Keep source order if
+    # that happened or the occurrence bound prevented a complete pairing.
+    physical = dict.fromkeys(
+        cast("int", hit["line"]) for hit in hits if hit.get("sampled_alias_line")
+    )
+    if len(physical) != len(sample):
+        return
+    selected = dict(zip(physical, sample.values(), strict=True))
+    while len(selected) > 4:
+        _thin_alias_lines(selected)
+    hits.sort(
+        key=lambda hit: not (hit.get("sampled_alias_line") and hit["line"] in selected)
+    )
 
 
 @dataclass(slots=True)
@@ -196,7 +265,7 @@ class ScopedSourceLiteralsMixin:
         ranges = self._literal_symbol_ranges(member, raw)
         # Do not let the spelling from one import change the sample in
         # another member. A tokenizer failure discards partial nominations.
-        samples: dict[str, dict[int, bool]] = (
+        samples: dict[str, dict[int, _AliasArgument]] = (
             {
                 name: {}
                 for name in state.literals
@@ -210,6 +279,7 @@ class ScopedSourceLiteralsMixin:
         )
         counts: dict[str, int] = {}
         for literal in state.literals:
+            sample = samples.get(literal) if token_kinds else None
             hits, count = self._source_occurrences(
                 text,
                 literal,
@@ -218,8 +288,10 @@ class ScopedSourceLiteralsMixin:
                 ranges=ranges,
                 token_kinds=token_kinds,
                 preferred_lines=state.preferred_lines.get(path, frozenset()),
-                sampled_lines=samples.get(literal) if token_kinds else None,
+                sampled_lines=sample,
             )
+            if sample and not state.preferred_lines.get(path):
+                _prioritize_alias_lines(hits, sample)
             empty[literal] = hits
             counts[literal] = count
         if state.python_option_call_context:

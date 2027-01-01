@@ -34,11 +34,13 @@ alias, consumer path or line number is required.
 hashmarks structural-locality core.py::render --result-mode dependents-context
 ```
 
-For a qualified Python import, the existing token stream nominates the
-first seven distinct syntax lines and the last where the spelling follows
-an opening parenthesis or comma, optionally after a keyword such as
-`handler=`. A four-row preview with one dominant alias can show three
-early uses and the last. Indexed method candidates keep priority.
+For a qualified Python import, the existing token stream samples up to
+eight distinct lines per spelling after an opening parenthesis or comma,
+optionally after a keyword such as `handler=`. A four-row preview with
+one dominant alias can show the first two uses, an interior use and the
+last. The sample favors different surrounding spellings and argument
+forms, then spreads examples across repeated uses. Several similar uses
+can still fall outside the sample. Indexed method candidates keep priority.
 `dependents-context` also shows the preceding line for an argument split
 immediately after a delimiter. A longer split may still hide the callee.
 

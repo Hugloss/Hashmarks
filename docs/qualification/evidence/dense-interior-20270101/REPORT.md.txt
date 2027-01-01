@@ -1,0 +1,86 @@
+# CALLER-013 | Interior uses of a Python alias
+
+Hashmarks #882, #855 and #702. Base 2ec46d85f4e4cd330ef75cee9f6325adf51eaa21 (#884).
+Two CPU cores, Python 3.12.16, 1 January 2027. Synthetic mechanical checks.
+
+Both dependents modes began at core.py::render. Each revision has 39
+fixtures x 2 modes x 3 interfaces = 234 initial replies. The library,
+in-process CLI and native MCP SDK agreed on the groups, source amounts,
+limits and labelled locations. The SDK's text matched structured content.
+A hit means a row on the labelled path and line. A miss cannot establish absence.
+Only the context view attempts to show source on the first request.
+
+| Labelled positions per mode | Base first | New first | Base after anchors | New after anchors |
+| --- | ---: | ---: | ---: | ---: |
+| Original suite | 22/25 | 24/25 | 23/25 | 24/25 |
+| Moved and syntax variants | 3/9 | 9/9 | 4/9 | 9/9 |
+| Same spelling throughout | 4/31 | 4/31 | 9/31 | 16/31 |
+| Different spelling on every line | 4/31 | 4/31 | 9/31 | 16/31 |
+
+The last two rows count every candidate position on one packet each.
+Anchors use only returned physical locators, including radius-one excerpts.
+These are upper bounds on available lines, not decisions by a human or
+an agent. Both 31-line controls traded line 304 for 323. Fifteen positions
+still went unseen after a follow-up. There is no reason to infer a
+particular runtime role from syntax. All previous original-suite hits
+survived. The original computed key still missed. Deny, outline and the
+removed use stay outside the 25 positives.
+
+The sixth of eight and eleventh of 21 now both show registry.add(draw)
+in the first context reply. Each CLI context reply grew from 2,771 to
+2,781 bytes. The base needed another 3,464 bytes of anchors for eight,
+and another 3,440 bytes still missed for 21. The earlier 16,818-byte
+literal fallback is preserved in alias-arguments-20270101. This replay
+uses no target-specific fallback. Initial source byte totals, occurrence
+counts and library member byte requests stayed equal per case and mode.
+Across 39 replies per interface the context total grew 91 bytes (largest
+increase 29). The compact total grew one byte. Full sizes and omitted
+counts are in the JSON lines. Work is [observed source bytes, literal
+occurrences]. Sizes are [compact library JSON, CLI stdout, SDK text].
+
+The token stream keeps the first two and last distinct lines, then favors
+different surrounding spellings and argument forms. Gaps break ties.
+Thinning uses at most eight retained syntax lines per spelling. No
+additional source scan or change to the four-row display, 64-occurrence
+limit or eight-anchor cap. Missing occurrences remain explicit. This
+changes sampling and adds token bookkeeping. No latency claim follows.
+
+The initial dense variants failed on the old sampler. Two development
+assertions miscounted a fixture with render inside another identifier.
+That fixture now uses callback. A partial rerun stopped during timing
+work and the integrated tests were rerun separately.
+The integrated run passed 114 tests. The real identity watcher could not
+start its daemon locally (operation not permitted). Check the full native
+CI suite for that test.
+
+## Reproduce
+
+Use the locked environment with MCP and an import root BASE containing
+the hashmarks package at the revision above. The probe reuses the earlier
+indirect-uses and alias-sampling fixtures. Set the candidate import root
+to this revision. Later discovery behavior can change the numbers.
+
+    export HASHMARKS_NO_UPDATE_CHECK=1
+    d=docs/qualification/evidence/dense-interior-20270101
+    python "$d/verify.py.txt" | diff -u "$d/summary.txt" -
+    PYTHONPATH="$BASE" taskset -c 0,1 python "$d/probe.py.txt" > base.jsonl
+    PYTHONPATH="$PWD" taskset -c 0,1 python "$d/probe.py.txt" > candidate.jsonl
+    taskset -c 0,1 python -m pytest -q tests/test_structural_alias_sampling.py tests/test_structural_dependents.py
+
+Verify new JSON lines in a separate copy of the receipt directory.
+
+## Saturated single line found during review
+
+At 3d8c73a583a35e474f1b701950e39055682c499f, seven log calls
+followed by one many(...) line containing 64 arguments and then a final
+registration showed lines 302, 303, 305 and 309. The registration at 310
+was missing. Adding 64 matching string literals before many(...) instead
+showed 302, 309, 1 and 303. Both modes failed both variants. The sampler
+had nominated the right lines but duplicates used up the preferred slots.
+
+Only the nominated token column now takes priority on each syntax line.
+Both modes give 302, 303, 309 and 310 in both variants, with four other
+locators, 60 known omissions and 311 or 375 unexamined occurrences.
+Reproduce with test_one_argument_line_cannot_exhaust_the_alias_sample in
+tests/test_structural_alias_sampling.py. The 39 recorded candidate rows
+matched byte for byte after this change.

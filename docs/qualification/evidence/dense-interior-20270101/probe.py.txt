@@ -1,0 +1,142 @@
+"""Cross-interface discovery from the symbol alone. Never pass a labelled line to the query."""
+import asyncio
+import io
+import json
+import runpy
+from contextlib import redirect_stdout
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from unittest.mock import patch
+
+from hashmarks import CodeMap
+from hashmarks.cli import main
+from hashmarks.codemap.repository_source import RepositorySource
+from hashmarks.mcp_server import build_server
+from hashmarks.mcp_sdk_server import close_sdk_server
+
+here = Path(__file__).resolve().parents[1]
+base = runpy.run_path(str(here / "alias-sampling-20270101/probe.py.txt"))
+p = base["probe"]
+cases = base["cases"]
+prefix = "from core import render as draw\n" + base["before"]
+cases.update(
+    keyword=(prefix + "def demo(provider): return provider(factory=draw)\n", 302, ""),
+    keyword_split=(prefix + "def demo(provider):\n    return provider(\n        factory=draw\n    )\n", 304, ""),
+    four=(prefix + "def a(): x(draw)\ndef b(): y(draw)\ndef demo(registry): registry.add(draw)\ndef d(): z(draw)\n", 304, ""),
+    eight=(prefix + "log(draw)\n" * 5 + "registry.add(draw)\n" + "log(draw)\n" * 2, 307, ""),
+    beyond=(prefix + "log(draw)\n" * 10 + "registry.add(draw)\n" + "log(draw)\n" * 10, 312, ""),
+)
+original = set(cases)
+for name, use, other, pos in [
+    ("early","send(draw)","log(draw)",1),
+    ("second","send(draw)","log(draw)",2),
+    ("middle","send(draw)","log(draw)",13),
+    ("late","send(draw)","log(draw)",31),
+    ("dotted","stream.write(draw)","sink{}(draw)",24),
+    ("named","apply(arg, key=draw)","apply(arg, draw)",7),
+    ("split_named","apply(arg,\n    key=draw)","apply(arg, draw)",15),
+    ("split_pos","queue.put(\n    draw)","queue.put(draw)",22),
+    ("nested","queue.put(make(), draw)","log.put(make(), draw)",19),
+]:
+    surrounding = [other.format(i) for i in range(30)]
+    surrounding.insert(pos-1,use)
+    cases[name] = (prefix + "\n".join(surrounding) + "\n", 301+pos+use.count("\n"), "")
+# Each of the 31 lines could be relevant. Evaluate all labels on the same
+# response, including the omissions, without a new query for each label.
+cases["identical"] = (prefix + "log(draw)\n"*31, 317, "")
+cases["varied"] = (prefix + "".join(f"sink{i}(draw)\n" for i in range(31)), 317, "")
+
+
+async def triple(lib, args, tool, parameters, root, server):
+    out = io.StringIO()
+    with redirect_stdout(out):
+        assert main(["--workspace",str(root),"--state-dir",str(root.parent/"cli"),*args]) == 0
+    reply = await server.call_tool(tool,parameters)
+    assert not reply.is_error
+    text = reply.content[0].text
+    cli = json.loads(out.getvalue())
+    assert json.loads(text) == reply.structured_content
+    return (lib,cli,reply.structured_content), [p["size"](lib),len(out.getvalue().encode()),len(text.encode())]
+
+
+async def follow(cm, root, server, anchors):
+    assert 0 < sum(map(len,anchors.values())) <= 8
+    args = [f"{path}:{line}" for path, lines in anchors.items() for line in lines]
+    packets, sizes = await triple(cm.source.scoped_anchors(anchors),
+        ["source-observation",*args,"--result-mode","anchors"],"source_observation",
+        {"paths":list(anchors),"result_mode":"anchors","context_lines":{"anchors":anchors,"radius":1}},root,server)
+    assert packets[0] == packets[1] == packets[2]
+    response = packets[0]
+    assert response["negative_evidence"] == "not-admissible"
+    lines = sorted({item["line"] for member in response["member_observations"] if member["member"]["path"] == p["PATH"]
+                    for anchor in member["line_anchors"] for item in anchor["context_excerpt"]})
+    return dict(lines=lines,bytes=sizes,observed=response["observed_source_bytes"])
+
+
+async def one(cm, root, server, case, cohort):
+    target = p["TARGET"]
+    number, line = p["write_case"](root,case)
+    result = dict(case=case,cohort=cohort,line=number)
+    for mode in p["MODES"]:
+        work = []
+        scoped = RepositorySource.scoped_literals
+
+        def track(self,*args,**kwargs):
+            result = scoped(self,*args,**kwargs)
+            work.append([result["observed_source_bytes"],result["observed_match_count"]])
+            return result
+
+        with patch.object(RepositorySource,"scoped_literals",track), patch.object(cm.source,"member",wraps=cm.source.member) as reads:
+            packets, sizes = await triple(cm.structure.locality(target,result_mode=mode),
+                ["structural-locality",target,"--result-mode",mode],p["TOOL"],{"target":target,"result_mode":mode},root,server)
+        assert len(work)==3 and work[0]==work[1]==work[2]
+        pulled = [c.args[0] for c in reads.call_args_list if c.kwargs.get("include_bytes") and c.args]
+        checks = [p["verify"](packet,case,number,line) for packet in packets]
+        assert checks[0] == checks[1] == checks[2]
+        for field in ("possible_references","possible_attribute_keys","exact_callers","limits"):
+            assert packets[0].get(field) == packets[1].get(field) == packets[2].get(field), (case,mode,field)
+        group = packets[0]["possible_references"]
+        shown = group["shown"]
+        keys = packets[0].get("possible_attribute_keys",{})
+        assert len(shown) <= 4 and len(keys.get("shown",[])) <= 4
+        assert len(shown) + group["omitted"] + group["source_occurrences_not_examined"] == work[0][1]
+        assert work[0][0] <= 524288
+        anchors = group.get("unshown_alias_locations",{})
+        context = [[item["line"],item["text"]] for r in shown if r["path"]==p["PATH"]
+                   for item in r.get("line_context",{}).get("lines",[])]
+        details = dict(hits=checks[0][0]["hits"],bytes=sizes,work=work[0],reads=pulled,anchors=anchors,
+            locations=[[r["path"],r["line"]] for r in shown],context=context,
+            omitted=group["omitted"],unexamined=group["source_occurrences_not_examined"],
+            bounded=group["candidate_bound_reached"])
+        if keys:
+            details["keys"] = keys
+        if anchors and (not details["hits"] or cohort=="sweep"):
+            details["follow"] = await follow(cm,root,server,anchors)
+        result[mode] = details
+    print(json.dumps(result,separators=(",",":")),flush=True)
+
+
+async def run(groups=None):
+    if groups is None:
+        groups = {case:"original" if case in original else "sweep" if case in ("identical","varied") else "moved"
+                  for case in cases}
+    for visibility in ("source","deny","outline"):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            root = folder/"repo"
+            root.mkdir()
+            (root/"core.py").write_text("def render(x): return x\n")
+            if visibility!="source":
+                (root/".hashmarks-context.toml").write_text(f'[[rule]]\npattern="use.py"\nvisibility="{visibility}"\n')
+            server = build_server(root,state_dir=folder/"sdk",tool_names=(p["TOOL"],"source_observation"))
+            try:
+                with CodeMap(root,state_dir=folder/"lib") as cm:
+                    for case, cohort in groups.items():
+                        if visibility == (case if case in ("deny","outline") else "source"):
+                            await one(cm,root,server,case,cohort)
+            finally:
+                close_sdk_server(server)
+
+
+if __name__ == "__main__":
+    asyncio.run(run())
