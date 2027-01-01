@@ -744,7 +744,7 @@ def main(argv: list[str] | None = None) -> int:
         description=(
             "Coding quick-start (choose the smallest evidence request):\n"
             "  Known file: read it directly. Known symbol: hashmarks find SYMBOL --limit 4\n"
-            "  Known name, code/tests: hashmarks find SYMBOL --result-mode member-brief\n"
+            "  Known name, code/tests: hashmarks find SYMBOL --result-mode source-tests\n"
             "  Documentation topics: hashmarks orient --toc 'TERM' [--toc 'OTHER']\n"
             "  Exact symbol: hashmarks structural-locality PATH::SYMBOL --result-mode member-brief\n"
             "  Unknown edit owner: hashmarks task-evidence 'QUESTION' --brief\n"

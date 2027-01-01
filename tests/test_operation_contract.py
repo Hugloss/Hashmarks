@@ -52,6 +52,7 @@ _EXPECTED = {
     "find": {
         "default": "hashmarks.find.v2",
         "member-brief": "hashmarks.find-member-brief.v1",
+        "source-tests": "hashmarks.find-source-tests.v1",
     },
     "task_evidence": {
         "default": "hashmarks.task-evidence.v5",
@@ -120,6 +121,7 @@ _EXPECTED = {
         "dependents": "hashmarks.structural-dependents.v1",
         "member": "hashmarks.structural-member.v1",
         "member-brief": "hashmarks.structural-member-brief.v1",
+        "source-tests": "hashmarks.structural-source-tests.v1",
     },
     "navigation_profile": {
         "default": "hashmarks.navigation-profile.v1",

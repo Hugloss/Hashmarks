@@ -198,6 +198,13 @@ def native_packets(
         packets: list[tuple[str, str, Mapping[str, object]]] = [
             ("repository_context", "default", codemap.context.orient()),
             ("repository_context", "toc", codemap.context.orient(toc_query="")),
+            (
+                "find",
+                "source-tests",
+                codemap.context.find_member_brief(
+                    "widget", limit=20, result_mode="source-tests"
+                ),
+            ),
             ("find", "default", codemap.search.packet("widget")),
             (
                 "find",
@@ -328,6 +335,13 @@ def native_packets(
                 "member",
                 codemap.structure.locality(
                     "src/owner.py::widget", result_mode="member"
+                ),
+            ),
+            (
+                "structural_locality",
+                "source-tests",
+                codemap.structure.locality(
+                    "src/owner.py::widget", result_mode="source-tests"
                 ),
             ),
             (

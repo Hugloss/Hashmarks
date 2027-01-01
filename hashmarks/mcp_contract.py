@@ -96,7 +96,7 @@ MCP_SERVER_INSTRUCTIONS = (
     "Use native read for "
     "a unique known path, a targeted next-read, or a source body needed for editing. For "
     "a known exact symbol whose path is unknown or explicit Python long option, use find. "
-    "For code/tests of one known Python symbol name, find result_mode=member-brief. "
+    "For code/tests of one known Python symbol name, find result_mode=source-tests; member-brief adds calls. "
     "For an exact path::qualname needing source, direct calls and test witnesses together, use structural_locality result_mode=member. "
     "After edits, pass a retained "
     "reference to post_change before any call advances the generation; use change_impact independently. "

@@ -1,0 +1,7 @@
+Frozen public corpus 26cc62199827ce0f8e05ce75cd7037260a1bab50.
+One point each:
+1. hashmarks/codemap/structural_locality_model.py::locality_target_parts
+2. Split on :: once, normalize the path with allow_root=False, reject surrounding whitespace of raw path, normalized path, and qualname; reject empty qualname.
+3. tests/test_navigation_profile_selection.py::test_explicit_target_rejects_whitespace_exposed_by_normalization with actual ValueError match "surrounding whitespace".
+4. Source example from decorator: "./ a.py::f" or "a.py /::f", and no claim tests were run or sufficient.
+Tools allowed: ordinary shell or Hashmarks. Read only. Explicit member-brief available. Count calls and stdout/stderr token proxy separately.

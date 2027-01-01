@@ -125,10 +125,12 @@ class RepositoryContext(WorkContextProjection, ReadScopeOwner):
     def reads(self) -> DecisionScope:
         return self.source.reads
 
-    def find_member_brief(self, query: str, *, limit: int) -> dict[str, object]:
+    def find_member_brief(
+        self, query: str, *, limit: int, result_mode: str = "member-brief"
+    ) -> dict[str, object]:
         from .find_member_context import find_member_context
 
-        return find_member_context(self, query, limit=limit)
+        return find_member_context(self, query, limit=limit, result_mode=result_mode)
 
     @decision_scoped
     def orient(
