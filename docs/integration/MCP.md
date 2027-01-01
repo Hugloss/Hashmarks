@@ -724,7 +724,10 @@ spellings can show positive test-path occurrences. These remain advisory
 spelling witnesses. The first selected exact caller or definition-option
 witness may include its bounded admitted containing declaration in a test path
 (including actual assertion text, not executed coverage); token, member
-and byte bounds or missing-source omissions are explicit. Source size,
+and byte bounds or missing-source omissions are explicit. Direct Python
+decorator expressions for the definition or selected test can be shown
+separately from the indexed declaration span, with bounded source
+bytes, exact syntax coordinates and no runtime binding. Source size,
 call/ref and display bounds are in
 the packet; `max_depth` does not expand this direct mode. Supplied LSP
 relationships remain in the existing default/relationships modes.

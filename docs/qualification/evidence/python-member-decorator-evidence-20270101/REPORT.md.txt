@@ -1,0 +1,124 @@
+# Python decorator expressions in one exact member coding response
+
+2027-01-01. Public Hashmarks source d7501b22631c301da5ceac225cf24d37c7b497ac,
+tree b8532ea3778d146c2ab04987be80cc78a1f71a7a. Earlier member and
+member-brief contain the complete admitted *indexed declaration span*
+but Python AST definition coordinates begin at def/class, excluding
+directly attached decorators. In particular the relevant test
+test_navigation_profile_selection.py::
+test_explicit_target_rejects_whitespace_exposed_by_normalization has
+its body at lines 215–219 yet the three parameter cases on decorator
+line 214. A coding agent asking what existing tests actually assert
+could not see those parameters in the previous first response.
+RepositorySource.read also has operation/decision-scope decorators
+outside its indexed body, relevant to actual coding behavior.
+
+## Product scope
+
+Native opt-in member and member-brief project exact directly attached
+Python decorator expression source from the same admitted bytes already
+used for definition/test body. Match exactly one AST declaration by
+indexed name and start/end lines; source policy and existing decision
+scope govern capture and requalification. Use the existing Python AST
+cache and source member memo, no new durable cache or source authority.
+Root/test body unchanged, explicit indexed-declaration-span label when
+a decorator group is present. Python universal lines and UTF-8 byte
+columns, at most four decorators, 768 source bytes per expression and
+1,536 source bytes per group, member bound 256 KiB. Whole oversized
+expressions omit text explicitly; omitted rows counted. Optional
+positive group, absence never proves absence of decorators. Exact AST
+syntax does not establish runtime binding or test execution.
+
+Synthetic controls cover source body vs decorator coordinates,
+CRLF source/test bytes, Unicode byte columns, explicit expression
+omission, no extra test member acquisition. Six actual public member
+cases (same source index) had exactly the same ordered source member
+read paths: 7+13+2+1+18+2 = 43 before and after. Four gained positive
+decorator context: RepositorySource.read root and the selected tests
+for locality_target_parts, _task_evidence_code and
+_print_plain_task_evidence. All six brief packets were EXACT after
+removing only the additive decorator_context/content_scope fields and
+the enclosing original-source evidence identity. Descriptive single
+read-control timings, no global speed claim.
+
+## Actual warm native conditional avoided follow-up
+
+Three alternating paired repetitions each CLI and SDK MCP 2.2.0,
+Python 3.11.18, two CPU cores, shared preindexed corpus. Old first
+member-brief could identify the test body and exact source locator,
+but not its decorator parameter list. Old second native
+source-observation at the first definition line with radius one
+revealed the preceding parameterize expression. New first
+member-brief includes the same actual expression and exact source
+coordinates; neither establishes runtime behavior. Test-body and
+source-line receipts have additional distinct metadata, so this is
+parity of the stipulated parameter evidence, not full packet parity.
+
+| Transport | Old first + follow-up median ms | New first only ms | Old two local output-token estimates | New one |
+|---|---:|---:|---:|---:|
+| CLI | 1,334.53 | 925.25 | 2,747 | 1,878 |
+| Native MCP | 492.30 | 505.66 | 2,487 | 1,880 |
+
+First alone: CLI 1,724→1,878 estimated output tokens; MCP
+1,727→1,880. Native warm SDK source-line follow-up costs only ~11ms,
+so the added evidence does NOT show a warm native MCP latency win;
+CLI conditional time improved. Local tiktoken 0.14 o200k_base
+estimates actual text output, not host-delivered or billed tokens.
+Ordinary direct shell line reads can be cheaper than a native
+receipt, retained as an important alternative.
+
+## Actual fresh low/high ChatGPT agents, an independent real Python case
+
+Same frozen public source/rubric, neutral choice of shell or native
+member-brief with identical invocation guidance, two CPU cores per
+agent. Four independently answered the actual shared selector change
+preflight: all three raw/normalized/qualname strip checks, two real
+static caller locators, dedicated test and ValueError assertion, all
+three parameter cases (including one literal backslash + U+2002 EN
+SPACE). All four scored 4/4; no tests/edits, static not coverage.
+
+| Reasoning | Producer | Chosen | Correct facts | Calls | Command wall s | Output bytes | Estimated output tokens |
+|---|---|---|---:|---:|---:|---:|---:|
+| low | earlier | shell | 4/4 | 3 | 0.046 | 19,684 | 4,780 |
+| low | improved | shell | 4/4 | 5 | 0.089 | 20,361 | 5,089 |
+| high | earlier | shell | 4/4 | 4 | 0.065 | 15,853 | 3,698 |
+| high | improved | ONE member-brief | 4/4 | 1 | 1.116 | 7,630 | 1,878 |
+
+The improved high agent used exactly one native request, no shell
+source read or follow-up, and correctly returned all actual
+parameterized cases and concrete callers with bounded-source
+qualification. Both low agents chose ordinary shell despite native
+availability. Shell command wall remained faster; only one guided
+case, not an uncoached general preference or timing claim. This is
+real successful source-grounded ChatGPT agent usage in the current
+execution environment, not registered ChatGPT MCP or Claude Code host
+behavior. All four raw receipts, rubric, native actual CLI/SDK probes
+and per-path read controls retained. Receipt manifest reconstructs
+ordered zlib/base64 parts with exact normalized SHA256/bytes and
+original hash when only environment paths were normalized.
+
+## Stage-aware check of the preceding actual edit trial
+
+Do not mistake avoiding one native request for replacing blanket
+source reading. Independently re-counted the retained exact high-guide
+and high-final coding command logs from the invoice trial, before the
+first test-file write. Original stdout bytes (machine path strings
+included), local o200k_base output-token estimates by command, wall
+times descriptive:
+
+| Pre-write stage | Earlier high calls / bytes / tokens | Final high calls / bytes / tokens |
+|---|---:|---:|
+| Discovery including root help | 2 / 5,190 / 980 | 2 / 6,449 / 1,460 |
+| Native evidence | 2 / 6,467 / 1,642 | 1 / 5,531 / 1,381 |
+| Broad shell source and test read | 1 / 2,897 / 704 | 1 / 2,797 / 700 |
+
+Pre-write calls 5→4, but total output 14,554→14,777 bytes and
+3,326→3,541 local estimated tokens. Native evidence became cheaper,
+discovery output grew, and both still read the entire small source/test
+set. The earlier shell-only high pre-write phase was 4,559 bytes and
+1,277 estimated tokens. The distinct member-decorator trial above is
+the first of these real public source-answer cases in which the
+improved high agent supplied all requested facts from one native
+query with **no** additional shell source read. These different
+agents and tasks are not controlled causal proof of general
+coding-time or provider-token reduction.

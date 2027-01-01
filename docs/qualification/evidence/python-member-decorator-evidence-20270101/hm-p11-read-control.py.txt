@@ -1,0 +1,18 @@
+"""Public exact members: same source-read calls before/after syntax projection."""
+import json,sys,time
+from pathlib import Path
+from unittest.mock import patch
+from hashmarks import CodeMap
+corpus,state,targets_file,out=(Path(x).resolve() for x in sys.argv[1:])
+targets=sorted({x["target"] for x in json.loads(targets_file.read_text())})
+rows=[]
+with CodeMap(corpus,state_dir=state) as code:
+ code.index.sync()
+ for target in targets:
+  original=code.source.member
+  start=time.perf_counter_ns()
+  with patch.object(code.source,"member",wraps=original) as reads:
+   p=code.structure.locality(target,result_mode="member-brief")
+  elapsed=time.perf_counter_ns()-start
+  rows.append({"target":target,"ns":elapsed,"source_reads":[str(call.args[0]) for call in reads.call_args_list if call.kwargs.get("include_bytes")],"packet":p})
+out.write_text(json.dumps(rows,separators=(",",":"))+"\n")
