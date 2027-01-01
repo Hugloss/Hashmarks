@@ -54,3 +54,19 @@ From the checkout with the locked test and MCP extras, run
 Use the same script with PYTHONPATH pointing at the baseline to compare
 baseline.txt. Error wrapping and serialized byte counts may vary with
 the interpreter and SDK.
+
+## Integration follow-up
+
+The first CI run (53190223663) exposed three further failures in the
+dependency scope discovery controls for bin and Scripts and a native
+TypeScript reference test. Their missing symbol contract expects
+“symbol not found”. All three passed in the 175-test local follow-up.
+The final guidance retains
+that phrase without echoing the requested selector. The earlier wording
+used 94 and 92 bytes for missing and denied cases in library and CLI,
+and 247 in SDK exceptions. Candidate.txt records the final run.
+
+Compared to #878's alias-arguments replay, only the byte triples changed.
+The crowded_paths, crowded_member, deny and outline responses each added
+35 bytes per interface per mode for the unknown count. All locations,
+excerpts, omissions, source work, controls and anchor maps agreed.
