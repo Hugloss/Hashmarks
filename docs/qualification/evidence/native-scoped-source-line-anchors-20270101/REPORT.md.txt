@@ -40,7 +40,7 @@ present JSON-identical shared member qualifiers makes this 1436 and the
 per-member group reconstructs exactly; retain both earlier and final receipts.
 
 78 actual CLI and stdio MCP output observations across four cases,
-three alternating paired rounds on two CPU cores. Decoded packet parity
+three paired rounds (old then candidate) on two CPU cores. Decoded packet parity
 and reconstructed original anchor/member fields asserted.
 Local output-token proxies tiktoken 0.14.0, o200k/cl100k, not provider billing:
 case            observations     CLI O old/new    MCP O old/new     CLI cl old/new    MCP cl old/new
