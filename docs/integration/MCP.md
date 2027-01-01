@@ -1120,7 +1120,12 @@ literal list-item local links from up to four indexed README/index/TOC,
 instruction and map documents, using canonical member reads. Positive
 locators include their source document, line, authored label/description,
 indexed target path and any declared (unverified) fragment. Full literal
-matches take priority over partial matches, with explicit omissions; no
+matches take priority over partial matches, with explicit omissions.
+Recognized question scaffolding (for example, 'Where do I find ...?')
+is removed only from natural-language questions; `topic_terms` discloses
+the remaining literal words, and `all-topic-terms` refers only to these
+words. Concise topics retain all their terms. The same terms drive
+one-hop matching; no semantic intent or ownership is inferred. No
 target freshness is inferred from a link alone, and no rendered anchor,
 semantic ownership or negative authority is inferred. Grouped topics share the source observations in one response. For
 partial literal queries only, at most two returned Markdown targets per topic
