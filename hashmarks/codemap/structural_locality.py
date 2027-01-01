@@ -37,10 +37,10 @@ from .python_receiver import ReceiverGroup, note_module_receiver, receiver_group
 from .repository_domains import is_test_path
 from .signature_preview import signature_disclosure
 from .structural_dependents import structural_dependents
+from .structural_direct_calls import observe_direct_calls
 from .structural_locality_measurement import (
     LocalityReadReuse,
     call_candidates,
-    calls_with_candidates,
 )
 from .structural_locality_model import (
     DEFAULT_CALL_LIMIT,
@@ -65,6 +65,7 @@ from .structural_locality_model import (
     locality_target_parts,
     plain_call_target,
 )
+from .structural_member import structural_member
 from .structural_search import AstGrepSearchProvider
 
 if TYPE_CHECKING:
@@ -887,40 +888,16 @@ class RepositoryStructure(ReadScopeOwner):
             )
             if depth >= max_depth:
                 continue
-            outgoing = [
-                dict(edge)
-                for edge in self.store.edges_from(
-                    str(row["path"]), str(row["qualname"])
-                )
-                if edge.get("kind") == "call" and edge.get("source") == row["qualname"]
-            ]
-            for edge in calls_with_candidates(
+            observed = observe_direct_calls(
                 self,
-                outgoing[:call_limit_per_symbol],
-                _LOCALITY_SYMBOL_CANDIDATE_LIMIT + 1,
-            ):
-                resolved, candidates, uncertain, search = self._resolve_call_target(
-                    edge
-                )
-                record = locality_edge_record(
-                    symbol_id, edge, resolved, candidates, search=search
-                )
-                edges.append(record)
-                if resolved is not None:
-                    queue.append((resolved, depth + 1))
-                elif uncertain:
-                    unresolved_calls.append(record)
-                else:
-                    external_calls.append(record)
-            if len(outgoing) > call_limit_per_symbol:
-                unresolved_calls.append(
-                    {
-                        "source_symbol_id": symbol_id,
-                        "reason": "call-limit-reached",
-                        "limit": call_limit_per_symbol,
-                        "truncated": len(outgoing) - call_limit_per_symbol,
-                    }
-                )
+                row,
+                limit=call_limit_per_symbol,
+                candidate_limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT,
+            )
+            edges.extend(observed.edges)
+            queue.extend((resolved, depth + 1) for resolved in observed.resolved)
+            unresolved_calls.extend(observed.unresolved)
+            external_calls.extend(observed.external)
         ordered_nodes = sorted(nodes.values(), key=_locality_node_sort_key)
         return ordered_nodes, edges, unresolved_calls, external_calls
 
@@ -981,10 +958,10 @@ class RepositoryStructure(ReadScopeOwner):
         )
 
         captures = normalize_lsp_captures(supplied_observations)
-        if result_mode not in ("default", "relationships", "dependents"):
+        if result_mode not in ("default", "relationships", "dependents", "member"):
             raise ValueError("unsupported structural locality result_mode")
-        if result_mode == "dependents" and captures:
-            raise ValueError("dependents does not accept supplied observations")
+        if result_mode in {"dependents", "member"} and captures:
+            raise ValueError(f"{result_mode} does not accept supplied observations")
         self._validate_locality_bounds(
             max_depth, call_limit_per_symbol, ref_limit_per_symbol
         )
@@ -994,6 +971,15 @@ class RepositoryStructure(ReadScopeOwner):
             if result_mode == "dependents":
                 result = structural_dependents(
                     self, target, ref_limit=ref_limit_per_symbol, sync=sync
+                )
+            elif result_mode == "member":
+                result = structural_member(
+                    self,
+                    target,
+                    call_limit=call_limit_per_symbol,
+                    ref_limit=ref_limit_per_symbol,
+                    candidate_limit=_LOCALITY_SYMBOL_CANDIDATE_LIMIT,
+                    sync=sync,
                 )
             elif result_mode == "relationships":
                 result = semantic_relationship_observation(

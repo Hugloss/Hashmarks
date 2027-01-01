@@ -707,6 +707,29 @@ same full packet under `result`. Agent view ignores the independent
 bounded metadata/view, without the native result or envelope schema label. This is native SDK
 capability, not verified Claude Code model-visible delivery or token savings.
 
+### Direct exact-member evidence (opt-in)
+
+When a coding agent already knows the exact path and qualname, request
+`structural_locality({"target":"src/prices.py::total","result_mode":"member"})`.
+Both MCP channels mirror `hashmarks.structural-member.v1`: admitted
+complete source or an explicit source omission, direct static call
+outcomes and bounds, exact/unresolved caller locators, and native
+ordered test-file import witnesses without recursively visiting callees.
+The bounded mode does not infer a runtime caller, edit owner, test
+sufficiency or negative fact. Source and root identity are bound in one
+observation. Where no exact caller is observed, a separate bounded name
+mention group can show literal registration/reference sites; where no
+exact test caller is observed, an admitted definition's explicit option
+spellings can show positive test-path occurrences. These remain advisory
+spelling witnesses. Source size, call/ref and display bounds are in
+the packet; `max_depth` does not expand this direct mode. Supplied LSP
+relationships remain in the existing default/relationships modes.
+
+For CLI use `structural-locality PATH::SYMBOL --result-mode member`.
+If only source is needed, direct read is cheaper. For unknown ownership
+or a portable native task comparison baseline, use task_evidence; this
+member packet is not the full locality graph or full task evidence.
+
 ### Brief evidence for agent first questions (opt-in)
 
 For a coding task where the agent needs actionable evidence rather than a

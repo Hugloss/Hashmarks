@@ -1,0 +1,50 @@
+"""Fresh native SDK sessions; compare stipulated member/call/test facts."""
+import asyncio,json,os,sys,time
+from pathlib import Path
+from mcp import ClientSession,StdioServerParameters
+from mcp.client.stdio import stdio_client
+producer,old_source,corpus,state,out=(Path(x).resolve() for x in sys.argv[1:])
+targets=("hashmarks/repository_cli.py::_task_evidence_code","hashmarks/codemap/git_observation.py::git_overlay_paths")
+records=[]
+env={**os.environ,"HASHMARKS_NO_UPDATE_CHECK":"1"}
+env.pop("PYTHONPATH",None)
+async def run(arm,round):
+    params=StdioServerParameters(command=str(producer/".venv/bin/hashmarks"),args=["--workspace",str(corpus),"--state-dir",str(state),"mcp","--tool","task_evidence","--tool","structural_locality","--tool","tests"],cwd=str(corpus),env={**env,"PYTHONPATH":str(old_source)} if arm=="old" else env)
+    data={}
+    async with stdio_client(params,errlog=sys.stderr) as (read,write):
+        async with ClientSession(read,write,read_timeout_seconds=120) as client:
+            await client.initialize()
+            warm=await client.call_tool("structural_locality",{"target":"hashmarks/codemap/structural_locality_model.py::locality_target_parts","max_depth":1})
+            assert not warm.is_error
+            for target in targets:
+                async def call(label,tool,args):
+                    start=time.perf_counter_ns()
+                    r=await client.call_tool(tool,args)
+                    ns=time.perf_counter_ns()-start
+                    assert not r.is_error,r
+                    records.append({"label":label,"target":target,"round":round,"ns":ns,"text":r.content[0].text,"structured":r.structured_content})
+                    out.write_text(json.dumps(records,ensure_ascii=False,separators=(",",":"))+"\n")
+                    return r.structured_content
+                if arm=="old":
+                    data[target]={
+                        "source":await call("source","task_evidence",{"task":"Inspect "+target,"view":"source","limit":8,"per_role":3,"token_budget":512}),
+                        "full":await call("full","structural_locality",{"target":target,"max_depth":1}),
+                        "nav":await call("nav","tests",{"query":target.split("::",1)[0],"max_depth":3,"limit":4,"result_mode":"navigation"})
+                    }
+                else:
+                    data[target]={"member":await call("member","structural_locality",{"target":target,"result_mode":"member","max_depth":1})}
+                print(arm,round,target,flush=True)
+    return data
+for i in range(2):
+    pairs={}
+    for arm in ("old","new") if i%2==0 else ("new","old"):
+        pairs[arm]=asyncio.run(run(arm,i))
+    for target in targets:
+        old=pairs["old"][target];new=pairs["new"][target]["member"]
+        d=new["definition"];s=old["source"]["ownership"]["source_evidence"]
+        assert d["content_complete"] and d["content"]==s["content"] and d["lines"]==s["lines"]
+        root=[r for r in old["full"]["edges"] if r["source_symbol_id"]==target]
+        for c,o in zip(new["direct_calls"]["shown"],root,strict=False):
+            assert (c["line"],c["target_text"],c["resolved_symbol_id"])==(o["line"],o["target_text"],o["resolved_symbol_id"])
+        assert new["related_tests"]["file_import_witnesses"]["tests"]==old["nav"]["tests"]
+        assert new["negative_evidence_admissible"] is False
