@@ -16,6 +16,7 @@ from contract_assertions import (
 from test_navigation_overlap_preview import _cursor
 from test_navigation_target_reuse import _fixture
 from test_structural_locality import _codemap, _write
+from test_structural_locality_freshness import assert_navigation_retry_freshness
 
 from hashmarks.cli import main
 from hashmarks.codemap import CodeMap
@@ -288,7 +289,10 @@ def test_diagnostics_separate_abandoned_work_from_the_accepted_read(
             report = cm.structure.navigation_profile(
                 path="src", result_mode="diagnostics"
             )
-        assert report["profile"] == cm.structure.navigation_profile(path="src")
+        assert_navigation_retry_freshness(
+            assert_object(report["profile"]),
+            cm.structure.navigation_profile(path="src"),
+        )
     costs = assert_object(report["diagnostics"])
     observation = assert_object(costs["observation"])
     assert observation["attempts"] == 2

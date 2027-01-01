@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, cast
 
-from hashmarks.freshness import freshness_state
+from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED, freshness_state
 from hashmarks.operation_contract import operation_schema, validate_operation_response
 from hashmarks.records import EvidenceVisibility
 
@@ -275,6 +275,8 @@ class RepositorySearch(TaskRetrievalMixin, RetrievalDiagnosticsMixin):
             result["scope_completion_requirements"] = _find_completion_requirements(
                 evidence.bound_reasons
             )
+        if stale is None:
+            result["freshness_evidence_needed"] = CONTINUITY_EVIDENCE_NEEDED
         return validate_operation_response("find", result)
 
     def _find_evidence(

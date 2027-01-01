@@ -29,6 +29,7 @@ from .structural_locality_model import (
     VERIFICATION_MAX_DEPTH,
     LocalityNode,
     locality_dimensions,
+    locality_freshness,
     locality_identity,
     locality_measurement_identity,
     locality_parser_provenance,
@@ -39,6 +40,7 @@ from .structural_locality_model import (
 if TYPE_CHECKING:
     from .decision_session import ReadScope
     from .import_resolution import _PythonCallInputs
+    from .model import SyncResult
     from .structural_locality import RepositoryStructure
 
 MAX_NAVIGATION_TARGETS = 16
@@ -383,7 +385,7 @@ def _profile_coverage(
 def _profile(
     structure: RepositoryStructure,
     selection: _Selection,
-    discovery: dict[str, object],
+    publication: SyncResult,
     cursor: OverlapCursor | None,
     file_limit: int | None,
     overlap_preview: str | None,
@@ -429,8 +431,9 @@ def _profile(
             bounds["overlap_preview"] = overlap_preview
     if cursor is not None:
         bounds["overlap_continuation"] = cursor.offsets()
-    freshness = structure.reads.freshness_fields()
-    coverage = _profile_coverage(structure, selection, discovery, len(rows))
+    coverage = _profile_coverage(
+        structure, selection, publication.preflight["observation_coverage"], len(rows)
+    )
     packet = {
         "schema": operation_schema("navigation_profile"),
         "provider": "hashmarks",
@@ -442,11 +445,9 @@ def _profile(
             bounds, parser_provenance
         ),
         "bounds": bounds,
-        "freshness": {
-            **freshness,
-            "state": "stale" if freshness["stale"] else "current",
-            "basis": "explicit-sync",
-        },
+        "freshness": locality_freshness(
+            structure.reads.generation_status_detail(), publication
+        ),
         "coverage": coverage,
         "selection": selection.record(eligible, len(rows)),
         "summary": summary,
@@ -525,7 +526,7 @@ def navigation_profile(  # noqa: PLR0913 - explicit independent target, scan and
         return _profile(
             structure,
             selection,
-            publication.preflight["observation_coverage"],
+            publication,
             cursor,
             file_limit if overlap else None,
             preview,

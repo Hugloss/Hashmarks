@@ -10,6 +10,7 @@ from hashmarks.operation_contract import operation_response
 from hashmarks.paths import is_canonical_member_path
 
 from .structural_locality_model import (
+    EXPLICIT_SYNC_REASON,
     LOCALITY_DELTA_SCHEMA,
     LOCALITY_SCHEMA,
     locality_identity,
@@ -32,11 +33,13 @@ def _matching_text(left: object, right: object) -> bool:
 def _current_endpoint(freshness: object) -> bool:
     if not isinstance(freshness, Mapping) or freshness.get("state") != "current":
         return False
-    # Explicit sync can establish a current read without an identity daemon.
     stale = freshness.get("stale")
-    return stale is False or (
-        stale is None and freshness.get("basis") == "explicit-sync"
-    )
+    if freshness.get("basis") == "explicit-sync":
+        # A legacy sync-attempt label alone cannot prove that discovery had no skips.
+        return (stale is None or stale is False) and freshness.get(
+            "reason"
+        ) == EXPLICIT_SYNC_REASON
+    return stale is False
 
 
 def _parser_provenance_fields(packet: Mapping[str, object]) -> dict[str, str] | None:

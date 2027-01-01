@@ -1,0 +1,102 @@
+"""Recompute response sizes, channel token proxies and CLI/MCP parity."""
+
+import hashlib
+from copy import deepcopy
+import json
+import sys
+from pathlib import Path
+
+import tiktoken
+
+root = Path(sys.argv[1])
+encodings = {
+    name: tiktoken.get_encoding(name) for name in ("o200k_base", "cl100k_base")
+}
+
+
+def measure(text):
+    raw = text.encode("utf-8")
+    return {
+        "bytes": len(raw),
+        "sha256": hashlib.sha256(raw).hexdigest(),
+        "tokens": {name: len(enc.encode(text)) for name, enc in encodings.items()},
+    }
+
+
+def read(name):
+    file = root / name
+    raw = file.read_bytes()
+    return hashlib.sha256(raw).hexdigest(), json.loads(raw)
+
+
+result = {"tiktoken": tiktoken.__version__, "arms": {}}
+packets_by_arm = {}
+for arm in ("baseline", "candidate"):
+    sha, rows = read(arm + ".json")
+    packets = []
+    measured = []
+    for row in rows:
+        response = json.loads(row["utf8"])
+        wire = measure(row["utf8"])
+        assert wire["bytes"] == row["utf8_bytes"]
+        if row["channel"] == "mcp":
+            packet = response["structuredContent"]
+            native = json.dumps(packet, ensure_ascii=False, separators=(",", ":"))
+            text = response["content"][0]["text"]
+            assert len(text.encode("utf-8")) == row["text_bytes"]
+            channels = {"sdk_text": measure(text), "structured": measure(native)}
+            if row["tool"] != "structural_locality":
+                assert json.loads(text) == packet
+        else:
+            packet = response
+            channels = {"cli_stdout": wire}
+        packets.append(packet)
+        measured.append({
+            "channel": row["channel"], "stage": row["stage"], "tool": row["tool"],
+            "wire": wire, "channels": channels,
+        })
+    assert len(packets) == 18
+    assert packets[:9] == packets[9:]
+    packets_by_arm[arm] = packets
+    result["arms"][arm] = {"sha256": sha, "cli_mcp_equal": 9, "rows": measured}
+# Only the intended qualifications and their identity bindings may differ.
+for left, right in zip(packets_by_arm["baseline"], packets_by_arm["candidate"], strict=True):
+    left, right = deepcopy(left), deepcopy(right)
+    if left["schema"] == "hashmarks.find.v2":
+        assert right.pop("freshness_evidence_needed") == (
+            "complete generation-bound identity or live watcher observation"
+        )
+    else:
+        baseline, candidate = left.pop("freshness"), right.pop("freshness")
+        assert baseline["generation"] == candidate["generation"]
+        assert baseline["state"] == "current"
+        if candidate["generation"] == 2:
+            assert candidate["state"] == "unknown"
+            assert candidate["reason"] == "explicit-sync-skipped-inputs"
+        else:
+            assert candidate["state"] == "current"
+            assert candidate["reason"] == "generation-bound-full-sync"
+        for packet in (left, right):
+            packet.pop("evidence_identity")
+            packet.pop("provider_implementation_identity")
+            if "resource_lifecycle" in packet:
+                packet["resource_lifecycle"].pop("observation_identity")
+                packet["resource_lifecycle"]["producer"].pop("implementation_identity")
+    assert left == right
+result["cross_arm_equal_non_freshness_facts"] = 18
+sha, rows = read("watcher.json")
+result["watcher"] = {
+    "sha256": sha,
+    "observations": [
+        {"stage": row["stage"], "freshness": json.loads(row["utf8"])["freshness"],
+         "receipt": measure(row["utf8"])} for row in rows
+    ],
+}
+assert [entry["freshness"] for entry in result["watcher"]["observations"]] == [
+    "unknown", "unknown", "current", "unknown"
+]
+for row in rows:
+    packet = json.loads(row["utf8"])
+    expected = "admissible-within-declared-scope" if packet["freshness"] == "current" else "not-admissible"
+    assert packet["uniqueness_evidence"] == expected
+print(json.dumps(result, indent=2, sort_keys=True))

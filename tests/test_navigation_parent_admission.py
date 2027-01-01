@@ -8,6 +8,7 @@ from unittest.mock import DEFAULT, patch
 
 import pytest
 from contract_assertions import assert_object
+from test_structural_locality_freshness import assert_navigation_retry_freshness
 
 from hashmarks import CodeMap
 from hashmarks.codemap import navigation_overlap
@@ -63,7 +64,9 @@ def test_parent_swap_between_target_and_overlap_restarts_navigation(
             side_effect=swap_once,
         ):
             observed = cm.structure.navigation_profile(overlap=True)
-        assert observed == cm.structure.navigation_profile(overlap=True)
+        assert_navigation_retry_freshness(
+            observed, cm.structure.navigation_profile(overlap=True)
+        )
         assert observed["targets"] == []
         assert assert_object(observed["overlap"])["files_observed"] == 0
         assert _MEMBER not in json.dumps(observed)

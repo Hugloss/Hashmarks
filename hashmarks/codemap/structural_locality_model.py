@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, NotRequired
 
 from hashmarks import python_ast_cache
+from hashmarks.freshness import CONTINUITY_EVIDENCE_NEEDED, freshness_state
 from hashmarks.operation_contract import operation_schema
 from hashmarks.paths import is_canonical_member_path, normalize_relative_path
 from hashmarks.records import qualified_symbol_span
@@ -18,6 +19,7 @@ from .model import SignatureDisclosure
 from .parsers import parser_configuration_identity
 
 if TYPE_CHECKING:
+    from .model import SyncResult
     from .providers import SourceRangeProvider
 
 LOCALITY_SCHEMA = operation_schema("structural_locality")
@@ -25,6 +27,45 @@ LOCALITY_DELTA_SCHEMA = operation_schema("structural_locality_delta")
 DEFAULT_CALL_LIMIT = 64
 DEFAULT_REF_LIMIT = 256
 VERIFICATION_MAX_DEPTH = 3
+EXPLICIT_SYNC_REASON = "generation-bound-full-sync"
+
+
+def locality_freshness(
+    status: tuple[int, int | None, bool | None, str | None],
+    sync: SyncResult | None,
+) -> dict[str, object]:
+    """Qualify the synchronization cut without certifying later live continuity."""
+    generation, identity_generation, stale, gap = status
+    payload: dict[str, object] = {
+        "generation": generation,
+        "identity_generation": identity_generation,
+        "stale": stale,
+        "basis": "explicit-sync" if sync is not None else "observer-status",
+        "state": freshness_state(stale),
+    }
+    if stale is True:
+        payload["reason"] = "continuity-reported-change"
+    elif sync is not None:
+        if sync.skipped:
+            payload.update(
+                state="unknown",
+                reason="explicit-sync-skipped-inputs",
+                evidence_needed="full CodeMap sync with no skipped inputs",
+            )
+        elif sync.generation != generation:
+            payload.update(
+                state="unknown",
+                reason="explicit-sync-generation-changed",
+                evidence_needed="full CodeMap sync bound to the measured generation",
+            )
+        else:
+            payload.update(state="current", reason=EXPLICIT_SYNC_REASON)
+    elif stale is None:
+        payload.update(
+            reason=gap or "filesystem-continuity-unproven",
+            evidence_needed=CONTINUITY_EVIDENCE_NEEDED,
+        )
+    return payload
 
 
 @dataclass(frozen=True)
