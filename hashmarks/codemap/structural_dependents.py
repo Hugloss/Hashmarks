@@ -295,14 +295,18 @@ def bounded_possible_references(
     *,
     display_limit: int = _DISPLAY_LIMIT,
     context_mode: Literal["none", "match", "call-line"] = "none",
-    reuse_member: bool = False,
+    require_call_sites: bool = False,
 ) -> dict[str, object]:
     """Nominate bounded indexed paths, then reuse the existing source observer."""
     name = node["name"]
     # The lexical index skips short tokens. Do not turn unsupported nomination
     # or unobserved files into a negative claim.
     if len(name) < 2 or len(name) > 256 or not name.isidentifier():
-        return {"scope": "unsupported-name-nomination", "shown": [], "omitted": 0}
+        return (
+            {}
+            if require_call_sites
+            else {"scope": "unsupported-name-nomination", "shown": [], "omitted": 0}
+        )
     candidates = structure.store.lexical_candidates(
         [name], limit=_CANDIDATE_LIMIT + 1, source_only=True
     )
@@ -321,7 +325,11 @@ def bounded_possible_references(
         paths = file_paths
     bounded = len(candidates) > _CANDIDATE_LIMIT or len(paths) > _PATH_LIMIT
     if not paths:
-        return {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
+        return (
+            {}
+            if require_call_sites
+            else {"scope": "no-indexed-source-candidates", "shown": [], "omitted": 0}
+        )
     refs = (
         structure.reads.refs_many([name], limit_per_target=ref_limit + 1)[name]
         if node["path"].endswith(".py")
@@ -330,6 +338,8 @@ def bounded_possible_references(
     call_paths, sites = (
         _member_call_sites(node, refs[:ref_limit]) if bounded else ([], set())
     )
+    if require_call_sites and not sites:
+        return {}
     selected = list(dict.fromkeys([*call_paths, *paths]))[:_PATH_LIMIT]
     aliases, alias_gaps = _direct_alias_spellings(
         structure, node, selected, ref_limit, refs
@@ -341,7 +351,7 @@ def bounded_possible_references(
         max_total_bytes=_TOTAL_BYTES,
         max_member_bytes=_MEMBER_BYTES,
         context_lines=1 if context_mode != "none" else 0,
-        reuse_member=reuse_member,
+        reuse_member=context_mode == "call-line" or require_call_sites,
         balance_paths=True,
         preferred_lines=_preferred_candidate_lines(sites),
     )
@@ -349,6 +359,11 @@ def bounded_possible_references(
     rows = _mention_rows(
         occurrences, node, aliases, sites, adjacent_context=context_mode == "call-line"
     )
+    if require_call_sites and not any(
+        row.get("location_relation") == "shares-indexed-call-candidate-line"
+        for row in rows
+    ):
+        return {}
     return {
         "scope": "source-visible-indexed-name-candidates",
         **(
@@ -439,7 +454,6 @@ def structural_dependents(
         node,
         ref_limit,
         context_mode="call-line" if result_mode == "dependents-context" else "none",
-        reuse_member=result_mode == "dependents-context",
     )
     exact_callers = caller_preview(
         node["exact_callers"], node["path"], limit=_DISPLAY_LIMIT

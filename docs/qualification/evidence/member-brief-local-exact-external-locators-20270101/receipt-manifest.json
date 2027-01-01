@@ -1,0 +1,50 @@
+[
+  {
+    "raw_name": "hm-member-cli.json",
+    "encoded_name": "hm-member-cli.json.zlib.b64",
+    "bytes": 148133,
+    "sha256": "c5d9e84c3f3181ef298aa95358f75cc81acf77d24e0334a4ebefe6b938c32ceb"
+  },
+  {
+    "raw_name": "hm-member-mcp.json",
+    "encoded_name": "hm-member-mcp.json.zlib.b64",
+    "bytes": 279895,
+    "sha256": "9257beeae16d1c43257c4e682e58acec86d2c8bee542d643d638b7a3eec74a6c"
+  },
+  {
+    "raw_name": "hm-member-mixed-real-new.json",
+    "encoded_name": "hm-member-mixed-real-new.json.zlib.b64",
+    "bytes": 6550,
+    "sha256": "1c49469b4dcac4b2cb6e94602eb3616158fc654aa46dadf2181ef473d694a3be"
+  },
+  {
+    "raw_name": "hm-member-agent-low-old.jsonl",
+    "encoded_name": "hm-member-agent-low-old.jsonl.zlib.b64",
+    "bytes": 10109,
+    "sha256": "22cf9bb6967685001a10fe93990e5dc2527fe2617a1136e4b8e311bf2517a660"
+  },
+  {
+    "raw_name": "hm-member-agent-low-new.jsonl",
+    "encoded_name": "hm-member-agent-low-new.jsonl.zlib.b64",
+    "bytes": 7362,
+    "sha256": "a7a33d00ec418d2728569e1f6c42a2b3ad6c84edcc55d7b7de535bf7f46a1d68"
+  },
+  {
+    "raw_name": "hm-member-agent-high-old.jsonl",
+    "encoded_name": "hm-member-agent-high-old.jsonl.zlib.b64",
+    "bytes": 9820,
+    "sha256": "d4af4cf5c4d2b2749531e77a1487def72670382abb4b888e5b0d9c47d6dd4b7a"
+  },
+  {
+    "raw_name": "hm-member-agent-high-new.jsonl",
+    "encoded_name": "hm-member-agent-high-new.jsonl.zlib.b64",
+    "bytes": 7360,
+    "sha256": "b117ca325cd8ed3c9664e69ac37b089fab54bad8d889935152f2e3532ca372ef"
+  },
+  {
+    "raw_name": "fixtures.json",
+    "encoded_name": "fixtures.json.zlib.b64",
+    "bytes": 3309,
+    "sha256": "4e3b808fc3c0466c29bf003ddba6d35b2a1296de1509315b1640c83bf3f615e1"
+  }
+]
