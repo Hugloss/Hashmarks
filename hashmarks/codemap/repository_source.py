@@ -33,7 +33,7 @@ from .python_ast import estimate_tokens, python_source_byte_lines, python_symbol
 from .query_primitives import _WORD_RE
 from .repository_observation import evidence_identity, packet_digest
 from .scoped_source_anchors import ScopedSourceAnchorsMixin
-from .scoped_source_literals import ScopedSourceLiteralsMixin
+from .scoped_source_literals import ScopedSourceLiteralsMixin, _AliasSample
 from .signature_preview import (
     outline_disclosure,
     share_source_signature_budget,
@@ -521,7 +521,7 @@ class RepositorySource(
 
     @staticmethod
     def _python_source_token_kinds(
-        text: str, path: str
+        text: str, path: str, *, sample: _AliasSample | None = None
     ) -> dict[int, list[tuple[int, int, str]]]:
         """Classify exact lexical tokens without guessing semantic ownership."""
         if source_grammar(path) != "python":
@@ -537,6 +537,8 @@ class RepositorySource(
                 io.StringIO(token_text, newline=None).readline
             ):
                 kind = _python_token_kind(token, previous)
+                if sample is not None:
+                    sample.observe(token, kind)
                 previous = token.string
                 if kind is None or token.start[0] != token.end[0]:
                     continue
@@ -610,6 +612,7 @@ class RepositorySource(
         ranges: Sequence[_SourceSymbolRange],
         token_kinds: Mapping[int, Sequence[tuple[int, int, str]]],
         preferred_lines: frozenset[int] = frozenset(),
+        sampled_lines: set[int] | None = None,
     ) -> tuple[list[dict[str, object]], int]:
         """Bound returned locations, not the count over the admitted member."""
         hits: list[dict[str, object]] = []
@@ -619,7 +622,14 @@ class RepositorySource(
         for syntax_line, line_number, offset, line in literal_source_lines(
             text, python
         ):
-            selected = preferred if line_number in preferred_lines else hits
+            # Indexed locators use physical LF lines. Tokenizer nominations
+            # use Python syntax lines, which can differ for bare CR input.
+            selected = (
+                preferred
+                if line_number in preferred_lines
+                or (sampled_lines and syntax_line in sampled_lines)
+                else hits
+            )
             cursor = byte_cursor = 0
             while (column := line.find(literal, cursor)) >= 0:
                 if len(selected) >= limit:
@@ -655,8 +665,10 @@ class RepositorySource(
                         "indexed-containing-range" if owner is not None else "unknown"
                     ),
                 }
+                if sampled_lines and syntax_line in sampled_lines:
+                    fact["sampled_alias_line"] = True
                 if (
-                    selected is preferred
+                    line_number in preferred_lines
                     and occurrence_kind == "identifier"
                     and line[:column].rstrip().endswith(".")
                     and line[column + len(literal) :].lstrip().startswith("(")
